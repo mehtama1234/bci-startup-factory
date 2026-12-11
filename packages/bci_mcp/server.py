@@ -63,6 +63,8 @@ from packages.bci_human_factors import verify_iec62366_human_factors
 from packages.bci_openapi import export_openapi_spec
 from packages.bci_materials import verify_implant_materials
 from packages.bci_fusion import verify_multimodal_sensor_fusion
+from packages.bci_pediatric import verify_pediatric_bci_safety
+from packages.bci_sleep import verify_sleep_phase_lock
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -121,6 +123,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_export_openapi_spec", "description": "Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools.", "category": "openapi"},
     {"name": "bci_verify_implant_materials", "description": "Verify biocompatible implant materials (ISO 10993-5/18), reversible electrode coating CIC (SIROF/PEDOT/TiN/PtIr), thin-film bending stiffness, and 5-yr WVTR moisture barrier.", "category": "materials"},
     {"name": "bci_verify_multimodal_sensor_fusion", "description": "Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback.", "category": "fusion"},
+    {"name": "bci_verify_pediatric_bci_safety", "description": "Verify pediatric/neonatal BCI scaling: thin-skull tFUS MI (<=1.5), developing-cortex thermal cap (<=1.5 C), growing-skull lead slack (>=15 mm), and 21 CFR 50 Subpart D.", "category": "pediatric"},
+    {"name": "bci_verify_sleep_phase_lock", "description": "Verify closed-loop slow-wave sleep (0.5-1.25 Hz) up-state phase locking (PLV >=0.65, latency <=45 ms), REM preservation (>=90%), micro-arousals (<=5/hr), and 8-hr thermal cap (<=1.0 C).", "category": "sleep_bci"},
 ]
 
 
@@ -443,6 +447,26 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         auxiliary_snr_db=float(a.get("auxiliary_snr_db", 11.0)),
         artifact_cancellation_gain_db=float(a.get("artifact_cancellation_gain_db", 4.2)),
         graceful_single_stream_fallback=bool(a.get("graceful_single_stream_fallback", True)),
+    ),
+    "bci_verify_pediatric_bci_safety": lambda a: verify_pediatric_bci_safety(
+        device_name=str(a.get("device_name", "OptiNeuro NICU")),
+        modality=str(a.get("modality", "td-fnirs")),
+        patient_age_years=float(a.get("patient_age_years", 4.0)),
+        skull_thickness_mm=float(a.get("skull_thickness_mm", 3.2)),
+        free_field_pnp_mpa=float(a.get("free_field_pnp_mpa", 0.45)),
+        frequency_mhz=float(a.get("frequency_mhz", 0.5)),
+        cortical_delta_t_c=float(a.get("cortical_delta_t_c", 0.85)),
+        lead_growth_slack_mm=float(a.get("lead_growth_slack_mm", 20.0)),
+        parental_permission_and_assent=bool(a.get("parental_permission_and_assent", True)),
+    ),
+    "bci_verify_sleep_phase_lock": lambda a: verify_sleep_phase_lock(
+        device_name=str(a.get("device_name", "SonoSleep Closed-Loop")),
+        stimulation_modality=str(a.get("stimulation_modality", "acoustic_or_tfus")),
+        phase_locking_value_plv=float(a.get("phase_locking_value_plv", 0.78)),
+        phase_detection_latency_ms=float(a.get("phase_detection_latency_ms", 24.0)),
+        micro_arousals_per_hour=float(a.get("micro_arousals_per_hour", 2.1)),
+        rem_retention_pct=float(a.get("rem_retention_pct", 96.5)),
+        overnight_8hr_delta_t_c=float(a.get("overnight_8hr_delta_t_c", 0.65)),
     ),
 }
 

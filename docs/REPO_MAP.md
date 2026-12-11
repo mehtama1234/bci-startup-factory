@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `46` Layer 3 BCI packages · `54` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `48` Layer 3 BCI packages · `56` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -33,6 +33,7 @@
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_payer/` — `heor.py`
+- `packages/bci_pediatric/` — `pediatric_safety.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
 - `packages/bci_portfolio/` — `venture_allocator.py`
@@ -47,12 +48,13 @@
 - `packages/bci_security/` — `threat_model.py`
 - `packages/bci_showcase/` — `site_builder.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
+- `packages/bci_sleep/` — `slow_wave_phase_lock.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 54 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 56 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -110,6 +112,8 @@
 | 52 | `bci_export_openapi_spec` | `openapi` | Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools. |
 | 53 | `bci_verify_implant_materials` | `materials` | Verify biocompatible implant materials (ISO 10993-5/18), reversible electrode coating CIC (SIROF/PEDOT/TiN/PtIr), thin-film bending stiffness, and 5-yr WVTR moisture barrier. |
 | 54 | `bci_verify_multimodal_sensor_fusion` | `fusion` | Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback. |
+| 55 | `bci_verify_pediatric_bci_safety` | `pediatric` | Verify pediatric/neonatal BCI scaling: thin-skull tFUS MI (<=1.5), developing-cortex thermal cap (<=1.5 C), growing-skull lead slack (>=15 mm), and 21 CFR 50 Subpart D. |
+| 56 | `bci_verify_sleep_phase_lock` | `sleep_bci` | Verify closed-loop slow-wave sleep (0.5-1.25 Hz) up-state phase locking (PLV >=0.65, latency <=45 ms), REM preservation (>=90%), micro-arousals (<=5/hr), and 8-hr thermal cap (<=1.0 C). |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

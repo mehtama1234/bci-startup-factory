@@ -213,6 +213,14 @@ class NeuroForgeClient:
         """Verify multi-modal BCI sensor fusion LSL/PTP clock sync, SNR gain, and graceful fallback."""
         return self.call_tool("bci_verify_multimodal_sensor_fusion", primary_stream=primary_stream, auxiliary_stream=auxiliary_stream, **kwargs)["result"]
 
+    def verify_pediatric_safety(self, device_name: str = "OptiNeuro NICU", modality: str = "td-fnirs", **kwargs: Any) -> Dict[str, Any]:
+        """Verify pediatric/neonatal BCI skull scaling, thermal margin, growth slack, and 21 CFR 50 Subpart D."""
+        return self.call_tool("bci_verify_pediatric_bci_safety", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def verify_sleep_phase_lock(self, device_name: str = "SonoSleep Closed-Loop", **kwargs: Any) -> Dict[str, Any]:
+        """Verify closed-loop slow-wave sleep up-state phase locking and overnight safety."""
+        return self.call_tool("bci_verify_sleep_phase_lock", device_name=device_name, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
