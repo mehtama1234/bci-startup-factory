@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/onboarding" style="background:#7c3aed;color:#fff;">★ 90-Day Founder Wizard (75 Tools)</a>
       <a href="/bci-ops/live-monitor" style="background:#dc2626;color:#fff;">● Live SSE Oscilloscope &amp; ICF</a>
       <a href="/bci-ops/foundry" style="background:#059669;color:#fff;">★ Master 10-Gate Foundry Capstone</a>
       <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
@@ -148,7 +149,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (72 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (75 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -769,6 +770,62 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/onboarding":
+                ob_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — 90-Day BCI Founder Onboarding, Neuro-Rehab &amp; Patent Studio (75 Tools)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  button { background: #8b5cf6; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+  .card { background: #111931; border: 1px solid #243257; border-left: 4px solid #8b5cf6; border-radius: 12px; padding: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  pre { background: #0b1122; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 280px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>90-Day BCI Founder Onboarding Wizard, Neuro-Rehab &amp; Provisional Patent Studio (75 MCP Tools)</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Live Docs</a> · Day-1-to-FDA-Q-Sub Roadmap · Hebbian STDP Rehab · USPTO Provisional Claims</p>
+  <div class="bar">
+    <input id="goal" style="flex:1;min-width:280px;" value="Restore high-bandwidth speech and cursor control in ALS patients" />
+    <input id="name" style="width:180px;" value="VoxForge BCI" />
+    <button onclick="runWiz()">Generate 90-Day Playbook + Patent + Rehab (MCP #73–#75)</button>
+  </div>
+  <div id="phases" class="phases"></div>
+  <div class="grid">
+    <div><h3>USPTO Provisional Patent &amp; Trade-Secret Split (MCP #74)</h3><pre id="pat-o"></pre></div>
+    <div><h3>Hebbian Neuro-Rehab FMA-UE MCID Protocol (MCP #73)</h3><pre id="reh-o"></pre></div>
+  </div>
+</div>
+<script>
+  async function callMcp(tool, args) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool, arguments: args }) });
+    return (await r.json()).result;
+  }
+  async function runWiz() {
+    const goal = document.getElementById('goal').value;
+    const name = document.getElementById('name').value;
+    const ob = await callMcp('bci_generate_founder_onboarding_plan', { goal_description: goal, proposed_name: name });
+    const [pat, reh] = await Promise.all([
+      callMcp('bci_generate_provisional_patent_outline', { startup_name: ob.startup_name, modality: ob.recommended_modality }),
+      callMcp('bci_design_neurorehab_protocol', { device_name: ob.startup_name }),
+    ]);
+    document.getElementById('phases').innerHTML = (ob.phases || []).map(p => `
+      <div class="card">
+        <div style="font-size:11px;color:#c4b5fd;font-weight:700;">${p.weeks}</div>
+        <div style="font-size:15px;font-weight:700;margin:4px 0;">${p.phase}</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">${p.deliverable}</div>
+        <code style="font-size:11px;color:#34d399;">${p.cli_command}</code>
+      </div>`).join('');
+    document.getElementById('pat-o').textContent = JSON.stringify(pat, null, 2);
+    document.getElementById('reh-o').textContent = JSON.stringify(reh, null, 2);
+  }
+  runWiz();
+</script></body></html>"""
+                self._send_bytes(200, ob_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/vac":
@@ -1752,7 +1809,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>72</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>75</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

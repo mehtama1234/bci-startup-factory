@@ -81,6 +81,9 @@ from packages.bci_insurance import model_clinical_trial_insurance
 from packages.bci_certifier import certify_foundry_release
 from packages.bci_qa import audit_portal_and_routes
 from packages.bci_hospital_vac import model_hospital_vac_roi
+from packages.bci_neurorehab import design_neurorehab_protocol
+from packages.bci_patent_pack import generate_provisional_patent_outline
+from packages.bci_onboarding import generate_founder_onboarding_plan
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -157,6 +160,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_certify_foundry_release", "description": "Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate.", "category": "release_cert"},
     {"name": "bci_audit_portal_and_routes", "description": "Zero-Drift Portal QA Auditor: verifies every navigation link on / has a valid gateway handler, MCP counts are synced, and Truth-in-Evidence banner is present.", "category": "qa_audit"},
     {"name": "bci_model_hospital_vac_roi", "description": "Model Hospital Value Analysis Committee (VAC) per-case contribution margin (MS-DRG + CMS NTAP + ICU savings - ASP - OR cost) and hospital adoption approval readiness.", "category": "hospital_vac"},
+    {"name": "bci_design_neurorehab_protocol", "description": "Verify Hebbian closed-loop stroke/SCI neuro-rehabilitation contingent feedback latency (<=250 ms), dosage, and projected Fugl-Meyer FMA-UE MCID gain (>=+5.25 pts).", "category": "neurorehab"},
+    {"name": "bci_generate_provisional_patent_outline", "description": "Generate USPTO provisional patent claim architecture (System, Interlock, PCCP), check 35 U.S.C. 102 disclosure bar, and recommend patent vs. trade-secret split.", "category": "patent_ip"},
+    {"name": "bci_generate_founder_onboarding_plan", "description": "Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook mapped to exact NeuroForge CLI commands and MCP tools.", "category": "onboarding"},
 ]
 
 
@@ -597,6 +603,25 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         or_cost_per_hour_usd=float(a.get("or_cost_per_hour_usd", 3800.0)),
         icu_and_readmission_savings_usd=float(a.get("icu_and_readmission_savings_usd", 6500.0)),
         annual_hospital_cases=int(a.get("annual_hospital_cases", 24)),
+    ),
+    "bci_design_neurorehab_protocol": lambda a: design_neurorehab_protocol(
+        device_name=str(a.get("device_name", "CortexFilm Rehab")),
+        indication=str(a.get("indication", "chronic_stroke_upper_extremity")),
+        contingent_feedback_latency_ms=float(a.get("contingent_feedback_latency_ms", 140.0)),
+        sessions_per_week=int(a.get("sessions_per_week", 4)),
+        minutes_per_session=int(a.get("minutes_per_session", 40)),
+        protocol_weeks=int(a.get("protocol_weeks", 8)),
+        decoder_accuracy_pct=float(a.get("decoder_accuracy_pct", 82.0)),
+    ),
+    "bci_generate_provisional_patent_outline": lambda a: generate_provisional_patent_outline(
+        startup_name=str(a.get("startup_name", "SpikeLink OS")),
+        modality=str(a.get("modality", "intracortical")),
+        core_innovation=str(a.get("core_innovation", "Fail-closed hardware thermal/Shannon interlock coupled to adaptive PCCP neural decoding")),
+        public_disclosure_days_ago=int(a.get("public_disclosure_days_ago", 0)),
+    ),
+    "bci_generate_founder_onboarding_plan": lambda a: generate_founder_onboarding_plan(
+        goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control in ALS patients")),
+        proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
     ),
 }
 

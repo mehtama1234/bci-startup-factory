@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `64` Layer 3 BCI packages · `72` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `67` Layer 3 BCI packages · `75` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -38,10 +38,13 @@
 - `packages/bci_materials/` — `packaging_gate.py`
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
+- `packages/bci_neurorehab/` — `rehab_protocol.py`
+- `packages/bci_onboarding/` — `founder_onboarding.py`
 - `packages/bci_openapi/` — `spec_builder.py`
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
+- `packages/bci_patent_pack/` — `claim_builder.py`
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_pediatric/` — `pediatric_safety.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
@@ -70,7 +73,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 72 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 75 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -146,6 +149,9 @@
 | 70 | `bci_certify_foundry_release` | `release_cert` | Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate. |
 | 71 | `bci_audit_portal_and_routes` | `qa_audit` | Zero-Drift Portal QA Auditor: verifies every navigation link on / has a valid gateway handler, MCP counts are synced, and Truth-in-Evidence banner is present. |
 | 72 | `bci_model_hospital_vac_roi` | `hospital_vac` | Model Hospital Value Analysis Committee (VAC) per-case contribution margin (MS-DRG + CMS NTAP + ICU savings - ASP - OR cost) and hospital adoption approval readiness. |
+| 73 | `bci_design_neurorehab_protocol` | `neurorehab` | Verify Hebbian closed-loop stroke/SCI neuro-rehabilitation contingent feedback latency (<=250 ms), dosage, and projected Fugl-Meyer FMA-UE MCID gain (>=+5.25 pts). |
+| 74 | `bci_generate_provisional_patent_outline` | `patent_ip` | Generate USPTO provisional patent claim architecture (System, Interlock, PCCP), check 35 U.S.C. 102 disclosure bar, and recommend patent vs. trade-secret split. |
+| 75 | `bci_generate_founder_onboarding_plan` | `onboarding` | Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook mapped to exact NeuroForge CLI commands and MCP tools. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

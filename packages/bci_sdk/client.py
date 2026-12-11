@@ -285,6 +285,18 @@ class NeuroForgeClient:
         """Model Hospital Value Analysis Committee (VAC) per-case contribution margin & adoption ROI."""
         return self.call_tool("bci_model_hospital_vac_roi", device_name=device_name, **kwargs)["result"]
 
+    def design_neurorehab(self, device_name: str = "CortexFilm Rehab", **kwargs: Any) -> Dict[str, Any]:
+        """Verify Hebbian closed-loop neuro-rehabilitation latency, dosage, and FMA-UE MCID gain."""
+        return self.call_tool("bci_design_neurorehab_protocol", device_name=device_name, **kwargs)["result"]
+
+    def generate_provisional_patent(self, startup_name: str = "SpikeLink OS", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Generate USPTO provisional patent claim architecture and trade-secret split."""
+        return self.call_tool("bci_generate_provisional_patent_outline", startup_name=startup_name, modality=modality, **kwargs)["result"]
+
+    def generate_onboarding_plan(self, goal_description: str, name: str = "VoxForge BCI") -> Dict[str, Any]:
+        """Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook."""
+        return self.call_tool("bci_generate_founder_onboarding_plan", goal_description=goal_description, proposed_name=name)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
