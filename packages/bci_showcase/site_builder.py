@@ -16,6 +16,14 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
     site_dir.mkdir(parents=True, exist_ok=True)
     (site_dir / ".nojekyll").write_text("", encoding="utf-8")
 
+    # Copy 2.5D architectural illustrations into site/assets/
+    assets_src = FACTORY_ROOT / "docs" / "assets"
+    if assets_src.is_dir():
+        assets_dst = site_dir / "assets"
+        assets_dst.mkdir(parents=True, exist_ok=True)
+        for img in assets_src.glob("*.jpg"):
+            shutil.copyfile(img, assets_dst / img.name)
+
     # Copy White Paper, Master Deck & 1-Pager into static site/
     for src_name, dst_name in (
         ("NEUROFORGE_WHITEPAPER.html", "whitepaper.html"),
@@ -24,7 +32,8 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
     ):
         src = FACTORY_ROOT / "docs" / src_name
         if src.is_file():
-            shutil.copyfile(src, site_dir / dst_name)
+            txt = src.read_text(encoding="utf-8").replace('src="/assets/', 'src="assets/')
+            (site_dir / dst_name).write_text(txt, encoding="utf-8")
 
     audit_path = FACTORY_ROOT / "docs" / "fleet_audit.json"
     audit_rows = []
@@ -68,14 +77,21 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
 </head>
 <body>
   <div class="wrap">
-    <div class="kicker">Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps</div>
-    <h1>NeuroForge OS · End-to-End BCI Startup Factory</h1>
-    <p class="sub">Zero-dependency vertical BCI Venture Factory composing Startup Factory Layer 0 Kernel, SDL-OS Scientific Safety Gates, and NeuroFlow Optical/NFM Physics.</p>
-    <div class="cta">
-      <a class="btn btn-hi" href="whitepaper.html">Read Technical White Paper (PDF)</a>
-      <a class="btn btn-ink" href="deck.html">View 14-Slide Master Deck</a>
-      <a class="btn btn-gh" href="one-pager.html">Read 1-Page Executive Brief</a>
-      <a class="btn btn-gh" href="showcase_manifest.json">Inspect Live Manifest JSON</a>
+    <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;align-items:center;margin-bottom:28px;">
+      <div>
+        <div class="kicker">Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps</div>
+        <h1>NeuroForge OS · End-to-End BCI Startup Factory</h1>
+        <p class="sub">Zero-dependency vertical BCI Venture Factory composing Startup Factory Layer 0 Kernel, SDL-OS Scientific Safety Gates, and NeuroFlow Optical/NFM Physics.</p>
+        <div class="cta">
+          <a class="btn btn-hi" href="whitepaper.html">Read Technical White Paper (PDF)</a>
+          <a class="btn btn-ink" href="deck.html">View 14-Slide Master Deck</a>
+          <a class="btn btn-gh" href="one-pager.html">Read 1-Page Executive Brief</a>
+          <a class="btn btn-gh" href="showcase_manifest.json">Inspect Live Manifest JSON</a>
+        </div>
+      </div>
+      <div style="background:#fbf7f0;border:1px solid #d8cfc0;border-radius:12px;padding:10px;">
+        <img src="assets/bci_hero_25d.jpg" alt="2.5D Architectural Cranial BCI Cutaway" style="width:100%;border-radius:8px;display:block;" />
+      </div>
     </div>
     <div class="kpis">
       <div class="kpi">Reference BCI Startups<strong>{len(audit_rows) or 8}</strong></div>

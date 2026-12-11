@@ -119,10 +119,20 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     * {{ box-sizing: border-box; }}
     body {{ font-family: var(--sans); margin: 0; background: var(--bg); color: var(--ink); padding: 34px 24px 56px; line-height: 1.5; }}
     .wrap {{ max-width: 1200px; margin: 0 auto; }}
-    .hero {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 18px; }}
+    .hero {{ display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; border-bottom: 3px double var(--border); padding-bottom: 22px; margin-bottom: 20px; }}
+    @media (max-width: 860px) {{ .hero {{ grid-template-columns: 1fr; }} }}
+    .hero-art {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: 0 6px 24px rgba(43,38,34,0.08); }}
+    .hero-art img {{ width: 100%; height: auto; border-radius: 8px; display: block; }}
+    .hero-cap {{ font-size: 11.5px; color: var(--ink-muted); margin-top: 7px; display: flex; justify-content: space-between; }}
+    .sme-strip {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 22px; }}
+    .sme {{ background: var(--surface); border: 1px dashed var(--ink-muted); border-radius: 10px; padding: 10px 12px; font-size: 12px; }}
+    .sme.solid {{ border-style: solid; border-color: var(--accent); }}
+    .sme b {{ display: block; font-size: 13px; color: var(--ink); }}
     .kicker {{ font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }}
-    h1 {{ font-family: var(--serif); font-size: 38px; margin: 0 0 6px; font-weight: 600; line-height: 1.12; }}
-    .sub {{ color: var(--ink-muted); margin: 0; font-size: 15.5px; max-width: 780px; }}
+    h1 {{ font-family: var(--serif); font-size: 38px; margin: 0 0 8px; font-weight: 600; line-height: 1.12; }}
+    h1 em {{ font-style: italic; color: var(--accent); }}
+    .sub {{ color: var(--ink-muted); margin: 0 0 14px; font-size: 15.5px; max-width: 680px; }}
+    .hero-controls {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
     .theme-btn {{ background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-weight: 600; cursor: pointer; font-size: 12.5px; }}
     .nav {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }}
     .nav a {{ padding: 7px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; }}
@@ -146,11 +156,34 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <div class="hero">
       <div>
         <div class="kicker">Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps</div>
-        <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
-        <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow Optical/NFM Backbone + 69 Layer 3 BCI Domain Packages &amp; 77 Fail-Closed MCP Tools.</p>
+        <h1>NeuroForge OS · <em>Brain-Computer Interface Foundry</em> ({len(fleet)} Startups Live)</h1>
+        <p class="sub" id="pitch-copy">Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.</p>
+        <div class="hero-controls">
+          <button class="theme-btn" onclick="togglePlainMode()">Plain words &harr; Technical codes</button>
+          <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Light / Dark</button>
+        </div>
       </div>
-      <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Light / Dark</button>
+      <div class="hero-art">
+        <img src="/assets/bci_hero_25d.jpg" alt="2.5D architectural cutaway of cranial BCI sensor assembly" />
+        <div class="hero-cap"><span>Plate I · 2.5D Cranial Interface Cutaway</span><span>In-Silico Model · Scale 1:1</span></div>
+      </div>
     </div>
+    <div class="sme-strip">
+      <div class="sme solid"><b>Checked by computer</b>77 of 77 fail-closed rules passed</div>
+      <div class="sme"><b>Neurosurgeon</b>Waiting on OR &amp; trajectory sign-off</div>
+      <div class="sme"><b>Safety Engineer</b>Waiting on ISO 17025 bench lab</div>
+      <div class="sme"><b>FDA RA / QA</b>Waiting on Q-Sub &amp; IDE filing</div>
+      <div class="sme"><b>Clinical IRB</b>Waiting on human trial approval</div>
+    </div>
+    <script>
+      let techMode = false;
+      function togglePlainMode() {{
+        techMode = !techMode;
+        document.getElementById('pitch-copy').textContent = techMode
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 69 Layer 3 BCI Packages (77 MCP Tools, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
+          : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
+      }}
+    </script>
     <div class="nav">
       <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
       <a class="primary" href="/whitepaper">Technical White Paper (PDF)</a>
@@ -244,6 +277,14 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 op_file = FACTORY_ROOT / "docs" / "ONE_PAGER.html"
                 if op_file.is_file():
                     self._send_bytes(200, op_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path.startswith("/assets/"):
+                asset_name = Path(path).name
+                asset_file = FACTORY_ROOT / "docs" / "assets" / asset_name
+                if asset_file.is_file():
+                    ctype = "image/jpeg" if asset_file.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+                    self._send_bytes(200, asset_file.read_bytes(), ctype)
                     return
 
             if method == "GET" and path == "/whitepaper":
