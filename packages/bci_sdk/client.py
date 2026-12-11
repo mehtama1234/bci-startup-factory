@@ -149,6 +149,14 @@ class NeuroForgeClient:
         """Benchmark a BCI startup head-to-head against the 8 flagship 2026 BCI leaders."""
         return self.call_tool("bci_benchmark_vs_2026_leaders", startup_name=startup_name, modality=modality)["result"]
 
+    def verify_closed_loop_neuromod(self, modality: str = "tfus", refractory_lockout_ms: float = 1000.0) -> Dict[str, Any]:
+        """Verify responsive closed-loop neuromodulation lockout & daily dose bounds."""
+        return self.call_tool("bci_verify_closed_loop_neuromod", modality=modality, refractory_lockout_ms=refractory_lockout_ms)["result"]
+
+    def build_payer_dossier(self, modality: str = "intracortical", qalys_gained_5yr: float = 1.85) -> Dict[str, Any]:
+        """Compute 5-year ICER ($/QALY) and CMS TCET/NTAP payer coverage dossier."""
+        return self.call_tool("bci_build_payer_evidence_dossier", modality=modality, qalys_gained_5yr=qalys_gained_5yr)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

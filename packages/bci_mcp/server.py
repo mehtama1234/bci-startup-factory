@@ -46,6 +46,9 @@ from packages.bci_rehab import simulate_patient_digital_twin
 from packages.bci_interop import export_fhir_and_ieee_p2731
 from packages.bci_robotics import verify_bci_prosthetic_control_loop
 from packages.bci_competitive import benchmark_startup_vs_2026_leaders
+from packages.bci_neuromod import verify_closed_loop_neuromod
+from packages.bci_payer import build_payer_evidence_dossier
+from packages.bci_showcase import build_static_showcase_site
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -87,6 +90,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_export_fhir_and_ieee_p2731", "description": "Export a HIPAA-deidentified HL7 FHIR R4 Observation/DeviceMetric bundle and IEEE P2731 BCI functional model descriptor.", "category": "interop"},
     {"name": "bci_verify_prosthetic_control_loop", "description": "Verify closed-loop BCI-to-robot prosthetic reach trajectory under ISO/TS 15066 velocity/force limits and neural-abstention zero-vel hold.", "category": "robotics"},
     {"name": "bci_benchmark_vs_2026_leaders", "description": "Benchmark a BCI startup head-to-head against Neuralink, Paradromics, Precision, Science, Merge Labs, Nudge, Kernel, and CoMind.", "category": "competitive"},
+    {"name": "bci_verify_closed_loop_neuromod", "description": "Verify responsive closed-loop sense-and-stimulate neuromodulation against refractory lockout (>=500 ms) and daily duty cap (<=15%).", "category": "neuromodulation"},
+    {"name": "bci_build_payer_evidence_dossier", "description": "Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility.", "category": "payer_heor"},
+    {"name": "bci_build_static_showcase_manifest", "description": "Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager.", "category": "showcase"},
 ]
 
 
@@ -261,6 +267,19 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         startup_name=str(a.get("startup_name", "SpikeLink OS")),
         modality=str(a.get("modality", "intracortical")),
     ),
+    "bci_verify_closed_loop_neuromod": lambda a: verify_closed_loop_neuromod(
+        modality=str(a.get("modality", "tfus")),
+        biomarker=str(a.get("biomarker", "subthalamic_beta_burst")),
+        refractory_lockout_ms=float(a.get("refractory_lockout_ms", 1000.0)),
+        pulse_train_duration_ms=float(a.get("pulse_train_duration_ms", 500.0)),
+        triggers_per_hour=float(a.get("triggers_per_hour", 18.0)),
+    ),
+    "bci_build_payer_evidence_dossier": lambda a: build_payer_evidence_dossier(
+        modality=str(a.get("modality", "intracortical")),
+        qalys_gained_5yr=float(a.get("qalys_gained_5yr", 1.85)),
+        annual_caregiver_or_icu_savings_usd=float(a.get("annual_caregiver_or_icu_savings_usd", 18000.0)),
+    ),
+    "bci_build_static_showcase_manifest": lambda _a: build_static_showcase_site(),
 }
 
 

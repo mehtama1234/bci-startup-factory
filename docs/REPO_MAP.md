@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `29` Layer 3 BCI packages · `37` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `32` Layer 3 BCI packages · `40` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -20,7 +20,9 @@
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_mcp/` — `server.py`
+- `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_optimizer/` — `pareto.py`
+- `packages/bci_payer/` — `heor.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
 - `packages/bci_redteam/` — `gauntlet.py`
@@ -30,12 +32,13 @@
 - `packages/bci_scaling/` — `laws.py`
 - `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
+- `packages/bci_showcase/` — `site_builder.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 37 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 40 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -76,6 +79,9 @@
 | 35 | `bci_export_fhir_and_ieee_p2731` | `interop` | Export a HIPAA-deidentified HL7 FHIR R4 Observation/DeviceMetric bundle and IEEE P2731 BCI functional model descriptor. |
 | 36 | `bci_verify_prosthetic_control_loop` | `robotics` | Verify closed-loop BCI-to-robot prosthetic reach trajectory under ISO/TS 15066 velocity/force limits and neural-abstention zero-vel hold. |
 | 37 | `bci_benchmark_vs_2026_leaders` | `competitive` | Benchmark a BCI startup head-to-head against Neuralink, Paradromics, Precision, Science, Merge Labs, Nudge, Kernel, and CoMind. |
+| 38 | `bci_verify_closed_loop_neuromod` | `neuromodulation` | Verify responsive closed-loop sense-and-stimulate neuromodulation against refractory lockout (>=500 ms) and daily duty cap (<=15%). |
+| 39 | `bci_build_payer_evidence_dossier` | `payer_heor` | Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility. |
+| 40 | `bci_build_static_showcase_manifest` | `showcase` | Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

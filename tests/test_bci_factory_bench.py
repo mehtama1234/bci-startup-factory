@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 37-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 40-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 37
+    assert catalog["tool_count"] == 40
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -163,12 +163,20 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert pros_bad["ok"] is True and pros_bad["result"]["safe"] is False
     comp_res = call_mcp_tool("bci_benchmark_vs_2026_leaders", {"startup_name": "BioMerge Lab", "modality": "biohybrid"})
     assert comp_res["ok"] is True and len(comp_res["result"]["all_2026_leaders"]) == 8
+    nm_ok = call_mcp_tool("bci_verify_closed_loop_neuromod", {"modality": "tfus", "refractory_lockout_ms": 1000.0})
+    assert nm_ok["ok"] is True and nm_ok["result"]["safe"] is True
+    nm_bad = call_mcp_tool("bci_verify_closed_loop_neuromod", {"modality": "tfus", "refractory_lockout_ms": 100.0, "triggers_per_hour": 3000.0})
+    assert nm_bad["ok"] is True and nm_bad["result"]["safe"] is False
+    payer_res = call_mcp_tool("bci_build_payer_evidence_dossier", {"modality": "intracortical", "qalys_gained_5yr": 1.85})
+    assert payer_res["ok"] is True and payer_res["result"]["meets_payer_wtp_threshold"] is True
+    show_res = call_mcp_tool("bci_build_static_showcase_manifest", {})
+    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 40
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 37
+    assert len(list_resp["result"]["tools"]) == 40
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -221,7 +229,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 37
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 40
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -294,7 +302,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 37
+                assert local_sdk.list_tools()["tool_count"] == 40
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -312,8 +320,10 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.export_fhir_p2731()["ieee_p2731_descriptor"]["hipaa_safe_harbor_deidentified"] is True
                 assert local_sdk.verify_prosthetic_loop("intracortical", 15.0, True)["safe"] is True
                 assert len(local_sdk.benchmark_vs_leaders("SonoFocus OS", "tfus")["all_2026_leaders"]) == 8
+                assert local_sdk.verify_closed_loop_neuromod("tfus", 1000.0)["safe"] is True
+                assert local_sdk.build_payer_dossier("intracortical", 1.85)["meets_payer_wtp_threshold"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 37
+                assert http_sdk.list_tools()["tool_count"] == 40
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
@@ -371,7 +381,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed Prosthetic Control (ISO/TS 15066), 2026 Leaders Benchmark, 365-Day Patient Twin, HL7 FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-stage Venture Studio, Pareto Co-Design, 14-doc Data Room, SDK, and all 37 MCP tools (HTTP+stdio).")
+    print("[PASS] BCIFactoryBench passed ALL 40 BCI MCP tools (HTTP+stdio), Closed-Loop Neuromod, Payer ICER/QALY, GitHub Pages Showcase, Prosthetics, 2026 Leaders, 365-Day Twin, FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-Stage Venture Studio, Pareto Co-Design, 14-doc Data Room, and SDK.")
 
 
 if __name__ == "__main__":
