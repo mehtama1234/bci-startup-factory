@@ -87,6 +87,8 @@ from packages.bci_onboarding import generate_founder_onboarding_plan
 from packages.bci_arena import run_startup_arena_leaderboard
 from packages.bci_firmware import verify_iec62304_firmware
 from packages.bci_realdata import run_empirical_open_dataset_bench
+from packages.bci_digital_twin import simulate_cohort_digital_twin
+from packages.bci_trial_sim import run_ide_clinical_trial_sim
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -169,6 +171,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_startup_arena_leaderboard", "description": "Rank all 8 NeuroForge OS reference BCI startups head-to-head across safety, ITR, speed-to-revenue, Hospital VAC ROI, reg/cyber, and M&A exit ceiling.", "category": "arena"},
     {"name": "bci_verify_iec62304_firmware", "description": "Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader.", "category": "firmware"},
     {"name": "bci_run_empirical_open_dataset_bench", "description": "Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark.", "category": "empirical_data"},
+    {"name": "bci_simulate_cohort_digital_twin", "description": "Simulate an N-patient longitudinal BCI cohort (12-36 mo) with glial scar impedance Z(t), micro-motion SNR decay, PCCP recalibration burden, and Kaplan-Meier survival.", "category": "digital_twin"},
+    {"name": "bci_run_ide_clinical_trial", "description": "Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness.", "category": "clinical_trial"},
 ]
 
 
@@ -642,6 +646,25 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         signed_ab_rollback_bootloader=bool(a.get("signed_ab_rollback_bootloader", True)),
     ),
     "bci_run_empirical_open_dataset_bench": lambda _a: run_empirical_open_dataset_bench(),
+    "bci_simulate_cohort_digital_twin": lambda a: simulate_cohort_digital_twin(
+        modality=str(a.get("modality", "endovascular")),
+        cohort_size=int(a.get("cohort_size", 30)),
+        follow_up_months=int(a.get("follow_up_months", 24)),
+        glial_rate_multiplier=float(a.get("glial_rate_multiplier", 1.0)),
+        pccp_auto_recalibration=bool(a.get("pccp_auto_recalibration", True)),
+        inject_sae_burst=bool(a.get("inject_sae_burst", False)),
+        seed=int(a.get("seed", 2026)),
+    ),
+    "bci_run_ide_clinical_trial": lambda a: run_ide_clinical_trial_sim(
+        startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
+        modality=str(a.get("modality", "endovascular")),
+        cohort_size=int(a.get("cohort_size", 36)),
+        follow_up_months=int(a.get("follow_up_months", 24)),
+        fda_safety_pg_pct=float(a.get("fda_safety_performance_goal_pct", 85.0)),
+        glial_rate_multiplier=float(a.get("glial_rate_multiplier", 1.0)),
+        pccp_auto_recalibration=bool(a.get("pccp_auto_recalibration", True)),
+        inject_sae_burst=bool(a.get("inject_sae_burst", False)),
+    ),
 }
 
 

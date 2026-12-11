@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `70` Layer 3 BCI packages · `78` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `72` Layer 3 BCI packages · `80` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -16,6 +16,7 @@
 - `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
+- `packages/bci_digital_twin/` — `twin.py`
 - `packages/bci_diversity/` — `depict_act_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
@@ -75,8 +76,9 @@
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
+- `packages/bci_trial_sim/` — `trial.py`
 
-## 2. All 78 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 80 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -158,6 +160,8 @@
 | 76 | `bci_run_startup_arena_leaderboard` | `arena` | Rank all 8 NeuroForge OS reference BCI startups head-to-head across safety, ITR, speed-to-revenue, Hospital VAC ROI, reg/cyber, and M&A exit ceiling. |
 | 77 | `bci_verify_iec62304_firmware` | `firmware` | Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader. |
 | 78 | `bci_run_empirical_open_dataset_bench` | `empirical_data` | Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark. |
+| 79 | `bci_simulate_cohort_digital_twin` | `digital_twin` | Simulate an N-patient longitudinal BCI cohort (12-36 mo) with glial scar impedance Z(t), micro-motion SNR decay, PCCP recalibration burden, and Kaplan-Meier survival. |
+| 80 | `bci_run_ide_clinical_trial` | `clinical_trial` | Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 9 Complete)
 

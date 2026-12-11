@@ -180,11 +180,13 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 69 Layer 3 BCI Packages (77 MCP Tools, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 72 Layer 3 BCI Packages (80 MCP Tools, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/clinical-twin">Clinical Digital Twin &amp; IDE Trial</a>
+      <a class="primary" href="/bci-ops/venture-studio">5-Agent Autonomous Venture Studio</a>
       <a class="primary" href="/bci-ops/3d-model">Rotatable 3D Cranial Model</a>
       <a class="primary" href="/bci-ops/interactive-lab">2.5D Cutaway &amp; Physics Levers</a>
       <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
@@ -215,7 +217,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (78 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (80 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -299,6 +301,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 m3d_file = FACTORY_ROOT / "docs" / "MODEL_3D.html"
                 if m3d_file.is_file():
                     self._send_bytes(200, m3d_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/clinical-twin":
+                ct_file = FACTORY_ROOT / "docs" / "CLINICAL_TWIN.html"
+                if ct_file.is_file():
+                    self._send_bytes(200, ct_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/venture-studio":
+                vs_file = FACTORY_ROOT / "docs" / "VENTURE_STUDIO.html"
+                if vs_file.is_file():
+                    self._send_bytes(200, vs_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/bci-ops/interactive-lab":
@@ -1955,7 +1969,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>78</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>80</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
@@ -2062,7 +2076,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(200, list_mcp_tools())
                 return
 
-            if method == "POST" and path == "/mcp/call":
+            if method == "POST" and path in ("/mcp/call", "/api/mcp/call"):
                 tool_name = str(body_dict.get("tool", ""))
                 tool_args = body_dict.get("arguments") or {}
                 try:
