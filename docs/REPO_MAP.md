@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `32` Layer 3 BCI packages · `40` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `33` Layer 3 BCI packages · `41` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -9,6 +9,7 @@
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_competitive/` — `landscape.py`
+- `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_ethics/` — `neurorights.py`
@@ -38,7 +39,7 @@
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 40 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 41 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -82,6 +83,7 @@
 | 38 | `bci_verify_closed_loop_neuromod` | `neuromodulation` | Verify responsive closed-loop sense-and-stimulate neuromodulation against refractory lockout (>=500 ms) and daily duty cap (<=15%). |
 | 39 | `bci_build_payer_evidence_dossier` | `payer_heor` | Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility. |
 | 40 | `bci_build_static_showcase_manifest` | `showcase` | Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager. |
+| 41 | `bci_replay_public_dataset_benchmark` | `datasets` | Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

@@ -49,6 +49,7 @@ from packages.bci_competitive import benchmark_startup_vs_2026_leaders
 from packages.bci_neuromod import verify_closed_loop_neuromod
 from packages.bci_payer import build_payer_evidence_dossier
 from packages.bci_showcase import build_static_showcase_site
+from packages.bci_datasets import replay_public_dataset_benchmark
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -93,6 +94,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_closed_loop_neuromod", "description": "Verify responsive closed-loop sense-and-stimulate neuromodulation against refractory lockout (>=500 ms) and daily duty cap (<=15%).", "category": "neuromodulation"},
     {"name": "bci_build_payer_evidence_dossier", "description": "Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility.", "category": "payer_heor"},
     {"name": "bci_build_static_showcase_manifest", "description": "Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager.", "category": "showcase"},
+    {"name": "bci_replay_public_dataset_benchmark", "description": "Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt.", "category": "datasets"},
 ]
 
 
@@ -280,6 +282,9 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         annual_caregiver_or_icu_savings_usd=float(a.get("annual_caregiver_or_icu_savings_usd", 18000.0)),
     ),
     "bci_build_static_showcase_manifest": lambda _a: build_static_showcase_site(),
+    "bci_replay_public_dataset_benchmark": lambda a: replay_public_dataset_benchmark(
+        dataset_id=str(a.get("dataset_id", "openneuro_ds006545")),
+    ),
 }
 
 

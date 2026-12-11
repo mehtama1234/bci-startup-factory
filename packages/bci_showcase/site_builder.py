@@ -69,7 +69,7 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
     <div class="kpis">
       <div class="kpi">Reference BCI Startups<strong>{len(audit_rows) or 8}</strong></div>
       <div class="kpi">Layer 3 BCI Packages<strong>{len(bci_pkgs)}</strong></div>
-      <div class="kpi">BCI MCP Tools<strong>40</strong></div>
+      <div class="kpi">BCI MCP Tools<strong>41</strong></div>
       <div class="kpi">Signed Data Room Docs<strong>14 / Startup</strong></div>
     </div>
     <h2>Verified 8-Startup BCI Portfolio Snapshot</h2>
@@ -87,7 +87,7 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
         "schema": "neuroforge-static-showcase.v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "bci_packages_count": len(bci_pkgs),
-        "mcp_tools_count": 40,
+        "mcp_tools_count": 41,
         "startups_count": len(audit_rows) or 8,
         "files": ["index.html", "deck.html", "one-pager.html", "showcase_manifest.json", ".nojekyll"],
     }

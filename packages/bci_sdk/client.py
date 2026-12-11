@@ -157,6 +157,10 @@ class NeuroForgeClient:
         """Compute 5-year ICER ($/QALY) and CMS TCET/NTAP payer coverage dossier."""
         return self.call_tool("bci_build_payer_evidence_dossier", modality=modality, qalys_gained_5yr=qalys_gained_5yr)["result"]
 
+    def replay_public_dataset(self, dataset_id: str = "openneuro_ds006545") -> Dict[str, Any]:
+        """Validate and replay an OpenNeuro/DANDI public neurotech dataset benchmark."""
+        return self.call_tool("bci_replay_public_dataset_benchmark", dataset_id=dataset_id)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
