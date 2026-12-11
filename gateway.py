@@ -144,10 +144,11 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; 70-Tool Cert</a>
+      <a href="/bci-ops/vac" style="background:#1e40af;color:#dbeafe;">Hospital VAC ROI &amp; Portal QA</a>
+      <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (70 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (72 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -770,6 +771,58 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/vac":
+                vac_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Hospital VAC ROI &amp; Zero-Drift Portal QA</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 360px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Hospital Value Analysis Committee (VAC) ROI &amp; Zero-Drift Portal QA</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Live Docs</a> · MS-DRG + CMS NTAP Hospital Margin + Automated Zero-Broken-Link Portal Audit</p>
+  <div class="bar">
+    <button onclick="runVac('nominal')">Run Positive-Margin Hospital VAC Case (APPROVE)</button>
+    <button class="warn" onclick="runVac('loss')">Inject Overpriced ASP ($85K) w/o NTAP (VAC REJECT)</button>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>1. Hospital VAC ROI Model (MCP #72) <span id="v-b" class="badge"></span></h3><pre id="v-o"></pre></div>
+    <div class="panel"><h3>2. Zero-Drift Portal QA Audit (MCP #71) <span id="q-b" class="badge"></span></h3><pre id="q-o"></pre></div>
+  </div>
+</div>
+<script>
+  async function runVac(kind) {
+    let args = { device_asp_usd: 42000, ms_drg_reimbursement_usd: 34000, cms_ntap_addon_usd: 27300, or_hours: 2.2 };
+    if (kind === 'loss') { args.device_asp_usd = 85000; args.cms_ntap_addon_usd = 0; }
+    const [r1, r2] = await Promise.all([
+      fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_model_hospital_vac_roi', arguments: args }) }),
+      fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_audit_portal_and_routes', arguments: {} }) }),
+    ]);
+    const d1 = (await r1.json()).result;
+    const d2 = (await r2.json()).result;
+    const vb = document.getElementById('v-b');
+    vb.className = 'badge ' + (d1.vac_approved ? 'pass' : 'fail');
+    vb.textContent = d1.verdict;
+    const qb = document.getElementById('q-b');
+    qb.className = 'badge ' + (d2.passed ? 'pass' : 'fail');
+    qb.textContent = `${d2.verdict} (${d2.portal_nav_links_checked} links)`;
+    document.getElementById('v-o').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('q-o').textContent = JSON.stringify(d2, null, 2);
+  }
+  runVac('nominal');
+</script></body></html>"""
+                self._send_bytes(200, vac_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/quantum-spine":
                 qs_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Quantum OPM-MEG, Brain-Spine Bridge &amp; 70-Tool Release Certifier</title>
@@ -1249,7 +1302,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   .ep code { color: #34d399; font-weight: 700; }
   a { color: #7dd3fc; text-decoration: none; }
 </style></head><body><div class="wrap">
-  <h1>NeuroForge OS · Interactive OpenAPI 3.1 &amp; 52-Tool MCP Explorer</h1>
+  <h1>NeuroForge OS · Interactive OpenAPI 3.1 &amp; Live BCI MCP Explorer</h1>
   <p><a href="/">← Portal</a> · <a href="/api/openapi.json">Download OpenAPI 3.1.0 JSON</a> · <a href="/mcp/tools">Raw MCP Catalog JSON</a> · Zero External CDN Dependencies</p>
   <div class="grid">
     <div class="panel">
@@ -1257,7 +1310,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
       <div id="eps">Loading OpenAPI spec...</div>
     </div>
     <div class="panel">
-      <h3>Live 52-Tool BCI MCP Runner (POST /mcp/call)</h3>
+      <h3>Live BCI MCP Runner (POST /mcp/call)</h3>
       <select id="tool-sel"></select>
       <div id="tool-desc" style="font-size:12px;color:#9fb0d4;margin:8px 0;"></div>
       <textarea id="tool-args" rows="4">{}</textarea>
@@ -1699,7 +1752,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>70</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>72</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

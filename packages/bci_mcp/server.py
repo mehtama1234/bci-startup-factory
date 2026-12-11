@@ -79,6 +79,8 @@ from packages.bci_opm_meg import verify_opm_meg_wearable
 from packages.bci_spinal import verify_brain_spine_bridge
 from packages.bci_insurance import model_clinical_trial_insurance
 from packages.bci_certifier import certify_foundry_release
+from packages.bci_qa import audit_portal_and_routes
+from packages.bci_hospital_vac import model_hospital_vac_roi
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -153,6 +155,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_brain_spine_bridge", "description": "Verify Brain-Spine Interface (BSI) cortical-to-epidural motor bridge: gait latency (<=100 ms), spinal charge density (<=30 uC/cm^2), and autonomic dysreflexia BP halt watchdog.", "category": "brain_spine"},
     {"name": "bci_model_clinical_trial_insurance", "description": "Model IRB-mandated BCI clinical trial liability insurance premiums ($5M-$10M aggregate) and ring-fenced post-trial explant escrow reserves.", "category": "insurance_escrow"},
     {"name": "bci_certify_foundry_release", "description": "Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate.", "category": "release_cert"},
+    {"name": "bci_audit_portal_and_routes", "description": "Zero-Drift Portal QA Auditor: verifies every navigation link on / has a valid gateway handler, MCP counts are synced, and Truth-in-Evidence banner is present.", "category": "qa_audit"},
+    {"name": "bci_model_hospital_vac_roi", "description": "Model Hospital Value Analysis Committee (VAC) per-case contribution margin (MS-DRG + CMS NTAP + ICU savings - ASP - OR cost) and hospital adoption approval readiness.", "category": "hospital_vac"},
 ]
 
 
@@ -582,6 +586,18 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         explant_escrow_funded=bool(a.get("explant_escrow_funded", True)),
     ),
     "bci_certify_foundry_release": lambda _a: certify_foundry_release(),
+    "bci_audit_portal_and_routes": lambda _a: audit_portal_and_routes(),
+    "bci_model_hospital_vac_roi": lambda a: model_hospital_vac_roi(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        device_asp_usd=float(a.get("device_asp_usd", 42000.0)),
+        ms_drg_reimbursement_usd=float(a.get("ms_drg_reimbursement_usd", 34000.0)),
+        cms_ntap_addon_usd=float(a.get("cms_ntap_addon_usd", 27300.0)),
+        or_hours=float(a.get("or_hours", 2.2)),
+        or_cost_per_hour_usd=float(a.get("or_cost_per_hour_usd", 3800.0)),
+        icu_and_readmission_savings_usd=float(a.get("icu_and_readmission_savings_usd", 6500.0)),
+        annual_hospital_cases=int(a.get("annual_hospital_cases", 24)),
+    ),
 }
 
 

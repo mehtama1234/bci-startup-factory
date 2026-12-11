@@ -274,8 +274,16 @@ class NeuroForgeClient:
         return self.call_tool("bci_model_clinical_trial_insurance", device_name=device_name, modality=modality, **kwargs)["result"]
 
     def certify_foundry_release(self) -> Dict[str, Any]:
-        """Run the master 70-tool NeuroForge OS release certification sweep."""
+        """Run the master NeuroForge OS release certification sweep."""
         return self.call_tool("bci_certify_foundry_release")["result"]
+
+    def audit_portal_qa(self) -> Dict[str, Any]:
+        """Audit gateway portal links, MCP count sync, and Truth-in-Evidence banner."""
+        return self.call_tool("bci_audit_portal_and_routes")["result"]
+
+    def model_hospital_vac_roi(self, device_name: str = "SpikeLink-1024", **kwargs: Any) -> Dict[str, Any]:
+        """Model Hospital Value Analysis Committee (VAC) per-case contribution margin & adoption ROI."""
+        return self.call_tool("bci_model_hospital_vac_roi", device_name=device_name, **kwargs)["result"]
 
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:

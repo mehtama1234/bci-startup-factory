@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `62` Layer 3 BCI packages · `70` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `64` Layer 3 BCI packages · `72` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -27,6 +27,7 @@
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hil/` — `bench_verifier.py`
+- `packages/bci_hospital_vac/` — `vac_roi.py`
 - `packages/bci_human_factors/` — `usability_gate.py`
 - `packages/bci_insurance/` — `trial_liability_actuary.py`
 - `packages/bci_interop/` — `standards.py`
@@ -49,6 +50,7 @@
 - `packages/bci_portfolio/` — `venture_allocator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
+- `packages/bci_qa/` — `portal_auditor.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
@@ -68,7 +70,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 70 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 72 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -142,6 +144,8 @@
 | 68 | `bci_verify_brain_spine_bridge` | `brain_spine` | Verify Brain-Spine Interface (BSI) cortical-to-epidural motor bridge: gait latency (<=100 ms), spinal charge density (<=30 uC/cm^2), and autonomic dysreflexia BP halt watchdog. |
 | 69 | `bci_model_clinical_trial_insurance` | `insurance_escrow` | Model IRB-mandated BCI clinical trial liability insurance premiums ($5M-$10M aggregate) and ring-fenced post-trial explant escrow reserves. |
 | 70 | `bci_certify_foundry_release` | `release_cert` | Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate. |
+| 71 | `bci_audit_portal_and_routes` | `qa_audit` | Zero-Drift Portal QA Auditor: verifies every navigation link on / has a valid gateway handler, MCP counts are synced, and Truth-in-Evidence banner is present. |
+| 72 | `bci_model_hospital_vac_roi` | `hospital_vac` | Model Hospital Value Analysis Committee (VAC) per-case contribution margin (MS-DRG + CMS NTAP + ICU savings - ASP - OR cost) and hospital adoption approval readiness. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 
