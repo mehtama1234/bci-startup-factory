@@ -54,6 +54,8 @@ from packages.bci_hil import run_hil_bench_verification
 from packages.bci_manufacturing import verify_cleanroom_dhr_release
 from packages.bci_telemetry import verify_wireless_rf_and_power
 from packages.bci_postmarket import run_postmarket_vigilance
+from packages.bci_preclinical import design_glp_preclinical_study
+from packages.bci_clinical_ops import verify_clinical_site_readiness
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -103,6 +105,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_cleanroom_dhr_release", "description": "Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release.", "category": "manufacturing"},
     {"name": "bci_verify_wireless_rf_and_power", "description": "Verify implantable BCI RF link margin (MICS/BLE/UWB), on-chip compression vs. bitrate capacity, battery autonomy (>=12h), inductive charging bioheat (<=2.0 C), and FCC 1g Head SAR (<=1.6 W/kg).", "category": "telemetry"},
     {"name": "bci_run_postmarket_vigilance", "description": "Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions.", "category": "postmarket"},
+    {"name": "bci_design_glp_preclinical_study", "description": "Verify FDA 21 CFR Part 58 GLP large-animal study design and ISO 10993-6 neuro-histopathology bounds (GFAP <=100 um, Iba1 <=2.0, NeuN >=75%, zero lesions).", "category": "preclinical"},
+    {"name": "bci_verify_clinical_site_readiness", "description": "Verify hospital Site Initiation Visit (SIV) & FPI readiness: FDA IDE, IRB, 21 CFR Part 11 eCRF, >=3 surgeon OR dry-runs (RMSE <=1.5 mm), OR EMI <=5 uV, and ICH E6(R3) GCP.", "category": "clinical_ops"},
 ]
 
 
@@ -350,6 +354,30 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         serious_injury_or_explant_events=int(a.get("serious_injury_or_explant_events", 0)),
         malfunction_without_injury_events=int(a.get("malfunction_without_injury_events", 1)),
         thermal_or_unsafe_actuation_cluster=int(a.get("thermal_or_unsafe_actuation_cluster", 0)),
+    ),
+    "bci_design_glp_preclinical_study": lambda a: design_glp_preclinical_study(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        chronic_duration_days=int(a.get("chronic_duration_days", 180)),
+        cohort_n=int(a.get("cohort_n", 12)),
+        glp_21_cfr_58_compliant=bool(a.get("glp_21_cfr_58_compliant", True)),
+        iacuc_approved=bool(a.get("iacuc_approved", True)),
+        gfap_sheath_um=float(a.get("gfap_sheath_um", 52.0)),
+        iba1_score_0_to_4=float(a.get("iba1_score_0_to_4", 1.2)),
+        neun_preservation_pct=float(a.get("neun_preservation_pct", 88.0)),
+        hemorrhage_or_necrosis_events=int(a.get("hemorrhage_or_necrosis_events", 0)),
+    ),
+    "bci_verify_clinical_site_readiness": lambda a: verify_clinical_site_readiness(
+        site_name=str(a.get("site_name", "UCSF Parnassus Neuro-OR")),
+        modality=str(a.get("modality", "intracortical")),
+        fda_ide_letter_on_file=bool(a.get("fda_ide_letter_on_file", True)),
+        irb_approved=bool(a.get("irb_approved", True)),
+        ecrf_21_cfr_11_validated=bool(a.get("ecrf_21_cfr_11_validated", True)),
+        surgeon_dry_runs_completed=int(a.get("surgeon_dry_runs_completed", 4)),
+        dry_run_targeting_rmse_mm=float(a.get("dry_run_targeting_rmse_mm", 0.85)),
+        or_emi_noise_floor_uv_rms=float(a.get("or_emi_noise_floor_uv_rms", 2.4)),
+        gcp_ich_e6_certified=bool(a.get("gcp_ich_e6_certified", True)),
+        dsmb_charter_signed=bool(a.get("dsmb_charter_signed", True)),
     ),
 }
 

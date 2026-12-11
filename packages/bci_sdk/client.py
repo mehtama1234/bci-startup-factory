@@ -177,6 +177,14 @@ class NeuroForgeClient:
         """Run post-market BCI fleet surveillance and FDA 21 CFR Part 803 MDR / CAPA triage."""
         return self.call_tool("bci_run_postmarket_vigilance", device_name=device_name, modality=modality, **kwargs)["result"]
 
+    def design_glp_preclinical(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Verify FDA 21 CFR Part 58 GLP large-animal study & ISO 10993-6 histopathology."""
+        return self.call_tool("bci_design_glp_preclinical_study", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def verify_clinical_site(self, site_name: str = "UCSF Parnassus Neuro-OR", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Verify hospital SIV/FPI clinical site readiness (IRB, 21 CFR 11 eCRF, OR dry-runs)."""
+        return self.call_tool("bci_verify_clinical_site_readiness", site_name=site_name, modality=modality, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

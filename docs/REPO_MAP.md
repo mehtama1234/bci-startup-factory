@@ -1,13 +1,14 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `37` Layer 3 BCI packages · `45` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `39` Layer 3 BCI packages · `47` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_clinical/` — `efs_sim.py`
+- `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_competitive/` — `landscape.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
@@ -29,6 +30,7 @@
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
+- `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
@@ -43,7 +45,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 45 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 47 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -92,6 +94,8 @@
 | 43 | `bci_verify_cleanroom_dhr_release` | `manufacturing` | Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release. |
 | 44 | `bci_verify_wireless_rf_and_power` | `telemetry` | Verify implantable BCI RF link margin (MICS/BLE/UWB), on-chip compression vs. bitrate capacity, battery autonomy (>=12h), inductive charging bioheat (<=2.0 C), and FCC 1g Head SAR (<=1.6 W/kg). |
 | 45 | `bci_run_postmarket_vigilance` | `postmarket` | Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions. |
+| 46 | `bci_design_glp_preclinical_study` | `preclinical` | Verify FDA 21 CFR Part 58 GLP large-animal study design and ISO 10993-6 neuro-histopathology bounds (GFAP <=100 um, Iba1 <=2.0, NeuN >=75%, zero lesions). |
+| 47 | `bci_verify_clinical_site_readiness` | `clinical_ops` | Verify hospital Site Initiation Visit (SIV) & FPI readiness: FDA IDE, IRB, 21 CFR Part 11 eCRF, >=3 surgeon OR dry-runs (RMSE <=1.5 mm), OR EMI <=5 uV, and ICH E6(R3) GCP. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

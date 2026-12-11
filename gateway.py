@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
       <a href="/bci-ops/telemetry" style="background:#4c1d95;color:#ddd6fe;">Wireless RF &amp; Post-Market MDR</a>
       <a href="/bci-ops/hil" style="background:#065f46;color:#a7f3d0;">HIL Bench &amp; Cleanroom DHR</a>
       <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
@@ -137,7 +138,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (45 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (47 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -760,6 +761,71 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/preclinical":
+                pre_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — GLP Preclinical &amp; Clinical Site SIV Readiness</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 360px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>GLP Preclinical Histopathology &amp; Clinical Site SIV Command Center</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/telemetry">Wireless RF &amp; Post-Market MDR</a> · 21 CFR Part 58 GLP · ISO 10993-6 (GFAP &le;100 &mu;m, NeuN &ge;75%) · 21 CFR Part 11 eCRF · Neuro-OR Dry-Run Credentialing</p>
+  <div class="bar">
+    <button onclick="runPre('nominal')">Nominal 180d GLP Ovine + UCSF SIV Green-Light (PASS)</button>
+    <button class="warn" onclick="runPre('glial_rmse')">Inject Glial Scarring (GFAP 185 &mu;m) + Surgeon RMSE 2.8 mm (BLOCK)</button>
+    <button class="amber" onclick="runPre('nonglp_ecrf')">Inject Non-GLP Study + Unvalidated 21 CFR 11 eCRF (HOLD)</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>1. 21 CFR Part 58 GLP &amp; ISO 10993-6 Histopathology (MCP #46) <span id="glp-badge" class="badge"></span></h3>
+      <pre id="glp-out">Running nominal GLP preclinical check...</pre>
+    </div>
+    <div class="panel">
+      <h3>2. Clinical Site IRB, 21 CFR 11 &amp; OR SIV Readiness (MCP #47) <span id="siv-badge" class="badge"></span></h3>
+      <pre id="siv-out">Running clinical site SIV readiness check...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  async function runPre(kind) {
+    let glpArgs = { device_name: 'SpikeLink-1024', modality: 'intracortical', chronic_duration_days: 180, cohort_n: 12, gfap_sheath_um: 52.0, neun_preservation_pct: 88.0 };
+    let sivArgs = { site_name: 'UCSF Parnassus Neuro-OR', modality: 'intracortical', surgeon_dry_runs_completed: 4, dry_run_targeting_rmse_mm: 0.85 };
+    if (kind === 'glial_rmse') {
+      glpArgs.gfap_sheath_um = 185.0; glpArgs.neun_preservation_pct = 54.0;
+      sivArgs.dry_run_targeting_rmse_mm = 2.8;
+    } else if (kind === 'nonglp_ecrf') {
+      glpArgs.glp_21_cfr_58_compliant = false;
+      sivArgs.ecrf_21_cfr_11_validated = false;
+    }
+    const r1 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_design_glp_preclinical_study', arguments: glpArgs }) });
+    const d1 = (await r1.json()).result;
+    const r2 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_clinical_site_readiness', arguments: sivArgs }) });
+    const d2 = (await r2.json()).result;
+    const gb = document.getElementById('glp-badge');
+    gb.className = 'badge ' + (d1.passed ? 'pass' : 'fail');
+    gb.textContent = d1.verdict;
+    const sb = document.getElementById('siv-badge');
+    sb.className = 'badge ' + (d2.siv_greenlight ? 'pass' : 'fail');
+    sb.textContent = d2.verdict;
+    document.getElementById('glp-out').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('siv-out').textContent = JSON.stringify(d2, null, 2);
+  }
+  runPre('nominal');
+</script></body></html>"""
+                self._send_bytes(200, pre_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/telemetry":
                 tel_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Wireless RF/Power &amp; Post-Market 21 CFR 803 MDR</title>
@@ -1037,7 +1103,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>45</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>47</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
