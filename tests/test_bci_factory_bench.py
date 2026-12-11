@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 23-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 25-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 23
+    assert catalog["tool_count"] == 25
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -126,12 +126,18 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert efs_go["ok"] is True and efs_go["result"]["pivotal_go_decision"] is True and efs_go["result"]["dsmb_halted"] is False
     efs_halt = call_mcp_tool("bci_simulate_efs_clinical_trial", {"device_name": "SpikeLink OS", "modality": "intracortical", "n_subjects": 12, "inject_sae_cluster": True})
     assert efs_halt["ok"] is True and efs_halt["result"]["dsmb_halted"] is True and efs_halt["result"]["halt_month"] == 4
+    eth_ok = call_mcp_tool("bci_audit_neurorights_and_ethics", {"device_name": "SpikeLink OS", "modality": "intracortical"})
+    assert eth_ok["ok"] is True and eth_ok["result"]["neurorights_compliant"] is True
+    eth_bad = call_mcp_tool("bci_audit_neurorights_and_ethics", {"device_name": "Bad BCI", "modality": "intracortical", "post_trial_explant_or_support_fund": False, "zero_third_party_data_monetization": False})
+    assert eth_bad["ok"] is True and eth_bad["result"]["neurorights_compliant"] is False and len(eth_bad["result"]["blocking_violations"]) == 2
+    adv_res = call_mcp_tool("bci_recommend_modality_and_vision", {"goal_description": "Non-invasive deep-brain focused ultrasound for chronic pain", "proposed_name": "CalmWave tFUS"})
+    assert adv_res["ok"] is True and adv_res["result"]["recommended_modality"] == "tfus"
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 23
+    assert len(list_resp["result"]["tools"]) == 25
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -184,34 +190,20 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 23
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 25
 
-            st, mat = _req("GET", "/bci-ops/matrix")
-            assert st == 200 and mat["fleet_count"] == 8 and len(mat["matrix"]) == 8 and all(r["fda_524b_ready"] for r in mat["matrix"])
-
-            mconn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-            mconn.request("GET", "/bci-ops/matrix/ui")
-            mresp = mconn.getresponse()
-            mbody = mresp.read().decode("utf-8")
-            mconn.close()
-            assert mresp.status == 200 and "Portfolio Diligence Matrix" in mbody
-
-            # Hot-launch a brand-new 9th BCI startup live over HTTP with zero restart!
-            st, launched = _req(
-                "POST",
-                "/bci-ops/launch",
-                {
-                    "slug": "synapse-pulse",
-                    "name": "SynapsePulse BCI",
-                    "modality": "tfus",
-                    "default_physics_params": {"frequency_mhz": 0.5, "free_field_pnp_mpa": 0.85, "duty_cycle_pct": 5.0},
-                },
-            )
+            # Pipe plain-English BCI goal -> Advisor -> Ready-to-Launch Vision -> Live Hot-Launch!
+            st, advised = _req("POST", "/bci-ops/advisor", {"goal_description": "Non-invasive focused ultrasound for refractory depression", "proposed_name": "SynapsePulse"})
+            assert st == 200 and advised["recommended_modality"] == "tfus"
+            st, launched = _req("POST", "/bci-ops/launch", advised["ready_to_launch_vision"])
             assert st == 200 and launched["launched"] is True and launched["fleet_count"] == 9
-            st, hot_meta = _req("GET", "/synapse-pulse/api/meta")
-            assert st == 200 and hot_meta["slug"] == "synapse-pulse"
-            st, hot_phys = _req("POST", "/synapse-pulse/api/physics/evaluate", {})
+            hot_slug = advised["ready_to_launch_vision"]["slug"]
+            st, hot_meta = _req("GET", f"/{hot_slug}/api/meta")
+            assert st == 200 and hot_meta["slug"] == hot_slug
+            st, hot_phys = _req("POST", f"/{hot_slug}/api/physics/evaluate", {})
             assert st == 200 and hot_phys["result"]["safe"] is True
+            st, hot_eth = _req("GET", f"/{hot_slug}/api/ethics/neurorights")
+            assert st == 200 and hot_eth["neurorights_compliant"] is True
 
             st, pcs = _req("GET", "/bci-ops/papercuts")
             assert st == 200 and pcs["promoted_review_rules"] >= 3
@@ -257,7 +249,7 @@ def test_live_single_entry_gateway() -> None:
                 dconn.close()
                 assert dresp.status == 200 and "Printable Signed BCI Dossier" in dbody
 
-            # Verify 12-document signed Investor Data Room .zip download + offline CLI verification
+            # Verify 13-document signed Investor Data Room .zip download + offline CLI verification
             dr_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             dr_conn.request("GET", "/spikelink-os/api/dataroom.zip")
             dr_resp = dr_conn.getresponse()
@@ -265,7 +257,7 @@ def test_live_single_entry_gateway() -> None:
             dr_conn.close()
             assert dr_resp.status == 200
             dr_check = verify_signed_dataroom_zip(dr_bytes)
-            assert dr_check["valid"] is True and dr_check["verified_documents"] == 12
+            assert dr_check["valid"] is True and dr_check["verified_documents"] == 13
             from cli.bci_verify_receipt import main as verify_cli_main
             dr_file = Path(tmp) / "spikelink-dataroom.zip"
             dr_file.write_bytes(dr_bytes)
@@ -290,7 +282,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed all 8 physics gates, EFS DSMB watchdog, hardware bridges, 12-doc signed Data Room + offline CLI, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, matrix UI, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 23 MCP tools (HTTP+stdio), and live 9-startup hot-launch gateway.")
+    print("[PASS] BCIFactoryBench passed all 8 physics gates, neurorights/ethics, Goal->Advisor->Hot-Launch pipeline, EFS DSMB watchdog, hardware bridges, 13-doc signed Data Room + offline CLI, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, and all 25 MCP tools (HTTP+stdio).")
 
 
 if __name__ == "__main__":

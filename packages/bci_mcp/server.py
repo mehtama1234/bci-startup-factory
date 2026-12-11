@@ -32,6 +32,8 @@ from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
 from packages.bci_hardware import export_hardware_bridge_config
 from packages.bci_clinical import simulate_efs_clinical_trial
+from packages.bci_ethics import audit_neurorights_and_ethics
+from packages.bci_advisor import recommend_bci_modality_and_vision
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -59,6 +61,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_plan_talent_and_org", "description": "Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings.", "category": "talent"},
     {"name": "bci_export_hardware_bridge", "description": "Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs.", "category": "hardware"},
     {"name": "bci_simulate_efs_clinical_trial", "description": "Simulate a 12-month Early Feasibility Study (EFS) cohort with monthly efficacy, PCCP recalibrations, and DSMB SAE stopping watchdog.", "category": "clinical"},
+    {"name": "bci_audit_neurorights_and_ethics", "description": "Audit neural data privacy (CA/CO statutes, EU AI Act High-Risk, HIPAA), cognitive mute switch, and post-trial explant escrow.", "category": "ethics"},
+    {"name": "bci_recommend_modality_and_vision", "description": "Recommend optimal BCI modality, NFM, regulatory path, FIH budget, and a ready-to-launch vision spec from a plain-English goal.", "category": "advisor"},
 ]
 
 
@@ -163,6 +167,19 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         n_subjects=int(a.get("n_subjects", 10)),
         months=int(a.get("months", 12)),
         inject_sae_cluster=bool(a.get("inject_sae_cluster", False)),
+    ),
+    "bci_audit_neurorights_and_ethics": lambda a: audit_neurorights_and_ethics(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
+        edge_only_raw_neural_data=bool(a.get("edge_only_raw_neural_data", True)),
+        cognitive_mute_switch=bool(a.get("cognitive_mute_switch", True)),
+        revocable_consent_ledger=bool(a.get("revocable_consent_ledger", True)),
+        post_trial_explant_or_support_fund=bool(a.get("post_trial_explant_or_support_fund", True)),
+        zero_third_party_data_monetization=bool(a.get("zero_third_party_data_monetization", True)),
+    ),
+    "bci_recommend_modality_and_vision": lambda a: recommend_bci_modality_and_vision(
+        goal_description=str(a.get("goal_description", "Restore speech in ALS")),
+        proposed_name=str(a.get("proposed_name", "")),
     ),
 }
 

@@ -1,14 +1,16 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `14` Layer 3 BCI packages · `23` MCP tools · `8` Reference BCI Startups · `12` Signed Data Room documents per startup.
+> **Live Counts:** `16` Layer 3 BCI packages · `25` MCP tools · `8` Reference BCI Startups · `13` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
+- `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
+- `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
@@ -20,7 +22,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 23 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 25 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -47,6 +49,8 @@
 | 21 | `bci_plan_talent_and_org` | `talent` | Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings. |
 | 22 | `bci_export_hardware_bridge` | `hardware` | Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs. |
 | 23 | `bci_simulate_efs_clinical_trial` | `clinical` | Simulate a 12-month Early Feasibility Study (EFS) cohort with monthly efficacy, PCCP recalibrations, and DSMB SAE stopping watchdog. |
+| 24 | `bci_audit_neurorights_and_ethics` | `ethics` | Audit neural data privacy (CA/CO statutes, EU AI Act High-Risk, HIPAA), cognitive mute switch, and post-trial explant escrow. |
+| 25 | `bci_recommend_modality_and_vision` | `advisor` | Recommend optimal BCI modality, NFM, regulatory path, FIH budget, and a ready-to-launch vision spec from a plain-English goal. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

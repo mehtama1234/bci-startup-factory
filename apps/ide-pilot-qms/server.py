@@ -44,6 +44,7 @@ from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
 from packages.bci_hardware import export_hardware_bridge_config
 from packages.bci_clinical import simulate_efs_clinical_trial
+from packages.bci_ethics import audit_neurorights_and_ethics
 
 DEFAULT_PORT = 8208
 STARTUP_META: Dict[str, Any] = {
@@ -413,6 +414,12 @@ def build_app() -> FactoryAppServer:
             )
         return 200, res
 
+    def api_ethics_neurorights(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, audit_neurorights_and_ethics(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+        )
+
     def api_hardware_export(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, export_hardware_bridge_config(
             device_name=STARTUP_META["name"],
@@ -448,6 +455,7 @@ def build_app() -> FactoryAppServer:
                 STARTUP_META["name"], STARTUP_META["slug"], STARTUP_META["modality"], STARTUP_META["default_physics_params"]
             ),
             "12_efs_clinical_trial_sim.json": simulate_efs_clinical_trial(STARTUP_META["name"], STARTUP_META["modality"]),
+            "13_neurorights_privacy_charter.json": audit_neurorights_and_ethics(STARTUP_META["name"], STARTUP_META["modality"]),
         }
         raw_zip, _manifest = create_signed_dataroom_zip(STARTUP_META["slug"], docs)
         return RawResponse(
@@ -533,6 +541,7 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/org/hiring-plan", api_hiring_plan)
     server.route("GET", "/api/hardware/export", api_hardware_export)
     server.route("POST", "/api/clinical/simulate-efs", api_clinical_efs)
+    server.route("GET", "/api/ethics/neurorights", api_ethics_neurorights)
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)

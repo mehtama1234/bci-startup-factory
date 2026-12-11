@@ -26,6 +26,7 @@ if str(FACTORY_ROOT) not in sys.path:
 from cli.bci_factory import inspect_bci_apps, scaffold_from_vision
 from packages.bci_mcp import call_mcp_tool, list_mcp_tools
 from packages.bci_loops import PaperCutLedger
+from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.kernel import RawResponse, TenantContext
 
 
@@ -125,7 +126,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/ui">Control Tower, Launcher &amp; MCP Playground</a>
       <a href="/bci-ops">/bci-ops Telemetry JSON</a>
       <a href="/bci-ops/papercuts">Paper-Cuts &amp; Review Rules</a>
-      <a href="/mcp/tools">/mcp/tools (23 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (25 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -255,6 +256,17 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   refreshOps();
 </script></body></html>"""
                 self._send_bytes(200, ops_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "POST" and path == "/bci-ops/advisor":
+                try:
+                    rec = recommend_bci_modality_and_vision(
+                        goal_description=str(body_dict.get("goal_description", "")),
+                        proposed_name=str(body_dict.get("proposed_name", "")),
+                    )
+                    self._send_json(200, rec)
+                except Exception as exc:
+                    self._send_json(400, {"error": str(exc)})
                 return
 
             if method == "POST" and path == "/bci-ops/launch":

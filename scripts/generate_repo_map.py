@@ -21,7 +21,7 @@ def generate_repo_map() -> Path:
         "# NeuroForge OS — Live Zero-Drift Repository Map",
         "",
         f"> Auto-generated from live code introspection by `scripts/generate_repo_map.py`.",
-        f"> **Live Counts:** `{len(bci_pkgs)}` Layer 3 BCI packages · `{mcp['tool_count']}` MCP tools · `{len(apps)}` Reference BCI Startups · `12` Signed Data Room documents per startup.",
+        f"> **Live Counts:** `{len(bci_pkgs)}` Layer 3 BCI packages · `{mcp['tool_count']}` MCP tools · `{len(apps)}` Reference BCI Startups · `13` Signed Data Room documents per startup.",
         "",
         "## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)",
         "",
