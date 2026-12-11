@@ -221,6 +221,22 @@ class NeuroForgeClient:
         """Verify closed-loop slow-wave sleep up-state phase locking and overnight safety."""
         return self.call_tool("bci_verify_sleep_phase_lock", device_name=device_name, **kwargs)["result"]
 
+    def verify_endovascular(self, device_name: str = "VenoLink Stent-16", **kwargs: Any) -> Dict[str, Any]:
+        """Verify endovascular stent-electrode venous patency, DAPT window, and cath-lab safety."""
+        return self.call_tool("bci_verify_endovascular_bci", device_name=device_name, **kwargs)["result"]
+
+    def verify_speech_bci(self, device_name: str = "VoxForge Speech BCI", **kwargs: Any) -> Dict[str, Any]:
+        """Verify streaming speech BCI latency, WER, and inner-speech mental privacy gate."""
+        return self.call_tool("bci_verify_speech_bci_pipeline", device_name=device_name, **kwargs)["result"]
+
+    def verify_fda_depict_diversity(self, device_name: str = "OptiNeuro ICU", modality: str = "td-fnirs", **kwargs: Any) -> Dict[str, Any]:
+        """Verify FDA DEPICT Act Diversity Action Plan and Fitzpatrick I-VI optical SNR equity."""
+        return self.call_tool("bci_verify_fda_depict_diversity", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def generate_factory_scorecard(self) -> Dict[str, Any]:
+        """Emit a live, cryptographically signed 60-tool NeuroForge OS Factory Scorecard."""
+        return self.call_tool("bci_generate_factory_scorecard")["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

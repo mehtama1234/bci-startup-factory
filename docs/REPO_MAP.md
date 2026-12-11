@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `48` Layer 3 BCI packages · `56` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `52` Layer 3 BCI packages · `60` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -12,8 +12,10 @@
 - `packages/bci_competitive/` — `landscape.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
+- `packages/bci_diversity/` — `depict_act_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
+- `packages/bci_endovascular/` — `stentrode_gate.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_fundraising/` — `cap_table.py`
@@ -44,17 +46,19 @@
 - `packages/bci_rehab/` — `digital_twin.py`
 - `packages/bci_robotics/` — `prosthetic_loop.py`
 - `packages/bci_scaling/` — `laws.py`
+- `packages/bci_scorecard/` — `factory_scorecard.py`
 - `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
 - `packages/bci_showcase/` — `site_builder.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
+- `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 56 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 60 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -114,6 +118,10 @@
 | 54 | `bci_verify_multimodal_sensor_fusion` | `fusion` | Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback. |
 | 55 | `bci_verify_pediatric_bci_safety` | `pediatric` | Verify pediatric/neonatal BCI scaling: thin-skull tFUS MI (<=1.5), developing-cortex thermal cap (<=1.5 C), growing-skull lead slack (>=15 mm), and 21 CFR 50 Subpart D. |
 | 56 | `bci_verify_sleep_phase_lock` | `sleep_bci` | Verify closed-loop slow-wave sleep (0.5-1.25 Hz) up-state phase locking (PLV >=0.65, latency <=45 ms), REM preservation (>=90%), micro-arousals (<=5/hr), and 8-hr thermal cap (<=1.0 C). |
+| 57 | `bci_verify_endovascular_bci` | `endovascular` | Verify no-craniotomy endovascular stent-electrode BCI: venous lumen obstruction <=25%, DAPT >=90 days, radial safety factor >=2.0x, and fluoroscopy <=2.0 Gy. |
+| 58 | `bci_verify_speech_bci_pipeline` | `speech_bci` | Verify real-time speech BCI streaming latency (<=80 ms), large-vocab WER (<=15%), and inner-speech mental privacy articulatory gate (<=0.5 false triggers/hr). |
+| 59 | `bci_verify_fda_depict_diversity` | `diversity_equity` | Verify FDA DEPICT Act / FDORA Diversity Action Plan, Fitzpatrick I-VI skin-tone optical SNR parity (<=3.0 dB gap), and decentralized mobility-impaired trial access. |
+| 60 | `bci_generate_factory_scorecard` | `scorecard` | Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

@@ -65,6 +65,10 @@ from packages.bci_materials import verify_implant_materials
 from packages.bci_fusion import verify_multimodal_sensor_fusion
 from packages.bci_pediatric import verify_pediatric_bci_safety
 from packages.bci_sleep import verify_sleep_phase_lock
+from packages.bci_endovascular import verify_endovascular_bci
+from packages.bci_speech import verify_speech_bci_pipeline
+from packages.bci_diversity import verify_fda_depict_diversity
+from packages.bci_scorecard import generate_factory_scorecard
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -125,6 +129,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_multimodal_sensor_fusion", "description": "Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback.", "category": "fusion"},
     {"name": "bci_verify_pediatric_bci_safety", "description": "Verify pediatric/neonatal BCI scaling: thin-skull tFUS MI (<=1.5), developing-cortex thermal cap (<=1.5 C), growing-skull lead slack (>=15 mm), and 21 CFR 50 Subpart D.", "category": "pediatric"},
     {"name": "bci_verify_sleep_phase_lock", "description": "Verify closed-loop slow-wave sleep (0.5-1.25 Hz) up-state phase locking (PLV >=0.65, latency <=45 ms), REM preservation (>=90%), micro-arousals (<=5/hr), and 8-hr thermal cap (<=1.0 C).", "category": "sleep_bci"},
+    {"name": "bci_verify_endovascular_bci", "description": "Verify no-craniotomy endovascular stent-electrode BCI: venous lumen obstruction <=25%, DAPT >=90 days, radial safety factor >=2.0x, and fluoroscopy <=2.0 Gy.", "category": "endovascular"},
+    {"name": "bci_verify_speech_bci_pipeline", "description": "Verify real-time speech BCI streaming latency (<=80 ms), large-vocab WER (<=15%), and inner-speech mental privacy articulatory gate (<=0.5 false triggers/hr).", "category": "speech_bci"},
+    {"name": "bci_verify_fda_depict_diversity", "description": "Verify FDA DEPICT Act / FDORA Diversity Action Plan, Fitzpatrick I-VI skin-tone optical SNR parity (<=3.0 dB gap), and decentralized mobility-impaired trial access.", "category": "diversity_equity"},
+    {"name": "bci_generate_factory_scorecard", "description": "Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard.", "category": "scorecard"},
 ]
 
 
@@ -468,6 +476,34 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         rem_retention_pct=float(a.get("rem_retention_pct", 96.5)),
         overnight_8hr_delta_t_c=float(a.get("overnight_8hr_delta_t_c", 0.65)),
     ),
+    "bci_verify_endovascular_bci": lambda a: verify_endovascular_bci(
+        device_name=str(a.get("device_name", "VenoLink Stent-16")),
+        target_vessel=str(a.get("target_vessel", "superior_sagittal_sinus")),
+        vessel_diameter_mm=float(a.get("vessel_diameter_mm", 4.2)),
+        stent_strut_obstruction_pct=float(a.get("stent_strut_obstruction_pct", 11.5)),
+        dapt_protocol_days=int(a.get("dapt_protocol_days", 180)),
+        radial_force_safety_factor=float(a.get("radial_force_safety_factor", 2.8)),
+        fluoroscopy_skin_dose_gy=float(a.get("fluoroscopy_skin_dose_gy", 0.85)),
+    ),
+    "bci_verify_speech_bci_pipeline": lambda a: verify_speech_bci_pipeline(
+        device_name=str(a.get("device_name", "VoxForge Speech BCI")),
+        neural_to_audio_latency_ms=float(a.get("neural_to_audio_latency_ms", 52.0)),
+        vocabulary_size=int(a.get("vocabulary_size", 125000)),
+        word_error_rate_pct=float(a.get("word_error_rate_pct", 8.4)),
+        decoding_rate_wpm=float(a.get("decoding_rate_wpm", 78.0)),
+        articulatory_intent_gate_enabled=bool(a.get("articulatory_intent_gate_enabled", True)),
+        inner_speech_false_triggers_per_hr=float(a.get("inner_speech_false_triggers_per_hr", 0.15)),
+    ),
+    "bci_verify_fda_depict_diversity": lambda a: verify_fda_depict_diversity(
+        device_name=str(a.get("device_name", "OptiNeuro ICU")),
+        modality=str(a.get("modality", "td-fnirs")),
+        dap_filed_with_fda=bool(a.get("dap_filed_with_fda", True)),
+        fitzpatrick_i_vi_snr_gap_db=float(a.get("fitzpatrick_i_vi_snr_gap_db", 1.8)),
+        female_enrollment_target_pct=float(a.get("female_enrollment_target_pct", 48.0)),
+        underrepresented_enrollment_target_pct=float(a.get("underrepresented_enrollment_target_pct", 32.0)),
+        decentralized_home_visit_support=bool(a.get("decentralized_home_visit_support", True)),
+    ),
+    "bci_generate_factory_scorecard": lambda _a: generate_factory_scorecard(),
 }
 
 

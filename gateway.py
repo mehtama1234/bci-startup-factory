@@ -139,10 +139,11 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
+      <a href="/bci-ops/speech-vascular" style="background:#b45309;color:#fef3c7;">Endovascular, Speech &amp; DEPICT (60 Tools)</a>
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/mcp/tools">/mcp/tools (56 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (60 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -765,6 +766,75 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/speech-vascular":
+                sv_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Endovascular, Speech BCI Privacy &amp; FDA DEPICT Lab (60 MCP Tools)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 14px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; font-size: 11.5px; max-height: 320px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Endovascular Stentrode, Speech BCI Mental Privacy &amp; FDA DEPICT Equity Lab (60 MCP Tools)</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Docs</a> · Venous Patency &le;25% · Speech Latency &le;80ms &amp; Inner-Speech Gate · Fitzpatrick I–VI SNR Parity &le;3dB</p>
+  <div class="bar">
+    <button onclick="runSv('nominal')">Run Nominal Endovascular + Speech + DEPICT Equity (PASS)</button>
+    <button class="warn" onclick="runSv('breach')">Inject Venous Stenosis + Disabled Inner-Speech Gate + Skin-Tone Bias (BLOCK)</button>
+    <button class="amber" onclick="runScorecard()">Generate Live 60-Tool Factory Scorecard (MCP #60)</button>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>1. Endovascular (#57) <span id="e-b" class="badge"></span></h3><pre id="e-o"></pre></div>
+    <div class="panel"><h3>2. Speech Privacy (#58) <span id="s-b" class="badge"></span></h3><pre id="s-o"></pre></div>
+    <div class="panel"><h3>3. FDA DEPICT (#59) <span id="d-b" class="badge"></span></h3><pre id="d-o"></pre></div>
+  </div>
+  <pre id="sc-o" style="display:none;margin-top:14px;"></pre>
+</div>
+<script>
+  async function callMcp(tool, args) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool, arguments: args }) });
+    return (await r.json()).result;
+  }
+  async function runSv(kind) {
+    let eA = { stent_strut_obstruction_pct: 11.5, dapt_protocol_days: 180 };
+    let sA = { neural_to_audio_latency_ms: 52.0, articulatory_intent_gate_enabled: true };
+    let dA = { modality: 'td-fnirs', fitzpatrick_i_vi_snr_gap_db: 1.8 };
+    if (kind === 'breach') {
+      eA.stent_strut_obstruction_pct = 38.0;
+      sA.articulatory_intent_gate_enabled = false;
+      dA.fitzpatrick_i_vi_snr_gap_db = 6.5;
+    }
+    const [e, s, d] = await Promise.all([
+      callMcp('bci_verify_endovascular_bci', eA),
+      callMcp('bci_verify_speech_bci_pipeline', sA),
+      callMcp('bci_verify_fda_depict_diversity', dA),
+    ]);
+    [['e', e], ['s', s], ['d', d]].forEach(([k, v]) => {
+      const b = document.getElementById(k + '-b');
+      b.className = 'badge ' + (v.passed ? 'pass' : 'fail');
+      b.textContent = v.passed ? 'PASS' : 'BLOCK';
+      document.getElementById(k + '-o').textContent = JSON.stringify(v, null, 2);
+    });
+  }
+  async function runScorecard() {
+    const sc = await callMcp('bci_generate_factory_scorecard', {});
+    const el = document.getElementById('sc-o');
+    el.style.display = 'block';
+    el.textContent = JSON.stringify(sc, null, 2);
+  }
+  runSv('nominal');
+</script></body></html>"""
+                self._send_bytes(200, sv_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/frontier":
                 fr_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Pediatric Neuro-Safety &amp; Closed-Loop Sleep BCI Lab</title>
@@ -1362,7 +1432,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>56</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>60</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
