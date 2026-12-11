@@ -30,6 +30,8 @@ from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 from packages.bci_federation import run_federated_nfm_simulation
 from packages.bci_redteam import run_adversarial_bci_redteam
+from packages.bci_prod_auth import MetricsRegistry, TenantAuthStore, TokenBucketRateLimiter
+from packages.bci_compute_jobs import ComputeJobQueue
 from packages.kernel import RawResponse, TenantContext
 
 
@@ -180,11 +182,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 72 Layer 3 BCI Packages (80 MCP Tools, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 74 Layer 3 BCI Packages (82 MCP Tools, Multi-Tenant Auth, Async Compute Queue, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/workspace">Cloud Auth &amp; Async Compute</a>
       <a class="primary" href="/bci-ops/clinical-twin">Clinical Digital Twin &amp; IDE Trial</a>
       <a class="primary" href="/bci-ops/venture-studio">5-Agent Autonomous Venture Studio</a>
       <a class="primary" href="/bci-ops/3d-model">Rotatable 3D Cranial Model</a>
@@ -217,7 +220,8 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (80 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (82 BCI MCP Tools)</a>
+      <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -232,18 +236,45 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     fleet = load_fleet_apps()
     data_dir = Path(os.environ.get("SF_DATA_DIR", str(FACTORY_ROOT / ".data")))
     papercuts = PaperCutLedger(store_path=data_dir / "papercuts.json")
+    auth_store = TenantAuthStore(db_path=data_dir / "auth.sqlite3")
+    job_queue = ComputeJobQueue(db_path=data_dir / "jobs.sqlite3", workspace_root=data_dir / "workspaces")
+    rate_limiter = TokenBucketRateLimiter(requests_per_minute=int(os.environ.get("NEUROFORGE_RATE_LIMIT_RPM", "600")))
+    metrics = MetricsRegistry()
+    cors_origin = os.environ.get("NEUROFORGE_CORS_ORIGINS", "*")
 
     class GatewayHandler(BaseHTTPRequestHandler):
-        def _send_json(self, status: int, data: Any) -> None:
+        def _extract_auth(self) -> Dict[str, Any] | None:
+            auth_hdr = self.headers.get("Authorization", "")
+            token = ""
+            if auth_hdr.lower().startswith("bearer "):
+                token = auth_hdr[7:].strip()
+            elif self.headers.get("X-API-Key"):
+                token = self.headers.get("X-API-Key", "").strip()
+            return auth_store.authenticate_token(token) if token else None
+
+        def _write_cors_headers(self) -> None:
+            self.send_header("Access-Control-Allow-Origin", cors_origin)
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key, X-Tenant-Id, X-Actor, X-Role")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+        def _send_json(self, status: int, data: Any, extra_headers: Dict[str, str] | None = None) -> None:
+            if status >= 400:
+                metrics.inc("http_errors_total")
             raw = json.dumps(data, indent=2).encode("utf-8")
             self.send_response(status)
+            self._write_cors_headers()
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
+            for k, v in (extra_headers or {}).items():
+                self.send_header(k, v)
             self.end_headers()
             self.wfile.write(raw)
 
         def _send_bytes(self, status: int, body: bytes, content_type: str, headers: Dict[str, str] | None = None) -> None:
+            if status >= 400:
+                metrics.inc("http_errors_total")
             self.send_response(status)
+            self._write_cors_headers()
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             for k, v in (headers or {}).items():
@@ -252,9 +283,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             self.wfile.write(body)
 
         def _dispatch_request(self, method: str) -> None:
+            metrics.inc("http_requests_total")
             parsed = urlparse(self.path)
             path = parsed.path
             query = parse_qs(parsed.query)
+
+            client_ip = self.client_address[0] if self.client_address else "local"
+            rl_key = self.headers.get("X-API-Key") or client_ip
+            allowed, remaining = rate_limiter.allow(rl_key)
+            if not allowed:
+                metrics.inc("rate_limited_total")
+                self._send_json(429, {"error": "rate_limit_exceeded", "retry_after_seconds": 5}, {"X-RateLimit-Remaining": "0"})
+                return
 
             body_dict: Dict[str, Any] = {}
             if method == "POST":
@@ -314,6 +354,98 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 if vs_file.is_file():
                     self._send_bytes(200, vs_file.read_bytes(), "text/html; charset=utf-8")
                     return
+
+            if method == "GET" and path == "/bci-ops/workspace":
+                ws_file = FACTORY_ROOT / "docs" / "WORKSPACE_CLOUD.html"
+                if ws_file.is_file():
+                    self._send_bytes(200, ws_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/metrics":
+                st_auth = auth_store.stats()
+                prom = metrics.render_prometheus(active_tenants=st_auth["tenants"], active_jobs=job_queue.active_count())
+                self._send_bytes(200, prom.encode("utf-8"), "text/plain; version=0.0.4; charset=utf-8")
+                return
+
+            if method == "POST" and path == "/api/auth/register":
+                try:
+                    u = auth_store.register_user(
+                        email=str(body_dict.get("email", "")),
+                        password=str(body_dict.get("password", "")),
+                        role=str(body_dict.get("role", "founder")),
+                        tenant_id=body_dict.get("tenant_id"),
+                    )
+                    self._send_json(201, {"ok": True, **u}, {"X-RateLimit-Remaining": str(remaining)})
+                except ValueError as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
+                return
+
+            if method == "POST" and path == "/api/auth/login":
+                try:
+                    u = auth_store.login_user(
+                        email=str(body_dict.get("email", "")),
+                        password=str(body_dict.get("password", "")),
+                    )
+                    self._send_json(200, {"ok": True, **u}, {"X-RateLimit-Remaining": str(remaining)})
+                except ValueError as exc:
+                    self._send_json(401, {"ok": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/api/auth/me":
+                ident = self._extract_auth()
+                if not ident:
+                    self._send_json(401, {"ok": False, "error": "unauthorized"})
+                    return
+                self._send_json(200, {"ok": True, "identity": ident, "store_stats": auth_store.stats()})
+                return
+
+            if method == "POST" and path == "/api/auth/api-keys":
+                ident = self._extract_auth()
+                if not ident:
+                    self._send_json(401, {"ok": False, "error": "unauthorized"})
+                    return
+                key_obj = auth_store.create_api_key(
+                    user_id=ident["user_id"],
+                    tenant_id=ident["tenant_id"],
+                    role=ident["role"],
+                    label=str(body_dict.get("label", "default")),
+                )
+                self._send_json(201, {"ok": True, **key_obj})
+                return
+
+            if method == "POST" and path == "/api/jobs/submit":
+                ident = self._extract_auth()
+                tid = ident["tenant_id"] if ident else self.headers.get("X-Tenant-Id", "default")
+                metrics.inc("jobs_submitted_total")
+                job = job_queue.submit_job(
+                    tenant_id=tid,
+                    job_type=str(body_dict.get("job_type", "neural_csv_qc_psd")),
+                    source_name=str(body_dict.get("source_name", "upload.csv")),
+                    csv_text=str(body_dict.get("csv_text", "")),
+                    fs_hz=float(body_dict.get("fs_hz", 160.0)),
+                    sync=bool(body_dict.get("sync", False)),
+                )
+                if job.get("status") == "completed":
+                    metrics.inc("jobs_completed_total")
+                self._send_json(202 if job.get("status") == "queued" else 200, {"ok": True, "job": job})
+                return
+
+            if method == "GET" and path == "/api/jobs":
+                ident = self._extract_auth()
+                tid = ident["tenant_id"] if ident else self.headers.get("X-Tenant-Id", "default")
+                self._send_json(200, {"ok": True, "tenant_id": tid, "jobs": job_queue.list_jobs(tid)})
+                return
+
+            if method == "GET" and path.startswith("/api/jobs/"):
+                ident = self._extract_auth()
+                tid = ident["tenant_id"] if ident else self.headers.get("X-Tenant-Id", "default")
+                jid = path.split("/api/jobs/", 1)[1].strip("/")
+                job = job_queue.get_job(jid, tenant_id=tid)
+                if not job:
+                    self._send_json(404, {"ok": False, "error": "job_not_found"})
+                    return
+                self._send_json(200, {"ok": True, "job": job})
+                return
 
             if method == "GET" and path == "/bci-ops/interactive-lab":
                 lab_file = FACTORY_ROOT / "docs" / "INTERACTIVE_LAB.html"
@@ -1969,7 +2101,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>80</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>82</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
@@ -2077,6 +2209,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 return
 
             if method == "POST" and path in ("/mcp/call", "/api/mcp/call"):
+                metrics.inc("mcp_calls_total")
                 tool_name = str(body_dict.get("tool", ""))
                 tool_args = body_dict.get("arguments") or {}
                 try:
@@ -2102,10 +2235,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 entry = fleet[slug]
                 app = entry["app"]
                 app_dir: Path = entry["dir"]
+                ident = self._extract_auth()
                 ctx = TenantContext(
-                    tenant_id=self.headers.get("X-Tenant-Id", "default"),
-                    actor=self.headers.get("X-Actor", "neuroengineer"),
-                    role=self.headers.get("X-Role", "admin"),
+                    tenant_id=ident["tenant_id"] if ident else self.headers.get("X-Tenant-Id", "default"),
+                    actor=ident["user_id"] if ident else self.headers.get("X-Actor", "neuroengineer"),
+                    role=ident["role"] if ident else self.headers.get("X-Role", "admin"),
                 )
 
                 if method == "GET" and subpath in ("/", "/index.html"):
@@ -2130,6 +2264,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
             self._send_json(404, {"error": "not_found", "path": path})
 
+        def do_OPTIONS(self) -> None:
+            self.send_response(204)
+            self._write_cors_headers()
+            self.end_headers()
+
         def do_GET(self) -> None:
             self._dispatch_request("GET")
 
@@ -2140,6 +2279,20 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             return
 
     server = ThreadingHTTPServer((host, port), GatewayHandler)
+    _orig_close = server.server_close
+
+    def _close_all() -> None:
+        try:
+            auth_store.close()
+        except Exception:
+            pass
+        try:
+            job_queue.close()
+        except Exception:
+            pass
+        _orig_close()
+
+    server.server_close = _close_all  # type: ignore[method-assign]
     return server, fleet
 
 

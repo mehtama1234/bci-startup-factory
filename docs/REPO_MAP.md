@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `72` Layer 3 BCI packages · `80` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `74` Layer 3 BCI packages · `82` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -13,6 +13,7 @@
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_competitive/` — `landscape.py`
+- `packages/bci_compute_jobs/` — `worker.py`
 - `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
@@ -56,6 +57,7 @@
 - `packages/bci_portfolio/` — `venture_allocator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
+- `packages/bci_prod_auth/` — `auth.py`
 - `packages/bci_qa/` — `portal_auditor.py`
 - `packages/bci_realdata/` — `empirical_bench.py`
 - `packages/bci_redteam/` — `gauntlet.py`
@@ -78,7 +80,7 @@
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
 
-## 2. All 80 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 82 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -162,6 +164,8 @@
 | 78 | `bci_run_empirical_open_dataset_bench` | `empirical_data` | Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark. |
 | 79 | `bci_simulate_cohort_digital_twin` | `digital_twin` | Simulate an N-patient longitudinal BCI cohort (12-36 mo) with glial scar impedance Z(t), micro-motion SNR decay, PCCP recalibration burden, and Kaplan-Meier survival. |
 | 80 | `bci_run_ide_clinical_trial` | `clinical_trial` | Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness. |
+| 81 | `bci_audit_production_readiness` | `cloud_prod` | Audit multi-tenant PBKDF2 auth, API keys, rate limiting, CORS, Prometheus /metrics, and cloud container artifacts (Dockerfile, compose, render.yaml, fly.toml). |
+| 82 | `bci_submit_compute_job` | `compute_jobs` | Run neural CSV ingestion, SHA-256 provenance, channel QC, and Delta/Theta/Alpha/Beta/Gamma spectral bandpower analysis via the compute worker. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 9 Complete)
 

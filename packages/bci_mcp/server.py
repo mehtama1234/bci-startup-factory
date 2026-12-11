@@ -89,6 +89,8 @@ from packages.bci_firmware import verify_iec62304_firmware
 from packages.bci_realdata import run_empirical_open_dataset_bench
 from packages.bci_digital_twin import simulate_cohort_digital_twin
 from packages.bci_trial_sim import run_ide_clinical_trial_sim
+from packages.bci_prod_auth import audit_production_readiness
+from packages.bci_compute_jobs import run_sync_compute_job_mcp
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -173,6 +175,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_empirical_open_dataset_bench", "description": "Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark.", "category": "empirical_data"},
     {"name": "bci_simulate_cohort_digital_twin", "description": "Simulate an N-patient longitudinal BCI cohort (12-36 mo) with glial scar impedance Z(t), micro-motion SNR decay, PCCP recalibration burden, and Kaplan-Meier survival.", "category": "digital_twin"},
     {"name": "bci_run_ide_clinical_trial", "description": "Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness.", "category": "clinical_trial"},
+    {"name": "bci_audit_production_readiness", "description": "Audit multi-tenant PBKDF2 auth, API keys, rate limiting, CORS, Prometheus /metrics, and cloud container artifacts (Dockerfile, compose, render.yaml, fly.toml).", "category": "cloud_prod"},
+    {"name": "bci_submit_compute_job", "description": "Run neural CSV ingestion, SHA-256 provenance, channel QC, and Delta/Theta/Alpha/Beta/Gamma spectral bandpower analysis via the compute worker.", "category": "compute_jobs"},
 ]
 
 
@@ -664,6 +668,12 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         glial_rate_multiplier=float(a.get("glial_rate_multiplier", 1.0)),
         pccp_auto_recalibration=bool(a.get("pccp_auto_recalibration", True)),
         inject_sae_burst=bool(a.get("inject_sae_burst", False)),
+    ),
+    "bci_audit_production_readiness": lambda _a: audit_production_readiness(),
+    "bci_submit_compute_job": lambda a: run_sync_compute_job_mcp(
+        csv_text=str(a.get("csv_text", "")),
+        source_name=str(a.get("source_name", "physionet_sample.csv")),
+        fs_hz=float(a.get("fs_hz", 160.0)),
     ),
 }
 
