@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `35` Layer 3 BCI packages · `43` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `37` Layer 3 BCI packages · `45` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -28,6 +28,7 @@
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
+- `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
@@ -40,8 +41,9 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
+- `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 43 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 45 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -88,6 +90,8 @@
 | 41 | `bci_replay_public_dataset_benchmark` | `datasets` | Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt. |
 | 42 | `bci_run_hil_bench_verification` | `hil_bench` | Run fail-closed Hardware-in-the-Loop (HIL) benchtop verification: Randles EIS sweep (1Hz-100kHz), Arrhenius Q10=2.0 5-yr aging, MIL-STD-883 helium leak, ISO/TS 10974 MRI safety, and IEC 60601-1 Type CF leakage. |
 | 43 | `bci_verify_cleanroom_dhr_release` | `manufacturing` | Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release. |
+| 44 | `bci_verify_wireless_rf_and_power` | `telemetry` | Verify implantable BCI RF link margin (MICS/BLE/UWB), on-chip compression vs. bitrate capacity, battery autonomy (>=12h), inductive charging bioheat (<=2.0 C), and FCC 1g Head SAR (<=1.6 W/kg). |
+| 45 | `bci_run_postmarket_vigilance` | `postmarket` | Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

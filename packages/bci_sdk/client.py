@@ -169,6 +169,14 @@ class NeuroForgeClient:
         """Verify sterilization, CSF endotoxin (<=2.15 EU/device), ISO 14644-1 cleanroom, and 21 CFR 820.184 DHR release."""
         return self.call_tool("bci_verify_cleanroom_dhr_release", device_name=device_name, modality=modality, **kwargs)["result"]
 
+    def verify_wireless_rf_power(self, modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Verify RF link margin, on-chip compression, battery autonomy, inductive charging bioheat, and FCC SAR."""
+        return self.call_tool("bci_verify_wireless_rf_and_power", modality=modality, **kwargs)["result"]
+
+    def run_postmarket_vigilance(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Run post-market BCI fleet surveillance and FDA 21 CFR Part 803 MDR / CAPA triage."""
+        return self.call_tool("bci_run_postmarket_vigilance", device_name=device_name, modality=modality, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

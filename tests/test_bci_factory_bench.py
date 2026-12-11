@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 43-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 45-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 43
+    assert catalog["tool_count"] == 45
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -170,7 +170,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     payer_res = call_mcp_tool("bci_build_payer_evidence_dossier", {"modality": "intracortical", "qalys_gained_5yr": 1.85})
     assert payer_res["ok"] is True and payer_res["result"]["meets_payer_wtp_threshold"] is True
     show_res = call_mcp_tool("bci_build_static_showcase_manifest", {})
-    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 43
+    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 45
     ds_res = call_mcp_tool("bci_replay_public_dataset_benchmark", {"dataset_id": "openneuro_ds006545"})
     assert ds_res["ok"] is True and ds_res["result"]["anti_leakage_audit"]["leakage_free"] is True and len(ds_res["result"]["provenance_sha256"]) == 64
     hil_ok = call_mcp_tool("bci_run_hil_bench_verification", {"modality": "intracortical"})
@@ -183,12 +183,20 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert dhr_bad_endo["ok"] is True and dhr_bad_endo["result"]["released"] is False
     dhr_bad_gamma = call_mcp_tool("bci_verify_cleanroom_dhr_release", {"device_name": "SpikeLink-1024", "modality": "intracortical", "sterilization_method": "GAMMA"})
     assert dhr_bad_gamma["ok"] is True and dhr_bad_gamma["result"]["released"] is False
+    rf_ok = call_mcp_tool("bci_verify_wireless_rf_and_power", {"modality": "intracortical", "rf_band": "BLE_2_4GHZ", "on_chip_compression_ratio": 250.0})
+    assert rf_ok["ok"] is True and rf_ok["result"]["passed"] is True
+    rf_bad = call_mcp_tool("bci_verify_wireless_rf_and_power", {"modality": "intracortical", "rf_band": "BLE_2_4GHZ", "on_chip_compression_ratio": 5.0, "inductive_charge_power_mw": 420.0, "inductive_coil_efficiency_pct": 62.0})
+    assert rf_bad["ok"] is True and rf_bad["result"]["passed"] is False and len(rf_bad["result"]["violations"]) >= 2
+    pm_ok = call_mcp_tool("bci_run_postmarket_vigilance", {"active_implanted_patients": 250, "serious_injury_or_explant_events": 0, "malfunction_without_injury_events": 0, "thermal_or_unsafe_actuation_cluster": 0})
+    assert pm_ok["ok"] is True and pm_ok["result"]["fleet_healthy"] is True and pm_ok["result"]["fleet_status"] == "FLEET_HEALTHY_PSUR_ONLY"
+    pm_crit = call_mcp_tool("bci_run_postmarket_vigilance", {"active_implanted_patients": 250, "thermal_or_unsafe_actuation_cluster": 2})
+    assert pm_crit["ok"] is True and pm_crit["result"]["fleet_healthy"] is False and pm_crit["result"]["mdr_triage"]["mdr_5_day_required"] is True
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 43
+    assert len(list_resp["result"]["tools"]) == 45
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -241,7 +249,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 43
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 45
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -314,7 +322,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 43
+                assert local_sdk.list_tools()["tool_count"] == 45
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -337,16 +345,19 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.replay_public_dataset("dandi_000128")["anti_leakage_audit"]["leakage_free"] is True
                 assert local_sdk.run_hil_bench("intracortical")["passed"] is True
                 assert local_sdk.verify_cleanroom_dhr("SpikeLink-1024", "intracortical")["released"] is True
+                assert local_sdk.verify_wireless_rf_power("intracortical")["passed"] is True
+                assert local_sdk.run_postmarket_vigilance("SpikeLink-1024", "intracortical", malfunction_without_injury_events=0)["fleet_healthy"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 43
+                assert http_sdk.list_tools()["tool_count"] == 45
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 11 interactive executive & engineering HTML routes serve cleanly
+            # Verify all 12 interactive executive & engineering HTML routes serve cleanly
             for doc_route, marker in (
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
+                ("/bci-ops/telemetry", "Wireless RF/Power Budget &amp; Post-Market 21 CFR 803 MDR"),
                 ("/bci-ops/hil", "Bench-to-OR Hardware-in-the-Loop (HIL)"),
                 ("/bci-ops/optimizer", "Autonomous BCI Hardware-Algorithm Pareto Co-Design Studio"),
                 ("/bci-ops/studio", "7-Stage Autonomous BCI Venture Studio"),
@@ -397,7 +408,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed ALL 43 BCI MCP tools (HTTP+stdio), HIL Bench (EIS/Arrhenius/MRI/CF), Cleanroom DHR & CSF Endotoxin, OpenNeuro/DANDI Replay, Press-Kit, Closed-Loop Neuromod, Payer ICER/QALY, GitHub Pages Showcase, Prosthetics, 2026 Leaders, 365-Day Twin, FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-Stage Venture Studio, Pareto Co-Design, 14-doc Data Room, and SDK.")
+    print("[PASS] BCIFactoryBench passed ALL 45 BCI MCP tools (HTTP+stdio), Wireless RF/Power & SAR, Post-Market 21 CFR 803 MDR, HIL Bench (EIS/Arrhenius/MRI/CF), Cleanroom DHR & CSF Endotoxin, OpenNeuro/DANDI Replay, Press-Kit, Closed-Loop Neuromod, Payer ICER/QALY, GitHub Pages Showcase, Prosthetics, 2026 Leaders, 365-Day Twin, FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-Stage Venture Studio, Pareto Co-Design, 14-doc Data Room, and SDK.")
 
 
 if __name__ == "__main__":

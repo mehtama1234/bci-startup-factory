@@ -52,6 +52,8 @@ from packages.bci_showcase import build_static_showcase_site
 from packages.bci_datasets import replay_public_dataset_benchmark
 from packages.bci_hil import run_hil_bench_verification
 from packages.bci_manufacturing import verify_cleanroom_dhr_release
+from packages.bci_telemetry import verify_wireless_rf_and_power
+from packages.bci_postmarket import run_postmarket_vigilance
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -99,6 +101,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_replay_public_dataset_benchmark", "description": "Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt.", "category": "datasets"},
     {"name": "bci_run_hil_bench_verification", "description": "Run fail-closed Hardware-in-the-Loop (HIL) benchtop verification: Randles EIS sweep (1Hz-100kHz), Arrhenius Q10=2.0 5-yr aging, MIL-STD-883 helium leak, ISO/TS 10974 MRI safety, and IEC 60601-1 Type CF leakage.", "category": "hil_bench"},
     {"name": "bci_verify_cleanroom_dhr_release", "description": "Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release.", "category": "manufacturing"},
+    {"name": "bci_verify_wireless_rf_and_power", "description": "Verify implantable BCI RF link margin (MICS/BLE/UWB), on-chip compression vs. bitrate capacity, battery autonomy (>=12h), inductive charging bioheat (<=2.0 C), and FCC 1g Head SAR (<=1.6 W/kg).", "category": "telemetry"},
+    {"name": "bci_run_postmarket_vigilance", "description": "Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions.", "category": "postmarket"},
 ]
 
 
@@ -319,6 +323,33 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         lot_units_built=int(a.get("lot_units_built", 24)),
         lot_units_passed_qc=int(a.get("lot_units_passed_qc", 22)),
         hil_bench_passed=bool(a.get("hil_bench_passed", True)),
+    ),
+    "bci_verify_wireless_rf_and_power": lambda a: verify_wireless_rf_and_power(
+        modality=str(a.get("modality", "intracortical")),
+        rf_band=str(a.get("rf_band", "BLE_2_4GHZ")),
+        channel_count=int(a.get("channel_count", 1024)),
+        sample_rate_hz=float(a.get("sample_rate_hz", 20000.0)),
+        adc_bits=int(a.get("adc_bits", 12)),
+        on_chip_compression_ratio=float(a.get("on_chip_compression_ratio", 250.0)),
+        tx_power_dbm=float(a.get("tx_power_dbm", 0.0)),
+        tissue_depth_cm=float(a.get("tissue_depth_cm", 1.2)),
+        air_distance_m=float(a.get("air_distance_m", 0.35)),
+        battery_capacity_mah=float(a.get("battery_capacity_mah", 120.0)),
+        battery_voltage_v=float(a.get("battery_voltage_v", 3.7)),
+        implant_total_power_mw=float(a.get("implant_total_power_mw", 22.0)),
+        inductive_charge_power_mw=float(a.get("inductive_charge_power_mw", 180.0)),
+        inductive_coil_efficiency_pct=float(a.get("inductive_coil_efficiency_pct", 78.0)),
+        head_sar_1g_w_per_kg=float(a.get("head_sar_1g_w_per_kg", 0.42)),
+    ),
+    "bci_run_postmarket_vigilance": lambda a: run_postmarket_vigilance(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        active_implanted_patients=int(a.get("active_implanted_patients", 250)),
+        mean_followup_years=float(a.get("mean_followup_years", 1.8)),
+        minor_impedance_drift_events=int(a.get("minor_impedance_drift_events", 14)),
+        serious_injury_or_explant_events=int(a.get("serious_injury_or_explant_events", 0)),
+        malfunction_without_injury_events=int(a.get("malfunction_without_injury_events", 1)),
+        thermal_or_unsafe_actuation_cluster=int(a.get("thermal_or_unsafe_actuation_cluster", 0)),
     ),
 }
 

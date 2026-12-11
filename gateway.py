@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/telemetry" style="background:#4c1d95;color:#ddd6fe;">Wireless RF &amp; Post-Market MDR</a>
       <a href="/bci-ops/hil" style="background:#065f46;color:#a7f3d0;">HIL Bench &amp; Cleanroom DHR</a>
       <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
       <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
@@ -136,7 +137,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (43 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (45 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -759,6 +760,72 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/telemetry":
+                tel_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Wireless RF/Power &amp; Post-Market 21 CFR 803 MDR</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 360px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Wireless RF/Power Budget &amp; Post-Market 21 CFR 803 MDR Vigilance Center</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/hil">HIL &amp; Cleanroom DHR</a> · FCC MICS/BLE/UWB Link Margin · On-Chip Spike Compression · Inductive Charging &Delta;T &le; 2.0&deg;C · FCC SAR &le; 1.6 W/kg · FDA 5-Day/30-Day eMDR</p>
+  <div class="bar">
+    <button onclick="runTel('nominal')">Nominal 1024-ch Spike-Compressed BLE + Healthy Fleet (PASS)</button>
+    <button class="amber" onclick="runTel('rf_overflow')">Inject Uncompressed Bitrate Overflow + Charging &Delta;T &gt; 2.0&deg;C (BLOCK)</button>
+    <button class="warn" onclick="runTel('mdr_5day')">Inject Field Thermal Cluster &rarr; 5-Day FDA MDR &amp; Class I FSCA Hold</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>1. Wireless RF Link, Compression &amp; Power (MCP #44) <span id="rf-badge" class="badge"></span></h3>
+      <pre id="rf-out">Running nominal wireless RF/power verification...</pre>
+    </div>
+    <div class="panel">
+      <h3>2. Post-Market Fleet Vigilance &amp; 21 CFR 803 MDR (MCP #45) <span id="mdr-badge" class="badge"></span></h3>
+      <pre id="mdr-out">Running post-market fleet surveillance...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  async function runTel(kind) {
+    let rfArgs = { modality: 'intracortical', rf_band: 'BLE_2_4GHZ', channel_count: 1024, on_chip_compression_ratio: 250.0, inductive_charge_power_mw: 180.0, inductive_coil_efficiency_pct: 78.0 };
+    let mdrArgs = { device_name: 'SpikeLink-1024', active_implanted_patients: 250, mean_followup_years: 1.8, minor_impedance_drift_events: 14, serious_injury_or_explant_events: 0, malfunction_without_injury_events: 0, thermal_or_unsafe_actuation_cluster: 0 };
+    if (kind === 'rf_overflow') {
+      rfArgs.on_chip_compression_ratio = 5.0;
+      rfArgs.inductive_charge_power_mw = 420.0;
+      rfArgs.inductive_coil_efficiency_pct = 62.0;
+    } else if (kind === 'mdr_5day') {
+      mdrArgs.thermal_or_unsafe_actuation_cluster = 2;
+      mdrArgs.serious_injury_or_explant_events = 1;
+    }
+    const r1 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_wireless_rf_and_power', arguments: rfArgs }) });
+    const d1 = (await r1.json()).result;
+    const r2 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_run_postmarket_vigilance', arguments: mdrArgs }) });
+    const d2 = (await r2.json()).result;
+    const rb = document.getElementById('rf-badge');
+    rb.className = 'badge ' + (d1.passed ? 'pass' : 'fail');
+    rb.textContent = d1.verdict;
+    const mb = document.getElementById('mdr-badge');
+    mb.className = 'badge ' + (d2.fleet_healthy ? 'pass' : 'fail');
+    mb.textContent = d2.fleet_status;
+    document.getElementById('rf-out').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('mdr-out').textContent = JSON.stringify(d2, null, 2);
+  }
+  runTel('nominal');
+</script></body></html>"""
+                self._send_bytes(200, tel_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/hil":
                 hil_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Bench-to-OR HIL &amp; Cleanroom DHR Gate</title>
@@ -970,7 +1037,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>43</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>45</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
