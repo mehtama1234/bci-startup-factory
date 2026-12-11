@@ -125,13 +125,14 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
       <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
       <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
       <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (30 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (31 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -365,6 +366,38 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/architecture":
+                arch_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Interactive 4-Layer Architecture Explorer</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .layer { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px 20px; margin: 12px 0; cursor: pointer; transition: border-color 0.15s; }
+  .layer:hover { border-color: #38bdf8; }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #1d2d50; color: #7dd3fc; font-size: 11px; font-weight: 700; margin-right: 8px; }
+  pre { background: #080d1a; border: 1px solid #243257; border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 12px; max-height: 300px; margin-top: 16px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · Interactive 4-Layer Live Architecture Explorer</h1>
+  <p><a href="/">← Portal</a> · Click any architecture layer below to execute a live backend telemetry probe:</p>
+  <div class="layer" onclick="probe('/bci-ops/matrix', 'GET')"><span class="tag">LAYER 4</span><strong>8 Reference BCI Startups + Zero-Restart Hot-Launcher</strong> — SpikeLink OS, SonoFocus OS, BioMerge Lab, OptiNeuro ICU, CortexFilm Studio, RetinaPulse Clinical, NeuroASIC Forge, IDE-Pilot QMS</div>
+  <div class="layer" onclick="probe('/mcp/call', 'POST', {tool:'bci_forecast_nfm_scaling_laws', arguments:{modality:'intracortical', available_hours:100}})"><span class="tag">LAYER 3</span><strong>22 BCI Domain Factory Packages + 31 MCP Tools</strong> — Physics Gates, Pareto Optimizer, 7-Stage Venture Studio, DP-FedAvg Mesh, Red-Team Gauntlet, Scaling Laws, 14-Doc Signed Data Rooms</div>
+  <div class="layer" onclick="probe('/optineuro-icu/api/physics/evaluate', 'POST', {})"><span class="tag">LAYER 2</span><strong>NeuroFlow Backbone (Optical DTOF &amp; Multimodal NFM)</strong> — Semi-infinite EBC DTOF Green's function, 690/850nm HbO/HbR inversion, MNI-152 canonicalizer, ICC(2,1)</div>
+  <div class="layer" onclick="probe('/bci-ops/redteam', 'POST', {})"><span class="tag">LAYER 1</span><strong>SDL-OS Scientific Guardrails (AI for Sciences)</strong> — Fail-closed safety gate, IUPAC DNA biosecurity, CMOS AFE PVT sizing, offline-verifiable .zip receipts</div>
+  <div class="layer" onclick="probe('/health', 'GET')"><span class="tag">LAYER 0</span><strong>Startup Factory Kernel</strong> — SHA-256 AuditLedger, PolicyGate, HitlQueue, ShadowDiffEngine, PG17-RLS, Single-Entry Gateway</div>
+  <pre id="probe-out">Click any layer above to run a live probe...</pre>
+</div>
+<script>
+  async function probe(url, method, body) {
+    const opts = { method };
+    if (body) { opts.headers = {'Content-Type': 'application/json'}; opts.body = JSON.stringify(body); }
+    const r = await fetch(url, opts);
+    document.getElementById('probe-out').textContent = JSON.stringify(await r.json(), null, 2);
+  }
+</script></body></html>"""
+                self._send_bytes(200, arch_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "POST" and path == "/bci-ops/redteam":

@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 30-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 31-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 30
+    assert catalog["tool_count"] == 31
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -144,12 +144,14 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert rt_res["ok"] is True and rt_res["result"]["gauntlet_passed"] is True and rt_res["result"]["bypasses"] == 0
     reg_res = call_mcp_tool("bci_compare_global_regulatory_paths", {"modality": "retinal"})
     assert reg_res["ok"] is True and len(reg_res["result"]["jurisdictions"]) == 4
+    sc_res = call_mcp_tool("bci_forecast_nfm_scaling_laws", {"modality": "intracortical", "available_hours": 100.0})
+    assert sc_res["ok"] is True and sc_res["result"]["hours_to_clinical_target"]["data_efficiency_multiplier_x"] >= 10.0
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 30
+    assert len(list_resp["result"]["tools"]) == 31
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -202,7 +204,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 30
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 31
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -275,7 +277,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 30
+                assert local_sdk.list_tools()["tool_count"] == 31
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -286,13 +288,14 @@ def test_live_single_entry_gateway() -> None:
                 assert lfed["raw_neural_bytes_exported"] == 0 and lfed["hipaa_neurorights_preserved"] is True
                 assert local_sdk.run_redteam()["gauntlet_passed"] is True
                 assert len(local_sdk.compare_global_regulatory("intracortical")["jurisdictions"]) == 4
+                assert local_sdk.forecast_scaling_laws("td-fnirs", 100.0)["at_available_hours"]["meets_clinical_target_with_nfm"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 30
+                assert http_sdk.list_tools()["tool_count"] == 31
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify /deck, /one-pager, /bci-ops/optimizer, /bci-ops/studio, /bci-ops/federation & /bci-ops/redteam/ui HTML routes
+            # Verify /deck, /one-pager, /bci-ops/optimizer, /bci-ops/studio, /bci-ops/federation, /bci-ops/redteam/ui & /bci-ops/architecture
             for doc_route, marker in (
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
@@ -300,6 +303,7 @@ def test_live_single_entry_gateway() -> None:
                 ("/bci-ops/studio", "7-Stage Autonomous BCI Venture Studio"),
                 ("/bci-ops/federation", "Zero-Raw-Data Multi-Site DP-FedAvg Clinical Mesh"),
                 ("/bci-ops/redteam/ui", "8-Attack Adversarial BCI Red-Team Gauntlet"),
+                ("/bci-ops/architecture", "Interactive 4-Layer Live Architecture Explorer"),
             ):
                 hc = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
                 hc.request("GET", doc_route)
@@ -341,7 +345,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed 8-attack Red-Team Gauntlet (100% blocked), Global Reg Comparator (FDA/EU/UK/NMPA), DP-FedAvg Clinical Mesh, 7-stage Venture Studio, Pareto co-design, 14-doc signed Data Room + offline CLI, NeuroForgeClient SDK, and all 30 MCP tools (HTTP+stdio).")
+    print("[PASS] BCIFactoryBench passed NFM Scaling Laws, Interactive Architecture Explorer, 8-attack Red-Team Gauntlet (100% blocked), Global Reg Comparator, DP-FedAvg Clinical Mesh, 7-stage Venture Studio, Pareto co-design, 14-doc Data Room, SDK, and all 31 MCP tools (HTTP+stdio).")
 
 
 if __name__ == "__main__":

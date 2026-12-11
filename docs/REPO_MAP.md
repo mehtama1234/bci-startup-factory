@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `22` Layer 3 BCI packages · `30` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `23` Layer 3 BCI packages · `31` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -22,13 +22,14 @@
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
+- `packages/bci_scaling/` — `laws.py`
 - `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 30 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 31 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -62,6 +63,7 @@
 | 28 | `bci_run_federated_nfm_round` | `federation` | Simulate zero-raw-data DP-FedAvg Neural Foundation Model training across K clinical BCI sites with SHA-256 replication receipts. |
 | 29 | `bci_run_adversarial_redteam_gauntlet` | `redteam` | Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense. |
 | 30 | `bci_compare_global_regulatory_paths` | `global_regulatory` | Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence. |
+| 31 | `bci_forecast_nfm_scaling_laws` | `scaling_laws` | Forecast power-law neural decoding scaling curves, scratch vs. NFM fine-tune data efficiency multiplier, and H100 GPU compute cost. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

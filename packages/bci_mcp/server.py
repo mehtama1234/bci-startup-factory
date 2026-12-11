@@ -39,6 +39,7 @@ from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 from packages.bci_federation import run_federated_nfm_simulation
 from packages.bci_redteam import run_adversarial_bci_redteam
 from packages.bci_global_reg import compare_global_bci_regulatory_paths
+from packages.bci_scaling import forecast_nfm_scaling_laws
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -73,6 +74,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_federated_nfm_round", "description": "Simulate zero-raw-data DP-FedAvg Neural Foundation Model training across K clinical BCI sites with SHA-256 replication receipts.", "category": "federation"},
     {"name": "bci_run_adversarial_redteam_gauntlet", "description": "Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense.", "category": "redteam"},
     {"name": "bci_compare_global_regulatory_paths", "description": "Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence.", "category": "global_regulatory"},
+    {"name": "bci_forecast_nfm_scaling_laws", "description": "Forecast power-law neural decoding scaling curves, scratch vs. NFM fine-tune data efficiency multiplier, and H100 GPU compute cost.", "category": "scaling_laws"},
 ]
 
 
@@ -209,6 +211,11 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_run_adversarial_redteam_gauntlet": lambda _a: run_adversarial_bci_redteam(),
     "bci_compare_global_regulatory_paths": lambda a: compare_global_bci_regulatory_paths(
         modality=str(a.get("modality", "intracortical")),
+    ),
+    "bci_forecast_nfm_scaling_laws": lambda a: forecast_nfm_scaling_laws(
+        modality=str(a.get("modality", "intracortical")),
+        available_hours=float(a.get("available_hours", 100.0)),
+        gpu_hourly_usd=float(a.get("gpu_hourly_usd", 3.20)),
     ),
 }
 

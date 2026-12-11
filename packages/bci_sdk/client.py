@@ -111,6 +111,10 @@ class NeuroForgeClient:
         """Compare US FDA, EU MDR, UK MHRA, and China NMPA regulatory pathways."""
         return self.call_tool("bci_compare_global_regulatory_paths", modality=modality)["result"]
 
+    def forecast_scaling_laws(self, modality: str = "intracortical", available_hours: float = 100.0) -> Dict[str, Any]:
+        """Forecast neural foundation model scaling laws and data-efficiency multiplier."""
+        return self.call_tool("bci_forecast_nfm_scaling_laws", modality=modality, available_hours=available_hours)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
