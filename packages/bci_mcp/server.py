@@ -29,6 +29,7 @@ from packages.bci_economics import model_bci_unit_economics
 from packages.bci_ip import analyze_bci_ip_fto
 from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
+from packages.bci_talent import plan_bci_hiring_and_org
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -53,6 +54,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_analyze_ip_fto", "description": "Analyze 2026 BCI patent clusters, Freedom-to-Operate (FTO) risk, design-around white-space, and provisional claim focus.", "category": "ip_fto"},
     {"name": "bci_plan_supply_chain_and_glp", "description": "Generate cleanroom microfab/GMP BOM lead times, GLP large-animal CRO schedule, and clinical site readiness critical path.", "category": "supply_chain"},
     {"name": "bci_audit_fda_524b_cybersecurity", "description": "Audit BCI wireless/implantable telemetry, hardware kill-switch, signed OTA, STRIDE threats, and CycloneDX SBOM against FDA Section 524B.", "category": "cybersecurity"},
+    {"name": "bci_plan_talent_and_org", "description": "Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings.", "category": "talent"},
 ]
 
 
@@ -140,6 +142,10 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         encrypted_telemetry=bool(a.get("encrypted_telemetry", True)),
         hardware_kill_switch=bool(a.get("hardware_kill_switch", True)),
         signed_ota=bool(a.get("signed_ota", True)),
+    ),
+    "bci_plan_talent_and_org": lambda a: plan_bci_hiring_and_org(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
     ),
 }
 

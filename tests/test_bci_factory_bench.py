@@ -27,7 +27,7 @@ from packages.bci_physics import (
 )
 from packages.bci_signals import audit_split_leakage, evaluate_signal_qc, profile_edge_latency, validate_neural_manifest
 from packages.bci_decoders import evaluate_pccp_decoder_update
-from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, verify_signed_receipt_zip
+from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, verify_signed_dataroom_zip, verify_signed_receipt_zip
 from packages.bci_mcp import call_mcp_tool, list_mcp_tools
 from gateway import build_gateway_server
 
@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 20-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 21-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 20
+    assert catalog["tool_count"] == 21
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -118,12 +118,14 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert sec_ok["ok"] is True and sec_ok["result"]["fda_524b_rta_ready"] is True
     sec_bad = call_mcp_tool("bci_audit_fda_524b_cybersecurity", {"device_name": "Unsafe BCI", "modality": "intracortical", "encrypted_telemetry": False, "hardware_kill_switch": False})
     assert sec_bad["ok"] is True and sec_bad["result"]["fda_524b_rta_ready"] is False and len(sec_bad["result"]["blocking_findings"]) == 2
+    hire_res = call_mcp_tool("bci_plan_talent_and_org", {"device_name": "BioMerge Lab", "modality": "biohybrid"})
+    assert hire_res["ok"] is True and "Merge Labs" in hire_res["result"]["benchmark_peers"]
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 20
+    assert len(list_resp["result"]["tools"]) == 21
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -176,7 +178,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 20
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 21
 
             st, mat = _req("GET", "/bci-ops/matrix")
             assert st == 200 and mat["fleet_count"] == 8 and len(mat["matrix"]) == 8 and all(r["fda_524b_ready"] for r in mat["matrix"])
@@ -238,12 +240,24 @@ def test_live_single_entry_gateway() -> None:
                 assert st == 200 and sres["estimated_pre_fih_critical_path_weeks"] >= 16
                 st, secres = _req("GET", f"/{slug}/api/security/524b")
                 assert st == 200 and secres["fda_524b_rta_ready"] is True
+                st, hres = _req("GET", f"/{slug}/api/org/hiring-plan")
+                assert st == 200 and hres["estimated_annual_payroll_saved_usd"] >= 200000
                 dconn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
                 dconn.request("GET", f"/{slug}/dossier")
                 dresp = dconn.getresponse()
                 dbody = dresp.read().decode("utf-8")
                 dconn.close()
                 assert dresp.status == 200 and "Printable Signed BCI Dossier" in dbody
+
+            # Verify 10-document signed Investor Data Room .zip download & cryptographic verification
+            dr_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            dr_conn.request("GET", "/spikelink-os/api/dataroom.zip")
+            dr_resp = dr_conn.getresponse()
+            dr_bytes = dr_resp.read()
+            dr_conn.close()
+            assert dr_resp.status == 200
+            dr_check = verify_signed_dataroom_zip(dr_bytes)
+            assert dr_check["valid"] is True and dr_check["verified_documents"] == 10
 
             # Test real multichannel CSV neural ingestion with SHA-256 provenance over HTTP
             sample_csv = "ch1,ch2,ch3,ch4\n12.1,-4.2,8.3,1.5\n14.5,-2.1,6.4,2.8\n9.2,-6.8,11.2,0.4\n15.0,-1.0,7.9,3.1\n11.4,-3.5,9.1,1.9\n"
@@ -264,7 +278,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed all 8 physics gates, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, matrix UI, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 20 MCP tools (HTTP+stdio), offline CLI verifier, and live 9-startup hot-launch gateway.")
+    print("[PASS] BCIFactoryBench passed all 8 physics gates, 10-doc signed Data Room, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, matrix UI, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 21 MCP tools (HTTP+stdio), offline CLI verifier, and live 9-startup hot-launch gateway.")
 
 
 if __name__ == "__main__":

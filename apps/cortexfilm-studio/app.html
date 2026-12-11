@@ -25,7 +25,7 @@
 <body>
   <header>
     <div><strong>CortexFilm Studio</strong> · Interactive BCI Signal Desk (ecog)</div>
-    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
+    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/dataroom.zip">10-Doc Data Room .zip</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
   </header>
   <div class="wrap">
     <div class="card">
@@ -75,6 +75,7 @@
       <button class="ghost" onclick="loadIP()">IP / FTO White-Space</button>
       <button class="ghost" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
       <button class="ghost" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
+      <button class="ghost" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
       <pre id="out-dhf">Loading regulatory readiness...</pre>
     </div>
   </div>
@@ -212,6 +213,11 @@
 
     async function loadSec() {
       const r = await fetch('/api/security/524b');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function loadHiring() {
+      const r = await fetch('/api/org/hiring-plan');
       document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
     }
 

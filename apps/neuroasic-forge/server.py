@@ -35,12 +35,13 @@ from packages.bci_physics import (
 )
 from packages.bci_signals import evaluate_signal_qc, ingest_neural_csv, profile_edge_latency, simulate_neural_epoch, validate_neural_manifest
 from packages.bci_decoders import NFM_CATALOG, evaluate_pccp_decoder_update
-from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, generate_qsub_and_sap
+from packages.bci_regulatory import build_dhf_readiness_report, create_signed_dataroom_zip, create_signed_receipt_zip, generate_qsub_and_sap
 from packages.bci_benchmarks import run_modality_benchmark
 from packages.bci_economics import model_bci_unit_economics
 from packages.bci_ip import analyze_bci_ip_fto
 from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
+from packages.bci_talent import plan_bci_hiring_and_org
 
 DEFAULT_PORT = 8207
 STARTUP_META: Dict[str, Any] = {
@@ -384,6 +385,44 @@ def build_app() -> FactoryAppServer:
             modality=STARTUP_META["modality"],
         )
 
+    def api_hiring_plan(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, plan_bci_hiring_and_org(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+        )
+
+    def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+        docs = {
+            "01_physics_safety.json": run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"]),
+            "02_signal_simulation_qc.json": simulate_neural_epoch(STARTUP_META["modality"], n_samples=120, inject_artifact=False),
+            "03_benchmarks_icc_itr.json": run_modality_benchmark(STARTUP_META["modality"]),
+            "04_dhf_readiness.json": build_dhf_readiness_report(
+                device_name=STARTUP_META["name"],
+                modality=STARTUP_META["modality"],
+                device_class=STARTUP_META["device_class"],
+                completed_artifacts=STARTUP_META["completed_dhf_artifacts"],
+                standards=STARTUP_META["standards"],
+            ),
+            "05_fda_qsub_clinical_sap.json": generate_qsub_and_sap(
+                device_name=STARTUP_META["name"],
+                modality=STARTUP_META["modality"],
+                device_class=STARTUP_META["device_class"],
+                indication=STARTUP_META["indication"],
+            ),
+            "06_fda_524b_cybersecurity_sbom.json": audit_fda_524b_cybersecurity(STARTUP_META["name"], STARTUP_META["modality"]),
+            "07_unit_economics_cpt.json": model_bci_unit_economics(STARTUP_META["modality"]),
+            "08_ip_fto_whitespace.json": analyze_bci_ip_fto(STARTUP_META["name"], STARTUP_META["modality"], STARTUP_META.get("indication", "")),
+            "09_supply_chain_glp_plan.json": plan_bci_supply_chain(STARTUP_META["name"], STARTUP_META["modality"]),
+            "10_hiring_org_plan.json": plan_bci_hiring_and_org(STARTUP_META["name"], STARTUP_META["modality"]),
+        }
+        raw_zip, _manifest = create_signed_dataroom_zip(STARTUP_META["slug"], docs)
+        return RawResponse(
+            status=200,
+            body=raw_zip,
+            content_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{STARTUP_META["slug"]}-dataroom.zip"'},
+        )
+
     def api_economics(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, model_bci_unit_economics(STARTUP_META["modality"])
 
@@ -457,10 +496,12 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/ip/fto", api_ip_fto)
     server.route("GET", "/api/ops/supply-chain", api_supply_chain)
     server.route("GET", "/api/security/524b", api_security_524b)
+    server.route("GET", "/api/org/hiring-plan", api_hiring_plan)
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)
     server.raw_route("GET", "/api/regulatory/receipt.zip", api_receipt_zip)
+    server.raw_route("GET", "/api/dataroom.zip", api_dataroom_zip)
 
     return server
 

@@ -93,3 +93,69 @@ def verify_signed_receipt_zip(
         "dossier_sha256": actual_sha,
         "created_at": manifest_core.get("created_at"),
     }
+
+
+def create_signed_dataroom_zip(
+    startup_slug: str,
+    documents: Dict[str, Any],
+    hmac_secret: str | None = None,
+) -> Tuple[bytes, Dict[str, Any]]:
+    """Bundle multiple named JSON documents into a single HMAC-signed Data Room .zip."""
+    files_manifest: Dict[str, Dict[str, Any]] = {}
+    encoded_docs: Dict[str, bytes] = {}
+    for fname, payload in sorted(documents.items()):
+        key = fname if fname.endswith(".json") else f"{fname}.json"
+        raw = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
+        encoded_docs[key] = raw
+        files_manifest[key] = {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
+
+    manifest_core = {
+        "schema": "neuroforge-bci-dataroom.v1",
+        "startup_slug": startup_slug,
+        "document_count": len(encoded_docs),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "files": files_manifest,
+        "truth_notice": "Cryptographic manifest proves archive integrity across all Data Room documents; it does not prove clinical efficacy or FDA clearance.",
+    }
+    canonical = json.dumps(manifest_core, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    sig = hmac.new(_get_secret(hmac_secret), canonical, hashlib.sha256).hexdigest()
+    manifest = dict(manifest_core)
+    manifest["hmac_sha256"] = sig
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fname, raw in encoded_docs.items():
+            zf.writestr(fname, raw)
+        zf.writestr("manifest.json", json.dumps(manifest, indent=2, sort_keys=True).encode("utf-8"))
+    return buf.getvalue(), manifest
+
+
+def verify_signed_dataroom_zip(
+    zip_bytes_or_path: bytes | Path,
+    hmac_secret: str | None = None,
+) -> Dict[str, Any]:
+    """Verify HMAC signature and SHA-256 hash of every document in a Data Room .zip."""
+    raw = zip_bytes_or_path.read_bytes() if isinstance(zip_bytes_or_path, Path) else zip_bytes_or_path
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            recorded_sig = manifest.get("hmac_sha256", "")
+            manifest_core = {k: v for k, v in manifest.items() if k != "hmac_sha256"}
+            canonical = json.dumps(manifest_core, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            expected_sig = hmac.new(_get_secret(hmac_secret), canonical, hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(recorded_sig, expected_sig):
+                return {"valid": False, "error": "Data Room HMAC signature mismatch."}
+            verified_files = 0
+            for fname, meta in manifest_core.get("files", {}).items():
+                actual = hashlib.sha256(zf.read(fname)).hexdigest()
+                if not hmac.compare_digest(meta["sha256"], actual):
+                    return {"valid": False, "error": f"Tamper detected in {fname}."}
+                verified_files += 1
+    except Exception as exc:
+        return {"valid": False, "error": f"Data Room unreadable: {exc}"}
+    return {
+        "valid": True,
+        "startup_slug": manifest_core.get("startup_slug"),
+        "verified_documents": verified_files,
+        "created_at": manifest_core.get("created_at"),
+    }

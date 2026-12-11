@@ -86,6 +86,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
                 <a class="btn-sm btn-hi" href="/{slug}/app">Live Workbench</a>
                 <a class="btn-sm" href="/{slug}/dossier">Printable Dossier</a>
                 <a class="btn-sm" href="/{slug}/deck">10-Slide Deck</a>
+                <a class="btn-sm" href="/{slug}/api/dataroom.zip">Data Room .zip</a>
                 <a class="btn-sm" href="/{slug}/api/regulatory/receipt.zip">.zip Receipt</a>
               </div>
             </div>"""
@@ -124,7 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/ui">Control Tower, Launcher &amp; MCP Playground</a>
       <a href="/bci-ops">/bci-ops Telemetry JSON</a>
       <a href="/bci-ops/papercuts">Paper-Cuts &amp; Review Rules</a>
-      <a href="/mcp/tools">/mcp/tools (20 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (21 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
