@@ -71,6 +71,8 @@ from packages.bci_diversity import verify_fda_depict_diversity
 from packages.bci_scorecard import generate_factory_scorecard
 from packages.bci_live_stream import stream_closed_loop_telemetry
 from packages.bci_consent import generate_informed_consent_pack
+from packages.bci_bench_suite import run_cross_modality_stress_test
+from packages.bci_exits import model_strategic_exit_fit
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -137,6 +139,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_generate_factory_scorecard", "description": "Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard.", "category": "scorecard"},
     {"name": "bci_stream_closed_loop_telemetry", "description": "Generate physics-grounded closed-loop BCI telemetry frames with live fault injection (thermal spike, confidence drop, impedance open) and fail-closed PCCP interlock verification.", "category": "live_stream"},
     {"name": "bci_generate_informed_consent_pack", "description": "Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype.", "category": "consent_ethics"},
+    {"name": "bci_run_cross_modality_stress_test", "description": "Execute 8 paired nominal-PASS + adversarial-BLOCK cross-modality boundary stress tests (HIL, DHR, RF/SAR, CIC, Pediatric, Sleep, Endovascular, Speech) in one sweep.", "category": "stress_bench"},
+    {"name": "bci_model_strategic_exit_fit", "description": "Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium.", "category": "strategic_exits"},
 ]
 
 
@@ -519,6 +523,14 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         include_explant_escrow=bool(a.get("include_explant_escrow", True)),
         include_cognitive_mute_right=bool(a.get("include_cognitive_mute_right", True)),
         custom_consent_text=str(a.get("custom_consent_text", "")),
+    ),
+    "bci_run_cross_modality_stress_test": lambda _a: run_cross_modality_stress_test(),
+    "bci_model_strategic_exit_fit": lambda a: model_strategic_exit_fit(
+        startup_name=str(a.get("startup_name", "SpikeLink OS")),
+        modality=str(a.get("modality", "intracortical")),
+        current_stage=str(a.get("current_stage", "efs_complete")),
+        signed_dataroom_complete=bool(a.get("signed_dataroom_complete", True)),
+        fda_524b_and_dhr_verified=bool(a.get("fda_524b_and_dhr_verified", True)),
     ),
 }
 

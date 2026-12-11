@@ -245,6 +245,14 @@ class NeuroForgeClient:
         """Generate and audit a plain-English FDA 21 CFR 50.25 BCI Informed Consent Form."""
         return self.call_tool("bci_generate_informed_consent_pack", device_name=device_name, modality=modality, **kwargs)["result"]
 
+    def run_cross_modality_stress_test(self) -> Dict[str, Any]:
+        """Run 8 paired nominal-pass + adversarial-block cross-modality boundary stress tests."""
+        return self.call_tool("bci_run_cross_modality_stress_test")["result"]
+
+    def model_strategic_exit(self, startup_name: str = "SpikeLink OS", modality: str = "intracortical", current_stage: str = "efs_complete") -> Dict[str, Any]:
+        """Model MedTech/NeuroTech strategic acquirer fit and milestone exit valuation."""
+        return self.call_tool("bci_model_strategic_exit_fit", startup_name=startup_name, modality=modality, current_stage=current_stage)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

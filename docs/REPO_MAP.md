@@ -1,11 +1,12 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `54` Layer 3 BCI packages · `62` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `56` Layer 3 BCI packages · `64` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
+- `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
@@ -18,6 +19,7 @@
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
 - `packages/bci_ethics/` — `neurorights.py`
+- `packages/bci_exits/` — `strategic_exit_model.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_fusion/` — `multimodal_fusion.py`
@@ -60,7 +62,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 62 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 64 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -126,6 +128,8 @@
 | 60 | `bci_generate_factory_scorecard` | `scorecard` | Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard. |
 | 61 | `bci_stream_closed_loop_telemetry` | `live_stream` | Generate physics-grounded closed-loop BCI telemetry frames with live fault injection (thermal spike, confidence drop, impedance open) and fail-closed PCCP interlock verification. |
 | 62 | `bci_generate_informed_consent_pack` | `consent_ethics` | Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype. |
+| 63 | `bci_run_cross_modality_stress_test` | `stress_bench` | Execute 8 paired nominal-PASS + adversarial-BLOCK cross-modality boundary stress tests (HIL, DHR, RF/SAR, CIC, Pediatric, Sleep, Endovascular, Speech) in one sweep. |
+| 64 | `bci_model_strategic_exit_fit` | `strategic_exits` | Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

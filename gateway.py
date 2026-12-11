@@ -144,7 +144,8 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/mcp/tools">/mcp/tools (62 BCI MCP Tools)</a>
+      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits (64 Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (64 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -765,6 +766,63 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/exits":
+                ex_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Cross-Modality Stress-Test &amp; Strategic Exit Boardroom (64 MCP Tools)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  select, button { padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  select { background: #111931; color: #e8eefc; border: 1px solid #243257; }
+  button { background: #38bdf8; color: #08101f; border: 0; font-weight: 700; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #064e3b; color: #6ee7b7; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 360px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Cross-Modality Stress-Test Harness &amp; Strategic M&amp;A Exit Boardroom (64 MCP Tools)</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Docs</a> · 8 Paired Nominal/Adversarial Boundary Sweeps + MedTech Acquirer Valuation Curve</p>
+  <div class="bar">
+    <select id="mod">
+      <option value="intracortical">Intracortical (Neuralink/Paradromics class)</option>
+      <option value="ecog">Thin-Film ECoG (Precision class)</option>
+      <option value="tfus">Focused Ultrasound tFUS (Nudge class)</option>
+      <option value="td-fnirs">TD-fNIRS Optical (Kernel/CoMind class)</option>
+      <option value="retinal">Subretinal PV (Science PRIMA class)</option>
+      <option value="biohybrid">Biohybrid / Sonogenetic (Merge class)</option>
+    </select>
+    <select id="stg">
+      <option value="pre_ide">Pre-IDE</option>
+      <option value="efs_complete" selected>EFS Complete</option>
+      <option value="pivotal_pma">Pivotal / PMA</option>
+      <option value="commercial_ntap">Commercial + NTAP</option>
+    </select>
+    <button onclick="runAll()">Run 8-Domain Stress Test &amp; Exit Model</button>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>1. Cross-Modality 8-Pair Stress Test (MCP #63) <span id="st-b" class="badge"></span></h3><pre id="st-o"></pre></div>
+    <div class="panel"><h3>2. Strategic M&amp;A Acquirer Fit &amp; Exit Valuation (MCP #64)</h3><pre id="ex-o"></pre></div>
+  </div>
+</div>
+<script>
+  async function runAll() {
+    const [r1, r2] = await Promise.all([
+      fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_run_cross_modality_stress_test', arguments: {} }) }),
+      fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_model_strategic_exit_fit', arguments: { modality: document.getElementById('mod').value, current_stage: document.getElementById('stg').value } }) })
+    ]);
+    const d1 = (await r1.json()).result;
+    const d2 = (await r2.json()).result;
+    document.getElementById('st-b').textContent = `${d1.verdict} (${d1.pairs_verified}/${d1.domains_tested})`;
+    document.getElementById('st-o').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('ex-o').textContent = JSON.stringify(d2, null, 2);
+  }
+  runAll();
+</script></body></html>"""
+                self._send_bytes(200, ex_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/stream":
@@ -1531,7 +1589,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>62</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>64</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
