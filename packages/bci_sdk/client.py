@@ -297,6 +297,14 @@ class NeuroForgeClient:
         """Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook."""
         return self.call_tool("bci_generate_founder_onboarding_plan", goal_description=goal_description, proposed_name=name)["result"]
 
+    def run_startup_arena(self, focus_weight: str = "balanced") -> Dict[str, Any]:
+        """Run the head-to-head 8-startup BCI Venture Arena Leaderboard."""
+        return self.call_tool("bci_run_startup_arena_leaderboard", focus_weight=focus_weight)["result"]
+
+    def verify_iec62304_firmware(self, firmware_version: str = "v1.4.2-classC", **kwargs: Any) -> Dict[str, Any]:
+        """Verify IEC 62304 Class C embedded BCI firmware MC/DC, WCET, WDT, and SOUP CVEs."""
+        return self.call_tool("bci_verify_iec62304_firmware", firmware_version=firmware_version, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

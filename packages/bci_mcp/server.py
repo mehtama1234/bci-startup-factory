@@ -84,6 +84,8 @@ from packages.bci_hospital_vac import model_hospital_vac_roi
 from packages.bci_neurorehab import design_neurorehab_protocol
 from packages.bci_patent_pack import generate_provisional_patent_outline
 from packages.bci_onboarding import generate_founder_onboarding_plan
+from packages.bci_arena import run_startup_arena_leaderboard
+from packages.bci_firmware import verify_iec62304_firmware
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -163,6 +165,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_design_neurorehab_protocol", "description": "Verify Hebbian closed-loop stroke/SCI neuro-rehabilitation contingent feedback latency (<=250 ms), dosage, and projected Fugl-Meyer FMA-UE MCID gain (>=+5.25 pts).", "category": "neurorehab"},
     {"name": "bci_generate_provisional_patent_outline", "description": "Generate USPTO provisional patent claim architecture (System, Interlock, PCCP), check 35 U.S.C. 102 disclosure bar, and recommend patent vs. trade-secret split.", "category": "patent_ip"},
     {"name": "bci_generate_founder_onboarding_plan", "description": "Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook mapped to exact NeuroForge CLI commands and MCP tools.", "category": "onboarding"},
+    {"name": "bci_run_startup_arena_leaderboard", "description": "Rank all 8 NeuroForge OS reference BCI startups head-to-head across safety, ITR, speed-to-revenue, Hospital VAC ROI, reg/cyber, and M&A exit ceiling.", "category": "arena"},
+    {"name": "bci_verify_iec62304_firmware", "description": "Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader.", "category": "firmware"},
 ]
 
 
@@ -622,6 +626,18 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_generate_founder_onboarding_plan": lambda a: generate_founder_onboarding_plan(
         goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control in ALS patients")),
         proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
+    ),
+    "bci_run_startup_arena_leaderboard": lambda a: run_startup_arena_leaderboard(
+        focus_weight=str(a.get("focus_weight", "balanced")),
+    ),
+    "bci_verify_iec62304_firmware": lambda a: verify_iec62304_firmware(
+        firmware_version=str(a.get("firmware_version", "v1.4.2-classC")),
+        mcdc_coverage_pct=float(a.get("mcdc_coverage_pct", 97.4)),
+        isr_wcet_us=float(a.get("isr_wcet_us", 210.0)),
+        dynamic_heap_in_isr=bool(a.get("dynamic_heap_in_isr", False)),
+        watchdog_timeout_ms=float(a.get("watchdog_timeout_ms", 25.0)),
+        soup_critical_high_cves=int(a.get("soup_critical_high_cves", 0)),
+        signed_ab_rollback_bootloader=bool(a.get("signed_ab_rollback_bootloader", True)),
     ),
 }
 

@@ -125,7 +125,8 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
-      <a href="/bci-ops/onboarding" style="background:#7c3aed;color:#fff;">★ 90-Day Founder Wizard (75 Tools)</a>
+      <a href="/bci-ops/arena" style="background:#ca8a04;color:#fefce8;">🏆 8-Startup BCI Arena &amp; Firmware</a>
+      <a href="/bci-ops/onboarding" style="background:#7c3aed;color:#fff;">★ 90-Day Founder Wizard</a>
       <a href="/bci-ops/live-monitor" style="background:#dc2626;color:#fff;">● Live SSE Oscilloscope &amp; ICF</a>
       <a href="/bci-ops/foundry" style="background:#059669;color:#fff;">★ Master 10-Gate Foundry Capstone</a>
       <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
@@ -149,7 +150,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (75 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (77 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -770,6 +771,54 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/arena":
+                ar_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — 8-Startup BCI Venture Arena &amp; IEC 62304 Class C Firmware Gate</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  select, button { padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  select { background: #111931; color: #e8eefc; border: 1px solid #243257; }
+  button { background: #eab308; color: #1c1917; border: 0; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  table { width: 100%; border-collapse: collapse; background: #111931; border-radius: 12px; overflow: hidden; font-size: 13px; margin-top: 12px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid #1e293b; text-align: left; }
+  th { background: #162242; color: #fde047; }
+  pre { background: #0b1122; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 260px; overflow: auto; margin-top: 14px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>8-Startup BCI Venture Arena Leaderboard &amp; IEC 62304 Class C Firmware Gate (77 Tools)</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Live Docs</a> · Head-to-Head Modality Benchmarking + Hard Real-Time Class C Embedded Firmware Safety</p>
+  <div class="bar">
+    <select id="mode">
+      <option value="balanced">Balanced Composite Weighting</option>
+      <option value="fast_cashflow">Fastest Time-to-Revenue Weighting</option>
+      <option value="moonshot_ceiling">Highest Moonshot Exit Ceiling Weighting</option>
+    </select>
+    <button onclick="runArena()">Rank 8 BCI Startups (MCP #76)</button>
+    <button onclick="runFw(false)">Verify Nominal Class C Firmware (PASS)</button>
+    <button class="warn" onclick="runFw(true)">Inject malloc() in ISR + SOUP CVE (BLOCK)</button>
+  </div>
+  <table><thead><tr><th>Rank</th><th>Startup</th><th>Modality</th><th>Safety</th><th>ITR</th><th>Speed</th><th>VAC ROI</th><th>Reg/524B</th><th>Exit</th><th>Composite</th></tr></thead><tbody id="tb"></tbody></table>
+  <pre id="fw-o">Click a firmware button to run IEC 62304 Class C verification...</pre>
+</div>
+<script>
+  async function runArena() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_run_startup_arena_leaderboard', arguments: { focus_weight: document.getElementById('mode').value } }) });
+    const d = (await r.json()).result;
+    document.getElementById('tb').innerHTML = (d.leaderboard || []).map(x => `<tr><td><strong>#${x.rank}</strong></td><td><strong>${x.name}</strong></td><td>${x.modality}</td><td>${x.safety}</td><td>${x.efficacy_itr}</td><td>${x.speed_to_rev}</td><td>${x.vac_roi}</td><td>${x.reg_cyber}</td><td>${x.exit_ceiling}</td><td><strong>${x.composite_score}</strong></td></tr>`).join('');
+  }
+  async function runFw(bad) {
+    const args = bad ? { dynamic_heap_in_isr: true, soup_critical_high_cves: 2, isr_wcet_us: 820.0 } : {};
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_iec62304_firmware', arguments: args }) });
+    document.getElementById('fw-o').textContent = JSON.stringify((await r.json()).result, null, 2);
+  }
+  runArena(); runFw(false);
+</script></body></html>"""
+                self._send_bytes(200, ar_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/onboarding":
@@ -1809,7 +1858,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>75</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>77</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
