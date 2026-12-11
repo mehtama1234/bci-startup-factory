@@ -56,6 +56,9 @@ from packages.bci_telemetry import verify_wireless_rf_and_power
 from packages.bci_postmarket import run_postmarket_vigilance
 from packages.bci_preclinical import design_glp_preclinical_study
 from packages.bci_clinical_ops import verify_clinical_site_readiness
+from packages.bci_edge_ai import compile_edge_nfm_budget
+from packages.bci_portfolio import optimize_studio_portfolio
+from packages.bci_orchestrator import run_master_foundry_audit
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -107,6 +110,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_postmarket_vigilance", "description": "Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions.", "category": "postmarket"},
     {"name": "bci_design_glp_preclinical_study", "description": "Verify FDA 21 CFR Part 58 GLP large-animal study design and ISO 10993-6 neuro-histopathology bounds (GFAP <=100 um, Iba1 <=2.0, NeuN >=75%, zero lesions).", "category": "preclinical"},
     {"name": "bci_verify_clinical_site_readiness", "description": "Verify hospital Site Initiation Visit (SIV) & FPI readiness: FDA IDE, IRB, 21 CFR Part 11 eCRF, >=3 surgeon OR dry-runs (RMSE <=1.5 mm), OR EMI <=5 uV, and ICH E6(R3) GCP.", "category": "clinical_ops"},
+    {"name": "bci_compile_edge_nfm_budget", "description": "Verify distilled/quantized Neural Foundation Model (INT4/INT8) fits target BCI silicon SRAM, <=20ms causal latency, power/bioheat <=2.0 C, and <=3% accuracy drop.", "category": "edge_ai"},
+    {"name": "bci_optimize_studio_portfolio", "description": "Optimize multi-modality BCI venture studio capital allocation across invasive, non-invasive, and picks-and-shovels startups using real-options PTRS & TVPI.", "category": "portfolio"},
+    {"name": "bci_run_master_foundry_audit", "description": "Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate.", "category": "orchestrator"},
 ]
 
 
@@ -378,6 +384,24 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         or_emi_noise_floor_uv_rms=float(a.get("or_emi_noise_floor_uv_rms", 2.4)),
         gcp_ich_e6_certified=bool(a.get("gcp_ich_e6_certified", True)),
         dsmb_charter_signed=bool(a.get("dsmb_charter_signed", True)),
+    ),
+    "bci_compile_edge_nfm_budget": lambda a: compile_edge_nfm_budget(
+        nfm_backbone=str(a.get("nfm_backbone", "NDT3")),
+        target_silicon=str(a.get("target_silicon", "IMPLANT_22NM_FDSOI")),
+        distilled_params_millions=float(a.get("distilled_params_millions", 3.2)),
+        quantization=str(a.get("quantization", "INT4")),
+        frame_window_ms=float(a.get("frame_window_ms", 20.0)),
+        channel_count=int(a.get("channel_count", 1024)),
+    ),
+    "bci_optimize_studio_portfolio": lambda a: optimize_studio_portfolio(
+        fund_size_usd_m=float(a.get("fund_size_usd_m", 100.0)),
+        reserve_ratio_pct=float(a.get("reserve_ratio_pct", 35.0)),
+        max_single_venture_pct=float(a.get("max_single_venture_pct", 22.0)),
+    ),
+    "bci_run_master_foundry_audit": lambda a: run_master_foundry_audit(
+        goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control in ALS patients")),
+        proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
+        optimizer_rounds=int(a.get("optimizer_rounds", 24)),
     ),
 }
 

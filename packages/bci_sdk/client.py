@@ -185,6 +185,18 @@ class NeuroForgeClient:
         """Verify hospital SIV/FPI clinical site readiness (IRB, 21 CFR 11 eCRF, OR dry-runs)."""
         return self.call_tool("bci_verify_clinical_site_readiness", site_name=site_name, modality=modality, **kwargs)["result"]
 
+    def compile_edge_nfm(self, nfm_backbone: str = "NDT3", target_silicon: str = "IMPLANT_22NM_FDSOI", **kwargs: Any) -> Dict[str, Any]:
+        """Verify distilled/quantized NFM fits target BCI edge silicon SRAM, latency, and power bounds."""
+        return self.call_tool("bci_compile_edge_nfm_budget", nfm_backbone=nfm_backbone, target_silicon=target_silicon, **kwargs)["result"]
+
+    def optimize_studio_portfolio(self, fund_size_usd_m: float = 100.0, **kwargs: Any) -> Dict[str, Any]:
+        """Optimize multi-modality BCI venture studio fund allocation & real-options TVPI."""
+        return self.call_tool("bci_optimize_studio_portfolio", fund_size_usd_m=fund_size_usd_m, **kwargs)["result"]
+
+    def run_master_foundry(self, goal_description: str, name: str = "VoxForge BCI", optimizer_rounds: int = 24) -> Dict[str, Any]:
+        """Run the Master 10-Gate End-to-End BCI Foundry Audit (Idea -> Post-Market) in one call."""
+        return self.call_tool("bci_run_master_foundry_audit", goal_description=goal_description, proposed_name=name, optimizer_rounds=optimizer_rounds)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `39` Layer 3 BCI packages · `47` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `42` Layer 3 BCI packages · `50` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -13,6 +13,7 @@
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
+- `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_fundraising/` — `cap_table.py`
@@ -26,9 +27,11 @@
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_optimizer/` — `pareto.py`
+- `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
+- `packages/bci_portfolio/` — `venture_allocator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_redteam/` — `gauntlet.py`
@@ -45,7 +48,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 47 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 50 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -96,6 +99,9 @@
 | 45 | `bci_run_postmarket_vigilance` | `postmarket` | Run post-market BCI fleet surveillance, 5-yr freedom-from-explant reliability, FDA 21 CFR Part 803 (5-day/30-day eMDR) & EU MDR Art. 87 triage, and 21 CFR 820.100 CAPA/FSCA actions. |
 | 46 | `bci_design_glp_preclinical_study` | `preclinical` | Verify FDA 21 CFR Part 58 GLP large-animal study design and ISO 10993-6 neuro-histopathology bounds (GFAP <=100 um, Iba1 <=2.0, NeuN >=75%, zero lesions). |
 | 47 | `bci_verify_clinical_site_readiness` | `clinical_ops` | Verify hospital Site Initiation Visit (SIV) & FPI readiness: FDA IDE, IRB, 21 CFR Part 11 eCRF, >=3 surgeon OR dry-runs (RMSE <=1.5 mm), OR EMI <=5 uV, and ICH E6(R3) GCP. |
+| 48 | `bci_compile_edge_nfm_budget` | `edge_ai` | Verify distilled/quantized Neural Foundation Model (INT4/INT8) fits target BCI silicon SRAM, <=20ms causal latency, power/bioheat <=2.0 C, and <=3% accuracy drop. |
+| 49 | `bci_optimize_studio_portfolio` | `portfolio` | Optimize multi-modality BCI venture studio capital allocation across invasive, non-invasive, and picks-and-shovels startups using real-options PTRS & TVPI. |
+| 50 | `bci_run_master_foundry_audit` | `orchestrator` | Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 47-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 50-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 47
+    assert catalog["tool_count"] == 50
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -170,7 +170,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     payer_res = call_mcp_tool("bci_build_payer_evidence_dossier", {"modality": "intracortical", "qalys_gained_5yr": 1.85})
     assert payer_res["ok"] is True and payer_res["result"]["meets_payer_wtp_threshold"] is True
     show_res = call_mcp_tool("bci_build_static_showcase_manifest", {})
-    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 47
+    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 50
     ds_res = call_mcp_tool("bci_replay_public_dataset_benchmark", {"dataset_id": "openneuro_ds006545"})
     assert ds_res["ok"] is True and ds_res["result"]["anti_leakage_audit"]["leakage_free"] is True and len(ds_res["result"]["provenance_sha256"]) == 64
     hil_ok = call_mcp_tool("bci_run_hil_bench_verification", {"modality": "intracortical"})
@@ -199,12 +199,22 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert siv_ok["ok"] is True and siv_ok["result"]["siv_greenlight"] is True
     siv_bad = call_mcp_tool("bci_verify_clinical_site_readiness", {"site_name": "UCSF Parnassus Neuro-OR", "modality": "intracortical", "ecrf_21_cfr_11_validated": False, "dry_run_targeting_rmse_mm": 2.8})
     assert siv_bad["ok"] is True and siv_bad["result"]["siv_greenlight"] is False and len(siv_bad["result"]["blocking_gaps"]) == 2
+    edge_ok = call_mcp_tool("bci_compile_edge_nfm_budget", {"nfm_backbone": "NDT3", "target_silicon": "IMPLANT_22NM_FDSOI", "distilled_params_millions": 3.2, "quantization": "INT4"})
+    assert edge_ok["ok"] is True and edge_ok["result"]["passed"] is True
+    edge_bad = call_mcp_tool("bci_compile_edge_nfm_budget", {"nfm_backbone": "NDT3", "target_silicon": "IMPLANT_22NM_FDSOI", "distilled_params_millions": 25.0, "quantization": "FP16"})
+    assert edge_bad["ok"] is True and edge_bad["result"]["passed"] is False
+    port_res = call_mcp_tool("bci_optimize_studio_portfolio", {"fund_size_usd_m": 100.0})
+    assert port_res["ok"] is True and port_res["result"]["portfolio_diversified"] is True and len(port_res["result"]["allocations"]) == 8
+    mf_inv = call_mcp_tool("bci_run_master_foundry_audit", {"goal_description": "Restore speech in ALS", "proposed_name": "VoxForge BCI", "optimizer_rounds": 20})
+    assert mf_inv["ok"] is True and mf_inv["result"]["master_verdict"] == "MASTER_FOUNDRY_10_OF_10_PASS" and mf_inv["result"]["gates_passed"] == 10
+    mf_noninv = call_mcp_tool("bci_run_master_foundry_audit", {"goal_description": "Non-invasive focused ultrasound for essential tremor", "proposed_name": "CalmFocus", "optimizer_rounds": 20})
+    assert mf_noninv["ok"] is True and mf_noninv["result"]["master_verdict"] == "MASTER_FOUNDRY_10_OF_10_PASS" and mf_noninv["result"]["gates_passed"] == 10
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 47
+    assert len(list_resp["result"]["tools"]) == 50
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -257,7 +267,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 47
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 50
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -330,7 +340,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 47
+                assert local_sdk.list_tools()["tool_count"] == 50
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -357,16 +367,20 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.run_postmarket_vigilance("SpikeLink-1024", "intracortical", malfunction_without_injury_events=0)["fleet_healthy"] is True
                 assert local_sdk.design_glp_preclinical("SpikeLink-1024", "intracortical")["passed"] is True
                 assert local_sdk.verify_clinical_site("UCSF Parnassus Neuro-OR", "intracortical")["siv_greenlight"] is True
+                assert local_sdk.compile_edge_nfm("NDT3", "IMPLANT_22NM_FDSOI")["passed"] is True
+                assert local_sdk.optimize_studio_portfolio(100.0)["portfolio_diversified"] is True
+                assert local_sdk.run_master_foundry("Restore speech in ALS", "VoxForge BCI", 20)["gates_passed"] == 10
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 47
+                assert http_sdk.list_tools()["tool_count"] == 50
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 13 interactive executive & engineering HTML routes serve cleanly
+            # Verify all 14 interactive executive & engineering HTML routes serve cleanly
             for doc_route, marker in (
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
+                ("/bci-ops/foundry", "Master 10-Gate End-to-End BCI Foundry Capstone"),
                 ("/bci-ops/preclinical", "GLP Preclinical Histopathology &amp; Clinical Site SIV"),
                 ("/bci-ops/telemetry", "Wireless RF/Power Budget &amp; Post-Market 21 CFR 803 MDR"),
                 ("/bci-ops/hil", "Bench-to-OR Hardware-in-the-Loop (HIL)"),
@@ -419,7 +433,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed ALL 47 BCI MCP tools (HTTP+stdio), GLP Preclinical & Histopathology, Clinical Site SIV/IRB, Wireless RF/Power & SAR, Post-Market 21 CFR 803 MDR, HIL Bench, Cleanroom DHR & CSF Endotoxin, OpenNeuro/DANDI Replay, Press-Kit, Closed-Loop Neuromod, Payer ICER/QALY, GitHub Pages Showcase, Prosthetics, 2026 Leaders, 365-Day Twin, FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-Stage Venture Studio, Pareto Co-Design, 14-doc Data Room, and SDK.")
+    print("[PASS] BCIFactoryBench passed ALL 50 BCI MCP tools (HTTP+stdio), Master 10-Gate Foundry Capstone, Edge-ASIC NFM Compiler, Studio Portfolio Optimizer, GLP Preclinical, Clinical Site SIV, Wireless RF/Power, Post-Market MDR, HIL Bench, Cleanroom DHR, OpenNeuro/DANDI Replay, 14-doc Data Room, and SDK.")
 
 
 if __name__ == "__main__":

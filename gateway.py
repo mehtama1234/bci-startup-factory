@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/foundry" style="background:#059669;color:#fff;">★ Master 10-Gate Foundry Capstone</a>
       <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
       <a href="/bci-ops/telemetry" style="background:#4c1d95;color:#ddd6fe;">Wireless RF &amp; Post-Market MDR</a>
       <a href="/bci-ops/hil" style="background:#065f46;color:#a7f3d0;">HIL Bench &amp; Cleanroom DHR</a>
@@ -138,7 +139,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (47 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (50 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -761,6 +762,66 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/foundry":
+                foundry_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Master 10-Gate BCI Foundry Capstone (50 MCP Tools)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  button { background: #10b981; color: #052e16; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.sec { background: #38bdf8; color: #08101f; }
+  .verdict { margin: 14px 0; padding: 14px 16px; border-radius: 12px; background: #064e3b; color: #a7f3d0; font-weight: 700; display: none; }
+  .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+  .gate { background: #111931; border: 1px solid #243257; border-radius: 12px; padding: 14px; }
+  .gate.pass { border-left: 4px solid #10b981; }
+  .gate.fail { border-left: 4px solid #ef4444; }
+  pre { background: #0b1122; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 240px; overflow: auto; margin-top: 16px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · Master 10-Gate End-to-End BCI Foundry Capstone (50 MCP Tools)</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/studio">7-Stage Venture Studio</a> · Idea &rarr; Pareto &rarr; Edge-ASIC NFM &rarr; RF/SAR &rarr; HIL Bench &rarr; Cleanroom DHR &rarr; GLP Histopathology &rarr; Clinical SIV &rarr; Payer ICER &rarr; Post-Market 21 CFR 803 MDR</p>
+  <div class="bar">
+    <input id="goal" style="flex:1;min-width:300px;" value="Restore high-bandwidth speech and cursor control in ALS patients" />
+    <input id="name" style="width:180px;" value="VoxForge BCI" />
+    <button onclick="runMaster()">Run Master 10-Gate Foundry Audit (MCP #50)</button>
+    <button class="sec" onclick="runPortfolio()">Optimize $100M Studio Portfolio (MCP #49)</button>
+  </div>
+  <div id="verdict" class="verdict"></div>
+  <div id="gates" class="gates"></div>
+  <pre id="port-out" style="display:none;"></pre>
+</div>
+<script>
+  async function runMaster() {
+    const r = await fetch('/mcp/call', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ tool: 'bci_run_master_foundry_audit', arguments: { goal_description: document.getElementById('goal').value, proposed_name: document.getElementById('name').value, optimizer_rounds: 24 } })
+    });
+    const d = (await r.json()).result;
+    const v = document.getElementById('verdict');
+    v.style.display = 'block';
+    v.textContent = `${d.master_verdict} (${d.gates_passed}/${d.gates_total} Gates) · ${d.startup_name} (${d.recommended_modality}) · SHA-256: ${d.master_certificate_sha256.slice(0,16)}...`;
+    document.getElementById('gates').innerHTML = (d.gates || []).map(g => `
+      <div class="gate ${g.passed ? 'pass' : 'fail'}">
+        <div style="font-size:11px;color:#7dd3fc;font-weight:700;">GATE ${g.gate} / 10 · ${g.passed ? 'PASS' : 'BLOCK'}</div>
+        <div style="font-size:15px;font-weight:700;margin:4px 0;">${g.name}</div>
+        <div style="font-size:12px;color:#cbd5e1;">${g.summary}</div>
+      </div>`).join('');
+  }
+  async function runPortfolio() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_optimize_studio_portfolio', arguments: { fund_size_usd_m: 100.0 } }) });
+    const d = (await r.json()).result;
+    const p = document.getElementById('port-out');
+    p.style.display = 'block';
+    p.textContent = JSON.stringify(d, null, 2);
+  }
+  runMaster();
+</script></body></html>"""
+                self._send_bytes(200, foundry_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/preclinical":
                 pre_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — GLP Preclinical &amp; Clinical Site SIV Readiness</title>
@@ -1103,7 +1164,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>47</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>50</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
