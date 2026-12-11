@@ -356,10 +356,10 @@ def test_live_single_entry_gateway() -> None:
 
         try:
             st, health = _req("GET", "/health")
-            assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
+            assert st == 200 and health["status"] == "ok" and health["apps_count"] == 9 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 78
+            assert st == 200 and ops["apps_count"] == 9 and ops["mcp_tool_count"] == 78
             st, oa_http = _req("GET", "/api/openapi.json")
             assert st == 200 and oa_http["openapi"] == "3.1.0" and oa_http["x-neuroforge-metadata"]["mcp_tool_count"] == 78
 
@@ -387,7 +387,7 @@ def test_live_single_entry_gateway() -> None:
             st, advised = _req("POST", "/bci-ops/advisor", {"goal_description": "Non-invasive focused ultrasound for refractory depression", "proposed_name": "SynapsePulse"})
             assert st == 200 and advised["recommended_modality"] == "tfus"
             st, launched = _req("POST", "/bci-ops/launch", advised["ready_to_launch_vision"])
-            assert st == 200 and launched["launched"] is True and launched["fleet_count"] == 9
+            assert st == 200 and launched["launched"] is True and launched["fleet_count"] == 10
             hot_slug = advised["ready_to_launch_vision"]["slug"]
             st, hot_meta = _req("GET", f"/{hot_slug}/api/meta")
             assert st == 200 and hot_meta["slug"] == hot_slug
@@ -503,12 +503,13 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.run_empirical_open_dataset_bench()["passed"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
                 assert http_sdk.list_tools()["tool_count"] == 78
-                assert http_sdk.fleet_matrix()["fleet_count"] == 9
+                assert http_sdk.fleet_matrix()["fleet_count"] == 10
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 28 interactive executive, publication & engineering HTML routes serve cleanly
+            # Verify all 29 interactive executive, publication & engineering HTML routes serve cleanly
             for doc_route, marker in (
+                ("/bci-ops/3d-model", "Rotatable 3D Cranial &amp; Implant"),
                 ("/bci-ops/interactive-lab", "Interactive 2.5D Exploded Cutaway"),
                 ("/whitepaper", "Technical Monograph"),
                 ("/signal-desk", "Signal Desk Research UI"),

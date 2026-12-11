@@ -185,6 +185,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/3d-model">Rotatable 3D Cranial Model</a>
       <a class="primary" href="/bci-ops/interactive-lab">2.5D Cutaway &amp; Physics Levers</a>
       <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
       <a class="primary" href="/whitepaper">Technical White Paper (PDF)</a>
@@ -292,6 +293,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 wp_file = FACTORY_ROOT / "docs" / "NEUROFORGE_WHITEPAPER.html"
                 if wp_file.is_file():
                     self._send_bytes(200, wp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/3d-model":
+                m3d_file = FACTORY_ROOT / "docs" / "MODEL_3D.html"
+                if m3d_file.is_file():
+                    self._send_bytes(200, m3d_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/bci-ops/interactive-lab":

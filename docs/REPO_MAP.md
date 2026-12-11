@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `70` Layer 3 BCI packages · `78` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `70` Layer 3 BCI packages · `78` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -159,7 +159,7 @@
 | 77 | `bci_verify_iec62304_firmware` | `firmware` | Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader. |
 | 78 | `bci_run_empirical_open_dataset_bench` | `empirical_data` | Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark. |
 
-## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
+## 3. Reference BCI Startup Fleet (`apps/`, 9 Complete)
 
 | # | Startup | Slug | Modality | Regulatory Class | Files |
 | :---: | :--- | :--- | :--- | :--- | :---: |
@@ -171,3 +171,4 @@
 | 6 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
 | 7 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
 | 8 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 9 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |

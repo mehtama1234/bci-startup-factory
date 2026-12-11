@@ -30,6 +30,7 @@ from cli.bci_master_audit import render_certificate_html
 FLAGSHIP_TARGETS = [
     ("optineuro-icu", "Continuous non-invasive ICU bedside cerebral oxygenation and intracranial pressure monitoring", "OptiNeuro ICU"),
     ("spikelink-os", "Restore high-bandwidth speech and cursor control in ALS patients", "SpikeLink OS"),
+    ("venolink-stent", "No-craniotomy endovascular stent-electrode BCI for severe motor paralysis", "VenoLink Stent-16"),
 ]
 
 

@@ -109,6 +109,7 @@ from packages.bci_hardware import export_hardware_bridge_config
 from packages.bci_clinical import simulate_efs_clinical_trial
 from packages.bci_ethics import audit_neurorights_and_ethics
 from packages.bci_optimizer import optimize_bci_design_pareto
+from packages.bci_endovascular import verify_endovascular_bci
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -147,6 +148,16 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
             "bioheat": heat.to_dict(),
             "reasons": stim.reasons + heat.reasons,
         }}
+    if mod == "endovascular":
+        res = verify_endovascular_bci(
+            device_name=STARTUP_META["name"],
+            vessel_diameter_mm=float(params.get("vessel_diameter_mm", 4.2)),
+            stent_strut_obstruction_pct=float(params.get("stent_strut_obstruction_pct", 11.5)),
+            dapt_protocol_days=int(params.get("dapt_protocol_days", 180)),
+            radial_force_safety_factor=float(params.get("radial_force_safety_factor", 2.8)),
+            fluoroscopy_skin_dose_gy=float(params.get("fluoroscopy_skin_dose_gy", 0.85)),
+        )
+        return {{"safe": res["passed"], **res}}
     if mod == "tfus":
         res = evaluate_tfus_protocol(
             frequency_mhz=float(params.get("frequency_mhz", 0.5)),
@@ -971,6 +982,7 @@ def _render_test_app_py(spec: Dict[str, Any]) -> str:
         "biohybrid": {"dna_sequence": "ATGGCTYNNRAA"},
         "ecog": {"film_thickness_um": 65.0, "site_pitch_um": 2500.0},
         "retinal": {"nir_irradiance_mw_mm2": 25.0, "duty_cycle_pct": 50.0},
+        "endovascular": {"stent_strut_obstruction_pct": 42.0, "dapt_protocol_days": 14},
     }.get(modality, {"channels": 8192, "bias_current_ua": 15.0})
 
     return f'''"""Automated E2E verification suite for {slug}."""
