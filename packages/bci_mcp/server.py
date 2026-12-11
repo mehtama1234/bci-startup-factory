@@ -40,6 +40,8 @@ from packages.bci_federation import run_federated_nfm_simulation
 from packages.bci_redteam import run_adversarial_bci_redteam
 from packages.bci_global_reg import compare_global_bci_regulatory_paths
 from packages.bci_scaling import forecast_nfm_scaling_laws
+from packages.bci_surgical import plan_bci_surgical_trajectory
+from packages.bci_fundraising import model_bci_venture_fundraising
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -75,6 +77,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_adversarial_redteam_gauntlet", "description": "Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense.", "category": "redteam"},
     {"name": "bci_compare_global_regulatory_paths", "description": "Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence.", "category": "global_regulatory"},
     {"name": "bci_forecast_nfm_scaling_laws", "description": "Forecast power-law neural decoding scaling curves, scratch vs. NFM fine-tune data efficiency multiplier, and H100 GPU compute cost.", "category": "scaling_laws"},
+    {"name": "bci_plan_surgical_trajectory", "description": "Validate 3D MNI-152 cortical/subcortical BCI surgical or acoustic entry trajectory, vascular clearance (>=1.5 mm), and OR duration.", "category": "surgical"},
+    {"name": "bci_model_venture_fundraising", "description": "Simulate Seed-to-Series-C BCI milestone financing comparing Traditional Scratch vs. NeuroForge OS founder equity retention.", "category": "fundraising"},
 ]
 
 
@@ -216,6 +220,15 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         modality=str(a.get("modality", "intracortical")),
         available_hours=float(a.get("available_hours", 100.0)),
         gpu_hourly_usd=float(a.get("gpu_hourly_usd", 3.20)),
+    ),
+    "bci_plan_surgical_trajectory": lambda a: plan_bci_surgical_trajectory(
+        modality=str(a.get("modality", "intracortical")),
+        target_region=str(a.get("target_region", "M1_HAND_KNOB")),
+        vascular_clearance_mm=float(a.get("vascular_clearance_mm", 2.4)),
+        entry_angle_deg=float(a.get("entry_angle_deg", 12.0)),
+    ),
+    "bci_model_venture_fundraising": lambda a: model_bci_venture_fundraising(
+        modality=str(a.get("modality", "intracortical")),
     ),
 }
 

@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
       <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
       <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
       <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
@@ -132,7 +133,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (31 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (33 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -366,6 +367,52 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/strategy":
+                strat_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Surgical Trajectory &amp; Venture Fundraising Strategy</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+  .card { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 18px; }
+  select, input { background: #080d1a; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 8px 10px; margin: 6px 6px 6px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  pre { background: #080d1a; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; max-height: 300px; margin-top: 12px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · 3D MNI Surgical Trajectory &amp; Venture Fundraising Strategy</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/studio">7-Stage Venture Studio</a> · <a href="/bci-ops/architecture">4-Layer Architecture</a></p>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 3D MNI-152 Surgical &amp; Vascular Clearance Gate</h3>
+      <select id="s-mod"><option value="intracortical">Intracortical</option><option value="ecog">Thin-Film ECoG</option><option value="tfus">Non-Invasive tFUS</option></select>
+      <select id="s-reg"><option value="M1_HAND_KNOB">M1 Hand Knob</option><option value="VSMC_SPEECH">vSMC Speech</option><option value="THALAMUS_VIM">Thalamus VIM</option><option value="NAC_DEEP_BRAIN">Nucleus Accumbens</option></select>
+      <label>Clearance (mm) <input id="s-clr" type="number" step="0.2" value="2.4" style="width:70px;" /></label>
+      <button onclick="runSurg()">Validate Trajectory</button>
+      <pre id="s-out">Loading...</pre>
+    </div>
+    <div class="card">
+      <h3>2. Seed-to-Series-C BCI Fundraising &amp; Founder Dilution</h3>
+      <select id="f-mod"><option value="intracortical">Intracortical</option><option value="tfus">Focused Ultrasound (tFUS)</option><option value="biohybrid">Biohybrid / Sonogenetics</option><option value="td-fnirs">TD-fNIRS Optical</option></select>
+      <button onclick="runFund()">Simulate Cap-Table</button>
+      <pre id="f-out">Loading...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  async function runSurg() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_plan_surgical_trajectory', arguments: { modality: document.getElementById('s-mod').value, target_region: document.getElementById('s-reg').value, vascular_clearance_mm: Number(document.getElementById('s-clr').value) } }) });
+    document.getElementById('s-out').textContent = JSON.stringify((await r.json()).result, null, 2);
+  }
+  async function runFund() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_model_venture_fundraising', arguments: { modality: document.getElementById('f-mod').value } }) });
+    document.getElementById('f-out').textContent = JSON.stringify((await r.json()).result, null, 2);
+  }
+  runSurg(); runFund();
+</script></body></html>"""
+                self._send_bytes(200, strat_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/architecture":

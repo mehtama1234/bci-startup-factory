@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `23` Layer 3 BCI packages · `31` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `25` Layer 3 BCI packages · `33` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -12,6 +12,7 @@
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_federation/` — `fed_mesh.py`
+- `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_ip/` — `fto.py`
@@ -27,9 +28,10 @@
 - `packages/bci_security/` — `threat_model.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_supply_chain/` — `planner.py`
+- `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 31 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 33 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -64,6 +66,8 @@
 | 29 | `bci_run_adversarial_redteam_gauntlet` | `redteam` | Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense. |
 | 30 | `bci_compare_global_regulatory_paths` | `global_regulatory` | Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence. |
 | 31 | `bci_forecast_nfm_scaling_laws` | `scaling_laws` | Forecast power-law neural decoding scaling curves, scratch vs. NFM fine-tune data efficiency multiplier, and H100 GPU compute cost. |
+| 32 | `bci_plan_surgical_trajectory` | `surgical` | Validate 3D MNI-152 cortical/subcortical BCI surgical or acoustic entry trajectory, vascular clearance (>=1.5 mm), and OR duration. |
+| 33 | `bci_model_venture_fundraising` | `fundraising` | Simulate Seed-to-Series-C BCI milestone financing comparing Traditional Scratch vs. NeuroForge OS founder equity retention. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

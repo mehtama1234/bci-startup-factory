@@ -115,6 +115,19 @@ class NeuroForgeClient:
         """Forecast neural foundation model scaling laws and data-efficiency multiplier."""
         return self.call_tool("bci_forecast_nfm_scaling_laws", modality=modality, available_hours=available_hours)["result"]
 
+    def plan_surgical_trajectory(self, modality: str = "intracortical", target_region: str = "M1_HAND_KNOB", vascular_clearance_mm: float = 2.4) -> Dict[str, Any]:
+        """Validate 3D MNI-152 BCI surgical or acoustic targeting trajectory."""
+        return self.call_tool(
+            "bci_plan_surgical_trajectory",
+            modality=modality,
+            target_region=target_region,
+            vascular_clearance_mm=vascular_clearance_mm,
+        )["result"]
+
+    def model_fundraising(self, modality: str = "intracortical") -> Dict[str, Any]:
+        """Simulate Seed-to-Series-C BCI fundraising and founder equity retention."""
+        return self.call_tool("bci_model_venture_fundraising", modality=modality)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
