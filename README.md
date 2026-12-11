@@ -3,9 +3,11 @@
 **NeuroForge OS** composes **`startup-factory`** (Layer 0 Platform Kernel, AI Mesh, Signal Desk UI, Deck Kit), **`ai-for-sciences` (SDL-OS)** (fail-closed safety gates, DNA biosecurity, CMOS AFE sizing, offline-verifiable `.zip` receipts, MCP design), and **`neuro-foundation-platform` (NeuroFlow)** (TD-fNIRS DTOF physics, SNIRF QC, `ICC(2,1)`, `NeuroFlow-FM`) into a zero-dependency vertical factory for building Brain-Computer Interface (BCI) startups end-to-end.
 
 ## Key Artifacts & Live Docs
-- **[North Star Vision & 2026 SOTA Blueprint](docs/NORTH_STAR_VISION.md)**
-- **[12-Slide Master Architecture Deck](docs/NEUROFORGE_DECK.html)** (served live at `/deck`)
+- **[Technical White Paper Monograph (Sense-to-Silicon Editorial HTML/PDF)](docs/NEUROFORGE_WHITEPAPER.html)** (served live at `/whitepaper`)
+- **[Signal Desk Research & Foundry UI](docs/SIGNAL_DESK.html)** (served live at `/signal-desk`)
+- **[14-Slide Master Architecture & Vision Deck](docs/NEUROFORGE_DECK.html)** (served live at `/deck`)
 - **[1-Page Executive Leave-Behind](docs/ONE_PAGER.html)** (served live at `/one-pager`)
+- **[North Star Vision & 2026 SOTA Blueprint](docs/NORTH_STAR_VISION.md)**
 - **[Automated Fleet Audit Report](docs/FLEET_AUDIT_REPORT.md)** · **[Zero-Drift Repository Map](docs/REPO_MAP.md)**
 - **[Founder Press-Kit](docs/DEMO_SCRIPT_90S.md)** · **[Plain-English FAQ](docs/FAQ_PLAIN_ENGLISH.md)** · **[Launch Posts](docs/LAUNCH_POSTS.md)**
 - **[AI Agent Operating Manual (`SKILL.md`)](skills/neuroforge-bci/SKILL.md)**

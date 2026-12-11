@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroForge OS — Signal Desk Research &amp; BCI Foundry UI</title>
+  <style>
+    :root {
+      --bg: #f3ede2;
+      --surface: #fbf7f0;
+      --surface-alt: #ece4d5;
+      --ink: #2b2622;
+      --ink-muted: #5a4b41;
+      --border: #d8cfc0;
+      --accent: #9a4a22;
+      --accent-strong: #7b3919;
+      --danger: #7c2d23;
+      --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #1c1815;
+      --surface: #26201c;
+      --surface-alt: #2f2823;
+      --ink: #f3ede2;
+      --ink-muted: #c9bfb2;
+      --border: #463a32;
+      --accent: #c96b3b;
+      --accent-strong: #d98254;
+      --danger: #df8478;
+      --danger-soft: #35211e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+    .masthead {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand strong { font-family: var(--serif); font-size: 22px; font-weight: 600; }
+    .brand span { font-size: 12px; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .mast-links a { color: var(--accent-strong); text-decoration: none; font-size: 13px; font-weight: 600; margin-right: 14px; }
+    .mast-links button { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); border-radius: 7px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; font-weight: 600; }
+    .tabs {
+      background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      padding: 0 28px; display: flex; gap: 4px; flex-wrap: wrap;
+    }
+    .tab {
+      border: 0; background: transparent; color: var(--ink-muted); font-family: var(--sans);
+      padding: 11px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab.active { color: var(--accent-strong); border-bottom-color: var(--accent); background: var(--surface); }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 56px; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0 0 10px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 24px; }
+    .lead { color: var(--ink-muted); font-size: 15.5px; max-width: 780px; margin: 0 0 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi b { display: block; font-family: var(--serif); font-size: 28px; color: var(--accent); line-height: 1.1; }
+    .kpi span { font-size: 12px; color: var(--ink-muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h3 { font-family: var(--serif); font-size: 19px; margin: 0 0 6px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--accent-strong); border: 1px solid var(--border); margin-right: 6px; }
+    .pill-warn { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 700; }
+    input, select, textarea { width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: var(--sans); font-size: 13.5px; }
+    .btn { background: var(--accent); color: #fbf7f0; border: 0; border-radius: 8px; padding: 9px 15px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+    .btn-ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+    pre { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px; max-height: 360px; overflow: auto; }
+    .charter { margin-top: 26px; padding: 12px 16px; border-radius: 8px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <strong>NeuroForge OS</strong>
+      <span>Signal Desk Research UI</span>
+    </div>
+    <div class="mast-links">
+      <a href="/">Editorial Landing</a>
+      <a href="/whitepaper">Technical White Paper</a>
+      <a href="/deck">14-Slide Deck</a>
+      <a href="/one-pager">1-Pager</a>
+      <a href="/docs">OpenAPI 3.1</a>
+      <button onclick="toggleTheme()">Light / Dark</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" onclick="showTab('front', this)">Front Page</button>
+    <button class="tab" onclick="showTab('findings', this)">Research Findings</button>
+    <button class="tab" onclick="showTab('data', this)">Portfolio Data Matrix</button>
+    <button class="tab" onclick="showTab('workspace', this)">Live 77-Tool MCP Workspace</button>
+    <button class="tab" onclick="showTab('reports', this)">Reports &amp; Publications</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- TAB 1: FRONT PAGE -->
+    <section id="pane-front" class="pane active">
+      <h1>BCI Startup Foundry · Editorial Front Page</h1>
+      <p class="lead">Unified research desk over 8 reference Brain-Computer Interface startups, 69 domain packages, and 77 fail-closed MCP verification tools—grounded in zero-dependency Python 3.12 stdlib.</p>
+      <div class="kpis" id="front-kpis">
+        <div class="kpi"><b id="k-apps">8</b><span>Reference BCI Startups</span></div>
+        <div class="kpi"><b id="k-tools">77</b><span>Fail-Closed MCP Tools</span></div>
+        <div class="kpi"><b>69</b><span>Layer 3 BCI Packages</span></div>
+        <div class="kpi"><b>14 / Startup</b><span>Signed Data Room Docs</span></div>
+        <div class="kpi"><b>0</b><span>Third-Party PyPI Deps</span></div>
+      </div>
+      <h2>Featured Publications &amp; Flagship Surfaces</h2>
+      <div class="grid">
+        <div class="card">
+          <span class="pill">Monograph</span><span class="pill">Print-to-PDF</span>
+          <h3>Technical White Paper</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Sense-to-Silicon editorial monograph covering the 4-layer stack, 8 modality physics gates, NFM PCCP governance, HIL/DHR/GLP, and Hospital VAC economics.</p>
+          <a class="btn" href="/whitepaper">Read White Paper</a>
+        </div>
+        <div class="card">
+          <span class="pill">14 Slides</span><span class="pill">16:9 Editorial</span>
+          <h3>Master Architecture &amp; Vision Deck</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Full 14-slide boardroom presentation synced to all 77 MCP tools, 25 interactive dashboards, and 8 flagship BCI startups.</p>
+          <a class="btn" href="/deck">Open 14-Slide Deck</a>
+        </div>
+        <div class="card">
+          <span class="pill">Live SSE</span><span class="pill">10-Gate Capstone</span>
+          <h3>Master Foundry &amp; Live Oscilloscope</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Run a plain-English BCI concept through all 10 lifecycle gates or inject live thermal/confidence faults on the SSE neural oscilloscope.</p>
+          <a class="btn" href="/bci-ops/foundry">10-Gate Foundry</a>
+          <a class="btn btn-ghost" href="/bci-ops/live-monitor" style="margin-left:6px;">SSE Scope</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESEARCH FINDINGS -->
+    <section id="pane-findings" class="pane">
+      <h1>Verified In-Silico Research Findings &amp; Safety Gates</h1>
+      <p class="lead">Every finding below is backed by an executable fail-closed verifier and deterministic unit test in <code>tests/test_bci_factory_bench.py</code>.</p>
+      <div class="grid">
+        <div class="card">
+          <span class="pill">IN-SILICO VERIFIED</span><span class="pill">FAIL-CLOSED</span>
+          <h3>Finding 01 · tFUS Skull Attenuation &amp; Pediatric Scaling</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Adult tFUS presets (1.2 MPa / 10% duty) breach FDA <code>I_SPTA &le; 720 mW/cm&sup2;</code>; applying adult power to a 3.2 mm pediatric skull exceeds the conservative <code>MI &le; 1.5</code> ceiling. Both are hard-blocked.</p>
+        </div>
+        <div class="card">
+          <span class="pill">IN-SILICO VERIFIED</span><span class="pill">USP &lt;85&gt;</span>
+          <h3>Finding 02 · CSF Endotoxin &amp; Active CMOS Sterilization</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">CSF-contacting neural implants enforce a 10x stricter pyrogen ceiling (<code>&le; 2.15 EU/device</code> vs. 20 EU). GAMMA irradiation on active CMOS and steam autoclave on thin-film polymers are automatically blocked.</p>
+        </div>
+        <div class="card">
+          <span class="pill">IN-SILICO VERIFIED</span><span class="pill">IEC 62304 CLASS C</span>
+          <h3>Finding 03 · Edge-ASIC NFM &amp; Hard Real-Time ISR Safety</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Distilled INT4 NFMs fit 22nm FDSOI SRAM (&le; 4 MB) under 20 ms causal latency; Class C firmware enforces MC/DC &ge; 95%, WCET &le; 500 &mu;s, zero <code>malloc()</code> in ISR, and &le; 50 ms hardware WDT.</p>
+        </div>
+        <div class="card">
+          <span class="pill">IN-SILICO VERIFIED</span><span class="pill">HOSPITAL VAC</span>
+          <h3>Finding 04 · Hospital VAC &amp; CMS NTAP Adoption Threshold</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);">Without CMS NTAP add-on reimbursement or shortened OR time (&le; 4.5 hrs), high-ASP Class III implants yield negative per-case hospital margin and fail Value Analysis Committee review.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PORTFOLIO DATA MATRIX -->
+    <section id="pane-data" class="pane">
+      <h1>Live 8-Startup Portfolio Data Matrix</h1>
+      <p class="lead">Pulled live from <code>GET /bci-ops/matrix</code> across all mounted reference BCI startups.</p>
+      <table>
+        <thead>
+          <tr><th>Startup</th><th>Modality</th><th>DHF %</th><th>Wolpaw ITR</th><th>ICC(2,1)</th><th>Gross Margin</th><th>FIH Saved</th><th>524B Cyber</th><th>Links</th></tr>
+        </thead>
+        <tbody id="matrix-body"><tr><td colspan="9">Loading live portfolio matrix...</td></tr></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 4: LIVE 77-TOOL MCP WORKSPACE -->
+    <section id="pane-workspace" class="pane">
+      <h1>Live 77-Tool BCI MCP Workspace</h1>
+      <p class="lead">Filter and execute any of the 77 fail-closed MCP tools directly against <code>POST /mcp/call</code>.</p>
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:16px;">
+        <div class="card">
+          <input id="tool-filter" placeholder="Filter tools (e.g. hil, dhr, opm, speech, vac, patent)..." oninput="renderToolList()" />
+          <select id="tool-select" size="12" style="margin-top:10px;height:280px;" onchange="selectTool()"></select>
+        </div>
+        <div class="card">
+          <div id="tool-meta" style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">Select a tool on the left...</div>
+          <textarea id="tool-args" rows="4">{}</textarea>
+          <button class="btn" style="margin-top:10px;" onclick="execTool()">Run Selected MCP Tool</button>
+          <pre id="tool-result" style="margin-top:12px;">Output will appear here...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS & EXPORTS -->
+    <section id="pane-reports" class="pane">
+      <h1>Publications, Executive Decks &amp; Signed Data Rooms</h1>
+      <p class="lead">Print-ready publications, OpenAPI 3.1.0 machine schemas, and 14-document cryptographically signed <code>.zip</code> Data Rooms.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Executive Publications</h3>
+          <p style="font-size:13.5px;"><a href="/whitepaper">Technical White Paper (Monograph HTML/PDF)</a><br /><a href="/deck">14-Slide Master Architecture Deck</a><br /><a href="/one-pager">1-Page Executive Leave-Behind</a><br /><a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a></p>
+        </div>
+        <div class="card">
+          <h3>Engineering &amp; API Schemas</h3>
+          <p style="font-size:13.5px;"><a href="/api/openapi.json">OpenAPI 3.1.0 JSON Specification</a><br /><a href="/docs">Interactive OpenAPI 3.1 &amp; MCP Docs</a><br /><a href="/mcp/tools">Raw 77-Tool MCP Registry JSON</a><br /><a href="/bci-ops/onboarding">90-Day Founder Onboarding Wizard</a></p>
+        </div>
+        <div class="card">
+          <h3>14-Doc Signed Data Rooms (.zip)</h3>
+          <p style="font-size:13.5px;" id="dr-links">Loading startup Data Room links...</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="charter">
+      <strong>Truth-in-Evidence Charter:</strong> All biophysical verifications, synthetic neural epochs, HIL/DHR/GLP checks, Hospital VAC/M&amp;A models, and FDA Q-Sub/DHF drafts displayed in Signal Desk UI are <em>in-silico engineering verifications</em> — never physical lab data, clinical efficacy claims, or FDA clearance.
+    </div>
+  </main>
+
+  <script>
+    let allTools = [];
+    function toggleTheme() {
+      const r = document.documentElement;
+      r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    function showTab(name, btn) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('pane-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function renderToolList() {
+      const q = (document.getElementById('tool-filter').value || '').toLowerCase();
+      const filtered = allTools.filter(t => t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q));
+      const sel = document.getElementById('tool-select');
+      sel.innerHTML = filtered.map(t => `<option value="${t.name}">[${t.category}] ${t.name}</option>`).join('');
+      if (filtered.length) { sel.selectedIndex = 0; selectTool(); }
+    }
+    function selectTool() {
+      const name = document.getElementById('tool-select').value;
+      const t = allTools.find(x => x.name === name);
+      document.getElementById('tool-meta').textContent = t ? `${t.name} (${t.category}) — ${t.description}` : '';
+    }
+    async function execTool() {
+      const name = document.getElementById('tool-select').value;
+      let args = {};
+      try { args = JSON.parse(document.getElementById('tool-args').value || '{}'); } catch (e) { document.getElementById('tool-result').textContent = 'Invalid JSON: ' + e; return; }
+      const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: name, arguments: args }) });
+      document.getElementById('tool-result').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function boot() {
+      const [mRes, tRes] = await Promise.all([fetch('/bci-ops/matrix'), fetch('/mcp/tools')]);
+      const mData = await mRes.json();
+      const tData = await tRes.json();
+      const rows = mData.matrix || [];
+      allTools = tData.tools || [];
+      document.getElementById('k-apps').textContent = rows.length;
+      document.getElementById('k-tools').textContent = allTools.length;
+      document.getElementById('matrix-body').innerHTML = rows.map(x => `<tr>
+        <td><strong>${x.name}</strong></td><td><code>${x.modality}</code></td><td>${x.dhf_readiness_pct}%</td>
+        <td>${x.wolpaw_itr_bpm} b/m</td><td>${x.icc_2_1}</td><td>${x.gross_margin_pct}%</td>
+        <td>${x.fih_months_saved} mos</td><td>${x.fda_524b_ready ? 'READY' : 'BLOCK'}</td>
+        <td><a href="/${x.slug}/app">App</a> · <a href="/${x.slug}/deck">Deck</a> · <a href="/${x.slug}/api/dataroom.zip">Data Room</a></td>
+      </tr>`).join('');
+      document.getElementById('dr-links').innerHTML = rows.map(x => `<a href="/${x.slug}/api/dataroom.zip">${x.name} — 14-Doc Data Room .zip</a>`).join('<br />');
+      renderToolList();
+    }
+    boot();
+  </script>
+</body>
+</html>

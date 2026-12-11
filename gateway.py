@@ -100,56 +100,86 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroForge OS — BCI Startup Factory Control Tower</title>
+  <title>NeuroForge OS — BCI Startup Factory &amp; Signal Desk</title>
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 36px 24px; }}
-    .wrap {{ max-width: 1180px; margin: 0 auto; }}
-    h1 {{ font-size: 34px; margin: 0 0 8px; }}
-    .sub {{ color: #9fb0d4; margin-bottom: 18px; }}
-    .nav {{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }}
-    .nav a {{ padding: 8px 14px; border-radius: 8px; background: #142040; color: #7dd3fc; text-decoration: none; font-size: 13px; font-weight: 600; }}
+    :root {{
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }}
+    [data-theme="dark"] {{
+      --bg: #1c1815; --surface: #26201c; --surface-alt: #2f2823;
+      --ink: #f3ede2; --ink-muted: #c9bfb2; --border: #463a32;
+      --accent: #c96b3b; --accent-strong: #d98254;
+      --danger: #df8478; --danger-soft: #35211e;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{ font-family: var(--sans); margin: 0; background: var(--bg); color: var(--ink); padding: 34px 24px 56px; line-height: 1.5; }}
+    .wrap {{ max-width: 1200px; margin: 0 auto; }}
+    .hero {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 16px; margin-bottom: 18px; }}
+    .kicker {{ font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }}
+    h1 {{ font-family: var(--serif); font-size: 38px; margin: 0 0 6px; font-weight: 600; line-height: 1.12; }}
+    .sub {{ color: var(--ink-muted); margin: 0; font-size: 15.5px; max-width: 780px; }}
+    .theme-btn {{ background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-weight: 600; cursor: pointer; font-size: 12.5px; }}
+    .nav {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }}
+    .nav a {{ padding: 7px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; }}
+    .nav a.primary {{ background: var(--accent); color: #fbf7f0; border-color: var(--accent); }}
+    .nav a.ink {{ background: var(--ink); color: var(--bg); border-color: var(--ink); }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }}
-    .card {{ background: #111931; border: 1px solid #223055; border-radius: 14px; padding: 18px; }}
+    .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }}
+    .card h2 {{ font-family: var(--serif); font-size: 21px; margin: 0 0 6px; }}
     .badges {{ margin-bottom: 10px; }}
-    .badge {{ display: inline-block; padding: 3px 9px; border-radius: 999px; background: #1d2d50; color: #7dd3fc; font-size: 11px; font-weight: 600; margin-right: 6px; }}
-    .badge-dim {{ background: #19223b; color: #a5b4fc; }}
-    .stat {{ font-size: 13px; color: #b6c3e2; }}
-    .links {{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }}
-    .btn-sm {{ padding: 6px 10px; border-radius: 7px; border: 1px solid #2e406d; color: #dbeafe; text-decoration: none; font-size: 12px; font-weight: 600; }}
-    .btn-hi {{ background: #38bdf8; color: #08101f; border-color: #38bdf8; }}
-    .notice {{ margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: #172038; border-left: 4px solid #f59e0b; font-size: 13px; color: #fde68a; }}
+    .badge {{ display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--surface-alt); color: var(--accent-strong); border: 1px solid var(--border); font-size: 11px; font-weight: 700; margin-right: 6px; }}
+    .badge-dim {{ background: var(--bg); color: var(--ink-muted); }}
+    .stat {{ font-size: 13px; color: var(--ink-muted); }}
+    .links {{ display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }}
+    .btn-sm {{ padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600; }}
+    .btn-hi {{ background: var(--accent); color: #fbf7f0; border-color: var(--accent); }}
+    .notice {{ margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 13px; color: var(--ink); }}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
-    <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
+    <div class="hero">
+      <div>
+        <div class="kicker">Sense-to-Silicon Editorial Edition · Signal Desk UI · Zero PyPI Runtime Deps</div>
+        <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
+        <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow Optical/NFM Backbone + 69 Layer 3 BCI Domain Packages &amp; 77 Fail-Closed MCP Tools.</p>
+      </div>
+      <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Light / Dark</button>
+    </div>
     <div class="nav">
-      <a href="/bci-ops/arena" style="background:#ca8a04;color:#fefce8;">🏆 8-Startup BCI Arena &amp; Firmware</a>
-      <a href="/bci-ops/onboarding" style="background:#7c3aed;color:#fff;">★ 90-Day Founder Wizard</a>
-      <a href="/bci-ops/live-monitor" style="background:#dc2626;color:#fff;">● Live SSE Oscilloscope &amp; ICF</a>
-      <a href="/bci-ops/foundry" style="background:#059669;color:#fff;">★ Master 10-Gate Foundry Capstone</a>
-      <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
-      <a href="/bci-ops/telemetry" style="background:#4c1d95;color:#ddd6fe;">Wireless RF &amp; Post-Market MDR</a>
-      <a href="/bci-ops/hil" style="background:#065f46;color:#a7f3d0;">HIL Bench &amp; Cleanroom DHR</a>
+      <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
+      <a class="primary" href="/whitepaper">Technical White Paper (PDF)</a>
+      <a class="ink" href="/deck">14-Slide Master Deck</a>
+      <a href="/one-pager">1-Page Executive Brief</a>
+      <a href="/bci-ops/arena">8-Startup BCI Arena &amp; Firmware</a>
+      <a href="/bci-ops/onboarding">90-Day Founder Wizard</a>
+      <a href="/bci-ops/live-monitor">Live SSE Oscilloscope &amp; ICF</a>
+      <a href="/bci-ops/foundry">Master 10-Gate Foundry</a>
+      <a href="/bci-ops/preclinical">GLP Preclinical &amp; Clinical SIV</a>
+      <a href="/bci-ops/telemetry">Wireless RF &amp; Post-Market MDR</a>
+      <a href="/bci-ops/hil">HIL Bench &amp; Cleanroom DHR</a>
       <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
       <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
       <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
       <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
-      <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
+      <a href="/bci-ops/studio">7-Stage Venture Studio</a>
       <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
-      <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
-      <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
+      <a href="/bci-ops/optimizer">Pareto Co-Design Studio</a>
+      <a href="/bci-ops/redteam/ui">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
-      <a href="/deck">12-Slide Master Deck</a>
-      <a href="/bci-ops/speech-vascular" style="background:#b45309;color:#fef3c7;">Endovascular, Speech &amp; DEPICT (60 Tools)</a>
-      <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
-      <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
-      <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/bci-ops/vac" style="background:#1e40af;color:#dbeafe;">Hospital VAC ROI &amp; Portal QA</a>
-      <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; Cert</a>
-      <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
-      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits</a>
+      <a href="/bci-ops/speech-vascular">Endovascular, Speech &amp; DEPICT</a>
+      <a href="/bci-ops/frontier">Pediatric &amp; Sleep BCI Lab</a>
+      <a href="/bci-ops/materials">Materials CIC &amp; Sensor Fusion</a>
+      <a href="/docs">OpenAPI 3.1 Live Docs</a>
+      <a href="/bci-ops/vac">Hospital VAC ROI &amp; Portal QA</a>
+      <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
+      <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
+      <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
       <a href="/mcp/tools">/mcp/tools (77 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
@@ -214,6 +244,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 op_file = FACTORY_ROOT / "docs" / "ONE_PAGER.html"
                 if op_file.is_file():
                     self._send_bytes(200, op_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/whitepaper":
+                wp_file = FACTORY_ROOT / "docs" / "NEUROFORGE_WHITEPAPER.html"
+                if wp_file.is_file():
+                    self._send_bytes(200, wp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/signal-desk":
+                sd_file = FACTORY_ROOT / "docs" / "SIGNAL_DESK.html"
+                if sd_file.is_file():
+                    self._send_bytes(200, sd_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/health":

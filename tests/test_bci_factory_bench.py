@@ -504,8 +504,10 @@ def test_live_single_entry_gateway() -> None:
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 25 interactive executive & engineering HTML routes serve cleanly
+            # Verify all 27 interactive executive, publication & engineering HTML routes serve cleanly
             for doc_route, marker in (
+                ("/whitepaper", "Technical Monograph"),
+                ("/signal-desk", "Signal Desk Research UI"),
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
                 ("/docs", "Interactive OpenAPI 3.1 &amp; Live BCI MCP Explorer"),
