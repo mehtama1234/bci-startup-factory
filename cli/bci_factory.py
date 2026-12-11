@@ -646,18 +646,20 @@ def _render_landing_html(spec: Dict[str, Any]) -> str:
   <title>{name} — NeuroForge OS BCI Startup</title>
   <link rel="stylesheet" href="/ux-kit/tokens.css" />
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0b1020; color: #e8eefc; }}
+    :root {{ --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5; --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0; --accent: #9a4a22; --accent-strong: #7b3919; --danger: #7c2d23; --danger-soft: #f2e4e0; }}
+    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; }}
     .wrap {{ max-width: 980px; margin: 0 auto; padding: 48px 24px; }}
-    .badge {{ display: inline-block; padding: 4px 10px; border-radius: 999px; background: #1d2d50; color: #7dd3fc; font-size: 12px; font-weight: 600; margin-right: 8px; }}
-    .hero h1 {{ font-size: 40px; margin: 16px 0 10px; }}
-    .hero p {{ font-size: 18px; color: #b6c3e2; max-width: 720px; line-height: 1.5; }}
+    .badge {{ display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--accent-strong); font-size: 12px; font-weight: 700; margin-right: 8px; }}
+    .hero h1 {{ font-family: "Newsreader", Georgia, serif; font-size: 42px; font-weight: 600; margin: 16px 0 10px; }}
+    .hero p {{ font-size: 17.5px; color: var(--ink-muted); max-width: 720px; line-height: 1.55; }}
     .cta {{ display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }}
-    .btn {{ padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; }}
-    .btn-primary {{ background: #38bdf8; color: #08101f; }}
-    .btn-ghost {{ border: 1px solid #334155; color: #e8eefc; }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 36px; }}
-    .card {{ background: #121a33; border: 1px solid #243257; border-radius: 14px; padding: 20px; }}
-    .notice {{ margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: #1c243d; border-left: 4px solid #f59e0b; font-size: 13px; color: #fde68a; }}
+    .btn {{ padding: 11px 18px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 14px; }}
+    .btn-primary {{ background: var(--accent); color: #fbf7f0; }}
+    .btn-ghost {{ border: 1px solid var(--border); background: var(--surface); color: var(--ink); }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 34px; }}
+    .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }}
+    .card h3 {{ font-family: "Newsreader", Georgia, serif; margin-top: 0; font-size: 20px; }}
+    .notice {{ margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 13px; color: var(--ink); }}
   </style>
 </head>
 <body>
@@ -697,27 +699,29 @@ def _render_app_html(spec: Dict[str, Any]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{name} — Live BCI Signal Desk Workbench</title>
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; }}
-    header {{ display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #10172e; border-bottom: 1px solid #223055; flex-wrap: wrap; gap: 10px; }}
+    :root {{ --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5; --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0; --accent: #9a4a22; --danger: #7c2d23; --danger-soft: #f2e4e0; }}
+    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }}
+    header {{ display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }}
     .wrap {{ max-width: 1220px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }}
-    .card {{ background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 18px; }}
-    .status-pill {{ display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1d2d50; color: #7dd3fc; }}
-    .status-ok {{ background: #064e3b; color: #6ee7b7; }}
-    .status-block {{ background: #7f1d1d; color: #fca5a5; }}
-    button {{ background: #38bdf8; color: #08101f; border: 0; padding: 9px 13px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 8px; margin-top: 8px; font-size: 13px; }}
-    button.danger {{ background: #f87171; color: #1f0909; }}
-    button.ghost {{ background: #1e293b; color: #e2e8f0; }}
-    textarea {{ width: 100%; box-sizing: border-box; background: #080d1a; color: #93c5fd; border: 1px solid #243257; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; min-height: 92px; }}
-    pre {{ background: #080d1a; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; max-height: 240px; }}
-    canvas {{ width: 100%; height: 190px; background: #060a14; border-radius: 10px; border: 1px solid #1e293b; display: block; margin-top: 10px; }}
-    .hitl-row {{ background: #0b1224; border: 1px solid #243257; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12px; }}
-    a {{ color: #7dd3fc; text-decoration: none; }}
+    .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }}
+    .card h3 {{ font-family: "Newsreader", Georgia, serif; font-size: 19px; }}
+    .status-pill {{ display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-alt); color: var(--accent); border: 1px solid var(--border); }}
+    .status-ok {{ background: #e6f2ec; color: #166534; border-color: #86efac; }}
+    .status-block {{ background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }}
+    button {{ background: var(--accent); color: #fbf7f0; border: 0; padding: 8px 13px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 8px; margin-top: 8px; font-size: 12.5px; }}
+    button.danger {{ background: var(--danger); color: #fbf7f0; }}
+    button.ghost {{ background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }}
+    textarea {{ width: 100%; box-sizing: border-box; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; min-height: 92px; }}
+    pre {{ background: var(--surface-alt); padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; font-size: 12px; max-height: 240px; color: var(--ink); }}
+    canvas {{ width: 100%; height: 190px; background: #1c1815; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 10px; }}
+    .hitl-row {{ background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12px; }}
+    a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
   </style>
 </head>
 <body>
   <header>
-    <div><strong>{name}</strong> · Interactive BCI Signal Desk ({modality})</div>
-    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/dataroom.zip">10-Doc Data Room .zip</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
+    <div><strong style="font-family:Georgia,serif;font-size:18px;">{name}</strong> · Signal Desk BCI Workbench ({modality})</div>
+    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/dataroom.zip">14-Doc Data Room .zip</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
   </header>
   <div class="wrap">
     <div class="card">
@@ -946,10 +950,10 @@ def _render_deck_html(spec: Dict[str, Any]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{name} — 10-Slide Investor &amp; FDA Q-Sub Deck</title>
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 24px; }}
-    .slide {{ max-width: 960px; aspect-ratio: 16/9; margin: 0 auto 24px; background: #121a33; border: 1px solid #243257; border-radius: 16px; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }}
-    h2 {{ font-size: 34px; color: #38bdf8; margin: 0 0 16px; }}
-    p {{ font-size: 20px; line-height: 1.5; color: #d6e0f5; }}
+    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: #f3ede2; color: #2b2622; padding: 28px; }}
+    .slide {{ max-width: 960px; aspect-ratio: 16/9; margin: 0 auto 24px; background: #fbf7f0; border: 1px solid #d8cfc0; border-radius: 14px; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 16px rgba(43,38,34,0.06); page-break-after: always; }}
+    h2 {{ font-family: "Newsreader", Georgia, serif; font-size: 34px; color: #9a4a22; margin: 0 0 16px; font-weight: 600; }}
+    p {{ font-size: 19px; line-height: 1.55; color: #5a4b41; }}
   </style>
 </head>
 <body>{slide_divs}</body>
