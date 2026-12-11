@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `44` Layer 3 BCI packages · `52` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `46` Layer 3 BCI packages · `54` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -17,6 +17,7 @@
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_fundraising/` — `cap_table.py`
+- `packages/bci_fusion/` — `multimodal_fusion.py`
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hil/` — `bench_verifier.py`
@@ -25,6 +26,7 @@
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_manufacturing/` — `dhr_lot_release.py`
+- `packages/bci_materials/` — `packaging_gate.py`
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_openapi/` — `spec_builder.py`
@@ -50,7 +52,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 52 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 54 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -106,6 +108,8 @@
 | 50 | `bci_run_master_foundry_audit` | `orchestrator` | Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate. |
 | 51 | `bci_verify_iec62366_human_factors` | `human_factors` | Verify IEC 62366-1 & FDA Human Factors summative usability (n>=15 per user group, >=95% critical task success, 0 safety-critical use errors, <=2.0s emergency mute). |
 | 52 | `bci_export_openapi_spec` | `openapi` | Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools. |
+| 53 | `bci_verify_implant_materials` | `materials` | Verify biocompatible implant materials (ISO 10993-5/18), reversible electrode coating CIC (SIROF/PEDOT/TiN/PtIr), thin-film bending stiffness, and 5-yr WVTR moisture barrier. |
+| 54 | `bci_verify_multimodal_sensor_fusion` | `fusion` | Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

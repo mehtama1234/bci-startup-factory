@@ -61,6 +61,8 @@ from packages.bci_portfolio import optimize_studio_portfolio
 from packages.bci_orchestrator import run_master_foundry_audit
 from packages.bci_human_factors import verify_iec62366_human_factors
 from packages.bci_openapi import export_openapi_spec
+from packages.bci_materials import verify_implant_materials
+from packages.bci_fusion import verify_multimodal_sensor_fusion
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -117,6 +119,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_master_foundry_audit", "description": "Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate.", "category": "orchestrator"},
     {"name": "bci_verify_iec62366_human_factors", "description": "Verify IEC 62366-1 & FDA Human Factors summative usability (n>=15 per user group, >=95% critical task success, 0 safety-critical use errors, <=2.0s emergency mute).", "category": "human_factors"},
     {"name": "bci_export_openapi_spec", "description": "Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools.", "category": "openapi"},
+    {"name": "bci_verify_implant_materials", "description": "Verify biocompatible implant materials (ISO 10993-5/18), reversible electrode coating CIC (SIROF/PEDOT/TiN/PtIr), thin-film bending stiffness, and 5-yr WVTR moisture barrier.", "category": "materials"},
+    {"name": "bci_verify_multimodal_sensor_fusion", "description": "Verify real-time multi-modal BCI sensor fusion (ECoG+IMU, TD-fNIRS+EEG, etc.): PTP/LSL clock skew, artifact cancellation SNR gain, and graceful single-stream fallback.", "category": "fusion"},
 ]
 
 
@@ -421,6 +425,24 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     ),
     "bci_export_openapi_spec": lambda a: export_openapi_spec(
         server_url=str(a.get("server_url", "http://127.0.0.1:8200")),
+    ),
+    "bci_verify_implant_materials": lambda a: verify_implant_materials(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        canister_material=str(a.get("canister_material", "TI_6AL_4V_ELI")),
+        substrate_material=str(a.get("substrate_material", "POLYIMIDE")),
+        substrate_thickness_um=float(a.get("substrate_thickness_um", 8.0)),
+        electrode_coating=str(a.get("electrode_coating", "SIROF")),
+        required_charge_density_mc_cm2=float(a.get("required_charge_density_mc_cm2", 0.85)),
+        wvtr_g_m2_day=float(a.get("wvtr_g_m2_day", 1.0e-5)),
+    ),
+    "bci_verify_multimodal_sensor_fusion": lambda a: verify_multimodal_sensor_fusion(
+        primary_stream=str(a.get("primary_stream", "ecog")),
+        auxiliary_stream=str(a.get("auxiliary_stream", "imu")),
+        clock_sync_skew_ms=float(a.get("clock_sync_skew_ms", 0.65)),
+        primary_snr_db=float(a.get("primary_snr_db", 14.5)),
+        auxiliary_snr_db=float(a.get("auxiliary_snr_db", 11.0)),
+        artifact_cancellation_gain_db=float(a.get("artifact_cancellation_gain_db", 4.2)),
+        graceful_single_stream_fallback=bool(a.get("graceful_single_stream_fallback", True)),
     ),
 }
 

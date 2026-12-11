@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 52-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 54-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 52
+    assert catalog["tool_count"] == 54
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -170,7 +170,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     payer_res = call_mcp_tool("bci_build_payer_evidence_dossier", {"modality": "intracortical", "qalys_gained_5yr": 1.85})
     assert payer_res["ok"] is True and payer_res["result"]["meets_payer_wtp_threshold"] is True
     show_res = call_mcp_tool("bci_build_static_showcase_manifest", {})
-    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 52
+    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 54
     ds_res = call_mcp_tool("bci_replay_public_dataset_benchmark", {"dataset_id": "openneuro_ds006545"})
     assert ds_res["ok"] is True and ds_res["result"]["anti_leakage_audit"]["leakage_free"] is True and len(ds_res["result"]["provenance_sha256"]) == 64
     hil_ok = call_mcp_tool("bci_run_hil_bench_verification", {"modality": "intracortical"})
@@ -214,13 +214,21 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     hf_bad = call_mcp_tool("bci_verify_iec62366_human_factors", {"device_name": "SpikeLink-1024", "safety_critical_use_errors": 1, "emergency_mute_time_s": 3.4})
     assert hf_bad["ok"] is True and hf_bad["result"]["passed"] is False and len(hf_bad["result"]["violations"]) == 2
     oa_res = call_mcp_tool("bci_export_openapi_spec", {})
-    assert oa_res["ok"] is True and oa_res["result"]["openapi"] == "3.1.0" and oa_res["result"]["x-neuroforge-metadata"]["mcp_tool_count"] == 52
+    assert oa_res["ok"] is True and oa_res["result"]["openapi"] == "3.1.0" and oa_res["result"]["x-neuroforge-metadata"]["mcp_tool_count"] == 54
+    mat_ok = call_mcp_tool("bci_verify_implant_materials", {"device_name": "SpikeLink-1024", "canister_material": "TI_6AL_4V_ELI", "electrode_coating": "SIROF"})
+    assert mat_ok["ok"] is True and mat_ok["result"]["passed"] is True
+    mat_bad = call_mcp_tool("bci_verify_implant_materials", {"canister_material": "BARE_COPPER", "electrode_coating": "PT_IR", "required_charge_density_mc_cm2": 0.85})
+    assert mat_bad["ok"] is True and mat_bad["result"]["passed"] is False and len(mat_bad["result"]["violations"]) >= 2
+    fus_ok = call_mcp_tool("bci_verify_multimodal_sensor_fusion", {"primary_stream": "ecog", "auxiliary_stream": "imu", "clock_sync_skew_ms": 0.65})
+    assert fus_ok["ok"] is True and fus_ok["result"]["passed"] is True and fus_ok["result"]["snr_and_artifact_gate"]["net_snr_improvement_db"] > 0.0
+    fus_bad = call_mcp_tool("bci_verify_multimodal_sensor_fusion", {"primary_stream": "intracortical", "auxiliary_stream": "eeg", "clock_sync_skew_ms": 18.0})
+    assert fus_bad["ok"] is True and fus_bad["result"]["passed"] is False
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 52
+    assert len(list_resp["result"]["tools"]) == 54
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -273,9 +281,9 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 52
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 54
             st, oa_http = _req("GET", "/api/openapi.json")
-            assert st == 200 and oa_http["openapi"] == "3.1.0" and oa_http["x-neuroforge-metadata"]["mcp_tool_count"] == 52
+            assert st == 200 and oa_http["openapi"] == "3.1.0" and oa_http["x-neuroforge-metadata"]["mcp_tool_count"] == 54
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -348,7 +356,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 52
+                assert local_sdk.list_tools()["tool_count"] == 54
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -380,17 +388,20 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.run_master_foundry("Restore speech in ALS", "VoxForge BCI", 20)["gates_passed"] == 10
                 assert local_sdk.verify_human_factors("SpikeLink-1024", "intracortical")["passed"] is True
                 assert local_sdk.export_openapi_spec()["openapi"] == "3.1.0"
+                assert local_sdk.verify_implant_materials("SpikeLink-1024")["passed"] is True
+                assert local_sdk.verify_multimodal_fusion("ecog", "imu")["passed"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 52
+                assert http_sdk.list_tools()["tool_count"] == 54
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 15 interactive executive & engineering HTML routes serve cleanly
+            # Verify all 16 interactive executive & engineering HTML routes serve cleanly
             for doc_route, marker in (
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
                 ("/docs", "Interactive OpenAPI 3.1 &amp; 52-Tool MCP Explorer"),
+                ("/bci-ops/materials", "Implant Materials (CIC / Modulus / ISO 10993)"),
                 ("/bci-ops/foundry", "Master 10-Gate End-to-End BCI Foundry Capstone"),
                 ("/bci-ops/preclinical", "GLP Preclinical Histopathology &amp; Clinical Site SIV"),
                 ("/bci-ops/telemetry", "Wireless RF/Power Budget &amp; Post-Market 21 CFR 803 MDR"),
@@ -451,7 +462,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed ALL 52 BCI MCP tools (HTTP+stdio), IEC 62366-1 Human Factors, OpenAPI 3.1 /docs Explorer, Master 10-Gate Foundry Capstone, Edge-ASIC NFM Compiler, Studio Portfolio Optimizer, GLP Preclinical, Clinical Site SIV, Wireless RF/Power, Post-Market MDR, HIL Bench, Cleanroom DHR, 14-doc Data Room, and SDK.")
+    print("[PASS] BCIFactoryBench passed ALL 54 BCI MCP tools (HTTP+stdio), Implant Materials/CIC, Multi-Modal Sensor Fusion, IEC 62366-1 Human Factors, OpenAPI 3.1 /docs, Master 10-Gate Foundry Capstone, Edge-ASIC NFM, Studio Portfolio, GLP Preclinical, Clinical SIV, Wireless RF/Power, Post-Market MDR, HIL Bench, Cleanroom DHR, 14-doc Data Room, and SDK.")
 
 
 if __name__ == "__main__":

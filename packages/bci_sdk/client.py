@@ -205,6 +205,14 @@ class NeuroForgeClient:
         """Export OpenAPI 3.1.0 specification covering the NeuroForge OS Gateway & all MCP tools."""
         return self.call_tool("bci_export_openapi_spec", server_url=server_url)["result"]
 
+    def verify_implant_materials(self, device_name: str = "SpikeLink-1024", **kwargs: Any) -> Dict[str, Any]:
+        """Verify implant cytotoxicity, coating CIC, thin-film bending stiffness, and WVTR barrier."""
+        return self.call_tool("bci_verify_implant_materials", device_name=device_name, **kwargs)["result"]
+
+    def verify_multimodal_fusion(self, primary_stream: str = "ecog", auxiliary_stream: str = "imu", **kwargs: Any) -> Dict[str, Any]:
+        """Verify multi-modal BCI sensor fusion LSL/PTP clock sync, SNR gain, and graceful fallback."""
+        return self.call_tool("bci_verify_multimodal_sensor_fusion", primary_stream=primary_stream, auxiliary_stream=auxiliary_stream, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

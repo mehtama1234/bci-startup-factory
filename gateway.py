@@ -139,8 +139,9 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
+      <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/mcp/tools">/mcp/tools (52 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (54 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -763,6 +764,69 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/materials":
+                mat_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Implant Materials CIC &amp; Multi-Modal Sensor Fusion Lab</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 360px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Implant Materials (CIC / Modulus / ISO 10993) &amp; Multi-Modal Sensor Fusion Lab</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Docs</a> · SIROF/PEDOT/PtIr CIC · Bending Stiffness D &le; 1e-6 N&middot;m · 5-Yr WVTR · Bayesian ECoG+IMU / TD-fNIRS+EEG Fusion</p>
+  <div class="bar">
+    <button onclick="runMat('nominal')">Nominal Polyimide 8&mu;m + SIROF + Synced ECoG/IMU (PASS)</button>
+    <button class="warn" onclick="runMat('toxic_cic')">Inject Bare Copper + PtIr Electrolysis Overflow (BLOCK)</button>
+    <button class="amber" onclick="runMat('desync')">Inject 18ms LSL Clock Skew on Spike/EEG Fusion (BLOCK)</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>1. Implant Packaging &amp; Coating CIC (MCP #53) <span id="m-badge" class="badge"></span></h3>
+      <pre id="m-out">Running nominal materials check...</pre>
+    </div>
+    <div class="panel">
+      <h3>2. Multi-Modal Sensor Fusion &amp; Clock Sync (MCP #54) <span id="f-badge" class="badge"></span></h3>
+      <pre id="f-out">Running nominal sensor fusion check...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  async function runMat(kind) {
+    let mArgs = { device_name: 'SpikeLink-1024', canister_material: 'TI_6AL_4V_ELI', substrate_material: 'POLYIMIDE', substrate_thickness_um: 8.0, electrode_coating: 'SIROF', required_charge_density_mc_cm2: 0.85 };
+    let fArgs = { primary_stream: 'ecog', auxiliary_stream: 'imu', clock_sync_skew_ms: 0.65, primary_snr_db: 14.5, artifact_cancellation_gain_db: 4.2 };
+    if (kind === 'toxic_cic') {
+      mArgs.canister_material = 'BARE_COPPER'; mArgs.electrode_coating = 'PT_IR'; mArgs.required_charge_density_mc_cm2 = 0.85;
+    } else if (kind === 'desync') {
+      fArgs.primary_stream = 'intracortical'; fArgs.auxiliary_stream = 'eeg'; fArgs.clock_sync_skew_ms = 18.0;
+    }
+    const r1 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_implant_materials', arguments: mArgs }) });
+    const d1 = (await r1.json()).result;
+    const r2 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_multimodal_sensor_fusion', arguments: fArgs }) });
+    const d2 = (await r2.json()).result;
+    const mb = document.getElementById('m-badge');
+    mb.className = 'badge ' + (d1.passed ? 'pass' : 'fail');
+    mb.textContent = d1.verdict;
+    const fb = document.getElementById('f-badge');
+    fb.className = 'badge ' + (d2.passed ? 'pass' : 'fail');
+    fb.textContent = d2.verdict;
+    document.getElementById('m-out').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('f-out').textContent = JSON.stringify(d2, null, 2);
+  }
+  runMat('nominal');
+</script></body></html>"""
+                self._send_bytes(200, mat_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/api/openapi.json":
                 from packages.bci_openapi import export_openapi_spec
                 host_hdr = self.headers.get("Host") or f"127.0.0.1:{port}"
@@ -1234,7 +1298,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>52</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>54</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
