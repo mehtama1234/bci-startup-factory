@@ -93,6 +93,16 @@ class NeuroForgeClient:
             optimizer_rounds=optimizer_rounds,
         )["result"]
 
+    def run_federation(self, modality: str = "intracortical", num_sites: int = 4, rounds: int = 8, dp_epsilon: float = 2.0) -> Dict[str, Any]:
+        """Run zero-raw-data DP-FedAvg multi-site clinical NFM federation."""
+        return self.call_tool(
+            "bci_run_federated_nfm_round",
+            modality=modality,
+            num_sites=num_sites,
+            rounds=rounds,
+            dp_epsilon=dp_epsilon,
+        )["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

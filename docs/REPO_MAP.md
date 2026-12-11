@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `19` Layer 3 BCI packages · `27` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `20` Layer 3 BCI packages · `28` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -11,6 +11,7 @@
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_ethics/` — `neurorights.py`
+- `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
@@ -25,7 +26,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 27 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 28 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -56,6 +57,7 @@
 | 25 | `bci_recommend_modality_and_vision` | `advisor` | Recommend optimal BCI modality, NFM, regulatory path, FIH budget, and a ready-to-launch vision spec from a plain-English goal. |
 | 26 | `bci_optimize_hardware_pareto` | `optimizer` | Run N-round safety-constrained hardware/stimulation/acoustic/optical co-design optimization and extract the non-dominated Pareto frontier. |
 | 27 | `bci_run_autonomous_venture_pipeline` | `venture_studio` | Execute the full 7-stage Autonomous BCI Venture Studio pipeline from plain-English goal to Pareto-optimized launch vision & 14-doc signed Data Room. |
+| 28 | `bci_run_federated_nfm_round` | `federation` | Simulate zero-raw-data DP-FedAvg Neural Foundation Model training across K clinical BCI sites with SHA-256 replication receipts. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

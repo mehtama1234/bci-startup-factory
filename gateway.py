@@ -28,6 +28,7 @@ from packages.bci_mcp import call_mcp_tool, list_mcp_tools
 from packages.bci_loops import PaperCutLedger
 from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
+from packages.bci_federation import run_federated_nfm_simulation
 from packages.kernel import RawResponse, TenantContext
 
 
@@ -124,12 +125,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
       <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
+      <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
       <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/bci-ops/ui">Control Tower &amp; MCP Playground</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/one-pager">1-Page Executive Brief</a>
-      <a href="/mcp/tools">/mcp/tools (27 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (28 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -363,6 +364,73 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "POST" and path == "/bci-ops/federation/run":
+                res = run_federated_nfm_simulation(
+                    modality=str(body_dict.get("modality", "intracortical")),
+                    num_sites=int(body_dict.get("num_sites", 4)),
+                    rounds=int(body_dict.get("rounds", 8)),
+                    dp_epsilon=float(body_dict.get("dp_epsilon", 2.0)),
+                )
+                self._send_json(200, res)
+                return
+
+            if method == "GET" and path == "/bci-ops/federation":
+                fed_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Multi-Site DP Federation Mesh</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+  select, input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 9px 12px; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #064e3b; color: #6ee7b7; font-weight: 700; font-size: 13px; }
+  canvas { width: 100%; height: 260px; background: #060a14; border: 1px solid #243257; border-radius: 14px; display: block; margin-top: 12px; }
+  pre { background: #111931; border: 1px solid #243257; border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 12px; max-height: 280px; margin-top: 14px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · Zero-Raw-Data Multi-Site DP-FedAvg Clinical Mesh</h1>
+  <p><a href="/">← Portal</a> · <span class="pill">HARD ENFORCED: raw_neural_bytes_exported = 0</span></p>
+  <div class="bar">
+    <select id="mod"><option value="intracortical">Intracortical (NDT3)</option><option value="td-fnirs">TD-fNIRS (NeuroFlow-FM)</option><option value="ecog">Thin-Film ECoG (CBraMod)</option></select>
+    <label>Sites <input id="sites" type="number" value="4" min="2" max="6" style="width:64px;" /></label>
+    <label>DP &epsilon; <input id="eps" type="number" value="2.0" step="0.5" min="0.5" max="10" style="width:74px;" /></label>
+    <label>Rounds <input id="rnds" type="number" value="10" min="3" max="20" style="width:64px;" /></label>
+    <button onclick="runFed()">Run Federated NFM Training</button>
+  </div>
+  <canvas id="fed-plot" width="1040" height="260"></canvas>
+  <pre id="out">Running initial multi-site federation...</pre>
+</div>
+<script>
+  function drawCurve(hist) {
+    const c = document.getElementById('fed-plot');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pad = 42;
+    const xOf = i => pad + (i / Math.max(1, hist.length - 1)) * (c.width - pad * 2);
+    const yOf = v => c.height - pad - ((v - 0.6) / 0.4) * (c.height - pad * 2);
+    [['federated_accuracy', '#34d399'], ['isolated_local_accuracy', '#94a3b8']].forEach(([key, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+      hist.forEach((h, i) => { const x = xOf(i), y = yOf(h[key]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#34d399'; ctx.font = '13px monospace'; ctx.fillText('GREEN: DP-Federated NFM Accuracy', pad, 22);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('GRAY: Isolated Single-Site Baseline', pad + 310, 22);
+  }
+  async function runFed() {
+    const r = await fetch('/bci-ops/federation/run', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ modality: document.getElementById('mod').value, num_sites: Number(document.getElementById('sites').value), dp_epsilon: Number(document.getElementById('eps').value), rounds: Number(document.getElementById('rnds').value) })
+    });
+    const d = await r.json();
+    drawCurve(d.round_history || []);
+    document.getElementById('out').textContent = JSON.stringify(d, null, 2);
+  }
+  runFed();
+</script></body></html>"""
+                self._send_bytes(200, fed_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "POST" and path == "/bci-ops/venture-pipeline":
