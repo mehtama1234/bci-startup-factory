@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `56` Layer 3 BCI packages · `64` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `58` Layer 3 BCI packages · `66` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -42,6 +42,7 @@
 - `packages/bci_pediatric/` — `pediatric_safety.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
+- `packages/bci_pitchroom/` — `pitch_room.py`
 - `packages/bci_portfolio/` — `venture_allocator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
@@ -58,11 +59,12 @@
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_supply_chain/` — `planner.py`
+- `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 64 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 66 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -130,6 +132,8 @@
 | 62 | `bci_generate_informed_consent_pack` | `consent_ethics` | Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype. |
 | 63 | `bci_run_cross_modality_stress_test` | `stress_bench` | Execute 8 paired nominal-PASS + adversarial-BLOCK cross-modality boundary stress tests (HIL, DHR, RF/SAR, CIC, Pediatric, Sleep, Endovascular, Speech) in one sweep. |
 | 64 | `bci_model_strategic_exit_fit` | `strategic_exits` | Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium. |
+| 65 | `bci_audit_supply_chain_resilience` | `supply_resilience` | Audit BCI implantable BOM dual-sourcing (ASIC foundry, hermetic feedthrough), battery buffer runway, ISO 13485 supplier qualification, and geopolitical concentration. |
+| 66 | `bci_generate_investor_pitch_room` | `pitchroom` | Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack chaining 10-Gate Master Foundry, Strategic Exit Fit, and Supply-Chain Resilience. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

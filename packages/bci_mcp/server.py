@@ -73,6 +73,8 @@ from packages.bci_live_stream import stream_closed_loop_telemetry
 from packages.bci_consent import generate_informed_consent_pack
 from packages.bci_bench_suite import run_cross_modality_stress_test
 from packages.bci_exits import model_strategic_exit_fit
+from packages.bci_supply_resilience import audit_supply_chain_resilience
+from packages.bci_pitchroom import generate_investor_pitch_room
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -141,6 +143,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_generate_informed_consent_pack", "description": "Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype.", "category": "consent_ethics"},
     {"name": "bci_run_cross_modality_stress_test", "description": "Execute 8 paired nominal-PASS + adversarial-BLOCK cross-modality boundary stress tests (HIL, DHR, RF/SAR, CIC, Pediatric, Sleep, Endovascular, Speech) in one sweep.", "category": "stress_bench"},
     {"name": "bci_model_strategic_exit_fit", "description": "Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium.", "category": "strategic_exits"},
+    {"name": "bci_audit_supply_chain_resilience", "description": "Audit BCI implantable BOM dual-sourcing (ASIC foundry, hermetic feedthrough), battery buffer runway, ISO 13485 supplier qualification, and geopolitical concentration.", "category": "supply_resilience"},
+    {"name": "bci_generate_investor_pitch_room", "description": "Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack chaining 10-Gate Master Foundry, Strategic Exit Fit, and Supply-Chain Resilience.", "category": "pitchroom"},
 ]
 
 
@@ -531,6 +535,20 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         current_stage=str(a.get("current_stage", "efs_complete")),
         signed_dataroom_complete=bool(a.get("signed_dataroom_complete", True)),
         fda_524b_and_dhr_verified=bool(a.get("fda_524b_and_dhr_verified", True)),
+    ),
+    "bci_audit_supply_chain_resilience": lambda a: audit_supply_chain_resilience(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        asic_foundry_dual_sourced=bool(a.get("asic_foundry_dual_sourced", True)),
+        feedthrough_dual_sourced=bool(a.get("feedthrough_dual_sourced", True)),
+        implant_battery_buffer_months=float(a.get("implant_battery_buffer_months", 9.0)),
+        iso_13485_suppliers_pct=float(a.get("iso_13485_suppliers_pct", 100.0)),
+        max_single_region_concentration_pct=float(a.get("max_single_region_concentration_pct", 55.0)),
+    ),
+    "bci_generate_investor_pitch_room": lambda a: generate_investor_pitch_room(
+        goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control in ALS patients")),
+        proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
+        optimizer_rounds=int(a.get("optimizer_rounds", 20)),
     ),
 }
 

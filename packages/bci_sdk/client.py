@@ -253,6 +253,14 @@ class NeuroForgeClient:
         """Model MedTech/NeuroTech strategic acquirer fit and milestone exit valuation."""
         return self.call_tool("bci_model_strategic_exit_fit", startup_name=startup_name, modality=modality, current_stage=current_stage)["result"]
 
+    def audit_supply_resilience(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Audit BCI BOM dual-sourcing, battery safety stock, and ISO 13485 supplier readiness."""
+        return self.call_tool("bci_audit_supply_chain_resilience", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def generate_pitch_room(self, goal_description: str, name: str = "VoxForge BCI", optimizer_rounds: int = 20) -> Dict[str, Any]:
+        """Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack."""
+        return self.call_tool("bci_generate_investor_pitch_room", goal_description=goal_description, proposed_name=name, optimizer_rounds=optimizer_rounds)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

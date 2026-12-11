@@ -144,8 +144,9 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits (64 Tools)</a>
-      <a href="/mcp/tools">/mcp/tools (64 BCI MCP Tools)</a>
+      <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
+      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits (66 Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (66 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -766,6 +767,45 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/pitchroom":
+                pr_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Investor Pitch-Room &amp; Supply Resilience Studio</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  button { background: #ec4899; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .qa { background: #111931; border: 1px solid #243257; border-left: 4px solid #38bdf8; border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+  pre { background: #0b1122; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 280px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Autonomous BCI Investor Pitch-Room &amp; Supply-Chain Resilience Generator</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/exits">Stress-Test &amp; Exits</a> · Chains Master 10-Gate Foundry + Strategic Acquirers + Dual-Sourcing Resilience + VC/FDA Diligence Q&amp;A</p>
+  <div class="bar">
+    <input id="goal" style="flex:1;min-width:280px;" value="Restore high-bandwidth speech and cursor control in ALS patients" />
+    <input id="name" style="width:180px;" value="VoxForge BCI" />
+    <button onclick="genRoom()">Generate Live Investor Pitch-Room (MCP #66)</button>
+  </div>
+  <div id="qa-box"></div>
+  <pre id="raw-out">Generating Investor Pitch-Room...</pre>
+</div>
+<script>
+  async function genRoom() {
+    const r = await fetch('/mcp/call', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ tool: 'bci_generate_investor_pitch_room', arguments: { goal_description: document.getElementById('goal').value, proposed_name: document.getElementById('name').value, optimizer_rounds: 20 } })
+    });
+    const d = (await r.json()).result;
+    document.getElementById('qa-box').innerHTML = (d.diligence_qa || []).map(x => `<div class="qa"><strong>Q: ${x.question}</strong><div style="margin-top:4px;color:#cbd5e1;">A: ${x.answer}</div></div>`).join('');
+    document.getElementById('raw-out').textContent = JSON.stringify({ verdict: d.verdict, startup_name: d.startup_name, modality: d.recommended_modality, supply_chain: d.supply_chain_summary, strategic_exit: d.strategic_exit_summary, pitchroom_sha256: d.pitchroom_sha256 }, null, 2);
+  }
+  genRoom();
+</script></body></html>"""
+                self._send_bytes(200, pr_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/exits":
@@ -1589,7 +1629,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>64</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>66</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
