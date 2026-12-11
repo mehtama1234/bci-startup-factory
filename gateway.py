@@ -123,9 +123,10 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
-      <a href="/bci-ops/ui">Control Tower, Launcher &amp; MCP Playground</a>
+      <a href="/bci-ops/ui">Control Tower, Goal-to-Startup Wizard &amp; MCP</a>
+      <a href="/deck">12-Slide Master Deck</a>
+      <a href="/one-pager">1-Page Executive Brief</a>
       <a href="/bci-ops">/bci-ops Telemetry JSON</a>
-      <a href="/bci-ops/papercuts">Paper-Cuts &amp; Review Rules</a>
       <a href="/mcp/tools">/mcp/tools (25 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
@@ -180,6 +181,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/deck":
+                deck_file = FACTORY_ROOT / "docs" / "NEUROFORGE_DECK.html"
+                if deck_file.is_file():
+                    self._send_bytes(200, deck_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/one-pager":
+                op_file = FACTORY_ROOT / "docs" / "ONE_PAGER.html"
+                if op_file.is_file():
+                    self._send_bytes(200, op_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path == "/health":
                 checks = {}
                 for slug, entry in fleet.items():
@@ -227,10 +240,16 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     </div>
   </div>
   <div class="card" style="margin-top:18px;">
-    <h3>Hot-Launch a New BCI Startup from Vision (Zero Restart)</h3>
+    <h3>1-Click Plain-English Goal &rarr; Advisor &rarr; Hot-Launch BCI Startup (Zero Restart)</h3>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:8px;">
+      <input id="goal-input" value="Non-invasive focused ultrasound for refractory depression" style="background:#080d1a;color:#e8eefc;border:1px solid #243257;border-radius:8px;padding:9px;" />
+      <input id="name-input" value="SynapsePulse BCI" style="background:#080d1a;color:#e8eefc;border:1px solid #243257;border-radius:8px;padding:9px;" />
+    </div>
+    <button onclick="adviseGoal()">1. Recommend Modality &amp; Vision</button>
+    <button onclick="launchStartup()" style="background:#34d399;margin-left:8px;">2. Scaffold &amp; Hot-Mount Live Startup</button>
     <textarea id="launch-spec" rows="5">{{"slug": "synapse-pulse", "name": "SynapsePulse BCI", "modality": "tfus", "device_class": "Class II/III (IDE -> De Novo)", "nfm_id": "CBraMod", "indication": "Closed-loop focused ultrasound for refractory depression", "tagline": "Non-invasive deep-brain tFUS startup hot-launched via NeuroForge OS.", "moat": "Adaptive skull-corrected LIFU targeting with live PCCP safety envelope."}}</textarea>
-    <button onclick="launchStartup()">Scaffold &amp; Hot-Mount BCI Startup</button>
-    <pre id="launch-out">Submit a vision JSON to generate and mount a live BCI startup immediately...</pre>
+    <div id="launch-links" style="margin-top:10px;"></div>
+    <pre id="launch-out">Describe a BCI goal above and click Step 1 then Step 2...</pre>
   </div>
 </div>
 <script>
@@ -247,10 +266,22 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const r = await fetch('/mcp/call', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ tool: sel.value, arguments: args }}) }});
     document.getElementById('mcp-out').textContent = JSON.stringify(await r.json(), null, 2);
   }}
+  async function adviseGoal() {{
+    const r = await fetch('/bci-ops/advisor', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ goal_description: document.getElementById('goal-input').value, proposed_name: document.getElementById('name-input').value }}) }});
+    const data = await r.json();
+    if (data.ready_to_launch_vision) {{
+      document.getElementById('launch-spec').value = JSON.stringify(data.ready_to_launch_vision, null, 2);
+    }}
+    document.getElementById('launch-out').textContent = JSON.stringify(data, null, 2);
+  }}
   async function launchStartup() {{
     const spec = JSON.parse(document.getElementById('launch-spec').value);
     const r = await fetch('/bci-ops/launch', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify(spec) }});
-    document.getElementById('launch-out').textContent = JSON.stringify(await r.json(), null, 2);
+    const data = await r.json();
+    document.getElementById('launch-out').textContent = JSON.stringify(data, null, 2);
+    if (data.launched && data.routes) {{
+      document.getElementById('launch-links').innerHTML = `<strong>Live Now:</strong> <a href="${{data.routes.workbench}}">Workbench</a> · <a href="${{data.routes.dossier}}">Dossier</a> · <a href="${{data.routes.deck}}">Deck</a> · <a href="/${{data.slug}}/api/dataroom.zip">13-Doc Data Room .zip</a>`;
+    }}
     refreshOps();
   }}
   refreshOps();

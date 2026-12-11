@@ -1,0 +1,89 @@
+"""NeuroForge OS Python SDK — Zero-dependency client for local in-process or HTTP gateway usage.
+
+Example:
+    from packages.bci_sdk import NeuroForgeClient
+
+    with NeuroForgeClient() as sdk:
+        rec = sdk.advise("Non-invasive focused ultrasound for chronic pain", name="CalmWave")
+        res = sdk.call_tool("bci_check_tfus_acoustics", frequency_mhz=0.5, free_field_pnp_mpa=0.85, duty_cycle_pct=5.0)
+"""
+from __future__ import annotations
+
+import http.client
+import json
+from pathlib import Path
+from typing import Any, Dict, Optional
+from urllib.parse import urlparse
+
+from packages.bci_mcp import call_mcp_tool, list_mcp_tools
+from packages.bci_advisor import recommend_bci_modality_and_vision
+from packages.bci_regulatory import verify_signed_dataroom_zip, verify_signed_receipt_zip
+
+
+class NeuroForgeClient:
+    """Ergonomic Python SDK supporting in-process direct execution or remote HTTP gateway calls."""
+
+    def __init__(self, base_url: Optional[str] = None, timeout: float = 10.0) -> None:
+        self.base_url = base_url.rstrip("/") if base_url else None
+        self.timeout = timeout
+
+    def __enter__(self) -> "NeuroForgeClient":
+        return self
+
+    def __exit__(self, *_args: Any) -> None:
+        return None
+
+    def _http_json(self, method: str, path: str, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        assert self.base_url is not None
+        parsed = urlparse(self.base_url)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+        conn = cls(host, port, timeout=self.timeout)
+        try:
+            payload = json.dumps(body).encode("utf-8") if body is not None else None
+            headers = {"Content-Type": "application/json"} if payload is not None else {}
+            conn.request(method, path, body=payload, headers=headers)
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8")
+            if resp.status >= 400:
+                raise RuntimeError(f"HTTP {resp.status} from {method} {path}: {raw}")
+            return json.loads(raw)
+        finally:
+            conn.close()
+
+    def list_tools(self) -> Dict[str, Any]:
+        if self.base_url:
+            return self._http_json("GET", "/mcp/tools")
+        return list_mcp_tools()
+
+    def call_tool(self, tool_name: str, **arguments: Any) -> Dict[str, Any]:
+        if self.base_url:
+            return self._http_json("POST", "/mcp/call", {"tool": tool_name, "arguments": arguments})
+        return call_mcp_tool(tool_name, arguments)
+
+    def advise(self, goal_description: str, name: str = "") -> Dict[str, Any]:
+        if self.base_url:
+            return self._http_json("POST", "/bci-ops/advisor", {"goal_description": goal_description, "proposed_name": name})
+        return recommend_bci_modality_and_vision(goal_description, proposed_name=name)
+
+    def launch_from_goal(self, goal_description: str, name: str = "") -> Dict[str, Any]:
+        """Recommend optimal modality & vision, then hot-launch it on the live HTTP gateway."""
+        if not self.base_url:
+            raise RuntimeError("launch_from_goal requires a live HTTP gateway base_url")
+        rec = self.advise(goal_description, name=name)
+        launched = self._http_json("POST", "/bci-ops/launch", rec["ready_to_launch_vision"])
+        return {"recommendation": rec, "launched": launched}
+
+    def fleet_matrix(self) -> Dict[str, Any]:
+        if not self.base_url:
+            raise RuntimeError("fleet_matrix requires a live HTTP gateway base_url")
+        return self._http_json("GET", "/bci-ops/matrix")
+
+    @staticmethod
+    def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
+        return verify_signed_receipt_zip(zip_bytes_or_path)
+
+    @staticmethod
+    def verify_dataroom(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
+        return verify_signed_dataroom_zip(zip_bytes_or_path)

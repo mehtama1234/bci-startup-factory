@@ -249,6 +249,27 @@ def test_live_single_entry_gateway() -> None:
                 dconn.close()
                 assert dresp.status == 200 and "Printable Signed BCI Dossier" in dbody
 
+            # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
+            from packages.bci_sdk import NeuroForgeClient
+            with NeuroForgeClient() as local_sdk:
+                assert local_sdk.list_tools()["tool_count"] == 25
+                lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
+                assert lrec["recommended_modality"] == "retinal"
+            with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
+                assert http_sdk.list_tools()["tool_count"] == 25
+                assert http_sdk.fleet_matrix()["fleet_count"] == 9
+                t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
+                assert t_res["ok"] is True and t_res["result"]["safe"] is True
+
+            # Verify /deck and /one-pager HTML routes serve cleanly
+            for doc_route, marker in (("/deck", "12-Slide Master Deck"), ("/one-pager", "1-Page Executive Leave-Behind")):
+                hc = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                hc.request("GET", doc_route)
+                hr = hc.getresponse()
+                hb = hr.read().decode("utf-8")
+                hc.close()
+                assert hr.status == 200 and marker in hb
+
             # Verify 13-document signed Investor Data Room .zip download + offline CLI verification
             dr_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             dr_conn.request("GET", "/spikelink-os/api/dataroom.zip")

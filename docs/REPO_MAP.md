@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `16` Layer 3 BCI packages · `25` MCP tools · `8` Reference BCI Startups · `13` Signed Data Room documents per startup.
+> **Live Counts:** `17` Layer 3 BCI packages · `25` MCP tools · `8` Reference BCI Startups · `13` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -17,6 +17,7 @@
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
+- `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_supply_chain/` — `planner.py`
