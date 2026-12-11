@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
       <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
       <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
       <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
@@ -134,7 +135,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (35 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (37 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -368,6 +369,70 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/prosthetics":
+                pros_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Closed-Loop Prosthetic Control &amp; 2026 BCI Leaders</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 16px; }
+  .card { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 18px; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 8px; }
+  canvas { width: 100%; height: 220px; background: #060a14; border-radius: 10px; border: 1px solid #1e293b; margin-top: 12px; display: block; }
+  pre { background: #080d1a; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; max-height: 290px; margin-top: 12px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · Closed-Loop Neural Prosthetic Control &amp; 2026 BCI Leaders</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/twin">365-Day Patient Twin</a></p>
+  <div class="grid">
+    <div class="card">
+      <h3>1. ISO/TS 15066 Neural Prosthetic Reach-and-Grasp Verifier</h3>
+      <button onclick="runPros(false)">Nominal 15 ms Loop</button>
+      <button onclick="runPros(true)" style="background:#f59e0b;">Inject Confidence Drop (Abstain Hold)</button>
+      <canvas id="pros-plot" width="520" height="220"></canvas>
+      <pre id="p-out">Loading...</pre>
+    </div>
+    <div class="card">
+      <h3>2. Head-to-Head vs. 8 Flagship 2026 BCI Leaders</h3>
+      <button onclick="runComp('intracortical')">Intracortical Peers</button>
+      <button onclick="runComp('tfus')">tFUS Peers</button>
+      <button onclick="runComp('biohybrid')">Biohybrid Peers</button>
+      <pre id="c-out">Loading...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  function drawPros(traj) {
+    const c = document.getElementById('pros-plot');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pad = 34;
+    const xOf = x => pad + (x / 0.4) * (c.width - pad * 2);
+    const yOf = y => c.height - pad - (y / 0.3) * (c.height - pad * 2);
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.setLineDash([4,4]); ctx.beginPath();
+    traj.forEach((p, i) => { const x = xOf(p.target_x_m), y = yOf(p.target_y_m); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    traj.forEach(p => {
+      ctx.beginPath(); ctx.arc(xOf(p.actual_x_m), yOf(p.actual_y_m), 4, 0, Math.PI*2);
+      ctx.fillStyle = p.state === 'TRACKING' ? '#34d399' : '#f59e0b'; ctx.fill();
+    });
+    ctx.fillStyle = '#34d399'; ctx.font = '12px monospace'; ctx.fillText('GREEN: Tracking · AMBER: Zero-Velocity Safe Abstention Hold', pad, 18);
+  }
+  async function runPros(drop) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_prosthetic_control_loop', arguments: { modality: 'intracortical', inject_confidence_drop: drop } }) });
+    const d = (await r.json()).result;
+    drawPros(d.trajectory || []);
+    document.getElementById('p-out').textContent = JSON.stringify({ safe: d.safe, rms_tracking_error_mm: d.rms_tracking_error_mm, abstention_zero_vel_holds: d.abstention_zero_vel_holds, safety_grade: d.safety_grade }, null, 2);
+  }
+  async function runComp(mod) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_benchmark_vs_2026_leaders', arguments: { startup_name: 'NeuroForge Startup', modality: mod } }) });
+    document.getElementById('c-out').textContent = JSON.stringify((await r.json()).result, null, 2);
+  }
+  runPros(false); runComp('intracortical');
+</script></body></html>"""
+                self._send_bytes(200, pros_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/twin":

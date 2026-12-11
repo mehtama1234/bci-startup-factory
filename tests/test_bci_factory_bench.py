@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 35-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 37-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 35
+    assert catalog["tool_count"] == 37
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -157,12 +157,18 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert twin_adapt["ok"] is True and twin_adapt["result"]["final_wpm"] > twin_locked["result"]["final_wpm"]
     fhir_res = call_mcp_tool("bci_export_fhir_and_ieee_p2731", {"device_name": "OptiNeuro ICU", "modality": "td-fnirs"})
     assert fhir_res["ok"] is True and fhir_res["result"]["fhir_r4_bundle"]["resourceType"] == "Bundle"
+    pros_ok = call_mcp_tool("bci_verify_prosthetic_control_loop", {"modality": "intracortical", "inject_confidence_drop": True})
+    assert pros_ok["ok"] is True and pros_ok["result"]["safe"] is True and pros_ok["result"]["abstention_zero_vel_holds"] == 4
+    pros_bad = call_mcp_tool("bci_verify_prosthetic_control_loop", {"modality": "intracortical", "max_velocity_m_s": 0.80, "grip_force_n": 30.0})
+    assert pros_bad["ok"] is True and pros_bad["result"]["safe"] is False
+    comp_res = call_mcp_tool("bci_benchmark_vs_2026_leaders", {"startup_name": "BioMerge Lab", "modality": "biohybrid"})
+    assert comp_res["ok"] is True and len(comp_res["result"]["all_2026_leaders"]) == 8
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 35
+    assert len(list_resp["result"]["tools"]) == 37
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -215,7 +221,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 35
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 37
 
             st, rt_http = _req("POST", "/bci-ops/redteam", {})
             assert st == 200 and rt_http["gauntlet_passed"] is True and rt_http["attacks_blocked"] == 8
@@ -288,7 +294,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 35
+                assert local_sdk.list_tools()["tool_count"] == 37
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -304,13 +310,15 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.model_fundraising("tfus")["founder_equity_preserved_pct_pts"] > 0.0
                 assert local_sdk.simulate_patient_twin("intracortical")["final_wpm"] > 50.0
                 assert local_sdk.export_fhir_p2731()["ieee_p2731_descriptor"]["hipaa_safe_harbor_deidentified"] is True
+                assert local_sdk.verify_prosthetic_loop("intracortical", 15.0, True)["safe"] is True
+                assert len(local_sdk.benchmark_vs_leaders("SonoFocus OS", "tfus")["all_2026_leaders"]) == 8
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 35
+                assert http_sdk.list_tools()["tool_count"] == 37
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all interactive executive & engineering HTML routes serve cleanly
+            # Verify all 10 interactive executive & engineering HTML routes serve cleanly
             for doc_route, marker in (
                 ("/deck", "12-Slide Master Deck"),
                 ("/one-pager", "1-Page Executive Leave-Behind"),
@@ -321,6 +329,7 @@ def test_live_single_entry_gateway() -> None:
                 ("/bci-ops/architecture", "Interactive 4-Layer Live Architecture Explorer"),
                 ("/bci-ops/strategy", "3D MNI Surgical Trajectory &amp; Venture Fundraising Strategy"),
                 ("/bci-ops/twin", "365-Day Patient Digital Twin &amp; HL7 FHIR R4"),
+                ("/bci-ops/prosthetics", "Closed-Loop Neural Prosthetic Control &amp; 2026 BCI Leaders"),
             ):
                 hc = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
                 hc.request("GET", doc_route)
@@ -362,7 +371,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed 365-Day Patient Digital Twin, HL7 FHIR R4 / IEEE P2731, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-stage Venture Studio, Pareto Co-Design, 14-doc Data Room, SDK, and all 35 MCP tools (HTTP+stdio).")
+    print("[PASS] BCIFactoryBench passed Prosthetic Control (ISO/TS 15066), 2026 Leaders Benchmark, 365-Day Patient Twin, HL7 FHIR R4, Surgical Trajectory, Fundraising, Scaling Laws, Red-Team Gauntlet, DP-FedAvg Mesh, 7-stage Venture Studio, Pareto Co-Design, 14-doc Data Room, SDK, and all 37 MCP tools (HTTP+stdio).")
 
 
 if __name__ == "__main__":

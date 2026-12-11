@@ -44,6 +44,8 @@ from packages.bci_surgical import plan_bci_surgical_trajectory
 from packages.bci_fundraising import model_bci_venture_fundraising
 from packages.bci_rehab import simulate_patient_digital_twin
 from packages.bci_interop import export_fhir_and_ieee_p2731
+from packages.bci_robotics import verify_bci_prosthetic_control_loop
+from packages.bci_competitive import benchmark_startup_vs_2026_leaders
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -83,6 +85,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_model_venture_fundraising", "description": "Simulate Seed-to-Series-C BCI milestone financing comparing Traditional Scratch vs. NeuroForge OS founder equity retention.", "category": "fundraising"},
     {"name": "bci_simulate_patient_digital_twin", "description": "Simulate a 365-day longitudinal BCI patient digital twin tracking neuroplasticity WPM gains, chronic impedance drift, and PCCP recalibration load.", "category": "rehab_twin"},
     {"name": "bci_export_fhir_and_ieee_p2731", "description": "Export a HIPAA-deidentified HL7 FHIR R4 Observation/DeviceMetric bundle and IEEE P2731 BCI functional model descriptor.", "category": "interop"},
+    {"name": "bci_verify_prosthetic_control_loop", "description": "Verify closed-loop BCI-to-robot prosthetic reach trajectory under ISO/TS 15066 velocity/force limits and neural-abstention zero-vel hold.", "category": "robotics"},
+    {"name": "bci_benchmark_vs_2026_leaders", "description": "Benchmark a BCI startup head-to-head against Neuralink, Paradromics, Precision, Science, Merge Labs, Nudge, Kernel, and CoMind.", "category": "competitive"},
 ]
 
 
@@ -245,6 +249,17 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         patient_pseudo_id=str(a.get("patient_pseudo_id", "SUBJ-ANON-001")),
         metric_value=float(a.get("metric_value", 72.4)),
         metric_unit=str(a.get("metric_unit", "% StO2")),
+    ),
+    "bci_verify_prosthetic_control_loop": lambda a: verify_bci_prosthetic_control_loop(
+        modality=str(a.get("modality", "intracortical")),
+        decoder_latency_ms=float(a.get("decoder_latency_ms", 15.0)),
+        max_velocity_m_s=float(a.get("max_velocity_m_s", 0.22)),
+        grip_force_n=float(a.get("grip_force_n", 10.5)),
+        inject_confidence_drop=bool(a.get("inject_confidence_drop", False)),
+    ),
+    "bci_benchmark_vs_2026_leaders": lambda a: benchmark_startup_vs_2026_leaders(
+        startup_name=str(a.get("startup_name", "SpikeLink OS")),
+        modality=str(a.get("modality", "intracortical")),
     ),
 }
 

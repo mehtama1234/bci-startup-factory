@@ -1,13 +1,14 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `27` Layer 3 BCI packages · `35` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `29` Layer 3 BCI packages · `37` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_clinical/` — `efs_sim.py`
+- `packages/bci_competitive/` — `landscape.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_ethics/` — `neurorights.py`
@@ -25,6 +26,7 @@
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
+- `packages/bci_robotics/` — `prosthetic_loop.py`
 - `packages/bci_scaling/` — `laws.py`
 - `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
@@ -33,7 +35,7 @@
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 35 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 37 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -72,6 +74,8 @@
 | 33 | `bci_model_venture_fundraising` | `fundraising` | Simulate Seed-to-Series-C BCI milestone financing comparing Traditional Scratch vs. NeuroForge OS founder equity retention. |
 | 34 | `bci_simulate_patient_digital_twin` | `rehab_twin` | Simulate a 365-day longitudinal BCI patient digital twin tracking neuroplasticity WPM gains, chronic impedance drift, and PCCP recalibration load. |
 | 35 | `bci_export_fhir_and_ieee_p2731` | `interop` | Export a HIPAA-deidentified HL7 FHIR R4 Observation/DeviceMetric bundle and IEEE P2731 BCI functional model descriptor. |
+| 36 | `bci_verify_prosthetic_control_loop` | `robotics` | Verify closed-loop BCI-to-robot prosthetic reach trajectory under ISO/TS 15066 velocity/force limits and neural-abstention zero-vel hold. |
+| 37 | `bci_benchmark_vs_2026_leaders` | `competitive` | Benchmark a BCI startup head-to-head against Neuralink, Paradromics, Precision, Science, Merge Labs, Nudge, Kernel, and CoMind. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

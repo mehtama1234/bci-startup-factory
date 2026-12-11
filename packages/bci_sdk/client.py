@@ -136,6 +136,19 @@ class NeuroForgeClient:
         """Export HL7 FHIR R4 Bundle and IEEE P2731 descriptor."""
         return self.call_tool("bci_export_fhir_and_ieee_p2731", device_name=device_name, modality=modality)["result"]
 
+    def verify_prosthetic_loop(self, modality: str = "intracortical", decoder_latency_ms: float = 15.0, inject_confidence_drop: bool = False) -> Dict[str, Any]:
+        """Verify closed-loop BCI-to-robot prosthetic reach trajectory & ISO/TS 15066 safety."""
+        return self.call_tool(
+            "bci_verify_prosthetic_control_loop",
+            modality=modality,
+            decoder_latency_ms=decoder_latency_ms,
+            inject_confidence_drop=inject_confidence_drop,
+        )["result"]
+
+    def benchmark_vs_leaders(self, startup_name: str = "SpikeLink OS", modality: str = "intracortical") -> Dict[str, Any]:
+        """Benchmark a BCI startup head-to-head against the 8 flagship 2026 BCI leaders."""
+        return self.call_tool("bci_benchmark_vs_2026_leaders", startup_name=startup_name, modality=modality)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)
