@@ -261,6 +261,22 @@ class NeuroForgeClient:
         """Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack."""
         return self.call_tool("bci_generate_investor_pitch_room", goal_description=goal_description, proposed_name=name, optimizer_rounds=optimizer_rounds)["result"]
 
+    def verify_opm_meg(self, device_name: str = "QuantumHalo OPM-64", **kwargs: Any) -> Dict[str, Any]:
+        """Verify wearable quantum OPM-MEG magnetic nulling, scalp thermal insulation, and noise floor."""
+        return self.call_tool("bci_verify_opm_meg_wearable", device_name=device_name, **kwargs)["result"]
+
+    def verify_brain_spine_bridge(self, device_name: str = "SpineBridge BSI", **kwargs: Any) -> Dict[str, Any]:
+        """Verify Brain-Spine Interface gait latency, spinal charge density, and autonomic dysreflexia watchdog."""
+        return self.call_tool("bci_verify_brain_spine_bridge", device_name=device_name, **kwargs)["result"]
+
+    def model_trial_insurance(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Model IRB clinical trial liability insurance and ring-fenced explant escrow."""
+        return self.call_tool("bci_model_clinical_trial_insurance", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def certify_foundry_release(self) -> Dict[str, Any]:
+        """Run the master 70-tool NeuroForge OS release certification sweep."""
+        return self.call_tool("bci_certify_foundry_release")["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

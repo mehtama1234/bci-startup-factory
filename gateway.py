@@ -144,9 +144,10 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
+      <a href="/bci-ops/quantum-spine" style="background:#047857;color:#d1fae5;">Quantum OPM, Brain-Spine &amp; 70-Tool Cert</a>
       <a href="/bci-ops/pitchroom" style="background:#be185d;color:#fce7f3;">Investor Pitch-Room Generator</a>
-      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits (66 Tools)</a>
-      <a href="/mcp/tools">/mcp/tools (66 BCI MCP Tools)</a>
+      <a href="/bci-ops/exits" style="background:#0f766e;color:#f0fdfa;">Stress-Test &amp; M&amp;A Exits</a>
+      <a href="/mcp/tools">/mcp/tools (70 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -767,6 +768,75 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/quantum-spine":
+                qs_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Quantum OPM-MEG, Brain-Spine Bridge &amp; 70-Tool Release Certifier</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.go { background: #10b981; color: #052e16; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 14px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; font-size: 11.5px; max-height: 300px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Quantum OPM-MEG, Brain-Spine Bridge, Trial Insurance &amp; 70-Tool Release Certifier</h1>
+  <p><a href="/">← Portal</a> · <a href="/docs">OpenAPI 3.1 Docs</a> · Rb-87 OPM-MEG (&le;5nT, &le;41&deg;C) · BSI Autonomic Dysreflexia Watchdog · Explant Escrow · 70-Tool Signed Release Cert</p>
+  <div class="bar">
+    <button onclick="runQs('nominal')">Run Nominal OPM-MEG + Brain-Spine + Funded Escrow (PASS)</button>
+    <button class="warn" onclick="runQs('hazard')">Inject Rb-87 Thermal Breach + Autonomic Dysreflexia 175 mmHg BP (BLOCK)</button>
+    <button class="go" onclick="runCert()">Certify 70-Tool NeuroForge OS Release (MCP #70)</button>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>1. Quantum OPM-MEG (#67) <span id="o-b" class="badge"></span></h3><pre id="o-o"></pre></div>
+    <div class="panel"><h3>2. Brain-Spine BSI (#68) <span id="b-b" class="badge"></span></h3><pre id="b-o"></pre></div>
+    <div class="panel"><h3>3. Trial Insurance (#69) <span id="i-b" class="badge"></span></h3><pre id="i-o"></pre></div>
+  </div>
+  <pre id="cert-o" style="display:none;margin-top:14px;"></pre>
+</div>
+<script>
+  async function callMcp(tool, args) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool, arguments: args }) });
+    return (await r.json()).result;
+  }
+  async function runQs(kind) {
+    let oA = { residual_magnetic_field_nt: 1.8, scalp_surface_temp_c: 38.2 };
+    let bA = { cortical_to_epidural_latency_ms: 64.0, current_systolic_bp_mmhg: 118.0 };
+    let iA = { modality: 'intracortical', enrolled_patients_n: 12, explant_escrow_funded: true };
+    if (kind === 'hazard') {
+      oA.scalp_surface_temp_c = 44.5;
+      bA.current_systolic_bp_mmhg = 175.0;
+      iA.explant_escrow_funded = false;
+    }
+    const [o, b, i] = await Promise.all([
+      callMcp('bci_verify_opm_meg_wearable', oA),
+      callMcp('bci_verify_brain_spine_bridge', bA),
+      callMcp('bci_model_clinical_trial_insurance', iA),
+    ]);
+    [['o', o, o.passed], ['b', b, b.passed], ['i', i, i.irb_finance_ready]].forEach(([k, v, ok]) => {
+      const el = document.getElementById(k + '-b');
+      el.className = 'badge ' + (ok ? 'pass' : 'fail');
+      el.textContent = ok ? 'PASS' : 'BLOCK';
+      document.getElementById(k + '-o').textContent = JSON.stringify(v, null, 2);
+    });
+  }
+  async function runCert() {
+    const c = await callMcp('bci_certify_foundry_release', {});
+    const el = document.getElementById('cert-o');
+    el.style.display = 'block';
+    el.textContent = JSON.stringify(c, null, 2);
+  }
+  runQs('nominal');
+</script></body></html>"""
+                self._send_bytes(200, qs_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/pitchroom":
@@ -1629,7 +1699,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>66</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>70</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

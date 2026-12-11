@@ -75,6 +75,10 @@ from packages.bci_bench_suite import run_cross_modality_stress_test
 from packages.bci_exits import model_strategic_exit_fit
 from packages.bci_supply_resilience import audit_supply_chain_resilience
 from packages.bci_pitchroom import generate_investor_pitch_room
+from packages.bci_opm_meg import verify_opm_meg_wearable
+from packages.bci_spinal import verify_brain_spine_bridge
+from packages.bci_insurance import model_clinical_trial_insurance
+from packages.bci_certifier import certify_foundry_release
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -145,6 +149,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_model_strategic_exit_fit", "description": "Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium.", "category": "strategic_exits"},
     {"name": "bci_audit_supply_chain_resilience", "description": "Audit BCI implantable BOM dual-sourcing (ASIC foundry, hermetic feedthrough), battery buffer runway, ISO 13485 supplier qualification, and geopolitical concentration.", "category": "supply_resilience"},
     {"name": "bci_generate_investor_pitch_room", "description": "Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack chaining 10-Gate Master Foundry, Strategic Exit Fit, and Supply-Chain Resilience.", "category": "pitchroom"},
+    {"name": "bci_verify_opm_meg_wearable", "description": "Verify wearable quantum OPM-MEG (Rb-87 vapor cell): active magnetic nulling (<=5 nT), scalp surface temp (<=41 C), noise floor (<=15 fT/rtHz), and crosstalk (<=3%).", "category": "quantum_opm"},
+    {"name": "bci_verify_brain_spine_bridge", "description": "Verify Brain-Spine Interface (BSI) cortical-to-epidural motor bridge: gait latency (<=100 ms), spinal charge density (<=30 uC/cm^2), and autonomic dysreflexia BP halt watchdog.", "category": "brain_spine"},
+    {"name": "bci_model_clinical_trial_insurance", "description": "Model IRB-mandated BCI clinical trial liability insurance premiums ($5M-$10M aggregate) and ring-fenced post-trial explant escrow reserves.", "category": "insurance_escrow"},
+    {"name": "bci_certify_foundry_release", "description": "Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate.", "category": "release_cert"},
 ]
 
 
@@ -550,6 +558,30 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
         optimizer_rounds=int(a.get("optimizer_rounds", 20)),
     ),
+    "bci_verify_opm_meg_wearable": lambda a: verify_opm_meg_wearable(
+        device_name=str(a.get("device_name", "QuantumHalo OPM-64")),
+        channel_count=int(a.get("channel_count", 64)),
+        residual_magnetic_field_nt=float(a.get("residual_magnetic_field_nt", 1.8)),
+        scalp_surface_temp_c=float(a.get("scalp_surface_temp_c", 38.2)),
+        noise_floor_ft_rt_hz=float(a.get("noise_floor_ft_rt_hz", 9.5)),
+        crosstalk_pct=float(a.get("crosstalk_pct", 1.4)),
+    ),
+    "bci_verify_brain_spine_bridge": lambda a: verify_brain_spine_bridge(
+        device_name=str(a.get("device_name", "SpineBridge BSI")),
+        cortical_to_epidural_latency_ms=float(a.get("cortical_to_epidural_latency_ms", 64.0)),
+        spinal_charge_density_uc_cm2=float(a.get("spinal_charge_density_uc_cm2", 14.5)),
+        baseline_systolic_bp_mmhg=float(a.get("baseline_systolic_bp_mmhg", 112.0)),
+        current_systolic_bp_mmhg=float(a.get("current_systolic_bp_mmhg", 118.0)),
+        ad_watchdog_enabled=bool(a.get("ad_watchdog_enabled", True)),
+    ),
+    "bci_model_clinical_trial_insurance": lambda a: model_clinical_trial_insurance(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        enrolled_patients_n=int(a.get("enrolled_patients_n", 12)),
+        trial_years=float(a.get("trial_years", 2.0)),
+        explant_escrow_funded=bool(a.get("explant_escrow_funded", True)),
+    ),
+    "bci_certify_foundry_release": lambda _a: certify_foundry_release(),
 }
 
 

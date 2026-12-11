@@ -1,13 +1,14 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `58` Layer 3 BCI packages · `66` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `62` Layer 3 BCI packages · `70` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_certifier/` — `release_certifier.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_competitive/` — `landscape.py`
@@ -27,6 +28,7 @@
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hil/` — `bench_verifier.py`
 - `packages/bci_human_factors/` — `usability_gate.py`
+- `packages/bci_insurance/` — `trial_liability_actuary.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_live_stream/` — `ws_stream.py`
@@ -36,6 +38,7 @@
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_openapi/` — `spec_builder.py`
+- `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_payer/` — `heor.py`
@@ -58,13 +61,14 @@
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
+- `packages/bci_spinal/` — `epidural_bridge_gate.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 66 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 70 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -134,6 +138,10 @@
 | 64 | `bci_model_strategic_exit_fit` | `strategic_exits` | Model strategic MedTech/NeuroTech M&A acquirer fit, clinical milestone exit valuation curves (Pre-IDE -> EFS -> PMA -> Commercial), and diligence readiness premium. |
 | 65 | `bci_audit_supply_chain_resilience` | `supply_resilience` | Audit BCI implantable BOM dual-sourcing (ASIC foundry, hermetic feedthrough), battery buffer runway, ISO 13485 supplier qualification, and geopolitical concentration. |
 | 66 | `bci_generate_investor_pitch_room` | `pitchroom` | Synthesize a complete BCI Investor Pitch-Room & Diligence Q&A pack chaining 10-Gate Master Foundry, Strategic Exit Fit, and Supply-Chain Resilience. |
+| 67 | `bci_verify_opm_meg_wearable` | `quantum_opm` | Verify wearable quantum OPM-MEG (Rb-87 vapor cell): active magnetic nulling (<=5 nT), scalp surface temp (<=41 C), noise floor (<=15 fT/rtHz), and crosstalk (<=3%). |
+| 68 | `bci_verify_brain_spine_bridge` | `brain_spine` | Verify Brain-Spine Interface (BSI) cortical-to-epidural motor bridge: gait latency (<=100 ms), spinal charge density (<=30 uC/cm^2), and autonomic dysreflexia BP halt watchdog. |
+| 69 | `bci_model_clinical_trial_insurance` | `insurance_escrow` | Model IRB-mandated BCI clinical trial liability insurance premiums ($5M-$10M aggregate) and ring-fenced post-trial explant escrow reserves. |
+| 70 | `bci_certify_foundry_release` | `release_cert` | Master 70-Tool Release Certifier: runs live Scorecard, 8/8 Red-Team Gauntlet, 8/8 Cross-Modality Stress Test, and OpenAPI 3.1 sync into one signed certificate. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

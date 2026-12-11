@@ -11,24 +11,25 @@
 - **[AI Agent Operating Manual (`SKILL.md`)](skills/neuroforge-bci/SKILL.md)**
 
 ## Architecture (~80% Shared BCI Factory / ~20% Modality Moat)
-- **54 Layer 3 BCI Packages (`packages/bci_*`) & 62 MCP Tools**: 8 fail-closed physics safety gates, multichannel CSV ingestion + OpenNeuro/DANDI replay + live SSE closed-loop oscilloscope, NFM PCCP governance (`NDT3`, `POYO`, `CBraMod`, `LaBraM`, `NeuroFlow-FM`), Edge-ASIC NFM compiler, wireless RF/SAR, HIL benchtop (EIS/Arrhenius/MRI/CF), cleanroom sterilization & CSF endotoxin DHR, GLP histopathology, clinical site IRB/SIV, 21 CFR 50.25 plain-English ICF, IEC 62366-1 human factors, implant materials CIC, multi-modal sensor fusion, pediatric & sleep BCI gates, endovascular Stentrode, speech BCI privacy, FDA DEPICT diversity, OpenAPI 3.1.0, post-market 21 CFR 803 MDR, 14-doc signed Data Room `.zip`, and the **10-Gate Master Foundry Capstone**.
-- **19 Interactive Web Dashboards & Zero-Restart Launcher**: `/bci-ops/live-monitor` (Live SSE Oscilloscope & ICF), `/bci-ops/foundry`, `/bci-ops/studio`, `/bci-ops/speech-vascular`, `/bci-ops/frontier`, `/bci-ops/materials`, `/bci-ops/hil`, `/bci-ops/telemetry`, `/bci-ops/preclinical`, `/docs` (OpenAPI 3.1), `/bci-ops/optimizer`, `/bci-ops/federation`, `/bci-ops/redteam/ui`, `/bci-ops/matrix/ui`, `/bci-ops/architecture`, `/bci-ops/strategy`, `/bci-ops/twin`, `/bci-ops/prosthetics`, and `/deck`.
+- **62 Layer 3 BCI Packages (`packages/bci_*`) & 70 MCP Tools**: 8 fail-closed physics safety gates, live SSE closed-loop oscilloscope, NFM PCCP governance (`NDT3`, `POYO`, `CBraMod`, `LaBraM`, `NeuroFlow-FM`), Edge-ASIC NFM compiler, wireless RF/SAR, HIL benchtop (EIS/Arrhenius/MRI/CF), cleanroom sterilization & CSF endotoxin DHR, GLP histopathology, clinical site IRB/SIV, 21 CFR 50.25 ICF, IEC 62366-1 human factors, implant materials CIC, multi-modal sensor fusion, pediatric & sleep BCI, endovascular Stentrode, speech BCI privacy, FDA DEPICT diversity, wearable quantum OPM-MEG, Brain-Spine Interface BSI, clinical trial insurance & explant escrow, supply-chain dual-sourcing resilience, strategic M&A exit modeler, Investor Pitch-Room CLI, OpenAPI 3.1.0, post-market 21 CFR 803 MDR, 14-doc signed Data Room `.zip`, and the **70-Tool Release Certifier**.
+- **22 Interactive Web Dashboards & Zero-Restart Launcher**: `/bci-ops/quantum-spine`, `/bci-ops/pitchroom`, `/bci-ops/exits`, `/bci-ops/live-monitor`, `/bci-ops/foundry`, `/bci-ops/studio`, `/bci-ops/speech-vascular`, `/bci-ops/frontier`, `/bci-ops/materials`, `/bci-ops/hil`, `/bci-ops/telemetry`, `/bci-ops/preclinical`, `/docs`, `/bci-ops/optimizer`, `/bci-ops/federation`, `/bci-ops/redteam/ui`, `/bci-ops/matrix/ui`, `/bci-ops/architecture`, `/bci-ops/strategy`, `/bci-ops/twin`, `/bci-ops/prosthetics`, and `/deck`.
 - **Zero Third-Party PyPI Dependencies**: Pure Python 3.12 stdlib for minimal IEC 62304 SOUP & FDA 524B CVE surface.
 - **Production Deploy**: Single-entry `gateway.py` + `run_neuroforge.py` + GitHub Pages `site/` + `render.yaml` + `deploy/Dockerfile` + `deploy/docker-compose.prod.yml` + PostgreSQL 17 `NOBYPASSRLS` (`deploy/init-rls.sql`) + GitHub Actions CI.
 
 ## Quick Start
 
 ```bash
-# 1. Run BCIFactoryBench (all 62 MCP tools) + all 8 BCI startup E2E suites (9/9 suites)
+# 1. Run BCIFactoryBench (all 70 MCP tools) + all 8 BCI startup E2E suites (9/9 suites)
 python verify_bci_factory.py
 
-# 2. Launch the Unified Control Tower Gateway (8 startups + 19 UIs + 62 MCP tools on :8200)
+# 2. Launch the Unified Control Tower Gateway (8 startups + 22 UIs + 70 MCP tools on :8200)
 python run_neuroforge.py
 
-# 3. Run a one-command 10-Gate Master Foundry Audit & export printable HTML/JSON certificate
+# 3. Export a complete Investor Pitch-Room (HTML + JSON) or 10-Gate Master Certificate
+python cli/bci_launch_studio.py --goal "Restore speech in ALS" --name "VoxForge BCI" --out-dir ./pitch_out
 python cli/bci_master_audit.py --goal "Restore speech in ALS" --name "VoxForge BCI" --out-dir ./audit_out
 
-# 4. Connect Claude / Cursor / Antigravity to all 62 BCI MCP tools over stdio
+# 4. Connect Claude / Cursor / Antigravity to all 70 BCI MCP tools over stdio
 python cli/bci_mcp_stdio.py --print-config
 
 # 5. Verify any downloaded signed receipt or 14-doc Data Room .zip offline
