@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 21-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 22-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 21
+    assert catalog["tool_count"] == 22
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -120,12 +120,14 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert sec_bad["ok"] is True and sec_bad["result"]["fda_524b_rta_ready"] is False and len(sec_bad["result"]["blocking_findings"]) == 2
     hire_res = call_mcp_tool("bci_plan_talent_and_org", {"device_name": "BioMerge Lab", "modality": "biohybrid"})
     assert hire_res["ok"] is True and "Merge Labs" in hire_res["result"]["benchmark_peers"]
+    hw_res = call_mcp_tool("bci_export_hardware_bridge", {"device_name": "SonoFocus OS", "slug": "sonofocus-os", "modality": "tfus"})
+    assert hw_res["ok"] is True and "k-Wave" in hw_res["result"]["bridge_type"]
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 21
+    assert len(list_resp["result"]["tools"]) == 22
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -178,7 +180,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 21
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 22
 
             st, mat = _req("GET", "/bci-ops/matrix")
             assert st == 200 and mat["fleet_count"] == 8 and len(mat["matrix"]) == 8 and all(r["fda_524b_ready"] for r in mat["matrix"])
@@ -242,6 +244,8 @@ def test_live_single_entry_gateway() -> None:
                 assert st == 200 and secres["fda_524b_rta_ready"] is True
                 st, hres = _req("GET", f"/{slug}/api/org/hiring-plan")
                 assert st == 200 and hres["estimated_annual_payroll_saved_usd"] >= 200000
+                st, hwres = _req("GET", f"/{slug}/api/hardware/export")
+                assert st == 200 and "export_filename" in hwres
                 dconn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
                 dconn.request("GET", f"/{slug}/dossier")
                 dresp = dconn.getresponse()
@@ -249,7 +253,7 @@ def test_live_single_entry_gateway() -> None:
                 dconn.close()
                 assert dresp.status == 200 and "Printable Signed BCI Dossier" in dbody
 
-            # Verify 10-document signed Investor Data Room .zip download & cryptographic verification
+            # Verify 11-document signed Investor Data Room .zip download + offline CLI verification
             dr_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             dr_conn.request("GET", "/spikelink-os/api/dataroom.zip")
             dr_resp = dr_conn.getresponse()
@@ -257,7 +261,11 @@ def test_live_single_entry_gateway() -> None:
             dr_conn.close()
             assert dr_resp.status == 200
             dr_check = verify_signed_dataroom_zip(dr_bytes)
-            assert dr_check["valid"] is True and dr_check["verified_documents"] == 10
+            assert dr_check["valid"] is True and dr_check["verified_documents"] == 11
+            from cli.bci_verify_receipt import main as verify_cli_main
+            dr_file = Path(tmp) / "spikelink-dataroom.zip"
+            dr_file.write_bytes(dr_bytes)
+            assert verify_cli_main([str(dr_file)]) == 0
 
             # Test real multichannel CSV neural ingestion with SHA-256 provenance over HTTP
             sample_csv = "ch1,ch2,ch3,ch4\n12.1,-4.2,8.3,1.5\n14.5,-2.1,6.4,2.8\n9.2,-6.8,11.2,0.4\n15.0,-1.0,7.9,3.1\n11.4,-3.5,9.1,1.9\n"
@@ -278,7 +286,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed all 8 physics gates, 10-doc signed Data Room, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, matrix UI, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 21 MCP tools (HTTP+stdio), offline CLI verifier, and live 9-startup hot-launch gateway.")
+    print("[PASS] BCIFactoryBench passed all 8 physics gates, hardware bridges, 11-doc signed Data Room + offline CLI, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, matrix UI, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 22 MCP tools (HTTP+stdio), and live 9-startup hot-launch gateway.")
 
 
 if __name__ == "__main__":

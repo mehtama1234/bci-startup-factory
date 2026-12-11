@@ -30,6 +30,7 @@ from packages.bci_ip import analyze_bci_ip_fto
 from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
+from packages.bci_hardware import export_hardware_bridge_config
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -55,6 +56,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_plan_supply_chain_and_glp", "description": "Generate cleanroom microfab/GMP BOM lead times, GLP large-animal CRO schedule, and clinical site readiness critical path.", "category": "supply_chain"},
     {"name": "bci_audit_fda_524b_cybersecurity", "description": "Audit BCI wireless/implantable telemetry, hardware kill-switch, signed OTA, STRIDE threats, and CycloneDX SBOM against FDA Section 524B.", "category": "cybersecurity"},
     {"name": "bci_plan_talent_and_org", "description": "Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings.", "category": "talent"},
+    {"name": "bci_export_hardware_bridge", "description": "Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs.", "category": "hardware"},
 ]
 
 
@@ -146,6 +148,12 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_plan_talent_and_org": lambda a: plan_bci_hiring_and_org(
         device_name=str(a.get("device_name", "NeuroForge Device")),
         modality=str(a.get("modality", "intracortical")),
+    ),
+    "bci_export_hardware_bridge": lambda a: export_hardware_bridge_config(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        slug=str(a.get("slug", "neuroforge-device")),
+        modality=str(a.get("modality", "intracortical")),
+        physics_params=a.get("physics_params"),
     ),
 }
 

@@ -125,7 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/ui">Control Tower, Launcher &amp; MCP Playground</a>
       <a href="/bci-ops">/bci-ops Telemetry JSON</a>
       <a href="/bci-ops/papercuts">Paper-Cuts &amp; Review Rules</a>
-      <a href="/mcp/tools">/mcp/tools (21 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (22 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>

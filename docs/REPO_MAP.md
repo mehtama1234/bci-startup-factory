@@ -1,0 +1,60 @@
+# NeuroForge OS — Live Zero-Drift Repository Map
+
+> Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
+> **Live Counts:** `13` Layer 3 BCI packages · `22` MCP tools · `8` Reference BCI Startups · `11` Signed Data Room documents per startup.
+
+## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
+
+- `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_decoders/` — `pccp_gate.py`
+- `packages/bci_economics/` — `model.py`
+- `packages/bci_hardware/` — `bridges.py`
+- `packages/bci_ip/` — `fto.py`
+- `packages/bci_loops/` — `papercuts.py`
+- `packages/bci_mcp/` — `server.py`
+- `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
+- `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
+- `packages/bci_security/` — `threat_model.py`
+- `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
+- `packages/bci_supply_chain/` — `planner.py`
+- `packages/bci_talent/` — `hiring.py`
+
+## 2. All 22 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+
+| # | Tool Name | Category | Description |
+| :---: | :--- | :--- | :--- |
+| 1 | `bci_check_shannon_stim` | `physics` | Verify intracortical/cortical electrical stimulation against Shannon k<=1.85 & water window. |
+| 2 | `bci_check_bioheat_iso14708` | `physics` | Verify implanted ASIC + RF power dissipation stays under ISO 14708-3 delta_T <= 2.0 C. |
+| 3 | `bci_check_tfus_acoustics` | `physics` | Verify transcranial focused ultrasound skull attenuation, MI <= 1.9, I_SPTA <= 720 mW/cm^2, and k-Wave dx. |
+| 4 | `bci_check_td_fnirs_dtof` | `physics` | Compute NeuroFlow TD-fNIRS DTOF moments (m0,m1,m2), 690/850nm HbO/HbR, and ANSI laser MPE. |
+| 5 | `bci_check_biohybrid_dna` | `physics` | Screen sonogenetic/biohybrid DNA constructs for ambiguous IUPAC bases, protein ddG, and GV pressure. |
+| 6 | `bci_check_cmos_afe` | `physics` | Size implantable neural AFE noise (uV_rms), NEF, power, and coupled Pennes bioheat. |
+| 7 | `bci_check_retinal_pv` | `physics` | Verify subretinal photovoltaic NIR ocular MPE and retinal stimulation Shannon k-limit. |
+| 8 | `bci_check_ecog_surface` | `physics` | Verify thin-film subdural ECoG conformability, site impedance, and high-gamma Nyquist pitch. |
+| 9 | `bci_signal_qc_and_manifest` | `signals` | Run NWB/BIDS/SNIRF/LSL validation, channel impedance/cardiac SNR QC, and edge latency check. |
+| 10 | `bci_audit_split_leakage` | `signals` | Audit ML train/test splits for subject, session, or chronological leakage. |
+| 11 | `bci_evaluate_pccp_decoder` | `decoders` | Evaluate adaptive neural decoder update against FDA PCCP envelope and emit HMAC verdict. |
+| 12 | `bci_dhf_and_signed_receipt` | `regulatory` | Compute FDA 21 CFR 812 / ISO 14708-3 / ISO 10993 / IEC 62304 DHF readiness and mint a signed .zip receipt. |
+| 13 | `bci_generate_qsub_sap` | `regulatory` | Generate FDA Q-Sub briefing questions, EFS statistical power sample size, DSMB stopping rules, and CPT codes. |
+| 14 | `bci_compute_icc_reliability` | `benchmarks` | Compute Shrout & Fleiss ICC(2,1) longitudinal test-retest reliability or full modality Wolpaw ITR/Fitts benchmark. |
+| 15 | `bci_record_papercut` | `factory_loops` | Log an operational BCI paper-cut and promote it into a self-updating BCIFactoryBench review rule. |
+| 16 | `bci_simulate_neural_epoch` | `signals` | Simulate a physics-grounded neural waveform epoch (with optional artifact injection) and run live QC + latency profiling. |
+| 17 | `bci_model_unit_economics` | `economics` | Compute BCI per-patient gross margin, CPT/NTAP payer pathway, break-even volume, and NeuroForge OS FIH capital/time acceleration. |
+| 18 | `bci_analyze_ip_fto` | `ip_fto` | Analyze 2026 BCI patent clusters, Freedom-to-Operate (FTO) risk, design-around white-space, and provisional claim focus. |
+| 19 | `bci_plan_supply_chain_and_glp` | `supply_chain` | Generate cleanroom microfab/GMP BOM lead times, GLP large-animal CRO schedule, and clinical site readiness critical path. |
+| 20 | `bci_audit_fda_524b_cybersecurity` | `cybersecurity` | Audit BCI wireless/implantable telemetry, hardware kill-switch, signed OTA, STRIDE threats, and CycloneDX SBOM against FDA Section 524B. |
+| 21 | `bci_plan_talent_and_org` | `talent` | Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings. |
+| 22 | `bci_export_hardware_bridge` | `hardware` | Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs. |
+
+## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
+
+| # | Startup | Slug | Modality | Regulatory Class | Files |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | **BioMerge Lab** | `/biomerge-lab/` | `biohybrid` | Combination Product (CDRH + CBER / IND + IDE) | `6/6` |
+| 2 | **CortexFilm Studio** | `/cortexfilm-studio/` | `ecog` | Class II/III (510(k) Intraop -> IDE Chronic) | `6/6` |
+| 3 | **IDE-Pilot QMS** | `/ide-pilot-qms/` | `cmos_afe` | Cross-Modality Regulatory & Preclinical OS (21 CFR 812/820) | `6/6` |
+| 4 | **NeuroASIC Forge** | `/neuroasic-forge/` | `cmos_afe` | Implantable Active Silicon Subsystem (ISO 14708-3) | `6/6` |
+| 5 | **OptiNeuro ICU** | `/optineuro-icu/` | `td-fnirs` | Class II (FDA 510(k) / De Novo Neuromonitoring) | `6/6` |
+| 6 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
+| 7 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
+| 8 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |

@@ -105,6 +105,7 @@ from packages.bci_ip import analyze_bci_ip_fto
 from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
+from packages.bci_hardware import export_hardware_bridge_config
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -454,6 +455,14 @@ def build_app() -> FactoryAppServer:
             modality=STARTUP_META["modality"],
         )
 
+    def api_hardware_export(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, export_hardware_bridge_config(
+            device_name=STARTUP_META["name"],
+            slug=STARTUP_META["slug"],
+            modality=STARTUP_META["modality"],
+            physics_params=STARTUP_META["default_physics_params"],
+        )
+
     def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
         docs = {{
             "01_physics_safety.json": run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"]),
@@ -477,6 +486,9 @@ def build_app() -> FactoryAppServer:
             "08_ip_fto_whitespace.json": analyze_bci_ip_fto(STARTUP_META["name"], STARTUP_META["modality"], STARTUP_META.get("indication", "")),
             "09_supply_chain_glp_plan.json": plan_bci_supply_chain(STARTUP_META["name"], STARTUP_META["modality"]),
             "10_hiring_org_plan.json": plan_bci_hiring_and_org(STARTUP_META["name"], STARTUP_META["modality"]),
+            "11_hardware_simulator_bridge.json": export_hardware_bridge_config(
+                STARTUP_META["name"], STARTUP_META["slug"], STARTUP_META["modality"], STARTUP_META["default_physics_params"]
+            ),
         }}
         raw_zip, _manifest = create_signed_dataroom_zip(STARTUP_META["slug"], docs)
         return RawResponse(
@@ -560,6 +572,7 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/ops/supply-chain", api_supply_chain)
     server.route("GET", "/api/security/524b", api_security_524b)
     server.route("GET", "/api/org/hiring-plan", api_hiring_plan)
+    server.route("GET", "/api/hardware/export", api_hardware_export)
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)
