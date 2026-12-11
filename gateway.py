@@ -185,6 +185,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/interactive-lab">2.5D Cutaway &amp; Physics Levers</a>
       <a class="primary" href="/signal-desk">Signal Desk Research UI</a>
       <a class="primary" href="/whitepaper">Technical White Paper (PDF)</a>
       <a class="ink" href="/deck">14-Slide Master Deck</a>
@@ -213,7 +214,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (77 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (78 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -291,6 +292,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 wp_file = FACTORY_ROOT / "docs" / "NEUROFORGE_WHITEPAPER.html"
                 if wp_file.is_file():
                     self._send_bytes(200, wp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/interactive-lab":
+                lab_file = FACTORY_ROOT / "docs" / "INTERACTIVE_LAB.html"
+                if lab_file.is_file():
+                    self._send_bytes(200, lab_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/signal-desk":
@@ -1941,7 +1948,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>77</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>78</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

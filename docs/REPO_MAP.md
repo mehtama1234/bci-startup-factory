@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `69` Layer 3 BCI packages · `77` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `70` Layer 3 BCI packages · `78` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -56,6 +56,7 @@
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_qa/` — `portal_auditor.py`
+- `packages/bci_realdata/` — `empirical_bench.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
@@ -75,7 +76,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 77 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 78 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -156,6 +157,7 @@
 | 75 | `bci_generate_founder_onboarding_plan` | `onboarding` | Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook mapped to exact NeuroForge CLI commands and MCP tools. |
 | 76 | `bci_run_startup_arena_leaderboard` | `arena` | Rank all 8 NeuroForge OS reference BCI startups head-to-head across safety, ITR, speed-to-revenue, Hospital VAC ROI, reg/cyber, and M&A exit ceiling. |
 | 77 | `bci_verify_iec62304_firmware` | `firmware` | Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader. |
+| 78 | `bci_run_empirical_open_dataset_bench` | `empirical_data` | Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

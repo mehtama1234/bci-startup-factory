@@ -305,6 +305,10 @@ class NeuroForgeClient:
         """Verify IEC 62304 Class C embedded BCI firmware MC/DC, WCET, WDT, and SOUP CVEs."""
         return self.call_tool("bci_verify_iec62304_firmware", firmware_version=firmware_version, **kwargs)["result"]
 
+    def run_empirical_open_dataset_bench(self) -> Dict[str, Any]:
+        """Run end-to-end empirical 8-channel motor-imagery CSV ingestion, QC, anti-leakage, ICC, and PCCP benchmark."""
+        return self.call_tool("bci_run_empirical_open_dataset_bench")["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

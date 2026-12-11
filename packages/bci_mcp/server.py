@@ -86,6 +86,7 @@ from packages.bci_patent_pack import generate_provisional_patent_outline
 from packages.bci_onboarding import generate_founder_onboarding_plan
 from packages.bci_arena import run_startup_arena_leaderboard
 from packages.bci_firmware import verify_iec62304_firmware
+from packages.bci_realdata import run_empirical_open_dataset_bench
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -167,6 +168,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_generate_founder_onboarding_plan", "description": "Generate a 90-day Day-1-to-FDA-Pre-Sub BCI founder execution playbook mapped to exact NeuroForge CLI commands and MCP tools.", "category": "onboarding"},
     {"name": "bci_run_startup_arena_leaderboard", "description": "Rank all 8 NeuroForge OS reference BCI startups head-to-head across safety, ITR, speed-to-revenue, Hospital VAC ROI, reg/cyber, and M&A exit ceiling.", "category": "arena"},
     {"name": "bci_verify_iec62304_firmware", "description": "Verify IEC 62304 Class C safety-critical BCI firmware: MC/DC >=95%, ISR WCET <=500 us, zero malloc() in ISR, hardware WDT <=50 ms, 0 SOUP CVEs, and signed A/B bootloader.", "category": "firmware"},
+    {"name": "bci_run_empirical_open_dataset_bench", "description": "Run real-file 8-channel PhysioNet EEGBCI-schema CSV ingestion, SHA-256 provenance, subject-disjoint anti-leakage, ICC(2,1), and FDA PCCP benchmark.", "category": "empirical_data"},
 ]
 
 
@@ -639,6 +641,7 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         soup_critical_high_cves=int(a.get("soup_critical_high_cves", 0)),
         signed_ab_rollback_bootloader=bool(a.get("signed_ab_rollback_bootloader", True)),
     ),
+    "bci_run_empirical_open_dataset_bench": lambda _a: run_empirical_open_dataset_bench(),
 }
 
 

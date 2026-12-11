@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroForge OS — Interactive 2.5D Cutaway, Physical Levers &amp; Specialist Stamp Seals</title>
+  <style>
+    :root {
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a5047; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #1c1815; --surface: #26211d; --surface-alt: #322b25;
+      --ink: #f3ede2; --ink-muted: #c9bfb2; --border: #463a32;
+      --accent: #c96b3b; --accent-strong: #d98254;
+      --danger: #df8478; --danger-soft: #35211e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+    .topbar {
+      height: 48px; padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; white-space: nowrap; overflow-x: auto;
+    }
+    .topbar a { color: var(--ink-muted); text-decoration: none; font-weight: 600; margin-right: 14px; }
+    .topbar a:hover { color: var(--accent-strong); }
+    .topbar button { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 22px 56px; }
+    .hdr { border-bottom: 3px double var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+    .kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+    h1 { font-family: var(--serif); font-size: 34px; font-weight: 600; margin: 4px 0 6px; line-height: 1.15; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card.conflict { border: 4px double var(--danger); background: var(--danger-soft); }
+    .card h2 { font-family: var(--serif); font-size: 22px; margin: 0 0 8px; font-weight: 600; }
+    canvas { width: 100%; height: 340px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: block; cursor: pointer; }
+    .slider-row { margin: 12px 0; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+    .slider-row input[type=range] { width: 100%; accent-color: var(--accent); }
+    .state-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--ink); }
+    .state-conflict { border: 3px double var(--danger); color: var(--danger); background: var(--danger-soft); }
+    .btn { background: var(--accent); color: #fbf7f0; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; margin-right: 8px; }
+    .btn-ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+    .btn-fail { background: var(--danger); color: #fbf7f0; }
+    .seals { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 14px; }
+    .seal {
+      background: var(--bg); border: 1.5px dashed var(--ink-muted); border-radius: 12px; padding: 14px 12px; text-align: center;
+      cursor: pointer; transition: transform 80ms ease;
+    }
+    .seal:active { transform: scale(0.96); }
+    .seal.stamped { border-style: solid; border-color: var(--accent); background: var(--surface); }
+    .stamp-ring {
+      width: 66px; height: 66px; margin: 0 auto 8px; border-radius: 50%;
+      border: 2px dashed var(--ink-muted); display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted);
+    }
+    .seal.stamped .stamp-ring { border: 3px double var(--accent); color: var(--accent); transform: rotate(-6deg); }
+    pre { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11.5px; max-height: 170px; overflow: auto; }
+    .charter { margin-top: 22px; padding: 12px 16px; border-radius: 8px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <strong style="font-family:var(--serif);font-size:16px;margin-right:16px;">NeuroForge OS</strong>
+      <a href="/">Landing</a>
+      <a href="/signal-desk">Signal Desk</a>
+      <a href="/whitepaper">White Paper</a>
+      <a href="/deck">14-Slide Deck</a>
+    </div>
+    <div>
+      <button onclick="togglePlain()">Plain words &harr; Technical codes</button>
+      <button onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Theme</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hdr">
+      <div class="kicker">Interactive Architectural Cutaway · Live Backend Physics · Multi-SME Sign-Off</div>
+      <h1>Explore the implant layers, <em>pull the safety levers</em></h1>
+    </div>
+
+    <div class="grid2">
+      <!-- LEFT: INTERACTIVE 2.5D EXPLODED CUTAWAY -->
+      <div class="card">
+        <h2>1. Interactive 2.5D Exploded Cutaway</h2>
+        <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Drag to separate the 5 layers. Click any plate to inspect what it protects.</p>
+        <div class="slider-row">
+          <label><span>Explode layer separation</span><span id="exp-val">55%</span></label>
+          <input id="explode-slider" type="range" min="0" max="100" value="55" oninput="drawCutaway()" />
+        </div>
+        <canvas id="cutaway" width="620" height="340"></canvas>
+        <div id="layer-inspector" style="margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:13.5px;">
+          <strong>Selected Layer:</strong> Click any isometric plate above to inspect its physical safety boundary.
+        </div>
+      </div>
+
+      <!-- RIGHT: DRAGGABLE PHYSICAL LEVERS + TEST A FAILURE -->
+      <div class="card" id="proof-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;">2. Live Physical Safety Levers</h2>
+          <span id="verdict-pill" class="state-badge">CHECKING...</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 12px;">Every slider calls the live NeuroForge Python physics engine. Nothing is faked.</p>
+
+        <div class="slider-row">
+          <label><span id="lbl-cur">Stimulation electrical pulse strength</span><span id="val-cur">30 &mu;A</span></label>
+          <input id="sl-cur" type="range" min="10" max="220" value="30" oninput="recomputeLevers()" />
+        </div>
+        <div class="slider-row">
+          <label><span id="lbl-pwr">Implant chip heat power</span><span id="val-pwr">20 mW</span></label>
+          <input id="sl-pwr" type="range" min="5" max="95" value="20" oninput="recomputeLevers()" />
+        </div>
+        <div class="slider-row">
+          <label><span id="lbl-pnp">Ultrasound acoustic wave pressure</span><span id="val-pnp">0.85 MPa</span></label>
+          <input id="sl-pnp" type="range" min="30" max="220" value="85" oninput="recomputeLevers()" />
+        </div>
+
+        <div style="margin:14px 0;">
+          <button class="btn btn-fail" onclick="testFailure()">Test a failure (Trigger Conflict)</button>
+          <button class="btn btn-ghost" onclick="resetNominal()">Reset to Safe Nominal</button>
+        </div>
+        <pre id="lever-out">Computing live safety gates...</pre>
+      </div>
+    </div>
+
+    <!-- BOTTOM: HONEST MULTI-SME CIRCULAR STAMP SEALS -->
+    <div class="card" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">3. Human Specialist Accountability (<span id="stamp-count">0 of 5</span> licensed specialists signed)</h2>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--ink-muted);">Click a seal to simulate role sign-off</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin:6px 0 10px;">Computer checks never replace licensed human accountability. Each pending discipline stays dashed until stamped.</p>
+      <div class="seals" id="seals-grid"></div>
+    </div>
+
+    <div class="charter">
+      <strong>What this does not show (Truth-in-Evidence):</strong> Live sliders and stamp seals verify <em>in-silico</em> mathematical bounds and workflow provenance only. They do not replace physical ISO 17025 lab testing, GLP animal studies, IRB approval, or FDA clearance.
+    </div>
+  </div>
+
+  <script>
+    let techMode = false;
+    let selectedLayer = 3;
+    const LAYERS = [
+      { id: 0, plain: 'Scalp & Skin Barrier', tech: 'Epidermal / Dermal RF & Thermal Interface (IEC 60601-1 <=41 C)', desc: 'Protects skin from inductive charger heating and wearable optical laser exposure (ANSI Z136.1 MPE).' },
+      { id: 1, plain: 'Cranial Skull Bone', tech: 'Calvarial Acoustic Attenuation & Surgical Entry (MNI-152)', desc: 'Attenuates ultrasound waves (adult 6.5 mm vs. thin pediatric 3.2 mm skull) and anchors the recessed titanium housing.' },
+      { id: 2, plain: 'Hermetic Titanium Canister & Chip', tech: 'Ti-6Al-4V ELI + 22nm FDSOI ASIC (ISO 14708-3 <=2.0 C, MIL-STD-883)', desc: 'Seals the neural processor against bodily fluid for 5+ years while keeping cortical heating strictly under 2.0 C.' },
+      { id: 3, plain: 'Thin-Film Brain Sensor Grid', tech: 'Polyimide 8um + SIROF Coating (Shannon k<=1.85, D<=1e-6 N*m)', desc: 'Flexible micro-electrode array that floats with natural brain motion to minimize chronic scar tissue.' },
+      { id: 4, plain: 'Target Brain Tissue (Motor / Speech)', tech: 'M1 / vSMC Cortex (ISO 10993-6 GFAP <=100um, NeuN >=75%)', desc: 'Living neural tissue protected by fail-closed stimulation limits, PCCP safe abstention, and cognitive mute switch.' },
+    ];
+    const ROLES = [
+      { id: 'surg', role: 'Neurosurgeon', checks: 'Vascular clearance & OR trajectory' },
+      { id: 'safe', role: 'Safety Engineer', checks: 'ISO 17025 EIS, bioheat & MRI bench' },
+      { id: 'raqa', role: 'FDA RA / QA', checks: '21 CFR 812 IDE & 524B cyber filing' },
+      { id: 'irb', role: 'Clinical IRB', checks: '21 CFR 50.25 ICF & patient ethics' },
+      { id: 'qa', role: 'QA Director', checks: '21 CFR 820.184 DHR lot release' },
+    ];
+    const stamped = new Set();
+
+    function drawCutaway() {
+      const c = document.getElementById('cutaway');
+      const ctx = c.getContext('2d');
+      const exp = Number(document.getElementById('explode-slider').value);
+      document.getElementById('exp-val').textContent = exp + '%';
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const cx = 310, baseY = 260, gap = 16 + (exp / 100) * 30;
+      const w = 155, h = 44;
+      for (let i = LAYERS.length - 1; i >= 0; i--) {
+        const y = baseY - (LAYERS.length - 1 - i) * gap;
+        const isSel = i === selectedLayer;
+        ctx.save();
+        ctx.globalAlpha = isSel ? 1.0 : 0.42;
+        ctx.beginPath();
+        ctx.moveTo(cx, y - h);
+        ctx.lineTo(cx + w, y);
+        ctx.lineTo(cx, y + h);
+        ctx.lineTo(cx - w, y);
+        ctx.closePath();
+        ctx.fillStyle = isSel ? '#fbf7f0' : '#ece4d5';
+        ctx.fill();
+        ctx.lineWidth = isSel ? 2.5 : 1.2;
+        ctx.strokeStyle = isSel ? '#9a4a22' : '#2b2622';
+        ctx.stroke();
+
+        // Layer index & label pin
+        ctx.fillStyle = isSel ? '#7b3919' : '#2b2622';
+        ctx.font = (isSel ? 'bold ' : '') + '12px Inter, sans-serif';
+        ctx.fillText(`${i + 1}. ${LAYERS[i].plain}`, cx - w + 18, y + 4);
+        ctx.restore();
+      }
+      const L = LAYERS[selectedLayer];
+      document.getElementById('layer-inspector').innerHTML =
+        `<strong>Layer ${L.id + 1}: ${techMode ? L.tech : L.plain}</strong><div style="color:var(--ink-muted);margin-top:4px;">${L.desc}</div>`;
+    }
+
+    document.getElementById('cutaway').addEventListener('click', e => {
+      const rect = e.target.getBoundingClientRect();
+      const yClick = (e.clientY - rect.top) * (340 / rect.height);
+      const exp = Number(document.getElementById('explode-slider').value);
+      const baseY = 260, gap = 16 + (exp / 100) * 30;
+      let best = 0, bestD = 9999;
+      for (let i = 0; i < LAYERS.length; i++) {
+        const y = baseY - (LAYERS.length - 1 - i) * gap;
+        const d = Math.abs(yClick - y);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      selectedLayer = best;
+      drawCutaway();
+    });
+
+    async function recomputeLevers() {
+      const cur = Number(document.getElementById('sl-cur').value);
+      const pwr = Number(document.getElementById('sl-pwr').value);
+      const pnp = Number(document.getElementById('sl-pnp').value) / 100.0;
+      document.getElementById('val-cur').textContent = cur + ' µA';
+      document.getElementById('val-pwr').textContent = pwr + ' mW';
+      document.getElementById('val-pnp').textContent = pnp.toFixed(2) + ' MPa';
+
+      const [r1, r2, r3] = await Promise.all([
+        fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_check_shannon_stim', arguments: { current_ua: cur, pulse_width_us: 200, electrode_area_um2: 1200, material: 'SIROF' } }) }).then(r => r.json()),
+        fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_check_bioheat_iso14708', arguments: { asic_power_mw: pwr, rf_wireless_loss_mw: 6.0, housing_surface_area_cm2: 4.5 } }) }).then(r => r.json()),
+        fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_check_tfus_acoustics', arguments: { frequency_mhz: 0.5, free_field_pnp_mpa: pnp, duty_cycle_pct: 5.0 } }) }).then(r => r.json()),
+      ]);
+      const allSafe = r1.result.safe && r2.result.safe && r3.result.safe;
+      const card = document.getElementById('proof-card');
+      const pill = document.getElementById('verdict-pill');
+      card.className = allSafe ? 'card' : 'card conflict';
+      pill.className = allSafe ? 'state-badge' : 'state-badge state-conflict';
+      pill.textContent = allSafe ? 'SOLID · VERIFIED SAFE' : 'DOUBLE-RULE · SAFETY CONFLICT';
+      document.getElementById('lever-out').textContent = JSON.stringify({
+        shannon_k: { safe: r1.result.safe, k: r1.result.shannon_k, reasons: r1.result.reasons },
+        bioheat: { safe: r2.result.safe, delta_t_c: r2.result.delta_t_c, reasons: r2.result.reasons },
+        tfus: { safe: r3.result.safe, mi: r3.result.mechanical_index, ispta: r3.result.ispta_mw_cm2, reasons: r3.result.reasons },
+      }, null, 2);
+    }
+
+    function testFailure() {
+      document.getElementById('sl-cur').value = 210;
+      document.getElementById('sl-pwr').value = 88;
+      document.getElementById('sl-pnp').value = 210;
+      recomputeLevers();
+    }
+    function resetNominal() {
+      document.getElementById('sl-cur').value = 30;
+      document.getElementById('sl-pwr').value = 20;
+      document.getElementById('sl-pnp').value = 85;
+      recomputeLevers();
+    }
+    function togglePlain() {
+      techMode = !techMode;
+      document.getElementById('lbl-cur').textContent = techMode ? 'Shannon Stimulation Current (uA, k<=1.85)' : 'Stimulation electrical pulse strength';
+      document.getElementById('lbl-pwr').textContent = techMode ? 'ISO 14708-3 ASIC Power Dissipation (mW, dT<=2.0 C)' : 'Implant chip heat power';
+      document.getElementById('lbl-pnp').textContent = techMode ? 'tFUS Free-Field PNP (MPa, MI<=1.9, I_SPTA<=720)' : 'Ultrasound acoustic wave pressure';
+      drawCutaway();
+    }
+    function renderSeals() {
+      document.getElementById('stamp-count').textContent = `${stamped.size} of ${ROLES.length}`;
+      document.getElementById('seals-grid').innerHTML = ROLES.map(r => {
+        const ok = stamped.has(r.id);
+        return `<div class="seal ${ok ? 'stamped' : ''}" onclick="toggleSeal('${r.id}')">
+          <div class="stamp-ring">${ok ? 'SIGNED' : 'PENDING'}</div>
+          <strong style="font-size:13.5px;">${r.role}</strong>
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:3px;">${r.checks}</div>
+        </div>`;
+      }).join('');
+    }
+    function toggleSeal(id) {
+      if (stamped.has(id)) stamped.delete(id); else stamped.add(id);
+      renderSeals();
+    }
+    drawCutaway();
+    recomputeLevers();
+    renderSeals();
+  </script>
+</body>
+</html>
