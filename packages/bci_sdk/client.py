@@ -128,6 +128,14 @@ class NeuroForgeClient:
         """Simulate Seed-to-Series-C BCI fundraising and founder equity retention."""
         return self.call_tool("bci_model_venture_fundraising", modality=modality)["result"]
 
+    def simulate_patient_twin(self, modality: str = "intracortical", days: int = 365, pccp_auto_adapt: bool = True) -> Dict[str, Any]:
+        """Simulate a 365-day longitudinal BCI patient digital twin."""
+        return self.call_tool("bci_simulate_patient_digital_twin", modality=modality, days=days, pccp_auto_adapt=pccp_auto_adapt)["result"]
+
+    def export_fhir_p2731(self, device_name: str = "OptiNeuro ICU", modality: str = "td-fnirs") -> Dict[str, Any]:
+        """Export HL7 FHIR R4 Bundle and IEEE P2731 descriptor."""
+        return self.call_tool("bci_export_fhir_and_ieee_p2731", device_name=device_name, modality=modality)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

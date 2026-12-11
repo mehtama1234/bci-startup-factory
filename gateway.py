@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
       <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
       <a href="/bci-ops/architecture">Interactive 4-Layer Architecture</a>
       <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
@@ -133,7 +134,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (33 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (35 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -367,6 +368,69 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/twin":
+                twin_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — 365-Day Patient Digital Twin &amp; HL7 FHIR R4</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-top: 16px; }
+  .card { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 18px; }
+  select { background: #080d1a; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 8px 10px; margin-right: 8px; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  canvas { width: 100%; height: 220px; background: #060a14; border-radius: 10px; border: 1px solid #1e293b; margin-top: 12px; display: block; }
+  pre { background: #080d1a; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; max-height: 290px; margin-top: 12px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · 365-Day Patient Digital Twin &amp; HL7 FHIR R4 / IEEE P2731</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/studio">7-Stage Venture Studio</a></p>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Longitudinal Patient Digital Twin (Neuroplasticity vs. Drift)</h3>
+      <select id="t-mod"><option value="intracortical">Intracortical (NDT3)</option><option value="ecog">Thin-Film ECoG</option><option value="td-fnirs">TD-fNIRS</option></select>
+      <button onclick="runTwin(true)">Simulate With PCCP Auto-Adapt</button>
+      <button onclick="runTwin(false)" style="background:#f87171;margin-left:6px;">Without PCCP</button>
+      <canvas id="twin-plot" width="540" height="220"></canvas>
+      <pre id="t-out">Loading...</pre>
+    </div>
+    <div class="card">
+      <h3>2. Hospital EHR HL7 FHIR R4 &amp; IEEE P2731 Export</h3>
+      <button onclick="runFhir()">Generate FHIR R4 Bundle</button>
+      <pre id="f-out">Loading...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  function drawTwin(pts) {
+    const c = document.getElementById('twin-plot');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pad = 34;
+    const maxW = Math.max(30, ...pts.map(p => p.communication_wpm));
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = pad + (i / Math.max(1, pts.length - 1)) * (c.width - pad * 2);
+      const y = c.height - pad - (p.communication_wpm / maxW) * (c.height - pad * 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.font = '12px monospace'; ctx.fillText('Communication Speed (WPM) over 365 Days', pad, 18);
+  }
+  async function runTwin(adapt) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_simulate_patient_digital_twin', arguments: { modality: document.getElementById('t-mod').value, pccp_auto_adapt: adapt } }) });
+    const d = (await r.json()).result;
+    drawTwin(d.checkpoints || []);
+    document.getElementById('t-out').textContent = JSON.stringify({ day_0_wpm: d.day_0_wpm, final_wpm: d.final_wpm, impedance_drift_pct: d.final_impedance_drift_pct, daily_recalibration_min: d.daily_recalibration_min }, null, 2);
+  }
+  async function runFhir() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_export_fhir_and_ieee_p2731', arguments: { device_name: 'OptiNeuro ICU', modality: 'td-fnirs' } }) });
+    document.getElementById('f-out').textContent = JSON.stringify((await r.json()).result, null, 2);
+  }
+  runTwin(true); runFhir();
+</script></body></html>"""
+                self._send_bytes(200, twin_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/strategy":

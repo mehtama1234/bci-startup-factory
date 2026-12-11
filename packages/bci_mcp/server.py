@@ -42,6 +42,8 @@ from packages.bci_global_reg import compare_global_bci_regulatory_paths
 from packages.bci_scaling import forecast_nfm_scaling_laws
 from packages.bci_surgical import plan_bci_surgical_trajectory
 from packages.bci_fundraising import model_bci_venture_fundraising
+from packages.bci_rehab import simulate_patient_digital_twin
+from packages.bci_interop import export_fhir_and_ieee_p2731
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -79,6 +81,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_forecast_nfm_scaling_laws", "description": "Forecast power-law neural decoding scaling curves, scratch vs. NFM fine-tune data efficiency multiplier, and H100 GPU compute cost.", "category": "scaling_laws"},
     {"name": "bci_plan_surgical_trajectory", "description": "Validate 3D MNI-152 cortical/subcortical BCI surgical or acoustic entry trajectory, vascular clearance (>=1.5 mm), and OR duration.", "category": "surgical"},
     {"name": "bci_model_venture_fundraising", "description": "Simulate Seed-to-Series-C BCI milestone financing comparing Traditional Scratch vs. NeuroForge OS founder equity retention.", "category": "fundraising"},
+    {"name": "bci_simulate_patient_digital_twin", "description": "Simulate a 365-day longitudinal BCI patient digital twin tracking neuroplasticity WPM gains, chronic impedance drift, and PCCP recalibration load.", "category": "rehab_twin"},
+    {"name": "bci_export_fhir_and_ieee_p2731", "description": "Export a HIPAA-deidentified HL7 FHIR R4 Observation/DeviceMetric bundle and IEEE P2731 BCI functional model descriptor.", "category": "interop"},
 ]
 
 
@@ -229,6 +233,18 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     ),
     "bci_model_venture_fundraising": lambda a: model_bci_venture_fundraising(
         modality=str(a.get("modality", "intracortical")),
+    ),
+    "bci_simulate_patient_digital_twin": lambda a: simulate_patient_digital_twin(
+        modality=str(a.get("modality", "intracortical")),
+        days=int(a.get("days", 365)),
+        pccp_auto_adapt=bool(a.get("pccp_auto_adapt", True)),
+    ),
+    "bci_export_fhir_and_ieee_p2731": lambda a: export_fhir_and_ieee_p2731(
+        device_name=str(a.get("device_name", "OptiNeuro ICU")),
+        modality=str(a.get("modality", "td-fnirs")),
+        patient_pseudo_id=str(a.get("patient_pseudo_id", "SUBJ-ANON-001")),
+        metric_value=float(a.get("metric_value", 72.4)),
+        metric_unit=str(a.get("metric_unit", "% StO2")),
     ),
 }
 
