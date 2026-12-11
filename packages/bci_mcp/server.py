@@ -37,6 +37,8 @@ from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.bci_optimizer import optimize_bci_design_pareto
 from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 from packages.bci_federation import run_federated_nfm_simulation
+from packages.bci_redteam import run_adversarial_bci_redteam
+from packages.bci_global_reg import compare_global_bci_regulatory_paths
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -69,6 +71,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_optimize_hardware_pareto", "description": "Run N-round safety-constrained hardware/stimulation/acoustic/optical co-design optimization and extract the non-dominated Pareto frontier.", "category": "optimizer"},
     {"name": "bci_run_autonomous_venture_pipeline", "description": "Execute the full 7-stage Autonomous BCI Venture Studio pipeline from plain-English goal to Pareto-optimized launch vision & 14-doc signed Data Room.", "category": "venture_studio"},
     {"name": "bci_run_federated_nfm_round", "description": "Simulate zero-raw-data DP-FedAvg Neural Foundation Model training across K clinical BCI sites with SHA-256 replication receipts.", "category": "federation"},
+    {"name": "bci_run_adversarial_redteam_gauntlet", "description": "Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense.", "category": "redteam"},
+    {"name": "bci_compare_global_regulatory_paths", "description": "Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence.", "category": "global_regulatory"},
 ]
 
 
@@ -201,6 +205,10 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         num_sites=int(a.get("num_sites", 4)),
         rounds=int(a.get("rounds", 8)),
         dp_epsilon=float(a.get("dp_epsilon", 2.0)),
+    ),
+    "bci_run_adversarial_redteam_gauntlet": lambda _a: run_adversarial_bci_redteam(),
+    "bci_compare_global_regulatory_paths": lambda a: compare_global_bci_regulatory_paths(
+        modality=str(a.get("modality", "intracortical")),
     ),
 }
 

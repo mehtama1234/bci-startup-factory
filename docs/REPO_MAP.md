@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `20` Layer 3 BCI packages · `28` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `22` Layer 3 BCI packages · `30` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -12,6 +12,7 @@
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_federation/` — `fed_mesh.py`
+- `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
@@ -19,6 +20,7 @@
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
+- `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_sdk/` — `client.py`
 - `packages/bci_security/` — `threat_model.py`
@@ -26,7 +28,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 28 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 30 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -58,6 +60,8 @@
 | 26 | `bci_optimize_hardware_pareto` | `optimizer` | Run N-round safety-constrained hardware/stimulation/acoustic/optical co-design optimization and extract the non-dominated Pareto frontier. |
 | 27 | `bci_run_autonomous_venture_pipeline` | `venture_studio` | Execute the full 7-stage Autonomous BCI Venture Studio pipeline from plain-English goal to Pareto-optimized launch vision & 14-doc signed Data Room. |
 | 28 | `bci_run_federated_nfm_round` | `federation` | Simulate zero-raw-data DP-FedAvg Neural Foundation Model training across K clinical BCI sites with SHA-256 replication receipts. |
+| 29 | `bci_run_adversarial_redteam_gauntlet` | `redteam` | Fire 8 deterministic physical, biological, ML leakage, PCCP, 524B cyber, and 1-byte tamper attacks to verify 100% fail-closed defense. |
+| 30 | `bci_compare_global_regulatory_paths` | `global_regulatory` | Compare US FDA, EU MDR (CE Mark), UK MHRA, and China NMPA pathways, timelines, cost indices, and optimal global launch sequence. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

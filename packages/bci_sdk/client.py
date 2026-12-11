@@ -103,6 +103,14 @@ class NeuroForgeClient:
             dp_epsilon=dp_epsilon,
         )["result"]
 
+    def run_redteam(self) -> Dict[str, Any]:
+        """Run the 8-attack adversarial BCI safety & security red-team gauntlet."""
+        return self.call_tool("bci_run_adversarial_redteam_gauntlet")["result"]
+
+    def compare_global_regulatory(self, modality: str = "intracortical") -> Dict[str, Any]:
+        """Compare US FDA, EU MDR, UK MHRA, and China NMPA regulatory pathways."""
+        return self.call_tool("bci_compare_global_regulatory_paths", modality=modality)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

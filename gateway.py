@@ -29,6 +29,7 @@ from packages.bci_loops import PaperCutLedger
 from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 from packages.bci_federation import run_federated_nfm_simulation
+from packages.bci_redteam import run_adversarial_bci_redteam
 from packages.kernel import RawResponse, TenantContext
 
 
@@ -127,10 +128,10 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
       <a href="/bci-ops/federation">Multi-Site DP Federation Mesh</a>
       <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
+      <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
-      <a href="/bci-ops/ui">Control Tower &amp; MCP Playground</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (28 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (30 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -364,6 +365,47 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "POST" and path == "/bci-ops/redteam":
+                self._send_json(200, run_adversarial_bci_redteam())
+                return
+
+            if method == "GET" and path == "/bci-ops/redteam/ui":
+                rt_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Adversarial BCI Red-Team Gauntlet</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  button { background: #ef4444; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; margin: 14px 0; }
+  .banner { padding: 14px 18px; border-radius: 12px; background: #064e3b; color: #6ee7b7; font-weight: 700; margin-bottom: 16px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .card { background: #111931; border: 1px solid #243257; border-left: 4px solid #34d399; border-radius: 12px; padding: 14px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · 8-Attack Adversarial BCI Red-Team Gauntlet</h1>
+  <p><a href="/">← Portal</a> · Fires physical, biological, ML leakage, PCCP, FDA 524B, and 1-byte tamper attacks to prove 100% fail-closed defense.</p>
+  <button onclick="fire()">Fire All 8 Adversarial Attacks</button>
+  <div id="banner" class="banner"></div>
+  <div id="grid" class="grid"></div>
+</div>
+<script>
+  async function fire() {
+    const r = await fetch('/bci-ops/redteam', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+    const d = await r.json();
+    const b = document.getElementById('banner');
+    b.style.display = 'block';
+    b.textContent = `GAUNTLET ${d.gauntlet_passed ? 'PASSED' : 'FAILED'}: ${d.attacks_blocked}/${d.attacks_executed} Attacks Blocked (${d.defense_rate_pct}% Defense · ${d.bypasses} Bypasses)`;
+    document.getElementById('grid').innerHTML = (d.cases || []).map(c => `
+      <div class="card">
+        <div style="font-size:12px;color:#34d399;font-weight:700;">${c.id} · ${c.blocked ? 'BLOCKED (PASS)' : 'BYPASSED (FAIL)'}</div>
+        <div style="font-weight:700;margin:4px 0;">${c.attack}</div>
+        <div style="font-size:12px;color:#94a3b8;">${(c.evidence || []).join(' | ')}</div>
+      </div>`).join('');
+  }
+  fire();
+</script></body></html>"""
+                self._send_bytes(200, rt_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "POST" and path == "/bci-ops/federation/run":
