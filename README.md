@@ -11,24 +11,24 @@
 - **[AI Agent Operating Manual (`SKILL.md`)](skills/neuroforge-bci/SKILL.md)**
 
 ## Architecture (~80% Shared BCI Factory / ~20% Modality Moat)
-- **42 Layer 3 BCI Packages (`packages/bci_*`) & 50 MCP Tools**: 8 fail-closed physics safety gates, multichannel CSV ingestion + OpenNeuro/DANDI public dataset replay, NFM PCCP governance (`NDT3`, `POYO`, `CBraMod`, `LaBraM`, `NeuroFlow-FM`), Edge-ASIC NFM quantization/SRAM/power compiler, wireless RF/compression/FCC SAR verifier, HIL benchtop (EIS, Arrhenius 5-yr aging, ISO/TS 10974 MRI, IEC 60601-1 CF), cleanroom sterilization & strict CSF endotoxin (≤2.15 EU/device) 21 CFR 820.184 DHR lot release, 21 CFR Part 58 GLP histopathology, clinical site IRB/21 CFR Part 11 SIV readiness, 14-doc signed Data Room `.zip`, FDA 524B cybersecurity/SBOM, post-market 21 CFR Part 803 MDR vigilance, payer ICER/QALY & CMS TCET/NTAP, studio portfolio real-options allocator, and the **10-Gate Master Foundry Capstone Orchestrator**.
-- **14 Interactive Web Dashboards & Zero-Restart Launcher**: `/bci-ops/foundry` (Master 10-Gate Capstone), `/bci-ops/studio` (7-Stage Venture Studio), `/bci-ops/hil`, `/bci-ops/telemetry`, `/bci-ops/preclinical`, `/bci-ops/optimizer`, `/bci-ops/federation`, `/bci-ops/redteam/ui`, `/bci-ops/matrix/ui`, `/bci-ops/architecture`, `/bci-ops/strategy`, `/bci-ops/twin`, `/bci-ops/prosthetics`, and `/deck`.
+- **54 Layer 3 BCI Packages (`packages/bci_*`) & 62 MCP Tools**: 8 fail-closed physics safety gates, multichannel CSV ingestion + OpenNeuro/DANDI replay + live SSE closed-loop oscilloscope, NFM PCCP governance (`NDT3`, `POYO`, `CBraMod`, `LaBraM`, `NeuroFlow-FM`), Edge-ASIC NFM compiler, wireless RF/SAR, HIL benchtop (EIS/Arrhenius/MRI/CF), cleanroom sterilization & CSF endotoxin DHR, GLP histopathology, clinical site IRB/SIV, 21 CFR 50.25 plain-English ICF, IEC 62366-1 human factors, implant materials CIC, multi-modal sensor fusion, pediatric & sleep BCI gates, endovascular Stentrode, speech BCI privacy, FDA DEPICT diversity, OpenAPI 3.1.0, post-market 21 CFR 803 MDR, 14-doc signed Data Room `.zip`, and the **10-Gate Master Foundry Capstone**.
+- **19 Interactive Web Dashboards & Zero-Restart Launcher**: `/bci-ops/live-monitor` (Live SSE Oscilloscope & ICF), `/bci-ops/foundry`, `/bci-ops/studio`, `/bci-ops/speech-vascular`, `/bci-ops/frontier`, `/bci-ops/materials`, `/bci-ops/hil`, `/bci-ops/telemetry`, `/bci-ops/preclinical`, `/docs` (OpenAPI 3.1), `/bci-ops/optimizer`, `/bci-ops/federation`, `/bci-ops/redteam/ui`, `/bci-ops/matrix/ui`, `/bci-ops/architecture`, `/bci-ops/strategy`, `/bci-ops/twin`, `/bci-ops/prosthetics`, and `/deck`.
 - **Zero Third-Party PyPI Dependencies**: Pure Python 3.12 stdlib for minimal IEC 62304 SOUP & FDA 524B CVE surface.
 - **Production Deploy**: Single-entry `gateway.py` + `run_neuroforge.py` + GitHub Pages `site/` + `render.yaml` + `deploy/Dockerfile` + `deploy/docker-compose.prod.yml` + PostgreSQL 17 `NOBYPASSRLS` (`deploy/init-rls.sql`) + GitHub Actions CI.
 
 ## Quick Start
 
 ```bash
-# 1. Run BCIFactoryBench (all 50 MCP tools) + all 8 BCI startup E2E suites (9/9 suites)
+# 1. Run BCIFactoryBench (all 62 MCP tools) + all 8 BCI startup E2E suites (9/9 suites)
 python verify_bci_factory.py
 
-# 2. Launch the Unified Control Tower Gateway (8 startups + 14 UIs + 50 MCP tools on :8200)
+# 2. Launch the Unified Control Tower Gateway (8 startups + 19 UIs + 62 MCP tools on :8200)
 python run_neuroforge.py
 
 # 3. Run a one-command 10-Gate Master Foundry Audit & export printable HTML/JSON certificate
 python cli/bci_master_audit.py --goal "Restore speech in ALS" --name "VoxForge BCI" --out-dir ./audit_out
 
-# 4. Connect Claude / Cursor / Antigravity to all 50 BCI MCP tools over stdio
+# 4. Connect Claude / Cursor / Antigravity to all 62 BCI MCP tools over stdio
 python cli/bci_mcp_stdio.py --print-config
 
 # 5. Verify any downloaded signed receipt or 14-doc Data Room .zip offline

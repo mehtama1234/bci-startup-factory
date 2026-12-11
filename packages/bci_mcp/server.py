@@ -69,6 +69,8 @@ from packages.bci_endovascular import verify_endovascular_bci
 from packages.bci_speech import verify_speech_bci_pipeline
 from packages.bci_diversity import verify_fda_depict_diversity
 from packages.bci_scorecard import generate_factory_scorecard
+from packages.bci_live_stream import stream_closed_loop_telemetry
+from packages.bci_consent import generate_informed_consent_pack
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -133,6 +135,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_speech_bci_pipeline", "description": "Verify real-time speech BCI streaming latency (<=80 ms), large-vocab WER (<=15%), and inner-speech mental privacy articulatory gate (<=0.5 false triggers/hr).", "category": "speech_bci"},
     {"name": "bci_verify_fda_depict_diversity", "description": "Verify FDA DEPICT Act / FDORA Diversity Action Plan, Fitzpatrick I-VI skin-tone optical SNR parity (<=3.0 dB gap), and decentralized mobility-impaired trial access.", "category": "diversity_equity"},
     {"name": "bci_generate_factory_scorecard", "description": "Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard.", "category": "scorecard"},
+    {"name": "bci_stream_closed_loop_telemetry", "description": "Generate physics-grounded closed-loop BCI telemetry frames with live fault injection (thermal spike, confidence drop, impedance open) and fail-closed PCCP interlock verification.", "category": "live_stream"},
+    {"name": "bci_generate_informed_consent_pack", "description": "Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype.", "category": "consent_ethics"},
 ]
 
 
@@ -504,6 +508,18 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         decentralized_home_visit_support=bool(a.get("decentralized_home_visit_support", True)),
     ),
     "bci_generate_factory_scorecard": lambda _a: generate_factory_scorecard(),
+    "bci_stream_closed_loop_telemetry": lambda a: stream_closed_loop_telemetry(
+        modality=str(a.get("modality", "intracortical")),
+        frames=int(a.get("frames", 20)),
+        inject_fault=str(a.get("inject_fault", "none")),
+    ),
+    "bci_generate_informed_consent_pack": lambda a: generate_informed_consent_pack(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        include_explant_escrow=bool(a.get("include_explant_escrow", True)),
+        include_cognitive_mute_right=bool(a.get("include_cognitive_mute_right", True)),
+        custom_consent_text=str(a.get("custom_consent_text", "")),
+    ),
 }
 
 

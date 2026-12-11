@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `52` Layer 3 BCI packages · `60` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `54` Layer 3 BCI packages · `62` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -10,6 +10,7 @@
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_competitive/` — `landscape.py`
+- `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_diversity/` — `depict_act_gate.py`
@@ -26,6 +27,7 @@
 - `packages/bci_human_factors/` — `usability_gate.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
+- `packages/bci_live_stream/` — `ws_stream.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_manufacturing/` — `dhr_lot_release.py`
 - `packages/bci_materials/` — `packaging_gate.py`
@@ -58,7 +60,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 60 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 62 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -122,6 +124,8 @@
 | 58 | `bci_verify_speech_bci_pipeline` | `speech_bci` | Verify real-time speech BCI streaming latency (<=80 ms), large-vocab WER (<=15%), and inner-speech mental privacy articulatory gate (<=0.5 false triggers/hr). |
 | 59 | `bci_verify_fda_depict_diversity` | `diversity_equity` | Verify FDA DEPICT Act / FDORA Diversity Action Plan, Fitzpatrick I-VI skin-tone optical SNR parity (<=3.0 dB gap), and decentralized mobility-impaired trial access. |
 | 60 | `bci_generate_factory_scorecard` | `scorecard` | Dynamically introspect NeuroForge OS to emit a cryptographically signed 60-tool Factory Readiness Scorecard. |
+| 61 | `bci_stream_closed_loop_telemetry` | `live_stream` | Generate physics-grounded closed-loop BCI telemetry frames with live fault injection (thermal spike, confidence drop, impedance open) and fail-closed PCCP interlock verification. |
+| 62 | `bci_generate_informed_consent_pack` | `consent_ethics` | Generate and audit a patient-facing FDA 21 CFR 50.25 BCI Informed Consent Form with Flesch-Kincaid <=9.0 readability, explant escrow disclosure, and zero hype. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

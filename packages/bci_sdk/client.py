@@ -234,8 +234,16 @@ class NeuroForgeClient:
         return self.call_tool("bci_verify_fda_depict_diversity", device_name=device_name, modality=modality, **kwargs)["result"]
 
     def generate_factory_scorecard(self) -> Dict[str, Any]:
-        """Emit a live, cryptographically signed 60-tool NeuroForge OS Factory Scorecard."""
+        """Emit a live, cryptographically signed NeuroForge OS Factory Scorecard."""
         return self.call_tool("bci_generate_factory_scorecard")["result"]
+
+    def stream_closed_loop_telemetry(self, modality: str = "intracortical", frames: int = 20, inject_fault: str = "none") -> Dict[str, Any]:
+        """Generate closed-loop BCI telemetry frames with live fail-closed safety interlock verification."""
+        return self.call_tool("bci_stream_closed_loop_telemetry", modality=modality, frames=frames, inject_fault=inject_fault)["result"]
+
+    def generate_informed_consent(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Generate and audit a plain-English FDA 21 CFR 50.25 BCI Informed Consent Form."""
+        return self.call_tool("bci_generate_informed_consent_pack", device_name=device_name, modality=modality, **kwargs)["result"]
 
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:

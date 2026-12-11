@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/live-monitor" style="background:#dc2626;color:#fff;">● Live SSE Oscilloscope &amp; ICF</a>
       <a href="/bci-ops/foundry" style="background:#059669;color:#fff;">★ Master 10-Gate Foundry Capstone</a>
       <a href="/bci-ops/preclinical" style="background:#0f766e;color:#ccfbf1;">GLP Preclinical &amp; Clinical Site SIV</a>
       <a href="/bci-ops/telemetry" style="background:#4c1d95;color:#ddd6fe;">Wireless RF &amp; Post-Market MDR</a>
@@ -143,7 +144,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/frontier" style="background:#6d28d9;color:#ede9fe;">Pediatric &amp; Sleep BCI Lab</a>
       <a href="/bci-ops/materials" style="background:#0369a1;color:#e0f2fe;">Materials CIC &amp; Sensor Fusion</a>
       <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
-      <a href="/mcp/tools">/mcp/tools (60 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (62 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -764,6 +765,104 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
   }
 </script></body></html>"""
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if method == "GET" and path == "/bci-ops/stream":
+                from packages.bci_live_stream import stream_closed_loop_telemetry
+                fault = (query.get("fault") or ["none"])[0]
+                n_frames = int((query.get("frames") or ["20"])[0])
+                data = stream_closed_loop_telemetry(modality="intracortical", frames=n_frames, inject_fault=fault)
+                sse_lines = []
+                for fr in data["frames"]:
+                    sse_lines.append(f"event: telemetry\ndata: {json.dumps(fr)}\n\n")
+                sse_lines.append(f"event: summary\ndata: {json.dumps({'verdict': data['verdict'], 'interlock_trips': data['interlock_trips'], 'stream_sha256': data['stream_sha256']})}\n\n")
+                self._send_bytes(200, "".join(sse_lines).encode("utf-8"), "text/event-stream; charset=utf-8", {"Cache-Control": "no-cache"})
+                return
+
+            if method == "GET" and path == "/bci-ops/live-monitor":
+                mon_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Live SSE BCI Oscilloscope &amp; 21 CFR 50.25 ICF Studio</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  canvas { width: 100%; height: 240px; background: #04070f; border: 1px solid #1e293b; border-radius: 10px; display: block; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 300px; overflow: auto; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Live Closed-Loop BCI Telemetry Oscilloscope (SSE) &amp; 21 CFR 50.25 Informed Consent Studio</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/stream?fault=none">Raw SSE Stream</a> · Real-Time Fail-Closed Safety Interlock + 8th-Grade Plain-English Patient ICF</p>
+  <div class="bar">
+    <button onclick="runStream('none')">Stream Nominal Closed-Loop (0 Trips)</button>
+    <button class="warn" onclick="runStream('thermal_spike')">Inject ISO 14708-3 Thermal Spike &gt; 2.0&deg;C</button>
+    <button class="amber" onclick="runStream('confidence_drop')">Inject PCCP Decoder Confidence Drop &lt; 0.70</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Live Neural Waveform &amp; Interlock Latch (MCP #61) <span id="st-b" class="badge"></span></h3>
+      <canvas id="scope" width="640" height="240"></canvas>
+      <pre id="st-o">Loading telemetry stream...</pre>
+    </div>
+    <div class="panel">
+      <h3>FDA 21 CFR 50.25 Patient Informed Consent (MCP #62) <span id="icf-b" class="badge"></span></h3>
+      <pre id="icf-o">Generating plain-English patient ICF...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  function drawScope(frames) {
+    const c = document.getElementById('scope');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!frames || !frames.length) return;
+    const pad = 24;
+    frames.forEach((f, i) => {
+      if (f.interlock_active) {
+        const x = pad + (i / (frames.length - 1)) * (c.width - pad * 2);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.fillRect(x - 10, 0, 20, c.height);
+      }
+    });
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    frames.forEach((f, i) => {
+      const x = pad + (i / (frames.length - 1)) * (c.width - pad * 2);
+      const y = c.height / 2 - (f.neural_uv / 65.0) * (c.height / 2 - pad);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+    ctx.fillText('Blue = Neural uV · Red Band = Fail-Closed PCCP Interlock Active (Zero Actuation)', 12, 18);
+  }
+  async function runStream(fault) {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_stream_closed_loop_telemetry', arguments: { frames: 24, inject_fault: fault } }) });
+    const d = (await r.json()).result;
+    drawScope(d.frames);
+    const b = document.getElementById('st-b');
+    b.className = 'badge ' + (d.interlock_trips === 0 ? 'pass' : 'fail');
+    b.textContent = d.interlock_trips === 0 ? 'NOMINAL ACTIVE' : `INTERLOCK TRIPPED (${d.interlock_trips} frames)`;
+    document.getElementById('st-o').textContent = JSON.stringify({ verdict: d.verdict, inject_fault: d.inject_fault, interlock_trips: d.interlock_trips, abstention_frames: d.abstention_frames, stream_sha256: d.stream_sha256 }, null, 2);
+  }
+  async function loadIcf() {
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_generate_informed_consent_pack', arguments: { device_name: 'SpikeLink-1024', modality: 'intracortical' } }) });
+    const d = (await r.json()).result;
+    const b = document.getElementById('icf-b');
+    b.className = 'badge ' + (d.passed ? 'pass' : 'fail');
+    b.textContent = `FK Grade ${d.flesch_kincaid_grade} · ${d.verdict}`;
+    document.getElementById('icf-o').textContent = JSON.stringify(d, null, 2);
+  }
+  runStream('none');
+  loadIcf();
+</script></body></html>"""
+                self._send_bytes(200, mon_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/speech-vascular":
@@ -1432,7 +1531,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>60</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>62</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
