@@ -197,6 +197,14 @@ class NeuroForgeClient:
         """Run the Master 10-Gate End-to-End BCI Foundry Audit (Idea -> Post-Market) in one call."""
         return self.call_tool("bci_run_master_foundry_audit", goal_description=goal_description, proposed_name=name, optimizer_rounds=optimizer_rounds)["result"]
 
+    def verify_human_factors(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Verify IEC 62366-1 & FDA Human Factors summative usability gate."""
+        return self.call_tool("bci_verify_iec62366_human_factors", device_name=device_name, modality=modality, **kwargs)["result"]
+
+    def export_openapi_spec(self, server_url: str = "http://127.0.0.1:8200") -> Dict[str, Any]:
+        """Export OpenAPI 3.1.0 specification covering the NeuroForge OS Gateway & all MCP tools."""
+        return self.call_tool("bci_export_openapi_spec", server_url=server_url)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

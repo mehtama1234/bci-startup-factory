@@ -139,7 +139,8 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (50 BCI MCP Tools)</a>
+      <a href="/docs" style="background:#1d4ed8;color:#dbeafe;">OpenAPI 3.1 Live Docs</a>
+      <a href="/mcp/tools">/mcp/tools (52 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -762,6 +763,75 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/api/openapi.json":
+                from packages.bci_openapi import export_openapi_spec
+                host_hdr = self.headers.get("Host") or f"127.0.0.1:{port}"
+                self._send_json(200, export_openapi_spec(server_url=f"http://{host_hdr}"))
+                return
+
+            if method == "GET" and path == "/docs":
+                docs_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — OpenAPI 3.1 &amp; 52-Tool MCP Explorer</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #060a14; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  select, textarea { width: 100%; background: #060a14; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 13px; box-sizing: border-box; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 460px; overflow: auto; }
+  .ep { padding: 8px 10px; border-bottom: 1px solid #1e293b; font-size: 13px; }
+  .ep code { color: #34d399; font-weight: 700; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · Interactive OpenAPI 3.1 &amp; 52-Tool MCP Explorer</h1>
+  <p><a href="/">← Portal</a> · <a href="/api/openapi.json">Download OpenAPI 3.1.0 JSON</a> · <a href="/mcp/tools">Raw MCP Catalog JSON</a> · Zero External CDN Dependencies</p>
+  <div class="grid">
+    <div class="panel">
+      <h3>Gateway REST Endpoints (OpenAPI 3.1.0)</h3>
+      <div id="eps">Loading OpenAPI spec...</div>
+    </div>
+    <div class="panel">
+      <h3>Live 52-Tool BCI MCP Runner (POST /mcp/call)</h3>
+      <select id="tool-sel"></select>
+      <div id="tool-desc" style="font-size:12px;color:#9fb0d4;margin:8px 0;"></div>
+      <textarea id="tool-args" rows="4">{}</textarea>
+      <button onclick="runTool()">Execute Live MCP Tool</button>
+      <pre id="tool-out">Select any of the 52 BCI MCP tools and click Execute...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  let tools = [];
+  async function init() {
+    const [oRes, mRes] = await Promise.all([fetch('/api/openapi.json'), fetch('/mcp/tools')]);
+    const spec = await oRes.json();
+    const mcp = await mRes.json();
+    tools = mcp.tools || [];
+    const epHtml = Object.entries(spec.paths || {}).map(([p, methods]) =>
+      Object.entries(methods).map(([m, info]) => `<div class="ep"><code>${m.toUpperCase()} ${p}</code><div style="color:#9fb0d4;font-size:12px;">${info.summary || ''}</div></div>`).join('')
+    ).join('');
+    document.getElementById('eps').innerHTML = epHtml;
+    const sel = document.getElementById('tool-sel');
+    sel.innerHTML = tools.map(t => `<option value="${t.name}">[${t.category}] ${t.name}</option>`).join('');
+    sel.onchange = () => {
+      const found = tools.find(x => x.name === sel.value);
+      document.getElementById('tool-desc').textContent = found ? found.description : '';
+    };
+    sel.onchange();
+  }
+  async function runTool() {
+    const name = document.getElementById('tool-sel').value;
+    let args = {};
+    try { args = JSON.parse(document.getElementById('tool-args').value || '{}'); } catch (e) { document.getElementById('tool-out').textContent = 'Invalid JSON: ' + e; return; }
+    const r = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: name, arguments: args }) });
+    document.getElementById('tool-out').textContent = JSON.stringify(await r.json(), null, 2);
+  }
+  init();
+</script></body></html>"""
+                self._send_bytes(200, docs_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/foundry":
                 foundry_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Master 10-Gate BCI Foundry Capstone (50 MCP Tools)</title>
@@ -1164,7 +1234,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>50</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>52</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

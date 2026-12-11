@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `42` Layer 3 BCI packages · `50` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `44` Layer 3 BCI packages · `52` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -20,12 +20,14 @@
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hil/` — `bench_verifier.py`
+- `packages/bci_human_factors/` — `usability_gate.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_manufacturing/` — `dhr_lot_release.py`
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
+- `packages/bci_openapi/` — `spec_builder.py`
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_payer/` — `heor.py`
@@ -48,7 +50,7 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 
-## 2. All 50 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 52 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -102,6 +104,8 @@
 | 48 | `bci_compile_edge_nfm_budget` | `edge_ai` | Verify distilled/quantized Neural Foundation Model (INT4/INT8) fits target BCI silicon SRAM, <=20ms causal latency, power/bioheat <=2.0 C, and <=3% accuracy drop. |
 | 49 | `bci_optimize_studio_portfolio` | `portfolio` | Optimize multi-modality BCI venture studio capital allocation across invasive, non-invasive, and picks-and-shovels startups using real-options PTRS & TVPI. |
 | 50 | `bci_run_master_foundry_audit` | `orchestrator` | Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate. |
+| 51 | `bci_verify_iec62366_human_factors` | `human_factors` | Verify IEC 62366-1 & FDA Human Factors summative usability (n>=15 per user group, >=95% critical task success, 0 safety-critical use errors, <=2.0s emergency mute). |
+| 52 | `bci_export_openapi_spec` | `openapi` | Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

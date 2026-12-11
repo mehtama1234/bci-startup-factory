@@ -59,6 +59,8 @@ from packages.bci_clinical_ops import verify_clinical_site_readiness
 from packages.bci_edge_ai import compile_edge_nfm_budget
 from packages.bci_portfolio import optimize_studio_portfolio
 from packages.bci_orchestrator import run_master_foundry_audit
+from packages.bci_human_factors import verify_iec62366_human_factors
+from packages.bci_openapi import export_openapi_spec
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -113,6 +115,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_compile_edge_nfm_budget", "description": "Verify distilled/quantized Neural Foundation Model (INT4/INT8) fits target BCI silicon SRAM, <=20ms causal latency, power/bioheat <=2.0 C, and <=3% accuracy drop.", "category": "edge_ai"},
     {"name": "bci_optimize_studio_portfolio", "description": "Optimize multi-modality BCI venture studio capital allocation across invasive, non-invasive, and picks-and-shovels startups using real-options PTRS & TVPI.", "category": "portfolio"},
     {"name": "bci_run_master_foundry_audit", "description": "Master 10-Gate Capstone Orchestrator: runs Idea -> Pareto -> Edge-ASIC -> RF -> HIL -> DHR -> GLP -> SIV -> Payer -> Post-Market in one atomic SHA-256 certificate.", "category": "orchestrator"},
+    {"name": "bci_verify_iec62366_human_factors", "description": "Verify IEC 62366-1 & FDA Human Factors summative usability (n>=15 per user group, >=95% critical task success, 0 safety-critical use errors, <=2.0s emergency mute).", "category": "human_factors"},
+    {"name": "bci_export_openapi_spec", "description": "Dynamically export a complete OpenAPI 3.1.0 specification JSON covering the NeuroForge OS Gateway and all BCI MCP tools.", "category": "openapi"},
 ]
 
 
@@ -402,6 +406,21 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control in ALS patients")),
         proposed_name=str(a.get("proposed_name", "VoxForge BCI")),
         optimizer_rounds=int(a.get("optimizer_rounds", 24)),
+    ),
+    "bci_verify_iec62366_human_factors": lambda a: verify_iec62366_human_factors(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        modality=str(a.get("modality", "intracortical")),
+        home_use_intended=bool(a.get("home_use_intended", True)),
+        patients_tested_n=int(a.get("patients_tested_n", 15)),
+        caregivers_tested_n=int(a.get("caregivers_tested_n", 15)),
+        clinicians_tested_n=int(a.get("clinicians_tested_n", 15)),
+        critical_task_success_pct=float(a.get("critical_task_success_pct", 97.5)),
+        safety_critical_use_errors=int(a.get("safety_critical_use_errors", 0)),
+        emergency_mute_time_s=float(a.get("emergency_mute_time_s", 1.1)),
+        charger_misalignment_alarm_verified=bool(a.get("charger_misalignment_alarm_verified", True)),
+    ),
+    "bci_export_openapi_spec": lambda a: export_openapi_spec(
+        server_url=str(a.get("server_url", "http://127.0.0.1:8200")),
     ),
 }
 
