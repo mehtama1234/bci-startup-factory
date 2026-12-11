@@ -71,7 +71,7 @@ def run_fleet_audit() -> Path:
     ]
     for r in rows:
         lines.append(
-            f"| **{r['name']}** | `{r['modality']}` | {'PASS' if r['physics_safe'] else 'BLOCK'} | {r['wolpaw_itr_bpm']} b/m | {r['icc_2_1']} | {r['dhf_readiness_pct']}% | {'READY' if r['fda_524b_ready'] else 'FAIL'} | {r['gross_margin_pct']}% | {r['fih_months_saved']} mos | {'GO' if r['efs_pivotal_go'] else 'HALT'} | `{r['dataroom_verified_docs']}/13` verified |"
+            f"| **{r['name']}** | `{r['modality']}` | {'PASS' if r['physics_safe'] else 'BLOCK'} | {r['wolpaw_itr_bpm']} b/m | {r['icc_2_1']} | {r['dhf_readiness_pct']}% | {'READY' if r['fda_524b_ready'] else 'FAIL'} | {r['gross_margin_pct']}% | {r['fih_months_saved']} mos | {'GO' if r['efs_pivotal_go'] else 'HALT'} | `{r['dataroom_verified_docs']}/14` verified |"
         )
 
     out = FACTORY_ROOT / "docs" / "FLEET_AUDIT_REPORT.md"

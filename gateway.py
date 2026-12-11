@@ -122,12 +122,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/bci-ops/ui">Control Tower, Goal-to-Startup Wizard &amp; MCP</a>
       <a href="/deck">12-Slide Master Deck</a>
       <a href="/one-pager">1-Page Executive Brief</a>
-      <a href="/bci-ops">/bci-ops Telemetry JSON</a>
-      <a href="/mcp/tools">/mcp/tools (25 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (26 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -361,6 +361,89 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/optimizer":
+                opt_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Autonomous BCI Pareto Co-Design Studio</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  select, input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 9px 12px; font-size: 14px; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  canvas { width: 100%; height: 340px; background: #060a14; border: 1px solid #243257; border-radius: 14px; display: block; }
+  pre { background: #111931; border: 1px solid #243257; border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 12px; max-height: 280px; margin-top: 16px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Autonomous BCI Hardware-Algorithm Pareto Co-Design Studio</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/matrix/ui">Portfolio Matrix</a> · Green = Pareto-Optimal Safe · Blue = Feasible Safe · Red = Hard-Blocked Unsafe</p>
+  <div class="bar">
+    <select id="mod">
+      <option value="intracortical">Intracortical + CMOS AFE (Shannon k + Pennes Bioheat)</option>
+      <option value="tfus">Focused Ultrasound tFUS (MI <= 1.9 + I_SPTA <= 720)</option>
+      <option value="td-fnirs">TD-fNIRS Optical (Depth m1 + ANSI MPE <= 200)</option>
+      <option value="ecog">Thin-Film Subdural ECoG (Conformability + Impedance)</option>
+      <option value="retinal">Subretinal Photovoltaic (Ocular MPE + Shannon k)</option>
+    </select>
+    <input id="rounds" type="number" value="48" min="12" max="120" style="width:90px;" />
+    <button onclick="runOpt()">Run Autonomous Co-Design</button>
+  </div>
+  <canvas id="plot" width="1040" height="340"></canvas>
+  <pre id="out">Click Run Autonomous Co-Design to explore the safety-constrained Pareto frontier...</pre>
+</div>
+<script>
+  function drawPlot(data) {
+    const c = document.getElementById('plot');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pts = data.all_evaluated || [];
+    const paretoSet = new Set((data.pareto_frontier || []).map(p => p.round));
+    const maxP = Math.max(10, ...pts.map(p => p.performance_score));
+    const minM = Math.min(-50, ...pts.map(p => p.safety_margin_score));
+    const maxM = Math.max(100, ...pts.map(p => p.safety_margin_score));
+    const pad = 44;
+    const xOf = p => pad + (p / maxP) * (c.width - pad * 2);
+    const yOf = m => c.height - pad - ((m - minM) / (maxM - minM)) * (c.height - pad * 2);
+
+    // Zero safety-margin line
+    const y0 = yOf(0);
+    ctx.strokeStyle = '#ef4444'; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad, y0); ctx.lineTo(c.width - pad, y0); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fca5a5'; ctx.font = '12px monospace';
+    ctx.fillText('SAFETY BOUNDARY (margin = 0%)', pad + 6, y0 - 6);
+
+    pts.forEach(p => {
+      const x = xOf(p.performance_score), y = yOf(p.safety_margin_score);
+      ctx.beginPath();
+      ctx.arc(x, y, paretoSet.has(p.round) ? 7 : 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = !p.safe ? '#f87171' : (paretoSet.has(p.round) ? '#34d399' : '#38bdf8');
+      ctx.fill();
+    });
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`Performance Score (0..${maxP.toFixed(0)}) ->`, c.width / 2 - 80, c.height - 12);
+  }
+  async function runOpt() {
+    const r = await fetch('/mcp/call', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ tool: 'bci_optimize_hardware_pareto', arguments: { modality: document.getElementById('mod').value, rounds: Number(document.getElementById('rounds').value) } })
+    });
+    const d = await r.json();
+    drawPlot(d.result);
+    document.getElementById('out').textContent = JSON.stringify({
+      modality: d.result.modality,
+      rounds_evaluated: d.result.rounds_evaluated,
+      safe_candidates_count: d.result.safe_candidates_count,
+      rejected_unsafe_count: d.result.rejected_unsafe_count,
+      pareto_frontier_count: d.result.pareto_frontier_count,
+      best_balanced_design: d.result.best_balanced_design
+    }, null, 2);
+  }
+  runOpt();
+</script></body></html>"""
+                self._send_bytes(200, opt_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/matrix/ui":

@@ -80,6 +80,10 @@ class NeuroForgeClient:
             raise RuntimeError("fleet_matrix requires a live HTTP gateway base_url")
         return self._http_json("GET", "/bci-ops/matrix")
 
+    def optimize_design(self, modality: str, rounds: int = 36) -> Dict[str, Any]:
+        """Run N-round safety-constrained Pareto co-design optimization."""
+        return self.call_tool("bci_optimize_hardware_pareto", modality=modality, rounds=rounds)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 25-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    # MCP 26-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 25
+    assert catalog["tool_count"] == 26
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -132,12 +132,16 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert eth_bad["ok"] is True and eth_bad["result"]["neurorights_compliant"] is False and len(eth_bad["result"]["blocking_violations"]) == 2
     adv_res = call_mcp_tool("bci_recommend_modality_and_vision", {"goal_description": "Non-invasive deep-brain focused ultrasound for chronic pain", "proposed_name": "CalmWave tFUS"})
     assert adv_res["ok"] is True and adv_res["result"]["recommended_modality"] == "tfus"
+    for opt_mod in ("intracortical", "tfus", "td-fnirs", "ecog", "retinal"):
+        opt_res = call_mcp_tool("bci_optimize_hardware_pareto", {"modality": opt_mod, "rounds": 30})
+        assert opt_res["ok"] is True and opt_res["result"]["pareto_frontier_count"] >= 1
+        assert all(p["safe"] is True for p in opt_res["result"]["pareto_frontier"])
 
     from cli.bci_mcp_stdio import handle_jsonrpc_message
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 25
+    assert len(list_resp["result"]["tools"]) == 26
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -190,7 +194,7 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 25
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 26
 
             # Pipe plain-English BCI goal -> Advisor -> Ready-to-Launch Vision -> Live Hot-Launch!
             st, advised = _req("POST", "/bci-ops/advisor", {"goal_description": "Non-invasive focused ultrasound for refractory depression", "proposed_name": "SynapsePulse"})
@@ -252,17 +256,23 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 25
+                assert local_sdk.list_tools()["tool_count"] == 26
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
+                lopt = local_sdk.optimize_design("tfus", rounds=24)
+                assert lopt["pareto_frontier_count"] >= 1 and lopt["best_balanced_design"]["safe"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 25
+                assert http_sdk.list_tools()["tool_count"] == 26
                 assert http_sdk.fleet_matrix()["fleet_count"] == 9
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify /deck and /one-pager HTML routes serve cleanly
-            for doc_route, marker in (("/deck", "12-Slide Master Deck"), ("/one-pager", "1-Page Executive Leave-Behind")):
+            # Verify /deck, /one-pager & /bci-ops/optimizer HTML routes serve cleanly
+            for doc_route, marker in (
+                ("/deck", "12-Slide Master Deck"),
+                ("/one-pager", "1-Page Executive Leave-Behind"),
+                ("/bci-ops/optimizer", "Autonomous BCI Hardware-Algorithm Pareto Co-Design Studio"),
+            ):
                 hc = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
                 hc.request("GET", doc_route)
                 hr = hc.getresponse()
@@ -270,7 +280,7 @@ def test_live_single_entry_gateway() -> None:
                 hc.close()
                 assert hr.status == 200 and marker in hb
 
-            # Verify 13-document signed Investor Data Room .zip download + offline CLI verification
+            # Verify 14-document signed Investor Data Room .zip download + offline CLI verification
             dr_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             dr_conn.request("GET", "/spikelink-os/api/dataroom.zip")
             dr_resp = dr_conn.getresponse()
@@ -278,7 +288,7 @@ def test_live_single_entry_gateway() -> None:
             dr_conn.close()
             assert dr_resp.status == 200
             dr_check = verify_signed_dataroom_zip(dr_bytes)
-            assert dr_check["valid"] is True and dr_check["verified_documents"] == 13
+            assert dr_check["valid"] is True and dr_check["verified_documents"] == 14
             from cli.bci_verify_receipt import main as verify_cli_main
             dr_file = Path(tmp) / "spikelink-dataroom.zip"
             dr_file.write_bytes(dr_bytes)
@@ -303,7 +313,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed all 8 physics gates, neurorights/ethics, Goal->Advisor->Hot-Launch pipeline, EFS DSMB watchdog, hardware bridges, 13-doc signed Data Room + offline CLI, talent/hiring, FDA 524B cyber/SBOM, CSV ingestion, IP/FTO, supply-chain/GLP, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, and all 25 MCP tools (HTTP+stdio).")
+    print("[PASS] BCIFactoryBench passed autonomous Pareto co-design (5 modalities + Canvas Studio), 14-doc signed Data Room + offline CLI, NeuroForgeClient SDK, Goal->Advisor->Hot-Launch, all 8 physics gates, and all 26 MCP tools (HTTP+stdio).")
 
 
 if __name__ == "__main__":
