@@ -40,6 +40,7 @@ from packages.bci_benchmarks import run_modality_benchmark
 from packages.bci_economics import model_bci_unit_economics
 from packages.bci_ip import analyze_bci_ip_fto
 from packages.bci_supply_chain import plan_bci_supply_chain
+from packages.bci_security import audit_fda_524b_cybersecurity
 
 DEFAULT_PORT = 8203
 STARTUP_META: Dict[str, Any] = {
@@ -377,6 +378,12 @@ def build_app() -> FactoryAppServer:
             modality=STARTUP_META["modality"],
         )
 
+    def api_security_524b(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, audit_fda_524b_cybersecurity(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+        )
+
     def api_economics(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, model_bci_unit_economics(STARTUP_META["modality"])
 
@@ -449,6 +456,7 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/economics/model", api_economics)
     server.route("GET", "/api/ip/fto", api_ip_fto)
     server.route("GET", "/api/ops/supply-chain", api_supply_chain)
+    server.route("GET", "/api/security/524b", api_security_524b)
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)

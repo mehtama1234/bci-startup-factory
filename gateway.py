@@ -120,11 +120,11 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
-      <a href="/bci-ops/matrix">Portfolio Comparison Matrix</a>
+      <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/bci-ops/ui">Control Tower, Launcher &amp; MCP Playground</a>
       <a href="/bci-ops">/bci-ops Telemetry JSON</a>
       <a href="/bci-ops/papercuts">Paper-Cuts &amp; Review Rules</a>
-      <a href="/mcp/tools">/mcp/tools (19 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (20 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -319,6 +319,71 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_json(400, {"launched": False, "error": str(exc)})
                 return
 
+            if method == "GET" and path == "/bci-ops/matrix/ui":
+                matrix_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Portfolio Diligence Matrix</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; }
+  .kpi { background: #111931; border: 1px solid #223055; border-radius: 12px; padding: 14px; }
+  .kpi strong { display: block; font-size: 26px; color: #38bdf8; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; background: #111931; border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #1e293b; text-align: left; }
+  th { background: #162242; color: #7dd3fc; cursor: pointer; }
+  .bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; width: 90px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .bar > span { display: block; height: 100%; background: #34d399; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · BCI Portfolio Diligence Matrix</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/ui">Control Tower &amp; Launcher</a> · <a href="/bci-ops/matrix">Raw Matrix JSON</a></p>
+  <div class="kpis" id="kpis"></div>
+  <button onclick="exportCsv()">Export Portfolio Diligence CSV</button>
+  <table><thead><tr>
+    <th>Startup</th><th>Modality</th><th>DHF Readiness</th><th>Wolpaw ITR</th><th>ICC(2,1)</th><th>Gross Margin</th><th>FIH Saved</th><th>524B Cyber</th><th>Pre-FIH Path</th><th>Links</th>
+  </tr></thead><tbody id="tbody"></tbody></table>
+</div>
+<script>
+  let rows = [];
+  async function load() {
+    const r = await fetch('/bci-ops/matrix');
+    const d = await r.json();
+    rows = d.matrix || [];
+    const avgSaved = (rows.reduce((a, x) => a + x.fih_months_saved, 0) / Math.max(1, rows.length)).toFixed(1);
+    const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
+    document.getElementById('kpis').innerHTML = `
+      <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>20</strong></div>
+      <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
+      <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
+    document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
+      <td><strong>${x.name}</strong></td>
+      <td>${x.modality}</td>
+      <td><span class="bar"><span style="width:${x.dhf_readiness_pct}%"></span></span>${x.dhf_readiness_pct}%</td>
+      <td>${x.wolpaw_itr_bpm} b/m</td>
+      <td>${x.icc_2_1}</td>
+      <td>${x.gross_margin_pct}%</td>
+      <td>${x.fih_months_saved} mos</td>
+      <td>${x.fda_524b_ready ? 'READY' : 'BLOCKED'}</td>
+      <td>${x.pre_fih_critical_path_weeks} wks</td>
+      <td><a href="/${x.slug}/app">App</a> · <a href="/${x.slug}/dossier">Dossier</a> · <a href="/${x.slug}/deck">Deck</a></td>
+    </tr>`).join('');
+  }
+  function exportCsv() {
+    if (!rows.length) return;
+    const keys = Object.keys(rows[0]);
+    const csv = [keys.join(','), ...rows.map(r => keys.map(k => JSON.stringify(r[k] ?? '')).join(','))].join('\\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+    a.download = 'neuroforge-bci-portfolio-matrix.csv';
+    a.click();
+  }
+  load();
+</script></body></html>"""
+                self._send_bytes(200, matrix_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/matrix":
                 ctx = TenantContext(tenant_id="default", actor="matrix", role="admin")
                 rows = []
@@ -329,6 +394,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     _st, econ = app._routes[("GET", "/api/economics/model")]({}, ctx, {})
                     _st, ip = app._routes[("GET", "/api/ip/fto")]({}, ctx, {})
                     _st, sup = app._routes[("GET", "/api/ops/supply-chain")]({}, ctx, {})
+                    _st, sec = app._routes[("GET", "/api/security/524b")]({}, ctx, {})
                     rows.append(
                         {
                             "slug": slug,
@@ -340,6 +406,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                             "gross_margin_pct": econ["unit_economics"]["gross_margin_pct"],
                             "fih_months_saved": econ["neuroforge_acceleration"]["months_accelerated"],
                             "fto_risk": ip["fto_risk_level"],
+                            "fda_524b_ready": sec["fda_524b_rta_ready"],
                             "pre_fih_critical_path_weeks": sup["estimated_pre_fih_critical_path_weeks"],
                             "longest_pole_bottleneck": sup["longest_pole_bottleneck"],
                         }
