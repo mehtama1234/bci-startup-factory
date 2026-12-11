@@ -106,6 +106,7 @@ from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
 from packages.bci_hardware import export_hardware_bridge_config
+from packages.bci_clinical import simulate_efs_clinical_trial
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -455,6 +456,26 @@ def build_app() -> FactoryAppServer:
             modality=STARTUP_META["modality"],
         )
 
+    def api_clinical_efs(body: Dict[str, Any], ctx: Any, _q: Any):
+        body = body or {{}}
+        res = simulate_efs_clinical_trial(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            n_subjects=int(body.get("n_subjects", 10)),
+            months=int(body.get("months", 12)),
+            inject_sae_cluster=bool(body.get("inject_sae_cluster", False)),
+        )
+        if res["dsmb_halted"]:
+            hitl.enqueue(
+                tenant_id=ctx.tenant_id,
+                domain="clinical_dsmb",
+                title=f"{{STARTUP_META['name']}} DSMB Trial Halt",
+                summary=res["halt_reason"],
+                severity="high",
+                payload=res,
+            )
+        return 200, res
+
     def api_hardware_export(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, export_hardware_bridge_config(
             device_name=STARTUP_META["name"],
@@ -489,6 +510,7 @@ def build_app() -> FactoryAppServer:
             "11_hardware_simulator_bridge.json": export_hardware_bridge_config(
                 STARTUP_META["name"], STARTUP_META["slug"], STARTUP_META["modality"], STARTUP_META["default_physics_params"]
             ),
+            "12_efs_clinical_trial_sim.json": simulate_efs_clinical_trial(STARTUP_META["name"], STARTUP_META["modality"]),
         }}
         raw_zip, _manifest = create_signed_dataroom_zip(STARTUP_META["slug"], docs)
         return RawResponse(
@@ -573,6 +595,7 @@ def build_app() -> FactoryAppServer:
     server.route("GET", "/api/security/524b", api_security_524b)
     server.route("GET", "/api/org/hiring-plan", api_hiring_plan)
     server.route("GET", "/api/hardware/export", api_hardware_export)
+    server.route("POST", "/api/clinical/simulate-efs", api_clinical_efs)
     server.route("GET", "/api/hitl", api_hitl_list)
     server.route("POST", "/api/hitl/decide", api_hitl_decide)
     server.raw_route("GET", "/dossier", api_dossier_html)

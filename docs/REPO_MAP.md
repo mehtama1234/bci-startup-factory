@@ -1,11 +1,12 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `13` Layer 3 BCI packages · `22` MCP tools · `8` Reference BCI Startups · `11` Signed Data Room documents per startup.
+> **Live Counts:** `14` Layer 3 BCI packages · `23` MCP tools · `8` Reference BCI Startups · `12` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_hardware/` — `bridges.py`
@@ -19,7 +20,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 22 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 23 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -45,6 +46,7 @@
 | 20 | `bci_audit_fda_524b_cybersecurity` | `cybersecurity` | Audit BCI wireless/implantable telemetry, hardware kill-switch, signed OTA, STRIDE threats, and CycloneDX SBOM against FDA Section 524B. |
 | 21 | `bci_plan_talent_and_org` | `talent` | Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings. |
 | 22 | `bci_export_hardware_bridge` | `hardware` | Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs. |
+| 23 | `bci_simulate_efs_clinical_trial` | `clinical` | Simulate a 12-month Early Feasibility Study (EFS) cohort with monthly efficacy, PCCP recalibrations, and DSMB SAE stopping watchdog. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

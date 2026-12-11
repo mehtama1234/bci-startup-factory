@@ -31,6 +31,7 @@ from packages.bci_supply_chain import plan_bci_supply_chain
 from packages.bci_security import audit_fda_524b_cybersecurity
 from packages.bci_talent import plan_bci_hiring_and_org
 from packages.bci_hardware import export_hardware_bridge_config
+from packages.bci_clinical import simulate_efs_clinical_trial
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -57,6 +58,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_fda_524b_cybersecurity", "description": "Audit BCI wireless/implantable telemetry, hardware kill-switch, signed OTA, STRIDE threats, and CycloneDX SBOM against FDA Section 524B.", "category": "cybersecurity"},
     {"name": "bci_plan_talent_and_org", "description": "Generate stage-gated BCI hiring plan, 2026 market comp bands (Neuralink/Merge/Nudge/Kernel/Science/Precision), and NeuroForge payroll savings.", "category": "talent"},
     {"name": "bci_export_hardware_bridge", "description": "Export ready-to-run k-Wave, NWB/BIDS/LSL, SNIRF MNI-152, or ISO 14708-3 bench test fixture bridge configs.", "category": "hardware"},
+    {"name": "bci_simulate_efs_clinical_trial", "description": "Simulate a 12-month Early Feasibility Study (EFS) cohort with monthly efficacy, PCCP recalibrations, and DSMB SAE stopping watchdog.", "category": "clinical"},
 ]
 
 
@@ -154,6 +156,13 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         slug=str(a.get("slug", "neuroforge-device")),
         modality=str(a.get("modality", "intracortical")),
         physics_params=a.get("physics_params"),
+    ),
+    "bci_simulate_efs_clinical_trial": lambda a: simulate_efs_clinical_trial(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
+        n_subjects=int(a.get("n_subjects", 10)),
+        months=int(a.get("months", 12)),
+        inject_sae_cluster=bool(a.get("inject_sae_cluster", False)),
     ),
 }
 
