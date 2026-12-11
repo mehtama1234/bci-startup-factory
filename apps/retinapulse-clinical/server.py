@@ -1,0 +1,465 @@
+"""RetinaPulse Clinical — NeuroForge OS BCI Startup Server (retinal)."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict
+
+APP_DIR = Path(__file__).resolve().parent
+FACTORY_ROOT = APP_DIR.parents[1]
+if str(FACTORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(FACTORY_ROOT))
+
+from packages.kernel import (
+    AuditLedger,
+    FactoryAppServer,
+    HitlQueue,
+    MeteringTracker,
+    PolicyGate,
+    PolicyRule,
+    RawResponse,
+    ShadowDiffEngine,
+    json_response,
+)
+from packages.bci_physics import (
+    evaluate_biohybrid_construct,
+    evaluate_ecog_surface_array,
+    evaluate_implant_bioheat,
+    evaluate_neural_afe,
+    evaluate_retinal_pv_implant,
+    evaluate_stimulation_safety,
+    evaluate_td_fnirs_dtof,
+    evaluate_tfus_protocol,
+)
+from packages.bci_signals import evaluate_signal_qc, ingest_neural_csv, profile_edge_latency, simulate_neural_epoch, validate_neural_manifest
+from packages.bci_decoders import NFM_CATALOG, evaluate_pccp_decoder_update
+from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, generate_qsub_and_sap
+from packages.bci_benchmarks import run_modality_benchmark
+from packages.bci_economics import model_bci_unit_economics
+from packages.bci_ip import analyze_bci_ip_fto
+from packages.bci_supply_chain import plan_bci_supply_chain
+
+DEFAULT_PORT = 8206
+STARTUP_META: Dict[str, Any] = {
+    "slug": 'retinapulse-clinical',
+    "name": 'RetinaPulse Clinical',
+    "modality": 'retinal',
+    "device_class": 'Class III (CE Mark / FDA HDE -> PMA)',
+    "indication": 'Central form-vision restoration for geographic atrophy (AMD) and Stargardt retinal degeneration',
+    "nfm_id": 'POYO',
+    "standards": ['FDA_21CFR812_IDE', 'ISO_14708_3', 'ISO_10993_1', 'IEC_62304_CLASS_C'],
+    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'investigational_plan_812_25', 'irb_informed_consent_21cfr50', 'shannon_charge_injection_bench_trace', 'biological_evaluation_plan_bep'],
+    "default_physics_params": {'nir_irradiance_mw_mm2': 3.5, 'duty_cycle_pct': 15.0, 'pulse_width_ms': 4.0, 'pixel_pitch_um': 100.0},
+}
+
+
+def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    mod = modality.lower()
+    if mod == "intracortical":
+        stim = evaluate_stimulation_safety(
+            current_ua=float(params.get("current_ua", 35.0)),
+            pulse_width_us=float(params.get("pulse_width_us", 200.0)),
+            electrode_area_um2=float(params.get("electrode_area_um2", 1200.0)),
+            material=str(params.get("material", "SIROF")),
+            biphasic_balanced=bool(params.get("biphasic_balanced", True)),
+        )
+        heat = evaluate_implant_bioheat(
+            asic_power_mw=float(params.get("asic_power_mw", 22.0)),
+            rf_wireless_loss_mw=float(params.get("rf_wireless_loss_mw", 8.0)),
+            housing_surface_area_cm2=float(params.get("housing_surface_area_cm2", 4.5)),
+        )
+        return {
+            "safe": stim.safe and heat.safe,
+            "modality": mod,
+            "evidence_tier": "in-silico (Shannon stim + Pennes bioheat coupled gate)",
+            "stimulation": stim.to_dict(),
+            "bioheat": heat.to_dict(),
+            "reasons": stim.reasons + heat.reasons,
+        }
+    if mod == "tfus":
+        res = evaluate_tfus_protocol(
+            frequency_mhz=float(params.get("frequency_mhz", 0.5)),
+            free_field_pnp_mpa=float(params.get("free_field_pnp_mpa", 1.2)),
+            duty_cycle_pct=float(params.get("duty_cycle_pct", 10.0)),
+            skull_thickness_mm=float(params.get("skull_thickness_mm", 6.5)),
+            pulse_duration_s=float(params.get("pulse_duration_s", 0.5)),
+        )
+        return res.to_dict()
+    if mod == "td-fnirs":
+        res = evaluate_td_fnirs_dtof(
+            rho_mm=float(params.get("rho_mm", 30.0)),
+            mu_a_mm_inv=float(params.get("mu_a_mm_inv", 0.015)),
+            mu_sp_mm_inv=float(params.get("mu_sp_mm_inv", 1.0)),
+            delta_od_690=float(params.get("delta_od_690", 0.04)),
+            delta_od_850=float(params.get("delta_od_850", 0.06)),
+            laser_power_mw_cm2=float(params.get("laser_power_mw_cm2", 120.0)),
+        )
+        return res.to_dict()
+    if mod == "ecog":
+        res = evaluate_ecog_surface_array(
+            film_thickness_um=float(params.get("film_thickness_um", 12.0)),
+            electrode_diameter_um=float(params.get("electrode_diameter_um", 50.0)),
+            site_pitch_um=float(params.get("site_pitch_um", 400.0)),
+        )
+        return res.to_dict()
+    if mod == "retinal":
+        res = evaluate_retinal_pv_implant(
+            nir_irradiance_mw_mm2=float(params.get("nir_irradiance_mw_mm2", 3.5)),
+            duty_cycle_pct=float(params.get("duty_cycle_pct", 15.0)),
+            pulse_width_ms=float(params.get("pulse_width_ms", 4.0)),
+            pixel_pitch_um=float(params.get("pixel_pitch_um", 100.0)),
+        )
+        return res.to_dict()
+    if mod == "biohybrid":
+        res = evaluate_biohybrid_construct(
+            dna_sequence=str(params.get("dna_sequence", "ATGGCTAGCAAAGGTGAAGAACTGTTCACC")),
+            mutation_ddg_kcal_mol=float(params.get("mutation_ddg_kcal_mol", -0.6)),
+            target_ultrasound_pressure_kpa=float(params.get("target_ultrasound_pressure_kpa", 320.0)),
+            gv_collapse_threshold_kpa=float(params.get("gv_collapse_threshold_kpa", 550.0)),
+        )
+        return res.to_dict()
+    res = evaluate_neural_afe(
+        channels=int(params.get("channels", 1024)),
+        bandwidth_hz=float(params.get("bandwidth_hz", 7500.0)),
+        supply_v=float(params.get("supply_v", 1.0)),
+        bias_current_ua=float(params.get("bias_current_ua", 1.8)),
+        housing_surface_area_cm2=float(params.get("housing_surface_area_cm2", 4.5)),
+    )
+    return res.to_dict()
+
+
+def build_app() -> FactoryAppServer:
+    data_dir = Path(os.environ.get("SF_DATA_DIR", str(APP_DIR / ".data")))
+    data_dir.mkdir(parents=True, exist_ok=True)
+    db_path = data_dir / f"{STARTUP_META['slug']}.sqlite3"
+
+    ledger = AuditLedger(db_path=str(db_path))
+    hitl = HitlQueue()
+    shadow = ShadowDiffEngine()
+    metering = MeteringTracker()
+    policy = PolicyGate(
+        rules=[
+            PolicyRule(
+                rule_id="bci-physics-fail-closed",
+                description="Block any BCI protocol failing biophysical safety checks",
+                severity="block",
+                predicate=lambda ctx: not bool(ctx.get("physics_safe", False)),
+            )
+        ]
+    )
+
+    server = FactoryAppServer(
+        app_name=STARTUP_META["slug"],
+        app_dir=APP_DIR,
+        factory_root=FACTORY_ROOT,
+        ledger=ledger,
+        metering=metering,
+    )
+    server.hitl = hitl  # type: ignore[attr-defined]
+    server.shadow = shadow  # type: ignore[attr-defined]
+
+    def api_meta(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, {
+            **STARTUP_META,
+            "nfm_profile": NFM_CATALOG.get(STARTUP_META["nfm_id"], {}),
+            "truth_notice": "All physics, decoder, and DHF outputs are in-silico / draft verifications — not FDA-cleared clinical claims.",
+        }
+
+    def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
+        merged = {**STARTUP_META["default_physics_params"], **(body or {})}
+        result = run_modality_physics(STARTUP_META["modality"], merged)
+        decision = policy.evaluate({"physics_safe": result["safe"]})
+        ledger.append(
+            tenant_id=ctx.tenant_id,
+            domain=STARTUP_META["modality"],
+            actor=ctx.actor,
+            action="physics_safety_gate",
+            resource_id=STARTUP_META["slug"],
+            payload={"safe": result["safe"], "reasons": result.get("reasons", [])},
+        )
+        if not result["safe"]:
+            hitl.enqueue(
+                tenant_id=ctx.tenant_id,
+                domain=STARTUP_META["modality"],
+                title=f"{STARTUP_META['name']} Physics Safety Block",
+                summary="; ".join(result.get("reasons", ["Biophysical limit exceeded"])),
+                severity="high",
+                payload=result,
+            )
+        return 200, {"result": result, "policy_decision": decision.to_dict() if hasattr(decision, "to_dict") else str(decision)}
+
+    def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
+        body = body or {}
+        qc = evaluate_signal_qc(
+            modality=str(body.get("modality", STARTUP_META["modality"])),
+            total_channels=int(body.get("total_channels", 128)),
+            bad_channels=int(body.get("bad_channels", 4)),
+            median_impedance_kohm=float(body.get("median_impedance_kohm", 32.0)),
+            cardiac_snr_db=float(body.get("cardiac_snr_db", 8.5)),
+            line_noise_ratio=float(body.get("line_noise_ratio", 0.04)),
+            motion_burst_pct=float(body.get("motion_burst_pct", 2.0)),
+        )
+        manifest_check = validate_neural_manifest(
+            str(body.get("format", "NWB" if STARTUP_META["modality"] == "intracortical" else "SNIRF")),
+            body.get("manifest") or {
+                "identifier": f"{STARTUP_META['slug']}-session-001",
+                "session_description": "Calibration run",
+                "session_start_time": "2026-12-10T10:00:00Z",
+                "format_version": "1.1",
+                "wavelengths_nm": [690, 850],
+                "source_pos_3d": [[0, 0, 0]],
+                "detector_pos_3d": [[30, 0, 0]],
+                "sampling_rate_hz": 1000,
+                "channel_count": 128,
+            },
+        )
+        latency = profile_edge_latency(
+            body.get("latency_samples_ms") or [10.2, 11.4, 12.1, 13.0, 14.2, 15.8],
+            budget_p95_ms=float(body.get("budget_p95_ms", 20.0)),
+        )
+        return 200, {"qc": qc.to_dict(), "manifest": manifest_check, "latency": latency}
+
+    def api_pccp(body: Dict[str, Any], ctx: Any, _q: Any):
+        body = body or {}
+        verdict = evaluate_pccp_decoder_update(
+            model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
+            candidate_version=str(body.get("candidate_version", "v2.1-adapt")),
+            drift_zscore=float(body.get("drift_zscore", 1.1)),
+            baseline_bitrate_bps=float(body.get("baseline_bitrate_bps", 8.5)),
+            candidate_bitrate_bps=float(body.get("candidate_bitrate_bps", 9.4)),
+            latency_p95_ms=float(body.get("latency_p95_ms", 14.5)),
+            safety_regressions=int(body.get("safety_regressions", 0)),
+        )
+        shadow.record(
+            case_id=f"{STARTUP_META['slug']}-{verdict.candidate_version}",
+            live_decision="v1-locked",
+            shadow_decision=verdict.verdict,
+            live_confidence=0.92,
+            shadow_confidence=0.95 if verdict.verdict == "promote" else 0.55,
+            live_latency_ms=13.5,
+            shadow_latency_ms=verdict.latency_p95_ms,
+            safety_regression=verdict.safety_regressions > 0,
+        )
+        if verdict.abstain_live_actuation or verdict.verdict != "promote":
+            hitl.enqueue(
+                tenant_id=ctx.tenant_id,
+                domain="pccp_decoder",
+                title=f"PCCP {verdict.verdict.upper()} — {verdict.model_id}",
+                summary="; ".join(verdict.reasons) or "Decoder update held for clinician review",
+                severity="high" if verdict.verdict == "block" else "medium",
+                payload=verdict.to_dict(),
+            )
+        ledger.append(
+            tenant_id=ctx.tenant_id,
+            domain="pccp_decoder",
+            actor=ctx.actor,
+            action="decoder_pccp_verdict",
+            resource_id=verdict.candidate_version,
+            payload=verdict.to_dict(),
+        )
+        return 200, verdict.to_dict()
+
+    def api_dhf(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, build_dhf_readiness_report(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            completed_artifacts=STARTUP_META["completed_dhf_artifacts"],
+            standards=STARTUP_META["standards"],
+        )
+
+    def api_qsub(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, generate_qsub_and_sap(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            indication=STARTUP_META["indication"],
+        )
+
+    def api_hitl_list(_body: Dict[str, Any], ctx: Any, q: Any):
+        status = q.get("status", [None])[0] if isinstance(q, dict) else None
+        return 200, {"items": hitl.list_items(tenant_id=ctx.tenant_id, status=status)}
+
+    def api_hitl_decide(body: Dict[str, Any], ctx: Any, _q: Any):
+        body = body or {}
+        item_id = str(body.get("item_id", "")).strip()
+        decision_str = str(body.get("status", "approved")).strip()
+        note = str(body.get("note", "Reviewed by qualified clinical neuroengineer")).strip()
+        updated = hitl.decide(item_id=item_id, new_status=decision_str, actor=ctx.actor, note=note)
+        if updated is None:
+            return 404, {"error": "hitl_item_not_found", "item_id": item_id}
+        ledger.append(
+            tenant_id=ctx.tenant_id,
+            domain="hitl_signoff",
+            actor=ctx.actor,
+            action=f"hitl_{decision_str}",
+            resource_id=item_id,
+            payload={"status": decision_str, "note": note},
+        )
+        return 200, {"item": updated.to_dict() if hasattr(updated, "to_dict") else str(updated), "audit_valid": ledger.verify_chain(tenant_id=ctx.tenant_id)["valid"]}
+
+    def api_receipt_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+        physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
+        dhf = build_dhf_readiness_report(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            completed_artifacts=STARTUP_META["completed_dhf_artifacts"],
+            standards=STARTUP_META["standards"],
+        )
+        qsub = generate_qsub_and_sap(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            indication=STARTUP_META["indication"],
+        )
+        raw_zip, _manifest = create_signed_receipt_zip(
+            startup_slug=STARTUP_META["slug"],
+            dossier_payload={
+                "startup": STARTUP_META,
+                "physics_verification": physics,
+                "dhf_readiness": dhf,
+                "qsub_clinical_sap": qsub,
+                "ledger_integrity": ledger.verify_chain(tenant_id=ctx.tenant_id),
+            },
+        )
+        return RawResponse(
+            status=200,
+            body=raw_zip,
+            content_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{STARTUP_META["slug"]}-receipt.zip"'},
+        )
+
+    def api_signals_simulate(body: Dict[str, Any], _ctx: Any, _q: Any):
+        body = body or {}
+        return 200, simulate_neural_epoch(
+            modality=str(body.get("modality", STARTUP_META["modality"])),
+            n_samples=int(body.get("n_samples", 120)),
+            inject_artifact=bool(body.get("inject_artifact", False)),
+        )
+
+    def api_benchmarks(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, run_modality_benchmark(STARTUP_META["modality"])
+
+    def api_signals_ingest(body: Dict[str, Any], ctx: Any, _q: Any):
+        body = body or {}
+        csv_text = str(body.get("csv_text", "")).strip()
+        if not csv_text:
+            return 400, {"error": "csv_text is required"}
+        res = ingest_neural_csv(
+            csv_text=csv_text,
+            modality=str(body.get("modality", STARTUP_META["modality"])),
+            sampling_rate_hz=float(body.get("sampling_rate_hz", 250.0)),
+            source_name=str(body.get("source_name", "recording.csv")),
+        )
+        ledger.append(
+            tenant_id=ctx.tenant_id,
+            domain="signal_ingestion",
+            actor=ctx.actor,
+            action="neural_csv_ingested",
+            resource_id=res["dataset_sha256"][:16],
+            payload={"source": res["source_name"], "sha256": res["dataset_sha256"], "qc_passed": res["qc"]["passed"]},
+        )
+        return 200, res
+
+    def api_ip_fto(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, analyze_bci_ip_fto(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            custom_moat=STARTUP_META.get("indication", ""),
+        )
+
+    def api_supply_chain(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, plan_bci_supply_chain(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+        )
+
+    def api_economics(_body: Dict[str, Any], _ctx: Any, _q: Any):
+        return 200, model_bci_unit_economics(STARTUP_META["modality"])
+
+    def api_dossier_html(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+        physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
+        bench = run_modality_benchmark(STARTUP_META["modality"])
+        dhf = build_dhf_readiness_report(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            completed_artifacts=STARTUP_META["completed_dhf_artifacts"],
+            standards=STARTUP_META["standards"],
+        )
+        qsub = generate_qsub_and_sap(
+            device_name=STARTUP_META["name"],
+            modality=STARTUP_META["modality"],
+            device_class=STARTUP_META["device_class"],
+            indication=STARTUP_META["indication"],
+        )
+        econ = model_bci_unit_economics(STARTUP_META["modality"])
+        chain = ledger.verify_chain(tenant_id=ctx.tenant_id)
+        doc = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>{STARTUP_META['name']} — Printable Signed BCI Dossier</title>
+<style>
+  body {{ font-family: Georgia, serif; max-width: 860px; margin: 28px auto; padding: 0 20px; color: #0f172a; line-height: 1.5; }}
+  .hdr {{ border-bottom: 2px solid #0f172a; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }}
+  .kpi {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }}
+  .kpi strong {{ display: block; font-size: 20px; color: #0369a1; }}
+  .notice {{ background: #fef3c7; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 13px; margin: 16px 0; }}
+  pre {{ background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 11px; overflow-x: auto; }}
+  @media print {{ .no-print {{ display: none; }} }}
+</style></head><body>
+  <div class="hdr">
+    <div><h1 style="margin:0;">{STARTUP_META['name']}</h1><div>Modality: <strong>{STARTUP_META['modality']}</strong> · {STARTUP_META['device_class']}</div></div>
+    <button class="no-print" onclick="window.print()" style="padding:8px 14px;cursor:pointer;">Print / Save PDF</button>
+  </div>
+  <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
+  <div class="kpi-grid">
+    <div class="kpi">Physics Gate<strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
+    <div class="kpi">Wolpaw ITR<strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi">Longitudinal ICC(2,1)<strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi">DHF Readiness<strong>{dhf['overall_readiness_pct']}%</strong></div>
+  </div>
+  <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
+  <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
+     <strong>Design:</strong> {qsub['study_design']}<br/>
+     <strong>Recommended EFS Sample Size:</strong> N = {qsub['statistical_power']['recommended_sample_size_n']} (alpha=0.05, power=80%, +20% attrition buffer)<br/>
+     <strong>DSMB Stopping Rule:</strong> {qsub['dsmb_stopping_rule']}</p>
+  <h3>2. Biophysical Safety &amp; Benchmark Summary</h3>
+  <pre>{json.dumps({"physics": physics, "benchmark": bench}, indent=2)}</pre>
+  <h3>3. Unit Economics, CPT Reimbursement &amp; NeuroForge OS Acceleration</h3>
+  <p><strong>Payer Pathway:</strong> {econ['payer_pathway']}<br/>
+     <strong>Gross Margin:</strong> {econ['unit_economics']['gross_margin_pct']}% · <strong>Annual Break-Even:</strong> {econ['unit_economics']['annual_breakeven_units']} units<br/>
+     <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
+  <h3>4. Cryptographic Audit Ledger Provenance</h3>
+  <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+</body></html>"""
+        return RawResponse(status=200, body=doc.encode("utf-8"), content_type="text/html; charset=utf-8")
+
+    server.route("GET", "/api/meta", api_meta)
+    server.route("POST", "/api/physics/evaluate", api_physics)
+    server.route("POST", "/api/signals/qc", api_signals_qc)
+    server.route("POST", "/api/signals/simulate", api_signals_simulate)
+    server.route("POST", "/api/signals/ingest", api_signals_ingest)
+    server.route("POST", "/api/decoders/pccp", api_pccp)
+    server.route("GET", "/api/regulatory/dhf", api_dhf)
+    server.route("GET", "/api/regulatory/qsub", api_qsub)
+    server.route("GET", "/api/benchmarks/run", api_benchmarks)
+    server.route("GET", "/api/economics/model", api_economics)
+    server.route("GET", "/api/ip/fto", api_ip_fto)
+    server.route("GET", "/api/ops/supply-chain", api_supply_chain)
+    server.route("GET", "/api/hitl", api_hitl_list)
+    server.route("POST", "/api/hitl/decide", api_hitl_decide)
+    server.raw_route("GET", "/dossier", api_dossier_html)
+    server.raw_route("GET", "/api/regulatory/receipt.zip", api_receipt_zip)
+
+    return server
+
+
+if __name__ == "__main__":
+    app = build_app()
+    port = int(os.environ.get("PORT", str(DEFAULT_PORT)))
+    httpd = app.build_http_server("0.0.0.0", port)
+    print(f"[{STARTUP_META['name']}] listening on http://127.0.0.1:{port}/")
+    httpd.serve_forever()

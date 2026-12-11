@@ -1,0 +1,35 @@
+"""Run all NeuroForge OS BCI Startup Factory verification suites."""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+FACTORY_ROOT = Path(__file__).resolve().parent
+
+
+def main() -> int:
+    suites = [FACTORY_ROOT / "tests" / "test_bci_factory_bench.py"]
+    apps_dir = FACTORY_ROOT / "apps"
+    for app_dir in sorted(apps_dir.iterdir(), key=lambda p: p.name):
+        tfile = app_dir / "test_app.py"
+        if app_dir.is_dir() and tfile.is_file():
+            suites.append(tfile)
+
+    failed = []
+    for suite in suites:
+        print(f"==> Running {suite.relative_to(FACTORY_ROOT)} ...")
+        proc = subprocess.run([sys.executable, str(suite)], cwd=str(FACTORY_ROOT))
+        if proc.returncode != 0:
+            failed.append(str(suite.relative_to(FACTORY_ROOT)))
+
+    print("-" * 60)
+    if failed:
+        print(f"[FAIL] {len(failed)} suite(s) failed: {', '.join(failed)}")
+        return 1
+    print(f"[PASS] All {len(suites)} NeuroForge OS BCI Factory suites passed!")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

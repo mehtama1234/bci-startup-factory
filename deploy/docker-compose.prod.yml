@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: neuroforge_bci
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-neuroforge-local-dev-pw}
+    volumes:
+      - ./init-rls.sql:/docker-entrypoint-initdb.d/01-init-rls.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d neuroforge_bci"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  neuroforge-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8200:8200"
+    environment:
+      SF_ENVIRONMENT: production
+      PORT: "8200"
+      SF_DATA_DIR: /tmp/neuroforge-data
+      SF_LEDGER_HMAC_SECRET: ${SF_LEDGER_HMAC_SECRET:-change-me-in-prod}
+      DATABASE_URL: postgresql://neuroforge_app:${APP_DB_PASSWORD:-neuroforge-app-pw}@postgres:5432/neuroforge_bci

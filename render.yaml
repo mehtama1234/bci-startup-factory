@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: neuroforge-bci-factory
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SF_ENVIRONMENT
+        value: production
+      - key: SF_DATA_DIR
+        value: /tmp/neuroforge-data
+      - key: PORT
+        value: "8200"
+      - key: SF_LEDGER_HMAC_SECRET
+        generateValue: true
+      - key: SF_ALLOW_STATIC_SERVICE_TOKENS
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: neuroforge-bci-db
+          property: connectionString
+
+databases:
+  - name: neuroforge-bci-db
+    databaseName: neuroforge_bci
+    user: neuroforge_app
+    postgresMajorVersion: "17"

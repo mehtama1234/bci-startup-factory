@@ -1,0 +1,76 @@
+{
+  "package": "packages/ai_mesh",
+  "runtime_constraint": "Python 3 stdlib only (zero external dependencies)",
+  "modules": {
+    "packages/ai_mesh/firewall.py": {
+      "source_repo": "trustplane-firewall",
+      "source_files": [
+        "src/trustplane_firewall/detectors.py",
+        "src/trustplane_firewall/mcp_guard.py",
+        "src/trustplane_firewall/audit.py"
+      ],
+      "extracted_algorithms": [
+        "Obfuscation-aware PromptInjectionDetector (zero-width/bidi/tag stripping, NFKC, Cyrillic/Greek homoglyph folding, Base64/Hex/ROT13 payload decoding, weighted rule scoring)",
+        "Luhn-validated PIIRedactor with reversible tokenization and detokenization",
+        "HMAC-SHA256 CapabilityTokenManager and MCPGuard (schema validation, path traversal, SQLi, command injection, SSRF checks, sliding-window rate limit & runaway loop detection)",
+        "SHA-256 hash-chained SQLite FirewallAuditLog"
+      ],
+      "adaptations": [
+        "Merged detectors, mcp_guard, and stdlib SQLite audit chain into single stdlib module; added in-memory SQLite connection reuse for :memory:."
+      ]
+    },
+    "packages/ai_mesh/router.py": {
+      "source_repo": "inferlens-bench",
+      "source_files": [
+        "src/inferlens_bench/router.py",
+        "src/inferlens_bench/profiler.py",
+        "src/inferlens_bench/kv_model.py"
+      ],
+      "extracted_algorithms": [
+        "MultiModelRouter with EWMA latency scoring (ewma_alpha, inflight_penalty, blended 3:1 input/output cost weight) and automated failover on retryable 408/429/5xx/timeout errors",
+        "3-state CircuitBreaker (CLOSED/OPEN/HALF_OPEN) and monotonic TokenBucket rate limiter",
+        "PriorityAdmissionQueue (HIGH/NORMAL/LOW) and LatencyProfiler (SSE TTFT/ITL p50/p95/p99, E2E latency, throughput tok/s, blended $/1M)",
+        "Analytical KV-cache memory planner (MHA/GQA/MQA/MLA, FP16/BF16/FP8/INT8/INT4, PagedAttention block fragmentation) and GPU roofline calculator (ridge point, arithmetic intensity, compute-bound vs memory-bound, TTFT/ITL ceilings)"
+      ],
+      "adaptations": [
+        "Replaced httpx/fastapi/uvicorn with stdlib urllib.request transport and pluggable TransportFn callback for zero-dependency execution and deterministic testing."
+      ]
+    },
+    "packages/ai_mesh/rag.py": {
+      "source_repo": "vericite-rag",
+      "source_files": [
+        "src/vericite_rag/models.py",
+        "src/vericite_rag/chunker.py",
+        "src/vericite_rag/embeddings.py",
+        "src/vericite_rag/index.py",
+        "src/vericite_rag/verifier.py"
+      ],
+      "extracted_algorithms": [
+        "HeadingChunker with exact character-offset and SHA-256 span provenance",
+        "LocalHybridEmbedder (blake2b signed feature hashing + domain concept expansion + word bigrams + char 4-grams + corpus TF-IDF power-iteration SVD)",
+        "HybridIndex combining SQLite FTS5 BM25 (bm25(chunks_fts, 1.5, 2.0, 1.0)) and dense cosine similarity via Reciprocal Rank Fusion (rrf_k=60) + cross-feature reranker",
+        "CitationVerifier (atomic claim extraction, sentence-level span provenance with numeric/code penalty) and calibrated abstention gate (_retrieval_grounding_confidence)"
+      ],
+      "adaptations": [
+        "Replaced pydantic models with stdlib dataclasses; replaced numpy SVD/dot-product/serialization with pure-Python deflated power-iteration SVD, math dot-products, and struct float32 packing."
+      ]
+    },
+    "packages/ai_mesh/hygiene.py": {
+      "source_repo": "dataforge-align",
+      "source_files": [
+        "src/dataforge_align/io_utils.py",
+        "src/dataforge_align/dedup.py",
+        "src/dataforge_align/leakage.py",
+        "src/dataforge_align/ledger.py"
+      ],
+      "extracted_algorithms": [
+        "Exact SHA-256 + MinHash (64-bit Mersenne prime universal hashing) + Banded LSH near-duplicate removal over k-word shingles",
+        "Train/eval benchmark leakage quarantine (exact SHA-256, longest-first 13-gram/8-gram overlap, fuzzy shingle Jaccard threshold)",
+        "Append-only SHA-256 hash-chained AblationLedger / AblationRecord with full chain and payload tamper verification"
+      ],
+      "adaptations": [
+        "Replaced numpy RNG and uint64 arrays in MinHashLSH with stdlib random.Random and Python arbitrary-precision ints + tuple band keys; added optional in-memory mode for AblationLedger."
+      ]
+    }
+  }
+}

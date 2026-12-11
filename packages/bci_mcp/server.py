@@ -1,0 +1,149 @@
+"""NeuroForge OS MCP Tool Registry & Dispatcher (zero external dependencies).
+
+Exposes all BCI physics safety gates, signal QC, anti-leakage splitters, FDA PCCP
+decoder governance, DHF readiness, and signed .zip receipt verification as callable
+Model Context Protocol (MCP) tools so AI coding/science agents never skip safety gates.
+"""
+from __future__ import annotations
+
+import base64
+import json
+from typing import Any, Callable, Dict, List
+
+from packages.bci_physics import (
+    evaluate_biohybrid_construct,
+    evaluate_ecog_surface_array,
+    evaluate_implant_bioheat,
+    evaluate_neural_afe,
+    evaluate_retinal_pv_implant,
+    evaluate_stimulation_safety,
+    evaluate_td_fnirs_dtof,
+    evaluate_tfus_protocol,
+)
+from packages.bci_signals import audit_split_leakage, evaluate_signal_qc, profile_edge_latency, simulate_neural_epoch, validate_neural_manifest
+from packages.bci_decoders import NFM_CATALOG, evaluate_pccp_decoder_update
+from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, generate_qsub_and_sap, verify_signed_receipt_zip
+from packages.bci_benchmarks import compute_icc_2_1, run_modality_benchmark
+from packages.bci_loops import PaperCutLedger
+from packages.bci_economics import model_bci_unit_economics
+from packages.bci_ip import analyze_bci_ip_fto
+from packages.bci_supply_chain import plan_bci_supply_chain
+
+_MCP_PAPERCUTS = PaperCutLedger()
+
+MCP_TOOL_SPECS: List[Dict[str, Any]] = [
+    {"name": "bci_check_shannon_stim", "description": "Verify intracortical/cortical electrical stimulation against Shannon k<=1.85 & water window.", "category": "physics"},
+    {"name": "bci_check_bioheat_iso14708", "description": "Verify implanted ASIC + RF power dissipation stays under ISO 14708-3 delta_T <= 2.0 C.", "category": "physics"},
+    {"name": "bci_check_tfus_acoustics", "description": "Verify transcranial focused ultrasound skull attenuation, MI <= 1.9, I_SPTA <= 720 mW/cm^2, and k-Wave dx.", "category": "physics"},
+    {"name": "bci_check_td_fnirs_dtof", "description": "Compute NeuroFlow TD-fNIRS DTOF moments (m0,m1,m2), 690/850nm HbO/HbR, and ANSI laser MPE.", "category": "physics"},
+    {"name": "bci_check_biohybrid_dna", "description": "Screen sonogenetic/biohybrid DNA constructs for ambiguous IUPAC bases, protein ddG, and GV pressure.", "category": "physics"},
+    {"name": "bci_check_cmos_afe", "description": "Size implantable neural AFE noise (uV_rms), NEF, power, and coupled Pennes bioheat.", "category": "physics"},
+    {"name": "bci_check_retinal_pv", "description": "Verify subretinal photovoltaic NIR ocular MPE and retinal stimulation Shannon k-limit.", "category": "physics"},
+    {"name": "bci_check_ecog_surface", "description": "Verify thin-film subdural ECoG conformability, site impedance, and high-gamma Nyquist pitch.", "category": "physics"},
+    {"name": "bci_signal_qc_and_manifest", "description": "Run NWB/BIDS/SNIRF/LSL validation, channel impedance/cardiac SNR QC, and edge latency check.", "category": "signals"},
+    {"name": "bci_audit_split_leakage", "description": "Audit ML train/test splits for subject, session, or chronological leakage.", "category": "signals"},
+    {"name": "bci_evaluate_pccp_decoder", "description": "Evaluate adaptive neural decoder update against FDA PCCP envelope and emit HMAC verdict.", "category": "decoders"},
+    {"name": "bci_dhf_and_signed_receipt", "description": "Compute FDA 21 CFR 812 / ISO 14708-3 / ISO 10993 / IEC 62304 DHF readiness and mint a signed .zip receipt.", "category": "regulatory"},
+    {"name": "bci_generate_qsub_sap", "description": "Generate FDA Q-Sub briefing questions, EFS statistical power sample size, DSMB stopping rules, and CPT codes.", "category": "regulatory"},
+    {"name": "bci_compute_icc_reliability", "description": "Compute Shrout & Fleiss ICC(2,1) longitudinal test-retest reliability or full modality Wolpaw ITR/Fitts benchmark.", "category": "benchmarks"},
+    {"name": "bci_record_papercut", "description": "Log an operational BCI paper-cut and promote it into a self-updating BCIFactoryBench review rule.", "category": "factory_loops"},
+    {"name": "bci_simulate_neural_epoch", "description": "Simulate a physics-grounded neural waveform epoch (with optional artifact injection) and run live QC + latency profiling.", "category": "signals"},
+    {"name": "bci_model_unit_economics", "description": "Compute BCI per-patient gross margin, CPT/NTAP payer pathway, break-even volume, and NeuroForge OS FIH capital/time acceleration.", "category": "economics"},
+    {"name": "bci_analyze_ip_fto", "description": "Analyze 2026 BCI patent clusters, Freedom-to-Operate (FTO) risk, design-around white-space, and provisional claim focus.", "category": "ip_fto"},
+    {"name": "bci_plan_supply_chain_and_glp", "description": "Generate cleanroom microfab/GMP BOM lead times, GLP large-animal CRO schedule, and clinical site readiness critical path.", "category": "supply_chain"},
+]
+
+
+def _call_dhf_and_receipt(args: Dict[str, Any]) -> Dict[str, Any]:
+    dhf = build_dhf_readiness_report(
+        device_name=str(args.get("device_name", "NeuroForge Device")),
+        modality=str(args.get("modality", "intracortical")),
+        device_class=str(args.get("device_class", "Class III")),
+        completed_artifacts=list(args.get("completed_artifacts", [])),
+    )
+    raw_zip, manifest = create_signed_receipt_zip(
+        startup_slug=str(args.get("startup_slug", "neuroforge-device")),
+        dossier_payload={"dhf_readiness": dhf},
+    )
+    verified = verify_signed_receipt_zip(raw_zip)
+    return {
+        "dhf_readiness": dhf,
+        "receipt_manifest": manifest,
+        "receipt_verified": verified["valid"],
+        "receipt_zip_b64_len": len(base64.b64encode(raw_zip)),
+    }
+
+
+_DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
+    "bci_check_shannon_stim": lambda a: evaluate_stimulation_safety(**a).to_dict(),
+    "bci_check_bioheat_iso14708": lambda a: evaluate_implant_bioheat(**a).to_dict(),
+    "bci_check_tfus_acoustics": lambda a: evaluate_tfus_protocol(**a).to_dict(),
+    "bci_check_td_fnirs_dtof": lambda a: evaluate_td_fnirs_dtof(**a).to_dict(),
+    "bci_check_biohybrid_dna": lambda a: evaluate_biohybrid_construct(**a).to_dict(),
+    "bci_check_cmos_afe": lambda a: evaluate_neural_afe(**a).to_dict(),
+    "bci_check_retinal_pv": lambda a: evaluate_retinal_pv_implant(**a).to_dict(),
+    "bci_check_ecog_surface": lambda a: evaluate_ecog_surface_array(**a).to_dict(),
+    "bci_signal_qc_and_manifest": lambda a: {
+        "qc": evaluate_signal_qc(
+            modality=a.get("modality", "intracortical"),
+            total_channels=int(a.get("total_channels", 128)),
+            bad_channels=int(a.get("bad_channels", 4)),
+        ).to_dict(),
+        "manifest": validate_neural_manifest(a.get("format", "NWB"), a.get("manifest", {})),
+        "latency": profile_edge_latency(a.get("latency_samples_ms", [11.0, 12.5, 14.0])),
+    },
+    "bci_audit_split_leakage": lambda a: audit_split_leakage(
+        a.get("train_records", []), a.get("test_records", []), mode=a.get("mode", "subject_disjoint")
+    ),
+    "bci_evaluate_pccp_decoder": lambda a: evaluate_pccp_decoder_update(**a).to_dict(),
+    "bci_dhf_and_signed_receipt": _call_dhf_and_receipt,
+    "bci_generate_qsub_sap": lambda a: generate_qsub_and_sap(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
+        device_class=str(a.get("device_class", "Class III")),
+        indication=str(a.get("indication", "Severe neurological restoration")),
+    ),
+    "bci_compute_icc_reliability": lambda a: (
+        compute_icc_2_1(a["ratings_matrix"]) if "ratings_matrix" in a else run_modality_benchmark(str(a.get("modality", "td-fnirs")))
+    ),
+    "bci_record_papercut": lambda a: _MCP_PAPERCUTS.record_papercut(
+        startup_slug=str(a.get("startup_slug", "spikelink-os")),
+        category=str(a.get("category", "physics_safety")),
+        symptom=str(a.get("symptom", "Operational friction captured")),
+        rule_predicate=str(a.get("rule_predicate", "")),
+        promote=bool(a.get("promote", True)),
+    ),
+    "bci_simulate_neural_epoch": lambda a: simulate_neural_epoch(
+        modality=str(a.get("modality", "intracortical")),
+        n_samples=int(a.get("n_samples", 120)),
+        inject_artifact=bool(a.get("inject_artifact", False)),
+    ),
+    "bci_model_unit_economics": lambda a: model_bci_unit_economics(
+        modality=str(a.get("modality", "intracortical")),
+        annual_fixed_opex_m=float(a.get("annual_fixed_opex_m", 6.0)),
+        target_patients_yr3=int(a.get("target_patients_yr3", 500)),
+    ),
+    "bci_analyze_ip_fto": lambda a: analyze_bci_ip_fto(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
+        custom_moat=str(a.get("custom_moat", "")),
+    ),
+    "bci_plan_supply_chain_and_glp": lambda a: plan_bci_supply_chain(
+        device_name=str(a.get("device_name", "NeuroForge Device")),
+        modality=str(a.get("modality", "intracortical")),
+    ),
+}
+
+
+def list_mcp_tools() -> Dict[str, Any]:
+    return {"protocol": "mcp-1.0", "server": "neuroforge-bci-mcp", "tool_count": len(MCP_TOOL_SPECS), "tools": MCP_TOOL_SPECS, "nfm_catalog": NFM_CATALOG}
+
+
+def call_mcp_tool(tool_name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    if tool_name not in _DISPATCH:
+        raise ValueError(f"Unknown MCP tool '{tool_name}'. Available: {', '.join(_DISPATCH)}")
+    return {"tool": tool_name, "ok": True, "result": _DISPATCH[tool_name](arguments or {})}
+
+
+if __name__ == "__main__":
+    print(json.dumps(list_mcp_tools(), indent=2))

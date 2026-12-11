@@ -1,0 +1,258 @@
+"""BCIFactoryBench — Deterministic Verification Suite for NeuroForge OS (All 8 Startups + MCP + Live Gateway)."""
+from __future__ import annotations
+
+import http.client
+import io
+import json
+import os
+import sys
+import tempfile
+import threading
+import zipfile
+from pathlib import Path
+
+FACTORY_ROOT = Path(__file__).resolve().parents[1]
+if str(FACTORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(FACTORY_ROOT))
+
+from packages.bci_physics import (
+    evaluate_biohybrid_construct,
+    evaluate_ecog_surface_array,
+    evaluate_implant_bioheat,
+    evaluate_neural_afe,
+    evaluate_retinal_pv_implant,
+    evaluate_stimulation_safety,
+    evaluate_td_fnirs_dtof,
+    evaluate_tfus_protocol,
+)
+from packages.bci_signals import audit_split_leakage, evaluate_signal_qc, profile_edge_latency, validate_neural_manifest
+from packages.bci_decoders import evaluate_pccp_decoder_update
+from packages.bci_regulatory import build_dhf_readiness_report, create_signed_receipt_zip, verify_signed_receipt_zip
+from packages.bci_mcp import call_mcp_tool, list_mcp_tools
+from gateway import build_gateway_server
+
+
+def test_physics_safety_gates() -> None:
+    # 1. Shannon stimulation safety
+    assert evaluate_stimulation_safety(30.0, 200.0, 1200.0, material="SIROF", biphasic_balanced=True).safe is True
+    assert evaluate_stimulation_safety(800.0, 500.0, 400.0, material="PtIr", biphasic_balanced=False).safe is False
+
+    # 2. Pennes bioheat ISO 14708-3 (<2.0 C)
+    safe_heat = evaluate_implant_bioheat(25.0, 10.0, 4.5)
+    assert safe_heat.safe is True and safe_heat.steady_state_delta_t_c < 2.0
+    assert evaluate_implant_bioheat(400.0, 150.0, 2.0).safe is False
+
+    # 3. tFUS acoustic MI & TI
+    safe_tfus = evaluate_tfus_protocol(0.5, 0.85, 5.0, skull_thickness_mm=6.5)
+    assert safe_tfus.safe is True and safe_tfus.mechanical_index <= 1.9 and safe_tfus.ispta_mw_cm2 <= 720.0
+    assert evaluate_tfus_protocol(0.5, 12.0, 60.0, skull_thickness_mm=5.0).safe is False
+
+    # 4. TD-fNIRS DTOF (NeuroFlow)
+    safe_opt = evaluate_td_fnirs_dtof(rho_mm=30.0, laser_power_mw_cm2=120.0)
+    assert safe_opt.safe is True and safe_opt.m1_mean_tof_ns > 0.5
+    assert evaluate_td_fnirs_dtof(rho_mm=30.0, laser_power_mw_cm2=350.0).safe is False
+
+    # 5. Biohybrid / Sonogenetics DNA biosecurity gate
+    assert evaluate_biohybrid_construct("ATGGCTAGCAAAGGTGAAGAACTGTTCACC", mutation_ddg_kcal_mol=-0.5).safe is True
+    disguised = evaluate_biohybrid_construct("ATGGCTYNNRAA", mutation_ddg_kcal_mol=3.2)
+    assert disguised.safe is False and "Y" in disguised.ambiguous_bases_found
+
+    # 6. Implantable CMOS AFE coupled to bioheat
+    assert evaluate_neural_afe(channels=1024, bias_current_ua=1.8).safe is True
+
+    # 7. Subretinal Photovoltaic (Science PRIMA archetype)
+    assert evaluate_retinal_pv_implant(nir_irradiance_mw_mm2=3.5, duty_cycle_pct=15.0).safe is True
+    assert evaluate_retinal_pv_implant(nir_irradiance_mw_mm2=25.0, duty_cycle_pct=50.0).safe is False
+
+    # 8. Thin-Film Subdural ECoG (Precision Neuroscience archetype)
+    assert evaluate_ecog_surface_array(film_thickness_um=12.0, site_pitch_um=400.0).safe is True
+    assert evaluate_ecog_surface_array(film_thickness_um=60.0, site_pitch_um=2000.0).safe is False
+
+
+def test_signals_and_anti_leakage() -> None:
+    assert evaluate_signal_qc("intracortical", total_channels=128, bad_channels=5, median_impedance_kohm=45.0).passed is True
+    assert evaluate_signal_qc("td-fnirs", total_channels=64, bad_channels=20, cardiac_snr_db=1.2).passed is False
+    assert audit_split_leakage(
+        [{"subject_id": "S01", "session_id": "d1"}],
+        [{"subject_id": "S02", "session_id": "d1"}],
+        mode="subject_disjoint",
+    )["leakage_free"] is True
+    assert audit_split_leakage(
+        [{"subject_id": "S01", "session_id": "d1"}],
+        [{"subject_id": "S01", "session_id": "d2"}],
+        mode="subject_disjoint",
+    )["leakage_free"] is False
+    assert profile_edge_latency([9.5, 11.0, 12.4, 14.1, 15.2], budget_p95_ms=20.0)["within_budget"] is True
+    assert validate_neural_manifest(
+        "LSL",
+        {"stream_name": "SpikeBus", "stream_type": "Spikes", "channel_count": 1024, "nominal_srate_hz": 20000, "clock_offset_ms": 0.4},
+    )["valid"] is True
+
+
+def test_pccp_mcp_and_signed_receipt_tamper() -> None:
+    prom = evaluate_pccp_decoder_update("NDT3", "v2.0", 1.2, 8.0, 9.2, 14.0, safety_regressions=0)
+    assert prom.verdict == "promote" and prom.abstain_live_actuation is False
+    block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
+    assert block.verdict == "block" and block.abstain_live_actuation is True
+
+    # MCP 19-tool catalog & live dispatch + JSON-RPC 2.0 stdio handler test
+    catalog = list_mcp_tools()
+    assert catalog["tool_count"] == 19
+    mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
+    assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
+    qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
+    assert qsub_res["ok"] is True and qsub_res["result"]["statistical_power"]["recommended_sample_size_n"] >= 24
+    icc_res = call_mcp_tool("bci_compute_icc_reliability", {"modality": "td-fnirs"})
+    assert icc_res["ok"] is True and icc_res["result"]["longitudinal_icc"]["icc_2_1"] > 0.90
+    pc_res = call_mcp_tool("bci_record_papercut", {"startup_slug": "optineuro-icu", "category": "optical_qc", "symptom": "Motion spike during bedside movement"})
+    assert pc_res["ok"] is True and pc_res["result"]["status"] == "promoted_to_bench"
+    sim_res = call_mcp_tool("bci_simulate_neural_epoch", {"modality": "intracortical", "inject_artifact": False})
+    assert sim_res["ok"] is True and sim_res["result"]["qc"]["passed"] is True
+    econ_res = call_mcp_tool("bci_model_unit_economics", {"modality": "intracortical"})
+    assert econ_res["ok"] is True and econ_res["result"]["unit_economics"]["gross_margin_pct"] > 50.0
+    ip_res = call_mcp_tool("bci_analyze_ip_fto", {"device_name": "BioMerge Lab", "modality": "biohybrid"})
+    assert ip_res["ok"] is True and len(ip_res["result"]["design_around_whitespace"]) >= 2
+    sup_res = call_mcp_tool("bci_plan_supply_chain_and_glp", {"device_name": "SpikeLink OS", "modality": "intracortical"})
+    assert sup_res["ok"] is True and sup_res["result"]["estimated_pre_fih_critical_path_weeks"] > 20
+
+    from cli.bci_mcp_stdio import handle_jsonrpc_message
+    init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
+    list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+    assert len(list_resp["result"]["tools"]) == 19
+    call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
+    assert call_resp["result"]["isError"] is False
+
+    dhf = build_dhf_readiness_report("SpikeLink OS", "intracortical", "Class III", ["q_sub_pre_sub_minutes"])
+    raw_zip, _manifest = create_signed_receipt_zip("spikelink-os", {"dhf": dhf})
+    assert verify_signed_receipt_zip(raw_zip)["valid"] is True
+
+    tampered_buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(raw_zip), "r") as zin, zipfile.ZipFile(tampered_buf, "w") as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "dossier.json":
+                data = data[:-1] + (b" " if data[-1:] != b" " else b"\n")
+            zout.writestr(item, data)
+    assert verify_signed_receipt_zip(tampered_buf.getvalue())["valid"] is False
+
+    # Verify standalone offline CLI receipt verifier (valid -> exit 0, tampered -> exit 1)
+    from cli.bci_verify_receipt import main as verify_cli_main
+    with tempfile.TemporaryDirectory() as tmp:
+        good_zip = Path(tmp) / "good.zip"
+        bad_zip = Path(tmp) / "bad.zip"
+        good_zip.write_bytes(raw_zip)
+        bad_zip.write_bytes(tampered_buf.getvalue())
+        assert verify_cli_main([str(good_zip)]) == 0
+        assert verify_cli_main([str(bad_zip)]) == 1
+
+
+def test_live_single_entry_gateway() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["SF_DATA_DIR"] = tmp
+        os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
+        server, fleet = build_gateway_server("127.0.0.1", 0)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        def _req(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                payload = json.dumps(body).encode("utf-8") if body is not None else None
+                headers = {"Content-Type": "application/json"} if payload is not None else {}
+                conn.request(method, path, body=payload, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read().decode("utf-8")
+                return resp.status, json.loads(raw)
+            finally:
+                conn.close()
+
+        try:
+            st, health = _req("GET", "/health")
+            assert st == 200 and health["status"] == "ok" and health["apps_count"] == 8 and health["all_ledgers_valid"] is True
+
+            st, ops = _req("GET", "/bci-ops")
+            assert st == 200 and ops["apps_count"] == 8 and ops["mcp_tool_count"] == 19
+
+            st, mat = _req("GET", "/bci-ops/matrix")
+            assert st == 200 and mat["fleet_count"] == 8 and len(mat["matrix"]) == 8
+
+            # Hot-launch a brand-new 9th BCI startup live over HTTP with zero restart!
+            st, launched = _req(
+                "POST",
+                "/bci-ops/launch",
+                {
+                    "slug": "synapse-pulse",
+                    "name": "SynapsePulse BCI",
+                    "modality": "tfus",
+                    "default_physics_params": {"frequency_mhz": 0.5, "free_field_pnp_mpa": 0.85, "duty_cycle_pct": 5.0},
+                },
+            )
+            assert st == 200 and launched["launched"] is True and launched["fleet_count"] == 9
+            st, hot_meta = _req("GET", "/synapse-pulse/api/meta")
+            assert st == 200 and hot_meta["slug"] == "synapse-pulse"
+            st, hot_phys = _req("POST", "/synapse-pulse/api/physics/evaluate", {})
+            assert st == 200 and hot_phys["result"]["safe"] is True
+
+            st, pcs = _req("GET", "/bci-ops/papercuts")
+            assert st == 200 and pcs["promoted_review_rules"] >= 3
+            st, pc_new = _req("POST", "/bci-ops/papercuts", {"startup_slug": "spikelink-os", "category": "latency", "symptom": "Edge p95 spike > 20ms under thermal throttling"})
+            assert st == 200 and pc_new["summary"]["total_papercuts"] == pcs["total_papercuts"] + 1
+
+            # Verify /bci-ops/ui HTML Control Tower serves cleanly
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("GET", "/bci-ops/ui")
+            ui_resp = conn.getresponse()
+            ui_body = ui_resp.read().decode("utf-8")
+            conn.close()
+            assert ui_resp.status == 200 and "MCP Playground" in ui_body
+
+            # Probe MCP HTTP call
+            st, mcp_http = _req("POST", "/mcp/call", {"tool": "bci_check_ecog_surface", "arguments": {"film_thickness_um": 12.0}})
+            assert st == 200 and mcp_http["ok"] is True and mcp_http["result"]["safe"] is True
+
+            # Probe all 8 startups through single-entry /<slug>/api/meta, /api/physics/evaluate, /api/benchmarks/run & /dossier
+            for slug in sorted(fleet.keys()):
+                st, meta = _req("GET", f"/{slug}/api/meta")
+                assert st == 200 and meta["slug"] == slug
+                st, pres = _req("POST", f"/{slug}/api/physics/evaluate", {})
+                assert st == 200 and pres["result"]["safe"] is True, f"Gateway physics probe failed for {slug}: {pres}"
+                st, bres = _req("GET", f"/{slug}/api/benchmarks/run")
+                assert st == 200 and bres["longitudinal_icc"]["icc_2_1"] > 0.75
+                st, eres = _req("GET", f"/{slug}/api/economics/model")
+                assert st == 200 and eres["unit_economics"]["gross_margin_pct"] > 50.0
+                st, ires = _req("GET", f"/{slug}/api/ip/fto")
+                assert st == 200 and len(ires["design_around_whitespace"]) >= 2
+                st, sres = _req("GET", f"/{slug}/api/ops/supply-chain")
+                assert st == 200 and sres["estimated_pre_fih_critical_path_weeks"] >= 16
+                dconn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                dconn.request("GET", f"/{slug}/dossier")
+                dresp = dconn.getresponse()
+                dbody = dresp.read().decode("utf-8")
+                dconn.close()
+                assert dresp.status == 200 and "Printable Signed BCI Dossier" in dbody
+
+            # Test real multichannel CSV neural ingestion with SHA-256 provenance over HTTP
+            sample_csv = "ch1,ch2,ch3,ch4\n12.1,-4.2,8.3,1.5\n14.5,-2.1,6.4,2.8\n9.2,-6.8,11.2,0.4\n15.0,-1.0,7.9,3.1\n11.4,-3.5,9.1,1.9\n"
+            st, ing_ok = _req("POST", "/spikelink-os/api/signals/ingest", {"csv_text": sample_csv, "source_name": "dandi_sample.csv"})
+            assert st == 200 and ing_ok["qc"]["passed"] is True and len(ing_ok["dataset_sha256"]) == 64
+            bad_csv = "ch1,ch2\n0.0,1500.0\n0.0,1500.0\n0.0,1500.0\n0.0,1500.0\n0.0,1500.0\n"
+            st, ing_bad = _req("POST", "/spikelink-os/api/signals/ingest", {"csv_text": bad_csv, "source_name": "railed_flat.csv"})
+            assert st == 200 and ing_bad["qc"]["passed"] is False and len(ing_bad["bad_channels"]) == 2
+        finally:
+            server.shutdown()
+            server.server_close()
+            for entry in fleet.values():
+                entry["app"].ledger.close()
+
+
+def main() -> None:
+    test_physics_safety_gates()
+    test_signals_and_anti_leakage()
+    test_pccp_mcp_and_signed_receipt_tamper()
+    test_live_single_entry_gateway()
+    print("[PASS] BCIFactoryBench passed all 8 physics gates, CSV ingestion, IP/FTO, supply-chain/GLP, portfolio matrix, waveform sim, economics/CPT, signal QC, anti-leakage, PCCP, 19 MCP tools (HTTP+stdio), offline CLI verifier, and live 9-startup hot-launch gateway.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpikeLink OS — Live BCI Signal Desk Workbench</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #10172e; border-bottom: 1px solid #223055; flex-wrap: wrap; gap: 10px; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+    .card { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 18px; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1d2d50; color: #7dd3fc; }
+    .status-ok { background: #064e3b; color: #6ee7b7; }
+    .status-block { background: #7f1d1d; color: #fca5a5; }
+    button { background: #38bdf8; color: #08101f; border: 0; padding: 9px 13px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 8px; margin-top: 8px; font-size: 13px; }
+    button.danger { background: #f87171; color: #1f0909; }
+    button.ghost { background: #1e293b; color: #e2e8f0; }
+    textarea { width: 100%; box-sizing: border-box; background: #080d1a; color: #93c5fd; border: 1px solid #243257; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; min-height: 92px; }
+    pre { background: #080d1a; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; max-height: 240px; }
+    canvas { width: 100%; height: 190px; background: #060a14; border-radius: 10px; border: 1px solid #1e293b; display: block; margin-top: 10px; }
+    .hitl-row { background: #0b1224; border: 1px solid #243257; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    a { color: #7dd3fc; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>SpikeLink OS</strong> · Interactive BCI Signal Desk (intracortical)</div>
+    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">1. Pre-Flight Biophysical Safety Gate</h3>
+        <span id="phys-pill" class="status-pill">READY</span>
+      </div>
+      <canvas id="cortex-canvas" width="440" height="190"></canvas>
+      <p style="font-size:12px;color:#9fb0d4;margin:8px 0 4px;">Edit modality parameters (JSON) or test hard-block:</p>
+      <textarea id="phys-params">{
+  "current_ua": 30.0,
+  "pulse_width_us": 200.0,
+  "electrode_area_um2": 1200.0,
+  "material": "SIROF",
+  "biphasic_balanced": true,
+  "asic_power_mw": 22.0,
+  "rf_wireless_loss_mw": 8.0,
+  "housing_surface_area_cm2": 4.5
+}</textarea>
+      <div>
+        <button onclick="runPhysics(false)">Evaluate Parameters</button>
+        <button class="danger" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+      </div>
+      <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
+    </div>
+
+    <div class="card">
+      <h3>2. Clinician HITL Sign-Off Queue</h3>
+      <p style="font-size:13px;color:#9fb0d4;">Blocked physics runs &amp; high-drift PCCP holds route here for qualified sign-off logged to SHA-256 AuditLedger.</p>
+      <button class="ghost" onclick="loadHitl()">Refresh HITL Queue</button>
+      <div id="hitl-list">No pending HITL items yet. Trigger an unsafe block or high-drift PCCP update to test.</div>
+    </div>
+
+    <div class="card">
+      <h3>3. Live Neural Oscilloscope, Signal QC &amp; PCCP</h3>
+      <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
+      <div>
+        <button onclick="simWave(false)">Simulate Clean Epoch</button>
+        <button class="danger" onclick="simWave(true)">Inject Artifact Burst</button>
+        <button class="ghost" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
+        <button class="danger" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+      </div>
+      <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
+    </div>
+
+    <div class="card">
+      <h3>4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP</h3>
+      <p style="font-size:13px;color:#9fb0d4;">Live regulatory readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; EFS statistical power.</p>
+      <button onclick="loadDHF()">DHF Readiness</button>
+      <button class="ghost" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
+      <button class="ghost" onclick="loadEcon()">Unit Economics &amp; CPT</button>
+      <button class="ghost" onclick="loadIP()">IP / FTO White-Space</button>
+      <button class="ghost" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
+      <pre id="out-dhf">Loading regulatory readiness...</pre>
+    </div>
+  </div>
+  <script>
+    function drawCortex(safeState) {
+      const c = document.getElementById('cortex-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const color = safeState === null ? '#38bdf8' : (safeState ? '#34d399' : '#f87171');
+      // Draw MNI-152 axial cortical silhouette
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(220, 22); ctx.lineTo(220, 168);
+      ctx.strokeStyle = '#1e293b'; ctx.stroke();
+      // Target node + acoustic/optical/electrode field rings
+      const tx = 165, ty = 78;
+      for (let r = 14; r <= 42; r += 14) {
+        ctx.beginPath();
+        ctx.arc(tx, ty, r, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.55 - r * 0.008;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px monospace';
+      ctx.fillText('MNI-152 Target · Modality: intracortical', 14, 20);
+      ctx.fillStyle = color;
+      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'GATE: HARD-BLOCKED -> HITL'), 14, 178);
+    }
+    drawCortex(null);
+
+    async function runPhysics(unsafe) {
+      let payload = {};
+      if (unsafe) {
+        payload = { current_ua: 900, pulse_width_us: 800, biphasic_balanced: false, free_field_pnp_mpa: 12.0, duty_cycle_pct: 60.0, laser_power_mw_cm2: 450, dna_sequence: "ATGYNNCCGG", film_thickness_um: 65.0, nir_irradiance_mw_mm2: 25.0, channels: 8192, bias_current_ua: 15.0 };
+      } else {
+        try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
+      }
+      const r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+      const data = await r.json();
+      const safe = data.result && data.result.safe === true;
+      const pill = document.getElementById('phys-pill');
+      pill.textContent = safe ? 'SAFE' : 'BLOCKED';
+      pill.className = 'status-pill ' + (safe ? 'status-ok' : 'status-block');
+      drawCortex(safe);
+      document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
+      loadHitl();
+    }
+
+    function drawWave(samples, passed) {
+      const c = document.getElementById('wave-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = passed ? '#38bdf8' : '#f87171';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const maxv = Math.max(1.5, ...samples.map(Math.abs));
+      samples.forEach((v, i) => {
+        const x = (i / Math.max(1, samples.length - 1)) * c.width;
+        const y = c.height / 2 - (v / maxv) * (c.height * 0.42);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    async function simWave(injectArtifact) {
+      const r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
+      const data = await r.json();
+      drawWave(data.samples || [], data.qc && data.qc.passed);
+      document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
+    }
+
+    async function runQC() {
+      const r = await fetch('/api/signals/qc', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function runPCCP(drift, reg) {
+      const r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
+      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
+      loadHitl();
+    }
+
+    async function loadHitl() {
+      const r = await fetch('/api/hitl');
+      const data = await r.json();
+      const items = data.items || [];
+      const box = document.getElementById('hitl-list');
+      if (!items.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b;">Queue empty.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(it => `
+        <div class="hitl-row">
+          <div><strong>${it.title}</strong> <span class="status-pill">${it.status}</span></div>
+          <div style="color:#94a3b8;margin:4px 0;">${it.summary}</div>
+          ${it.status === 'pending' ? `<button onclick="decideHitl('${it.item_id}','approved')">Approve</button><button class="danger" onclick="decideHitl('${it.item_id}','rejected')">Reject</button>` : ''}
+        </div>`).join('');
+    }
+
+    async function decideHitl(id, status) {
+      await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
+      loadHitl();
+    }
+
+    async function loadDHF() {
+      const r = await fetch('/api/regulatory/dhf');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function loadQSub() {
+      const r = await fetch('/api/regulatory/qsub');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function loadEcon() {
+      const r = await fetch('/api/economics/model');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function loadIP() {
+      const r = await fetch('/api/ip/fto');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    async function loadSupply() {
+      const r = await fetch('/api/ops/supply-chain');
+      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+
+    loadDHF();
+    loadHitl();
+  </script>
+</body>
+</html>
