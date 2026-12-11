@@ -125,6 +125,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/hil" style="background:#065f46;color:#a7f3d0;">HIL Bench &amp; Cleanroom DHR</a>
       <a href="/bci-ops/prosthetics">Prosthetic Control &amp; 2026 Leaders</a>
       <a href="/bci-ops/twin">365-Day Patient Twin &amp; FHIR</a>
       <a href="/bci-ops/strategy">Surgical &amp; Fundraising Strategy</a>
@@ -135,7 +136,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/redteam/ui" style="background:#7f1d1d;color:#fecaca;">Red-Team Safety Gauntlet</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
       <a href="/deck">12-Slide Master Deck</a>
-      <a href="/mcp/tools">/mcp/tools (41 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (43 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -758,6 +759,99 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if method == "GET" and path == "/bci-ops/hil":
+                hil_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Bench-to-OR HIL &amp; Cleanroom DHR Gate</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.warn { background: #f87171; color: #1f0909; }
+  button.amber { background: #fbbf24; color: #1f1404; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #111931; border: 1px solid #243257; border-radius: 14px; padding: 16px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pass { background: #064e3b; color: #6ee7b7; }
+  .fail { background: #7f1d1d; color: #fecaca; }
+  canvas { width: 100%; height: 220px; background: #060a14; border: 1px solid #1e293b; border-radius: 10px; margin-top: 10px; display: block; }
+  pre { background: #060a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-size: 12px; max-height: 260px; overflow: auto; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>Bench-to-OR Hardware-in-the-Loop (HIL) &amp; Cleanroom DHR Command Center</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/matrix/ui">Portfolio Matrix</a> · Randles EIS (1Hz–100kHz) · Arrhenius Q10=2.0 5-Yr Soak · ISO/TS 10974 MRI · USP &lt;85&gt; CSF Endotoxin (&le;2.15 EU/device) · 21 CFR 820.184 DHR</p>
+  <div class="bar">
+    <button onclick="runScenario('nominal')">Run Nominal Intracortical Implant (PASS)</button>
+    <button class="warn" onclick="runScenario('delam_endotoxin')">Inject Delaminated Electrode + High CSF Endotoxin (BLOCK)</button>
+    <button class="amber" onclick="runScenario('gamma_cmos')">Inject GAMMA Sterilization on Active CMOS (BLOCK)</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>1. HIL Benchtop Gate (MCP #42) <span id="hil-badge" class="badge"></span></h3>
+      <canvas id="eis-canvas" width="520" height="220"></canvas>
+      <pre id="hil-out">Running nominal HIL verification...</pre>
+    </div>
+    <div class="panel">
+      <h3>2. Cleanroom &amp; 21 CFR 820.184 DHR Lot Release (MCP #43) <span id="dhr-badge" class="badge"></span></h3>
+      <pre id="dhr-out">Running nominal DHR verification...</pre>
+    </div>
+  </div>
+</div>
+<script>
+  function drawEis(sweep) {
+    const c = document.getElementById('eis-canvas');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!sweep || !sweep.length) return;
+    const maxZ = Math.max(100, ...sweep.map(p => p.z_mag_kohm));
+    const pad = 34;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    sweep.forEach((p, i) => {
+      const x = pad + (i / (sweep.length - 1)) * (c.width - pad * 2);
+      const y = c.height - pad - (p.z_mag_kohm / maxZ) * (c.height - pad * 2);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+    sweep.forEach((p, i) => {
+      const x = pad + (i / (sweep.length - 1)) * (c.width - pad * 2);
+      const y = c.height - pad - (p.z_mag_kohm / maxZ) * (c.height - pad * 2);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = '#34d399'; ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(p.freq_hz >= 1000 ? (p.freq_hz/1000)+'kHz' : p.freq_hz+'Hz', x - 16, c.height - 10);
+    });
+    ctx.fillText('EIS |Z(f)| Randles Bode Magnitude (kOhm)', pad, 18);
+  }
+  async function runScenario(kind) {
+    let hilArgs = { modality: 'intracortical', rs_kohm: 12.0, rct_kohm: 420.0, cdl_nf: 1.2, mri_rf_tip_delta_t_c: 1.35, patient_leakage_current_ua: 4.2 };
+    let dhrArgs = { device_name: 'SpikeLink-1024', lot_id: 'LOT-2026-Q4-001', modality: 'intracortical', sterilization_method: 'EO', endotoxin_eu_per_device: 0.45, particles_0_5um_per_m3: 1280 };
+    if (kind === 'delam_endotoxin') {
+      hilArgs.rs_kohm = 2100.0; hilArgs.mri_rf_tip_delta_t_c = 3.1;
+      dhrArgs.endotoxin_eu_per_device = 3.80;
+    } else if (kind === 'gamma_cmos') {
+      dhrArgs.sterilization_method = 'GAMMA';
+    }
+    const r1 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_run_hil_bench_verification', arguments: hilArgs }) });
+    const d1 = (await r1.json()).result;
+    dhrArgs.hil_bench_passed = d1.passed;
+    const r2 = await fetch('/mcp/call', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tool: 'bci_verify_cleanroom_dhr_release', arguments: dhrArgs }) });
+    const d2 = (await r2.json()).result;
+    drawEis(d1.eis_gate.sweep);
+    const hb = document.getElementById('hil-badge');
+    hb.className = 'badge ' + (d1.passed ? 'pass' : 'fail');
+    hb.textContent = d1.verdict;
+    const db = document.getElementById('dhr-badge');
+    db.className = 'badge ' + (d2.released ? 'pass' : 'fail');
+    db.textContent = d2.verdict;
+    document.getElementById('hil-out').textContent = JSON.stringify(d1, null, 2);
+    document.getElementById('dhr-out').textContent = JSON.stringify(d2, null, 2);
+  }
+  runScenario('nominal');
+</script></body></html>"""
+                self._send_bytes(200, hil_html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if method == "GET" and path == "/bci-ops/optimizer":
                 opt_html = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — Autonomous BCI Pareto Co-Design Studio</title>
@@ -876,7 +970,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>20</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>43</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

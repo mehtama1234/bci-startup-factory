@@ -27,6 +27,8 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
     if audit_path.is_file():
         audit_rows = json.loads(audit_path.read_text(encoding="utf-8")).get("results", [])
 
+    from packages.bci_mcp.server import MCP_TOOL_SPECS
+    mcp_tools_count = len(MCP_TOOL_SPECS)
     bci_pkgs = sorted(p.name for p in (FACTORY_ROOT / "packages").iterdir() if p.is_dir() and p.name.startswith("bci_"))
     table_rows = "\n".join(
         f"<tr><td><strong>{r['name']}</strong></td><td><code>{r['modality']}</code></td><td>{'PASS' if r['physics_safe'] else 'BLOCK'}</td><td>{r['wolpaw_itr_bpm']} b/m</td><td>{r['icc_2_1']}</td><td>{r['dhf_readiness_pct']}%</td><td>{r['gross_margin_pct']}%</td><td>{r['fih_months_saved']} mos</td><td><code>{r['dataroom_verified_docs']}/14</code></td></tr>"
@@ -69,7 +71,7 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
     <div class="kpis">
       <div class="kpi">Reference BCI Startups<strong>{len(audit_rows) or 8}</strong></div>
       <div class="kpi">Layer 3 BCI Packages<strong>{len(bci_pkgs)}</strong></div>
-      <div class="kpi">BCI MCP Tools<strong>41</strong></div>
+      <div class="kpi">BCI MCP Tools<strong>{mcp_tools_count}</strong></div>
       <div class="kpi">Signed Data Room Docs<strong>14 / Startup</strong></div>
     </div>
     <h2>Verified 8-Startup BCI Portfolio Snapshot</h2>
@@ -87,7 +89,7 @@ def build_static_showcase_site(output_dir: Path | None = None) -> Dict[str, Any]
         "schema": "neuroforge-static-showcase.v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "bci_packages_count": len(bci_pkgs),
-        "mcp_tools_count": 41,
+        "mcp_tools_count": mcp_tools_count,
         "startups_count": len(audit_rows) or 8,
         "files": ["index.html", "deck.html", "one-pager.html", "showcase_manifest.json", ".nojekyll"],
     }

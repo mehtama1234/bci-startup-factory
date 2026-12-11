@@ -161,6 +161,14 @@ class NeuroForgeClient:
         """Validate and replay an OpenNeuro/DANDI public neurotech dataset benchmark."""
         return self.call_tool("bci_replay_public_dataset_benchmark", dataset_id=dataset_id)["result"]
 
+    def run_hil_bench(self, modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Run Hardware-in-the-Loop (HIL) EIS, Arrhenius 5-yr soak, MRI, and IEC 60601-1 CF verification."""
+        return self.call_tool("bci_run_hil_bench_verification", modality=modality, **kwargs)["result"]
+
+    def verify_cleanroom_dhr(self, device_name: str = "SpikeLink-1024", modality: str = "intracortical", **kwargs: Any) -> Dict[str, Any]:
+        """Verify sterilization, CSF endotoxin (<=2.15 EU/device), ISO 14644-1 cleanroom, and 21 CFR 820.184 DHR release."""
+        return self.call_tool("bci_verify_cleanroom_dhr_release", device_name=device_name, modality=modality, **kwargs)["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

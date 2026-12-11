@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `33` Layer 3 BCI packages · `41` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `35` Layer 3 BCI packages · `43` MCP tools · `8` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -17,9 +17,11 @@
 - `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
+- `packages/bci_hil/` — `bench_verifier.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
 - `packages/bci_loops/` — `papercuts.py`
+- `packages/bci_manufacturing/` — `dhr_lot_release.py`
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_optimizer/` — `pareto.py`
@@ -39,7 +41,7 @@
 - `packages/bci_surgical/` — `trajectory.py`
 - `packages/bci_talent/` — `hiring.py`
 
-## 2. All 41 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 43 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -84,6 +86,8 @@
 | 39 | `bci_build_payer_evidence_dossier` | `payer_heor` | Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility. |
 | 40 | `bci_build_static_showcase_manifest` | `showcase` | Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager. |
 | 41 | `bci_replay_public_dataset_benchmark` | `datasets` | Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt. |
+| 42 | `bci_run_hil_bench_verification` | `hil_bench` | Run fail-closed Hardware-in-the-Loop (HIL) benchtop verification: Randles EIS sweep (1Hz-100kHz), Arrhenius Q10=2.0 5-yr aging, MIL-STD-883 helium leak, ISO/TS 10974 MRI safety, and IEC 60601-1 Type CF leakage. |
+| 43 | `bci_verify_cleanroom_dhr_release` | `manufacturing` | Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 8 Complete)
 

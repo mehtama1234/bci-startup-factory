@@ -50,6 +50,8 @@ from packages.bci_neuromod import verify_closed_loop_neuromod
 from packages.bci_payer import build_payer_evidence_dossier
 from packages.bci_showcase import build_static_showcase_site
 from packages.bci_datasets import replay_public_dataset_benchmark
+from packages.bci_hil import run_hil_bench_verification
+from packages.bci_manufacturing import verify_cleanroom_dhr_release
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -95,6 +97,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_build_payer_evidence_dossier", "description": "Compute 5-year net payer cost, ICER ($/QALY vs. $150K WTP), and CMS Medicare TCET/NTAP coverage eligibility.", "category": "payer_heor"},
     {"name": "bci_build_static_showcase_manifest", "description": "Generate a zero-backend GitHub Pages static showcase site/ bundle with live portfolio metrics, Master Deck, and 1-Pager.", "category": "showcase"},
     {"name": "bci_replay_public_dataset_benchmark", "description": "Validate OpenNeuro/DANDI public dataset schema (SNIRF/BIDS/NWB), audit zero subject leakage, and emit SHA-256 benchmark receipt.", "category": "datasets"},
+    {"name": "bci_run_hil_bench_verification", "description": "Run fail-closed Hardware-in-the-Loop (HIL) benchtop verification: Randles EIS sweep (1Hz-100kHz), Arrhenius Q10=2.0 5-yr aging, MIL-STD-883 helium leak, ISO/TS 10974 MRI safety, and IEC 60601-1 Type CF leakage.", "category": "hil_bench"},
+    {"name": "bci_verify_cleanroom_dhr_release", "description": "Verify BCI cleanroom ISO 14644-1 compliance, sterilization compatibility (EO/VHP vs. CMOS-damaging GAMMA/AUTOCLAVE), ISO 10993-7 residuals, strict CSF endotoxin (<=2.15 EU/device), and 21 CFR 820.184 DHR lot release.", "category": "manufacturing"},
 ]
 
 
@@ -284,6 +288,37 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_build_static_showcase_manifest": lambda _a: build_static_showcase_site(),
     "bci_replay_public_dataset_benchmark": lambda a: replay_public_dataset_benchmark(
         dataset_id=str(a.get("dataset_id", "openneuro_ds006545")),
+    ),
+    "bci_run_hil_bench_verification": lambda a: run_hil_bench_verification(
+        modality=str(a.get("modality", "intracortical")),
+        channel_count=int(a.get("channel_count", 1024)),
+        rs_kohm=float(a.get("rs_kohm", 12.0)),
+        rct_kohm=float(a.get("rct_kohm", 420.0)),
+        cdl_nf=float(a.get("cdl_nf", 1.2)),
+        soak_temp_c=float(a.get("soak_temp_c", 60.0)),
+        soak_days=float(a.get("soak_days", 371.0)),
+        daily_failure_rate_at_37c=float(a.get("daily_failure_rate_at_37c", 0.00004)),
+        helium_leak_rate_atm_cc_s=float(a.get("helium_leak_rate_atm_cc_s", 1.2e-8)),
+        mri_field_tesla=float(a.get("mri_field_tesla", 3.0)),
+        mri_rf_tip_delta_t_c=float(a.get("mri_rf_tip_delta_t_c", 1.35)),
+        mri_force_ratio_fm_fg=float(a.get("mri_force_ratio_fm_fg", 0.18)),
+        patient_leakage_current_ua=float(a.get("patient_leakage_current_ua", 4.2)),
+    ),
+    "bci_verify_cleanroom_dhr_release": lambda a: verify_cleanroom_dhr_release(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        lot_id=str(a.get("lot_id", "LOT-2026-Q4-001")),
+        modality=str(a.get("modality", "intracortical")),
+        csf_contacting=a.get("csf_contacting"),
+        sterilization_method=str(a.get("sterilization_method", "EO")),
+        sal_exponent=int(a.get("sal_exponent", -6)),
+        eo_residual_mg_per_device=float(a.get("eo_residual_mg_per_device", 0.85)),
+        ech_residual_mg_per_device=float(a.get("ech_residual_mg_per_device", 1.40)),
+        endotoxin_eu_per_device=float(a.get("endotoxin_eu_per_device", 0.45)),
+        cleanroom_iso_class=int(a.get("cleanroom_iso_class", 5)),
+        particles_0_5um_per_m3=int(a.get("particles_0_5um_per_m3", 1280)),
+        lot_units_built=int(a.get("lot_units_built", 24)),
+        lot_units_passed_qc=int(a.get("lot_units_passed_qc", 22)),
+        hil_bench_passed=bool(a.get("hil_bench_passed", True)),
     ),
 }
 
