@@ -414,6 +414,13 @@ def test_live_single_entry_gateway() -> None:
             dr_file.write_bytes(dr_bytes)
             assert verify_cli_main([str(dr_file)]) == 0
 
+            # Verify one-command Master 10-Gate Foundry CLI certificate exporter (JSON + printable HTML)
+            from cli.bci_master_audit import main as master_cli_main
+            cert_dir = Path(tmp) / "master_cert"
+            assert master_cli_main(["--goal", "Restore speech in ALS", "--name", "VoxForge BCI", "--rounds", "20", "--out-dir", str(cert_dir)]) == 0
+            assert (cert_dir / "master_foundry_certificate.json").is_file()
+            assert "MASTER_FOUNDRY_10_OF_10_PASS" in (cert_dir / "master_foundry_certificate.html").read_text(encoding="utf-8")
+
             # Test real multichannel CSV neural ingestion with SHA-256 provenance over HTTP
             sample_csv = "ch1,ch2,ch3,ch4\n12.1,-4.2,8.3,1.5\n14.5,-2.1,6.4,2.8\n9.2,-6.8,11.2,0.4\n15.0,-1.0,7.9,3.1\n11.4,-3.5,9.1,1.9\n"
             st, ing_ok = _req("POST", "/spikelink-os/api/signals/ingest", {"csv_text": sample_csv, "source_name": "dandi_sample.csv"})

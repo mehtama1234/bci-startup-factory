@@ -1,6 +1,6 @@
 # NeuroForge OS — Automated End-to-End BCI Fleet Audit Report
 
-> Generated automatically by `scripts/run_full_fleet_audit.py` on `2026-12-11T15:06:28.138404+00:00`.
+> Generated automatically by `scripts/run_full_fleet_audit.py` on `2026-12-11T17:42:11.832371+00:00`.
 > **Truth-in-Evidence Notice:** All metrics below are deterministic *in-silico* verifications executed against the live codebase — not physical lab data or FDA clearances.
 
 | Startup | Modality | Physics Gate | Wolpaw ITR | ICC(2,1) | DHF % | FDA 524B | Gross Margin | FIH Saved | EFS Pivotal Go | Signed Data Room |
