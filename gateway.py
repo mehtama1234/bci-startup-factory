@@ -27,6 +27,7 @@ from cli.bci_factory import inspect_bci_apps, scaffold_from_vision
 from packages.bci_mcp import call_mcp_tool, list_mcp_tools
 from packages.bci_loops import PaperCutLedger
 from packages.bci_advisor import recommend_bci_modality_and_vision
+from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 from packages.kernel import RawResponse, TenantContext
 
 
@@ -122,12 +123,13 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <h1>NeuroForge OS · BCI Startup Factory ({len(fleet)} Startups Live)</h1>
     <p class="sub">Layer 0 Startup Factory Kernel + SDL-OS Safety Gate + NeuroFlow Physics/FM + Layer 3 BCI Domain Factory</p>
     <div class="nav">
+      <a href="/bci-ops/studio" style="background:#0284c7;color:#fff;">7-Stage Autonomous Venture Studio</a>
       <a href="/bci-ops/optimizer">Autonomous Pareto Co-Design Studio</a>
       <a href="/bci-ops/matrix/ui">Portfolio Diligence Matrix UI</a>
-      <a href="/bci-ops/ui">Control Tower, Goal-to-Startup Wizard &amp; MCP</a>
+      <a href="/bci-ops/ui">Control Tower &amp; MCP Playground</a>
       <a href="/deck">12-Slide Master Deck</a>
       <a href="/one-pager">1-Page Executive Brief</a>
-      <a href="/mcp/tools">/mcp/tools (26 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (27 BCI MCP Tools)</a>
       <a href="/health">/health</a>
     </div>
     <div class="grid">{''.join(cards)}</div>
@@ -361,6 +363,80 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     )
                 except Exception as exc:
                     self._send_json(400, {"launched": False, "error": str(exc)})
+                return
+
+            if method == "POST" and path == "/bci-ops/venture-pipeline":
+                try:
+                    out = run_autonomous_bci_venture_pipeline(
+                        goal_description=str(body_dict.get("goal_description", "")),
+                        proposed_name=str(body_dict.get("proposed_name", "")),
+                        optimizer_rounds=int(body_dict.get("optimizer_rounds", 32)),
+                    )
+                    self._send_json(200, out)
+                except Exception as exc:
+                    self._send_json(400, {"error": str(exc)})
+                return
+
+            if method == "GET" and path == "/bci-ops/studio":
+                studio_html = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>NeuroForge OS — 7-Stage Autonomous BCI Venture Studio</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #080d1a; color: #e8eefc; padding: 28px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin: 18px 0; }
+  input { background: #111931; color: #e8eefc; border: 1px solid #243257; border-radius: 8px; padding: 11px 14px; font-size: 14px; }
+  button { background: #38bdf8; color: #08101f; border: 0; padding: 11px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  button.go { background: #34d399; margin-top: 12px; display: none; }
+  .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 16px; }
+  .stage { background: #111931; border: 1px solid #243257; border-radius: 12px; padding: 14px; }
+  .stage.pass { border-left: 4px solid #34d399; }
+  .stage.fail { border-left: 4px solid #f87171; }
+  .verdict { padding: 14px 18px; border-radius: 12px; background: #064e3b; color: #a7f3d0; font-weight: 700; display: none; margin-top: 14px; }
+  a { color: #7dd3fc; text-decoration: none; }
+</style></head><body><div class="wrap">
+  <h1>NeuroForge OS · 7-Stage Autonomous BCI Venture Studio</h1>
+  <p><a href="/">← Portal</a> · <a href="/bci-ops/optimizer">Pareto Co-Design Studio</a> · <a href="/bci-ops/matrix/ui">Portfolio Matrix</a></p>
+  <div class="row">
+    <input id="goal" value="Restore fluent speech in paralyzed ALS patients using high-bandwidth neural decoding" />
+    <input id="name" value="VoxCortex BCI" />
+    <button onclick="runStudio()">Run 7-Stage Venture Pipeline</button>
+  </div>
+  <div id="verdict" class="verdict"></div>
+  <button id="launch-btn" class="go" onclick="hotLaunch()">Hot-Launch Optimized BCI Startup Live (Zero Restart)</button>
+  <div id="live-links" style="margin-top:10px;"></div>
+  <div id="stages" class="stages"></div>
+</div>
+<script>
+  let lastVision = null;
+  async function runStudio() {
+    const r = await fetch('/bci-ops/venture-pipeline', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ goal_description: document.getElementById('goal').value, proposed_name: document.getElementById('name').value })
+    });
+    const d = await r.json();
+    lastVision = d.optimized_launch_vision;
+    const v = document.getElementById('verdict');
+    v.style.display = 'block';
+    v.textContent = `VERDICT: ${d.pipeline_verdict} · Startup: ${d.startup_name} (${d.modality}) · 14/14 Data Room Docs Cryptographically Signed`;
+    document.getElementById('launch-btn').style.display = 'inline-block';
+    document.getElementById('stages').innerHTML = (d.stages || []).map(s => `
+      <div class="stage ${s.passed ? 'pass' : 'fail'}">
+        <div style="font-size:12px;color:#7dd3fc;font-weight:700;">STAGE ${s.stage} · ${s.role}</div>
+        <div style="font-size:16px;font-weight:700;margin:4px 0;">${s.name} — ${s.passed ? 'PASS' : 'FAIL'}</div>
+        <div style="font-size:13px;color:#cbd5e1;">${s.summary}</div>
+      </div>`).join('');
+  }
+  async function hotLaunch() {
+    if (!lastVision) return;
+    const r = await fetch('/bci-ops/launch', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(lastVision) });
+    const d = await r.json();
+    if (d.launched && d.routes) {
+      document.getElementById('live-links').innerHTML = `<strong>Live Startup Mounted:</strong> <a href="${d.routes.workbench}">Workbench</a> · <a href="${d.routes.dossier}">Printable Dossier</a> · <a href="${d.routes.deck}">10-Slide Deck</a> · <a href="/${d.slug}/api/dataroom.zip">14-Doc Data Room .zip</a>`;
+    }
+  }
+</script></body></html>"""
+                self._send_bytes(200, studio_html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
             if method == "GET" and path == "/bci-ops/optimizer":

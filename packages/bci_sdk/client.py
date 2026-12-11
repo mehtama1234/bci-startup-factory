@@ -84,6 +84,15 @@ class NeuroForgeClient:
         """Run N-round safety-constrained Pareto co-design optimization."""
         return self.call_tool("bci_optimize_hardware_pareto", modality=modality, rounds=rounds)["result"]
 
+    def run_venture_pipeline(self, goal_description: str, name: str = "", optimizer_rounds: int = 32) -> Dict[str, Any]:
+        """Execute the full 7-stage Autonomous BCI Venture Studio pipeline."""
+        return self.call_tool(
+            "bci_run_autonomous_venture_pipeline",
+            goal_description=goal_description,
+            proposed_name=name,
+            optimizer_rounds=optimizer_rounds,
+        )["result"]
+
     @staticmethod
     def verify_receipt(zip_bytes_or_path: bytes | Path) -> Dict[str, Any]:
         return verify_signed_receipt_zip(zip_bytes_or_path)

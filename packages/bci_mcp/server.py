@@ -35,6 +35,7 @@ from packages.bci_clinical import simulate_efs_clinical_trial
 from packages.bci_ethics import audit_neurorights_and_ethics
 from packages.bci_advisor import recommend_bci_modality_and_vision
 from packages.bci_optimizer import optimize_bci_design_pareto
+from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -65,6 +66,7 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_neurorights_and_ethics", "description": "Audit neural data privacy (CA/CO statutes, EU AI Act High-Risk, HIPAA), cognitive mute switch, and post-trial explant escrow.", "category": "ethics"},
     {"name": "bci_recommend_modality_and_vision", "description": "Recommend optimal BCI modality, NFM, regulatory path, FIH budget, and a ready-to-launch vision spec from a plain-English goal.", "category": "advisor"},
     {"name": "bci_optimize_hardware_pareto", "description": "Run N-round safety-constrained hardware/stimulation/acoustic/optical co-design optimization and extract the non-dominated Pareto frontier.", "category": "optimizer"},
+    {"name": "bci_run_autonomous_venture_pipeline", "description": "Execute the full 7-stage Autonomous BCI Venture Studio pipeline from plain-English goal to Pareto-optimized launch vision & 14-doc signed Data Room.", "category": "venture_studio"},
 ]
 
 
@@ -186,6 +188,11 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_optimize_hardware_pareto": lambda a: optimize_bci_design_pareto(
         modality=str(a.get("modality", "intracortical")),
         rounds=int(a.get("rounds", 36)),
+    ),
+    "bci_run_autonomous_venture_pipeline": lambda a: run_autonomous_bci_venture_pipeline(
+        goal_description=str(a.get("goal_description", "Restore speech in ALS")),
+        proposed_name=str(a.get("proposed_name", "")),
+        optimizer_rounds=int(a.get("optimizer_rounds", 32)),
     ),
 }
 

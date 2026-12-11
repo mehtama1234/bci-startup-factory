@@ -1078,6 +1078,9 @@ def main(argv: List[str] | None = None) -> int:
     fv = sub.add_parser("from-vision", help="Generate a full BCI startup from a JSON vision spec")
     fv.add_argument("spec_path", type=Path)
     fv.add_argument("--output-dir", type=Path, default=None)
+    vn = sub.add_parser("venture", help="Run the 7-stage Autonomous BCI Venture Studio pipeline from a plain-English goal")
+    vn.add_argument("goal", type=str)
+    vn.add_argument("--name", type=str, default="")
 
     args = parser.parse_args(argv)
     if args.cmd == "list":
@@ -1088,6 +1091,13 @@ def main(argv: List[str] | None = None) -> int:
         out = scaffold_from_vision(args.spec_path, args.output_dir)
         print(f"Scaffolded BCI startup at {out}")
         return 0
+    if args.cmd == "venture":
+        if str(FACTORY_ROOT) not in sys.path:
+            sys.path.insert(0, str(FACTORY_ROOT))
+        from packages.bci_pipeline import run_autonomous_bci_venture_pipeline
+        res = run_autonomous_bci_venture_pipeline(args.goal, proposed_name=args.name)
+        print(json.dumps(res, indent=2))
+        return 0 if res["all_stages_passed"] else 1
     return 1
 
 
