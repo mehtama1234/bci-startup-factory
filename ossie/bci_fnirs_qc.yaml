@@ -1,0 +1,26 @@
+version: "1.0"
+standard: "apache-ossie"
+model: "bci_fnirs_qc"
+domain: "bci"
+owner: "neuroforge-lead@bci.local"
+base_table: "fact_fnirs_sessions"
+freshness_column: "updated_at"
+
+dimensions:
+  headset_rev:
+    sql: "fact_fnirs_sessions.headset_rev"
+    type: "string"
+  org_id:
+    sql: "fact_fnirs_sessions.org_id"
+    type: "string"
+    rls_key: true
+
+default_filters:
+  - name: "snirf_qc_passed_only"
+    sql: "fact_fnirs_sessions.snirf_qc_pass = 1"
+
+metrics:
+  mean_icc_reliability:
+    description: "Mean ICC(2,1) test-retest reliability across SNIRF QC-passing TD-fNIRS DTOF sessions."
+    sql: "ROUND(AVG(fact_fnirs_sessions.icc_2_1), 4)"
+    unit: "ICC"
