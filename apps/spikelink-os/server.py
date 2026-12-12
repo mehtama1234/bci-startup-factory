@@ -202,6 +202,12 @@ def build_app() -> FactoryAppServer:
 
     def api_signals_qc(body: Dict[str, Any], _ctx: Any, _q: Any):
         body = body or {}
+        try:
+            return _signals_qc(body)
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_signal_params", "detail": str(exc)}
+
+    def _signals_qc(body: Dict[str, Any]):
         qc = evaluate_signal_qc(
             modality=str(body.get("modality", STARTUP_META["modality"])),
             total_channels=int(body.get("total_channels", 128)),
@@ -233,6 +239,12 @@ def build_app() -> FactoryAppServer:
 
     def api_pccp(body: Dict[str, Any], ctx: Any, _q: Any):
         body = body or {}
+        try:
+            return _pccp(body, ctx)
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": "invalid_pccp_params", "detail": str(exc)}
+
+    def _pccp(body: Dict[str, Any], ctx: Any):
         verdict = evaluate_pccp_decoder_update(
             model_id=str(body.get("model_id", STARTUP_META["nfm_id"])),
             candidate_version=str(body.get("candidate_version", "v2.1-adapt")),

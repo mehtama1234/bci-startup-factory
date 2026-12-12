@@ -61,6 +61,20 @@ def run_tests() -> None:
             for bad in ({"current_ua": 0}, {"current_ua": "abc"}):
                 st, body, _ct = req("POST", "/spikelink-os/api/physics/evaluate", bad)
                 assert st == 400 and json.loads(body)["error"] == "invalid_physics_params", (bad, st, body)
+            # 6. Checks 2-4: signal QC, decoder PCCP and DHF readiness answer live, and fail closed on bad input
+            for route in ("r-signal", "r-decoder", "r-dossier"):
+                assert f'id="{route}"' in page, route
+            st, body, _ct = req("POST", "/spikelink-os/api/signals/qc", {})
+            j = json.loads(body)
+            assert st == 200 and {"qc", "manifest", "latency"} <= set(j), j
+            st, body, _ct = req("POST", "/spikelink-os/api/decoders/pccp", {})
+            assert st == 200 and "verdict" in json.loads(body)
+            st, body, _ct = req("GET", "/spikelink-os/api/regulatory/dhf")
+            assert st == 200 and "standards_breakdown" in json.loads(body)
+            st, body, _ct = req("POST", "/spikelink-os/api/signals/qc", {"bad_channels": "x"})
+            assert st == 400 and json.loads(body)["error"] == "invalid_signal_params", (st, body)
+            st, body, _ct = req("POST", "/spikelink-os/api/decoders/pccp", {"drift_zscore": "x"})
+            assert st == 400 and json.loads(body)["error"] == "invalid_pccp_params", (st, body)
             print("[PASS] S2S UX smoke suite")
         finally:
             server.shutdown()
