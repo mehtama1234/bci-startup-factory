@@ -1,0 +1,71 @@
+"""S2S UX smoke suite: the ux/ front end is served by the gateway and its simulator endpoint fails closed."""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+FACTORY_ROOT = Path(__file__).resolve().parents[1]
+if str(FACTORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(FACTORY_ROOT))
+
+
+def run_tests() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["SF_DATA_DIR"] = tmp
+        os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
+        from gateway import build_gateway_server
+
+        server, _fleet = build_gateway_server("127.0.0.1", 0)
+        port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def req(method: str, path: str, body: dict | None = None) -> tuple[int, bytes, str]:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                data = json.dumps(body).encode("utf-8") if body is not None else None
+                conn.request(method, path, body=data, headers={"Content-Type": "application/json"} if data else {})
+                r = conn.getresponse()
+                return r.status, r.read(), r.getheader("Content-Type", "")
+            finally:
+                conn.close()
+
+        try:
+            # 1. Page and self-hosted fonts
+            st, html, ct = req("GET", "/ux/")
+            assert st == 200 and ct.startswith("text/html"), (st, ct)
+            page = html.decode("utf-8")
+            assert "fonts.googleapis.com" not in page, "fonts must be self-hosted"
+            assert "/spikelink-os/api/physics/evaluate" in page
+            for route in ("r-home", "r-gate", "r-evidence", "r-docs", "r-deck", "r-pilot", "r-test", "r-not-found"):
+                assert f'id="{route}"' in page, route
+            st, _b, ct = req("GET", "/ux/fonts/fraunces-latin-400-normal.woff2")
+            assert st == 200 and ct == "font/woff2", (st, ct)
+            # 2. No path traversal out of ux/
+            st, _b, _ct = req("GET", "/ux/../gateway.py")
+            assert st == 404, st
+            st, _b, _ct = req("GET", "/ux/%2e%2e/gateway.py")
+            assert st == 404, st
+            # 3. Populated: the SpikeLink reference spec holds
+            st, body, _ct = req("POST", "/spikelink-os/api/physics/evaluate", {"current_ua": 30, "pulse_width_us": 200, "electrode_area_um2": 1200, "material": "SIROF", "biphasic_balanced": True})
+            res = json.loads(body)["result"]
+            assert st == 200 and res["safe"] is True and res["stimulation"]["estimated_voltage_v"] == 0.54, res
+            # 4. Flips: 34 uA crosses the SIROF water window
+            st, body, _ct = req("POST", "/spikelink-os/api/physics/evaluate", {"current_ua": 34})
+            assert st == 200 and json.loads(body)["result"]["safe"] is False
+            # 5. Error state: invalid input is a readable 400, not a dropped connection
+            for bad in ({"current_ua": 0}, {"current_ua": "abc"}):
+                st, body, _ct = req("POST", "/spikelink-os/api/physics/evaluate", bad)
+                assert st == 400 and json.loads(body)["error"] == "invalid_physics_params", (bad, st, body)
+            print("[PASS] S2S UX smoke suite")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    run_tests()

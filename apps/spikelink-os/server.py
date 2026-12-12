@@ -175,7 +175,11 @@ def build_app() -> FactoryAppServer:
 
     def api_physics(body: Dict[str, Any], ctx: Any, _q: Any):
         merged = {**STARTUP_META["default_physics_params"], **(body or {})}
-        result = run_modality_physics(STARTUP_META["modality"], merged)
+        try:
+            result = run_modality_physics(STARTUP_META["modality"], merged)
+        except (TypeError, ValueError) as exc:
+            # Fail closed with a readable 400 instead of dropping the connection.
+            return 400, {"error": "invalid_physics_params", "detail": str(exc)}
         decision = policy.evaluate({"physics_safe": result["safe"]})
         ledger.append(
             tenant_id=ctx.tenant_id,

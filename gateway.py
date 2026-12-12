@@ -311,6 +311,19 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
+            # S2S UX: static single-page front end in ux/ (simulator calls /spikelink-os/api/physics/evaluate)
+            if method == "GET" and (path == "/ux" or path.startswith("/ux/")):
+                ux_root = (FACTORY_ROOT / "ux").resolve()
+                rel = path[len("/ux"):].lstrip("/") or "index.html"
+                target = (ux_root / rel).resolve()
+                if ux_root in target.parents or target == ux_root / "index.html":
+                    if target.is_file():
+                        ctypes = {".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
+                        self._send_bytes(200, target.read_bytes(), ctypes.get(target.suffix, "application/octet-stream"))
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
+                return
+
             if method == "GET" and path == "/deck":
                 deck_file = FACTORY_ROOT / "docs" / "NEUROFORGE_DECK.html"
                 if deck_file.is_file():
