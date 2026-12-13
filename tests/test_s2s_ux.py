@@ -75,6 +75,32 @@ def run_tests() -> None:
             assert st == 400 and json.loads(body)["error"] == "invalid_signal_params", (st, body)
             st, body, _ct = req("POST", "/spikelink-os/api/decoders/pccp", {"drift_zscore": "x"})
             assert st == 400 and json.loads(body)["error"] == "invalid_pccp_params", (st, body)
+            from packages.bci_decoders import NFM_CATALOG
+
+            # 7. Startup sheets: one page per startup in visions/ with an app folder, linked from the index
+            visions = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((FACTORY_ROOT / "visions").glob("*.json"))]
+            slugs = [v["slug"] for v in visions if (FACTORY_ROOT / "apps" / v["slug"] / "server.py").is_file()]
+            st, _b, _ct = req("GET", "/s2s")
+            assert st == 301, st
+            st, body, ct = req("GET", "/s2s/")
+            index = body.decode("utf-8")
+            assert st == 200 and ct.startswith("text/html") and index.count("<h1") == 1, (st, ct)
+            st, body, _ct = req("GET", "/s2s/api/startups.json")
+            assert st == 200 and sorted(x["slug"] for x in json.loads(body)["startups"]) == sorted(slugs)
+            for slug in slugs:
+                assert f'href="startups/{slug}.html"' in index, slug
+                st, body, _ct = req("GET", f"/s2s/startups/{slug}.html")
+                sheet = body.decode("utf-8")
+                assert st == 200 and f"/{slug}/api/regulatory/dhf" in sheet, slug
+                for word in (*NFM_CATALOG, "NeuroFlow", "SDL-OS", "fonts.googleapis.com"):
+                    assert word not in sheet, (slug, word)
+            st, body, _ct = req("GET", "/s2s/evidence.html")
+            assert st == 200 and "gateway.py:" in body.decode("utf-8")
+            for bad in ("/s2s/startups/nope.html", "/s2s/assets/../../gateway.py", "/s2s/assets/%2e%2e/site.py"):
+                st, _b, _ct = req("GET", bad)
+                assert st == 404, (bad, st)
+            st, _b, ct = req("GET", "/s2s/assets/fonts/fraunces-latin-400-normal.woff2")
+            assert st == 200 and ct == "font/woff2", (st, ct)
             print("[PASS] S2S UX smoke suite")
         finally:
             server.shutdown()

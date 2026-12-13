@@ -24,7 +24,7 @@
 # 1. Run BCIFactoryBench + all 9 BCI startup E2E suites + the UX smoke suite (11 suites)
 python verify_bci_factory.py
 
-# 2. Launch the Unified Control Tower Gateway (9 startups + 24 UIs + 82 MCP tools on :8200; S2S UX at /ux)
+# 2. Launch the Unified Control Tower Gateway (9 startups + 24 UIs + 82 MCP tools on :8200; S2S UX at /ux, one sheet per startup at /s2s/)
 python run_neuroforge.py
 
 # 3. Export a complete Investor Pitch-Room (HTML + JSON) or 10-Gate Master Certificate
