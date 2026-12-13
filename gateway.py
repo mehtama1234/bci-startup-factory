@@ -183,11 +183,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 104 Layer 3 BCI Packages (112 MCP Tools, 50-Company 5-Wave Neurotech Universe, Hypoglossal Apnea, Paired-VNS Stroke, Directional DBS, eTNS/REN, VR-FES, Multi-Tenant Auth & Async Compute).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 110 Layer 3 BCI Packages (118 MCP Tools, 60-Company 6-Wave Galaxy, Rapid ICU EEG, Neuropixels Spike Sorting, HD-tCS FEM, FDA Wellness Guard, CNS Micro-Robots, Multi-Tenant Auth & Async Compute).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/wave6-galaxy">60-Company Galaxy (110 Pkgs · 118 Tools)</a>
       <a class="primary" href="/bci-ops/wave5-universe">50-Company Universe (104 Pkgs · 112 Tools)</a>
       <a class="primary" href="/bci-ops/wave4-frontier">Wave 4 Frontier (BBB/V1/40-Co)</a>
       <a class="primary" href="/bci-ops/wave3-century">100-Tool Century Console (Wave 3)</a>
@@ -226,7 +227,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (112 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (118 BCI MCP Tools)</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
     </div>
@@ -417,6 +418,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 w5_file = FACTORY_ROOT / "docs" / "WAVE5_UNIVERSE.html"
                 if w5_file.is_file():
                     self._send_bytes(200, w5_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/wave6-galaxy":
+                w6_file = FACTORY_ROOT / "docs" / "WAVE6_GALAXY.html"
+                if w6_file.is_file():
+                    self._send_bytes(200, w6_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/metrics":
@@ -2159,7 +2166,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>112</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>118</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

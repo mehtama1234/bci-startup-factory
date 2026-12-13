@@ -121,6 +121,12 @@ from packages.bci_directional_dbs import verify_directional_dbs_steering
 from packages.bci_cranial_ren import verify_cranial_etns_and_ren
 from packages.bci_vr_neurorehab import verify_vr_fes_clinic_fleet
 from packages.bci_universe_50 import certify_50_company_universe
+from packages.bci_rapid_icu_eeg import verify_rapid_icu_eeg_triage
+from packages.bci_spike_sorting import verify_hd_probe_spike_sorting
+from packages.bci_hdtcs_fem import verify_hdtcs_efield_montage
+from packages.bci_wellness_claims import audit_wellness_vs_device_claims
+from packages.bci_cns_microrobot import verify_cns_microrobot_delivery
+from packages.bci_galaxy_60 import certify_60_company_galaxy
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -237,6 +243,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_cranial_etns_and_ren", "description": "Verify NeuroSigma/Cefaly/Theranica-class pediatric ADHD eTNS & migraine REN dermal current density, nocturnal adherence, and Class II clinical responder rate.", "category": "cranial_ren"},
     {"name": "bci_verify_vr_fes_clinic_fleet", "description": "Verify g.tec recoveriX/MindMaze/Bitbrain-class VR+FES clinical EEG-BCI latency (<=20 ms), FES artifact rejection, and multi-patient therapist clinic ROI.", "category": "vr_neurorehab"},
     {"name": "bci_certify_50_company_universe", "description": "Emit the SHA-256 signed 50-Company Neurotech Universe & 100+ Package Centennial Certificate across all 5 waves, 104 packages, 112 MCP tools, and 14 startups.", "category": "universe_50"},
+    {"name": "bci_verify_rapid_icu_eeg_triage", "description": "Verify Ceribell/Zeto/Epitel-class point-of-care ICU EEG setup speed (<=6 min), NCSE sensitivity (>=90%), false-alarm rate (<=0.5/hr), and hospital transfer savings.", "category": "rapid_icu_eeg"},
+    {"name": "bci_verify_hd_probe_spike_sorting", "description": "Verify Neuropixels/Open Ephys/Ripple-class silicon-probe spike sorting (ISI <=1.5%, presence >=0.85, drift <=15 um) and zero-drop DMA telemetry.", "category": "spike_sorting"},
+    {"name": "bci_verify_hdtcs_efield_montage", "description": "Verify Neuroelectrics/Soterix-class HD-tCS MRI-FEM cortical E-field (0.25-2.0 V/m), focality ratio (>=2.0x), and per-electrode/total current caps.", "category": "hdtcs_fem"},
+    {"name": "bci_audit_wellness_vs_device_claims", "description": "Audit Muse/Humm/Halo-class consumer neuro-wearable marketing copy against FDA General Wellness vs. regulated medical-device claim boundaries.", "category": "wellness_claims"},
+    {"name": "bci_verify_cns_microrobot_delivery", "description": "Verify Bionaut/MagnebotiX-class magnetically-guided CNS micro-robot propulsion speed (<=2 mm/s), tracking error (<=0.5 mm), tissue shear, and retrieval.", "category": "cns_microrobot"},
+    {"name": "bci_certify_60_company_galaxy", "description": "Emit the SHA-256 signed 60-Company Neurotech Galaxy Certificate across all 6 waves, 110 bci_* packages, 118 MCP tools, and 15 flagship startups.", "category": "galaxy_60"},
 ]
 
 
@@ -975,6 +987,45 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         clinic_cost_per_session_usd=float(a.get("clinic_cost_per_session_usd", 72.0)),
     ),
     "bci_certify_50_company_universe": lambda _a: certify_50_company_universe(),
+    "bci_verify_rapid_icu_eeg_triage": lambda a: verify_rapid_icu_eeg_triage(
+        device_name=str(a.get("device_name", "RapidEEG-ICU10")),
+        setup_to_signal_minutes=float(a.get("setup_to_signal_minutes", 4.2)),
+        ncse_sensitivity_pct=float(a.get("ncse_sensitivity_pct", 94.0)),
+        false_alarms_per_hour=float(a.get("false_alarms_per_hour", 0.25)),
+        nurse_usability_pass_pct=float(a.get("nurse_usability_pass_pct", 96.0)),
+        avoided_icu_transfers_per_yr=int(a.get("avoided_icu_transfers_per_yr", 42)),
+    ),
+    "bci_verify_hd_probe_spike_sorting": lambda a: verify_hd_probe_spike_sorting(
+        probe_name=str(a.get("probe_name", "NeuroPixel-384x4")),
+        channel_count=int(a.get("channel_count", 1536)),
+        sample_rate_hz=int(a.get("sample_rate_hz", 30000)),
+        isi_violation_pct=float(a.get("isi_violation_pct", 0.85)),
+        unit_presence_ratio=float(a.get("unit_presence_ratio", 0.94)),
+        residual_drift_um=float(a.get("residual_drift_um", 6.5)),
+        dma_packet_drop_pct=float(a.get("dma_packet_drop_pct", 0.0)),
+    ),
+    "bci_verify_hdtcs_efield_montage": lambda a: verify_hdtcs_efield_montage(
+        system_name=str(a.get("system_name", "StarMontage-HD32")),
+        active_channels=int(a.get("active_channels", 8)),
+        target_efield_v_m=float(a.get("target_efield_v_m", 0.48)),
+        off_target_efield_v_m=float(a.get("off_target_efield_v_m", 0.14)),
+        max_single_electrode_ma=float(a.get("max_single_electrode_ma", 1.6)),
+        total_injected_current_ma=float(a.get("total_injected_current_ma", 3.4)),
+    ),
+    "bci_audit_wellness_vs_device_claims": lambda a: audit_wellness_vs_device_claims(
+        product_name=str(a.get("product_name", "FocusHalo Consumer EEG")),
+        intended_tier=str(a.get("intended_tier", "general_wellness")),
+        marketing_copy=str(a.get("marketing_copy", "Supports calm focus, mindfulness practice, and everyday relaxation habits.")),
+    ),
+    "bci_verify_cns_microrobot_delivery": lambda a: verify_cns_microrobot_delivery(
+        robot_name=str(a.get("robot_name", "Bionaut-M1")),
+        propulsion_speed_mm_s=float(a.get("propulsion_speed_mm_s", 1.2)),
+        tracking_error_mm=float(a.get("tracking_error_mm", 0.32)),
+        tissue_shear_stress_pa=float(a.get("tissue_shear_stress_pa", 180.0)),
+        magnetic_field_mt=float(a.get("magnetic_field_mt", 85.0)),
+        retrieval_confirmed=bool(a.get("retrieval_confirmed", True)),
+    ),
+    "bci_certify_60_company_galaxy": lambda _a: certify_60_company_galaxy(),
 }
 
 
