@@ -1,11 +1,12 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `128` Layer 3 BCI packages · `136` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `132` Layer 3 BCI packages · `140` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
+- `packages/bci_animal_to_human_scale/` — `scale.py`
 - `packages/bci_arena/` — `modality_arena.py`
 - `packages/bci_baroreflex_pacing/` — `baroreflex.py`
 - `packages/bci_battery_thermal_aging/` — `battery.py`
@@ -27,6 +28,7 @@
 - `packages/bci_coupled_codesign/` — `codesign.py`
 - `packages/bci_cranial_ren/` — `ren.py`
 - `packages/bci_datasets/` — `public_replay.py`
+- `packages/bci_decoder_continual_learn/` — `continual.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_digital_twin/` — `twin.py`
 - `packages/bci_directional_dbs/` — `dbs.py`
@@ -35,6 +37,7 @@
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_edf_nwb_parser/` — `parser.py`
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
+- `packages/bci_emc_iec60601/` — `emc.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_eu_mdr_gspr/` — `compliance.py`
@@ -126,6 +129,7 @@
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
 - `packages/bci_universe_50/` — `universe.py`
+- `packages/bci_v2_capstone_cert/` — `capstone.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_vr_neurorehab/` — `vr_rehab.py`
 - `packages/bci_wave4_matrix/` — `matrix.py`
@@ -134,7 +138,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 136 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 140 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -274,6 +278,10 @@
 | 134 | `bci_audit_qms_capa_and_recall` | `qms_capa` | Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA. |
 | 135 | `bci_evaluate_speech_phoneme_decoder` | `speech_eval` | Evaluate streaming neural speech prostheses: open-vocab WER (<=15%), PER (<=18%), WPM (>=55), audio latency (<=160 ms), and silent-thought inner-speech privacy. |
 | 136 | `bci_model_implant_battery_aging` | `battery_aging` | Model 10-year implantable Li-ion/solid-state battery cycle-aging SoH curve at 37 C, inductive charge delta_T (<=2.0 C), and hermetic canister swelling margin. |
+| 137 | `bci_verify_iec60601_emc_esd` | `emc_safety` | Verify IEC 60601-1-2 Ed. 4.1 EMC/ESD (>=15/8 kV, >=10 V/m RF) and ISO 14708-3 defibrillator/electrocautery survival. |
+| 138 | `bci_verify_preclinical_to_fih_translation` | `preclinical_scale` | Verify GLP large-animal (ovine/porcine/NHP) to human skull/CSF anatomical scaling and cadaveric surgical rehearsal for FDA IDE translation. |
+| 139 | `bci_verify_continual_decoder_stability` | `continual_ai` | Verify nightly self-supervised BCI decoder adaptation against catastrophic forgetting (<=3% drop), KL-divergence PCCP bounds, and auto-rollback. |
+| 140 | `bci_certify_v2_140_tool_platform` | `v2_capstone` | MCP Tool #140: Emit the SHA-256 signed NeuroForge OS v2.0 140-Tool Master Capstone Certificate across 132 packages, 15 startups, and 60 frontier leaders. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

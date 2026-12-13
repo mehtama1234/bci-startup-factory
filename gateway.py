@@ -184,11 +184,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 128 Layer 3 BCI Packages (136 MCP Tools, 47 Live HTML Routes, Streaming Speech BCI, 10-Yr Battery Aging, CMS Payer, FDA CAPA, Sterilization, Coupled Co-Design, 60 Leaders, 15 Startups).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 132 Layer 3 BCI Packages (140 MCP Tools Grand Capstone, 48 Live HTML Routes, EMC/Defib, Preclinical Translation, Continual AI, Coupled Co-Design, 60 Leaders, 15 Startups).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/v2-capstone">v2.0 140-Tool Grand Capstone</a>
       <a class="primary" href="/bci-ops/speech-battery-v2">v2.0 Speech BCI &amp; 10-Yr Battery Aging</a>
       <a class="primary" href="/bci-ops/payer-capa-v2">v2.0 CMS Payer &amp; FDA CAPA/Recall</a>
       <a class="primary" href="/bci-ops/sterile-or-v2">v2.0 Sterilization &amp; OR Workflow</a>
@@ -237,7 +238,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (136 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (140 BCI MCP Tools)</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
     </div>
@@ -488,6 +489,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 sb_file = FACTORY_ROOT / "docs" / "SPEECH_BATTERY_V2.html"
                 if sb_file.is_file():
                     self._send_bytes(200, sb_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/v2-capstone":
+                vc_file = FACTORY_ROOT / "docs" / "V2_CAPSTONE.html"
+                if vc_file.is_file():
+                    self._send_bytes(200, vc_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path.startswith("/api/estar/"):
@@ -2235,7 +2242,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>136</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>140</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>

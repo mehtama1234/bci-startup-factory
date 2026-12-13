@@ -145,6 +145,10 @@ from packages.bci_reimbursement_coding import model_payer_coding_and_lcd
 from packages.bci_postmarket_capas import audit_qms_capa_and_recall
 from packages.bci_speech_phoneme_eval import evaluate_speech_phoneme_decoder
 from packages.bci_battery_thermal_aging import model_implant_battery_aging
+from packages.bci_emc_iec60601 import verify_iec60601_emc_esd
+from packages.bci_animal_to_human_scale import verify_preclinical_to_fih_translation
+from packages.bci_decoder_continual_learn import verify_continual_decoder_stability
+from packages.bci_v2_capstone_cert import certify_v2_140_tool_platform
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -285,6 +289,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_qms_capa_and_recall", "description": "Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA.", "category": "qms_capa"},
     {"name": "bci_evaluate_speech_phoneme_decoder", "description": "Evaluate streaming neural speech prostheses: open-vocab WER (<=15%), PER (<=18%), WPM (>=55), audio latency (<=160 ms), and silent-thought inner-speech privacy.", "category": "speech_eval"},
     {"name": "bci_model_implant_battery_aging", "description": "Model 10-year implantable Li-ion/solid-state battery cycle-aging SoH curve at 37 C, inductive charge delta_T (<=2.0 C), and hermetic canister swelling margin.", "category": "battery_aging"},
+    {"name": "bci_verify_iec60601_emc_esd", "description": "Verify IEC 60601-1-2 Ed. 4.1 EMC/ESD (>=15/8 kV, >=10 V/m RF) and ISO 14708-3 defibrillator/electrocautery survival.", "category": "emc_safety"},
+    {"name": "bci_verify_preclinical_to_fih_translation", "description": "Verify GLP large-animal (ovine/porcine/NHP) to human skull/CSF anatomical scaling and cadaveric surgical rehearsal for FDA IDE translation.", "category": "preclinical_scale"},
+    {"name": "bci_verify_continual_decoder_stability", "description": "Verify nightly self-supervised BCI decoder adaptation against catastrophic forgetting (<=3% drop), KL-divergence PCCP bounds, and auto-rollback.", "category": "continual_ai"},
+    {"name": "bci_certify_v2_140_tool_platform", "description": "MCP Tool #140: Emit the SHA-256 signed NeuroForge OS v2.0 140-Tool Master Capstone Certificate across 132 packages, 15 startups, and 60 frontier leaders.", "category": "v2_capstone"},
 ]
 
 
@@ -1189,6 +1197,34 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         nominal_capacity_mah=float(a.get("nominal_capacity_mah", 180.0)),
         canister_headspace_ok=bool(a.get("canister_headspace_ok", True)),
     ),
+    "bci_verify_iec60601_emc_esd": lambda a: verify_iec60601_emc_esd(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        air_esd_kv=float(a.get("air_esd_kv", 15.0)),
+        contact_esd_kv=float(a.get("contact_esd_kv", 8.0)),
+        rf_immunity_v_per_m=float(a.get("rf_immunity_v_per_m", 10.0)),
+        defib_shock_protected=bool(a.get("defib_shock_protected", True)),
+        electrocautery_clamp_verified=bool(a.get("electrocautery_clamp_verified", True)),
+        cispr11_class_b_margin_db=float(a.get("cispr11_class_b_margin_db", 4.5)),
+    ),
+    "bci_verify_preclinical_to_fih_translation": lambda a: verify_preclinical_to_fih_translation(
+        species=str(a.get("species", "ovine_sheep")),
+        glp_duration_days=int(a.get("glp_duration_days", 180)),
+        animal_skull_mm=float(a.get("animal_skull_mm", 5.8)),
+        human_target_skull_mm=float(a.get("human_target_skull_mm", 6.5)),
+        animal_csf_gap_mm=float(a.get("animal_csf_gap_mm", 1.6)),
+        human_csf_gap_mm=float(a.get("human_csf_gap_mm", 2.8)),
+        cadaver_human_usability_done=bool(a.get("cadaver_human_usability_done", True)),
+    ),
+    "bci_verify_continual_decoder_stability": lambda a: verify_continual_decoder_stability(
+        decoder_id=str(a.get("decoder_id", "CBraMod-Nightly-v3")),
+        baseline_accuracy_pct=float(a.get("baseline_accuracy_pct", 91.5)),
+        adapted_accuracy_pct=float(a.get("adapted_accuracy_pct", 93.2)),
+        prior_task_retention_pct=float(a.get("prior_task_retention_pct", 90.4)),
+        weight_kl_divergence=float(a.get("weight_kl_divergence", 0.08)),
+        pccp_envelope_kl_max=float(a.get("pccp_envelope_kl_max", 0.20)),
+        auto_rollback_enabled=bool(a.get("auto_rollback_enabled", True)),
+    ),
+    "bci_certify_v2_140_tool_platform": lambda _a: certify_v2_140_tool_platform(),
 }
 
 
