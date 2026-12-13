@@ -33,6 +33,7 @@ from packages.bci_redteam import run_adversarial_bci_redteam
 from packages.bci_prod_auth import MetricsRegistry, TenantAuthStore, TokenBucketRateLimiter
 from packages.bci_compute_jobs import ComputeJobQueue
 from packages.kernel import RawResponse, TenantContext
+from s2s import site as s2s_site
 
 
 def load_fleet_apps() -> Dict[str, Any]:
@@ -311,6 +312,28 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
             if method == "GET" and path == "/":
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
+                return
+
+            # S2S startup sheets: one page per startup, generated from visions/ and apps/ at request time
+            if method == "GET" and (path == "/s2s" or path.startswith("/s2s/")):
+                if path == "/s2s":
+                    self._send_bytes(301, b"", "text/plain; charset=utf-8", {"Location": "/s2s/"})
+                    return
+                st, body, ctype = s2s_site.resolve(path[len("/s2s/"):])
+                self._send_bytes(st, body, ctype)
+                return
+
+            # S2S UX: static single-page front end in ux/ (simulator calls /spikelink-os/api/physics/evaluate)
+            if method == "GET" and (path == "/ux" or path.startswith("/ux/")):
+                ux_root = (FACTORY_ROOT / "ux").resolve()
+                rel = path[len("/ux"):].lstrip("/") or "index.html"
+                target = (ux_root / rel).resolve()
+                if ux_root in target.parents or target == ux_root / "index.html":
+                    if target.is_file():
+                        ctypes = {".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
+                        self._send_bytes(200, target.read_bytes(), ctypes.get(target.suffix, "application/octet-stream"))
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
                 return
 
             if method == "GET" and path == "/deck":

@@ -16,3 +16,5 @@
 | **SonoFocus OS** | `tfus` | PASS | 30.73 b/m | 0.9873 | 40.0% | READY | 71.5% | 8 mos | GO | `14/14` verified |
 | **SpikeLink OS** | `intracortical` | PASS | 459.65 b/m | 0.9804 | 27.8% | READY | 81.4% | 11 mos | GO | `14/14` verified |
 | **VenoLink Stent-16** | `endovascular` | PASS | 459.65 b/m | 0.9804 | 0.0% | READY | 81.4% | 11 mos | GO | `14/14` verified |
+
+> **Reading notes (corrected):** Wolpaw ITR is computed from typed-in baseline parameters in `packages/bci_benchmarks/metrics.py`, not from recordings. Modalities without their own baseline (`cmos_afe`, `endovascular`) fall back to the intracortical one, so four rows share 459.65 b/m. Gross margin and FIH months saved are typed-in model inputs, not measured. VenoLink Stent-16 shows 0.0% DHF because the readiness report has no standards checklist for it yet (0 of 0 required), even though its manifest lists four completed artifacts; read it as not yet assessed, not as 0% done. "Verified" in the last column means the 14 data-room files passed hash/signature checks, which proves file integrity only.
