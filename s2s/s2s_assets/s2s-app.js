@@ -67,7 +67,117 @@
     });
   }
 
+  /* ---------- staff key (internal workbenches) ----------
+     Kept in sessionStorage for this tab only and sent as a header; it never goes into a URL or a page. */
+  var KEY = 's2s-staff-key';
+  function readKey() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function authHeaders(h) {
+    var k = readKey();
+    var bar = document.querySelector('[data-keybar]'), name = (bar && bar.getAttribute('data-header')) || 'X-SSF-API-Key';
+    if (k && k.v) { if (k.kind === 'token') h.Authorization = 'Bearer ' + k.v; else h[name] = k.v; }
+    return h;
+  }
+  function initKeybar(bar) {
+    var form = bar.querySelector('form'), say = bar.querySelector('.kb-say'), k = readKey();
+    function paint() { k = readKey(); say.textContent = k && k.v ? 'A key is set for this tab.' : 'No key set. On a server without a staff token, none is needed.'; }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = form.elements.key.value.trim();
+      if (v) sessionStorage.setItem(KEY, JSON.stringify({ kind: form.elements.kind.value, v: v }));
+      form.elements.key.value = '';
+      paint();
+      $$('[data-action]').forEach(function (b) { if (b.getAttribute('data-state') === 'needkey') runAction(b); });
+    });
+    bar.querySelector('.kb-forget').addEventListener('click', function () { sessionStorage.removeItem(KEY); paint(); });
+    paint();
+  }
+
+  /* ---------- action panels: idle -> loading -> ok | empty | needkey | error (retry) ---------- */
+  function fieldsBody(form) {
+    var body = {};
+    if (!form) return body;
+    $$('input,select', form).forEach(function (el) {
+      if (!el.name || el.value === '') return;
+      body[el.name] = el.type === 'number' ? Number(el.value) : (el.type === 'checkbox' ? el.checked : el.value);
+    });
+    return body;
+  }
+  function call(cfg, body) {
+    var url = cfg.src, opts = { method: cfg.method || 'GET', headers: authHeaders({ Accept: 'application/json' }), credentials: 'same-origin' };
+    if (opts.method === 'GET' && body && Object.keys(body).length) url += (url.indexOf('?') < 0 ? '?' : '&') + new URLSearchParams(body).toString();
+    if (opts.method !== 'GET') { opts.body = JSON.stringify(body || {}); opts.headers['Content-Type'] = 'application/json'; }
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) { opts.signal = ctl.signal; setTimeout(function () { ctl.abort(); }, (cfg.timeout || 60) * 1000); }
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ }
+        if (r.status === 401 || r.status === 403) { var e1 = new Error('needkey'); e1.needkey = true; throw e1; }
+        if (!r.ok) { var m = j && (j.error || j.message || j.detail); throw new Error('The backend answered ' + r.status + (m ? ': ' + m : '.')); }
+        if (j == null) throw new Error('The backend answered, but not with JSON.');
+        return j;
+      });
+    });
+  }
+  function dl(rows, j) {
+    var html = '';
+    (rows || []).forEach(function (f) {
+      var v = get(j, f[1]), shown = (v === undefined || v === null || v === '') ?
+        '<span class="s2s-gap" role="img" aria-label="not wired">—</span> <span class="s2s-gap__w">· not wired</span>' : esc(fmt(v));
+      html += '<div><dt>' + esc(f[0]) + '</dt><dd>' + shown + '</dd></div>';
+    });
+    return html ? '<dl class="hk-kv">' + html + '</dl>' : '';
+  }
+  function table(t, j) {
+    var rows = get(j, t.path);
+    if (!Array.isArray(rows) || !rows.length) return '';
+    var head = t.cols.map(function (c) { return '<th scope="col">' + esc(c[0]) + '</th>'; }).join('');
+    var body = rows.slice(0, t.max || 50).map(function (r) {
+      return '<tr>' + t.cols.map(function (c) { var v = get(r, c[1]); return '<td>' + (v === undefined || v === null || v === '' ? '—' : esc(fmt(v))) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var more = rows.length > (t.max || 50) ? '<p class="s2s-note">Showing ' + (t.max || 50) + ' of ' + rows.length + ' rows.</p>' : '';
+    return '<div class="s2s-tablewrap" tabindex="0" role="region" aria-label="' + esc(t.caption || 'Result table') + '"><table class="s2s-table"><caption>' +
+      esc(t.caption || '') + '</caption><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' + more;
+  }
+  function runAction(box) {
+    var cfg = readJSON(box.querySelector('.act-cfg'));
+    if (!cfg) return;
+    var form = box.querySelector('form.act-form');
+    show(box, 'loading');
+    call(cfg, fieldsBody(form)).then(function (j) {
+      if (cfg.emptyIf && !get(j, cfg.emptyIf)) return show(box, 'empty');
+      var ok = box.querySelector('.st-ok');
+      ok.innerHTML = dl(cfg.fields, j) + (cfg.table ? table(cfg.table, j) : '') +
+        '<details class="hk-fold s2s-raw"><summary>Full answer from the backend</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
+      show(box, 'ok');
+      if (cfg.after) box.dispatchEvent(new CustomEvent('s2s:result', { bubbles: true, detail: j }));
+    }).catch(function (e) {
+      if (e && e.needkey) return show(box, 'needkey');
+      box.querySelector('.err-msg').textContent = e && e.name === 'AbortError' ? 'The backend took longer than ' + (cfg.timeout || 60) + ' s.' :
+        (e && e.message && e.message.indexOf('backend') >= 0 ? e.message : 'Could not reach ' + (cfg.shown || cfg.src) + '. Is the server running?');
+      show(box, 'error');
+    });
+  }
+  /* Prefill a form from a gated source so default values (which can be chip figures) never sit in the page itself. */
+  function prefill(box) {
+    var cfg = readJSON(box.querySelector('.act-cfg')), form = box.querySelector('form.act-form');
+    if (!cfg || !cfg.prefill || !form) return;
+    call({ src: cfg.prefill.src, timeout: 30 }, null).then(function (j) {
+      Object.keys(cfg.prefill.fields).forEach(function (name) {
+        var el = form.elements[name], v = get(j, cfg.prefill.fields[name]);
+        if (el && v !== undefined && v !== null && el.value === '') el.value = v;
+      });
+    }).catch(function () { /* the form still works with typed values */ });
+  }
+
   function init() {
+    $$('[data-keybar]').forEach(initKeybar);
+    $$('[data-action]').forEach(function (box) {
+      var form = box.querySelector('form.act-form');
+      if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); runAction(box); });
+      $$('.retry', box).forEach(function (b) { b.addEventListener('click', function () { runAction(box); }); });
+      prefill(box);
+      if (box.hasAttribute('data-auto')) runAction(box);
+    });
     $$('[data-live]').forEach(function (box) {
       box.querySelector('.retry').addEventListener('click', function () { runLive(box); });
       runLive(box);

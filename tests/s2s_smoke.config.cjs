@@ -5,10 +5,11 @@ module.exports = {
   prefix: '/s2s/',
   servers: {
     main: p => ({ cmd: ['python3', 'gateway.py'], ready: '/health',
-                  env: { PORT: String(p.main), SF_DATA_DIR: data, SF_LAUNCH_APPS_DIR: path.join(data, 'apps') } }),
+                  env: { PORT: String(p.main), NEUROFORGE_RATE_LIMIT_RPM: '100000', SF_DATA_DIR: data, SF_LAUNCH_APPS_DIR: path.join(data, 'apps') } }),
   },
   statePages: list => ['', list.startups[0].sheet],
-  extraPages: [],
+  // the console, every workbench, and every startup's landing page, slides and white paper
+  extraPages: list => [list.bench].concat(list.startups.flatMap(s => [s.bench, ...(s.pages || [])])).filter(Boolean),
   // A startup whose standards the readiness table cannot score answers with a real empty result, not an error.
   allowEmpty: true,
   statusChecks: [['startups/no-such-startup.html', 404], ['assets/%2e%2e/%2e%2e/gateway.py', 404]],

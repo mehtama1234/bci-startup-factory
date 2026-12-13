@@ -1,0 +1,94 @@
+/* S2S slide decks (s2s_deck.py). House tokens only: ink on paper, rust for the one thing in focus. */
+.s2d{position:relative}
+.s2d .slide{box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2vh,24px);
+  padding:clamp(20px,4vh,44px) clamp(24px,5vw,88px) 14px;border-bottom:1.25px solid var(--ink);background:var(--paper);color:var(--ink)}
+.s2d .slide:focus{outline:none}
+.s2d .slide:focus-visible{outline:2px solid var(--ink);outline-offset:-6px}
+.s2d-top .hk-kicker{margin:0 0 6px;font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.s2d-h{margin:0;font:400 var(--t-display)/1.08 var(--font-display);letter-spacing:-.01em;max-width:28ch;overflow-wrap:anywhere}
+.s2d h2.s2d-h{font-size:var(--t-h1)}
+.s2d-h em{font-style:italic}
+.s2d-body{min-width:0;min-height:0}
+.s2d-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.5vw,56px);align-items:start}
+.s2d-lede{font:400 var(--t-lede)/1.5 var(--font-ui);max-width:52ch;margin:0 0 16px;overflow-wrap:anywhere}
+.s2d-big{font:400 var(--t-h2)/1.3 var(--font-display);max-width:40ch;margin:0 0 20px;overflow-wrap:anywhere}
+.s2d-note{font:400 var(--t-label)/1.5 var(--font-mono);color:var(--mute);max-width:72ch;margin:8px 0;overflow-wrap:anywhere}
+.s2d-list{margin:0;padding-left:1.6em;font:400 var(--t-read)/1.5 var(--font-ui);max-width:70ch}
+.s2d-list li{margin:0 0 12px;padding-left:4px}
+.s2d-list li.s2d-on{color:var(--rust)}
+.s2d-list li::marker{font-family:var(--font-mono)}
+.s2d-links{list-style:none;margin:0;padding:0}
+.s2d-links li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.s2d-links a{font:400 var(--t-h3)/1.3 var(--font-display);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.s2d-links span{font:400 var(--t-label)/1.4 var(--font-mono);color:var(--mute)}
+.s2d .hk-title-block{margin:16px 0}
+.s2d .s2c-fig,.s2d .hk-figure{margin:0}
+.s2d-card .hk-rows{columns:2;column-gap:32px}
+.s2d-card .hk-rows li{break-inside:avoid}
+/* foot: slide number plate, drawing number, prev / next */
+.s2d-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;font-size:var(--t-label)}
+.s2d-plate{border:1.25px solid var(--ink);padding:2px 8px;letter-spacing:.06em}
+.s2d-dwg{color:var(--mute)}
+.s2d-go{margin-left:auto;display:flex;gap:20px}
+.s2d-go a,.s2d-again{color:var(--ink);font:500 var(--t-label)/1.4 var(--font-mono);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.s2d-off{color:var(--mute);font:500 var(--t-label)/1.4 var(--font-mono);opacity:.6}
+/* closing slide: dark band */
+.s2d .slide.s2d-dark{background:var(--espresso);color:var(--peach);border-bottom-color:var(--espresso)}
+.s2d-dark .hk-kicker,.s2d-dark .s2d-note,.s2d-dark .s2d-dwg,.s2d-dark .s2d-off{color:var(--peach)}
+.s2d-dark .s2d-plate{border-color:var(--peach)}
+.s2d-dark .s2d-foot{border-top-color:var(--mute)}
+.s2d-dark a,.s2d-dark .s2d-go a,.s2d-dark .s2d-again{color:var(--peach)}
+.s2d-dark :focus-visible{outline-color:var(--peach)}
+.s2d-prog{display:none}
+/* wide screens: one slide fills the viewport, snapping; keys and the n / N plate come from s2s-deck.js */
+@media (min-width:900px){
+  html:has(main.s2d){scroll-snap-type:y mandatory;scroll-padding-top:var(--bar-h,56px)}
+  html:has(main.s2d) .hk-appbar{scroll-snap-align:start}
+  .s2d .slide{height:calc(100vh - var(--bar-h,56px));height:calc(100dvh - var(--bar-h,56px));scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+  .s2d-body{overflow:auto}
+  .s2d .s2c-iso svg{max-height:42vh}
+  .s2d-wide .s2c-fig{max-width:1000px}
+  .s2d-fig{grid-template-columns:minmax(0,1fr) minmax(0,860px)}
+  .s2d .hk-stage{max-width:calc(50vh * var(--ar,1.6));margin:0 auto}
+  .s2d .s2c-keys{margin-top:8px}
+  .s2d-prog:not([hidden]){display:block;position:fixed;right:24px;bottom:76px;z-index:5;margin:0;background:var(--paper);
+    border:1.25px solid var(--ink);padding:4px 10px;font:500 var(--t-label)/1.4 var(--font-mono);color:var(--ink)}
+}
+@media (min-width:900px) and (max-width:1279.98px){
+  .s2d .slide{padding-left:24px;padding-right:24px}
+  .s2d-fig{grid-template-columns:minmax(0,1fr)}
+}
+/* phones: a scrolling column of slides, no sideways scroll */
+@media (max-width:899.98px){
+  .s2d .slide{padding:28px 16px 12px;min-height:0}
+  .s2d-two{grid-template-columns:minmax(0,1fr)}
+  .s2d-card .hk-rows{columns:1}
+  .s2d-h{font-size:var(--t-h1)}
+  .s2d h2.s2d-h{font-size:var(--t-h2)}
+  .s2d-go{margin-left:0;width:100%;justify-content:space-between}
+  .s2d-dwg{display:none}
+}
+@media (prefers-reduced-motion:reduce){html:has(main.s2d){scroll-behavior:auto}.s2d *{transition:none!important;animation:none!important}}
+@media print{
+  @page{size:landscape;margin:10mm}
+  html:has(main.s2d){scroll-snap-type:none}
+  .hk-appbar,.hk-where,.s2s-ft,.s2s-intband ~ .hk-where,.s2d-go,.s2d-prog,.s2d .s2c-data,.hk-skip{display:none!important}
+  .s2d .slide{height:auto;min-height:0;overflow:visible;break-after:page;page-break-after:always;break-inside:avoid;border:0}
+  .s2d .slide:last-child{break-after:auto;page-break-after:auto}
+  .s2d .slide{min-height:180mm;padding:8mm 10mm 4mm}
+  .s2d-two,.s2d-fig,.s2d-cov{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+  .s2d-card .hk-rows{columns:2}
+  .s2d .s2c-iso svg{max-height:80mm}
+  .s2d .s2c-svg{max-height:105mm}
+  .s2d .s2c-c{display:none}.s2d .s2c-w{display:block}
+  .s2d .hk-stage{max-width:calc(85mm * var(--ar,1.6))}
+}
+.s2d-keys{list-style:none;margin:0 0 12px;padding:0;font:400 var(--t-body)/1.5 var(--font-ui)}
+.s2d-keys li{padding:6px 0;border-top:1px solid var(--line)}
+.s2d-keys b{display:inline-block;min-width:5.5em}
+.s2d-cov{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+.s2d-cov .hk-title-block{grid-template-columns:repeat(2,minmax(0,1fr))}
+.s2d-cov .hk-figure{padding-top:40px}
+@media (min-width:900px){.s2d-cov .hk-stage{max-width:calc(44vh * var(--ar,1.6))}}
+@media (max-width:899.98px){.s2d-cov{grid-template-columns:minmax(0,1fr)}}
+@media print{.s2d .s2d-cov{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.s2d-cov .hk-figure{padding-top:24px}}

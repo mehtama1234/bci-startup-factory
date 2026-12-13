@@ -123,6 +123,9 @@ def _sheet(v: dict[str, Any]) -> dict[str, Any]:
         "questions": q,
         "sources": [vision, f"apps/{slug}/dhf_manifest.json", f"apps/{slug}/server.py", "packages/bci_regulatory/dhf.py"]
                    + ([f"apps/{slug}/test_app.py"] if test.is_file() else []),
+        "bench": f"bench/startups/{slug}.html",
+        "pages": [("Landing page", f"startups/{slug}/"), ("Slides", f"startups/{slug}/deck.html"),
+                  ("White paper", f"startups/{slug}/paper.html")],
         "live": {
             "title": "How ready is its design history file?",
             "src": f"/{slug}/api/regulatory/dhf",
@@ -162,6 +165,9 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         "scale": "NTS",
         "status": "LIVE · FILES",
         "chip": False,
+        "bench": "bench/console.html",
+        "key_header": None,
+        "bench_internal": False,
         "h1": "Every brain-interface startup, <em>one sheet each.</em>",
         "lead": "Each startup is one vision file and one app folder, served by the gateway.",
         "source_desc": f"visions/ and apps/ ({len(visions)} startups with a complete app folder)",
@@ -203,7 +209,38 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return factory, startups
 
 
+# Workbenches (/s2s/bench/) and startup pages (landing, slides, white paper under startups/<slug>/) come from these
+# modules; each offers render(rel, factory, startups) -> html | None. This repo has no chip figures, so there is one
+# edition of each page and no staff key: the startup APIs they call are the gateway's own open routes.
+BENCH_MODULES = ("bench_console", "bench_startup")
+PAGE_MODULES = ("landing", "deck", "paper")
+
+
+def _mods(names: tuple[str, ...]) -> list[Any]:
+    import importlib
+
+    out = []
+    for name in names:
+        try:
+            out.append(importlib.import_module(f"{__package__}.{name}"))
+        except ModuleNotFoundError as exc:
+            if exc.name != f"{__package__}.{name}":
+                raise
+    return out
+
+
 def resolve(rel: str) -> tuple[int, bytes, str]:
+    r = rel.lstrip("/")
+    names = BENCH_MODULES if r.startswith("bench/") else (
+        PAGE_MODULES if r.count("/") >= 2 and r.startswith("startups/") else ())
+    if names:
+        f, st = load()
+        sub = r[len("bench/"):] if r.startswith("bench/") else r
+        for m in _mods(names):
+            page = m.render(sub, f, st)
+            if page is not None:
+                return 200, page.encode("utf-8"), "text/html; charset=utf-8"
+        return core.resolve("startups/__none__.html", load)
     return core.resolve(rel, load)
 
 

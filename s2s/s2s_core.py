@@ -228,6 +228,84 @@ def _live(cfg: dict[str, Any] | None, depth: int) -> str:
     )
 
 
+# --------------------------------------------------------------------------------------------- workbenches
+# Workbench pages are shells with no data in them: every figure comes from a gated backend call made by the browser
+# with the staff key, so the HTML itself is safe to serve without a key. Pages are still marked internal and noindex.
+def keybar(header: str = "X-SSF-API-Key") -> str:
+    return (
+        f'<section class="hk-panel s2s-keybar" data-keybar data-header="{esc(header)}" aria-labelledby="kb-h">'
+        '<h2 id="kb-h" class="hk-panel__sub">Staff key</h2>'
+        '<form class="s2s-form" autocomplete="off">'
+        '<label>Kind <select name="kind"><option value="apikey">API key</option><option value="token">Token</option></select></label>'
+        '<label>Key <input name="key" type="password" spellcheck="false" autocomplete="off"></label>'
+        '<button type="submit" class="hk-btn">Use this key</button>'
+        '<button type="button" class="hk-btn hk-btn--ghost kb-forget">Forget it</button></form>'
+        '<p class="kb-say s2s-note" aria-live="polite"></p>'
+        '<p class="s2s-note">Kept in this browser tab only and sent as a header. Chip figures load only after the server accepts it.</p>'
+        "</section>"
+    )
+
+
+def _field(fd: dict[str, Any]) -> str:
+    """One form input. Never put a chip figure in `value`: use the panel's prefill so defaults load behind the key."""
+    name, label, kind = fd["name"], fd["label"], fd.get("type", "number")
+    if kind == "select":
+        opts = "".join(f'<option value="{esc(o)}">{esc(o)}</option>' for o in fd.get("options", []))
+        ctl = f'<select name="{esc(name)}">{opts}</select>'
+    else:
+        attrs = "".join(f' {k}="{esc(fd[k])}"' for k in ("min", "max", "step", "placeholder") if k in fd)
+        val = f' value="{esc(fd["value"])}"' if "value" in fd else ""
+        ctl = f'<input name="{esc(name)}" type="{esc(kind)}"{attrs}{val}{" required" if fd.get("required") else ""}>'
+    hint = f'<small>{esc(fd["hint"])}</small>' if fd.get("hint") else ""
+    return f"<label>{esc(label)} {ctl}{hint}</label>"
+
+
+def action_panel(a: dict[str, Any]) -> str:
+    """A backend action as a panel: idle, loading, populated, empty, needs-a-key, or error with retry.
+
+    a: id, title, src (absolute URL path), method, shown (path to print), button, fields (form inputs), prefill
+    ({src, fields: {input: json path}}), show ([label, json path] rows), table ({path, cols, caption, max}),
+    emptyIf (json path that must be truthy), empty, note, auto (run on page load), timeout (s), kicker.
+    """
+    cfg = {k: a[k] for k in ("src", "method", "shown", "prefill", "emptyIf", "timeout", "table") if k in a}
+    cfg["fields"] = a.get("show", [])
+    raw = json.dumps(cfg, sort_keys=True).replace("</", "<\\/")
+    hid = f'act-{a["id"]}'
+    form_fields = "".join(_field(fd) for fd in a.get("fields", []))
+    form = (f'<form class="act-form s2s-form">{form_fields}'
+            f'<button type="submit" class="hk-btn">{esc(a.get("button", "Run"))}</button></form>')
+    auto = " data-auto" if a.get("auto") else ""
+    idle = "Loading." if a.get("auto") else "Not run yet. Press the button to ask the backend."
+    return (
+        f'<section class="hk-panel s2s-act" id="{esc(hid)}" aria-labelledby="{esc(hid)}-h">'
+        f'<div class="hk-panel__head"><p class="hk-kicker">{esc(a.get("kicker", a.get("method", "GET")))} '
+        f'<code>{esc(a.get("shown", a["src"]))}</code></p></div>'
+        f'<h2 id="{esc(hid)}-h" class="hk-panel__sub">{esc(a["title"])}</h2>'
+        f'<div class="s2s-live" data-action{auto} data-state="idle" aria-live="polite">'
+        f'<script type="application/json" class="act-cfg">{raw}</script>{form}'
+        f'<div class="st st-idle hk-zone"><span><b>{"Loading." if a.get("auto") else "Not run."}</b> {esc(idle if not a.get("auto") else "Asking the backend now.")}</span></div>'
+        '<div class="st st-loading hk-zone" role="status" hidden><span><b>Working.</b> The backend is running this now.</span></div>'
+        '<div class="st st-needkey hk-zone" hidden><span><b>Needs a staff key.</b> The server refused without one. '
+        'Set it in the Staff key panel; this panel retries by itself.</span></div>'
+        '<div class="st st-error" hidden><p class="err-msg"></p><button type="button" class="hk-btn retry">Try again</button></div>'
+        f'<div class="st st-empty hk-zone" hidden><span><b>Nothing to show.</b> {esc(a.get("empty", "The backend answered with nothing."))}</span></div>'
+        '<div class="st st-ok" hidden></div>'
+        '<noscript><p>This panel asks the backend from your browser; it needs scripting.</p></noscript></div>'
+        f'<p class="s2s-note">{esc(a.get("note", ""))}</p></section>'
+    )
+
+
+def bench_page(f: dict[str, Any], *, title: str, depth: int, kicker: list[str], h1: str, flags: list[str],
+               lead: str, panels: list[str], side: str, where: str = "", fig: str = "") -> str:
+    """A workbench: heading, title block, optional drawing, key bar, then one panel per backend action."""
+    top = _top(kicker, h1, flags)
+    body = (f'<main id="main" class="hk-board"><div class="hk-board__body"><section aria-labelledby="board-h">{top}'
+            f'{_titleblock(f, "WORKBENCH · LIVE")}{f"<div class=hk-board__lead>{fig}</div>" if fig else ""}'
+            f'<p class="s2s-lead">{lead}</p></section>{keybar(f.get("key_header", "X-SSF-API-Key")) if f.get("key_header", "X-SSF-API-Key") else ""}<div class="s2s-acts">{"".join(panels)}</div></div>'
+            f'<aside class="hk-board__side" aria-label="Side panel">{side}</aside></main>')
+    return _shell(f, title=title, depth=depth, active="bench", body=body, internal=f.get("bench_internal", True), where=where)
+
+
 def _board(top: str, tb: str, fig: str, counts: str, body: str, side: str) -> str:
     return (f'<main id="main" class="hk-board"><div class="hk-board__body"><section aria-labelledby="board-h">{top}{tb}'
             f'<div class="hk-board__lead">{fig}</div></section>{counts}{body}</div>'
@@ -267,7 +345,9 @@ def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
             f'<p class="s2s-note">The same list as data: <a href="api/startups.json">api/startups.json</a></p></section>')
     side = (f'<section class="hk-panel" aria-labelledby="f-h"><p class="hk-kicker">The factory</p>'
             f'<h2 id="f-h" class="hk-panel__title">{esc(f["lead"])}</h2>'
-            + _rows([(g, f"{len(v)} sheet{'' if len(v) == 1 else 's'}", "worked out", "") for g, v in groups.items()], "Groups") + "</section>"
+            + _rows([(g, f"{len(v)} sheet{'' if len(v) == 1 else 's'}", "worked out", "") for g, v in groups.items()], "Groups")
+            + (f'<div class="hk-panel__acts"><a class="hk-btn hk-btn--line" href="{esc(f["bench"])}">Open the factory console (staff)</a></div>'
+               if f.get("bench") else "") + "</section>"
             + _live(f.get("live"), 0))
     page = _board(top, _titleblock(f, f["status"]), draw_floor(f, f["focus"], f["caption"]), counts, body, side)
     where = _where("Factory index", f"{n} startups", None, ("Evidence", "evidence.html"))
@@ -288,6 +368,12 @@ def render_sheet(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, 
     src = "".join(f"<li><code>{esc(p)}</code></li>" for p in s["sources"])
     internal_link = (f'<div class="hk-panel__acts"><a class="hk-btn hk-btn--line" href="../internal/{esc(s["slug"])}.html">'
                      "Open the internal sheet (chip figures)</a></div>") if s.get("internal") else ""
+    if s.get("pages"):
+        internal_link = ('<ul class="s2s-pages" aria-label="Its pages">' + "".join(
+            f'<li><a href="../{esc(href)}">{esc(lbl)}</a></li>' for lbl, href in s["pages"]) + "</ul>") + internal_link
+    if s.get("bench"):
+        internal_link += (f'<div class="hk-panel__acts"><a class="hk-btn hk-btn--line" href="../{esc(s["bench"])}">'
+                          "Open its workbench (staff)</a></div>")
     body = (
         '<section class="s2s-sec" aria-labelledby="w-h"><h2 id="w-h" class="hk-panel__sub">What it builds</h2>'
         f'<p class="s2s-read">{esc(s["builds"])}</p></section>'
@@ -358,7 +444,10 @@ def listing(f: dict[str, Any], startups: list[dict[str, Any]]) -> dict[str, Any]
         "source": f["source_desc"],
         "total": len(startups),
         "startups": [{"slug": s["slug"], "name": s["name"], "group": s["group_name"], "stage": s["stage"],
-                      "sheet": f"startups/{s['slug']}.html"} for s in startups],
+                      "sheet": f"startups/{s['slug']}.html", **({"bench": s["bench"]} if s.get("bench") else {}),
+                      **({"pages": [href for _lbl, href in s["pages"]]} if s.get("pages") else {})}
+                     for s in startups],
+        **({"bench": f["bench"]} if f.get("bench") else {}),
     }
 
 

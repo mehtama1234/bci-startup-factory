@@ -106,6 +106,14 @@ def run_tests() -> None:
             server.shutdown()
             server.server_close()
 
+    # the page generators' own checks: workbenches, landing pages, slides and white papers
+    import importlib.util
+    for name in ("s2s_bench_check", "s2s_landing_check", "s2s_deck_check", "s2s_paper_check"):
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.run_tests()
+
 
 if __name__ == "__main__":
     run_tests()
