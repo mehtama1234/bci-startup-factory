@@ -137,6 +137,8 @@ from packages.bci_coupled_codesign import run_coupled_physics_to_pnl
 from packages.bci_boardroom_diligence import generate_boardroom_ic_memo
 from packages.bci_monte_carlo_risk import run_venture_monte_carlo
 from packages.bci_realtime_decoder_sim import run_closed_loop_cursor_sim
+from packages.bci_explant_decomm import plan_explant_and_eol_escrow
+from packages.bci_site_enrollment_ops import simulate_multicenter_enrollment
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -269,6 +271,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_generate_boardroom_ic_memo", "description": "Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning.", "category": "boardroom_ic"},
     {"name": "bci_run_venture_monte_carlo", "description": "Run a 1,000-trial deterministic Monte Carlo BCI venture & clinical risk simulation (GLP/FDA/fab rework) outputting P10/P50/P90 Months-to-FIH and Cash-to-FIH.", "category": "monte_carlo_risk"},
     {"name": "bci_run_closed_loop_cursor_sim", "description": "Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention.", "category": "realtime_decoder"},
+    {"name": "bci_plan_explant_and_eol_escrow", "description": "Verify ring-fenced patient explant surgical escrow (>=1.0x coverage), third-party firmware continuity escrow, and passive safe EOL deactivation to prevent patient abandonment.", "category": "explant_eol"},
+    {"name": "bci_simulate_multicenter_enrollment", "description": "MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month.", "category": "site_enrollment"},
 ]
 
 
@@ -1099,6 +1103,24 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         pccp_abstention_enabled=bool(a.get("pccp_abstention_enabled", True)),
         target_trials=int(a.get("target_trials", 24)),
         seed=int(a.get("seed", 2026)),
+    ),
+    "bci_plan_explant_and_eol_escrow": lambda a: plan_explant_and_eol_escrow(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        implanted_patients=int(a.get("implanted_patients", 40)),
+        escrow_reserve_usd=float(a.get("escrow_reserve_usd", 2_400_000.0)),
+        explant_cost_per_patient_usd=float(a.get("explant_cost_per_patient_usd", 48_000.0)),
+        firmware_source_in_escrow=bool(a.get("firmware_source_in_escrow", True)),
+        passive_safe_deactivation_verified=bool(a.get("passive_safe_deactivation_verified", True)),
+        legacy_support_years_funded=int(a.get("legacy_support_years_funded", 5)),
+    ),
+    "bci_simulate_multicenter_enrollment": lambda a: simulate_multicenter_enrollment(
+        trial_name=str(a.get("trial_name", "VenoLink Pivotal IDE")),
+        target_enrollment=int(a.get("target_enrollment", 40)),
+        clinical_sites=int(a.get("clinical_sites", 8)),
+        avg_site_activation_months=float(a.get("avg_site_activation_months", 4.0)),
+        screened_per_site_per_month=float(a.get("screened_per_site_per_month", 1.6)),
+        screen_failure_rate_pct=float(a.get("screen_failure_rate_pct", 55.0)),
+        target_lpi_months=int(a.get("target_lpi_months", 18)),
     ),
 }
 

@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `120` Layer 3 BCI packages · `128` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `122` Layer 3 BCI packages · `130` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -38,6 +38,7 @@
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_eu_mdr_gspr/` — `compliance.py`
 - `packages/bci_exits/` — `strategic_exit_model.py`
+- `packages/bci_explant_decomm/` — `explant.py`
 - `packages/bci_fda_estar_export/` — `estar.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_firmware/` — `iec62304_gate.py`
@@ -106,6 +107,7 @@
 - `packages/bci_seizure_closed_loop/` — `rns.py`
 - `packages/bci_showcase/` — `site_builder.py`
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
+- `packages/bci_site_enrollment_ops/` — `enrollment.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_spike_sorting/` — `sorting.py`
@@ -126,7 +128,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 128 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 130 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -258,6 +260,8 @@
 | 126 | `bci_generate_boardroom_ic_memo` | `boardroom_ic` | Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning. |
 | 127 | `bci_run_venture_monte_carlo` | `monte_carlo_risk` | Run a 1,000-trial deterministic Monte Carlo BCI venture & clinical risk simulation (GLP/FDA/fab rework) outputting P10/P50/P90 Months-to-FIH and Cash-to-FIH. |
 | 128 | `bci_run_closed_loop_cursor_sim` | `realtime_decoder` | Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention. |
+| 129 | `bci_plan_explant_and_eol_escrow` | `explant_eol` | Verify ring-fenced patient explant surgical escrow (>=1.0x coverage), third-party firmware continuity escrow, and passive safe EOL deactivation to prevent patient abandonment. |
+| 130 | `bci_simulate_multicenter_enrollment` | `site_enrollment` | MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
