@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `74` Layer 3 BCI packages · `82` MCP tools · `9` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `80` Layer 3 BCI packages · `88` MCP tools · `10` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -36,11 +36,13 @@
 - `packages/bci_insurance/` — `trial_liability_actuary.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
+- `packages/bci_landscape_intel/` — `landscape.py`
 - `packages/bci_live_stream/` — `ws_stream.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_manufacturing/` — `dhr_lot_release.py`
 - `packages/bci_materials/` — `packaging_gate.py`
 - `packages/bci_mcp/` — `server.py`
+- `packages/bci_mems_foundry/` — `foundry.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
 - `packages/bci_onboarding/` — `founder_onboarding.py`
@@ -48,9 +50,11 @@
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
+- `packages/bci_os_accessibility/` — `accessibility.py`
 - `packages/bci_patent_pack/` — `claim_builder.py`
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_pediatric/` — `pediatric_safety.py`
+- `packages/bci_pharma_biomarker/` — `biomarker.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
 - `packages/bci_pitchroom/` — `pitch_room.py`
@@ -76,11 +80,13 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
+- `packages/bci_surgical_robotics/` — `robot.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
+- `packages/bci_wireless_power/` — `power.py`
 
-## 2. All 82 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 88 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -166,8 +172,14 @@
 | 80 | `bci_run_ide_clinical_trial` | `clinical_trial` | Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness. |
 | 81 | `bci_audit_production_readiness` | `cloud_prod` | Audit multi-tenant PBKDF2 auth, API keys, rate limiting, CORS, Prometheus /metrics, and cloud container artifacts (Dockerfile, compose, render.yaml, fly.toml). |
 | 82 | `bci_submit_compute_job` | `compute_jobs` | Run neural CSV ingestion, SHA-256 provenance, channel QC, and Delta/Theta/Alpha/Beta/Gamma spectral bandpower analysis via the compute worker. |
+| 83 | `bci_verify_mems_foundry_yield` | `mems_foundry` | Verify MEMS/thin-film polyimide wafer yield (Murphy model), MIL-STD-883 hermetic helium leak rate (<=1e-9), and Arrhenius ROS soak longevity. |
+| 84 | `bci_verify_surgical_robot_dynamics` | `surgical_robotics` | Verify robotic micro-insertion Euler needle buckling safety factor, brain-pulsation vision loop latency (<=15 ms), and cortical vessel clearance. |
+| 85 | `bci_verify_battery_free_wireless_power` | `wireless_power` | Verify Motif/Starfish-class battery-free magnetoelectric/inductive/ultrasonic wireless power margin, FCC SAR, ISO 14708-3 heating, and multi-node TDMA sync. |
+| 86 | `bci_model_pharma_biomarker_program` | `pharma_biomarker` | Model Kernel/CoMind-class Pharma CNS clinical-trial biomarker CRO contract economics, Neurotech Operator cap-fit QC, inter-site ICC, and FDA BQP readiness. |
+| 87 | `bci_verify_os_accessibility_and_home_ops` | `os_accessibility` | Verify Synchron/Blackrock-class consumer OS HID Switch-Control latency (<=45 ms), caregiver donning burden, offline local fallback, and home uptime SLA. |
+| 88 | `bci_analyze_frontier_bci_landscape` | `landscape_intel` | Teardown of 14 real-world frontier BCI startups (Neuralink, Precision, Synchron, Paradromics, Science, Merge, Nudge, Kernel, CoMind, ONWARD, Motif, Forest, Starfish, Blackrock) mapped to NeuroForge OS. |
 
-## 3. Reference BCI Startup Fleet (`apps/`, 9 Complete)
+## 3. Reference BCI Startup Fleet (`apps/`, 10 Complete)
 
 | # | Startup | Slug | Modality | Regulatory Class | Files |
 | :---: | :--- | :--- | :--- | :--- | :---: |
@@ -176,7 +188,8 @@
 | 3 | **IDE-Pilot QMS** | `/ide-pilot-qms/` | `cmos_afe` | Cross-Modality Regulatory & Preclinical OS (21 CFR 812/820) | `6/6` |
 | 4 | **NeuroASIC Forge** | `/neuroasic-forge/` | `cmos_afe` | Implantable Active Silicon Subsystem (ISO 14708-3) | `6/6` |
 | 5 | **OptiNeuro ICU** | `/optineuro-icu/` | `td-fnirs` | Class II (FDA 510(k) / De Novo Neuromonitoring) | `6/6` |
-| 6 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
-| 7 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
-| 8 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 9 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 6 | **PulseDot Neuro** | `/pulsedot-neuro/` | `wireless_me` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 7 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
+| 8 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
+| 9 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 10 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |

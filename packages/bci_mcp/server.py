@@ -91,6 +91,12 @@ from packages.bci_digital_twin import simulate_cohort_digital_twin
 from packages.bci_trial_sim import run_ide_clinical_trial_sim
 from packages.bci_prod_auth import audit_production_readiness
 from packages.bci_compute_jobs import run_sync_compute_job_mcp
+from packages.bci_mems_foundry import verify_mems_foundry_yield
+from packages.bci_surgical_robotics import verify_surgical_robot_dynamics
+from packages.bci_wireless_power import verify_battery_free_wireless_power
+from packages.bci_pharma_biomarker import model_pharma_biomarker_program
+from packages.bci_os_accessibility import verify_os_accessibility_and_home_ops
+from packages.bci_landscape_intel import analyze_frontier_bci_landscape
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -177,6 +183,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_ide_clinical_trial", "description": "Run an in-silico FDA 21 CFR 812 IDE clinical trial with O'Brien-Fleming DSMB stopping gate, primary safety/efficacy endpoints, statistical power, and CMS TCET readiness.", "category": "clinical_trial"},
     {"name": "bci_audit_production_readiness", "description": "Audit multi-tenant PBKDF2 auth, API keys, rate limiting, CORS, Prometheus /metrics, and cloud container artifacts (Dockerfile, compose, render.yaml, fly.toml).", "category": "cloud_prod"},
     {"name": "bci_submit_compute_job", "description": "Run neural CSV ingestion, SHA-256 provenance, channel QC, and Delta/Theta/Alpha/Beta/Gamma spectral bandpower analysis via the compute worker.", "category": "compute_jobs"},
+    {"name": "bci_verify_mems_foundry_yield", "description": "Verify MEMS/thin-film polyimide wafer yield (Murphy model), MIL-STD-883 hermetic helium leak rate (<=1e-9), and Arrhenius ROS soak longevity.", "category": "mems_foundry"},
+    {"name": "bci_verify_surgical_robot_dynamics", "description": "Verify robotic micro-insertion Euler needle buckling safety factor, brain-pulsation vision loop latency (<=15 ms), and cortical vessel clearance.", "category": "surgical_robotics"},
+    {"name": "bci_verify_battery_free_wireless_power", "description": "Verify Motif/Starfish-class battery-free magnetoelectric/inductive/ultrasonic wireless power margin, FCC SAR, ISO 14708-3 heating, and multi-node TDMA sync.", "category": "wireless_power"},
+    {"name": "bci_model_pharma_biomarker_program", "description": "Model Kernel/CoMind-class Pharma CNS clinical-trial biomarker CRO contract economics, Neurotech Operator cap-fit QC, inter-site ICC, and FDA BQP readiness.", "category": "pharma_biomarker"},
+    {"name": "bci_verify_os_accessibility_and_home_ops", "description": "Verify Synchron/Blackrock-class consumer OS HID Switch-Control latency (<=45 ms), caregiver donning burden, offline local fallback, and home uptime SLA.", "category": "os_accessibility"},
+    {"name": "bci_analyze_frontier_bci_landscape", "description": "Teardown of 14 real-world frontier BCI startups (Neuralink, Precision, Synchron, Paradromics, Science, Merge, Nudge, Kernel, CoMind, ONWARD, Motif, Forest, Starfish, Blackrock) mapped to NeuroForge OS.", "category": "landscape_intel"},
 ]
 
 
@@ -674,6 +686,63 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         csv_text=str(a.get("csv_text", "")),
         source_name=str(a.get("source_name", "physionet_sample.csv")),
         fs_hz=float(a.get("fs_hz", 160.0)),
+    ),
+    "bci_verify_mems_foundry_yield": lambda a: verify_mems_foundry_yield(
+        device_name=str(a.get("device_name", "Layer7-1024 Thin-Film")),
+        substrate=str(a.get("substrate", "polyimide")),
+        wafer_diameter_mm=int(a.get("wafer_diameter_mm", 200)),
+        die_area_mm2=float(a.get("die_area_mm2", 48.0)),
+        defect_density_per_cm2=float(a.get("defect_density_per_cm2", 0.35)),
+        trace_pitch_um=float(a.get("trace_pitch_um", 6.0)),
+        helium_leak_rate_atm_cc_s=float(a.get("helium_leak_rate_atm_cc_s", 2.0e-10)),
+        ros_soak_temp_c=float(a.get("ros_soak_temp_c", 77.0)),
+        ros_soak_days=float(a.get("ros_soak_days", 120.0)),
+    ),
+    "bci_verify_surgical_robot_dynamics": lambda a: verify_surgical_robot_dynamics(
+        robot_name=str(a.get("robot_name", "NeuroSew-R2")),
+        shuttle_diameter_um=float(a.get("shuttle_diameter_um", 28.0)),
+        shuttle_length_mm=float(a.get("shuttle_length_mm", 4.0)),
+        shuttle_modulus_gpa=float(a.get("shuttle_modulus_gpa", 400.0)),
+        pial_penetration_force_mn=float(a.get("pial_penetration_force_mn", 1.8)),
+        vision_loop_latency_ms=float(a.get("vision_loop_latency_ms", 8.5)),
+        brain_pulsation_mm=float(a.get("brain_pulsation_mm", 1.2)),
+        pulsation_freq_hz=float(a.get("pulsation_freq_hz", 1.2)),
+        insertion_speed_mm_s=float(a.get("insertion_speed_mm_s", 12.0)),
+        vessel_clearance_um=float(a.get("vessel_clearance_um", 180.0)),
+    ),
+    "bci_verify_battery_free_wireless_power": lambda a: verify_battery_free_wireless_power(
+        device_name=str(a.get("device_name", "PulseDot-ME1")),
+        link_modality=str(a.get("link_modality", "magnetoelectric")),
+        tx_power_mw=float(a.get("tx_power_mw", 120.0)),
+        implant_depth_mm=float(a.get("implant_depth_mm", 12.0)),
+        lateral_misalignment_mm=float(a.get("lateral_misalignment_mm", 3.0)),
+        implant_load_mw=float(a.get("implant_load_mw", 4.5)),
+        distributed_nodes=int(a.get("distributed_nodes", 4)),
+        tdma_sync_jitter_us=float(a.get("tdma_sync_jitter_us", 45.0)),
+    ),
+    "bci_model_pharma_biomarker_program": lambda a: model_pharma_biomarker_program(
+        platform_name=str(a.get("platform_name", "OptiNeuro BioFlow")),
+        cns_indication=str(a.get("cns_indication", "major_depressive_disorder")),
+        trial_sites=int(a.get("trial_sites", 12)),
+        subjects_enrolled=int(a.get("subjects_enrolled", 180)),
+        visits_per_subject=int(a.get("visits_per_subject", 6)),
+        fee_per_subject_visit_usd=float(a.get("fee_per_subject_visit_usd", 1450.0)),
+        operator_setup_minutes=float(a.get("operator_setup_minutes", 11.0)),
+        inter_site_harmonization_icc=float(a.get("inter_site_harmonization_icc", 0.86)),
+        usable_recording_rate_pct=float(a.get("usable_recording_rate_pct", 93.5)),
+    ),
+    "bci_verify_os_accessibility_and_home_ops": lambda a: verify_os_accessibility_and_home_ops(
+        device_name=str(a.get("device_name", "VenoLink Home HID")),
+        target_os=str(a.get("target_os", "iOS_macOS_SwitchControl")),
+        hid_bridge_latency_ms=float(a.get("hid_bridge_latency_ms", 28.0)),
+        caregiver_donning_minutes=float(a.get("caregiver_donning_minutes", 2.2)),
+        daily_recal_minutes=float(a.get("daily_recal_minutes", 1.8)),
+        offline_local_fallback=bool(a.get("offline_local_fallback", True)),
+        home_uptime_sla_pct=float(a.get("home_uptime_sla_pct", 99.4)),
+        false_click_rate_per_hour=float(a.get("false_click_rate_per_hour", 0.6)),
+    ),
+    "bci_analyze_frontier_bci_landscape": lambda a: analyze_frontier_bci_landscape(
+        target_modality=str(a.get("target_modality", "all")),
     ),
 }
 

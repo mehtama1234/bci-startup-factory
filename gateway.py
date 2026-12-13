@@ -182,11 +182,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 74 Layer 3 BCI Packages (82 MCP Tools, Multi-Tenant Auth, Async Compute Queue, IEC 62304 Class C, 21 CFR 812/820, ISO 14708-3).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 80 Layer 3 BCI Packages (88 MCP Tools, 14-Startup Frontier Radar, MEMS Foundry, Surgical Robotics, Wireless Power, Pharma CRO, OS HID, Multi-Tenant Auth & Async Compute).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/frontier-radar">14-Startup Frontier Radar &amp; Labs</a>
       <a class="primary" href="/bci-ops/workspace">Cloud Auth &amp; Async Compute</a>
       <a class="primary" href="/bci-ops/clinical-twin">Clinical Digital Twin &amp; IDE Trial</a>
       <a class="primary" href="/bci-ops/venture-studio">5-Agent Autonomous Venture Studio</a>
@@ -220,7 +221,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (82 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (88 BCI MCP Tools)</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
     </div>
@@ -359,6 +360,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 ws_file = FACTORY_ROOT / "docs" / "WORKSPACE_CLOUD.html"
                 if ws_file.is_file():
                     self._send_bytes(200, ws_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/frontier-radar":
+                fr_file = FACTORY_ROOT / "docs" / "FRONTIER_RADAR.html"
+                if fr_file.is_file():
+                    self._send_bytes(200, fr_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/metrics":
@@ -2101,7 +2108,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const avgMargin = (rows.reduce((a, x) => a + x.gross_margin_pct, 0) / Math.max(1, rows.length)).toFixed(1);
     document.getElementById('kpis').innerHTML = `
       <div class="kpi">Active BCI Startups<strong>${rows.length}</strong></div>
-      <div class="kpi">MCP Safety &amp; Reg Tools<strong>82</strong></div>
+      <div class="kpi">MCP Safety &amp; Reg Tools<strong>88</strong></div>
       <div class="kpi">Avg Gross Margin<strong>${avgMargin}%</strong></div>
       <div class="kpi">Avg FIH Acceleration<strong>${avgSaved} mos</strong></div>`;
     document.getElementById('tbody').innerHTML = rows.map(x => `<tr>
