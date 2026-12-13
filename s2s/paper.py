@@ -164,7 +164,7 @@ def _flat(d: Any, out: dict[str, Any] | None = None) -> dict[str, Any]:
 # --------------------------------------------------------------------------------------------- page parts
 class _Figs:
     def __init__(self) -> None:
-        self.n = 1  # FIG. 1 is the hero floor
+        self.n = 1  # FIG. 1 is the hero drawing
 
     def next(self) -> int:
         self.n += 1
@@ -240,12 +240,18 @@ CSS = """<style>
 .pp .s2s-table{font-size:.9375rem}
 .pp .pp-routes{width:100%;table-layout:fixed}.pp .pp-routes th,.pp .pp-routes td{white-space:normal;overflow-wrap:anywhere;font-family:var(--font-ui)}
 .pp .s2c-fig{max-width:100%}
+.pp h1{font-size:clamp(2.5rem,1.5rem + 3.4vw,4.25rem);max-width:16ch}
+.pp header{padding-bottom:1.5rem}
+.pp .s2h-wrap{margin:2rem 0 0}
+.pp-kn{margin:2.5rem 0 .75rem!important}
+.pp .pp-stats{margin-bottom:2rem}
+.pp .s2x-stats dd>span{max-width:none;font-size:.875rem!important;line-height:1.4}
 @media (max-width:560px){.pp dl.pp-facts{grid-template-columns:1fr}.pp dl.pp-facts dd{margin-bottom:.5rem}}
 @media print{
  @page{margin:16mm 15mm}
  .hk-appbar,.hk-where,.hk-skip,.s2s-ft,.pp-links,.s2c-data{display:none!important}
  body{background:#fff}.pp{max-width:none;padding:0}
- .pp figure,.pp .s2c-fig,.pp table{break-inside:avoid;page-break-inside:avoid}
+ .pp figure,.pp .s2c-fig,.pp table,.pp .s2x-stats{break-inside:avoid;page-break-inside:avoid}
  .pp h2,.pp h3{break-after:avoid;page-break-after:avoid}
  .s2c-w{display:block!important}.s2c-c{display:none!important}
  .pp a{text-decoration:none}
@@ -418,10 +424,10 @@ def render(rel: str, factory: dict[str, Any], startups: list[dict[str, Any]]) ->
     if not m:
         return None
     s = next((x for x in startups if x["slug"] == m.group(1)), None)
-    return _page(factory, s) if s else None
+    return _page(factory, s, startups) if s else None
 
 
-def _page(f: dict[str, Any], s: dict[str, Any]) -> str:
+def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] | None = None) -> str:
     slug, name = s["slug"], s["name"]
     v = _vision(slug)
     r = _runs(slug)
@@ -483,11 +489,16 @@ def _page(f: dict[str, Any], s: dict[str, Any]) -> str:
              f'<li><a href="../{esc(slug)}.html">Startup sheet</a></li>'
              f'<li><a href="../../bench/startups/{esc(slug)}.html">Workbench</a></li></ul>')
     kicker = f'<p class="pp-k">White paper · {esc(s["group_name"])}</p>'
-    hero = core.draw_floor(f, s["group"], f"Where {name} sits in {f['name']}.")
+    from . import s2s_hero as hero_
+
+    x = hero_.facts(s)
+    idx = next((i for i, y in enumerate(startups or [s]) if y["slug"] == slug), 0) + 1
+    hero = (hero_.hero(f, s, v, n=1, idx=idx, extra={"done": x["done"], "req": x["req"]}, status="PUBLIC · PAPER")
+            + '<p class="pp-k pp-kn">The key numbers</p>' + hero_.stats(x, "pp-stats"))
     body = (f'{CSS}<main id="main" class="pp"><article aria-labelledby="pp-h">'
             f'<header>{kicker}<h1 id="pp-h">{esc(name)}, <em>worked out on paper.</em></h1>'
             f'<p class="pp-abs"><span class="pp-k" style="display:block">Abstract</span>{abstract}</p>'
-            f'{core._titleblock(f, f["status"])}{links}</header>'
+            f'{links}</header>'
             f'{hero}{_toc()}{body_secs}</article></main>')
     seq = iter(range(1, 1000))
     body = re.sub(r"FIG\. \d+", lambda _m: f"FIG. {next(seq)}", body)

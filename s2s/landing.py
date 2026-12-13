@@ -19,16 +19,39 @@ from .s2s_core import esc
 
 _ROUTE = re.compile(r"^startups/([a-z0-9][a-z0-9-]*)/(?:index\.html)?$")
 
-# Page-only layout: headline and drawing side by side on wide screens, stacked on phones.
+# Page-only layout: large Fraunces headlines, generous whitespace, the product drawing beside the headline on wide
+# screens and stacked on phones. House tokens only; no gradients.
 _STYLE = (
     "<style>"
-    ".ld-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3,24px);align-items:start}"
-    "@media (min-width:1180px){.ld-hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}"
+    ".ld-page{overflow-wrap:anywhere;max-width:1312px;margin:0 auto;padding:clamp(24px,4vw,56px) var(--gutter,16px) 0}"
+    ".ld-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-bottom:clamp(32px,5vw,72px)}"
+    "@media (min-width:1100px){.ld-hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}"
     ".ld-hero .hk-board__top{grid-template-columns:minmax(0,1fr)}"
-    ".ld-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 0}"
+    ".ld-hero .hk-board__head{font-size:clamp(2.5rem,1.6rem + 3.4vw,4.5rem);line-height:1.02;max-width:14ch}"
+    ".ld-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin:2rem 0 0}"
     ".ld-cta .hk-btn{text-decoration:none}"
-    ".ld-page .s2s-sec{margin:0 0 2.5rem}.ld-page .hk-title-block{margin-bottom:2.5rem}"
-    ".ld-page{overflow-wrap:anywhere}"
+    ".ld-sec{padding:clamp(48px,7vw,112px) 0;border-top:1.25px solid var(--ink)}"
+    ".ld-k{font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 1rem}"
+    ".ld-h2{font:400 clamp(2rem,1.3rem + 2.4vw,3.5rem)/1.06 var(--font-display);letter-spacing:-.015em;margin:0 0 2rem;max-width:20ch}"
+    ".ld-h2 em{font-style:italic}"
+    ".ld-two{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,72px)}"
+    "@media (min-width:960px){.ld-two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}"
+    ".ld-big{font:400 clamp(1.5rem,1.1rem + 1.2vw,2.25rem)/1.3 var(--font-display);margin:0 0 1rem;max-width:30ch}"
+    ".ld-quote{margin:0;padding:0 0 0 1.25rem;border-left:2px solid var(--rust);font:italic 400 clamp(1.375rem,1rem + 1vw,2rem)/1.35 var(--font-display);max-width:32ch}"
+    ".ld-quote+p{margin-top:1rem}"
+    ".ld-qs{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}"
+    ".ld-qs li{counter-increment:q;background:var(--card);border:1px solid var(--line);border-top:2px solid var(--ink);padding:1.25rem 1.25rem 1.5rem;font:400 var(--t-read)/1.5 var(--font-ui)}"
+    ".ld-qs li::before{content:'Q' counter(q);display:block;font:500 var(--t-label)/1 var(--font-mono);letter-spacing:.12em;color:var(--mute);margin-bottom:.75rem}"
+    ".ld-close{background:var(--espresso);color:var(--on-dark,#f4ede1);margin:clamp(48px,7vw,112px) 0 0;padding:clamp(56px,8vw,128px) var(--gutter,16px)}"
+    ".ld-close>div{max-width:1312px;margin:0 auto}"
+    ".ld-close .ld-k{color:var(--peach)}"
+    ".ld-close .ld-h2{color:var(--on-dark,#f4ede1);max-width:18ch}"
+    ".ld-close p{max-width:60ch;font:400 var(--t-read)/1.6 var(--font-ui);color:var(--on-dark,#f4ede1)}"
+    ".ld-close .hk-btn{background:var(--peach);color:var(--espresso);box-shadow:none}"
+    ".ld-close .hk-btn--ghost{background:transparent;color:var(--peach);border:1.25px solid var(--peach)}"
+    ".ld-close :focus-visible{outline:2px solid var(--peach);outline-offset:3px}"
+    ".ld-close .s2s-pages a{color:var(--peach)}"
+    ".ld-page .s2s-sec{margin:0}.ld-fig{margin-top:clamp(32px,4vw,56px)}.ld-sec .s2x-steps+.s2s-note{margin-top:2rem}"
     "</style>"
 )
 
@@ -57,34 +80,6 @@ def _sentence(t: str) -> str:
     return (t[:1].upper() + t[1:] + ".") if t else ""
 
 
-def _ladder(s: dict[str, Any], rep: dict[str, Any], tests: int, n: int) -> str:
-    done, req = rep["completed_artifacts_count"], rep["required_artifacts_count"]
-    names = ["Vision written", "App built", "Its tests", "Design history", "Bench test"]
-    got = [True, True, tests > 0, done > 0, False]
-    last = max(i for i, g in enumerate(got) if g)
-    steps = []
-    for i, (nm, g) in enumerate(zip(names, got)):
-        if i == 3 and g and req and done >= req:
-            st = "done"
-        elif i == last:
-            st = "now"
-        else:
-            st = "done" if g and i < last else "open"
-        steps.append((nm, st))
-    return ch.ladder(steps, n=n, title=f"Where {s['name']} is", label="Counted from files",
-                     caption=("Vision and app from their files, tests from its app folder, design history from its "
-                              "readiness score. Bench test stays open: the repository holds no bench data."))
-
-
-def _backing(s: dict[str, Any], rep: dict[str, Any], v: dict[str, Any], tests: int, n: int) -> str:
-    req = rep["required_artifacts_count"] if rep["known"] else None
-    rows = [("Items done", rep["completed_artifacts_count"]), ("Items needed", req),
-            ("Standards it names", len(v.get("standards", []))), ("Test files", tests or None),
-            ("Open questions", len(s["questions"]))]
-    return ch.iso_columns(rows, focus=0, n=n, title=f"What backs {s['name']}", label="Counted from files",
-                          caption="Counts of design-history items done and needed, standards, test files and open questions, read from the repository.")
-
-
 def _readiness(s: dict[str, Any], rep: dict[str, Any], v: dict[str, Any], n: int) -> str:
     by = {b["standard"]: b["readiness_pct"] for b in rep.get("standards_breakdown", [])}
     rows = [(_std(code), by.get(code)) for code in v.get("standards", [])]
@@ -97,66 +92,81 @@ def _readiness(s: dict[str, Any], rep: dict[str, Any], v: dict[str, Any], n: int
                             "readiness table does not score."))
 
 
-def _fleet(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]], n: int) -> str:
-    st = [x for x in f["stations"] if not x.get("ghost")]
-    rows = [(x["name"], sum(y["group"] == x["id"] for y in startups)) for x in st]
-    focus = next((i for i, x in enumerate(st) if x["id"] == s["group"]), None)
-    return ch.hbar(rows, focus=focus, n=n, unit="", title="Startups per approach", label="Counted from files",
-                   caption=f"How many of the {len(startups)} startups in this factory use each approach.")
+def _margins(s: dict[str, Any], x: dict[str, Any], n: int) -> str:
+    rows = [(nm, use) for nm, _v, _l, _k, use, _u in x["checks"]]
+    if not rows:
+        rows = [("Safety limits", None)]
+    idx = [i for i, (_n, u) in enumerate(rows) if u is not None]
+    focus = max(idx, key=lambda i: rows[i][1]) if idx else None
+    return ch.hbar(rows, focus=focus, n=n, unit="%", title="Share of each safety limit used", label="Planning estimate",
+                   note_missing="limit not returned",
+                   caption=(f"How close {s['name']} runs to each limit its own safety check returns, at its default "
+                            "settings; under 100 passes. Worked out on a computer, not a lab or clinical result."))
 
 
 def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]]) -> str:
+    from . import s2s_hero as hero
+
     site = _site()
     v = _vision(s["slug"])
     rep = site._dhf(v) if v else {"completed_artifacts_count": 0, "required_artifacts_count": 0, "known": [],
                                   "standards_breakdown": []}
-    app = site.REPO / "apps" / s["slug"]
-    tests = len(list(app.glob("test*.py")))
-    idx = next(i for i, x in enumerate(startups) if x["slug"] == s["slug"])
+    x = hero.facts(s)
+    idx = next(i for i, x_ in enumerate(startups) if x_["slug"] == s["slug"])
     prev = (startups[idx - 1]["name"], f"../{startups[idx - 1]['slug']}/") if idx > 0 else ("Factory", "../../index.html")
     nxt = (startups[idx + 1]["name"], f"../{startups[idx + 1]['slug']}/") if idx + 1 < len(startups) else None
     where = core._where(f"Startup {idx + 1} of {len(startups)}", s["name"], prev, nxt)
     slug, name = esc(s["slug"]), s["name"]
     tagline, indication, moat = _c(v.get("tagline")), _c(v.get("indication")), _c(v.get("moat"))
     top = core._top([f["name"], s["group_name"]], f"{esc(name)}, <em>worked out before it is built.</em>", [s["stage"]])
-    promise = (_sentence(tagline) + " " + (f"Made for {indication[:1].lower() + indication[1:]}." if indication else "")
-               + " Every result so far is worked out on a computer; nothing has been measured on a bench yet.")
+    promise = (_sentence(tagline) + " Every result so far is worked out on a computer; nothing has been measured on a bench yet.")
     cta = ('<div class="ld-cta"><a class="hk-btn" href="paper.html">Read the white paper</a>'
            '<a class="hk-btn hk-btn--ghost" href="deck.html">See the slides</a></div>')
-    floor = core.draw_floor(f, s["group"], f"Where {name} sits in {f['name']}.")
-    hero = (f'<section class="ld-hero" aria-labelledby="board-h"><div>{top}<p class="s2s-lead">{esc(promise.strip())}</p>{cta}</div>'
-            f'<div class="hk-board__lead">{floor}</div></section>{core._titleblock(f, "PUBLIC · FILES")}')
+    art = hero.hero(f, s, v, n=1, idx=idx + 1, extra={"done": x["done"], "req": x["req"]}, status="PUBLIC · ILLUSTRATIVE")
+    head = (f'<section class="ld-hero" aria-labelledby="board-h"><div>{top}<p class="s2s-lead">{esc(promise.strip())}</p>{cta}</div>'
+            f"<div>{art}</div></section>")
     vis = f"visions/{s['slug']}.json"
     device = [("Device class", _c(v.get("device_class")), "sourced", vis),
-              ("Standards", ", ".join(_std(x) for x in v.get("standards", [])), "sourced", vis),
+              ("Standards", ", ".join(_std(x_) for x_ in v.get("standards", [])), "sourced", vis),
               ("Standards the table can score", f"{len(rep['known'])} of {len(v.get('standards', []))}", "worked out",
                "packages/bci_regulatory/dhf.py"),
               ("Bench measurements", None, "unknown", "Not run: none in the repository")]
     qs = "".join(f"<li>{esc(_c(q))}</li>" for q in s["questions"]) or "<li>None raised by the files.</li>"
-    links = [("Its startup sheet", f"../../startups/{slug}.html"), ("The white paper", "paper.html"),
-             ("The slides", "deck.html"), ("Factory index", "../../index.html"), ("Evidence", "../../evidence.html")]
+    links = [("Its startup sheet", f"../../startups/{slug}.html"), ("Its workbench", f"../../bench/startups/{slug}.html"),
+             ("Factory index", "../../index.html"), ("Evidence", "../../evidence.html")]
     if idx > 0:
         links.append((f"Before: {startups[idx - 1]['name']}", f"../{esc(startups[idx - 1]['slug'])}/"))
     if nxt:
         links.append((f"Next: {nxt[0]}", nxt[1]))
 
-    def sec(key: str, head: str, inner: str) -> str:
-        return (f'<section class="s2s-sec" aria-labelledby="{key}-h"><h2 id="{key}-h" class="hk-panel__sub">{head}</h2>'
-                f"{inner}</section>")
+    def sec(key: str, kicker: str, head_: str, inner: str, cls: str = "") -> str:
+        return (f'<section class="ld-sec {cls}" aria-labelledby="{key}-h"><p class="ld-k">{esc(kicker)}</p>'
+                f'<h2 id="{key}-h" class="ld-h2">{head_}</h2>{inner}</section>')
 
+    who = (f'<p class="ld-big">{esc(_sentence(indication))}</p>' if indication else "") + core._rows(device, "Device class and standards", show_src=False)
     body = (
-        sec("w", "What it builds", f'<p class="s2s-read">{esc(_sentence(tagline))}</p>')
-        + sec("who", "Who it is for", f'<p class="s2s-read">{esc(_sentence(indication))}</p>')
-        + sec("m", "What sets it apart", f'<p class="s2s-read">{esc(_sentence(moat))}</p>')
-        + sec("d", "Device class and standards", core._rows(device, "Device class and standards", show_src=False))
-        + sec("l", "Where it is", _ladder(s, rep, tests, 2))
-        + sec("b", "What backs it", _backing(s, rep, v, tests, 3) + _readiness(s, rep, v, 4))
-        + sec("f", "Its place in the fleet", _fleet(f, s, startups, 5))
-        + sec("q", f'Open questions <span>· {len(s["questions"])} the files do not answer</span>', f'<ol class="s2s-qs">{qs}</ol>')
-        + sec("r", "Read more", '<ul class="s2s-pages" aria-label="Its pages">'
-              + "".join(f'<li><a href="{h}">{esc(lbl)}</a></li>' for lbl, h in links) + "</ul>")
+        f'<div class="ld-stats">{hero.stats(x)}</div>'
+        + sec("w", f"What {name} builds", f"{esc(hero.TEMPLATES[hero.pick(v)])}<em>, explained.</em>",
+              f'<div class="ld-two"><div><p class="ld-big">{esc(_sentence(tagline))}</p></div><div>{who}</div></div>')
+        + sec("m", "What makes it different", "Its claim, <em>and the limits it designs against.</em>",
+              f'<blockquote class="ld-quote">{esc(_sentence(moat))}</blockquote>'
+              '<p class="s2s-note">A claim from its vision file. Nothing here has been compared against a real device.</p>'
+              f'<div class="ld-fig">{_margins(s, x, 2)}</div>')
+        + sec("c", "How it is checked", "From a computer model <em>to a patient, step by step.</em>",
+              hero.steps(x) + '<p class="s2s-note">Steps 1 to 3 are worked out on a computer. Bench test: Not run. '
+              "Clinical study: Not run.</p>")
+        + sec("b", "Design history", "How ready <em>its paperwork is.</em>", _readiness(s, rep, v, 3))
+        + sec("q", f"Open questions · {len(s['questions'])} the files do not answer", "What is <em>still open.</em>",
+              f'<ol class="ld-qs">{qs}</ol>')
     )
-    page = f'{_STYLE}<main id="main" class="hk-board" style="display:block"><div class="hk-board__body ld-page">{hero}{body}</div></main>'
+    close = ('<section class="ld-close" aria-labelledby="x-h"><div><p class="ld-k">The whole case</p>'
+             f'<h2 id="x-h" class="ld-h2">Read the long form, <em>or flip through it.</em></h2>'
+             f"<p>The white paper sets out every model {esc(name)} runs and the files each figure comes from. The slides "
+             "say it in one idea per page. Both are worked out on a computer, not a lab or clinical result.</p>"
+             f"{cta}"
+             '<ul class="s2s-pages" aria-label="More pages">'
+             + "".join(f'<li><a href="{h}">{esc(lbl)}</a></li>' for lbl, h in links) + "</ul></div></section>")
+    page = f'{_STYLE}<main id="main" class="ld"><div class="ld-page">{head}{body}</div>{close}</main>'
     return core._shell(f, title=f"{name} · {f['name']}", depth=2, active="index", body=page, internal=False, where=where)
 
 

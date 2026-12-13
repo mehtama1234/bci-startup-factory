@@ -236,10 +236,12 @@ def render(rel: str, factory: dict[str, Any], startups: list[dict[str, Any]]) ->
         html = core.action_panel(p)
         panels.append(noraw(html) if hide else html)
     panels.append(_downloads(slug))
-    stations = factory.get("stations") or []
-    focus = s["group"] if any(st["id"] == s["group"] for st in stations) else (stations[0]["id"] if stations else "")
-    fig = core.draw_floor(factory, focus, f"Where {s['name']} sits in the factory.") if stations else ""
+    from . import s2s_hero as hero
+
     i = next(k for k, x in enumerate(startups) if x["slug"] == slug)
+    vp = REPO / "visions" / f"{slug}.json"
+    v = json.loads(vp.read_text(encoding="utf-8")) if vp.is_file() else {"name": s["name"], "modality": s["group"]}
+    fig = hero.hero(factory, s, v, n=1, idx=i + 1, status="WORKBENCH · ILLUSTRATIVE", block=False)
     nxt = startups[(i + 1) % len(startups)]
     html = core.bench_page(
         factory,

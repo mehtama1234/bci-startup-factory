@@ -323,7 +323,17 @@ def _groups(startups: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
 def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
     n = len(startups)
     groups = _groups(startups)
-    if n:
+    if n and all(s.get("art") for s in startups):
+        cards = "".join(
+            f'<li class="s2s-card"><div class="s2s-card__art">{s["art"]}</div>'
+            f'<p class="s2s-card__k">{esc(s["group_name"])}</p>'
+            f'<h3 class="s2s-card__h"><a href="startups/{esc(s["slug"])}.html">{esc(s["name"])}</a></h3>'
+            f'<p class="s2s-card__st">{esc(s["stage"])}</p>'
+            + ('<ul class="s2s-card__go" aria-label="Its pages">' + "".join(
+                f'<li><a href="{esc(href)}">{esc(lbl)}</a></li>' for lbl, href in s.get("pages", [])) + "</ul>" if s.get("pages") else "")
+            + "</li>" for s in startups)
+        lists = f'<ul class="s2s-cards" aria-label="Startups">{cards}</ul>'
+    elif n:
         lists = ""
         for gi, (g, items) in enumerate(groups.items()):
             rows = "".join(

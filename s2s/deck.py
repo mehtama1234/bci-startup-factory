@@ -149,7 +149,7 @@ def data(slug: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------------------------- slide frame
 class Deck:
     def __init__(self, f: dict[str, Any]):
-        self.f, self.slides, self.fig = f, [], 1  # FIG. 1 is the scale model on the cover
+        self.f, self.slides, self.fig = f, [], 1  # FIG. 1 is the product drawing on the cover
 
     def n(self) -> int:
         self.fig += 1
@@ -190,6 +190,20 @@ def _two(left: str, right: str, cls: str = "") -> str:
     return f'<div class="s2d-two {cls}"><div>{left}</div><div>{right}</div></div>'
 
 
+def _big(value: str | None, label: str) -> str:
+    """One big number with its label; a missing one is a hatched ghost, never a zero. value may hold a <small> unit."""
+    if value is None:
+        return f'<p class="s2d-num s2d-num--ghost">{core.gap("not wired")}<span>{esc(label)}</span></p>'
+    return f'<p class="s2d-num"><b>{value}</b><span>{esc(label)}</span></p>'
+
+
+def _tiles(items: list[tuple[str, str | None, str]]) -> str:
+    out = "".join((f'<div><dt>{esc(k)}</dt><dd><b>{esc(v)}</b><span>{esc(sub)}</span></dd></div>' if v is not None else
+                   f'<div data-state="notrun"><dt>{esc(k)}</dt><dd>{core.gap("not wired")}<span>{esc(sub)}</span></dd></div>')
+                  for k, v, sub in items)
+    return f'<dl class="s2d-tiles">{out}</dl>'
+
+
 def _ghost(d: Deck, title: str, why: str) -> str:
     return ch.hbar([(title, None)], focus=None, title=title, caption=f"{why} Drawn as a gap, not a zero.", n=d.n(),
                    label="Planning estimate")
@@ -207,7 +221,8 @@ def _focus(rows: list[tuple[str, float | None]]) -> int | None:
 
 
 # --------------------------------------------------------------------------------------------- slides
-def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
+def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] | None = None) -> str:
+    startups = startups or [s]
     slug = s["slug"]
     D = data(slug)
     v, dhf = D["vision"], D["dhf"] or {}
@@ -216,38 +231,39 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
     indication = _clean(v.get("indication", "")).rstrip(".")
     moat = _clean(v.get("moat", "")).rstrip(".")
     d = Deck(f)
-    # 1 cover
-    cover = _two(f'<p class="s2d-lede">{esc(tagline)}.</p>' + core._titleblock(f, "PUBLIC · DECK")
-                 + _p(f"{s['group_name']} · {s.get('stage', '')}", "s2d-note"),
-                 core.draw_floor(f, s["group"], f"Where {name} sits in the factory."), "s2d-fig s2d-cov")
+    from . import s2s_hero as hero
+
+    x = hero.facts(s)
+    idx = next((i for i, y in enumerate(startups) if y["slug"] == slug), 0) + 1
+    # 1 cover: what it builds, drawn
+    art = hero.hero(f, s, v, n=1, idx=idx, extra={"done": x["done"], "req": x["req"]}, status="PUBLIC · DECK")
+    cover = _two(f'<p class="s2d-lede s2d-lede--xl">{esc(tagline)}.</p>'
+                 + _p(f"{s['group_name']} · {s.get('stage', '')}", "s2d-note")
+                 + _p("Every figure in this deck is worked out on a computer, not a lab or clinical result.", "s2d-note"),
+                 art, "s2d-fig s2d-cov")
     d.add(f"{s['group_name']} · Slide deck", f"{esc(name)}, <em>in slides</em>", cover, "s2d-cover")
-    # 2 problem
-    side = [("Who it is for", indication or None, "sourced", ""), ("Approach", s["group_name"], "sourced", ""),
-            ("Device class", _clean(v.get("device_class", "")) or None, "sourced", "")]
+    # 2 the problem, with three big tiles
+    stds = v.get("standards", [])
+    tiles = _tiles([("Standards it names", str(len(stds)) if stds else None, "from its vision file"),
+                    ("Device class", _clean(v.get("device_class", "")) or None, "from its vision file"),
+                    ("Approach", s["group_name"], "how it reaches the nervous system")])
     d.add("The problem", "What it <em>takes on</em>",
           _two(f'<p class="s2d-big">{esc(indication)}.</p>' + _p("That is the job, in the words of its own vision file.", "s2d-note"),
-               core._rows(side, "The job in three lines", show_src=False)))
-    # 3 builds
-    d.add("What it builds", "What it <em>builds</em>",
-          _two(f'<p class="s2d-big">{esc(tagline)}.</p>', _p(s.get("builds", ""))
-               + _p("Read from its vision file. No device has been built or tested.", "s2d-note")))
-    # 4 moat
-    d.add("What sets it apart", "What sets it <em>apart</em>",
-          _two(f'<p class="s2d-big">{esc(moat)}.</p>', _p("A claim from its vision file. Nothing here has been compared "
-                                                           "against a real device.", "s2d-note")))
-    # 5 how it is checked
-    known = dhf.get("known") or []
-    rows = [("Standards it names", len(v.get("standards", [])) or None), ("Standards the table scores", len(known) or None),
-            ("Design-history items done", dhf.get("completed_artifacts_count") or None),
-            ("Items the standards need", (dhf.get("required_artifacts_count") or None) if known else None),
-            ("Checks in its test file", D["asserts"] or None), ("Lab tests", None)]
-    fig = ch.iso_columns(rows, focus=_focus(rows), title="What checks it", n=d.n(),
-                         caption="Counts read from its files and the design-history table. Lab tests: Not run.")
-    d.add("How it is checked", "From a file <em>to a check</em>",
-          _two(_p("Each startup is a vision file and an app folder. Its server runs a safety check on a computer model of "
-                  "the device; the design-history table scores what its standards ask for. Nothing has been measured."),
-               fig, "s2d-fig"))
-    # 6 safety check
+               tiles))
+    # 3 what it builds and what sets it apart, with the stat strip
+    d.add("What it builds", "What it builds, <em>and what sets it apart</em>",
+          _two(f'<p class="s2d-big">{esc(tagline)}.</p>',
+               f'<blockquote class="s2d-quote">{esc(moat)}.</blockquote>'
+               + _p("A claim from its vision file. No device has been built or compared against a real one.", "s2d-note"))
+          + hero.stats(x, "s2d-stats"))
+    # 4 how it is checked
+    d.add("How it is checked", "From a computer model <em>to a patient</em>",
+          hero.steps(x, "s2d-steps")
+          + _p("Each startup is a vision file and an app folder. Its server runs a safety check on a computer model of the "
+               "device; the design-history table scores what its standards ask for. The last two steps have not happened.")
+          + _p(f"{x['asserts'] or 'No'} checks in its own test file. Bench test: Not run. Clinical study: Not run.", "s2d-note"),
+          "s2d-wide")
+    # 5 safety check
     phys = D["physics"]
     if phys and D["checks"]:
         rows = [(nm, use) for nm, _v, _l, _k, use, _u in D["checks"]]
@@ -257,13 +273,15 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
         verdict = ("The simulated safety check passes." if phys.get("safe") is True else
                    "The simulated safety check does not pass." if phys.get("safe") is False else "The check gave no verdict.")
         detail = _est([(nm, val, u) for nm, val, _l, _k, _p, u in D["checks"]], "Values its check returns")
-        left = _p(verdict + " It runs the startup's own code at its default settings.") + detail
+        g = x["gates"]
+        left = (_big(f"{g[0]}<small> of {g[1]}</small>" if g else None, "safety limits it stays under")
+                + _p(verdict + " It runs the startup's own code at its default settings.") + detail)
     else:
-        fig, left = _ghost(d, "Safety limits", "Its safety check did not return limits."), _p("No safety check answered.")
+        fig, left = _ghost(d, "Safety limits", "Its safety check did not return limits."), _big(None, "safety limits") + _p("No safety check answered.")
     d.add("Its safety check", "How close it runs <em>to its limits</em>", _two(left, fig, "s2d-fig"))
-    # 7 signals and decoder
+    # 6 signals and decoder
     ep, bm = D["epoch"] or {}, D["bench"] or {}
-    samples = [x for x in ep.get("samples", []) if _num(x) is not None]
+    samples = [y for y in ep.get("samples", []) if _num(y) is not None]
     if samples:
         spikes = [i for i in ep.get("spike_indices", []) if isinstance(i, int) and i < len(samples)]
         fig = ch.line([(float(i), float(y)) for i, y in enumerate(samples)], focus=spikes[0] if spikes else None,
@@ -272,14 +290,15 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
     else:
         fig = _ghost(d, "Simulated signal", "The signal simulator returned nothing.")
     wo, icc = bm.get("wolpaw_itr") or {}, bm.get("longitudinal_icc") or {}
+    itr = _num(wo.get("itr_bits_per_min"))
     side = _est([("Signal over noise", _num(ep.get("estimated_snr_db")), "dB"),
                  ("Signal check", (ep.get("qc") or {}).get("passed"), ""),
-                 ("Decoding rate", _num(wo.get("itr_bits_per_min")), "bits/min"),
                  ("Decoder accuracy", _num(wo.get("accuracy")), ""),
                  ("Day-to-day steadiness", _num(icc.get("icc_2_1")), "")], "Signal and decoder")
-    d.add("Signals and decoder", "What it reads, <em>and how well it decodes</em>", _two(side, fig, "s2d-fig"))
-    # 8 design history
-    stds = v.get("standards", [])
+    d.add("Signals and decoder", "What it reads, <em>and how well it decodes</em>",
+          _two(_big(ch.fmt(itr) + "<small> bits/min</small>" if itr is not None else None, "decoding rate, planning estimate") + side,
+               fig, "s2d-fig"))
+    # 7 design history
     by = {b.get("standard"): b for b in dhf.get("standards_breakdown", []) if isinstance(b, dict)}
     rows = [(st.replace("_", " "), _num(by[st].get("readiness_pct")) if st in by else None) for st in stds]
     if rows:
@@ -289,24 +308,30 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
     else:
         fig = _ghost(d, "Design-history readiness", "It names no standard.")
     pct = _num(dhf.get("overall_readiness_pct"))
-    note = (f"{ch.fmt(pct, '%')} ready overall: {dhf.get('completed_artifacts_count')} of {dhf.get('required_artifacts_count')} items."
+    known = dhf.get("known") or []
+    note = (f"{dhf.get('completed_artifacts_count')} of {dhf.get('required_artifacts_count')} items its scored standards need are marked done."
             if known and pct is not None else "None of its standards match the readiness table, so nothing is scored.")
-    d.add("Design history", "How ready <em>its paperwork is</em>", _two(_p(note), fig, "s2d-fig"))
-    # 9 ladder
+    d.add("Design history", "How ready <em>its paperwork is</em>",
+          _two(_big(ch.fmt(pct) + "<small>%</small>" if known and pct is not None else None, "ready overall, an in-silico draft")
+               + _p(note), fig, "s2d-fig"))
+    # 8 ladder
     req, done = dhf.get("required_artifacts_count") or 0, dhf.get("completed_artifacts_count") or 0
     steps = [("Vision written", True), ("Safety check passes in simulation", bool(phys and phys.get("safe") is True)),
              ("Design history scored", bool(known)), ("Design history complete", bool(req) and done >= req),
              ("Ready to file for a first trial", dhf.get("ide_submission_ready") is True), ("Lab test", False),
              ("First patient", False)]
-    lad, now = [], False
-    for nm, ok in steps:
+    lad, now, at = [], False, 0
+    for i, (nm, ok) in enumerate(steps):
         st_ = "done" if ok else ("open" if now else "now")
+        if st_ == "now":
+            at = i + 1
         now = now or not ok
         lad.append((nm, st_))
     d.add("Where it stands", "Where it is, <em>step by step</em>",
-          ch.ladder(lad, title="Stage ladder", n=d.n(), caption="Each step from its files and its own checks. Lab test: Not run.")
+          _big(f"{at}<small> of {len(steps)}</small>" if at else None, "the step it is on now")
+          + ch.ladder(lad, title="Stage ladder", n=d.n(), caption="Each step from its files and its own checks. Lab test: Not run.")
           + _p(s.get("stage", ""), "s2d-note"), "s2d-wide")
-    # 10 economics
+    # 9 economics
     ue = (D["econ"] or {}).get("unit_economics") or {}
     rows = [("Price paid per implant", _num(ue.get("reimbursement_asp_usd"))),
             ("Monitoring fee per year", _num(ue.get("annual_saas_monitoring_usd"))),
@@ -315,12 +340,13 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
             ("Gross profit per unit", _num(ue.get("gross_profit_per_unit_usd")))]
     fig = ch.hbar(rows, focus=4 if rows[4][1] is not None else None, title="Money per unit", n=d.n(), unit="USD",
                   label="Planning estimate", caption=f"From the shared economics model for its approach. {SIM}")
-    side = _est([("Gross margin", _num(ue.get("gross_margin_pct")), "%"),
-                 ("Units a year to break even", _num(ue.get("annual_breakeven_units")), ""),
+    gm = _num(ue.get("gross_margin_pct"))
+    side = _est([("Units a year to break even", _num(ue.get("annual_breakeven_units")), ""),
                  ("Revenue in year three", _num(ue.get("projected_yr3_revenue_m")), "m USD")], "Economics")
     d.add("Economics", "What one unit <em>could earn</em>",
-          _two(side + _p("A model, not financial advice and not a price anyone has paid.", "s2d-note"), fig, "s2d-fig"))
-    # 11 early trial
+          _two(_big(ch.fmt(gm) + "<small>%</small>" if gm is not None else None, "gross margin, planning estimate") + side
+               + _p("A model, not financial advice and not a price anyone has paid.", "s2d-note"), fig, "s2d-fig"))
+    # 10 early trial
     efs = D["efs"] or {}
     traj = [m for m in efs.get("monthly_trajectory", []) if isinstance(m, dict) and _num(m.get("month")) is not None]
     metric = _clean(efs.get("primary_efficacy_metric", "")) or "Main result"
@@ -333,30 +359,31 @@ def _deck(f: dict[str, Any], s: dict[str, Any]) -> str:
     else:
         fig = _ghost(d, "Simulated first trial", "The trial simulator returned nothing.")
     go = efs.get("pivotal_go_decision")
-    side = _est([("Simulated patients", _num(efs.get("cohort_size_n")), ""),
-                 ("Months simulated", _num(efs.get("completed_months")), ""),
+    coh = _num(efs.get("cohort_size_n"))
+    side = _est([("Months simulated", _num(efs.get("completed_months")), ""),
                  ("Serious device problems", _num(efs.get("cumulative_device_saes")), ""),
                  ("Stopped by the safety board", efs.get("dsmb_halted"), ""),
                  ("Go to a larger trial", go, "")], "Simulated trial")
-    d.add("Early clinical trial", "A first trial, <em>simulated</em>", _two(side, fig, "s2d-fig"))
-    # 12 open
+    d.add("Early clinical trial", "A first trial, <em>simulated</em>",
+          _two(_big(ch.fmt(coh) if coh is not None else None, "simulated patients, no real people") + side, fig, "s2d-fig"))
+    # 11 open questions, with how to check them
     qs = [_clean(q) for q in s.get("questions", [])]
-    d.add("What is still open", "The questions <em>it has not answered</em>",
-          _ol(qs) if qs else _p("No open question is recorded."))
-    # 13 how to check it
+    cards = "".join(f"<li>{esc(q)}</li>" for q in qs) or "<li>No open question is recorded.</li>"
     links = [("Its startup sheet", f"../../startups/{slug}.html", "every fact with the file it comes from"),
-             ("Its landing page", f"../{slug}/", "the short version"),
              ("The white paper", "paper.html", "the long form of this deck"),
              ("Its workbench", f"../../bench/startups/{slug}.html", "run its checks against the real code")]
     lk = "".join(f'<li><a href="{esc(h)}">{esc(t)}</a><span>{esc(w)}</span></li>' for t, h, w in links)
-    srcs = "".join(f"<li><code>{esc(x)}</code></li>" for x in s.get("sources", [])[:5])
-    d.add("How to check it", "Do not take our word: <em>check it</em>",
-          _two(f'<ul class="s2d-links">{lk}</ul>', f'<p class="hk-kicker"><span>Read from</span></p><ul class="s2s-srcs">{srcs}</ul>'))
-    # 14 close
+    d.add("What is still open", "The questions <em>it has not answered</em>",
+          _two(_big(str(len(qs)), "open questions its files do not answer") + f'<ul class="s2d-links">{lk}</ul>',
+               f'<ol class="s2d-qs">{cards}</ol>', "s2d-fig"))
+    # 12 close
     d.add("Close", f"{esc(name)}, <em>in one line.</em>",
-          f'<p class="s2d-big">{esc(tagline)}.</p>' + _p("Every device figure here is a planning estimate, worked out on a computer, not a lab or "
-                                   "clinical result. Lab test: Not run.", "s2d-note")
-          + '<p><a class="s2d-again" href="#s-1">Back to the first slide</a></p>', "s2d-dark")
+          f'<p class="s2d-big">{esc(tagline)}.</p>' + hero.stats(x, "s2d-stats s2d-stats--dark")
+          + _p("Every device figure here is a planning estimate, worked out on a computer, not a lab or "
+               "clinical result. Lab test: Not run.", "s2d-note")
+          + f'<p class="s2d-acts"><a class="s2d-again" href="#s-1">Back to the first slide</a>'
+            f'<a class="s2d-again" href="./">Its landing page</a><a class="s2d-again" href="paper.html">The white paper</a></p>',
+          "s2d-dark")
     up = "../../"
     where = core._where(name, "Slide deck", ("Its sheet", f"{up}startups/{slug}.html"), ("White paper", "paper.html"))
     body = (f'<link rel="stylesheet" href="{up}assets/s2s-deck.css">'
@@ -371,4 +398,4 @@ def render(rel: str, factory: dict[str, Any], startups: list[dict[str, Any]]) ->
     if not m:
         return None
     s = next((x for x in startups if x["slug"] == m.group(1)), None)
-    return None if s is None else _deck(factory, s)
+    return None if s is None else _deck(factory, s, startups)

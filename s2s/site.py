@@ -46,6 +46,7 @@ def _clean(text: str) -> str:
         t = re.sub(r"(?<![\w-])" + re.escape(w) + r"(?![\w])", "", t)
     t = re.sub(r"\s*/\s*(?=[\s,.&]|$)", " ", t)
     t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"(?i)\bk-?wave\b", "acoustic simulation", t)  # a third-party toolbox: keep its job, drop its name
     return re.sub(r"\b[Pp]owered by\s*(?=[.,;]|$)", "", t).strip(" ,;")
 
 
@@ -96,8 +97,11 @@ def _sheet(v: dict[str, Any]) -> dict[str, Any]:
     if req and done < req:
         q.append(f"{req - done} design-history items are still open. Which one comes first?")
     q.append("Every result here is worked out on a computer. Which result should a bench test confirm first?")
+    from . import s2s_hero
+
     return {
         "slug": slug,
+        "art": s2s_hero.mini({"name": _clean(v["name"]) or slug}, v),
         "name": _clean(v["name"]) or slug,
         "full_name": _clean(v["name"]),
         "group": v["modality"],
