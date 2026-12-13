@@ -141,6 +141,8 @@ from packages.bci_explant_decomm import plan_explant_and_eol_escrow
 from packages.bci_site_enrollment_ops import simulate_multicenter_enrollment
 from packages.bci_sterilization_val import verify_sterilization_and_packaging
 from packages.bci_or_human_factors import verify_or_surgical_workflow
+from packages.bci_reimbursement_coding import model_payer_coding_and_lcd
+from packages.bci_postmarket_capas import audit_qms_capa_and_recall
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -277,6 +279,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_simulate_multicenter_enrollment", "description": "MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month.", "category": "site_enrollment"},
     {"name": "bci_verify_sterilization_and_packaging", "description": "Verify ISO 11135/11137 terminal sterilization (SAL <= 1e-6), ISO 10993-7 EtO/ECH residuals, Gamma/E-Beam CMOS tolerance, and ASTM F1980 shelf-life packaging.", "category": "sterilization_val"},
     {"name": "bci_verify_or_surgical_workflow", "description": "Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve.", "category": "or_workflow"},
+    {"name": "bci_model_payer_coding_and_lcd", "description": "Model CMS CPT Category I/III, MS-DRG + NTAP add-on payment headroom, CMS TCET Breakthrough eligibility, and commercial prior-authorization denial risk.", "category": "payer_coding"},
+    {"name": "bci_audit_qms_capa_and_recall", "description": "Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA.", "category": "qms_capa"},
 ]
 
 
@@ -1145,6 +1149,24 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         sterile_field_crossings=int(a.get("sterile_field_crossings", 0)),
         surgeon_cases_to_proficiency=int(a.get("surgeon_cases_to_proficiency", 3)),
         or_cost_per_minute_usd=float(a.get("or_cost_per_minute_usd", 125.0)),
+    ),
+    "bci_model_payer_coding_and_lcd": lambda a: model_payer_coding_and_lcd(
+        device_name=str(a.get("device_name", "VenoLink Stent-16")),
+        fda_breakthrough_designated=bool(a.get("fda_breakthrough_designated", True)),
+        existing_cpt_category_i=bool(a.get("existing_cpt_category_i", True)),
+        device_asp_usd=float(a.get("device_asp_usd", 34_000.0)),
+        ms_drg_base_payment_usd=float(a.get("ms_drg_base_payment_usd", 42_000.0)),
+        peer_reviewed_clinical_pubs=int(a.get("peer_reviewed_clinical_pubs", 3)),
+        prior_auth_denial_rate_pct=float(a.get("prior_auth_denial_rate_pct", 18.0)),
+    ),
+    "bci_audit_qms_capa_and_recall": lambda a: audit_qms_capa_and_recall(
+        event_title=str(a.get("event_title", "BLE Telemetry Packet Drop Anomaly")),
+        affected_implanted_units=int(a.get("affected_implanted_units", 120)),
+        severity_level=str(a.get("severity_level", "moderate")),
+        probability_of_harm=str(a.get("probability_of_harm", "low")),
+        ota_firmware_mitigation_available=bool(a.get("ota_firmware_mitigation_available", True)),
+        root_cause_verified=bool(a.get("root_cause_verified", True)),
+        capa_age_days=int(a.get("capa_age_days", 22)),
     ),
 }
 

@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `124` Layer 3 BCI packages · `132` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `126` Layer 3 BCI packages · `134` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -86,6 +86,7 @@
 - `packages/bci_pitchroom/` — `pitch_room.py`
 - `packages/bci_portfolio/` — `venture_allocator.py`
 - `packages/bci_postmarket/` — `vigilance_mdr.py`
+- `packages/bci_postmarket_capas/` — `capa.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_prod_auth/` — `auth.py`
 - `packages/bci_qa/` — `portal_auditor.py`
@@ -95,6 +96,7 @@
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
+- `packages/bci_reimbursement_coding/` — `coding.py`
 - `packages/bci_rem_dream_bci/` — `rem.py`
 - `packages/bci_robotics/` — `prosthetic_loop.py`
 - `packages/bci_roi_benchmark/` — `leaderboard.py`
@@ -130,7 +132,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 132 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 134 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -266,6 +268,8 @@
 | 130 | `bci_simulate_multicenter_enrollment` | `site_enrollment` | MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month. |
 | 131 | `bci_verify_sterilization_and_packaging` | `sterilization_val` | Verify ISO 11135/11137 terminal sterilization (SAL <= 1e-6), ISO 10993-7 EtO/ECH residuals, Gamma/E-Beam CMOS tolerance, and ASTM F1980 shelf-life packaging. |
 | 132 | `bci_verify_or_surgical_workflow` | `or_workflow` | Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve. |
+| 133 | `bci_model_payer_coding_and_lcd` | `payer_coding` | Model CMS CPT Category I/III, MS-DRG + NTAP add-on payment headroom, CMS TCET Breakthrough eligibility, and commercial prior-authorization denial risk. |
+| 134 | `bci_audit_qms_capa_and_recall` | `qms_capa` | Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

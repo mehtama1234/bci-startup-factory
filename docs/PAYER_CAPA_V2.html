@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMS Payer Coding &amp; FDA CAPA / Recall Triage — NeuroForge OS</title>
+  <style>
+    :root {
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); padding: 28px 22px 56px; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 4px 0 2px; font-weight: 600; }
+    .sub { color: var(--ink-muted); font-size: 14.5px; margin: 0; max-width: 780px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }
+    .card.conflict { border: 3px double var(--danger); background: var(--danger-soft); }
+    .card h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 10px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; margin: 8px 0 3px; }
+    .val { float: right; font-family: var(--mono); color: var(--accent-strong); }
+    select, input[type="range"] { width: 100%; }
+    select { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 11.5px; overflow: auto; max-height: 240px; margin-top: 12px; }
+    .notice { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="kicker">NeuroForge OS v2.0 Phase 5 · 126 Packages · 134 MCP Tools · Route #46</div>
+        <h1>CMS Payer Coding (NTAP / TCET) &amp; FDA CAPA / Recall Triage</h1>
+        <p class="sub">Navigate the post-clearance reimbursement Valley of Death (CPT I/III, MS-DRG + NTAP headroom, TCET) and triage post-market FDA 21 CFR Part 7 Recalls &amp; 820.100 CAPAs.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/bci-ops/sterile-or-v2">Sterilization &amp; OR</a>
+        <a class="btn btn-primary" href="/">Back to Portal</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="payCard">
+        <h2>1. CMS CPT / NTAP / TCET Payer Model (MCP #133)</h2>
+        <label>Device ASP ($ USD) <span class="val" id="aspV">$34,000</span></label>
+        <input type="range" id="aspS" min="10000" max="65000" step="1000" value="34000" oninput="document.getElementById('aspV').textContent='$'+Number(this.value).toLocaleString();runPay()" />
+        <label>Prior-Auth Denial Rate (%) <span class="val" id="paV">18%</span></label>
+        <input type="range" id="paS" min="5" max="65" step="1" value="18" oninput="document.getElementById('paV').textContent=this.value+'%';runPay()" />
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;"><input type="checkbox" id="btChk" checked onchange="runPay()" style="width:auto;" /> FDA Breakthrough Designated (NTAP/TCET)</label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:4px;"><input type="checkbox" id="cptChk" checked onchange="runPay()" style="width:auto;" /> Existing CPT Category I Code</label>
+        <pre id="payOut">Modeling CMS payer coding...</pre>
+      </div>
+
+      <div class="card" id="capCard">
+        <h2>2. 21 CFR Part 7 Recall &amp; 820.100 CAPA Triage (MCP #134)</h2>
+        <label>Clinical Harm Severity</label>
+        <select id="sevSel" onchange="runCapa()">
+          <option value="minor">minor (labeling / cosmetic)</option>
+          <option value="moderate" selected>moderate (temporary / reversible)</option>
+          <option value="life_threatening">life_threatening (serious injury / death)</option>
+        </select>
+        <label>Probability of Harm</label>
+        <select id="probSel" onchange="runCapa()">
+          <option value="remote">remote</option>
+          <option value="low" selected>low</option>
+          <option value="reasonable">reasonable</option>
+        </select>
+        <label>CAPA Open Age (Days) <span class="val" id="ageV">22 d</span></label>
+        <input type="range" id="ageS" min="1" max="90" step="1" value="22" oninput="document.getElementById('ageV').textContent=this.value+' d';runCapa()" />
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;"><input type="checkbox" id="rcChk" checked onchange="runCapa()" style="width:auto;" /> Root Cause Verified</label>
+        <pre id="capOut">Running FDA CAPA &amp; HHE triage...</pre>
+      </div>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> CMS NTAP/TCET reimbursement projections and FDA 21 CFR Part 7 recall/CAPA triages are deterministic operational planning tools — not legal/regulatory counsel or guaranteed payer coverage.</div>
+  </div>
+
+  <script>
+    async function callMcp(tool, args) {
+      const r = await fetch("/mcp/call", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tool, arguments: args})
+      });
+      return (await r.json()).result;
+    }
+
+    async function runPay() {
+      const d = await callMcp("bci_model_payer_coding_and_lcd", {
+        device_asp_usd: parseFloat(document.getElementById("aspS").value),
+        prior_auth_denial_rate_pct: parseFloat(document.getElementById("paS").value),
+        fda_breakthrough_designated: document.getElementById("btChk").checked,
+        existing_cpt_category_i: document.getElementById("cptChk").checked,
+      });
+      document.getElementById("payCard").className = d.passed ? "card" : "card conflict";
+      document.getElementById("payOut").textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function runCapa() {
+      const d = await callMcp("bci_audit_qms_capa_and_recall", {
+        severity_level: document.getElementById("sevSel").value,
+        probability_of_harm: document.getElementById("probSel").value,
+        capa_age_days: parseInt(document.getElementById("ageS").value, 10),
+        root_cause_verified: document.getElementById("rcChk").checked,
+      });
+      document.getElementById("capCard").className = d.passed ? "card" : "card conflict";
+      document.getElementById("capOut").textContent = JSON.stringify(d, null, 2);
+    }
+
+    runPay();
+    runCapa();
+  </script>
+</body>
+</html>
