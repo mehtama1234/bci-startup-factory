@@ -646,7 +646,7 @@ def test_live_single_entry_gateway() -> None:
                 ("/bci-ops/risk-decoder-v2", "Monte Carlo 1,000-Trial Venture Risk &amp; Closed-Loop Fitts's Law Decoder"),
                 ("/bci-ops/codesign-v2", "Coupled Physics-to-P&amp;L Co-Design &amp; Autonomous Spec Repair"),
                 ("/bci-ops/audit-warroom", "15-Startup Live Safety Stress-Test &amp; Global Compliance War Room"),
-                ("/bci-ops/mcp-explorer", "Interactive 122-Tool BCI MCP Explorer &amp; FDA eSTAR Runner"),
+                ("/bci-ops/mcp-explorer", "Interactive 140-Tool BCI MCP Explorer &amp; FDA eSTAR Runner"),
                 ("/bci-ops/launchpad", "Founder Launchpad &amp; Live 15-Startup Fleet Arena"),
                 ("/bci-ops/wave6-galaxy", "60-Company Neurotech Galaxy &amp; Rapid ICU / Micro-Robot Labs"),
                 ("/bci-ops/wave5-universe", "50-Company Neurotech Universe &amp; 104-Package Foundry Console"),
@@ -754,6 +754,8 @@ def test_live_single_entry_gateway() -> None:
             assert mr.status == 200 and "neuroforge_http_requests_total" in mtxt and "neuroforge_compute_jobs_submitted_total" in mtxt
             st, estar_http = _req("GET", "/api/estar/venolink-stent")
             assert st == 200 and estar_http["verdict"] == "FDA_ESTAR_MANIFEST_GENERATED" and estar_http["startup_slug"] == "venolink-stent"
+            st, doc_http = _req("GET", "/api/doctor")
+            assert st == 200 and doc_http["healthy"] is True and doc_http["verdict"] == "NEUROFORGE_OS_DOCTOR_ALL_GREEN"
         finally:
             server.shutdown()
             server.server_close()

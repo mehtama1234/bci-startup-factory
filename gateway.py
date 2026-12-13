@@ -24,6 +24,7 @@ if str(FACTORY_ROOT) not in sys.path:
     sys.path.insert(0, str(FACTORY_ROOT))
 
 from cli.bci_factory import inspect_bci_apps, scaffold_from_vision
+from cli.bci_doctor import run_platform_doctor
 from packages.bci_mcp import call_mcp_tool, list_mcp_tools
 from packages.bci_loops import PaperCutLedger
 from packages.bci_advisor import recommend_bci_modality_and_vision
@@ -197,7 +198,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a class="primary" href="/bci-ops/risk-decoder-v2">v2.0 Monte Carlo Risk &amp; Fitts Decoder</a>
       <a class="primary" href="/bci-ops/codesign-v2">v2.0 Coupled Physics-to-P&amp;L Co-Design</a>
       <a class="primary" href="/bci-ops/audit-warroom">Safety Stress-Test &amp; EU MDR War Room</a>
-      <a class="primary" href="/bci-ops/mcp-explorer">122-Tool MCP Explorer &amp; eSTAR</a>
+      <a class="primary" href="/bci-ops/mcp-explorer">140-Tool MCP Explorer &amp; eSTAR</a>
       <a class="primary" href="/bci-ops/launchpad">Founder Launchpad &amp; 15-Startup Arena</a>
       <a class="primary" href="/bci-ops/wave6-galaxy">60-Company Galaxy (110 Pkgs · 118 Tools)</a>
       <a class="primary" href="/bci-ops/wave5-universe">50-Company Universe (104 Pkgs · 112 Tools)</a>
@@ -239,6 +240,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
       <a href="/mcp/tools">/mcp/tools (140 BCI MCP Tools)</a>
+      <a href="/api/doctor">/api/doctor</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
     </div>
@@ -500,6 +502,10 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             if method == "GET" and path.startswith("/api/estar/"):
                 estar_slug = path.split("/api/estar/", 1)[1].strip("/")
                 self._send_json(200, generate_fda_estar_manifest(startup_slug=estar_slug or "venolink-stent"))
+                return
+
+            if method == "GET" and path == "/api/doctor":
+                self._send_json(200, run_platform_doctor())
                 return
 
             if method == "GET" and path == "/metrics":
