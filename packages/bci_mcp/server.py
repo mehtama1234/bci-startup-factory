@@ -97,6 +97,12 @@ from packages.bci_wireless_power import verify_battery_free_wireless_power
 from packages.bci_pharma_biomarker import model_pharma_biomarker_program
 from packages.bci_os_accessibility import verify_os_accessibility_and_home_ops
 from packages.bci_landscape_intel import analyze_frontier_bci_landscape
+from packages.bci_mri_safety import verify_mri_conditional_safety
+from packages.bci_seizure_closed_loop import verify_closed_loop_seizure_rns
+from packages.bci_consumer_emg import verify_consumer_neuromotor_scale
+from packages.bci_rwe_registry import evaluate_rwe_label_expansion
+from packages.bci_wetware_mea import verify_wetware_mea_life_support
+from packages.bci_xr_aac import verify_xr_aac_bci_system
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -189,6 +195,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_model_pharma_biomarker_program", "description": "Model Kernel/CoMind-class Pharma CNS clinical-trial biomarker CRO contract economics, Neurotech Operator cap-fit QC, inter-site ICC, and FDA BQP readiness.", "category": "pharma_biomarker"},
     {"name": "bci_verify_os_accessibility_and_home_ops", "description": "Verify Synchron/Blackrock-class consumer OS HID Switch-Control latency (<=45 ms), caregiver donning burden, offline local fallback, and home uptime SLA.", "category": "os_accessibility"},
     {"name": "bci_analyze_frontier_bci_landscape", "description": "Teardown of 14 real-world frontier BCI startups (Neuralink, Precision, Synchron, Paradromics, Science, Merge, Nudge, Kernel, CoMind, ONWARD, Motif, Forest, Starfish, Blackrock) mapped to NeuroForge OS.", "category": "landscape_intel"},
+    {"name": "bci_verify_mri_conditional_safety", "description": "Verify INBRAIN/ClearPoint-class 3T MRI conditional safety: ASTM F2182 RF heating (<=2.0 C), F2052 deflection, graphene artifact radius, and iMRI targeting error (<=1.0 mm).", "category": "mri_safety"},
+    {"name": "bci_verify_closed_loop_seizure_rns", "description": "Verify NeuroPace/Percept-class responsive closed-loop seizure detection latency (<=100 ms), sensitivity (>=92%), false-stim rate (<=2/day), and >=8-year battery longevity.", "category": "seizure_rns"},
+    {"name": "bci_verify_consumer_neuromotor_scale", "description": "Verify CTRL-labs/Neurable/Emotiv-class consumer sEMG/dry-EEG impedance, BLE gesture latency (<=15 ms), 100k-unit BOM COGS (<=$150), and blended LTV/CAC (>=3.0x).", "category": "consumer_emg"},
+    {"name": "bci_evaluate_rwe_label_expansion", "description": "Verify Rune Labs/BrainSense-class longitudinal RWE registry (patient-years, LFP+wearable completeness, 21 CFR Part 11 audit, missingness bias) for FDA sPMA label expansion.", "category": "rwe_registry"},
+    {"name": "bci_verify_wetware_mea_life_support", "description": "Verify Cortical Labs/Koniku-class biological neuron CMOS-MEA incubator homeostasis (37 C, 5% CO2, pH 7.35, osmolarity), mycoplasma sterility, and ISSCR bioethics.", "category": "wetware_mea"},
+    {"name": "bci_verify_xr_aac_bci_system", "description": "Verify Cognixion/NextMind-class AR/XR SSVEP/P300 photosensitive safety (IEEE 1789), gaze+EEG fusion latency (<=120 ms), and Medicare DMEPOS HCPCS E2510 margin.", "category": "xr_aac"},
 ]
 
 
@@ -743,6 +755,62 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     ),
     "bci_analyze_frontier_bci_landscape": lambda a: analyze_frontier_bci_landscape(
         target_modality=str(a.get("target_modality", "all")),
+    ),
+    "bci_verify_mri_conditional_safety": lambda a: verify_mri_conditional_safety(
+        device_name=str(a.get("device_name", "NeuroShield-Graphene-16")),
+        electrode_material=str(a.get("electrode_material", "nanoporous_graphene")),
+        field_strength_tesla=float(a.get("field_strength_tesla", 3.0)),
+        b1_rms_ut=float(a.get("b1_rms_ut", 2.0)),
+        lead_length_cm=float(a.get("lead_length_cm", 18.0)),
+        magnetic_deflection_angle_deg=float(a.get("magnetic_deflection_angle_deg", 2.5)),
+        imri_targeting_error_mm=float(a.get("imri_targeting_error_mm", 0.65)),
+    ),
+    "bci_verify_closed_loop_seizure_rns": lambda a: verify_closed_loop_seizure_rns(
+        device_name=str(a.get("device_name", "NeuroShield RNS-4")),
+        detection_latency_ms=float(a.get("detection_latency_ms", 62.0)),
+        seizure_sensitivity_pct=float(a.get("seizure_sensitivity_pct", 95.4)),
+        false_stim_per_day=float(a.get("false_stim_per_day", 0.8)),
+        battery_capacity_mah=float(a.get("battery_capacity_mah", 1200.0)),
+        quiescent_current_ua=float(a.get("quiescent_current_ua", 9.5)),
+        stim_avg_current_ua=float(a.get("stim_avg_current_ua", 4.2)),
+    ),
+    "bci_verify_consumer_neuromotor_scale": lambda a: verify_consumer_neuromotor_scale(
+        product_name=str(a.get("product_name", "PulseBand sEMG-16")),
+        dry_electrode_impedance_kohm=float(a.get("dry_electrode_impedance_kohm", 180.0)),
+        ble_gesture_latency_ms=float(a.get("ble_gesture_latency_ms", 11.5)),
+        bom_cogs_100k_usd=float(a.get("bom_cogs_100k_usd", 82.0)),
+        retail_price_usd=float(a.get("retail_price_usd", 299.0)),
+        monthly_sub_usd=float(a.get("monthly_sub_usd", 14.99)),
+        avg_retention_months=float(a.get("avg_retention_months", 22.0)),
+        cac_usd=float(a.get("cac_usd", 95.0)),
+    ),
+    "bci_evaluate_rwe_label_expansion": lambda a: evaluate_rwe_label_expansion(
+        registry_name=str(a.get("registry_name", "NeuroSense PD-RWE")),
+        enrolled_patients=int(a.get("enrolled_patients", 420)),
+        median_followup_months=float(a.get("median_followup_months", 18.0)),
+        lfp_wearable_sync_completeness_pct=float(a.get("lfp_wearable_sync_completeness_pct", 89.5)),
+        epro_adherence_pct=float(a.get("epro_adherence_pct", 84.0)),
+        part11_audit_trail_verified=bool(a.get("part11_audit_trail_verified", True)),
+        missing_data_bias_pct=float(a.get("missing_data_bias_pct", 3.2)),
+    ),
+    "bci_verify_wetware_mea_life_support": lambda a: verify_wetware_mea_life_support(
+        system_name=str(a.get("system_name", "CorticalChip-MEA64")),
+        incubator_temp_c=float(a.get("incubator_temp_c", 37.0)),
+        co2_pct=float(a.get("co2_pct", 5.0)),
+        media_ph=float(a.get("media_ph", 7.36)),
+        osmolarity_mosm_kg=float(a.get("osmolarity_mosm_kg", 302.0)),
+        mycoplasma_negative=bool(a.get("mycoplasma_negative", True)),
+        spontaneous_firing_hz=float(a.get("spontaneous_firing_hz", 4.2)),
+        isscr_oversight_approved=bool(a.get("isscr_oversight_approved", True)),
+    ),
+    "bci_verify_xr_aac_bci_system": lambda a: verify_xr_aac_bci_system(
+        device_name=str(a.get("device_name", "SpatialVox AR-BCI")),
+        ssvep_flicker_hz=float(a.get("ssvep_flicker_hz", 34.0)),
+        flicker_modulation_pct=float(a.get("flicker_modulation_pct", 22.0)),
+        gaze_eeg_fusion_latency_ms=float(a.get("gaze_eeg_fusion_latency_ms", 85.0)),
+        typing_speed_wpm=float(a.get("typing_speed_wpm", 24.0)),
+        medicare_e2510_reimbursement_usd=float(a.get("medicare_e2510_reimbursement_usd", 8400.0)),
+        unit_cogs_usd=float(a.get("unit_cogs_usd", 1950.0)),
     ),
 }
 

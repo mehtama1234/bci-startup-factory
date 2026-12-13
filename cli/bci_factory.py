@@ -111,6 +111,7 @@ from packages.bci_ethics import audit_neurorights_and_ethics
 from packages.bci_optimizer import optimize_bci_design_pareto
 from packages.bci_endovascular import verify_endovascular_bci
 from packages.bci_wireless_power import verify_battery_free_wireless_power
+from packages.bci_seizure_closed_loop import verify_closed_loop_seizure_rns
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -169,6 +170,17 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
             implant_load_mw=float(params.get("implant_load_mw", 4.5)),
             distributed_nodes=int(params.get("distributed_nodes", 4)),
             tdma_sync_jitter_us=float(params.get("tdma_sync_jitter_us", 45.0)),
+        )
+        return {{"safe": res["passed"], **res}}
+    if mod == "closed_loop_rns":
+        res = verify_closed_loop_seizure_rns(
+            device_name=STARTUP_META["name"],
+            detection_latency_ms=float(params.get("detection_latency_ms", 62.0)),
+            seizure_sensitivity_pct=float(params.get("seizure_sensitivity_pct", 95.4)),
+            false_stim_per_day=float(params.get("false_stim_per_day", 0.8)),
+            battery_capacity_mah=float(params.get("battery_capacity_mah", 1200.0)),
+            quiescent_current_ua=float(params.get("quiescent_current_ua", 9.5)),
+            stim_avg_current_ua=float(params.get("stim_avg_current_ua", 4.2)),
         )
         return {{"safe": res["passed"], **res}}
     if mod == "tfus":
@@ -997,6 +1009,7 @@ def _render_test_app_py(spec: Dict[str, Any]) -> str:
         "retinal": {"nir_irradiance_mw_mm2": 25.0, "duty_cycle_pct": 50.0},
         "endovascular": {"stent_strut_obstruction_pct": 42.0, "dapt_protocol_days": 14},
         "wireless_me": {"tx_power_mw": 450.0, "lateral_misalignment_mm": 18.0, "tdma_sync_jitter_us": 450.0},
+        "closed_loop_rns": {"detection_latency_ms": 220.0, "false_stim_per_day": 6.5, "quiescent_current_ua": 45.0},
     }.get(modality, {"channels": 8192, "bias_current_ua": 15.0})
 
     return f'''"""Automated E2E verification suite for {slug}."""
