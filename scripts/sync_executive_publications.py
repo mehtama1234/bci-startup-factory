@@ -32,11 +32,11 @@ def sync_all() -> dict:
         if not path.is_file():
             continue
         txt = path.read_text(encoding="utf-8")
-        new_txt = re.sub(r"\b(?:69|70|72|74|78|80|82|86|88|92|94|98|100|104|106|110|112|118|120|122|124|126|128|130|132|134|136|140)\s+BCI MCP [Tt]ools", f"{n_tools} BCI MCP Tools", txt)
-        new_txt = re.sub(r"\b(?:69|70|72|74|78|80|82|86|88|92|94|98|100|104|106|110|112|118|120|122|124|126|128|130|132|134|136|140)\s+MCP [Tt]ools", f"{n_tools} MCP Tools", new_txt)
-        new_txt = re.sub(r"\b(?:122|124|126|128|130|132|134|136)-Tool", f"{n_tools}-Tool", new_txt)
-        new_txt = re.sub(r"\b(?:68|69|70|72|74|80|86|92|98|104|110|112|114|116|118|120|122|124|126|128|132)\s+bci_\*\s+packages", f"{n_pkgs} bci_* packages", new_txt)
-        new_txt = re.sub(r"\b(?:68|69|70|72|74|80|86|92|98|104|110|112|114|116|118|120|122|124|126|128|132)\s+Layer 3 BCI [Pp]ackages", f"{n_pkgs} Layer 3 BCI Packages", new_txt)
+        new_txt = re.sub(r"\b(?:69|70|72|74|78|80|82|86|88|92|94|98|100|104|106|110|112|118|120|122|124|126|128|130|132|134|136|140|143)\s+BCI MCP [Tt]ools", f"{n_tools} BCI MCP Tools", txt)
+        new_txt = re.sub(r"\b(?:69|70|72|74|78|80|82|86|88|92|94|98|100|104|106|110|112|118|120|122|124|126|128|130|132|134|136|140|143)\s+MCP [Tt]ools", f"{n_tools} MCP Tools", new_txt)
+        new_txt = re.sub(r"\b(?:122|124|126|128|130|132|134|136|140|143)-Tool", f"{n_tools}-Tool", new_txt)
+        new_txt = re.sub(r"\b(?:68|69|70|72|74|80|86|92|98|104|110|112|114|116|118|120|122|124|126|128|132|135)\s+bci_\*\s+packages", f"{n_pkgs} bci_* packages", new_txt)
+        new_txt = re.sub(r"\b(?:68|69|70|72|74|80|86|92|98|104|110|112|114|116|118|120|122|124|126|128|132|135)\s+Layer 3 BCI [Pp]ackages", f"{n_pkgs} Layer 3 BCI Packages", new_txt)
         if new_txt != txt:
             path.write_text(new_txt, encoding="utf-8")
             updated.append(path.name)

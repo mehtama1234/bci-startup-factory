@@ -149,6 +149,9 @@ from packages.bci_emc_iec60601 import verify_iec60601_emc_esd
 from packages.bci_animal_to_human_scale import verify_preclinical_to_fih_translation
 from packages.bci_decoder_continual_learn import verify_continual_decoder_stability
 from packages.bci_v2_capstone_cert import certify_v2_140_tool_platform
+from packages.bci_cyber_524b import audit_fda_524b_cybersecurity as audit_524b_rta_sbom_gate
+from packages.bci_bids_drift_cal import simulate_bids_nwb_drift_calibration
+from packages.bci_neurorights_gov import audit_neurorights_and_ai_act
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -293,6 +296,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_preclinical_to_fih_translation", "description": "Verify GLP large-animal (ovine/porcine/NHP) to human skull/CSF anatomical scaling and cadaveric surgical rehearsal for FDA IDE translation.", "category": "preclinical_scale"},
     {"name": "bci_verify_continual_decoder_stability", "description": "Verify nightly self-supervised BCI decoder adaptation against catastrophic forgetting (<=3% drop), KL-divergence PCCP bounds, and auto-rollback.", "category": "continual_ai"},
     {"name": "bci_certify_v2_140_tool_platform", "description": "MCP Tool #140: Emit the SHA-256 signed NeuroForge OS v2.0 140-Tool Master Capstone Certificate across 132 packages, 15 startups, and 60 frontier leaders.", "category": "v2_capstone"},
+    {"name": "bci_audit_524b_rta_sbom_gate", "description": "MCP Tool #141: Audit FDA Section 524B Refuse-to-Accept premarket cybersecurity controls, AEAD wireless telemetry, hardware stim lockout, and CycloneDX 1.5 SBOM.", "category": "cyber_524b_v21"},
+    {"name": "bci_simulate_bids_nwb_drift_calibration", "description": "MCP Tool #142: Simulate Day-1-to-Day-N latent neural manifold rotation/impedance creep, Procrustes few-shot re-calibration, and BIDS 1.9 / NWB 2.7 manifest.", "category": "bids_drift_v21"},
+    {"name": "bci_audit_neurorights_and_ai_act", "description": "MCP Tool #143: Audit Colorado HB24-1058, California SB 1223, EU AI Act High-Risk Annex III, and UNESCO/Chile neurorights cognitive-liberty compliance.", "category": "neurorights_v21"},
 ]
 
 
@@ -1225,6 +1231,39 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         auto_rollback_enabled=bool(a.get("auto_rollback_enabled", True)),
     ),
     "bci_certify_v2_140_tool_platform": lambda _a: certify_v2_140_tool_platform(),
+    "bci_audit_524b_rta_sbom_gate": lambda a: audit_524b_rta_sbom_gate(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        wireless_interface=str(a.get("wireless_interface", "MICS_402MHz+BLE_5.3")),
+        telemetry_cipher=str(a.get("telemetry_cipher", "AES-256-GCM")),
+        anti_replay_nonce_enabled=bool(a.get("anti_replay_nonce_enabled", True)),
+        secure_boot_signed_ota=bool(a.get("secure_boot_signed_ota", True)),
+        rf_unauth_stim_hardware_lockout=bool(a.get("rf_unauth_stim_hardware_lockout", True)),
+        sbom_cyclonedx_complete=bool(a.get("sbom_cyclonedx_complete", True)),
+        critical_unpatched_cves=int(a.get("critical_unpatched_cves", 0)),
+        cvd_patch_sla_days=int(a.get("cvd_patch_sla_days", 15)),
+        stride_threat_coverage_pct=float(a.get("stride_threat_coverage_pct", 96.0)),
+    ),
+    "bci_simulate_bids_nwb_drift_calibration": lambda a: simulate_bids_nwb_drift_calibration(
+        dataset_name=str(a.get("dataset_name", "sub-01_ses-day90_task-motor_ieeg")),
+        modality=str(a.get("modality", "ieeg")),
+        channels=int(a.get("channels", 128)),
+        days_post_implant=int(a.get("days_post_implant", 90)),
+        manifold_rotation_deg=float(a.get("manifold_rotation_deg", 28.0)),
+        impedance_creep_pct=float(a.get("impedance_creep_pct", 35.0)),
+        channel_dropout_pct=float(a.get("channel_dropout_pct", 6.0)),
+        recalibration_minutes=float(a.get("recalibration_minutes", 1.8)),
+        seed=int(a.get("seed", 2026)),
+    ),
+    "bci_audit_neurorights_and_ai_act": lambda a: audit_neurorights_and_ai_act(
+        product_name=str(a.get("product_name", "VoxStream Speech BCI")),
+        explicit_neural_opt_in_consent=bool(a.get("explicit_neural_opt_in_consent", True)),
+        raw_neural_data_sold_or_brokered=bool(a.get("raw_neural_data_sold_or_brokered", False)),
+        on_device_edge_zero_retention=bool(a.get("on_device_edge_zero_retention", True)),
+        covert_affect_inference_blocked=bool(a.get("covert_affect_inference_blocked", True)),
+        human_override_kill_switch_ms=float(a.get("human_override_kill_switch_ms", 45.0)),
+        eu_ai_act_annex_iii_dossier_ready=bool(a.get("eu_ai_act_annex_iii_dossier_ready", True)),
+        patient_data_deletion_sla_hours=int(a.get("patient_data_deletion_sla_hours", 24)),
+    ),
 }
 
 

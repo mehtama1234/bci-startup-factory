@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `132` Layer 3 BCI packages · `140` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `135` Layer 3 BCI packages · `143` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -13,6 +13,7 @@
 - `packages/bci_bbb_delivery/` — `bbb.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_bids_drift_cal/` — `bids_drift.py`
 - `packages/bci_boardroom_diligence/` — `memo.py`
 - `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
@@ -27,6 +28,7 @@
 - `packages/bci_cortical_vision/` — `vision.py`
 - `packages/bci_coupled_codesign/` — `codesign.py`
 - `packages/bci_cranial_ren/` — `ren.py`
+- `packages/bci_cyber_524b/` — `cyber_524b.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoder_continual_learn/` — `continual.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
@@ -73,6 +75,7 @@
 - `packages/bci_mri_safety/` — `mri.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
+- `packages/bci_neurorights_gov/` — `neurorights.py`
 - `packages/bci_onboarding/` — `founder_onboarding.py`
 - `packages/bci_openapi/` — `spec_builder.py`
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
@@ -138,7 +141,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 140 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 143 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -282,6 +285,9 @@
 | 138 | `bci_verify_preclinical_to_fih_translation` | `preclinical_scale` | Verify GLP large-animal (ovine/porcine/NHP) to human skull/CSF anatomical scaling and cadaveric surgical rehearsal for FDA IDE translation. |
 | 139 | `bci_verify_continual_decoder_stability` | `continual_ai` | Verify nightly self-supervised BCI decoder adaptation against catastrophic forgetting (<=3% drop), KL-divergence PCCP bounds, and auto-rollback. |
 | 140 | `bci_certify_v2_140_tool_platform` | `v2_capstone` | MCP Tool #140: Emit the SHA-256 signed NeuroForge OS v2.0 140-Tool Master Capstone Certificate across 132 packages, 15 startups, and 60 frontier leaders. |
+| 141 | `bci_audit_524b_rta_sbom_gate` | `cyber_524b_v21` | MCP Tool #141: Audit FDA Section 524B Refuse-to-Accept premarket cybersecurity controls, AEAD wireless telemetry, hardware stim lockout, and CycloneDX 1.5 SBOM. |
+| 142 | `bci_simulate_bids_nwb_drift_calibration` | `bids_drift_v21` | MCP Tool #142: Simulate Day-1-to-Day-N latent neural manifold rotation/impedance creep, Procrustes few-shot re-calibration, and BIDS 1.9 / NWB 2.7 manifest. |
+| 143 | `bci_audit_neurorights_and_ai_act` | `neurorights_v21` | MCP Tool #143: Audit Colorado HB24-1058, California SB 1223, EU AI Act High-Risk Annex III, and UNESCO/Chile neurorights cognitive-liberty compliance. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
