@@ -114,6 +114,7 @@ from packages.bci_wireless_power import verify_battery_free_wireless_power
 from packages.bci_seizure_closed_loop import verify_closed_loop_seizure_rns
 from packages.bci_vagus_bioelec import verify_vagus_bioelectronic_therapy
 from packages.bci_bbb_delivery import verify_bbb_fus_delivery
+from packages.bci_directional_dbs import verify_directional_dbs_steering
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -205,6 +206,16 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
             pcd_broadband_emission_db=float(params.get("pcd_broadband_emission_db", 1.8)),
             sonication_duration_s=float(params.get("sonication_duration_s", 120.0)),
             expected_reclosure_hours=float(params.get("expected_reclosure_hours", 12.0)),
+        )
+        return {{"safe": res["passed"], **res}}
+    if mod == "directional_dbs":
+        res = verify_directional_dbs_steering(
+            device_name=STARTUP_META["name"],
+            segmented_contacts=int(params.get("segmented_contacts", 8)),
+            target_vta_overlap_pct=float(params.get("target_vta_overlap_pct", 82.0)),
+            internal_capsule_spillover_pct=float(params.get("internal_capsule_spillover_pct", 4.5)),
+            therapeutic_window_ma=float(params.get("therapeutic_window_ma", 2.4)),
+            micc_imbalance_pct=float(params.get("micc_imbalance_pct", 0.3)),
         )
         return {{"safe": res["passed"], **res}}
     if mod == "tfus":
@@ -1036,6 +1047,7 @@ def _render_test_app_py(spec: Dict[str, Any]) -> str:
         "closed_loop_rns": {"detection_latency_ms": 220.0, "false_stim_per_day": 6.5, "quiescent_current_ua": 45.0},
         "bioelectronic_vns": {"min_heart_rate_bpm": 34.0, "off_target_c_fiber_pct": 32.0, "cuff_inner_diameter_mm": 2.45},
         "bbb_fus": {"mechanical_index_mi": 1.15, "pcd_broadband_emission_db": 6.4},
+        "directional_dbs": {"target_vta_overlap_pct": 48.0, "internal_capsule_spillover_pct": 24.0},
     }.get(modality, {"channels": 8192, "bias_current_ua": 15.0})
 
     return f'''"""Automated E2E verification suite for {slug}."""

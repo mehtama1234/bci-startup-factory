@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `98` Layer 3 BCI packages · `106` MCP tools · `13` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `104` Layer 3 BCI packages · `112` MCP tools · `14` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -12,7 +12,7 @@
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_century_certifier/` — `century.py`
-- `packages/bci_certifier/` — `release_certifier.py`
+- `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_cochlear_neuro/` — `cochlear.py`
@@ -21,9 +21,11 @@
 - `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_consumer_emg/` — `consumer.py`
 - `packages/bci_cortical_vision/` — `vision.py`
+- `packages/bci_cranial_ren/` — `ren.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_digital_twin/` — `twin.py`
+- `packages/bci_directional_dbs/` — `dbs.py`
 - `packages/bci_diversity/` — `depict_act_gate.py`
 - `packages/bci_ecap_scs/` — `ecap.py`
 - `packages/bci_economics/` — `model.py`
@@ -41,6 +43,7 @@
 - `packages/bci_home_tdcs/` — `home_tdcs.py`
 - `packages/bci_hospital_vac/` — `vac_roi.py`
 - `packages/bci_human_factors/` — `usability_gate.py`
+- `packages/bci_hypoglossal_apnea/` — `apnea.py`
 - `packages/bci_insurance/` — `trial_liability_actuary.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
@@ -60,6 +63,7 @@
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_os_accessibility/` — `accessibility.py`
+- `packages/bci_paired_plasticity/` — `plasticity.py`
 - `packages/bci_patent_pack/` — `claim_builder.py`
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_pediatric/` — `pediatric_safety.py`
@@ -98,13 +102,15 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
+- `packages/bci_universe_50/` — `universe.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
+- `packages/bci_vr_neurorehab/` — `vr_rehab.py`
 - `packages/bci_wave4_matrix/` — `matrix.py`
 - `packages/bci_wetware_mea/` — `wetware.py`
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 106 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 112 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -214,8 +220,14 @@
 | 104 | `bci_verify_baroreflex_cardiac_pacing` | `baroreflex_pacing` | Verify CVRx Barostim/Ceryx-class carotid baroreflex & RSA autonomic pacing hemodynamic syncope guard (delta_SBP <=35 mmHg) and arrhythmia blanking interlock. |
 | 105 | `bci_verify_rem_sleep_bci_protocol` | `rem_sleep` | Verify Prophetic/Remspace-class REM-sleep lucidity BCI staging F1 (>=0.80), REM architecture preservation (>=85%), arousal cap, and nocturnal MI limit. |
 | 106 | `bci_get_40_company_neurotech_matrix` | `wave4_matrix` | Return the complete 4-wave, 40-company frontier neurotech ecosystem matrix covered by NeuroForge OS. |
+| 107 | `bci_verify_hypoglossal_apnea_stim` | `hypoglossal_apnea` | Verify Inspire/Nyxoah-class hypoglossal nerve (XII) sleep-apnea stimulation: Sher AHI reduction (>=50% & <20), inspiratory trigger (<=120 ms), and thermal cap. |
+| 108 | `bci_verify_paired_stroke_plasticity` | `paired_plasticity` | Verify Vivistim/IpsiHand-class paired-VNS & ipsilesional stroke neuroplasticity coupling window (<=500 ms), exoskeleton force cap (<=25 N), and FMA-UE gain. |
+| 109 | `bci_verify_directional_dbs_steering` | `directional_dbs` | Verify Aleva/Vercise-class 8-contact directional segmented DBS VTA sweet-spot overlap (>=70%), internal-capsule spillover (<=10%), and MICC balance. |
+| 110 | `bci_verify_cranial_etns_and_ren` | `cranial_ren` | Verify NeuroSigma/Cefaly/Theranica-class pediatric ADHD eTNS & migraine REN dermal current density, nocturnal adherence, and Class II clinical responder rate. |
+| 111 | `bci_verify_vr_fes_clinic_fleet` | `vr_neurorehab` | Verify g.tec recoveriX/MindMaze/Bitbrain-class VR+FES clinical EEG-BCI latency (<=20 ms), FES artifact rejection, and multi-patient therapist clinic ROI. |
+| 112 | `bci_certify_50_company_universe` | `universe_50` | Emit the SHA-256 signed 50-Company Neurotech Universe & 100+ Package Centennial Certificate across all 5 waves, 104 packages, 112 MCP tools, and 14 startups. |
 
-## 3. Reference BCI Startup Fleet (`apps/`, 13 Complete)
+## 3. Reference BCI Startup Fleet (`apps/`, 14 Complete)
 
 | # | Startup | Slug | Modality | Regulatory Class | Files |
 | :---: | :--- | :--- | :--- | :--- | :---: |
@@ -230,5 +242,6 @@
 | 9 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
 | 10 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
 | 11 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 12 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 13 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 12 | **SteerDBS Neuro** | `/steerdbs-neuro/` | `directional_dbs` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 13 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 14 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |

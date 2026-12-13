@@ -115,6 +115,12 @@ from packages.bci_sacral_autonomic import verify_sacral_autonomic_bci
 from packages.bci_baroreflex_pacing import verify_baroreflex_cardiac_pacing
 from packages.bci_rem_dream_bci import verify_rem_sleep_bci_protocol
 from packages.bci_wave4_matrix import get_40_company_neurotech_matrix
+from packages.bci_hypoglossal_apnea import verify_hypoglossal_apnea_stim
+from packages.bci_paired_plasticity import verify_paired_stroke_plasticity
+from packages.bci_directional_dbs import verify_directional_dbs_steering
+from packages.bci_cranial_ren import verify_cranial_etns_and_ren
+from packages.bci_vr_neurorehab import verify_vr_fes_clinic_fleet
+from packages.bci_universe_50 import certify_50_company_universe
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -225,6 +231,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_baroreflex_cardiac_pacing", "description": "Verify CVRx Barostim/Ceryx-class carotid baroreflex & RSA autonomic pacing hemodynamic syncope guard (delta_SBP <=35 mmHg) and arrhythmia blanking interlock.", "category": "baroreflex_pacing"},
     {"name": "bci_verify_rem_sleep_bci_protocol", "description": "Verify Prophetic/Remspace-class REM-sleep lucidity BCI staging F1 (>=0.80), REM architecture preservation (>=85%), arousal cap, and nocturnal MI limit.", "category": "rem_sleep"},
     {"name": "bci_get_40_company_neurotech_matrix", "description": "Return the complete 4-wave, 40-company frontier neurotech ecosystem matrix covered by NeuroForge OS.", "category": "wave4_matrix"},
+    {"name": "bci_verify_hypoglossal_apnea_stim", "description": "Verify Inspire/Nyxoah-class hypoglossal nerve (XII) sleep-apnea stimulation: Sher AHI reduction (>=50% & <20), inspiratory trigger (<=120 ms), and thermal cap.", "category": "hypoglossal_apnea"},
+    {"name": "bci_verify_paired_stroke_plasticity", "description": "Verify Vivistim/IpsiHand-class paired-VNS & ipsilesional stroke neuroplasticity coupling window (<=500 ms), exoskeleton force cap (<=25 N), and FMA-UE gain.", "category": "paired_plasticity"},
+    {"name": "bci_verify_directional_dbs_steering", "description": "Verify Aleva/Vercise-class 8-contact directional segmented DBS VTA sweet-spot overlap (>=70%), internal-capsule spillover (<=10%), and MICC balance.", "category": "directional_dbs"},
+    {"name": "bci_verify_cranial_etns_and_ren", "description": "Verify NeuroSigma/Cefaly/Theranica-class pediatric ADHD eTNS & migraine REN dermal current density, nocturnal adherence, and Class II clinical responder rate.", "category": "cranial_ren"},
+    {"name": "bci_verify_vr_fes_clinic_fleet", "description": "Verify g.tec recoveriX/MindMaze/Bitbrain-class VR+FES clinical EEG-BCI latency (<=20 ms), FES artifact rejection, and multi-patient therapist clinic ROI.", "category": "vr_neurorehab"},
+    {"name": "bci_certify_50_company_universe", "description": "Emit the SHA-256 signed 50-Company Neurotech Universe & 100+ Package Centennial Certificate across all 5 waves, 104 packages, 112 MCP tools, and 14 startups.", "category": "universe_50"},
 ]
 
 
@@ -922,6 +934,47 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         acoustic_or_tfus_mi=float(a.get("acoustic_or_tfus_mi", 0.35)),
     ),
     "bci_get_40_company_neurotech_matrix": lambda _a: get_40_company_neurotech_matrix(),
+    "bci_verify_hypoglossal_apnea_stim": lambda a: verify_hypoglossal_apnea_stim(
+        device_name=str(a.get("device_name", "BreatheSync-XII")),
+        baseline_ahi=float(a.get("baseline_ahi", 34.0)),
+        treated_ahi=float(a.get("treated_ahi", 9.5)),
+        inspiratory_trigger_latency_ms=float(a.get("inspiratory_trigger_latency_ms", 75.0)),
+        tongue_duty_cycle_pct=float(a.get("tongue_duty_cycle_pct", 38.0)),
+        submental_delta_t_c=float(a.get("submental_delta_t_c", 0.9)),
+    ),
+    "bci_verify_paired_stroke_plasticity": lambda a: verify_paired_stroke_plasticity(
+        system_name=str(a.get("system_name", "PlasticityLink-Stroke")),
+        vns_movement_pairing_ms=float(a.get("vns_movement_pairing_ms", 240.0)),
+        exoskeleton_max_force_n=float(a.get("exoskeleton_max_force_n", 16.0)),
+        rehab_repetitions_per_session=int(a.get("rehab_repetitions_per_session", 320)),
+        projected_fma_ue_gain_pts=float(a.get("projected_fma_ue_gain_pts", 6.4)),
+        emergency_release_ms=float(a.get("emergency_release_ms", 150.0)),
+    ),
+    "bci_verify_directional_dbs_steering": lambda a: verify_directional_dbs_steering(
+        device_name=str(a.get("device_name", "SteerDBS-8Seg")),
+        segmented_contacts=int(a.get("segmented_contacts", 8)),
+        target_vta_overlap_pct=float(a.get("target_vta_overlap_pct", 82.0)),
+        internal_capsule_spillover_pct=float(a.get("internal_capsule_spillover_pct", 4.5)),
+        therapeutic_window_ma=float(a.get("therapeutic_window_ma", 2.4)),
+        micc_imbalance_pct=float(a.get("micc_imbalance_pct", 0.3)),
+    ),
+    "bci_verify_cranial_etns_and_ren": lambda a: verify_cranial_etns_and_ren(
+        device_name=str(a.get("device_name", "TrigemCalm-eTNS")),
+        indication=str(a.get("indication", "pediatric_adhd_or_migraine")),
+        peak_current_ma=float(a.get("peak_current_ma", 4.2)),
+        pad_area_cm2=float(a.get("pad_area_cm2", 16.0)),
+        nocturnal_adherence_pct=float(a.get("nocturnal_adherence_pct", 86.0)),
+        pain_or_symptom_responder_pct=float(a.get("pain_or_symptom_responder_pct", 64.0)),
+    ),
+    "bci_verify_vr_fes_clinic_fleet": lambda a: verify_vr_fes_clinic_fleet(
+        system_name=str(a.get("system_name", "RecoverXR-Fleet")),
+        vr_motion_to_photon_ms=float(a.get("vr_motion_to_photon_ms", 14.5)),
+        fes_artifact_rejection_db=float(a.get("fes_artifact_rejection_db", 26.0)),
+        patients_per_therapist=int(a.get("patients_per_therapist", 4)),
+        session_reimbursement_usd=float(a.get("session_reimbursement_usd", 185.0)),
+        clinic_cost_per_session_usd=float(a.get("clinic_cost_per_session_usd", 72.0)),
+    ),
+    "bci_certify_50_company_universe": lambda _a: certify_50_company_universe(),
 }
 
 
