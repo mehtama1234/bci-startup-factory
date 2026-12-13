@@ -109,6 +109,12 @@ from packages.bci_ecap_scs import verify_ecap_closed_loop_scs
 from packages.bci_saint_tms import verify_saint_tms_protocol
 from packages.bci_home_tdcs import verify_home_tdcs_and_acoustic
 from packages.bci_century_certifier import certify_century_ecosystem
+from packages.bci_bbb_delivery import verify_bbb_fus_delivery
+from packages.bci_cortical_vision import verify_cortical_v1_vision
+from packages.bci_sacral_autonomic import verify_sacral_autonomic_bci
+from packages.bci_baroreflex_pacing import verify_baroreflex_cardiac_pacing
+from packages.bci_rem_dream_bci import verify_rem_sleep_bci_protocol
+from packages.bci_wave4_matrix import get_40_company_neurotech_matrix
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -213,6 +219,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_saint_tms_protocol", "description": "Verify Magnus SAINT/BrainsWay-class accelerated fMRI-guided TMS IFCN seizure bounds (<=120% RMT), neuronav error (<=2.0 mm), and coil temp (<=41 C).", "category": "saint_tms"},
     {"name": "bci_verify_home_tdcs_and_acoustic", "description": "Verify Flow/Elemind/Beacon-class home tDCS scalp current density (<=0.08 mA/cm^2), impedance auto-ramp-down, and overnight acoustic SPL cap (<=65 dBA).", "category": "home_tdcs"},
     {"name": "bci_certify_century_ecosystem", "description": "MCP Tool #100: Emit the SHA-256 signed NeuroForge OS 100-Tool Century Certificate verifying 92 bci_* packages, 12 flagship startups, and 32 frontier neurotech leaders.", "category": "century_cert"},
+    {"name": "bci_verify_bbb_fus_delivery", "description": "Verify Carthera/Insightec-class focused ultrasound Blood-Brain Barrier (BBB) opening: stable cavitation MI (0.3-0.8), PCD broadband hemorrhage guard, and 24h re-closure.", "category": "bbb_delivery"},
+    {"name": "bci_verify_cortical_v1_vision", "description": "Verify Blindsight/Orion-class occipital V1 cortical visual prosthesis simultaneous current summation (<=400 uA afterdischarge limit), >=20 Hz fusion, and LogMAR acuity.", "category": "cortical_vision"},
+    {"name": "bci_verify_sacral_autonomic_bci", "description": "Verify Axonics/InterStim-class closed-loop sacral continence neuroprosthetic inhibition latency, lead impedance, 10+ yr IPG longevity, and FDA responder threshold.", "category": "sacral_autonomic"},
+    {"name": "bci_verify_baroreflex_cardiac_pacing", "description": "Verify CVRx Barostim/Ceryx-class carotid baroreflex & RSA autonomic pacing hemodynamic syncope guard (delta_SBP <=35 mmHg) and arrhythmia blanking interlock.", "category": "baroreflex_pacing"},
+    {"name": "bci_verify_rem_sleep_bci_protocol", "description": "Verify Prophetic/Remspace-class REM-sleep lucidity BCI staging F1 (>=0.80), REM architecture preservation (>=85%), arousal cap, and nocturnal MI limit.", "category": "rem_sleep"},
+    {"name": "bci_get_40_company_neurotech_matrix", "description": "Return the complete 4-wave, 40-company frontier neurotech ecosystem matrix covered by NeuroForge OS.", "category": "wave4_matrix"},
 ]
 
 
@@ -869,6 +881,47 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         session_minutes=float(a.get("session_minutes", 30.0)),
     ),
     "bci_certify_century_ecosystem": lambda _a: certify_century_ecosystem(),
+    "bci_verify_bbb_fus_delivery": lambda a: verify_bbb_fus_delivery(
+        device_name=str(a.get("device_name", "BarrierSonix-9")),
+        mechanical_index_mi=float(a.get("mechanical_index_mi", 0.55)),
+        microbubble_dose_ul_kg=float(a.get("microbubble_dose_ul_kg", 10.0)),
+        pcd_broadband_emission_db=float(a.get("pcd_broadband_emission_db", 1.8)),
+        sonication_duration_s=float(a.get("sonication_duration_s", 120.0)),
+        expected_reclosure_hours=float(a.get("expected_reclosure_hours", 12.0)),
+    ),
+    "bci_verify_cortical_v1_vision": lambda a: verify_cortical_v1_vision(
+        device_name=str(a.get("device_name", "PhospheneV1-256")),
+        active_phosphene_channels=int(a.get("active_phosphene_channels", 128)),
+        per_channel_current_ua=float(a.get("per_channel_current_ua", 28.0)),
+        simultaneous_group_size=int(a.get("simultaneous_group_size", 8)),
+        refresh_rate_hz=float(a.get("refresh_rate_hz", 30.0)),
+        projected_logmar_acuity=float(a.get("projected_logmar_acuity", 1.15)),
+    ),
+    "bci_verify_sacral_autonomic_bci": lambda a: verify_sacral_autonomic_bci(
+        device_name=str(a.get("device_name", "ContinenceLink-S3")),
+        detrusor_inhibition_latency_ms=float(a.get("detrusor_inhibition_latency_ms", 180.0)),
+        lead_impedance_ohm=float(a.get("lead_impedance_ohm", 950.0)),
+        rechargeable_ipg_years=float(a.get("rechargeable_ipg_years", 15.0)),
+        weekly_recharge_minutes=float(a.get("weekly_recharge_minutes", 35.0)),
+        urinary_episode_reduction_pct=float(a.get("urinary_episode_reduction_pct", 78.0)),
+    ),
+    "bci_verify_baroreflex_cardiac_pacing": lambda a: verify_baroreflex_cardiac_pacing(
+        device_name=str(a.get("device_name", "BaroSync-CPG")),
+        systolic_bp_drop_mmhg=float(a.get("systolic_bp_drop_mmhg", 18.0)),
+        min_systolic_bp_mmhg=float(a.get("min_systolic_bp_mmhg", 104.0)),
+        rsa_breath_phase_error_ms=float(a.get("rsa_breath_phase_error_ms", 28.0)),
+        arrhythmia_blanking_active=bool(a.get("arrhythmia_blanking_active", True)),
+        hf_nyha_class_improvement=float(a.get("hf_nyha_class_improvement", 1.0)),
+    ),
+    "bci_verify_rem_sleep_bci_protocol": lambda a: verify_rem_sleep_bci_protocol(
+        device_name=str(a.get("device_name", "LucidHalo-REM")),
+        rem_classifier_f1=float(a.get("rem_classifier_f1", 0.88)),
+        rem_architecture_preserved_pct=float(a.get("rem_architecture_preserved_pct", 92.0)),
+        micro_arousals_per_hour=float(a.get("micro_arousals_per_hour", 3.2)),
+        tachycardia_abort_bpm=float(a.get("tachycardia_abort_bpm", 110.0)),
+        acoustic_or_tfus_mi=float(a.get("acoustic_or_tfus_mi", 0.35)),
+    ),
+    "bci_get_40_company_neurotech_matrix": lambda _a: get_40_company_neurotech_matrix(),
 }
 
 

@@ -1,12 +1,14 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `92` Layer 3 BCI packages · `100` MCP tools · `12` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `98` Layer 3 BCI packages · `106` MCP tools · `13` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_arena/` — `modality_arena.py`
+- `packages/bci_baroreflex_pacing/` — `baroreflex.py`
+- `packages/bci_bbb_delivery/` — `bbb.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_century_certifier/` — `century.py`
@@ -18,6 +20,7 @@
 - `packages/bci_compute_jobs/` — `worker.py`
 - `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_consumer_emg/` — `consumer.py`
+- `packages/bci_cortical_vision/` — `vision.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_digital_twin/` — `twin.py`
@@ -73,8 +76,10 @@
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
+- `packages/bci_rem_dream_bci/` — `rem.py`
 - `packages/bci_robotics/` — `prosthetic_loop.py`
 - `packages/bci_rwe_registry/` — `rwe.py`
+- `packages/bci_sacral_autonomic/` — `sacral.py`
 - `packages/bci_saint_tms/` — `tms.py`
 - `packages/bci_scaling/` — `laws.py`
 - `packages/bci_scorecard/` — `factory_scorecard.py`
@@ -94,11 +99,12 @@
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
+- `packages/bci_wave4_matrix/` — `matrix.py`
 - `packages/bci_wetware_mea/` — `wetware.py`
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 100 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 106 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -202,20 +208,27 @@
 | 98 | `bci_verify_saint_tms_protocol` | `saint_tms` | Verify Magnus SAINT/BrainsWay-class accelerated fMRI-guided TMS IFCN seizure bounds (<=120% RMT), neuronav error (<=2.0 mm), and coil temp (<=41 C). |
 | 99 | `bci_verify_home_tdcs_and_acoustic` | `home_tdcs` | Verify Flow/Elemind/Beacon-class home tDCS scalp current density (<=0.08 mA/cm^2), impedance auto-ramp-down, and overnight acoustic SPL cap (<=65 dBA). |
 | 100 | `bci_certify_century_ecosystem` | `century_cert` | MCP Tool #100: Emit the SHA-256 signed NeuroForge OS 100-Tool Century Certificate verifying 92 bci_* packages, 12 flagship startups, and 32 frontier neurotech leaders. |
+| 101 | `bci_verify_bbb_fus_delivery` | `bbb_delivery` | Verify Carthera/Insightec-class focused ultrasound Blood-Brain Barrier (BBB) opening: stable cavitation MI (0.3-0.8), PCD broadband hemorrhage guard, and 24h re-closure. |
+| 102 | `bci_verify_cortical_v1_vision` | `cortical_vision` | Verify Blindsight/Orion-class occipital V1 cortical visual prosthesis simultaneous current summation (<=400 uA afterdischarge limit), >=20 Hz fusion, and LogMAR acuity. |
+| 103 | `bci_verify_sacral_autonomic_bci` | `sacral_autonomic` | Verify Axonics/InterStim-class closed-loop sacral continence neuroprosthetic inhibition latency, lead impedance, 10+ yr IPG longevity, and FDA responder threshold. |
+| 104 | `bci_verify_baroreflex_cardiac_pacing` | `baroreflex_pacing` | Verify CVRx Barostim/Ceryx-class carotid baroreflex & RSA autonomic pacing hemodynamic syncope guard (delta_SBP <=35 mmHg) and arrhythmia blanking interlock. |
+| 105 | `bci_verify_rem_sleep_bci_protocol` | `rem_sleep` | Verify Prophetic/Remspace-class REM-sleep lucidity BCI staging F1 (>=0.80), REM architecture preservation (>=85%), arousal cap, and nocturnal MI limit. |
+| 106 | `bci_get_40_company_neurotech_matrix` | `wave4_matrix` | Return the complete 4-wave, 40-company frontier neurotech ecosystem matrix covered by NeuroForge OS. |
 
-## 3. Reference BCI Startup Fleet (`apps/`, 12 Complete)
+## 3. Reference BCI Startup Fleet (`apps/`, 13 Complete)
 
 | # | Startup | Slug | Modality | Regulatory Class | Files |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | **BioMerge Lab** | `/biomerge-lab/` | `biohybrid` | Combination Product (CDRH + CBER / IND + IDE) | `6/6` |
-| 2 | **CortexFilm Studio** | `/cortexfilm-studio/` | `ecog` | Class II/III (510(k) Intraop -> IDE Chronic) | `6/6` |
-| 3 | **IDE-Pilot QMS** | `/ide-pilot-qms/` | `cmos_afe` | Cross-Modality Regulatory & Preclinical OS (21 CFR 812/820) | `6/6` |
-| 4 | **NeuroASIC Forge** | `/neuroasic-forge/` | `cmos_afe` | Implantable Active Silicon Subsystem (ISO 14708-3) | `6/6` |
-| 5 | **NeuroShield RNS** | `/neuroshield-rns/` | `closed_loop_rns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 6 | **OptiNeuro ICU** | `/optineuro-icu/` | `td-fnirs` | Class II (FDA 510(k) / De Novo Neuromonitoring) | `6/6` |
-| 7 | **PulseDot Neuro** | `/pulsedot-neuro/` | `wireless_me` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 8 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
-| 9 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
-| 10 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 11 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 12 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 1 | **BarrierSonix BBB** | `/barriersonix-bbb/` | `bbb_fus` | Class III (21 CFR 812 IDE / Combo Drug-Device) | `6/6` |
+| 2 | **BioMerge Lab** | `/biomerge-lab/` | `biohybrid` | Combination Product (CDRH + CBER / IND + IDE) | `6/6` |
+| 3 | **CortexFilm Studio** | `/cortexfilm-studio/` | `ecog` | Class II/III (510(k) Intraop -> IDE Chronic) | `6/6` |
+| 4 | **IDE-Pilot QMS** | `/ide-pilot-qms/` | `cmos_afe` | Cross-Modality Regulatory & Preclinical OS (21 CFR 812/820) | `6/6` |
+| 5 | **NeuroASIC Forge** | `/neuroasic-forge/` | `cmos_afe` | Implantable Active Silicon Subsystem (ISO 14708-3) | `6/6` |
+| 6 | **NeuroShield RNS** | `/neuroshield-rns/` | `closed_loop_rns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 7 | **OptiNeuro ICU** | `/optineuro-icu/` | `td-fnirs` | Class II (FDA 510(k) / De Novo Neuromonitoring) | `6/6` |
+| 8 | **PulseDot Neuro** | `/pulsedot-neuro/` | `wireless_me` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 9 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
+| 10 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
+| 11 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 12 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 13 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
