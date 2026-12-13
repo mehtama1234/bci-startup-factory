@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `114` Layer 3 BCI packages · `122` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `116` Layer 3 BCI packages · `124` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -34,10 +34,12 @@
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
 - `packages/bci_ethics/` — `neurorights.py`
+- `packages/bci_eu_mdr_gspr/` — `compliance.py`
 - `packages/bci_exits/` — `strategic_exit_model.py`
 - `packages/bci_fda_estar_export/` — `estar.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_firmware/` — `iec62304_gate.py`
+- `packages/bci_fleet_bench/` — `bench.py`
 - `packages/bci_foundry_wizard/` — `wizard.py`
 - `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_fusion/` — `multimodal_fusion.py`
@@ -120,7 +122,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 122 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 124 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -246,6 +248,8 @@
 | 120 | `bci_compute_full_fleet_leaderboard` | `roi_benchmark` | MCP Tool #120: Dynamically rank all 15 live scaffolded NeuroForge OS BCI startups across speed-to-revenue, gross margin, DHF artifacts, and composite score. |
 | 121 | `bci_parse_edf_and_bids_header` | `clinical_interop` | Parse a real 256-byte clinical EDF/EDF+ binary header (base64) and validate BIDS *_eeg.json sidecar fields with zero external dependencies. |
 | 122 | `bci_generate_fda_estar_manifest` | `fda_estar` | Generate a SHA-256 signed FDA CDRH eSTAR-aligned 510(k)/De Novo/IDE Pre-Submission manifest for any NeuroForge OS startup. |
+| 123 | `bci_run_15_startup_live_bench` | `fleet_bench` | Execute 30 paired Nominal-PASS + Adversarial-BLOCK safety probes across all 15 flagship startups and emit a SHA-256 signed fleet verification certificate. |
+| 124 | `bci_audit_eu_mdr_gspr_and_hipaa` | `global_compliance` | Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

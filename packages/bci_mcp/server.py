@@ -131,6 +131,8 @@ from packages.bci_foundry_wizard import match_startup_to_60_leaders
 from packages.bci_roi_benchmark import compute_full_fleet_leaderboard
 from packages.bci_edf_nwb_parser import parse_edf_and_bids_header
 from packages.bci_fda_estar_export import generate_fda_estar_manifest
+from packages.bci_fleet_bench import run_15_startup_live_bench
+from packages.bci_eu_mdr_gspr import audit_eu_mdr_gspr_and_hipaa
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -257,6 +259,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_compute_full_fleet_leaderboard", "description": "MCP Tool #120: Dynamically rank all 15 live scaffolded NeuroForge OS BCI startups across speed-to-revenue, gross margin, DHF artifacts, and composite score.", "category": "roi_benchmark"},
     {"name": "bci_parse_edf_and_bids_header", "description": "Parse a real 256-byte clinical EDF/EDF+ binary header (base64) and validate BIDS *_eeg.json sidecar fields with zero external dependencies.", "category": "clinical_interop"},
     {"name": "bci_generate_fda_estar_manifest", "description": "Generate a SHA-256 signed FDA CDRH eSTAR-aligned 510(k)/De Novo/IDE Pre-Submission manifest for any NeuroForge OS startup.", "category": "fda_estar"},
+    {"name": "bci_run_15_startup_live_bench", "description": "Execute 30 paired Nominal-PASS + Adversarial-BLOCK safety probes across all 15 flagship startups and emit a SHA-256 signed fleet verification certificate.", "category": "fleet_bench"},
+    {"name": "bci_audit_eu_mdr_gspr_and_hipaa", "description": "Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards.", "category": "global_compliance"},
 ]
 
 
@@ -1046,6 +1050,17 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "bci_generate_fda_estar_manifest": lambda a: generate_fda_estar_manifest(
         startup_slug=str(a.get("startup_slug", "venolink-stent")),
         submission_type=str(a.get("submission_type", "Q-Sub / IDE Pre-Submission")),
+    ),
+    "bci_run_15_startup_live_bench": lambda _a: run_15_startup_live_bench(),
+    "bci_audit_eu_mdr_gspr_and_hipaa": lambda a: audit_eu_mdr_gspr_and_hipaa(
+        device_name=str(a.get("device_name", "VenoLink Stent-16")),
+        eu_mdr_class=str(a.get("eu_mdr_class", "Class III")),
+        eudamed_udi_di_assigned=bool(a.get("eudamed_udi_di_assigned", True)),
+        cer_clinical_evaluation_ready=bool(a.get("cer_clinical_evaluation_ready", True)),
+        iso_13485_qms_active=bool(a.get("iso_13485_qms_active", True)),
+        hipaa_encryption_at_rest_transit=bool(a.get("hipaa_encryption_at_rest_transit", True)),
+        hipaa_unique_user_id_and_audit=bool(a.get("hipaa_unique_user_id_and_audit", True)),
+        hipaa_auto_logoff_minutes=int(a.get("hipaa_auto_logoff_minutes", 15)),
     ),
 }
 
