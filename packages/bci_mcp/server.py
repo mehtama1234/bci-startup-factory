@@ -129,6 +129,8 @@ from packages.bci_cns_microrobot import verify_cns_microrobot_delivery
 from packages.bci_galaxy_60 import certify_60_company_galaxy
 from packages.bci_foundry_wizard import match_startup_to_60_leaders
 from packages.bci_roi_benchmark import compute_full_fleet_leaderboard
+from packages.bci_edf_nwb_parser import parse_edf_and_bids_header
+from packages.bci_fda_estar_export import generate_fda_estar_manifest
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -253,6 +255,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_certify_60_company_galaxy", "description": "Emit the SHA-256 signed 60-Company Neurotech Galaxy Certificate across all 6 waves, 110 bci_* packages, 118 MCP tools, and 15 flagship startups.", "category": "galaxy_60"},
     {"name": "bci_match_startup_to_60_leaders", "description": "Match any plain-English BCI startup idea against the 60-company galaxy, identify top safety/reg MCP tools and bottlenecks, and generate a 1-click launch vision.", "category": "foundry_wizard"},
     {"name": "bci_compute_full_fleet_leaderboard", "description": "MCP Tool #120: Dynamically rank all 15 live scaffolded NeuroForge OS BCI startups across speed-to-revenue, gross margin, DHF artifacts, and composite score.", "category": "roi_benchmark"},
+    {"name": "bci_parse_edf_and_bids_header", "description": "Parse a real 256-byte clinical EDF/EDF+ binary header (base64) and validate BIDS *_eeg.json sidecar fields with zero external dependencies.", "category": "clinical_interop"},
+    {"name": "bci_generate_fda_estar_manifest", "description": "Generate a SHA-256 signed FDA CDRH eSTAR-aligned 510(k)/De Novo/IDE Pre-Submission manifest for any NeuroForge OS startup.", "category": "fda_estar"},
 ]
 
 
@@ -1035,6 +1039,14 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         proposed_name=str(a.get("proposed_name", "NeuroNova BCI")),
     ),
     "bci_compute_full_fleet_leaderboard": lambda _a: compute_full_fleet_leaderboard(),
+    "bci_parse_edf_and_bids_header": lambda a: parse_edf_and_bids_header(
+        edf_header_b64=str(a.get("edf_header_b64", "")),
+        bids_sidecar=a.get("bids_sidecar"),
+    ),
+    "bci_generate_fda_estar_manifest": lambda a: generate_fda_estar_manifest(
+        startup_slug=str(a.get("startup_slug", "venolink-stent")),
+        submission_type=str(a.get("submission_type", "Q-Sub / IDE Pre-Submission")),
+    ),
 }
 
 
