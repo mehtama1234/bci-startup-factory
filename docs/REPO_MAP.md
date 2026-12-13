@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `122` Layer 3 BCI packages · `130` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `124` Layer 3 BCI packages · `132` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -73,6 +73,7 @@
 - `packages/bci_openapi/` — `spec_builder.py`
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
+- `packages/bci_or_human_factors/` — `workflow.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_os_accessibility/` — `accessibility.py`
 - `packages/bci_paired_plasticity/` — `plasticity.py`
@@ -112,6 +113,7 @@
 - `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_spike_sorting/` — `sorting.py`
 - `packages/bci_spinal/` — `epidural_bridge_gate.py`
+- `packages/bci_sterilization_val/` — `sterile.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
@@ -128,7 +130,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 130 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 132 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -262,6 +264,8 @@
 | 128 | `bci_run_closed_loop_cursor_sim` | `realtime_decoder` | Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention. |
 | 129 | `bci_plan_explant_and_eol_escrow` | `explant_eol` | Verify ring-fenced patient explant surgical escrow (>=1.0x coverage), third-party firmware continuity escrow, and passive safe EOL deactivation to prevent patient abandonment. |
 | 130 | `bci_simulate_multicenter_enrollment` | `site_enrollment` | MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month. |
+| 131 | `bci_verify_sterilization_and_packaging` | `sterilization_val` | Verify ISO 11135/11137 terminal sterilization (SAL <= 1e-6), ISO 10993-7 EtO/ECH residuals, Gamma/E-Beam CMOS tolerance, and ASTM F1980 shelf-life packaging. |
+| 132 | `bci_verify_or_surgical_workflow` | `or_workflow` | Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

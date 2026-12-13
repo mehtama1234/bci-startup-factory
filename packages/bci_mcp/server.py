@@ -139,6 +139,8 @@ from packages.bci_monte_carlo_risk import run_venture_monte_carlo
 from packages.bci_realtime_decoder_sim import run_closed_loop_cursor_sim
 from packages.bci_explant_decomm import plan_explant_and_eol_escrow
 from packages.bci_site_enrollment_ops import simulate_multicenter_enrollment
+from packages.bci_sterilization_val import verify_sterilization_and_packaging
+from packages.bci_or_human_factors import verify_or_surgical_workflow
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -273,6 +275,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_run_closed_loop_cursor_sim", "description": "Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention.", "category": "realtime_decoder"},
     {"name": "bci_plan_explant_and_eol_escrow", "description": "Verify ring-fenced patient explant surgical escrow (>=1.0x coverage), third-party firmware continuity escrow, and passive safe EOL deactivation to prevent patient abandonment.", "category": "explant_eol"},
     {"name": "bci_simulate_multicenter_enrollment", "description": "MCP Tool #130: Simulate multi-center academic neurosurgical trial site activation, screen-failure yield, monthly enrollment curve, and projected Last-Patient-In (LPI) month.", "category": "site_enrollment"},
+    {"name": "bci_verify_sterilization_and_packaging", "description": "Verify ISO 11135/11137 terminal sterilization (SAL <= 1e-6), ISO 10993-7 EtO/ECH residuals, Gamma/E-Beam CMOS tolerance, and ASTM F1980 shelf-life packaging.", "category": "sterilization_val"},
+    {"name": "bci_verify_or_surgical_workflow", "description": "Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve.", "category": "or_workflow"},
 ]
 
 
@@ -1121,6 +1125,26 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         screened_per_site_per_month=float(a.get("screened_per_site_per_month", 1.6)),
         screen_failure_rate_pct=float(a.get("screen_failure_rate_pct", 55.0)),
         target_lpi_months=int(a.get("target_lpi_months", 18)),
+    ),
+    "bci_verify_sterilization_and_packaging": lambda a: verify_sterilization_and_packaging(
+        device_name=str(a.get("device_name", "VenoLink Stent-16")),
+        method=str(a.get("method", "EtO_ISO11135")),
+        sal_exponent=int(a.get("sal_exponent", -6)),
+        eto_residual_mg_per_device=float(a.get("eto_residual_mg_per_device", 1.2)),
+        ech_residual_mg_per_device=float(a.get("ech_residual_mg_per_device", 2.5)),
+        radiation_dose_kgy=float(a.get("radiation_dose_kgy", 0.0)),
+        has_active_cmos_or_battery=bool(a.get("has_active_cmos_or_battery", True)),
+        astm_f1980_shelf_life_months=float(a.get("astm_f1980_shelf_life_months", 24.0)),
+        sterile_barrier_leak_pass=bool(a.get("sterile_barrier_leak_pass", True)),
+    ),
+    "bci_verify_or_surgical_workflow": lambda a: verify_or_surgical_workflow(
+        procedure_name=str(a.get("procedure_name", "Endovascular Stentrode Deployment")),
+        approach=str(a.get("approach", "endovascular")),
+        added_or_minutes=float(a.get("added_or_minutes", 34.0)),
+        intraop_impedance_check_minutes=float(a.get("intraop_impedance_check_minutes", 2.5)),
+        sterile_field_crossings=int(a.get("sterile_field_crossings", 0)),
+        surgeon_cases_to_proficiency=int(a.get("surgeon_cases_to_proficiency", 3)),
+        or_cost_per_minute_usd=float(a.get("or_cost_per_minute_usd", 125.0)),
     ),
 }
 
