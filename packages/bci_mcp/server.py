@@ -135,6 +135,8 @@ from packages.bci_fleet_bench import run_15_startup_live_bench
 from packages.bci_eu_mdr_gspr import audit_eu_mdr_gspr_and_hipaa
 from packages.bci_coupled_codesign import run_coupled_physics_to_pnl
 from packages.bci_boardroom_diligence import generate_boardroom_ic_memo
+from packages.bci_monte_carlo_risk import run_venture_monte_carlo
+from packages.bci_realtime_decoder_sim import run_closed_loop_cursor_sim
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -265,6 +267,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_eu_mdr_gspr_and_hipaa", "description": "Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards.", "category": "global_compliance"},
     {"name": "bci_run_coupled_physics_to_pnl", "description": "North Star v2.0: Run 5-domain coupled Physics-to-P&L cascade (Bioheat, MEMS Yield, Wireless BW, IDE Trial, VAC Margin) with deterministic Autonomous Spec-Repair.", "category": "codesign_v2"},
     {"name": "bci_generate_boardroom_ic_memo", "description": "Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning.", "category": "boardroom_ic"},
+    {"name": "bci_run_venture_monte_carlo", "description": "Run a 1,000-trial deterministic Monte Carlo BCI venture & clinical risk simulation (GLP/FDA/fab rework) outputting P10/P50/P90 Months-to-FIH and Cash-to-FIH.", "category": "monte_carlo_risk"},
+    {"name": "bci_run_closed_loop_cursor_sim", "description": "Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention.", "category": "realtime_decoder"},
 ]
 
 
@@ -1080,6 +1084,21 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
         modality=str(a.get("modality", "endovascular")),
         goal_description=str(a.get("goal_description", "No-craniotomy endovascular stent-electrode BCI for ALS speech and cursor control")),
+    ),
+    "bci_run_venture_monte_carlo": lambda a: run_venture_monte_carlo(
+        modality=str(a.get("modality", "endovascular")),
+        available_cash_usd_m=float(a.get("available_cash_usd_m", 28.0)),
+        trials=int(a.get("trials", 1000)),
+        neuroforge_accel_enabled=bool(a.get("neuroforge_accel_enabled", True)),
+        seed=int(a.get("seed", 2026)),
+    ),
+    "bci_run_closed_loop_cursor_sim": lambda a: run_closed_loop_cursor_sim(
+        neural_snr_db=float(a.get("neural_snr_db", 14.5)),
+        cross_day_drift_pct=float(a.get("cross_day_drift_pct", 12.0)),
+        edge_latency_ms=float(a.get("edge_latency_ms", 28.0)),
+        pccp_abstention_enabled=bool(a.get("pccp_abstention_enabled", True)),
+        target_trials=int(a.get("target_trials", 24)),
+        seed=int(a.get("seed", 2026)),
     ),
 }
 

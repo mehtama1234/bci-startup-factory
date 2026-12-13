@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `118` Layer 3 BCI packages · `126` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `120` Layer 3 BCI packages · `128` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -64,6 +64,7 @@
 - `packages/bci_materials/` — `packaging_gate.py`
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_mems_foundry/` — `foundry.py`
+- `packages/bci_monte_carlo_risk/` — `monte_carlo.py`
 - `packages/bci_mri_safety/` — `mri.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
@@ -88,6 +89,7 @@
 - `packages/bci_qa/` — `portal_auditor.py`
 - `packages/bci_rapid_icu_eeg/` — `icu_eeg.py`
 - `packages/bci_realdata/` — `empirical_bench.py`
+- `packages/bci_realtime_decoder_sim/` — `decoder_sim.py`
 - `packages/bci_redteam/` — `gauntlet.py`
 - `packages/bci_regulatory/` — `clinical_sap.py`, `dhf.py`, `receipts.py`
 - `packages/bci_rehab/` — `digital_twin.py`
@@ -124,7 +126,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 126 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 128 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -254,6 +256,8 @@
 | 124 | `bci_audit_eu_mdr_gspr_and_hipaa` | `global_compliance` | Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards. |
 | 125 | `bci_run_coupled_physics_to_pnl` | `codesign_v2` | North Star v2.0: Run 5-domain coupled Physics-to-P&L cascade (Bioheat, MEMS Yield, Wireless BW, IDE Trial, VAC Margin) with deterministic Autonomous Spec-Repair. |
 | 126 | `bci_generate_boardroom_ic_memo` | `boardroom_ic` | Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning. |
+| 127 | `bci_run_venture_monte_carlo` | `monte_carlo_risk` | Run a 1,000-trial deterministic Monte Carlo BCI venture & clinical risk simulation (GLP/FDA/fab rework) outputting P10/P50/P90 Months-to-FIH and Cash-to-FIH. |
+| 128 | `bci_run_closed_loop_cursor_sim` | `realtime_decoder` | Run a closed-loop 2D BCI cursor Fitts's Law throughput simulation under configurable neural SNR, cross-day drift, edge latency, and PCCP safe abstention. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

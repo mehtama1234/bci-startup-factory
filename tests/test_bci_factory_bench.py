@@ -95,9 +95,9 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     block = evaluate_pccp_decoder_update("NDT3", "v2.1", 1.2, 8.0, 9.5, 14.0, safety_regressions=1)
     assert block.verdict == "block" and block.abstain_live_actuation is True
 
-    # MCP 126-tool North Star v2.0 catalog + JSON-RPC 2.0 stdio handler test
+    # MCP 128-tool North Star v2.0 Phase 2 catalog + JSON-RPC 2.0 stdio handler test
     catalog = list_mcp_tools()
-    assert catalog["tool_count"] == 126
+    assert catalog["tool_count"] == 128
     mcp_res = call_mcp_tool("bci_check_biohybrid_dna", {"dna_sequence": "ATGYNNCC"})
     assert mcp_res["ok"] is True and mcp_res["result"]["safe"] is False
     qsub_res = call_mcp_tool("bci_generate_qsub_sap", {"device_name": "SonoFocus OS", "modality": "tfus", "indication": "Essential tremor"})
@@ -170,7 +170,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     payer_res = call_mcp_tool("bci_build_payer_evidence_dossier", {"modality": "intracortical", "qalys_gained_5yr": 1.85})
     assert payer_res["ok"] is True and payer_res["result"]["meets_payer_wtp_threshold"] is True
     show_res = call_mcp_tool("bci_build_static_showcase_manifest", {})
-    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 126
+    assert show_res["ok"] is True and show_res["result"]["mcp_tools_count"] == 128
     ds_res = call_mcp_tool("bci_replay_public_dataset_benchmark", {"dataset_id": "openneuro_ds006545"})
     assert ds_res["ok"] is True and ds_res["result"]["anti_leakage_audit"]["leakage_free"] is True and len(ds_res["result"]["provenance_sha256"]) == 64
     hil_ok = call_mcp_tool("bci_run_hil_bench_verification", {"modality": "intracortical"})
@@ -214,7 +214,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     hf_bad = call_mcp_tool("bci_verify_iec62366_human_factors", {"device_name": "SpikeLink-1024", "safety_critical_use_errors": 1, "emergency_mute_time_s": 3.4})
     assert hf_bad["ok"] is True and hf_bad["result"]["passed"] is False and len(hf_bad["result"]["violations"]) == 2
     oa_res = call_mcp_tool("bci_export_openapi_spec", {})
-    assert oa_res["ok"] is True and oa_res["result"]["openapi"] == "3.1.0" and oa_res["result"]["x-neuroforge-metadata"]["mcp_tool_count"] == 126
+    assert oa_res["ok"] is True and oa_res["result"]["openapi"] == "3.1.0" and oa_res["result"]["x-neuroforge-metadata"]["mcp_tool_count"] == 128
     mat_ok = call_mcp_tool("bci_verify_implant_materials", {"device_name": "SpikeLink-1024", "canister_material": "TI_6AL_4V_ELI", "electrode_coating": "SIROF"})
     assert mat_ok["ok"] is True and mat_ok["result"]["passed"] is True
     mat_bad = call_mcp_tool("bci_verify_implant_materials", {"canister_material": "BARE_COPPER", "electrode_coating": "PT_IR", "required_charge_density_mc_cm2": 0.85})
@@ -244,7 +244,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     div_bad = call_mcp_tool("bci_verify_fda_depict_diversity", {"modality": "td-fnirs", "fitzpatrick_i_vi_snr_gap_db": 6.5, "dap_filed_with_fda": False})
     assert div_bad["ok"] is True and div_bad["result"]["passed"] is False and len(div_bad["result"]["violations"]) == 2
     sc_card = call_mcp_tool("bci_generate_factory_scorecard", {})
-    assert sc_card["ok"] is True and sc_card["result"]["counts"]["mcp_tools_total"] == 126 and sc_card["result"]["counts"]["bci_domain_packages"] == 118
+    assert sc_card["ok"] is True and sc_card["result"]["counts"]["mcp_tools_total"] == 128 and sc_card["result"]["counts"]["bci_domain_packages"] == 120
     st_ok = call_mcp_tool("bci_stream_closed_loop_telemetry", {"frames": 20, "inject_fault": "none"})
     assert st_ok["ok"] is True and st_ok["result"]["interlock_trips"] == 0 and st_ok["result"]["fail_closed_verified"] is True
     st_trip = call_mcp_tool("bci_stream_closed_loop_telemetry", {"frames": 20, "inject_fault": "thermal_spike"})
@@ -276,7 +276,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     ins_bad = call_mcp_tool("bci_model_clinical_trial_insurance", {"modality": "intracortical", "enrolled_patients_n": 12, "explant_escrow_funded": False})
     assert ins_bad["ok"] is True and ins_bad["result"]["irb_finance_ready"] is False
     cert_res = call_mcp_tool("bci_certify_foundry_release", {})
-    assert cert_res["ok"] is True and cert_res["result"]["certified"] is True and cert_res["result"]["verdict"] == "NEUROFORGE_OS_RELEASE_CERTIFIED_126_TOOLS"
+    assert cert_res["ok"] is True and cert_res["result"]["certified"] is True and cert_res["result"]["verdict"] == "NEUROFORGE_OS_RELEASE_CERTIFIED_128_TOOLS"
     prod_ok = call_mcp_tool("bci_audit_production_readiness", {})
     assert prod_ok["ok"] is True and prod_ok["result"]["passed"] is True and prod_ok["result"]["verdict"] == "PRODUCTION_CLOUD_AND_AUTH_READY"
     comp_ok = call_mcp_tool("bci_submit_compute_job", {"source_name": "physionet_sample.csv"})
@@ -368,6 +368,14 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     assert cs_crash["all_passed"] is False and cs_crash["autonomous_repair"]["repair_clears_all_gates"] is True
     ic_ok = call_mcp_tool("bci_generate_boardroom_ic_memo", {"startup_slug": "venolink-stent", "modality": "endovascular"})["result"]
     assert ic_ok["ic_diligence_ready"] is True and len(ic_ok["ic_memo_sha256"]) == 64
+    mc_ok = call_mcp_tool("bci_run_venture_monte_carlo", {"modality": "endovascular", "available_cash_usd_m": 28.0, "trials": 500})["result"]
+    assert mc_ok["passed"] is True and mc_ok["prob_reach_fih_within_runway_pct"] >= 80.0
+    mc_low = call_mcp_tool("bci_run_venture_monte_carlo", {"modality": "intracortical", "available_cash_usd_m": 8.0, "trials": 500})["result"]
+    assert mc_low["passed"] is False and mc_low["verdict"] == "RUNWAY_UNDERFUNDED_P90_CONFLICT"
+    dec_ok = call_mcp_tool("bci_run_closed_loop_cursor_sim", {"neural_snr_db": 15.0, "cross_day_drift_pct": 10.0, "edge_latency_ms": 25.0})["result"]
+    assert dec_ok["passed"] is True and dec_ok["metrics"]["fitts_throughput_bps"] >= 1.8
+    dec_abstain = call_mcp_tool("bci_run_closed_loop_cursor_sim", {"neural_snr_db": 4.5, "cross_day_drift_pct": 55.0})["result"]
+    assert dec_abstain["passed"] is False and dec_abstain["metrics"]["safe_abstentions"] > 0
     twin_ok = call_mcp_tool("bci_simulate_cohort_digital_twin", {"modality": "endovascular", "cohort_size": 36, "follow_up_months": 24})
     assert twin_ok["ok"] is True and twin_ok["result"]["summary"]["verdict"] == "COHORT_TWIN_STABLE" and len(twin_ok["result"]["timeline"]) == 25
     trial_ok = call_mcp_tool("bci_run_ide_clinical_trial", {"startup_name": "VenoLink Stent-16", "modality": "endovascular", "cohort_size": 36})
@@ -403,7 +411,7 @@ def test_pccp_mcp_and_signed_receipt_tamper() -> None:
     init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp["result"]["serverInfo"]["name"] == "neuroforge-bci-mcp"
     list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-    assert len(list_resp["result"]["tools"]) == 126
+    assert len(list_resp["result"]["tools"]) == 128
     call_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "bci_check_retinal_pv", "arguments": {"nir_irradiance_mw_mm2": 3.5}}})
     assert call_resp["result"]["isError"] is False
 
@@ -456,9 +464,9 @@ def test_live_single_entry_gateway() -> None:
             assert st == 200 and health["status"] == "ok" and health["apps_count"] == 15 and health["all_ledgers_valid"] is True
 
             st, ops = _req("GET", "/bci-ops")
-            assert st == 200 and ops["apps_count"] == 15 and ops["mcp_tool_count"] == 126
+            assert st == 200 and ops["apps_count"] == 15 and ops["mcp_tool_count"] == 128
             st, oa_http = _req("GET", "/api/openapi.json")
-            assert st == 200 and oa_http["openapi"] == "3.1.0" and oa_http["x-neuroforge-metadata"]["mcp_tool_count"] == 126
+            assert st == 200 and oa_http["openapi"] == "3.1.0" and oa_http["x-neuroforge-metadata"]["mcp_tool_count"] == 128
 
             # Verify live Server-Sent Events (SSE) closed-loop telemetry stream with thermal fault injection
             sse_conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
@@ -540,7 +548,7 @@ def test_live_single_entry_gateway() -> None:
             # Test NeuroForgeClient Python SDK in both local in-process and live HTTP gateway modes
             from packages.bci_sdk import NeuroForgeClient
             with NeuroForgeClient() as local_sdk:
-                assert local_sdk.list_tools()["tool_count"] == 126
+                assert local_sdk.list_tools()["tool_count"] == 128
                 lrec = local_sdk.advise("Subretinal photovoltaic prosthesis for AMD blindness", name="SightSpark")
                 assert lrec["recommended_modality"] == "retinal"
                 lopt = local_sdk.optimize_design("tfus", rounds=24)
@@ -579,7 +587,7 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.verify_endovascular("VenoLink Stent-16")["passed"] is True
                 assert local_sdk.verify_speech_bci("VoxForge Speech BCI")["passed"] is True
                 assert local_sdk.verify_fda_depict_diversity("OptiNeuro ICU", "td-fnirs")["passed"] is True
-                assert local_sdk.generate_factory_scorecard()["counts"]["mcp_tools_total"] == 126
+                assert local_sdk.generate_factory_scorecard()["counts"]["mcp_tools_total"] == 128
                 assert local_sdk.stream_closed_loop_telemetry("intracortical", 16, "confidence_drop")["interlock_trips"] == 6
                 assert local_sdk.generate_informed_consent("SpikeLink-1024")["passed"] is True
                 assert local_sdk.run_cross_modality_stress_test()["all_verified"] is True
@@ -599,13 +607,14 @@ def test_live_single_entry_gateway() -> None:
                 assert local_sdk.verify_iec62304_firmware()["passed"] is True
                 assert local_sdk.run_empirical_open_dataset_bench()["passed"] is True
             with NeuroForgeClient(base_url=f"http://127.0.0.1:{port}") as http_sdk:
-                assert http_sdk.list_tools()["tool_count"] == 126
+                assert http_sdk.list_tools()["tool_count"] == 128
                 assert http_sdk.fleet_matrix()["fleet_count"] == 16
                 t_res = http_sdk.call_tool("bci_check_shannon_stim", current_ua=30.0, pulse_width_us=200.0, electrode_area_um2=1200.0, material="SIROF")
                 assert t_res["ok"] is True and t_res["result"]["safe"] is True
 
-            # Verify all 42 interactive executive, publication & engineering HTML routes serve cleanly
+            # Verify all 43 interactive executive, publication & engineering HTML routes serve cleanly
             for doc_route, marker in (
+                ("/bci-ops/risk-decoder-v2", "Monte Carlo 1,000-Trial Venture Risk &amp; Closed-Loop Fitts's Law Decoder"),
                 ("/bci-ops/codesign-v2", "Coupled Physics-to-P&amp;L Co-Design &amp; Autonomous Spec Repair"),
                 ("/bci-ops/audit-warroom", "15-Startup Live Safety Stress-Test &amp; Global Compliance War Room"),
                 ("/bci-ops/mcp-explorer", "Interactive 122-Tool BCI MCP Explorer &amp; FDA eSTAR Runner"),
@@ -728,7 +737,7 @@ def main() -> None:
     test_signals_and_anti_leakage()
     test_pccp_mcp_and_signed_receipt_tamper()
     test_live_single_entry_gateway()
-    print("[PASS] BCIFactoryBench passed ALL 126 BCI MCP tools (North Star v2.0, HTTP+stdio) across 118 bci_* packages, 42 HTML routes, Coupled Physics-to-P&L Auto-Repair, Boardroom IC Memo, and 15-Startup Fleet.")
+    print("[PASS] BCIFactoryBench passed ALL 128 BCI MCP tools (North Star v2.0 Phase 2, HTTP+stdio) across 120 bci_* packages, 43 HTML routes, Monte Carlo Risk, Closed-Loop Fitts Decoder, and 15-Startup Fleet.")
 
 
 if __name__ == "__main__":

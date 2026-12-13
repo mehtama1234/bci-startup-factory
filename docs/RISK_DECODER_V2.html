@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>v2.0 Monte Carlo Venture Risk &amp; Closed-Loop Fitts's Law Decoder — NeuroForge OS</title>
+  <style>
+    :root {
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); padding: 28px 22px 56px; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 4px 0 2px; font-weight: 600; }
+    .sub { color: var(--ink-muted); font-size: 14.5px; margin: 0; max-width: 780px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }
+    .card.conflict { border: 3px double var(--danger); background: var(--danger-soft); }
+    .card h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 10px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; margin: 8px 0 3px; }
+    .val { float: right; font-family: var(--mono); color: var(--accent-strong); }
+    select, input[type="range"] { width: 100%; }
+    select { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+    svg { width: 100%; height: 185px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-top: 12px; display: block; }
+    .stat { font-family: var(--mono); font-size: 12px; margin-top: 10px; color: var(--ink-muted); }
+    .notice { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="kicker">NeuroForge OS v2.0 · 120 Packages · 128 MCP Tools · Route #43</div>
+        <h1>Monte Carlo 1,000-Trial Venture Risk &amp; Closed-Loop Fitts's Law Decoder</h1>
+        <p class="sub">Stress-test P10/P50/P90 First-in-Human cash runway against GLP, FDA hold, and cleanroom re-spin risks — and simulate live closed-loop 2D BCI cursor acquisition under neural SNR &amp; cross-day drift.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/bci-ops/codesign-v2">Coupled Co-Design v2</a>
+        <a class="btn btn-primary" href="/">Back to Portal</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="mcCard">
+        <h2>1. 1,000-Trial Monte Carlo FIH Risk (MCP #127)</h2>
+        <label>Modality</label>
+        <select id="mcMod" onchange="runMC()">
+          <option value="endovascular">endovascular (VenoLink-class)</option>
+          <option value="intracortical">intracortical (SpikeLink-class)</option>
+          <option value="ecog">ecog (CortexFilm-class)</option>
+          <option value="tfus">tfus (SonoFocus-class)</option>
+          <option value="rapid_icu_eeg">rapid_icu_eeg (RapidEEG-class)</option>
+        </select>
+        <label>Available Cash Runway ($M) <span class="val" id="cashV">$28M</span></label>
+        <input type="range" id="cashS" min="5" max="60" step="1" value="28" oninput="document.getElementById('cashV').textContent='$'+this.value+'M';runMC()" />
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;"><input type="checkbox" id="nfChk" checked onchange="runMC()" style="width:auto;" /> Enable NeuroForge OS In-Silico Pre-Verification</label>
+        <svg id="mcSvg" viewBox="0 0 360 180"></svg>
+        <div class="stat" id="mcStat">Running 1,000 Monte Carlo trials...</div>
+      </div>
+
+      <div class="card" id="decCard">
+        <h2>2. Closed-Loop 2D BCI Cursor &amp; Fitts's Law (MCP #128)</h2>
+        <label>Neural SNR (dB) <span class="val" id="snrV">14.5 dB</span></label>
+        <input type="range" id="snrS" min="4" max="22" step="0.5" value="14.5" oninput="document.getElementById('snrV').textContent=this.value+' dB';runDec()" />
+        <label>Cross-Day Drift (%) <span class="val" id="drV">12%</span></label>
+        <input type="range" id="drS" min="0" max="60" step="2" value="12" oninput="document.getElementById('drV').textContent=this.value+'%';runDec()" />
+        <label>Edge Inference Latency (ms) <span class="val" id="latV">28 ms</span></label>
+        <input type="range" id="latS" min="8" max="90" step="2" value="28" oninput="document.getElementById('latV').textContent=this.value+' ms';runDec()" />
+        <svg id="decSvg" viewBox="0 0 360 180"></svg>
+        <div class="stat" id="decStat">Running closed-loop 2D cursor trials...</div>
+      </div>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Monte Carlo runway distributions and closed-loop Fitts's Law trajectories are deterministic <em>in-silico</em> engineering simulations — not financial projections, clinical trial outcomes, or FDA clearance.</div>
+  </div>
+
+  <script>
+    async function callMcp(tool, args) {
+      const r = await fetch("/mcp/call", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tool, arguments: args})
+      });
+      return (await r.json()).result;
+    }
+
+    async function runMC() {
+      const d = await callMcp("bci_run_venture_monte_carlo", {
+        modality: document.getElementById("mcMod").value,
+        available_cash_usd_m: parseFloat(document.getElementById("cashS").value),
+        neuroforge_accel_enabled: document.getElementById("nfChk").checked,
+        trials: 1000
+      });
+      document.getElementById("mcCard").className = d.passed ? "card" : "card conflict";
+      document.getElementById("mcStat").innerHTML =
+        `<strong>${d.verdict}</strong> · P(FIH &le; Cash): <strong>${d.prob_reach_fih_within_runway_pct}%</strong><br/>` +
+        `Cash P10/P50/P90: $${d.cash_to_fih_usd_m.p10}M / $${d.cash_to_fih_usd_m.p50}M / $${d.cash_to_fih_usd_m.p90}M · ` +
+        `Months P50/P90: ${d.months_to_fih.p50} / ${d.months_to_fih.p90} mo`;
+
+      const bins = d.histogram_bins;
+      const maxB = Math.max(...bins, 1);
+      const bars = bins.map((b, i) => {
+        const h = (b / maxB) * 130;
+        const x = 24 + i * 31;
+        return `<rect x="${x}" y="${152 - h}" width="25" height="${h}" fill="#9a4a22" opacity="0.86" rx="3" />`;
+      }).join("");
+      document.getElementById("mcSvg").innerHTML =
+        `${bars}<text x="24" y="170" font-size="10" fill="#5a4b41">$${d.histogram_range_usd_m[0]}M</text>` +
+        `<text x="336" y="170" text-anchor="end" font-size="10" fill="#5a4b41">$${d.histogram_range_usd_m[1]}M (Cash-to-FIH Distribution)</text>`;
+    }
+
+    async function runDec() {
+      const d = await callMcp("bci_run_closed_loop_cursor_sim", {
+        neural_snr_db: parseFloat(document.getElementById("snrS").value),
+        cross_day_drift_pct: parseFloat(document.getElementById("drS").value),
+        edge_latency_ms: parseFloat(document.getElementById("latS").value)
+      });
+      document.getElementById("decCard").className = d.passed ? "card" : "card conflict";
+      const m = d.metrics;
+      document.getElementById("decStat").innerHTML =
+        `<strong>${d.verdict}</strong> · Fitts's Throughput: <strong>${m.fitts_throughput_bps} bps</strong><br/>` +
+        `Acquisition: ${m.target_acquisition_pct}% · Mean Acquire: ${m.mean_acquire_time_ms} ms · Safe Abstentions: ${m.safe_abstentions}`;
+
+      const pts = (d.sample_trajectory_xy || []).map(([x, y]) => `${(180 + x * 135).toFixed(1)},${(90 - y * 75).toFixed(1)}`).join(" ");
+      document.getElementById("decSvg").innerHTML = `
+        <circle cx="180" cy="90" r="4" fill="#2b2622" />
+        <circle cx="${180 + 0.85 * 135}" cy="90" r="18" fill="none" stroke="#9a4a22" stroke-dasharray="4 3" stroke-width="2" />
+        <polyline points="${pts}" fill="none" stroke="#2b2622" stroke-width="2.2" />
+        <text x="12" y="170" font-size="10" fill="#5a4b41">Sample Closed-Loop 2D Cursor Trajectory (Origin -> Target)</text>
+      `;
+    }
+
+    runMC();
+    runDec();
+  </script>
+</body>
+</html>
