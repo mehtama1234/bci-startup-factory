@@ -1,6 +1,6 @@
 """NeuroForge OS — Single-Entry Production Gateway, /bci-ops Control Tower & MCP Endpoint.
 
-Runs the entire 8-startup BCI fleet in a single HTTP process (default port 8200 / $PORT):
+Runs every startup in the BCI fleet (one per visions/*.json with an app folder) in a single HTTP process (default port 8200 / $PORT):
   - GET  /                    : NeuroForge OS Control Tower Portal
   - GET  /health              : Aggregated health + SHA-256 AuditLedger integrity check
   - GET  /bci-ops             : Live fleet telemetry JSON (DHF readiness, HITL queue, ledger)
@@ -569,7 +569,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     const data = await r.json();
     document.getElementById('launch-out').textContent = JSON.stringify(data, null, 2);
     if (data.launched && data.routes) {{
-      document.getElementById('launch-links').innerHTML = `<strong>Live Now:</strong> <a href="${{data.routes.workbench}}">Workbench</a> · <a href="${{data.routes.dossier}}">Dossier</a> · <a href="${{data.routes.deck}}">Deck</a> · <a href="/${{data.slug}}/api/dataroom.zip">13-Doc Data Room .zip</a>`;
+      document.getElementById('launch-links').innerHTML = `<strong>Live Now:</strong> <a href="${{data.routes.workbench}}">Workbench</a> · <a href="${{data.routes.dossier}}">Dossier</a> · <a href="${{data.routes.deck}}">Deck</a> · <a href="/${{data.slug}}/api/dataroom.zip">14-Doc Data Room .zip</a>`;
     }}
     refreshOps();
   }}
