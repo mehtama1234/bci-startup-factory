@@ -103,6 +103,12 @@ from packages.bci_consumer_emg import verify_consumer_neuromotor_scale
 from packages.bci_rwe_registry import evaluate_rwe_label_expansion
 from packages.bci_wetware_mea import verify_wetware_mea_life_support
 from packages.bci_xr_aac import verify_xr_aac_bci_system
+from packages.bci_vagus_bioelec import verify_vagus_bioelectronic_therapy
+from packages.bci_cochlear_neuro import verify_cochlear_neuroprosthetic
+from packages.bci_ecap_scs import verify_ecap_closed_loop_scs
+from packages.bci_saint_tms import verify_saint_tms_protocol
+from packages.bci_home_tdcs import verify_home_tdcs_and_acoustic
+from packages.bci_century_certifier import certify_century_ecosystem
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -201,6 +207,12 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_evaluate_rwe_label_expansion", "description": "Verify Rune Labs/BrainSense-class longitudinal RWE registry (patient-years, LFP+wearable completeness, 21 CFR Part 11 audit, missingness bias) for FDA sPMA label expansion.", "category": "rwe_registry"},
     {"name": "bci_verify_wetware_mea_life_support", "description": "Verify Cortical Labs/Koniku-class biological neuron CMOS-MEA incubator homeostasis (37 C, 5% CO2, pH 7.35, osmolarity), mycoplasma sterility, and ISSCR bioethics.", "category": "wetware_mea"},
     {"name": "bci_verify_xr_aac_bci_system", "description": "Verify Cognixion/NextMind-class AR/XR SSVEP/P300 photosensitive safety (IEEE 1789), gaze+EEG fusion latency (<=120 ms), and Medicare DMEPOS HCPCS E2510 margin.", "category": "xr_aac"},
+    {"name": "bci_verify_vagus_bioelectronic_therapy", "description": "Verify SetPoint/LivaNova/Cala-class vagus/peripheral nerve cuff ratio (1.15-1.6x), bradycardia floor (>=45 bpm), and off-target C-fiber selectivity.", "category": "vagus_bioelec"},
+    {"name": "bci_verify_cochlear_neuroprosthetic", "description": "Verify Cochlear/Envoy-class intracochlear insertion force (<=30 mN), CIS latency (<=10 ms), channel crosstalk, and subcutaneous mic SNR.", "category": "cochlear_neuro"},
+    {"name": "bci_verify_ecap_closed_loop_scs", "description": "Verify Saluda Evoke-class closed-loop ECAP spinal cord stimulation artifact blanking (<=150 us), postural therapeutic window (>=90%), and charge balance.", "category": "ecap_scs"},
+    {"name": "bci_verify_saint_tms_protocol", "description": "Verify Magnus SAINT/BrainsWay-class accelerated fMRI-guided TMS IFCN seizure bounds (<=120% RMT), neuronav error (<=2.0 mm), and coil temp (<=41 C).", "category": "saint_tms"},
+    {"name": "bci_verify_home_tdcs_and_acoustic", "description": "Verify Flow/Elemind/Beacon-class home tDCS scalp current density (<=0.08 mA/cm^2), impedance auto-ramp-down, and overnight acoustic SPL cap (<=65 dBA).", "category": "home_tdcs"},
+    {"name": "bci_certify_century_ecosystem", "description": "MCP Tool #100: Emit the SHA-256 signed NeuroForge OS 100-Tool Century Certificate verifying 92 bci_* packages, 12 flagship startups, and 32 frontier neurotech leaders.", "category": "century_cert"},
 ]
 
 
@@ -812,6 +824,51 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         medicare_e2510_reimbursement_usd=float(a.get("medicare_e2510_reimbursement_usd", 8400.0)),
         unit_cogs_usd=float(a.get("unit_cogs_usd", 1950.0)),
     ),
+    "bci_verify_vagus_bioelectronic_therapy": lambda a: verify_vagus_bioelectronic_therapy(
+        device_name=str(a.get("device_name", "VagusPulse-Cuff-4")),
+        nerve_diameter_mm=float(a.get("nerve_diameter_mm", 2.4)),
+        cuff_inner_diameter_mm=float(a.get("cuff_inner_diameter_mm", 3.1)),
+        stim_current_ma=float(a.get("stim_current_ma", 1.25)),
+        pulse_width_us=float(a.get("pulse_width_us", 250.0)),
+        min_heart_rate_bpm=float(a.get("min_heart_rate_bpm", 56.0)),
+        off_target_c_fiber_pct=float(a.get("off_target_c_fiber_pct", 6.5)),
+        duty_cycle_pct=float(a.get("duty_cycle_pct", 10.0)),
+    ),
+    "bci_verify_cochlear_neuroprosthetic": lambda a: verify_cochlear_neuroprosthetic(
+        device_name=str(a.get("device_name", "AuriLink-CI24")),
+        electrode_contacts=int(a.get("electrode_contacts", 22)),
+        insertion_peak_force_mn=float(a.get("insertion_peak_force_mn", 18.5)),
+        cis_processing_latency_ms=float(a.get("cis_processing_latency_ms", 6.2)),
+        channel_crosstalk_pct=float(a.get("channel_crosstalk_pct", 14.0)),
+        subcutaneous_mic_snr_db=float(a.get("subcutaneous_mic_snr_db", 22.0)),
+    ),
+    "bci_verify_ecap_closed_loop_scs": lambda a: verify_ecap_closed_loop_scs(
+        device_name=str(a.get("device_name", "EvokeShield-ECAP16")),
+        blanking_recovery_us=float(a.get("blanking_recovery_us", 110.0)),
+        time_in_ecap_window_pct=float(a.get("time_in_ecap_window_pct", 94.2)),
+        postural_overshoot_pct=float(a.get("postural_overshoot_pct", 4.5)),
+        charge_balance_error_pct=float(a.get("charge_balance_error_pct", 0.4)),
+        closed_loop_update_hz=float(a.get("closed_loop_update_hz", 50.0)),
+    ),
+    "bci_verify_saint_tms_protocol": lambda a: verify_saint_tms_protocol(
+        system_name=str(a.get("system_name", "RapidNav-iTBS")),
+        intensity_pct_rmt=float(a.get("intensity_pct_rmt", 90.0)),
+        pulses_per_session=int(a.get("pulses_per_session", 1800)),
+        sessions_per_day=int(a.get("sessions_per_day", 10)),
+        inter_session_minutes=float(a.get("inter_session_minutes", 50.0)),
+        fmri_nav_error_mm=float(a.get("fmri_nav_error_mm", 1.2)),
+        coil_surface_temp_c=float(a.get("coil_surface_temp_c", 38.5)),
+    ),
+    "bci_verify_home_tdcs_and_acoustic": lambda a: verify_home_tdcs_and_acoustic(
+        device_name=str(a.get("device_name", "HomeCalm-tDCS2")),
+        current_ma=float(a.get("current_ma", 2.0)),
+        sponge_area_cm2=float(a.get("sponge_area_cm2", 35.0)),
+        contact_impedance_kohm=float(a.get("contact_impedance_kohm", 8.5)),
+        auto_ramp_down_enabled=bool(a.get("auto_ramp_down_enabled", True)),
+        acoustic_spl_dba=float(a.get("acoustic_spl_dba", 52.0)),
+        session_minutes=float(a.get("session_minutes", 30.0)),
+    ),
+    "bci_certify_century_ecosystem": lambda _a: certify_century_ecosystem(),
 }
 
 

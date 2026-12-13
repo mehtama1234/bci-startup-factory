@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `86` Layer 3 BCI packages · `94` MCP tools · `11` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `92` Layer 3 BCI packages · `100` MCP tools · `12` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -9,9 +9,11 @@
 - `packages/bci_arena/` — `modality_arena.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
+- `packages/bci_cochlear_neuro/` — `cochlear.py`
 - `packages/bci_competitive/` — `landscape.py`
 - `packages/bci_compute_jobs/` — `worker.py`
 - `packages/bci_consent/` — `informed_consent.py`
@@ -20,6 +22,7 @@
 - `packages/bci_decoders/` — `pccp_gate.py`
 - `packages/bci_digital_twin/` — `twin.py`
 - `packages/bci_diversity/` — `depict_act_gate.py`
+- `packages/bci_ecap_scs/` — `ecap.py`
 - `packages/bci_economics/` — `model.py`
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
@@ -32,6 +35,7 @@
 - `packages/bci_global_reg/` — `jurisdictions.py`
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hil/` — `bench_verifier.py`
+- `packages/bci_home_tdcs/` — `home_tdcs.py`
 - `packages/bci_hospital_vac/` — `vac_roi.py`
 - `packages/bci_human_factors/` — `usability_gate.py`
 - `packages/bci_insurance/` — `trial_liability_actuary.py`
@@ -71,6 +75,7 @@
 - `packages/bci_rehab/` — `digital_twin.py`
 - `packages/bci_robotics/` — `prosthetic_loop.py`
 - `packages/bci_rwe_registry/` — `rwe.py`
+- `packages/bci_saint_tms/` — `tms.py`
 - `packages/bci_scaling/` — `laws.py`
 - `packages/bci_scorecard/` — `factory_scorecard.py`
 - `packages/bci_sdk/` — `client.py`
@@ -88,11 +93,12 @@
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
 - `packages/bci_trial_sim/` — `trial.py`
+- `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_wetware_mea/` — `wetware.py`
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 94 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 100 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -190,8 +196,14 @@
 | 92 | `bci_evaluate_rwe_label_expansion` | `rwe_registry` | Verify Rune Labs/BrainSense-class longitudinal RWE registry (patient-years, LFP+wearable completeness, 21 CFR Part 11 audit, missingness bias) for FDA sPMA label expansion. |
 | 93 | `bci_verify_wetware_mea_life_support` | `wetware_mea` | Verify Cortical Labs/Koniku-class biological neuron CMOS-MEA incubator homeostasis (37 C, 5% CO2, pH 7.35, osmolarity), mycoplasma sterility, and ISSCR bioethics. |
 | 94 | `bci_verify_xr_aac_bci_system` | `xr_aac` | Verify Cognixion/NextMind-class AR/XR SSVEP/P300 photosensitive safety (IEEE 1789), gaze+EEG fusion latency (<=120 ms), and Medicare DMEPOS HCPCS E2510 margin. |
+| 95 | `bci_verify_vagus_bioelectronic_therapy` | `vagus_bioelec` | Verify SetPoint/LivaNova/Cala-class vagus/peripheral nerve cuff ratio (1.15-1.6x), bradycardia floor (>=45 bpm), and off-target C-fiber selectivity. |
+| 96 | `bci_verify_cochlear_neuroprosthetic` | `cochlear_neuro` | Verify Cochlear/Envoy-class intracochlear insertion force (<=30 mN), CIS latency (<=10 ms), channel crosstalk, and subcutaneous mic SNR. |
+| 97 | `bci_verify_ecap_closed_loop_scs` | `ecap_scs` | Verify Saluda Evoke-class closed-loop ECAP spinal cord stimulation artifact blanking (<=150 us), postural therapeutic window (>=90%), and charge balance. |
+| 98 | `bci_verify_saint_tms_protocol` | `saint_tms` | Verify Magnus SAINT/BrainsWay-class accelerated fMRI-guided TMS IFCN seizure bounds (<=120% RMT), neuronav error (<=2.0 mm), and coil temp (<=41 C). |
+| 99 | `bci_verify_home_tdcs_and_acoustic` | `home_tdcs` | Verify Flow/Elemind/Beacon-class home tDCS scalp current density (<=0.08 mA/cm^2), impedance auto-ramp-down, and overnight acoustic SPL cap (<=65 dBA). |
+| 100 | `bci_certify_century_ecosystem` | `century_cert` | MCP Tool #100: Emit the SHA-256 signed NeuroForge OS 100-Tool Century Certificate verifying 92 bci_* packages, 12 flagship startups, and 32 frontier neurotech leaders. |
 
-## 3. Reference BCI Startup Fleet (`apps/`, 11 Complete)
+## 3. Reference BCI Startup Fleet (`apps/`, 12 Complete)
 
 | # | Startup | Slug | Modality | Regulatory Class | Files |
 | :---: | :--- | :--- | :--- | :--- | :---: |
@@ -205,4 +217,5 @@
 | 8 | **RetinaPulse Clinical** | `/retinapulse-clinical/` | `retinal` | Class III (CE Mark / FDA HDE -> PMA) | `6/6` |
 | 9 | **SonoFocus OS** | `/sonofocus-os/` | `tfus` | Class II/III (NSR/SR IDE -> De Novo) | `6/6` |
 | 10 | **SpikeLink OS** | `/spikelink-os/` | `intracortical` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
-| 11 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 11 | **VagusPulse Bio** | `/vaguspulse-bio/` | `bioelectronic_vns` | Class III (21 CFR 812 IDE / PMA) | `6/6` |
+| 12 | **VenoLink Stent-16** | `/venolink-stent/` | `endovascular` | Class III (21 CFR 812 IDE / PMA) | `6/6` |

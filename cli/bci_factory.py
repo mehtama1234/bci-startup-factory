@@ -112,6 +112,7 @@ from packages.bci_optimizer import optimize_bci_design_pareto
 from packages.bci_endovascular import verify_endovascular_bci
 from packages.bci_wireless_power import verify_battery_free_wireless_power
 from packages.bci_seizure_closed_loop import verify_closed_loop_seizure_rns
+from packages.bci_vagus_bioelec import verify_vagus_bioelectronic_therapy
 
 DEFAULT_PORT = {port}
 STARTUP_META: Dict[str, Any] = {{
@@ -181,6 +182,18 @@ def run_modality_physics(modality: str, params: Dict[str, Any]) -> Dict[str, Any
             battery_capacity_mah=float(params.get("battery_capacity_mah", 1200.0)),
             quiescent_current_ua=float(params.get("quiescent_current_ua", 9.5)),
             stim_avg_current_ua=float(params.get("stim_avg_current_ua", 4.2)),
+        )
+        return {{"safe": res["passed"], **res}}
+    if mod == "bioelectronic_vns":
+        res = verify_vagus_bioelectronic_therapy(
+            device_name=STARTUP_META["name"],
+            nerve_diameter_mm=float(params.get("nerve_diameter_mm", 2.4)),
+            cuff_inner_diameter_mm=float(params.get("cuff_inner_diameter_mm", 3.1)),
+            stim_current_ma=float(params.get("stim_current_ma", 1.25)),
+            pulse_width_us=float(params.get("pulse_width_us", 250.0)),
+            min_heart_rate_bpm=float(params.get("min_heart_rate_bpm", 56.0)),
+            off_target_c_fiber_pct=float(params.get("off_target_c_fiber_pct", 6.5)),
+            duty_cycle_pct=float(params.get("duty_cycle_pct", 10.0)),
         )
         return {{"safe": res["passed"], **res}}
     if mod == "tfus":
@@ -1010,6 +1023,7 @@ def _render_test_app_py(spec: Dict[str, Any]) -> str:
         "endovascular": {"stent_strut_obstruction_pct": 42.0, "dapt_protocol_days": 14},
         "wireless_me": {"tx_power_mw": 450.0, "lateral_misalignment_mm": 18.0, "tdma_sync_jitter_us": 450.0},
         "closed_loop_rns": {"detection_latency_ms": 220.0, "false_stim_per_day": 6.5, "quiescent_current_ua": 45.0},
+        "bioelectronic_vns": {"min_heart_rate_bpm": 34.0, "off_target_c_fiber_pct": 32.0, "cuff_inner_diameter_mm": 2.45},
     }.get(modality, {"channels": 8192, "bias_current_ua": 15.0})
 
     return f'''"""Automated E2E verification suite for {slug}."""
