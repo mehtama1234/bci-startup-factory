@@ -127,6 +127,8 @@ from packages.bci_hdtcs_fem import verify_hdtcs_efield_montage
 from packages.bci_wellness_claims import audit_wellness_vs_device_claims
 from packages.bci_cns_microrobot import verify_cns_microrobot_delivery
 from packages.bci_galaxy_60 import certify_60_company_galaxy
+from packages.bci_foundry_wizard import match_startup_to_60_leaders
+from packages.bci_roi_benchmark import compute_full_fleet_leaderboard
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -249,6 +251,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_wellness_vs_device_claims", "description": "Audit Muse/Humm/Halo-class consumer neuro-wearable marketing copy against FDA General Wellness vs. regulated medical-device claim boundaries.", "category": "wellness_claims"},
     {"name": "bci_verify_cns_microrobot_delivery", "description": "Verify Bionaut/MagnebotiX-class magnetically-guided CNS micro-robot propulsion speed (<=2 mm/s), tracking error (<=0.5 mm), tissue shear, and retrieval.", "category": "cns_microrobot"},
     {"name": "bci_certify_60_company_galaxy", "description": "Emit the SHA-256 signed 60-Company Neurotech Galaxy Certificate across all 6 waves, 110 bci_* packages, 118 MCP tools, and 15 flagship startups.", "category": "galaxy_60"},
+    {"name": "bci_match_startup_to_60_leaders", "description": "Match any plain-English BCI startup idea against the 60-company galaxy, identify top safety/reg MCP tools and bottlenecks, and generate a 1-click launch vision.", "category": "foundry_wizard"},
+    {"name": "bci_compute_full_fleet_leaderboard", "description": "MCP Tool #120: Dynamically rank all 15 live scaffolded NeuroForge OS BCI startups across speed-to-revenue, gross margin, DHF artifacts, and composite score.", "category": "roi_benchmark"},
 ]
 
 
@@ -1026,6 +1030,11 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         retrieval_confirmed=bool(a.get("retrieval_confirmed", True)),
     ),
     "bci_certify_60_company_galaxy": lambda _a: certify_60_company_galaxy(),
+    "bci_match_startup_to_60_leaders": lambda a: match_startup_to_60_leaders(
+        goal_description=str(a.get("goal_description", "Restore high-bandwidth speech and cursor control without open brain surgery")),
+        proposed_name=str(a.get("proposed_name", "NeuroNova BCI")),
+    ),
+    "bci_compute_full_fleet_leaderboard": lambda _a: compute_full_fleet_leaderboard(),
 }
 
 

@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `110` Layer 3 BCI packages · `118` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `112` Layer 3 BCI packages · `120` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -36,6 +36,7 @@
 - `packages/bci_exits/` — `strategic_exit_model.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_firmware/` — `iec62304_gate.py`
+- `packages/bci_foundry_wizard/` — `wizard.py`
 - `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_fusion/` — `multimodal_fusion.py`
 - `packages/bci_galaxy_60/` — `galaxy.py`
@@ -86,6 +87,7 @@
 - `packages/bci_rehab/` — `digital_twin.py`
 - `packages/bci_rem_dream_bci/` — `rem.py`
 - `packages/bci_robotics/` — `prosthetic_loop.py`
+- `packages/bci_roi_benchmark/` — `leaderboard.py`
 - `packages/bci_rwe_registry/` — `rwe.py`
 - `packages/bci_sacral_autonomic/` — `sacral.py`
 - `packages/bci_saint_tms/` — `tms.py`
@@ -116,7 +118,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 118 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 120 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -238,6 +240,8 @@
 | 116 | `bci_audit_wellness_vs_device_claims` | `wellness_claims` | Audit Muse/Humm/Halo-class consumer neuro-wearable marketing copy against FDA General Wellness vs. regulated medical-device claim boundaries. |
 | 117 | `bci_verify_cns_microrobot_delivery` | `cns_microrobot` | Verify Bionaut/MagnebotiX-class magnetically-guided CNS micro-robot propulsion speed (<=2 mm/s), tracking error (<=0.5 mm), tissue shear, and retrieval. |
 | 118 | `bci_certify_60_company_galaxy` | `galaxy_60` | Emit the SHA-256 signed 60-Company Neurotech Galaxy Certificate across all 6 waves, 110 bci_* packages, 118 MCP tools, and 15 flagship startups. |
+| 119 | `bci_match_startup_to_60_leaders` | `foundry_wizard` | Match any plain-English BCI startup idea against the 60-company galaxy, identify top safety/reg MCP tools and bottlenecks, and generate a 1-click launch vision. |
+| 120 | `bci_compute_full_fleet_leaderboard` | `roi_benchmark` | MCP Tool #120: Dynamically rank all 15 live scaffolded NeuroForge OS BCI startups across speed-to-revenue, gross margin, DHF artifacts, and composite score. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
