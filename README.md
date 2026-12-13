@@ -1,6 +1,6 @@
 # NeuroForge OS — End-to-End BCI Startup Factory
 
-**NeuroForge OS** composes **`startup-factory`** (Layer 0 Platform Kernel, AI Mesh, Signal Desk UI, Deck Kit), **`ai-for-sciences` (SDL-OS)** (fail-closed safety gates, DNA biosecurity, CMOS AFE sizing, offline-verifiable `.zip` receipts, MCP design), and **`neuro-foundation-platform` (NeuroFlow)** (TD-fNIRS DTOF physics, SNIRF QC, `ICC(2,1)`, `NeuroFlow-FM`) into a zero-dependency vertical factory for building Brain-Computer Interface (BCI) startups end-to-end.
+**NeuroForge OS** composes **`startup-factory`** (Layer 0 Platform Kernel, AI Mesh, Signal Desk UI, Deck Kit), **`ai-for-sciences` (SDL-OS)** (fail-closed safety gates, DNA biosecurity, CMOS AFE sizing, offline-verifiable `.zip` receipts, MCP design), and **`neuro-foundation-platform` (NeuroFlow)** (TD-fNIRS DTOF physics, SNIRF QC, `ICC(2,1)`, a neural foundation model) into a zero-dependency vertical factory for building Brain-Computer Interface (BCI) startups end-to-end.
 
 ## Key Artifacts & Live Docs
 - **[Technical White Paper Monograph (Sense-to-Silicon Editorial HTML/PDF)](docs/NEUROFORGE_WHITEPAPER.html)** (served live at `/whitepaper`)
@@ -13,7 +13,7 @@
 - **[AI Agent Operating Manual (`SKILL.md`)](skills/neuroforge-bci/SKILL.md)**
 
 ## Architecture (~80% Shared BCI Factory / ~20% Modality Moat)
-- **67 Layer 3 BCI Packages (`packages/bci_*`) & 75 MCP Tools**: 8 fail-closed physics safety gates, live SSE closed-loop oscilloscope, NFM PCCP governance (`NDT3`, `POYO`, `CBraMod`, `LaBraM`, `NeuroFlow-FM`), Edge-ASIC NFM compiler, wireless RF/SAR, HIL benchtop (EIS/Arrhenius/MRI/CF), cleanroom sterilization & CSF endotoxin DHR, GLP histopathology, clinical site IRB/SIV, 21 CFR 50.25 ICF, IEC 62366-1 human factors, implant materials CIC, multi-modal sensor fusion, pediatric & sleep BCI, endovascular Stentrode, speech BCI privacy, FDA DEPICT diversity, wearable quantum OPM-MEG, Brain-Spine Interface BSI, Hebbian neuro-rehab, USPTO provisional patent outliner, 90-day founder onboarding wizard, Hospital VAC ROI, clinical trial insurance & explant escrow, supply-chain dual-sourcing resilience, strategic M&A exit modeler, Investor Pitch-Room CLI, OpenAPI 3.1.0, zero-drift portal QA, post-market 21 CFR 803 MDR, 14-doc signed Data Room `.zip`, and the **75-Tool Release Certifier**.
+- **74 Layer 3 BCI Packages (`packages/bci_*`) & 82 MCP Tools**: 8 fail-closed physics safety gates, live SSE closed-loop oscilloscope, NFM PCCP governance (five neural foundation-model decoders), Edge-ASIC NFM compiler, wireless RF/SAR, HIL benchtop (EIS/Arrhenius/MRI/CF), cleanroom sterilization & CSF endotoxin DHR, GLP histopathology, clinical site IRB/SIV, 21 CFR 50.25 ICF, IEC 62366-1 human factors, implant materials CIC, multi-modal sensor fusion, pediatric & sleep BCI, endovascular Stentrode, speech BCI privacy, FDA DEPICT diversity, wearable quantum OPM-MEG, Brain-Spine Interface BSI, Hebbian neuro-rehab, USPTO provisional patent outliner, 90-day founder onboarding wizard, Hospital VAC ROI, clinical trial insurance & explant escrow, supply-chain dual-sourcing resilience, strategic M&A exit modeler, Investor Pitch-Room CLI, OpenAPI 3.1.0, zero-drift portal QA, post-market 21 CFR 803 MDR, 14-doc signed Data Room `.zip`, and the **Release Certifier** (MCP #70).
 - **24 Interactive Web Dashboards & Zero-Restart Launcher**: `/bci-ops/onboarding`, `/bci-ops/vac`, `/bci-ops/quantum-spine`, `/bci-ops/pitchroom`, `/bci-ops/exits`, `/bci-ops/live-monitor`, `/bci-ops/foundry`, `/bci-ops/studio`, `/bci-ops/speech-vascular`, `/bci-ops/frontier`, `/bci-ops/materials`, `/bci-ops/hil`, `/bci-ops/telemetry`, `/bci-ops/preclinical`, `/docs`, `/bci-ops/optimizer`, `/bci-ops/federation`, `/bci-ops/redteam/ui`, `/bci-ops/matrix/ui`, `/bci-ops/architecture`, `/bci-ops/strategy`, `/bci-ops/twin`, `/bci-ops/prosthetics`, and `/deck`.
 - **Zero Third-Party PyPI Dependencies**: Pure Python 3.12 stdlib for minimal IEC 62304 SOUP & FDA 524B CVE surface.
 - **Production Deploy**: Single-entry `gateway.py` + `run_neuroforge.py` + GitHub Pages `site/` + `render.yaml` + `deploy/Dockerfile` + `deploy/docker-compose.prod.yml` + PostgreSQL 17 `NOBYPASSRLS` (`deploy/init-rls.sql`) + GitHub Actions CI.
@@ -21,17 +21,17 @@
 ## Quick Start
 
 ```bash
-# 1. Run BCIFactoryBench (all 75 MCP tools) + all 8 BCI startup E2E suites (9/9 suites)
+# 1. Run BCIFactoryBench + all 9 BCI startup E2E suites + the UX smoke suite (11 suites)
 python verify_bci_factory.py
 
-# 2. Launch the Unified Control Tower Gateway (8 startups + 24 UIs + 75 MCP tools on :8200)
+# 2. Launch the Unified Control Tower Gateway (9 startups + 24 UIs + 82 MCP tools on :8200; S2S UX at /ux)
 python run_neuroforge.py
 
 # 3. Export a complete Investor Pitch-Room (HTML + JSON) or 10-Gate Master Certificate
 python cli/bci_launch_studio.py --goal "Restore speech in ALS" --name "VoxForge BCI" --out-dir ./pitch_out
 python cli/bci_master_audit.py --goal "Restore speech in ALS" --name "VoxForge BCI" --out-dir ./audit_out
 
-# 4. Connect Claude / Cursor / Antigravity to all 75 BCI MCP tools over stdio
+# 4. Connect Claude / Cursor / Antigravity to all 82 BCI MCP tools over stdio
 python cli/bci_mcp_stdio.py --print-config
 
 # 5. Verify any downloaded signed receipt or 14-doc Data Room .zip offline
