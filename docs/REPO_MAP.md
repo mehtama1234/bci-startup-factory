@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `116` Layer 3 BCI packages · `124` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `118` Layer 3 BCI packages · `126` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -11,6 +11,7 @@
 - `packages/bci_bbb_delivery/` — `bbb.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
+- `packages/bci_boardroom_diligence/` — `memo.py`
 - `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
 - `packages/bci_clinical/` — `efs_sim.py`
@@ -22,6 +23,7 @@
 - `packages/bci_consent/` — `informed_consent.py`
 - `packages/bci_consumer_emg/` — `consumer.py`
 - `packages/bci_cortical_vision/` — `vision.py`
+- `packages/bci_coupled_codesign/` — `codesign.py`
 - `packages/bci_cranial_ren/` — `ren.py`
 - `packages/bci_datasets/` — `public_replay.py`
 - `packages/bci_decoders/` — `pccp_gate.py`
@@ -122,7 +124,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 124 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 126 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -250,6 +252,8 @@
 | 122 | `bci_generate_fda_estar_manifest` | `fda_estar` | Generate a SHA-256 signed FDA CDRH eSTAR-aligned 510(k)/De Novo/IDE Pre-Submission manifest for any NeuroForge OS startup. |
 | 123 | `bci_run_15_startup_live_bench` | `fleet_bench` | Execute 30 paired Nominal-PASS + Adversarial-BLOCK safety probes across all 15 flagship startups and emit a SHA-256 signed fleet verification certificate. |
 | 124 | `bci_audit_eu_mdr_gspr_and_hipaa` | `global_compliance` | Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards. |
+| 125 | `bci_run_coupled_physics_to_pnl` | `codesign_v2` | North Star v2.0: Run 5-domain coupled Physics-to-P&L cascade (Bioheat, MEMS Yield, Wireless BW, IDE Trial, VAC Margin) with deterministic Autonomous Spec-Repair. |
+| 126 | `bci_generate_boardroom_ic_memo` | `boardroom_ic` | Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

@@ -133,6 +133,8 @@ from packages.bci_edf_nwb_parser import parse_edf_and_bids_header
 from packages.bci_fda_estar_export import generate_fda_estar_manifest
 from packages.bci_fleet_bench import run_15_startup_live_bench
 from packages.bci_eu_mdr_gspr import audit_eu_mdr_gspr_and_hipaa
+from packages.bci_coupled_codesign import run_coupled_physics_to_pnl
+from packages.bci_boardroom_diligence import generate_boardroom_ic_memo
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -261,6 +263,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_generate_fda_estar_manifest", "description": "Generate a SHA-256 signed FDA CDRH eSTAR-aligned 510(k)/De Novo/IDE Pre-Submission manifest for any NeuroForge OS startup.", "category": "fda_estar"},
     {"name": "bci_run_15_startup_live_bench", "description": "Execute 30 paired Nominal-PASS + Adversarial-BLOCK safety probes across all 15 flagship startups and emit a SHA-256 signed fleet verification certificate.", "category": "fleet_bench"},
     {"name": "bci_audit_eu_mdr_gspr_and_hipaa", "description": "Audit EU MDR 2017/745 Annex I GSPR (EUDAMED UDI-DI, CER, ISO 13485) and US HIPAA 45 CFR 164.312 technical safeguards.", "category": "global_compliance"},
+    {"name": "bci_run_coupled_physics_to_pnl", "description": "North Star v2.0: Run 5-domain coupled Physics-to-P&L cascade (Bioheat, MEMS Yield, Wireless BW, IDE Trial, VAC Margin) with deterministic Autonomous Spec-Repair.", "category": "codesign_v2"},
+    {"name": "bci_generate_boardroom_ic_memo", "description": "Synthesize a SHA-256 signed Boardroom Investment Committee & FDA Diligence Memo combining Coupled Co-Design, FDA eSTAR, EU MDR/HIPAA, and 60-Leader positioning.", "category": "boardroom_ic"},
 ]
 
 
@@ -1061,6 +1065,21 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         hipaa_encryption_at_rest_transit=bool(a.get("hipaa_encryption_at_rest_transit", True)),
         hipaa_unique_user_id_and_audit=bool(a.get("hipaa_unique_user_id_and_audit", True)),
         hipaa_auto_logoff_minutes=int(a.get("hipaa_auto_logoff_minutes", 15)),
+    ),
+    "bci_run_coupled_physics_to_pnl": lambda a: run_coupled_physics_to_pnl(
+        modality=str(a.get("modality", "intracortical")),
+        channel_count=int(a.get("channel_count", 1024)),
+        asic_power_mw=float(a.get("asic_power_mw", 16.0)),
+        die_area_mm2=float(a.get("die_area_mm2", 48.0)),
+        compression_ratio=float(a.get("compression_ratio", 120.0)),
+        cohort_size=int(a.get("cohort_size", 36)),
+        asp_usd=float(a.get("asp_usd", 32000.0)),
+    ),
+    "bci_generate_boardroom_ic_memo": lambda a: generate_boardroom_ic_memo(
+        startup_slug=str(a.get("startup_slug", "venolink-stent")),
+        startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
+        modality=str(a.get("modality", "endovascular")),
+        goal_description=str(a.get("goal_description", "No-craniotomy endovascular stent-electrode BCI for ALS speech and cursor control")),
     ),
 }
 

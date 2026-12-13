@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>North Star v2.0 · Coupled Physics-to-P&amp;L Co-Design &amp; Auto-Repair — NeuroForge OS</title>
+  <style>
+    :root {
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); padding: 28px 22px 56px; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 4px 0 2px; font-weight: 600; }
+    .sub { color: var(--ink-muted); font-size: 14.5px; margin: 0; max-width: 780px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); margin-bottom: 16px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; margin: 10px 0 3px; }
+    .val { float: right; font-family: var(--mono); color: var(--accent-strong); }
+    select, input[type="range"] { width: 100%; }
+    select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+    .verdict { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); margin-bottom: 14px; }
+    .verdict.conflict { border: 3px double var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .domains { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .dom { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .dom.conflict { border: 3px double var(--danger); background: var(--danger-soft); }
+    .dom h3 { font-family: var(--serif); margin: 0 0 4px; font-size: 17px; }
+    .dom .num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 11.5px; overflow: auto; max-height: 240px; }
+    .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="kicker">NeuroForge OS v2.0 North Star · Packages #117–#118 · MCP #125–#126 · Route #42</div>
+        <h1>Coupled Physics-to-P&amp;L Co-Design &amp; Autonomous Spec Repair</h1>
+        <p class="sub">Drag any hardware or pricing lever and watch the 5-domain cascade (Bioheat, MEMS Yield, Wireless Link, FDA IDE Trial, Unit Gross Margin) update live — then click <strong>Auto-Repair Spec</strong> to snap to a feasible all-PASS design.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="repairBtn" onclick="applyRepair()" disabled>Auto-Repair Spec to All-PASS</button>
+        <button class="btn" onclick="downloadIC()">Download Boardroom IC Memo</button>
+        <a class="btn" href="/">Back to Portal</a>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <h2 style="font-family:var(--serif);margin:0 0 8px;">Hardware &amp; P&amp;L Levers</h2>
+        <label>Modality</label>
+        <select id="modSel" onchange="runCascade()">
+          <option value="intracortical">intracortical (SpikeLink-class)</option>
+          <option value="endovascular">endovascular (VenoLink-class)</option>
+          <option value="ecog">ecog (CortexFilm-class)</option>
+        </select>
+
+        <label>Electrode Channels <span class="val" id="chV">1024</span></label>
+        <input type="range" id="chS" min="64" max="4096" step="64" value="1024" oninput="syncVals();runCascade()" />
+
+        <label>ASIC Power (mW) <span class="val" id="pwV">16 mW</span></label>
+        <input type="range" id="pwS" min="5" max="60" step="1" value="16" oninput="syncVals();runCascade()" />
+
+        <label>MEMS Die Area (mm²) <span class="val" id="daV">48 mm²</span></label>
+        <input type="range" id="daS" min="16" max="240" step="8" value="48" oninput="syncVals();runCascade()" />
+
+        <label>On-Chip Compression <span class="val" id="crV">120x</span></label>
+        <input type="range" id="crS" min="10" max="400" step="10" value="120" oninput="syncVals();runCascade()" />
+
+        <label>IDE Cohort Size (N) <span class="val" id="coV">36</span></label>
+        <input type="range" id="coS" min="12" max="100" step="4" value="36" oninput="syncVals();runCascade()" />
+
+        <label>Device ASP ($ USD) <span class="val" id="asV">$32,000</span></label>
+        <input type="range" id="asS" min="5000" max="60000" step="1000" value="32000" oninput="syncVals();runCascade()" />
+
+        <div style="margin-top:14px;">
+          <button class="btn" style="width:100%;" onclick="injectCascadeCrash()">Simulate 4096-Ch Thermal + Yield Crash</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="verdict" id="vBox">Evaluating 5-domain coupled cascade...</div>
+        <div class="domains" id="domGrid"></div>
+        <div class="card" style="margin-top:16px;">
+          <h2 style="font-family:var(--serif);margin:0 0 8px;">Boardroom IC Diligence Memo (MCP #126)</h2>
+          <pre id="icPre">Click "Download Boardroom IC Memo" or adjust sliders to inspect live coupled verification output.</pre>
+          <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Coupled cascades, auto-repair vectors, and IC diligence memos are deterministic <em>in-silico</em> engineering models — not FDA clearance, clinical efficacy claims, or investment advice.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastCascade = null;
+
+    function syncVals() {
+      document.getElementById("chV").textContent = document.getElementById("chS").value;
+      document.getElementById("pwV").textContent = document.getElementById("pwS").value + " mW";
+      document.getElementById("daV").textContent = document.getElementById("daS").value + " mm²";
+      document.getElementById("crV").textContent = document.getElementById("crS").value + "x";
+      document.getElementById("coV").textContent = document.getElementById("coS").value;
+      document.getElementById("asV").textContent = "$" + Number(document.getElementById("asS").value).toLocaleString();
+    }
+
+    function injectCascadeCrash() {
+      document.getElementById("chS").value = 4096;
+      document.getElementById("pwS").value = 48;
+      document.getElementById("daS").value = 200;
+      document.getElementById("crS").value = 20;
+      document.getElementById("asS").value = 12000;
+      syncVals();
+      runCascade();
+    }
+
+    async function callMcp(tool, args) {
+      const r = await fetch("/mcp/call", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tool, arguments: args})
+      });
+      return (await r.json()).result;
+    }
+
+    async function runCascade() {
+      const args = {
+        modality: document.getElementById("modSel").value,
+        channel_count: parseInt(document.getElementById("chS").value, 10),
+        asic_power_mw: parseFloat(document.getElementById("pwS").value),
+        die_area_mm2: parseFloat(document.getElementById("daS").value),
+        compression_ratio: parseFloat(document.getElementById("crS").value),
+        cohort_size: parseInt(document.getElementById("coS").value, 10),
+        asp_usd: parseFloat(document.getElementById("asS").value),
+      };
+      const d = await callMcp("bci_run_coupled_physics_to_pnl", args);
+      lastCascade = d;
+      const vb = document.getElementById("vBox");
+      vb.className = d.all_passed ? "verdict" : "verdict conflict";
+      vb.innerHTML = d.all_passed
+        ? `<strong>${d.verdict}</strong> · All 5 coupled domains cleared simultaneously.`
+        : `<strong>${d.verdict}</strong><br/>${d.conflicts.join("<br/>")}`;
+      document.getElementById("repairBtn").disabled = d.all_passed || !d.autonomous_repair;
+
+      const dm = d.domains;
+      const cards = [
+        ["1. ISO 14708-3 Bioheat", dm.bioheat.passed, `delta_T: ${dm.bioheat.delta_t_c} C (<=2.0 C)<br/>RF loss: ${dm.bioheat.rf_loss_mw} mW`],
+        ["2. MEMS Wafer Yield", dm.mems_yield.passed, `Yield: ${dm.mems_yield.yield_pct}% (>=55%)<br/>Good dies: ${dm.mems_yield.good_dies}`],
+        ["3. Wireless Link BW", dm.wireless_link.passed, `Link: ${dm.wireless_link.compressed_mbps} Mbps (<=${dm.wireless_link.limit_mbps})`],
+        ["4. FDA IDE 12m Trial", dm.clinical_ide.passed, `12m SAE-Free: ${dm.clinical_ide.sae_free_12m_pct}%<br/>Power: ${Math.round(dm.clinical_ide.power*100)}%`],
+        ["5. Unit Gross Margin", dm.economics.passed, `Margin: ${dm.economics.gross_margin_pct}% (>=65%)<br/>COGS: $${dm.economics.unit_cogs_usd}`],
+      ];
+      document.getElementById("domGrid").innerHTML = cards.map(([title, ok, body]) => `
+        <div class="dom ${ok ? '' : 'conflict'}">
+          <h3>${title}</h3>
+          <div class="num">${body}</div>
+        </div>
+      `).join("");
+      document.getElementById("icPre").textContent = JSON.stringify(d, null, 2);
+    }
+
+    function applyRepair() {
+      if (!lastCascade || !lastCascade.autonomous_repair) return;
+      const rp = lastCascade.autonomous_repair.repaired_params;
+      document.getElementById("pwS").value = rp.asic_power_mw;
+      document.getElementById("daS").value = rp.die_area_mm2;
+      document.getElementById("crS").value = Math.min(400, rp.compression_ratio);
+      document.getElementById("coS").value = rp.cohort_size;
+      document.getElementById("asS").value = Math.min(60000, rp.asp_usd);
+      syncVals();
+      runCascade();
+    }
+
+    async function downloadIC() {
+      const mod = document.getElementById("modSel").value;
+      const memo = await callMcp("bci_generate_boardroom_ic_memo", {modality: mod});
+      document.getElementById("icPre").textContent = JSON.stringify(memo, null, 2);
+      const blob = new Blob([JSON.stringify(memo, null, 2)], {type: "application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `neuroforge-boardroom-ic-${mod}.json`;
+      a.click();
+    }
+
+    syncVals();
+    runCascade();
+  </script>
+</body>
+</html>
