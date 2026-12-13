@@ -143,6 +143,8 @@ from packages.bci_sterilization_val import verify_sterilization_and_packaging
 from packages.bci_or_human_factors import verify_or_surgical_workflow
 from packages.bci_reimbursement_coding import model_payer_coding_and_lcd
 from packages.bci_postmarket_capas import audit_qms_capa_and_recall
+from packages.bci_speech_phoneme_eval import evaluate_speech_phoneme_decoder
+from packages.bci_battery_thermal_aging import model_implant_battery_aging
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -281,6 +283,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_or_surgical_workflow", "description": "Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve.", "category": "or_workflow"},
     {"name": "bci_model_payer_coding_and_lcd", "description": "Model CMS CPT Category I/III, MS-DRG + NTAP add-on payment headroom, CMS TCET Breakthrough eligibility, and commercial prior-authorization denial risk.", "category": "payer_coding"},
     {"name": "bci_audit_qms_capa_and_recall", "description": "Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA.", "category": "qms_capa"},
+    {"name": "bci_evaluate_speech_phoneme_decoder", "description": "Evaluate streaming neural speech prostheses: open-vocab WER (<=15%), PER (<=18%), WPM (>=55), audio latency (<=160 ms), and silent-thought inner-speech privacy.", "category": "speech_eval"},
+    {"name": "bci_model_implant_battery_aging", "description": "Model 10-year implantable Li-ion/solid-state battery cycle-aging SoH curve at 37 C, inductive charge delta_T (<=2.0 C), and hermetic canister swelling margin.", "category": "battery_aging"},
 ]
 
 
@@ -1167,6 +1171,23 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         ota_firmware_mitigation_available=bool(a.get("ota_firmware_mitigation_available", True)),
         root_cause_verified=bool(a.get("root_cause_verified", True)),
         capa_age_days=int(a.get("capa_age_days", 22)),
+    ),
+    "bci_evaluate_speech_phoneme_decoder": lambda a: evaluate_speech_phoneme_decoder(
+        decoder_name=str(a.get("decoder_name", "VoxStream-RNN-LLM")),
+        vocab_size_words=int(a.get("vocab_size_words", 125000)),
+        word_error_rate_pct=float(a.get("word_error_rate_pct", 11.4)),
+        phoneme_error_rate_pct=float(a.get("phoneme_error_rate_pct", 14.2)),
+        speaking_rate_wpm=float(a.get("speaking_rate_wpm", 72.0)),
+        streaming_audio_latency_ms=float(a.get("streaming_audio_latency_ms", 110.0)),
+        silent_thought_false_triggers_per_hr=float(a.get("silent_thought_false_triggers_per_hr", 0.2)),
+    ),
+    "bci_model_implant_battery_aging": lambda a: model_implant_battery_aging(
+        cell_chemistry=str(a.get("cell_chemistry", "medical_li_ion_lco")),
+        target_years=int(a.get("target_years", 10)),
+        recharges_per_week=float(a.get("recharges_per_week", 5.0)),
+        charge_c_rate=float(a.get("charge_c_rate", 0.5)),
+        nominal_capacity_mah=float(a.get("nominal_capacity_mah", 180.0)),
+        canister_headspace_ok=bool(a.get("canister_headspace_ok", True)),
     ),
 }
 

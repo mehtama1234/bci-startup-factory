@@ -1,13 +1,14 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `126` Layer 3 BCI packages · `134` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `128` Layer 3 BCI packages · `136` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_arena/` — `modality_arena.py`
 - `packages/bci_baroreflex_pacing/` — `baroreflex.py`
+- `packages/bci_battery_thermal_aging/` — `battery.py`
 - `packages/bci_bbb_delivery/` — `bbb.py`
 - `packages/bci_bench_suite/` — `regression_harness.py`
 - `packages/bci_benchmarks/` — `metrics.py`
@@ -113,6 +114,7 @@
 - `packages/bci_site_enrollment_ops/` — `enrollment.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
+- `packages/bci_speech_phoneme_eval/` — `speech_eval.py`
 - `packages/bci_spike_sorting/` — `sorting.py`
 - `packages/bci_spinal/` — `epidural_bridge_gate.py`
 - `packages/bci_sterilization_val/` — `sterile.py`
@@ -132,7 +134,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 134 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 136 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -270,6 +272,8 @@
 | 132 | `bci_verify_or_surgical_workflow` | `or_workflow` | Verify Operating Room (OR) neurosurgical skin-to-skin time budget, sterile-field integrity, intraoperative impedance check speed, and surgeon learning curve. |
 | 133 | `bci_model_payer_coding_and_lcd` | `payer_coding` | Model CMS CPT Category I/III, MS-DRG + NTAP add-on payment headroom, CMS TCET Breakthrough eligibility, and commercial prior-authorization denial risk. |
 | 134 | `bci_audit_qms_capa_and_recall` | `qms_capa` | Triage FDA 21 CFR Part 7 Class I/II/III recall health hazard evaluation, 21 CFR 806 10-day reporting trigger, and 21 CFR 820.100 CAPA closure SLA. |
+| 135 | `bci_evaluate_speech_phoneme_decoder` | `speech_eval` | Evaluate streaming neural speech prostheses: open-vocab WER (<=15%), PER (<=18%), WPM (>=55), audio latency (<=160 ms), and silent-thought inner-speech privacy. |
+| 136 | `bci_model_implant_battery_aging` | `battery_aging` | Model 10-year implantable Li-ion/solid-state battery cycle-aging SoH curve at 37 C, inductive charge delta_T (<=2.0 C), and hermetic canister swelling margin. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
