@@ -353,8 +353,8 @@ def hero(f: dict[str, Any], s: dict[str, Any], v: dict[str, Any], *, n: int = 1,
     what = TEMPLATES[tpl]
     alt = (f"{what}, the kind of product {s['name']} builds: "
            + ", ".join(f"{c[1]}{(' (' + c[2] + ')') if c[2] else ''}" for c in cos) + ". An illustration, not a measured layout.")
-    fig = S.figure(alt, LABEL, n=n, caption=f"— {what}, drawn for {s['name']} from its vision file. Rust: {focus}.",
-                   loupe=False, first=True, labels_ok=(LABEL,), cls=f"s2h s2h--{tpl}")
+    fig = core.scoped(S.figure(alt, LABEL, n=n, caption=f"— {what}, drawn for {s['name']} from its vision file. Rust: {focus}.",
+                               loupe=False, first=True, labels_ok=(LABEL,), cls=f"s2h s2h--{tpl}"))
     cells = [("DWG", f"{f['dwg']}-{idx:02d}"), ("REV", f["rev"]), ("SCALE", "NTS"), ("STATUS", status)]
     tb = '<dl class="hk-title-block s2h-tb">' + "".join(f"<div><dt>{k}</dt><dd>{esc(val)}</dd></div>" for k, val in cells) + "</dl>"
     x0, _y0, w, _h = S._vb  # phones crop to the drawing itself (labels hidden there; the caption names the rust part)

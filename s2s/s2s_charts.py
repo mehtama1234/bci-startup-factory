@@ -2,8 +2,13 @@
 
 The grammar follows the Sense-to-Silicon atlas: ruled axes, direct labels on leaders (no legends), one rust mark for
 the one thing in focus, missing values as a hatched dashed ghost marked "not wired" (never a zero), a FIG plate with
-one evidence label, and a data table for screen readers. Every chart is drawn twice: a wide variant (960 units) for
-desktop and a compact one (360 units) for phones, so the smallest type stays at least 13 px on both.
+one evidence label, and a data table for screen readers. Every chart is drawn twice: a wide variant (960 units) and a
+compact one (360 units); s2s.css picks one by the figure's own width (a container query) and caps how far each may
+grow, so the smallest type renders at 14 px or more on both.
+
+Evidence labels are the house kit's five (`LABELS`), one per figure, marked data-hk-label. A chart of numbers the code
+works out (a model run, a readiness score counted from files) is a "Planning estimate"; a made-up signal or a simulated
+trial drawn to show a shape is "Illustrative". Each figure is its own data-hk-scope: one rust mark per drawing.
 
 Public pages may only chart counts that are not chip figures (tests, evidence kinds, steps, questions). Chip figures
 (power, area, speed, cost, yield ...) belong on internal pages only.
@@ -26,8 +31,10 @@ from . import s2s_core as core
 _scene = importlib.import_module("drawkit.scene")  # vendored house-kit, already on sys.path via s2s_core
 WIDE, COMPACT = 960, 360
 _uid = itertools.count(1)
-LABELS = ("Planning estimate", "Planning example", "Borrowed reference", "Illustrative", "Teaching example",
-          "Counted from files", "From the running backend")
+LABELS = ("Planning estimate", "Planning example", "Borrowed reference", "Illustrative", "Teaching example")
+# Older label words, still accepted from callers and shown as the kit label that keeps their meaning: both name values
+# the code works out (counted from the repo's files, or returned by the running backend), never a measurement.
+LEGACY_LABELS = {"Counted from files": "Planning estimate", "From the running backend": "Planning estimate"}
 
 
 def esc(s: Any) -> str:
@@ -112,13 +119,14 @@ def _wrap(s: str, n: int) -> list[str]:
 # --------------------------------------------------------------------------------------------- figure shell
 def figure(*, n: int, title: str, caption: str, label: str, wide: str, compact: str, table: str, focus: str = "") -> str:
     """The FIG plate: both drawings, the caption ("FIG. n — … Rust: …"), one evidence label, a screen-reader table."""
+    label = LEGACY_LABELS.get(label, label)
     if label not in LABELS:
         raise ValueError(f"evidence label must be one of {LABELS}")
     rust = f" Rust: {focus}." if focus else ""
-    return (f'<figure class="s2c-fig"><div class="s2c-frame" tabindex="0" role="group" aria-label="{esc(title)}">'
+    return (f'<figure class="s2c-fig" data-hk-scope><div class="s2c-frame" tabindex="0" role="group" aria-label="{esc(title)}">'
             f'{wide}{compact}</div>'
             f'<figcaption class="s2c-cap"><span class="s2c-plate">FIG. {n}</span><span class="s2c-captx">— {esc(caption)}{esc(rust)}</span>'
-            f'<span class="hk-pill">{esc(label)}</span></figcaption>'
+            f'<span class="hk-pill" data-hk-label>{esc(label)}</span></figcaption>'
             f'<details class="hk-fold s2c-data"><summary>The numbers behind this figure</summary>{table}</details></figure>')
 
 
@@ -131,7 +139,7 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[Any]], caption: str) -> 
 
 # --------------------------------------------------------------------------------------------- charts
 def hbar(rows: Sequence[tuple[str, float | None]], *, focus: int | None, title: str, caption: str, n: int,
-         unit: str = "", label: str = "Counted from files", note_missing: str = "not wired") -> str:
+         unit: str = "", label: str = "Planning estimate", note_missing: str = "not wired") -> str:
     """Horizontal bars, one per row, labelled directly. None is drawn as a hatched ghost, never as zero."""
     vals = [v for _, v in rows if isinstance(v, (int, float))]
     hi = max(vals) if vals else 1
@@ -167,7 +175,7 @@ def hbar(rows: Sequence[tuple[str, float | None]], *, focus: int | None, title: 
 
 
 def iso_columns(rows: Sequence[tuple[str, float | None]], *, focus: int | None, title: str, caption: str, n: int,
-                unit: str = "", label: str = "Counted from files") -> str:
+                unit: str = "", label: str = "Planning estimate") -> str:
     """The signature 2.5D chart: one isometric column per row on a hatched slab, height to scale, the focus column in
     rust, a dashed ghost for a missing value. Labels sit in HTML under the drawing so they stay legible on phones."""
     S = _scene.Scene(14, gp=False)
@@ -253,7 +261,7 @@ def line(points: Sequence[tuple[float, float | None]], *, focus: int | None, tit
             out.append(_l(fx, fy, lx, ly, "s2c-lead"))
             name = (names[focus] + " · ") if names else ""
             out.append(_t(lx + (-6 if lx < fx else 6), ly - 6, f"{name}{fmt(points[focus][1], yunit)}",
-                          "s2c-num s2c-rust s2c-halo", "end" if lx < fx else ""))
+                          "s2c-num s2c-halo", "end" if lx < fx else ""))
         out.append("</svg>")
         return "".join(out)
 
@@ -344,7 +352,7 @@ def grid(rows: Sequence[str], cols: Sequence[str], cells: Sequence[Sequence[bool
                   table=tab, focus=fname)
 
 
-def ladder(steps: Sequence[tuple[str, str]], *, title: str, caption: str, n: int, label: str = "Counted from files") -> str:
+def ladder(steps: Sequence[tuple[str, str]], *, title: str, caption: str, n: int, label: str = "Planning estimate") -> str:
     """Stage ladder with no numbers (public-safe): each step is done (ink), now (rust) or open (hatched)."""
     def draw(W: int, variant: str) -> str:
         uid = f"c{next(_uid)}"

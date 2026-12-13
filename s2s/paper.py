@@ -23,6 +23,7 @@ from . import site
 _ROUTE = re.compile(r"^startups/([a-z0-9][a-z0-9-]{0,63})/paper\.html$")
 _RUNS: dict[str, dict[str, Any]] = {}
 _SIM = "worked out on a computer, not a lab or clinical result"
+_SIM_S = "Worked out on a computer, not a lab or clinical result."  # the same, as its own sentence
 
 # (value key, limit key, plain name, value over limit = share used). For "needs at least" pairs the order is flipped.
 _PAIRS = [
@@ -215,37 +216,39 @@ def _note(text: str) -> str:
 
 CSS = """<style>
 .pp{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) var(--gutter,16px) 64px;font-family:var(--font-read);overflow-wrap:anywhere}
-.pp p,.pp li,.pp blockquote{max-width:68ch;font-size:1.0625rem;line-height:1.65}
+.pp p,.pp li,.pp blockquote{max-width:68ch;font-size:var(--t-read);line-height:1.65}
 .pp a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.pp h1{font:400 clamp(2rem,1.3rem + 2.6vw,3.25rem)/1.08 var(--font-display);letter-spacing:-.015em;max-width:22ch;margin:.4rem 0 1rem}
+.pp h1{font:400 var(--t-num)/1.08 var(--font-display);letter-spacing:-.015em;max-width:22ch;margin:.4rem 0 1rem}
 .pp h1 em{font-style:italic}
-.pp h2{font:400 clamp(1.5rem,1.2rem + 1vw,2rem)/1.2 var(--font-display);margin:3rem 0 1rem;padding-top:1rem;border-top:1.25px solid var(--ink);scroll-margin-top:72px}
-.pp h2 .pp-n,.pp-k,.pp-ref,.pp-toc a span{font:500 .875rem/1.4 var(--font-mono);letter-spacing:.08em;color:var(--mute)}
+.pp h2{font:400 var(--t-panel)/1.2 var(--font-display);margin:3rem 0 1rem;padding-top:1rem;border-top:1.25px solid var(--ink);scroll-margin-top:72px}
+.pp h2 .pp-n,.pp-k,.pp-ref,.pp-toc a span{font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:.08em;color:var(--mute)}
 .pp h2 .pp-n{display:block;margin-bottom:.3rem}
-.pp h3{font:600 1.0625rem/1.4 var(--font-ui);margin:1.6rem 0 .5rem}
+.pp h3{font:600 var(--t-read)/1.4 var(--font-ui);margin:1.6rem 0 .5rem}
 .pp-k{text-transform:uppercase;margin:0}
-.pp-abs{font-size:1.1875rem!important;line-height:1.6;border-left:2px solid var(--ink);padding-left:1rem}
-.pp-links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:1rem 0;padding:0;list-style:none;font:500 .9375rem/1.4 var(--font-ui)}
-.pp-note{border:1px solid var(--line-strong);padding:.75rem 1rem;font-size:.9375rem!important;max-width:68ch}
+.pp-abs{font-size:var(--t-lede)!important;line-height:1.6;border-left:2px solid var(--ink);padding-left:1rem}
+.pp-links{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:.5rem 0;padding:0;list-style:none;font:500 var(--t-body)/1.4 var(--font-ui)}
+.pp-note{border:1px solid var(--line-strong);padding:.75rem 1rem;font-size:var(--t-body)!important;max-width:68ch}
 .pp-toc{margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pp-toc ol{list-style:none;margin:.5rem 0 0;padding:0;columns:2 16rem;column-gap:2rem}
-.pp-toc li{margin:.15rem 0;break-inside:avoid;font-size:1rem}
+.pp-toc li{margin:0;break-inside:avoid;font-size:var(--t-body);line-height:1.3}
 .pp-toc a span{margin-right:.5rem}
 .pp dl.pp-facts{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:.35rem 1rem;max-width:68ch;margin:1rem 0}
-.pp dl.pp-facts dt{font:500 .875rem/1.5 var(--font-mono);color:var(--mute)}
+.pp dl.pp-facts dt{font:500 var(--t-label)/1.5 var(--font-mono);color:var(--mute)}
 .pp dl.pp-facts dd{margin:0;overflow-wrap:anywhere}
-.pp code{font:400 .875em/1.4 var(--font-mono);overflow-wrap:anywhere}
+.pp code{font:400 var(--t-label)/1.4 var(--font-mono);overflow-wrap:anywhere}
 .pp-refs{list-style:none;padding:0}
 .pp-refs li{overflow-wrap:anywhere;margin:.3rem 0}
-.pp .s2s-table{font-size:.9375rem}
+.pp .s2s-table{font-size:var(--t-body)}
 .pp .pp-routes{width:100%;table-layout:fixed}.pp .pp-routes th,.pp .pp-routes td{white-space:normal;overflow-wrap:anywhere;font-family:var(--font-ui)}
 .pp .s2c-fig{max-width:100%}
-.pp h1{font-size:clamp(2.5rem,1.5rem + 3.4vw,4.25rem);max-width:16ch}
+.pp h1{max-width:16ch}
 .pp header{padding-bottom:1.5rem}
 .pp .s2h-wrap{margin:2rem 0 0}
 .pp-kn{margin:2.5rem 0 .75rem!important}
 .pp .pp-stats{margin-bottom:2rem}
-.pp .s2x-stats dd>span{max-width:none;font-size:.875rem!important;line-height:1.4}
+.pp .s2x-stats dd>span{max-width:none;font-size:var(--t-label)!important;line-height:1.4}
+.pp-cites{display:flex;flex-wrap:wrap;align-items:center;gap:0 .25rem;font:500 var(--t-label)/1.4 var(--font-mono);color:var(--mute)}
+.pp-cites a.pp-ref{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit)}
 @media (max-width:560px){.pp dl.pp-facts{grid-template-columns:1fr}.pp dl.pp-facts dd{margin-bottom:.5rem}}
 @media print{
  @page{margin:16mm 15mm}
@@ -289,7 +292,7 @@ def _safety(name: str, phys: dict[str, Any] | None, figs: _Figs) -> str:
         if _num(fl.get("thermal_margin_c")) is not None:
             txt += _p(f"The model also reports {ch.fmt(fl['thermal_margin_c'])} °C of warming headroom before the 2 °C limit.")
     else:
-        txt += _p("Its safety model returns values but no limits to hold them against, so no margin can be drawn; "
+        txt += _p("Its safety model returns values but no limits to hold them against. So no margin can be drawn; "
                   "a limit for each would close the gap.")
         txt += ch.hbar([("Share of a safety limit used", None)], focus=None, n=figs.next(), unit="%",
                        note_missing="no limit returned", label="Planning estimate", title="Safety margins",
@@ -309,12 +312,12 @@ def _signals(name: str, sig: dict[str, Any] | None, bench: dict[str, Any] | None
         fi = spikes[0] if spikes else max(range(len(samples)), key=lambda i: abs(samples[i]))
         what = "the first spike it finds" if spikes else "the largest swing"
         out += _p(f"The app makes a synthetic recording of {len(samples)} samples for its approach "
-                  f"(<code>simulate_neural_epoch</code>): an estimated signal-to-noise ratio of "
-                  f"{esc(ch.fmt(sig.get('estimated_snr_db'), 'dB'))}, {esc(sig.get('spike_count', 0))} spikes found, "
-                  f"quality check {'passed' if (sig.get('qc') or {}).get('passed') else 'not passed'}. It is made up, not recorded.")
+                  f"(<code>simulate_neural_epoch</code>). Its estimated signal-to-noise ratio is "
+                  f"{esc(ch.fmt(sig.get('estimated_snr_db'), 'dB'))}, with {esc(sig.get('spike_count', 0))} spikes found; "
+                  f"the quality check {'passed' if (sig.get('qc') or {}).get('passed') else 'did not pass'}. It is made up, not recorded.")
         out += ch.line([(float(i), float(v)) for i, v in enumerate(samples)], focus=fi, n=figs.next(), xlab="Sample",
                        ylab="Signal", label="Illustrative", title="A synthetic recording",
-                       caption=f"A synthetic recording for {name}'s approach, made by the simulator; {_SIM}. Marked: {what}.")
+                       caption=f"A synthetic recording for {name}'s approach, made by the simulator. {_SIM_S} Marked: {what}.")
     else:
         out += _p("The simulator did not return a recording here: not run.")
     lat = (sig or {}).get("edge_latency") or {}
@@ -322,7 +325,7 @@ def _signals(name: str, sig: dict[str, Any] | None, bench: dict[str, Any] | None
             ("99 in 100 under", _num(lat.get("p99_ms"))), ("Budget for 95 in 100", _num(lat.get("budget_p95_ms")))]
     out += ch.hbar(rows, focus=1, n=figs.next(), unit="ms", note_missing="not run", label="Planning estimate",
                    title="Decoder delay against its budget",
-                   caption=f"Modelled delay from signal to decoded output for {name}, against the budget; {_SIM}.")
+                   caption=f"Modelled delay from signal to decoded output for {name}, against its budget. {_SIM_S}")
     b = bench or {}
     itr, fitts, icc = b.get("wolpaw_itr") or {}, b.get("fitts_law") or {}, b.get("longitudinal_icc") or {}
     out += _p("The decoder benchmark (<code>run_modality_benchmark</code>) is set against public reference baselines; "
@@ -349,7 +352,7 @@ def _regulatory(name: str, v: dict[str, Any], dhf: dict[str, Any] | None, sap: d
                 f"({esc(ch.fmt(d.get('overall_readiness_pct'), '%'))})." if req else "no item could be scored.")
              + " This is an in-silico draft, not an FDA review.")
     out += ch.hbar(rows or [("Standards", None)], focus=fi, n=figs.next(), unit="%", note_missing="not scored",
-                   label="Counted from files", title="Design history readiness by standard",
+                   label="Planning estimate", title="Design history readiness by standard",
                    caption=f"Share of each standard's design-history items {name} marks done"
                            + (f"; {len(unscored)} standard{'s are' if len(unscored) != 1 else ' is'} spelled differently from the "
                               "readiness table and not scored" if unscored else "") + ". Most ready is marked.")
@@ -389,7 +392,7 @@ def _economics(name: str, eco: dict[str, Any] | None, efs: dict[str, Any] | None
             ("Hardware cost", -u["hardware_cogs_usd"] if _num(u.get("hardware_cogs_usd")) is not None else None)]
     out += ch.waterfall(rows, focus=None, n=figs.next(), unit="USD", total="Gross profit per unit", label="Planning estimate",
                         title="What one implant earns in year one",
-                        caption=f"Year-one money per {name} unit, each step stacked on the last; {_SIM}.")
+                        caption=f"Year-one money per {name} unit, each step stacked on the last. {_SIM_S}")
     if u:
         out += _facts([("Gross margin", ch.fmt(u.get("gross_margin_pct"), "%") if _num(u.get("gross_margin_pct")) is not None else None),
                        ("Units a year to break even", u.get("annual_breakeven_units")),
@@ -400,7 +403,7 @@ def _economics(name: str, eco: dict[str, Any] | None, efs: dict[str, Any] | None
                         ("With the factory", _num(acc.get("neuroforge_months_to_fih")))],
                        focus=1, n=figs.next(), unit="months", label="Planning estimate", note_missing="not returned",
                        title="Time to a first study in people",
-                       caption=f"The model's guess at months to a first study in people for {name}; {_SIM}.")
+                       caption=f"The model's guess at months to a first study in people for {name}. {_SIM_S}")
     e = efs or {}
     traj = [m for m in e.get("monthly_trajectory", []) if isinstance(m, dict)]
     if traj:
@@ -412,7 +415,7 @@ def _economics(name: str, eco: dict[str, Any] | None, efs: dict[str, Any] | None
                   "No person took part; it is a simulation.")
         out += ch.line(pts, focus=len(pts) - 1, n=figs.next(), xlab="Month", ylab=metric, label="Illustrative",
                        title="Simulated early study, month by month",
-                       caption=f"{metric} in a simulated early study of {name}; {_SIM}. Marked: the last month.")
+                       caption=f"{metric} in a simulated early study of {name}. {_SIM_S} Marked: the last month.")
     else:
         out += _p("The trial simulator did not return a month-by-month result here: not run.")
     return out
@@ -442,16 +445,17 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
     srcs.append("s2s/site.py")
     cite = lambda p: (f'<a href="#ref-{srcs.index(p) + 1}" class="pp-ref">[{srcs.index(p) + 1}]</a>'  # noqa: E731
                       if p in srcs else "")
+    cites = lambda *ps: f'<p class="pp-cites">Sources {" ".join(cite(p) for p in ps)}</p>'  # noqa: E731
 
     abstract = (f"{esc(name)} is a startup in {esc(f['name'])} working with {esc(s['group_name'].lower())}. "
-                f"{esc(_sentence(tagline))} This paper sets out the clinical problem, the approach, how the app is built, "
-                f"its safety, signal, regulatory and economic models, and what is still open. Every result is {_SIM}; "
-                "regulatory text is an in-silico draft, not an FDA review.")
+                f"{esc(_sentence(tagline))} This paper sets out the clinical problem, the approach and how the app is built. "
+                "It then reads its safety, signal, regulatory and economic models, and says what is still open. "
+                f"Every result is {_SIM}. Regulatory text is an in-silico draft, not an FDA review.")
 
     s1 = _p(f"{esc(_sentence(indication))} {cite(srcs[0])}") if indication else _p("Its vision file names no indication.")
     s1 += _facts([("Device class", _c(v.get("device_class")) or None), ("Approach", s["group_name"])])
     s2 = _p(esc(_sentence(tagline)) + " " + cite(srcs[0]))
-    s2 += _p("What it says sets it apart: " + esc(_sentence(moat))) if moat else ""
+    s2 += _p("<b>What it says sets it apart.</b> " + esc(_sentence(moat))) if moat else ""
     s3 = _p(f"The app is one server file, <code>apps/{esc(slug)}/server.py</code> {cite(srcs[1])}, with "
             f"{len(routes)} routes built on {len(pkgs)} shared packages from this repository"
             + (", and its own test file." if has_tests else ", and no test file of its own."))
@@ -461,11 +465,11 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
            f'/{esc(slug)}/</caption><thead><tr><th scope="col">Route</th><th scope="col">What it does</th></tr></thead>'
            f"<tbody>{trs}</tbody></table></div>")
     s3 += _p("Packages it uses: " + ", ".join(f"<code>{esc(p)}</code>" for p in pkgs) + ".")
-    s4 = _safety(name, r.get("physics"), figs) + _p(cite(_PKG_FILES["physics"]))
-    s5 = _signals(name, r.get("signals"), r.get("bench"), figs) + _p(cite(_PKG_FILES["signals"]) + " " + cite(_PKG_FILES["bench"]))
-    s6 = _regulatory(name, v, r.get("dhf"), r.get("sap"), r.get("physics"), has_tests, figs) + _p(
-        cite(_PKG_FILES["dhf"]) + " " + cite(_PKG_FILES["sap"]))
-    s7 = _economics(name, r.get("eco"), r.get("efs"), figs) + _p(cite(_PKG_FILES["eco"]) + " " + cite(_PKG_FILES["efs"]))
+    s4 = _safety(name, r.get("physics"), figs) + cites(_PKG_FILES["physics"])
+    s5 = _signals(name, r.get("signals"), r.get("bench"), figs) + cites(_PKG_FILES["signals"], _PKG_FILES["bench"])
+    s6 = _regulatory(name, v, r.get("dhf"), r.get("sap"), r.get("physics"), has_tests, figs) + cites(
+        _PKG_FILES["dhf"], _PKG_FILES["sap"])
+    s7 = _economics(name, r.get("eco"), r.get("efs"), figs) + cites(_PKG_FILES["eco"], _PKG_FILES["efs"])
     qs = [_c(q) for q in s.get("questions", [])]
     bench_items = [a for a in v.get("completed_dhf_artifacts", []) if site.BENCH in a]
     s8 = "<ol>" + "".join(f"<li>{esc(q)}</li>" for q in qs) + "</ol>"
@@ -475,11 +479,11 @@ def _page(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
                     f"score in §6. No bench data backs it in this repository: Not run. {cite(srcs[0])}")
     s8 += _facts([("Bench measurements", None), ("Results from people", None)])
     s9 = _p("This paper is generated by <code>s2s/paper.py</code> from the startup's vision file and its app. Each "
-            "figure is the return value of a function the app itself calls, run once on this host with the default "
-            f"settings in the vision file and cached; nothing is typed in. Every result is {_SIM}. Regulatory text is an "
-            "in-silico draft, not an FDA review. A value a function did not return is drawn as a hatched gap, never "
-            "a zero; bench and human results are marked not run because none exist here. Names of models, platforms "
-            "and companies are removed from all text.")
+            "figure is the return value of a function the app itself calls. Each call is run once on this host, with "
+            f"the default settings in the vision file, and cached; nothing is typed in. Every result is {_SIM}. "
+            "Regulatory text is an in-silico draft, not an FDA review. A value a function did not return is drawn as a "
+            "hatched gap, never a zero. Bench and human results are marked not run, because none exist here. Names of "
+            "models, platforms and companies are removed from all text.")
     refs = "".join(f'<li id="ref-{i}"><span class="pp-ref">[{i}]</span> <code>{esc(p)}</code></li>'
                    for i, p in enumerate(srcs, 1))
     refs = f'<ol class="pp-refs">{refs}</ol>'

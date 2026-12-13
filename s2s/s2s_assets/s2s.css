@@ -14,6 +14,8 @@
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
   --paper:#f4ede1;--card:#fbf8f2;--sand:#ece4d5;--line:#dccfba;--ink:#211a16;--rust:#9b4019;
   --espresso:#3a2e26;--bar:#3a2e26;--wax:#3a2e26;--peach:#e3b98f;--on-bar-mute:var(--peach);
+  /* one project size on top of the kit's scale: the single huge numeral a slide is built around */
+  --t-slide-num:clamp(3.5rem,2rem + 5vw,6.5rem);
 }
 .hk-appbar__brand span,.hk-appbar__nav a[aria-current=page]{color:var(--peach)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -28,6 +30,10 @@
 .s2s-srcs li{padding:6px 0;border-top:1px solid var(--line)}
 .s2s-catches{margin:0;padding-left:1.5rem}
 .s2s-catches li{display:flex;flex-direction:column;gap:4px;margin:0 0 1.25rem;max-width:80ch}
+.s2s-catches dl{display:grid;grid-template-columns:minmax(6rem,max-content) minmax(0,1fr);gap:2px var(--s2);margin:0}
+.s2s-catches dt{font:500 var(--t-label)/1.5 var(--font-mono);color:var(--mute)}
+.s2s-catches dd{margin:0;font:400 var(--t-label)/1.5 var(--font-mono);overflow-wrap:anywhere}
+@media (max-width:560px){.s2s-catches dl{grid-template-columns:minmax(0,1fr)}.s2s-catches dd{margin-bottom:6px}}
 .s2s-status{font:500 var(--t-label)/1.4 var(--font-mono);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .s2s-gap{display:inline-block;min-width:3.5rem;padding:0 .5rem;border:1.5px dashed var(--hatch-line);border-radius:3px;text-align:center;color:var(--mute);
   background:var(--hatch-ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10L10 -2M6 10L10 6M-2 2L2 -2' stroke='%237d7268' stroke-opacity='.6'/%3E%3C/svg%3E")}
@@ -41,6 +47,7 @@
 .s2s-ft code{color:var(--peach);overflow-wrap:anywhere}
 code{overflow-wrap:anywhere}
 .hk-rows .hk-mono{overflow-wrap:anywhere}
+.hk-rows p.hk-mono{margin:0;max-width:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .s2s-live [hidden]{display:none!important}
 .hk-kv dd,.hk-kv dt{overflow-wrap:anywhere;min-width:0}
@@ -51,7 +58,7 @@ code{overflow-wrap:anywhere}
 .s2s-form{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;margin:0 0 .75rem}
 .s2s-form label{display:flex;flex-direction:column;gap:.25rem;font:500 var(--t-label)/1.3 var(--font-ui);color:var(--ink);min-width:0}
 .s2s-form small{font:400 var(--t-label)/1.3 var(--font-mono);color:var(--mute)}
-.s2s-form input,.s2s-form select{font:400 var(--t-body)/1.3 var(--font-mono);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.4rem .5rem;min-width:0;max-width:100%}
+.s2s-form input,.s2s-form select{font:400 var(--t-body)/1.3 var(--font-mono);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.4rem .5rem;min-width:0;max-width:100%;min-height:var(--hit)}
 .s2s-form input:focus-visible,.s2s-form select:focus-visible,.s2s-tablewrap:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .s2s-tablewrap{overflow-x:auto;max-width:100%;margin:.75rem 0;border:1px solid var(--line);border-radius:3px}
 .s2s-table{border-collapse:collapse;width:100%;font:400 var(--t-label)/1.4 var(--font-mono);color:var(--ink)}
@@ -63,18 +70,26 @@ code{overflow-wrap:anywhere}
 
 /* ---- charts (s2s_charts.py): atlas grammar, colours from tokens only ---- */
 .s2c-fig{margin:1.5rem 0;padding-top:.75rem;border-top:1.25px solid var(--ink)}
-.s2c-frame{max-width:100%;overflow-x:auto}
+.s2c-frame{max-width:100%;overflow-x:auto;container-type:inline-size}
 .s2c-frame:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .s2c-svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font-ui)}
+/* Each chart is drawn twice. The wide drawing (960 units) shows only while the figure is at least 840px wide, and never
+   grows past 1000px; the compact one (360 units) takes over below that and never grows past 480px. So the drawing scale
+   stays within .875 to 1.04 (wide) and .9 to 1.33 (compact), and the type below never renders under 14px. */
 .s2c-c{display:none}
-@media (max-width:700px){.s2c-w{display:none}.s2c-c{display:block}}
+.s2c-svg.s2c-w{max-width:1000px}.s2c-svg.s2c-c{max-width:480px}
+@container (max-width:839.98px){.s2c-w{display:none}.s2c-c{display:block}}
+@supports not (container-type:inline-size){@media (max-width:899.98px){.s2c-w{display:none}.s2c-c{display:block}}}
 .s2c-hg{fill:var(--hatch-ground)}.s2c-hl{stroke:var(--hatch-line);stroke-width:1.1}.s2c-hr{stroke:var(--rust);stroke-width:1.1}
-.s2c-tx{fill:var(--ink);font:400 16px/1 var(--font-ui)}.s2c-b{font-weight:600}
-.s2c-mute{fill:var(--mute);font:400 15px/1 var(--font-ui)}
-.s2c-num{fill:var(--ink);font:500 15px/1 var(--font-mono);font-variant-numeric:tabular-nums}
-.s2c-rust{fill:var(--rust)}
-.s2c-tick{fill:var(--mute);font:400 14px/1 var(--font-mono);font-variant-numeric:tabular-nums}
-.s2c-axl{fill:var(--mute);font:400 15px/1 var(--font-ui)}
+/* chart type is sized in drawing units, per variant (see above): rendered, nothing is under 14px */
+.s2c-svg text{font-family:var(--font-ui);font-weight:400}
+.s2c-svg text.s2c-tx{fill:var(--ink)}.s2c-svg text.s2c-b{font-weight:600}
+.s2c-svg text.s2c-mute,.s2c-svg text.s2c-axl{fill:var(--mute)}
+.s2c-svg text.s2c-num{fill:var(--ink);font-family:var(--font-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.s2c-svg text.s2c-rust{fill:var(--rust)}
+.s2c-svg text.s2c-tick{fill:var(--mute);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.s2c-w text.s2c-tx{font-size:17px}.s2c-w text.s2c-mute,.s2c-w text.s2c-num,.s2c-w text.s2c-tick,.s2c-w text.s2c-axl{font-size:16px}
+.s2c-c text.s2c-tx{font-size:16px}.s2c-c text.s2c-mute,.s2c-c text.s2c-num,.s2c-c text.s2c-tick,.s2c-c text.s2c-axl{font-size:15.5px}
 .s2c-halo{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .s2c-axis{stroke:var(--ink);stroke-width:1.25;fill:none}
 .s2c-rule{stroke:var(--ink);stroke-width:1;fill:none}
@@ -98,9 +113,11 @@ code{overflow-wrap:anywhere}
 .s2c-keys li{display:flex;gap:.5rem;align-items:baseline;font:400 var(--t-label)/1.35 var(--font-ui);color:var(--ink);min-width:0}
 .s2c-keys .hk-mono{color:var(--mute);overflow-wrap:anywhere}
 .s2c-k{font:500 var(--t-label)/1 var(--font-mono);border:1px solid var(--ink);border-radius:50%;width:1.6em;height:1.6em;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.s2c-on .s2c-k{background:var(--rust);border-color:var(--rust);color:var(--paper)}
+.s2c-on .s2c-k{background:var(--ink);border-color:var(--ink);color:var(--paper)}   /* the column itself carries the rust */
 .s2s-pages{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font:500 var(--t-body)/1.4 var(--font-ui)}
 .s2s-pages a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* a list of links is a list of tap targets: 44px each way (a link inside running text is left alone) */
+:where(main,.hk-board__side) li>a:only-child,.s2s-pages a,.s2s-card__go a{display:inline-flex;align-items:center;min-height:var(--hit);min-width:var(--hit)}
 
 /* ---- hero drawings (s2s_hero.py): one per kind of product ---- */
 .dk .focus .tb-o{stroke:var(--rust)}.dk .focus .tb-i{stroke:var(--rust-wash)}
@@ -119,7 +136,7 @@ code{overflow-wrap:anywhere}
 .s2x-stats>div:last-child{border-right:0}
 .s2x-stats dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
 .s2x-stats dd{margin:var(--s1) 0 0}
-.s2x-n{display:block;font:400 clamp(2.75rem,1.8rem + 2.6vw,4.25rem)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.s2x-n{display:block;font:400 var(--t-num)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
 .s2x-n small{font:400 var(--t-read)/1 var(--font-ui);letter-spacing:0;color:var(--mute);margin-left:.4rem}
 .s2x-stats dd>span{display:block;margin-top:var(--s1);font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
 .s2x-stats [data-state=notrun] .s2x-n{font-size:var(--t-read);line-height:4rem}
@@ -135,7 +152,7 @@ code{overflow-wrap:anywhere}
 .s2x-steps li[data-state=open] .s2x-d{background:var(--card);color:var(--ink);border:1.25px solid var(--ink)}
 .s2x-steps li[data-state=notrun] .s2x-d{background:var(--hatch-ground);color:var(--ink);border:1.5px dashed var(--ink)}
 .s2x-steps b{font:600 var(--t-body)/1.3 var(--font-ui)}
-.s2x-v{font:400 clamp(1.375rem,1.1rem + .8vw,1.875rem)/1.15 var(--font-display)}
+.s2x-v{font:400 var(--t-panel)/1.15 var(--font-display)}
 .s2x-steps li[data-state=notrun] .s2x-v{font-style:italic;color:var(--mute)}
 .s2x-s{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
 @media (max-width:800px){.s2x-steps{grid-template-columns:minmax(0,1fr);gap:var(--s3)}
@@ -163,6 +180,6 @@ code{overflow-wrap:anywhere}
 .s2s-card__h a{color:var(--ink);text-decoration:none;background-image:none}
 .s2s-card__h a:hover{text-decoration:underline;text-underline-offset:4px}
 .s2s-card__st{margin:0;font:400 var(--t-label)/1.4 var(--font-mono);color:var(--mute)}
-.s2s-card__go{list-style:none;margin:auto 0 0;padding:var(--s15) 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;font:500 var(--t-label)/1.4 var(--font-ui)}
-.s2s-card__go a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
-.hk-board__head{font-size:clamp(2.25rem,1.4rem + 2.8vw,3.75rem)}
+.s2s-card__go{list-style:none;margin:auto 0 0;padding:var(--s1) 0 0;display:flex;flex-wrap:wrap;gap:0 16px;font:500 var(--t-label)/1.4 var(--font-ui)}
+.s2s-card__go a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.hk-board__head{font-size:var(--t-h1)}

@@ -167,8 +167,11 @@ class Deck:
                     else '<span class="s2d-off" aria-hidden="true">&larr; Back</span>')
             nxt = (f'<a href="#s-{i + 1}" rel="next"><span>Next</span> &rarr;</a>' if i < N
                    else '<a href="#s-1"><span>Back to the start</span> &uarr;</a>')
+            # each slide is one data-hk-scope (one rust mark a slide); the drawings inside give up their own scope,
+            # since scopes may not nest
+            body = re.sub(r"\s+data-hk-scope(?=[\s>])", "", body)
             out.append(
-                f'<section class="slide {cls}" id="s-{i}" aria-label="Slide {i} of {N}" tabindex="-1">'
+                f'<section class="slide {cls}" id="s-{i}" aria-label="Slide {i} of {N}" tabindex="-1" data-hk-scope>'
                 f'<header class="s2d-top"><p class="hk-kicker"><span>{esc(kicker)}</span></p>'
                 f'<{tag} class="s2d-h">{head}</{tag}></header><div class="s2d-body">{body}</div>'
                 f'<footer class="s2d-foot"><span class="s2d-plate hk-mono">SLIDE {i:02d} / {N:02d}</span>'
@@ -285,7 +288,7 @@ def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
     if samples:
         spikes = [i for i in ep.get("spike_indices", []) if isinstance(i, int) and i < len(samples)]
         fig = ch.line([(float(i), float(y)) for i, y in enumerate(samples)], focus=spikes[0] if spikes else None,
-                      title="One simulated stretch of signal", n=d.n(), xlab="Sample", ylab="Signal",
+                      title="One simulated stretch of signal", n=d.n(), xlab="Sample", ylab="Signal", label="Illustrative",
                       caption=f"A synthetic recording from its signal simulator. {SIM}")
     else:
         fig = _ghost(d, "Simulated signal", "The signal simulator returned nothing.")
@@ -303,7 +306,7 @@ def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
     rows = [(st.replace("_", " "), _num(by[st].get("readiness_pct")) if st in by else None) for st in stds]
     if rows:
         fig = ch.hbar(rows, focus=_focus(rows), title="Design-history readiness by standard", n=d.n(), unit="%",
-                      note_missing="not scored", label="Counted from files",
+                      note_missing="not scored", label="Planning estimate",
                       caption="Share of the items each standard asks for that its files mark done. A draft, not an FDA review.")
     else:
         fig = _ghost(d, "Design-history readiness", "It names no standard.")
@@ -354,7 +357,7 @@ def _deck(f: dict[str, Any], s: dict[str, Any], startups: list[dict[str, Any]] |
         pts = [(float(m["month"]), _num(m.get("mean_primary_efficacy"))) for m in traj]
         hm = efs.get("halt_month")
         foc = next((i for i, m in enumerate(traj) if m["month"] == hm), len(traj) - 1)
-        fig = ch.line(pts, focus=foc, title="A simulated first trial, month by month", n=d.n(), xlab="Month",
+        fig = ch.line(pts, focus=foc, title="A simulated first trial, month by month", n=d.n(), xlab="Month", label="Illustrative",
                       ylab=metric, caption=f"Simulated patients, not real trial data. {SIM}")
     else:
         fig = _ghost(d, "Simulated first trial", "The trial simulator returned nothing.")

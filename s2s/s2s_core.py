@@ -50,6 +50,12 @@ def val(v: Any) -> str:
     return gap() if v is None or v == "" else esc(v)
 
 
+def scoped(fig: str) -> str:
+    """Mark a drawing's <figure> as its own data-hk-scope: its one rust part is checked on its own, not against the page.
+    (A slide deck lifts these again and scopes each slide instead: scopes may not nest.)"""
+    return fig.replace("<figure ", "<figure data-hk-scope ", 1) if "data-hk-scope" not in fig[:200] else fig
+
+
 # --------------------------------------------------------------------------------------------- drawing
 def _station(S: Scene, s: dict[str, Any], x: float, y: float, z: float, focus: bool, depth: float) -> tuple[float, float, float]:
     """Draw one station; return the 3D point at its top centre (where a leader starts)."""
@@ -117,8 +123,8 @@ def draw_floor(f: dict[str, Any], focus: str, caption: str) -> str:
                       side="left", phone=bool(state))
     focus_name = next((s["name"] for s in st if s["id"] == focus), "")
     alt = f"Scale model of {f['name']}: " + ", ".join(f"{s['tag']} ({s['name']})" for s in st)
-    return S.figure(alt, FIG_LABEL, n=1, caption=f"— {caption} Rust: {focus_name}.", loupe=False, first=True,
-                    labels_ok=(FIG_LABEL,))
+    return scoped(S.figure(alt, FIG_LABEL, n=1, caption=f"— {caption} Rust: {focus_name}.", loupe=False, first=True,
+                           labels_ok=(FIG_LABEL,)))
 
 
 # --------------------------------------------------------------------------------------------- shell
@@ -202,7 +208,8 @@ def _rows(rows: list[tuple[str, Any, str, str]], label: str, show_src: bool = Tr
         st = ' data-state="notrun"' if unknown else ""
         disc = f'<span class="hk-disc{" hk-disc--open" if unknown else ""}" aria-hidden="true">{i + 1}</span>'
         shown = esc(src) if unknown else (f"{esc(v)}{(' · ' + esc(src)) if src and show_src else ''}")
-        out.append(f'<li{st}>{disc}<div><b>{esc(lbl)}</b><span class="hk-mono">{shown}</span></div>{pill("unknown" if unknown else kind)}</li>')
+        # name and value are separate blocks (the value is a <p>), so a reader, and a sentence count, never runs them together
+        out.append(f'<li{st}>{disc}<div><b>{esc(lbl)}</b><p class="hk-mono">{shown}</p></div>{pill("unknown" if unknown else kind)}</li>')
     return f'<ol class="hk-rows" aria-label="{esc(label)}">{"".join(out)}</ol>'
 
 
@@ -325,7 +332,7 @@ def render_index(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
     groups = _groups(startups)
     if n and all(s.get("art") for s in startups):
         cards = "".join(
-            f'<li class="s2s-card"><div class="s2s-card__art">{s["art"]}</div>'
+            f'<li class="s2s-card" data-hk-scope><div class="s2s-card__art">{s["art"]}</div>'
             f'<p class="s2s-card__k">{esc(s["group_name"])}</p>'
             f'<h3 class="s2s-card__h"><a href="startups/{esc(s["slug"])}.html">{esc(s["name"])}</a></h3>'
             f'<p class="s2s-card__st">{esc(s["stage"])}</p>'
@@ -420,9 +427,12 @@ def render_internal(f: dict[str, Any], s: dict[str, Any]) -> str:
 
 
 def render_evidence(f: dict[str, Any], startups: list[dict[str, Any]]) -> str:
+    # one catch = a claim, then term/value rows: where the README says it, where the code says otherwise, and its status
     catches = "".join(
-        f'<li><b>{esc(c["claim"])}.</b><span class="hk-mono">The README says, at {esc(c["said_at"])}: {esc(c["said"])}.</span>'
-        f'<span class="hk-mono">The code says, at {esc(c["code_at"])}: {esc(c["code"])}.</span><span class="s2s-status">{esc(c["status"])}</span></li>'
+        f'<li><b>{esc(c["claim"])}.</b><dl>'
+        f'<dt>README, {esc(c["said_at"])}</dt><dd>{esc(c["said"])}</dd>'
+        f'<dt>Code, {esc(c["code_at"])}</dt><dd>{esc(c["code"])}</dd>'
+        f'<dt>Status</dt><dd><span class="s2s-status">{esc(c["status"])}</span></dd></dl></li>'
         for c in f["catches"]
     )
     corrected = "".join(f"<li>{esc(x)}</li>" for x in f["corrected"]) or "<li>Nothing yet.</li>"
