@@ -56,7 +56,7 @@ STARTUP_META: Dict[str, Any] = {
     "indication": 'Motor cursor and real-time speech restoration for severe paralysis (ALS / tetraplegia)',
     "nfm_id": 'NDT3',
     "standards": ['FDA_21CFR812_IDE', 'ISO_14708_3', 'ISO_10993_1', 'IEC_62304_CLASS_C'],
-    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'shannon_charge_injection_bench_trace', 'pennes_bioheat_thermal_rise_under_2c', 'pccp_adaptive_decoder_envelope', 'software_architecture_and_soup_bom'],
+    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'pennes_bioheat_thermal_rise_under_2c', 'pccp_adaptive_decoder_envelope', 'software_architecture_and_soup_bom'],
     "default_physics_params": {'current_ua': 30.0, 'pulse_width_us': 200.0, 'electrode_area_um2': 1200.0, 'material': 'SIROF', 'biphasic_balanced': True, 'asic_power_mw': 22.0, 'rf_wireless_loss_mw': 8.0, 'housing_surface_area_cm2': 4.5},
 }
 

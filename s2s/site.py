@@ -46,6 +46,7 @@ def _clean(text: str) -> str:
         t = re.sub(r"(?<![\w-])" + re.escape(w) + r"(?![\w])", "", t)
     t = re.sub(r"\s*/\s*(?=[\s,.&]|$)", " ", t)
     t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"(?i)\bk-?wave\b", "acoustic simulation", t)  # a third-party toolbox: keep its job, drop its name
     return re.sub(r"\b[Pp]owered by\s*(?=[.,;]|$)", "", t).strip(" ,;")
 
 
@@ -96,8 +97,11 @@ def _sheet(v: dict[str, Any]) -> dict[str, Any]:
     if req and done < req:
         q.append(f"{req - done} design-history items are still open. Which one comes first?")
     q.append("Every result here is worked out on a computer. Which result should a bench test confirm first?")
+    from . import s2s_hero
+
     return {
         "slug": slug,
+        "art": s2s_hero.mini({"name": _clean(v["name"]) or slug}, v),
         "name": _clean(v["name"]) or slug,
         "full_name": _clean(v["name"]),
         "group": v["modality"],
@@ -123,6 +127,9 @@ def _sheet(v: dict[str, Any]) -> dict[str, Any]:
         "questions": q,
         "sources": [vision, f"apps/{slug}/dhf_manifest.json", f"apps/{slug}/server.py", "packages/bci_regulatory/dhf.py"]
                    + ([f"apps/{slug}/test_app.py"] if test.is_file() else []),
+        "bench": f"bench/startups/{slug}.html",
+        "pages": [("Landing page", f"startups/{slug}/"), ("Slides", f"startups/{slug}/deck.html"),
+                  ("White paper", f"startups/{slug}/paper.html")],
         "live": {
             "title": "How ready is its design history file?",
             "src": f"/{slug}/api/regulatory/dhf",
@@ -154,6 +161,11 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     bench_at = next((_line(f"visions/{v['slug']}.json", BENCH) for v in visions if any(BENCH in a for a in v["completed_dhf_artifacts"])),
                     "visions/")
     bench_n = sum(any(BENCH in a for a in v["completed_dhf_artifacts"]) for v in visions)
+    gw = (REPO / "gateway.py").read_text(encoding="utf-8")
+    m = re.search(r"(\d+-Doc Data Room)", gw)
+    dataroom_link = m.group(1) if m else "?"
+    m = re.search(r"(\d+)-startup BCI fleet", gw)
+    fleet_said = m.group(1) if m else ""
     factory = {
         "name": "NeuroForge BCI Factory",
         "generator": "s2s/site.py",
@@ -162,6 +174,9 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         "scale": "NTS",
         "status": "LIVE · FILES",
         "chip": False,
+        "bench": "bench/console.html",
+        "key_header": None,
+        "bench_internal": False,
         "h1": "Every brain-interface startup, <em>one sheet each.</em>",
         "lead": "Each startup is one vision file and one app folder, served by the gateway.",
         "source_desc": f"visions/ and apps/ ({len(visions)} startups with a complete app folder)",
@@ -179,22 +194,32 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
             "empty": "The gateway is up but no startup is loaded.",
             "note": "Answered by this gateway (GET /health), which checks each startup's history log.",
         },
+        # each catch reads the code as it is now, so the status flips to Corrected by itself once the code agrees
         "catches": [
             {"claim": "Bench evidence", "said_at": _line("README.md", "not physical lab data"),
              "said": "all outputs are in-silico, “not physical lab data”",
-             "code_at": bench_at,
-             "code": f"{bench_n} startups list a charge-injection bench trace as a completed design-history item, and it raises their readiness score",
-             "status": "Open: catalogue data, not a README line."},
+             "code_at": bench_at if bench_n else "visions/*.json completed_dhf_artifacts",
+             "code": (f"{bench_n} startups list a charge-injection bench trace as a completed design-history item, and it raises their readiness score"
+                      if bench_n else "no startup lists a bench trace as a completed design-history item"),
+             "status": "Open: catalogue data, not a README line." if bench_n
+                       else "Corrected: the bench trace is no longer counted as done; no bench capture exists."},
             {"claim": "Data room size", "said_at": _line("README.md", "14-doc signed Data Room"), "said": "a 14-doc signed data room",
-             "code_at": _line("gateway.py", "13-Doc Data Room"),
-             "code": "the launcher's link says “13-Doc Data Room”; each startup's server builds 14 documents",
-             "status": "Open: the README is right; the link text is code."},
+             "code_at": _line("gateway.py", "-Doc Data Room"),
+             "code": f"the launcher's link says “{dataroom_link}”; each startup's server builds 14 documents",
+             "status": "Open: the README is right; the link text is code." if dataroom_link != "14-Doc Data Room"
+                       else "Corrected: the launcher's link now says 14 documents."},
             {"claim": "Fleet size", "said_at": _line("README.md", "9 startups"), "said": "9 startups",
-             "code_at": _line("gateway.py", "-startup BCI fleet"),
-             "code": f"the gateway's own description says an 8-startup fleet; it loads {len(visions)}",
-             "status": "Open: the README is right; the description is code."},
+             "code_at": _line("gateway.py", "BCI fleet"),
+             "code": (f"the gateway's own description says an {fleet_said}-startup fleet; it loads {len(visions)}" if fleet_said
+                      else "the gateway's description no longer states a fixed count; it loads every vision with an app folder"),
+             "status": "Open: the README is right; the description is code." if fleet_said
+                       else "Corrected: the gateway's description no longer states a fixed count."},
         ],
-        "corrected": [],
+        "corrected": [c for c in (
+            None if bench_n else "Charge-injection bench trace removed from the completed design-history items of the startups that listed it.",
+            "gateway.py launcher link now says 14-Doc Data Room." if dataroom_link == "14-Doc Data Room" else None,
+            None if fleet_said else "gateway.py description no longer states a fixed fleet size.",
+        ) if c],
         "not_wired": [
             "Bench measurements: no startup has one in this repository.",
             "Standards spelled differently from the readiness table are not scored.",
@@ -203,7 +228,38 @@ def load() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return factory, startups
 
 
+# Workbenches (/s2s/bench/) and startup pages (landing, slides, white paper under startups/<slug>/) come from these
+# modules; each offers render(rel, factory, startups) -> html | None. This repo has no chip figures, so there is one
+# edition of each page and no staff key: the startup APIs they call are the gateway's own open routes.
+BENCH_MODULES = ("bench_console", "bench_startup")
+PAGE_MODULES = ("landing", "deck", "paper")
+
+
+def _mods(names: tuple[str, ...]) -> list[Any]:
+    import importlib
+
+    out = []
+    for name in names:
+        try:
+            out.append(importlib.import_module(f"{__package__}.{name}"))
+        except ModuleNotFoundError as exc:
+            if exc.name != f"{__package__}.{name}":
+                raise
+    return out
+
+
 def resolve(rel: str) -> tuple[int, bytes, str]:
+    r = rel.lstrip("/")
+    names = BENCH_MODULES if r.startswith("bench/") else (
+        PAGE_MODULES if r.count("/") >= 2 and r.startswith("startups/") else ())
+    if names:
+        f, st = load()
+        sub = r[len("bench/"):] if r.startswith("bench/") else r
+        for m in _mods(names):
+            page = m.render(sub, f, st)
+            if page is not None:
+                return 200, page.encode("utf-8"), "text/html; charset=utf-8"
+        return core.resolve("startups/__none__.html", load)
     return core.resolve(rel, load)
 
 

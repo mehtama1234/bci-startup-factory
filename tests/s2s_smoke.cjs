@@ -35,7 +35,7 @@ async function waitFor(url, ms) {
   try {
     const list = await (await fetch(base + 'api/startups.json')).json();
     if (!(list.total > 0) || list.total !== list.startups.length) fail('listing total does not match its rows');
-    const pages = ['', 'evidence.html'].concat(list.startups.map(s => s.sheet)).concat(CFG.extraPages || []);
+    const pages = ['', 'evidence.html'].concat(list.startups.map(s => s.sheet)).concat(typeof CFG.extraPages === 'function' ? CFG.extraPages(list) : (CFG.extraPages || []));
     for (const width of [1440, 390]) {
       const ctx = await browser.newContext({ viewport: { width, height: width > 500 ? 900 : 844 }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
@@ -46,17 +46,19 @@ async function waitFor(url, ms) {
         errors = [];
         const r = await page.goto(base + p, { waitUntil: 'networkidle' });
         if (!r || r.status() !== 200) { fail(`${width} ${p}: HTTP ${r && r.status()}`); continue; }
-        await page.waitForFunction(() => [...document.querySelectorAll('[data-live]')].every(b => b.dataset.state && b.dataset.state !== 'loading'), null, { timeout: 30000 }).catch(() => fail(`${width} ${p}: live panel stuck loading`));
+        await page.waitForFunction(() => [...document.querySelectorAll('[data-live],[data-action][data-auto]')].every(b => b.dataset.state && !['loading', 'idle'].includes(b.dataset.state)), null, { timeout: 60000 }).catch(() => fail(`${width} ${p}: live panel stuck loading`));
         const info = await page.evaluate(() => ({
           sx: document.documentElement.scrollWidth - window.innerWidth,
           h1: document.querySelectorAll('h1').length,
           states: [...document.querySelectorAll('[data-live]')].map(b => b.dataset.state),
+          acts: [...document.querySelectorAll('[data-action][data-auto]')].map(b => b.id || b.closest('section').id + ':' + b.dataset.state).filter(x => /:(error|needkey)$/.test(x)),
           links: [...document.querySelectorAll('.hk-appbar__nav a')].every(a => a.getAttribute('href') && !a.getAttribute('href').startsWith('javascript')),
         }));
         if (info.sx > 0) fail(`${width} ${p}: sideways scroll ${info.sx}px`);
         if (info.h1 !== 1) fail(`${width} ${p}: ${info.h1} h1`);
         if (!info.links) fail(`${width} ${p}: nav without real href`);
         if (info.states.some(s => !(s === 'ok' || (s === 'empty' && CFG.allowEmpty)))) fail(`${width} ${p}: live panel ended ${info.states.join(',')}`);
+        if (info.acts.length) fail(`${width} ${p}: auto panels ended badly ${info.acts.join(', ')}`);
         if (errors.length) fail(`${width} ${p}: console errors ${JSON.stringify(errors.slice(0, 3))}`);
       }
       // The four states, forced on one sheet per live source by holding, emptying or failing its request.

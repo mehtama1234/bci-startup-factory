@@ -56,7 +56,7 @@ STARTUP_META: Dict[str, Any] = {
     "indication": 'End-to-end FDA Q-Sub, 21 CFR 812 IDE, ISO 10993/14708-3, and IEC 62304 Class C automation for BCI startups',
     "nfm_id": 'NeuroFlow-FM',
     "standards": ['FDA_21CFR812_IDE', 'ISO_14708_3', 'ISO_10993_1', 'IEC_62304_CLASS_C'],
-    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'report_of_prior_investigations_812_27', 'investigational_plan_812_25', 'irb_informed_consent_21cfr50', 'clinical_sap_primary_endpoints', 'shannon_charge_injection_bench_trace', 'pennes_bioheat_thermal_rise_under_2c', 'biological_evaluation_plan_bep', 'software_architecture_and_soup_bom', 'hazard_analysis_iso_14971', 'unit_integration_vv_traceability', 'pccp_adaptive_decoder_envelope', 'cybersecurity_sbom_threat_model'],
+    "completed_dhf_artifacts": ['q_sub_pre_sub_minutes', 'report_of_prior_investigations_812_27', 'investigational_plan_812_25', 'irb_informed_consent_21cfr50', 'clinical_sap_primary_endpoints', 'pennes_bioheat_thermal_rise_under_2c', 'biological_evaluation_plan_bep', 'software_architecture_and_soup_bom', 'hazard_analysis_iso_14971', 'unit_integration_vv_traceability', 'pccp_adaptive_decoder_envelope', 'cybersecurity_sbom_threat_model'],
     "default_physics_params": {'channels': 512, 'bandwidth_hz': 5000.0, 'supply_v': 1.0, 'bias_current_ua': 1.6, 'housing_surface_area_cm2': 5.0},
 }
 
