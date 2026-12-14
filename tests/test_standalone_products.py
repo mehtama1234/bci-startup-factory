@@ -92,7 +92,7 @@ def _verify_product(slug: str, api_path: str, api_body: Dict[str, Any], pass_key
             # Extra Fleet Hub catalog check
             if slug == "fleet-hub":
                 st, cat = _req(port, "GET", "/api/fleet/catalog", headers={"Authorization": f"Bearer {tok['token']}"})
-                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 24
+                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 30
         finally:
             srv.shutdown()
             srv.server_close()
@@ -124,9 +124,15 @@ def main() -> None:
     _verify_product("neurosleep-dream", "/api/sleep/verify", {"device_name": "BreatheSync-XII", "baseline_ahi": 34.0, "treated_ahi": 9.5}, "sleep_ready")
     _verify_product("neurosterile-hil", "/api/sterile/verify", {"device_name": "VenoLink Stent-16", "astm_f1980_shelf_life_months": 24.0, "target_years": 10}, "preclin_ready")
     _verify_product("neurochem-ecap", "/api/neurochem/verify", {"program_name": "DopaOpto-v2", "sensitivity_retention_90d_pct": 78.5, "optical_irradiance_mw_mm2": 4.2}, "translational_safe")
+    _verify_product("neurotms-clinic", "/api/tms/verify", {"system_name": "RapidNav-iTBS", "intensity_pct_rmt": 90.0, "fmri_nav_error_mm": 1.2}, "clinic_ready")
+    _verify_product("neuroxr-rehab", "/api/xr/verify", {"device_name": "SpatialVox AR-BCI", "ssvep_flicker_hz": 34.0, "vr_motion_to_photon_ms": 14.5}, "xr_ready")
+    _verify_product("neuroecap-spine", "/api/ecap/verify", {"device_name": "EvokeShield-ECAP16", "blanking_recovery_us": 110.0, "time_in_ecap_window_pct": 94.2}, "ecap_ready")
+    _verify_product("neuromicro-robot", "/api/micro/verify", {"robot_name": "Bionaut-M1", "propulsion_speed_mm_s": 1.2, "target_vta_overlap_pct": 82.0}, "precision_safe")
+    _verify_product("neuroscale-bench", "/api/scale/codesign", {"species": "ovine_sheep", "channel_count": 1024, "asic_power_mw": 12.0}, "scale_ready")
+    _verify_product("neuroexit-ip", "/api/exit/audit", {"startup_name": "SpikeLink OS", "modality": "intracortical", "eu_mdr_class": "Class III"}, "exit_ready")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 24 standalone SaaS startups + Fleet Hub (25 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
+    print("[PASS] All 30 standalone SaaS startups + Fleet Hub (31 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # NeuroForge Holdings — 20-Startup Neurotech SaaS Portfolio Memo
 
-- **Fleet Readiness Verdict**: `FLEET_25_PROD_READY` (`25` verified services)
-- **Pack SHA-256**: `c9fdcf70e79d836cbb7084b237e1dbc75557d9d6ada7d2f5449ef7625792a500`
-- **Scenario (8 Pro + 2 Ent / startup)**: `$292,360` MRR · `$3,508,320` ARR · `$35,083,200` implied value (`10.0x`)
+- **Fleet Readiness Verdict**: `FLEET_31_PROD_READY` (`31` verified services)
+- **Pack SHA-256**: `195f38c9b8bf2acf64760f81f741a510acc3686de177d357ff88f381b29a1f7e`
+- **Scenario (8 Pro + 2 Ent / startup)**: `$374,100` MRR · `$4,489,200` ARR · `$44,892,000` implied value (`10.0x`)
 
 | # | Startup | Port | Category | Pro / mo | Enterprise / mo | Primary API |
 | :-: | :--- | :-: | :--- | :-: | :-: | :--- |
@@ -30,5 +30,11 @@
 | 22 | **NeuroSleep, Apnea & REM Cloud** | `8322` | Clinical Devices | `$699` | `$2,499` | `POST /api/sleep/verify` |
 | 23 | **NeuroSterile & Battery Verification Bench** | `8323` | Hardware Safety | `$899` | `$2,999` | `POST /api/sterile/verify` |
 | 24 | **NeuroChem FSCV & Opto-Gene Safety OS** | `8324` | Pharma & Bio | `$999` | `$3,499` | `POST /api/neurochem/verify` |
+| 25 | **NeuroTMS & SAINT Clinic OS** | `8325` | Clinical Ops | `$799` | `$2,799` | `POST /api/tms/verify` |
+| 26 | **NeuroXR Spatial AAC & VR Rehab Cloud** | `8326` | Frontier Hardware | `$699` | `$2,399` | `POST /api/xr/verify` |
+| 27 | **NeuroECAP Spinal & Sacral Autonomic OS** | `8327` | Clinical Devices | `$899` | `$3,199` | `POST /api/ecap/verify` |
+| 28 | **NeuroMicro CNS Microrobotics & Directional DBS OS** | `8328` | Clinical Devices | `$1,199` | `$3,999` | `POST /api/micro/verify` |
+| 29 | **NeuroScale Animal-to-Human & Co-Design Studio** | `8329` | Hardware Safety | `$899` | `$2,999` | `POST /api/scale/codesign` |
+| 30 | **NeuroExit, Patent Pack & EU MDR Desk** | `8330` | Finance & Market | `$999` | `$3,499` | `POST /api/exit/audit` |
 
 > **Truth-in-Evidence Charter**: Projected ARR/valuation figures are deterministic financial sensitivity scenarios; all 20 standalone products require live Stripe/JWT credentials and human regulatory/clinical sign-off.

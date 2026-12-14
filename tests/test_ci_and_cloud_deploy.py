@@ -36,7 +36,7 @@ def main() -> None:
     recorded_sha = manifest.pop("pack_sha256", "")
     computed_sha = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode("utf-8")).hexdigest()
     assert recorded_sha == computed_sha, "Holdings Investor Pack SHA-256 integrity mismatch!"
-    assert manifest["startup_count"] == 24 and manifest["fleet_verdict"] == "FLEET_25_PROD_READY"
+    assert manifest["startup_count"] == 30 and manifest["fleet_verdict"] == "FLEET_31_PROD_READY"
 
     print("[PASS] GitHub Actions CI/CD, 1-Container Cloud Blueprints (Render/Fly/Docker) & Signed Holdings Investor Pack passed!")
 

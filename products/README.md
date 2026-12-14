@@ -29,6 +29,12 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 22 | **NeuroSleep, Apnea & REM Cloud** | `8322` | `POST /api/sleep/verify` | `$699` / `$2,499` mo | Hypoglossal Apnea Neurostim & REM Sleep BCI |
 | 23 | **NeuroSterile & Battery Verification** | `8323` | `POST /api/sterile/verify` | `$899` / `$2,999` mo | ISO 11135 Sterilization, ASTM F1980 & 10-Yr Battery |
 | 24 | **NeuroChem FSCV & Opto-Gene Safety** | `8324` | `POST /api/neurochem/verify` | `$999` / `$3,499` mo | Chronic FSCV Dopamine & AAV Opto/Sonogenetic Safety |
+| 25 | **NeuroTMS & SAINT Clinic OS** | `8325` | `POST /api/tms/verify` | `$799` / `$2,799` mo | Accelerated fMRI-TMS & Home tDCS Clinic QA |
+| 26 | **NeuroXR Spatial AAC & VR Rehab** | `8326` | `POST /api/xr/verify` | `$699` / `$2,399` mo | IEEE 1789 AR-BCI, DMEPOS AAC & VR/FES Clinic Fleet |
+| 27 | **NeuroECAP Spinal & Sacral OS** | `8327` | `POST /api/ecap/verify` | `$899` / `$3,199` mo | Closed-Loop ECAP SCS & Sacral S3 Neuromodulation |
+| 28 | **NeuroMicro Microrobots & DBS OS** | `8328` | `POST /api/micro/verify` | `$1,199` / `$3,999` mo | CNS Magnetic Microrobots & Directional DBS Steering |
+| 29 | **NeuroScale GLP & Co-Design Studio** | `8329` | `POST /api/scale/codesign` | `$899` / `$2,999` mo | Large-Animal-to-Human Scaling & 5-Domain Co-Design |
+| 30 | **NeuroExit, Patent & EU MDR Desk** | `8330` | `POST /api/exit/audit` | `$999` / `$3,499` mo | USPTO Provisional Claims, EU MDR GSPR & M&A Readiness |
 
 ## Quick Launch
 

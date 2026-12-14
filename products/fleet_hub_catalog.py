@@ -1,4 +1,4 @@
-"""Canonical 25-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 24 Standalone SaaS Startups 8301-8324)."""
+"""Canonical 31-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 30 Standalone SaaS Startups 8301-8330)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -29,4 +29,10 @@ FLEET_SERVICES: List[Dict[str, Any]] = [
     {"id": 22, "slug": "neurosleep-dream", "name": "NeuroSleep, Apnea & REM Cloud", "port": 8322, "category": "Clinical Devices", "pro_usd": 699, "ent_usd": 2499, "endpoint": "POST /api/sleep/verify"},
     {"id": 23, "slug": "neurosterile-hil", "name": "NeuroSterile & Battery Verification Bench", "port": 8323, "category": "Hardware Safety", "pro_usd": 899, "ent_usd": 2999, "endpoint": "POST /api/sterile/verify"},
     {"id": 24, "slug": "neurochem-ecap", "name": "NeuroChem FSCV & Opto-Gene Safety OS", "port": 8324, "category": "Pharma & Bio", "pro_usd": 999, "ent_usd": 3499, "endpoint": "POST /api/neurochem/verify"},
+    {"id": 25, "slug": "neurotms-clinic", "name": "NeuroTMS & SAINT Clinic OS", "port": 8325, "category": "Clinical Ops", "pro_usd": 799, "ent_usd": 2799, "endpoint": "POST /api/tms/verify"},
+    {"id": 26, "slug": "neuroxr-rehab", "name": "NeuroXR Spatial AAC & VR Rehab Cloud", "port": 8326, "category": "Frontier Hardware", "pro_usd": 699, "ent_usd": 2399, "endpoint": "POST /api/xr/verify"},
+    {"id": 27, "slug": "neuroecap-spine", "name": "NeuroECAP Spinal & Sacral Autonomic OS", "port": 8327, "category": "Clinical Devices", "pro_usd": 899, "ent_usd": 3199, "endpoint": "POST /api/ecap/verify"},
+    {"id": 28, "slug": "neuromicro-robot", "name": "NeuroMicro CNS Microrobotics & Directional DBS OS", "port": 8328, "category": "Clinical Devices", "pro_usd": 1199, "ent_usd": 3999, "endpoint": "POST /api/micro/verify"},
+    {"id": 29, "slug": "neuroscale-bench", "name": "NeuroScale Animal-to-Human & Co-Design Studio", "port": 8329, "category": "Hardware Safety", "pro_usd": 899, "ent_usd": 2999, "endpoint": "POST /api/scale/codesign"},
+    {"id": 30, "slug": "neuroexit-ip", "name": "NeuroExit, Patent Pack & EU MDR Desk", "port": 8330, "category": "Finance & Market", "pro_usd": 999, "ent_usd": 3499, "endpoint": "POST /api/exit/audit"},
 ]

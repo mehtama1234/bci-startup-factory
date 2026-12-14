@@ -76,7 +76,7 @@ def _handle_api(
         arr_total = round(mrr_total * 12.0, 2)
         gross_profit_arr = round(arr_total * (gm_pct / 100.0), 2)
         implied_val = round(arr_total * multiple, 2)
-        fleet_ready = len(FLEET_CATALOG) >= 24 and arr_total > 0
+        fleet_ready = len(FLEET_CATALOG) >= 30 and arr_total > 0
 
         proj = store.create_project(tid, actor, "NeuroForge-Holdings-20", "saas-holdings", "20-Startup Portfolio ARR", 20)
         rec = store.record_run(
