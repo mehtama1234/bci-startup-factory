@@ -183,6 +183,10 @@ from packages.bci_clinical_trials_gov_export import generate_ctgov_prs_pack
 from packages.bci_cleanroom_microfab_yield import verify_cleanroom_wafer_yield
 from packages.bci_explant_histology_forensics import audit_explant_forensics
 from packages.bci_cognitive_fatigue_load import verify_cognitive_load_pacing
+from packages.bci_sleep_memory_reactivation import verify_sws_memory_bci
+from packages.bci_chronic_pain_closedloop import verify_pain_biomarker_bci
+from packages.bci_wireless_charging_thermal import verify_wireless_charging_thermal
+from packages.bci_v36_180_milestone import certify_180_tool_platform
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -363,6 +367,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_cleanroom_wafer_yield", "description": "MCP Tool #174: Verify ISO Class 5 thin-film BCI wafer yield (>=95% site, >=70% die), particle hygiene, and >=5 yr ROS soak.", "category": "cleanroom_yield_v35"},
     {"name": "bci_audit_explant_forensics", "description": "MCP Tool #175: Audit post-explant SEM/EIS failure analysis, micro-CT chain-of-custody, <=1% delamination, and <=30-day CAPA.", "category": "explant_forensics_v35"},
     {"name": "bci_verify_cognitive_load_pacing", "description": "MCP Tool #176: Verify sustainable multi-hour BCI NASA-TLX cognitive load (<=65), theta/alpha fatigue drift, and adaptive pacing.", "category": "cognitive_load_v35"},
+    {"name": "bci_verify_sws_memory_bci", "description": "MCP Tool #177: Verify closed-loop SWS up-state phase-locking (>=80%), spindle enhancement, <=3/hr micro-arousals, and REM preservation.", "category": "sws_memory_v36"},
+    {"name": "bci_verify_pain_biomarker_bci", "description": "MCP Tool #178: Verify chronic neuropathic pain biomarker decoding (AUC >=0.82), >=30% NRS reduction, and >=25% opioid sparing.", "category": "pain_bci_v36"},
+    {"name": "bci_verify_wireless_charging_thermal", "description": "MCP Tool #179: Verify transcutaneous wireless implant charging skin temp (<=41 C), receiver delta_T (<=2 C), and <=200 ms FOD cutoff.", "category": "wireless_charge_v36"},
+    {"name": "bci_certify_180_tool_platform", "description": "MCP Tool #180: Emit the SHA-256 signed NeuroForge OS v3.6 180-Tool / 170-Package / 60-Route Master Certificate.", "category": "milestone_180_v36"},
 ]
 
 
@@ -1588,6 +1596,30 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         endurance_4hr_perf_drop_pct=float(a.get("endurance_4hr_perf_drop_pct", 5.4)),
         adaptive_pacing_enabled=bool(a.get("adaptive_pacing_enabled", True)),
     ),
+    "bci_verify_sws_memory_bci": lambda a: verify_sws_memory_bci(
+        system_name=str(a.get("system_name", "MemWave-SWS-PhaseLock")),
+        upstate_phase_lock_pct=float(a.get("upstate_phase_lock_pct", 86.5)),
+        spindle_power_gain_pct=float(a.get("spindle_power_gain_pct", 18.0)),
+        micro_arousals_per_hr=float(a.get("micro_arousals_per_hr", 1.4)),
+        rem_preservation_pct=float(a.get("rem_preservation_pct", 96.0)),
+    ),
+    "bci_verify_pain_biomarker_bci": lambda a: verify_pain_biomarker_bci(
+        system_name=str(a.get("system_name", "PainLoop-OFC-Adaptive")),
+        pain_biomarker_auc=float(a.get("pain_biomarker_auc", 0.88)),
+        breakthrough_fnr_pct=float(a.get("breakthrough_fnr_pct", 5.5)),
+        nrs_pain_reduction_pct=float(a.get("nrs_pain_reduction_pct", 46.0)),
+        opioid_mme_reduction_pct=float(a.get("opioid_mme_reduction_pct", 38.0)),
+        sub_perception_paresthesia_free=bool(a.get("sub_perception_paresthesia_free", True)),
+    ),
+    "bci_verify_wireless_charging_thermal": lambda a: verify_wireless_charging_thermal(
+        charger_name=str(a.get("charger_name", "NeuroCharge-Inductive-v3")),
+        skin_surface_temp_c=float(a.get("skin_surface_temp_c", 38.6)),
+        implant_coil_delta_t_c=float(a.get("implant_coil_delta_t_c", 1.25)),
+        recharge_0_to_80_minutes=float(a.get("recharge_0_to_80_minutes", 55.0)),
+        fod_metallic_cutoff_ms=float(a.get("fod_metallic_cutoff_ms", 85.0)),
+        offset_10mm_efficiency_pct=float(a.get("offset_10mm_efficiency_pct", 64.0)),
+    ),
+    "bci_certify_180_tool_platform": lambda _a: certify_180_tool_platform(),
 }
 
 

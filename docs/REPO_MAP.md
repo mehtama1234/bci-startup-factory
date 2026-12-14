@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `166` Layer 3 BCI packages · `176` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `170` Layer 3 BCI packages · `180` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -19,6 +19,7 @@
 - `packages/bci_boardroom_diligence/` — `memo.py`
 - `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
+- `packages/bci_chronic_pain_closedloop/` — `pain_bci.py`
 - `packages/bci_cleanroom_microfab_yield/` — `wafer_yield.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
@@ -140,6 +141,7 @@
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_site_enrollment_ops/` — `enrollment.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
+- `packages/bci_sleep_memory_reactivation/` — `sws_memory.py`
 - `packages/bci_somatosensory_icms/` — `s1_icms.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_speech_phoneme_eval/` — `speech_eval.py`
@@ -162,6 +164,7 @@
 - `packages/bci_universe_50/` — `universe.py`
 - `packages/bci_v2_capstone_cert/` — `capstone.py`
 - `packages/bci_v33_170_milestone/` — `milestone_170.py`
+- `packages/bci_v36_180_milestone/` — `milestone_180.py`
 - `packages/bci_v3_northstar_cert/` — `v3_cert.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_venture_cap_table_diligence/` — `venture_runway.py`
@@ -169,10 +172,11 @@
 - `packages/bci_wave4_matrix/` — `matrix.py`
 - `packages/bci_wellness_claims/` — `claims.py`
 - `packages/bci_wetware_mea/` — `wetware.py`
+- `packages/bci_wireless_charging_thermal/` — `wireless_charging.py`
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 176 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 180 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -352,6 +356,10 @@
 | 174 | `bci_verify_cleanroom_wafer_yield` | `cleanroom_yield_v35` | MCP Tool #174: Verify ISO Class 5 thin-film BCI wafer yield (>=95% site, >=70% die), particle hygiene, and >=5 yr ROS soak. |
 | 175 | `bci_audit_explant_forensics` | `explant_forensics_v35` | MCP Tool #175: Audit post-explant SEM/EIS failure analysis, micro-CT chain-of-custody, <=1% delamination, and <=30-day CAPA. |
 | 176 | `bci_verify_cognitive_load_pacing` | `cognitive_load_v35` | MCP Tool #176: Verify sustainable multi-hour BCI NASA-TLX cognitive load (<=65), theta/alpha fatigue drift, and adaptive pacing. |
+| 177 | `bci_verify_sws_memory_bci` | `sws_memory_v36` | MCP Tool #177: Verify closed-loop SWS up-state phase-locking (>=80%), spindle enhancement, <=3/hr micro-arousals, and REM preservation. |
+| 178 | `bci_verify_pain_biomarker_bci` | `pain_bci_v36` | MCP Tool #178: Verify chronic neuropathic pain biomarker decoding (AUC >=0.82), >=30% NRS reduction, and >=25% opioid sparing. |
+| 179 | `bci_verify_wireless_charging_thermal` | `wireless_charge_v36` | MCP Tool #179: Verify transcutaneous wireless implant charging skin temp (<=41 C), receiver delta_T (<=2 C), and <=200 ms FOD cutoff. |
+| 180 | `bci_certify_180_tool_platform` | `milestone_180_v36` | MCP Tool #180: Emit the SHA-256 signed NeuroForge OS v3.6 180-Tool / 170-Package / 60-Route Master Certificate. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
