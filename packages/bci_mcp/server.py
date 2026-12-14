@@ -177,6 +177,9 @@ from packages.bci_venture_cap_table_diligence import model_bci_venture_runway
 from packages.bci_tinnitus_auditory_bci import verify_auditory_tinnitus_bci
 from packages.bci_autonomic_organ_bci import verify_autonomic_organ_bci
 from packages.bci_v33_170_milestone import score_startup_end_to_end_readiness, certify_170_tool_platform
+from packages.bci_focused_us_neuromod import verify_phased_tfus_aberration
+from packages.bci_epidural_spinal_gait import verify_ees_gait_bridge
+from packages.bci_clinical_trials_gov_export import generate_ctgov_prs_pack
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -351,6 +354,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_autonomic_organ_bci", "description": "MCP Tool #168: Verify autonomic bioelectronic VNS/baroreflex duty cycle (<=25%), bradycardia interlock, and <=15 mmHg cuff pressure.", "category": "autonomic_v33"},
     {"name": "bci_score_startup_end_to_end_readiness", "description": "MCP Tool #169: Compute 0-100 End-to-End BCI Startup Readiness Index across Cyber 524B, ISO 10993, Cadaver, CoE, VC Runway & Neural OS.", "category": "e2e_readiness_v33"},
     {"name": "bci_certify_170_tool_platform", "description": "MCP Tool #170: Emit the SHA-256 signed NeuroForge OS v3.3 170-Tool / 160-Package Master Certificate.", "category": "milestone_170_v33"},
+    {"name": "bci_verify_phased_tfus_aberration", "description": "MCP Tool #171: Verify CT-guided phased-array tFUS skull aberration (<=0.15 lambda), standing-wave ratio (<=0.35), and FDA acoustic limits.", "category": "phased_tfus_v34"},
+    {"name": "bci_verify_ees_gait_bridge", "description": "MCP Tool #172: Audit cortical-to-epidural spinal stimulation (EES) gait burst latency (<=80 ms), symmetry, and autonomic dysreflexia interlock.", "category": "ees_gait_v34"},
+    {"name": "bci_generate_ctgov_prs_pack", "description": "MCP Tool #173: Generate and audit a 42 CFR Part 11 / FDAAA 801 ClinicalTrials.gov PRS registration & independent DSMB charter pack.", "category": "ctgov_prs_v34"},
 ]
 
 
@@ -1529,6 +1535,31 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
     ),
     "bci_certify_170_tool_platform": lambda _a: certify_170_tool_platform(),
+    "bci_verify_phased_tfus_aberration": lambda a: verify_phased_tfus_aberration(
+        system_name=str(a.get("system_name", "SonoArray-256-tFUS")),
+        residual_phase_error_lambda=float(a.get("residual_phase_error_lambda", 0.08)),
+        focal_targeting_error_mm=float(a.get("focal_targeting_error_mm", 0.85)),
+        standing_wave_ratio=float(a.get("standing_wave_ratio", 0.18)),
+        mechanical_index=float(a.get("mechanical_index", 0.95)),
+        ispta_mw_cm2=float(a.get("ispta_mw_cm2", 420.0)),
+        inner_skull_delta_t_c=float(a.get("inner_skull_delta_t_c", 1.15)),
+    ),
+    "bci_verify_ees_gait_bridge": lambda a: verify_ees_gait_bridge(
+        system_name=str(a.get("system_name", "SpineLink-Cortical-EES")),
+        decode_to_ees_latency_ms=float(a.get("decode_to_ees_latency_ms", 48.0)),
+        bilateral_phase_asymmetry_pct=float(a.get("bilateral_phase_asymmetry_pct", 2.8)),
+        autonomic_dysreflexia_bp_rise_mmhg=float(a.get("autonomic_dysreflexia_bp_rise_mmhg", 9.0)),
+        walk_10m_speed_gain_m_s=float(a.get("walk_10m_speed_gain_m_s", 0.24)),
+        fall_arrest_harness_interlock=bool(a.get("fall_arrest_harness_interlock", True)),
+    ),
+    "bci_generate_ctgov_prs_pack": lambda a: generate_ctgov_prs_pack(
+        study_title=str(a.get("study_title", "VenoLink Stent-16 Pivotal IDE Study")),
+        days_from_fpi_to_registration=int(a.get("days_from_fpi_to_registration", 7)),
+        primary_safety_and_efficacy_defined=bool(a.get("primary_safety_and_efficacy_defined", True)),
+        dsmb_charter_independent=bool(a.get("dsmb_charter_independent", True)),
+        results_reporting_months_after_pcd=int(a.get("results_reporting_months_after_pcd", 6)),
+        lay_summary_fk_grade=float(a.get("lay_summary_fk_grade", 7.8)),
+    ),
 }
 
 

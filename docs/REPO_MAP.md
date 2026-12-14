@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `160` Layer 3 BCI packages · `170` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `163` Layer 3 BCI packages · `173` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -22,6 +22,7 @@
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_clinical_reimburse_ops/` — `reimburse_ops.py`
+- `packages/bci_clinical_trials_gov_export/` — `ctgov_prs.py`
 - `packages/bci_cns_microrobot/` — `microrobot.py`
 - `packages/bci_cochlear_neuro/` — `cochlear.py`
 - `packages/bci_competitive/` — `landscape.py`
@@ -44,6 +45,7 @@
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_emc_iec60601/` — `emc.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
+- `packages/bci_epidural_spinal_gait/` — `ees_gait.py`
 - `packages/bci_ethics/` — `neurorights.py`
 - `packages/bci_eu_mdr_gspr/` — `compliance.py`
 - `packages/bci_exits/` — `strategic_exit_model.py`
@@ -52,6 +54,7 @@
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_firmware/` — `iec62304_gate.py`
 - `packages/bci_fleet_bench/` — `bench.py`
+- `packages/bci_focused_us_neuromod/` — `phased_tfus.py`
 - `packages/bci_foundry_wizard/` — `wizard.py`
 - `packages/bci_fundraising/` — `cap_table.py`
 - `packages/bci_fusion/` — `multimodal_fusion.py`
@@ -166,7 +169,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 170 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 173 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -340,6 +343,9 @@
 | 168 | `bci_verify_autonomic_organ_bci` | `autonomic_v33` | MCP Tool #168: Verify autonomic bioelectronic VNS/baroreflex duty cycle (<=25%), bradycardia interlock, and <=15 mmHg cuff pressure. |
 | 169 | `bci_score_startup_end_to_end_readiness` | `e2e_readiness_v33` | MCP Tool #169: Compute 0-100 End-to-End BCI Startup Readiness Index across Cyber 524B, ISO 10993, Cadaver, CoE, VC Runway & Neural OS. |
 | 170 | `bci_certify_170_tool_platform` | `milestone_170_v33` | MCP Tool #170: Emit the SHA-256 signed NeuroForge OS v3.3 170-Tool / 160-Package Master Certificate. |
+| 171 | `bci_verify_phased_tfus_aberration` | `phased_tfus_v34` | MCP Tool #171: Verify CT-guided phased-array tFUS skull aberration (<=0.15 lambda), standing-wave ratio (<=0.35), and FDA acoustic limits. |
+| 172 | `bci_verify_ees_gait_bridge` | `ees_gait_v34` | MCP Tool #172: Audit cortical-to-epidural spinal stimulation (EES) gait burst latency (<=80 ms), symmetry, and autonomic dysreflexia interlock. |
+| 173 | `bci_generate_ctgov_prs_pack` | `ctgov_prs_v34` | MCP Tool #173: Generate and audit a 42 CFR Part 11 / FDAAA 801 ClinicalTrials.gov PRS registration & independent DSMB charter pack. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
