@@ -180,6 +180,9 @@ from packages.bci_v33_170_milestone import score_startup_end_to_end_readiness, c
 from packages.bci_focused_us_neuromod import verify_phased_tfus_aberration
 from packages.bci_epidural_spinal_gait import verify_ees_gait_bridge
 from packages.bci_clinical_trials_gov_export import generate_ctgov_prs_pack
+from packages.bci_cleanroom_microfab_yield import verify_cleanroom_wafer_yield
+from packages.bci_explant_histology_forensics import audit_explant_forensics
+from packages.bci_cognitive_fatigue_load import verify_cognitive_load_pacing
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -357,6 +360,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_phased_tfus_aberration", "description": "MCP Tool #171: Verify CT-guided phased-array tFUS skull aberration (<=0.15 lambda), standing-wave ratio (<=0.35), and FDA acoustic limits.", "category": "phased_tfus_v34"},
     {"name": "bci_verify_ees_gait_bridge", "description": "MCP Tool #172: Audit cortical-to-epidural spinal stimulation (EES) gait burst latency (<=80 ms), symmetry, and autonomic dysreflexia interlock.", "category": "ees_gait_v34"},
     {"name": "bci_generate_ctgov_prs_pack", "description": "MCP Tool #173: Generate and audit a 42 CFR Part 11 / FDAAA 801 ClinicalTrials.gov PRS registration & independent DSMB charter pack.", "category": "ctgov_prs_v34"},
+    {"name": "bci_verify_cleanroom_wafer_yield", "description": "MCP Tool #174: Verify ISO Class 5 thin-film BCI wafer yield (>=95% site, >=70% die), particle hygiene, and >=5 yr ROS soak.", "category": "cleanroom_yield_v35"},
+    {"name": "bci_audit_explant_forensics", "description": "MCP Tool #175: Audit post-explant SEM/EIS failure analysis, micro-CT chain-of-custody, <=1% delamination, and <=30-day CAPA.", "category": "explant_forensics_v35"},
+    {"name": "bci_verify_cognitive_load_pacing", "description": "MCP Tool #176: Verify sustainable multi-hour BCI NASA-TLX cognitive load (<=65), theta/alpha fatigue drift, and adaptive pacing.", "category": "cognitive_load_v35"},
 ]
 
 
@@ -1559,6 +1565,28 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         dsmb_charter_independent=bool(a.get("dsmb_charter_independent", True)),
         results_reporting_months_after_pcd=int(a.get("results_reporting_months_after_pcd", 6)),
         lay_summary_fk_grade=float(a.get("lay_summary_fk_grade", 7.8)),
+    ),
+    "bci_verify_cleanroom_wafer_yield": lambda a: verify_cleanroom_wafer_yield(
+        lot_id=str(a.get("lot_id", "WAFER-PI-2026-042")),
+        site_impedance_yield_pct=float(a.get("site_impedance_yield_pct", 97.6)),
+        wafer_die_yield_pct=float(a.get("wafer_die_yield_pct", 78.5)),
+        iso5_particles_per_m3=int(a.get("iso5_particles_per_m3", 1280)),
+        ros_soak_equiv_years=float(a.get("ros_soak_equiv_years", 6.2)),
+        dhr_coa_complete=bool(a.get("dhr_coa_complete", True)),
+    ),
+    "bci_audit_explant_forensics": lambda a: audit_explant_forensics(
+        case_id=str(a.get("case_id", "EXPLANT-2026-009")),
+        chain_of_custody_and_microct_done=bool(a.get("chain_of_custody_and_microct_done", True)),
+        eis_impedance_drift_ratio=float(a.get("eis_impedance_drift_ratio", 1.45)),
+        sem_delamination_site_pct=float(a.get("sem_delamination_site_pct", 0.4)),
+        capa_root_cause_days=int(a.get("capa_root_cause_days", 18)),
+    ),
+    "bci_verify_cognitive_load_pacing": lambda a: verify_cognitive_load_pacing(
+        interface_name=str(a.get("interface_name", "VoxStream-Adaptive-UI")),
+        nasa_tlx_score_0_100=float(a.get("nasa_tlx_score_0_100", 42.0)),
+        theta_alpha_fatigue_ratio=float(a.get("theta_alpha_fatigue_ratio", 1.12)),
+        endurance_4hr_perf_drop_pct=float(a.get("endurance_4hr_perf_drop_pct", 5.4)),
+        adaptive_pacing_enabled=bool(a.get("adaptive_pacing_enabled", True)),
     ),
 }
 

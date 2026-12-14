@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `163` Layer 3 BCI packages · `173` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `166` Layer 3 BCI packages · `176` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -19,12 +19,14 @@
 - `packages/bci_boardroom_diligence/` — `memo.py`
 - `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
+- `packages/bci_cleanroom_microfab_yield/` — `wafer_yield.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
 - `packages/bci_clinical_reimburse_ops/` — `reimburse_ops.py`
 - `packages/bci_clinical_trials_gov_export/` — `ctgov_prs.py`
 - `packages/bci_cns_microrobot/` — `microrobot.py`
 - `packages/bci_cochlear_neuro/` — `cochlear.py`
+- `packages/bci_cognitive_fatigue_load/` — `cognitive_load.py`
 - `packages/bci_competitive/` — `landscape.py`
 - `packages/bci_compute_jobs/` — `worker.py`
 - `packages/bci_consent/` — `informed_consent.py`
@@ -50,6 +52,7 @@
 - `packages/bci_eu_mdr_gspr/` — `compliance.py`
 - `packages/bci_exits/` — `strategic_exit_model.py`
 - `packages/bci_explant_decomm/` — `explant.py`
+- `packages/bci_explant_histology_forensics/` — `explant_forensics.py`
 - `packages/bci_fda_estar_export/` — `estar.py`
 - `packages/bci_federation/` — `fed_mesh.py`
 - `packages/bci_firmware/` — `iec62304_gate.py`
@@ -169,7 +172,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 173 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 176 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -346,6 +349,9 @@
 | 171 | `bci_verify_phased_tfus_aberration` | `phased_tfus_v34` | MCP Tool #171: Verify CT-guided phased-array tFUS skull aberration (<=0.15 lambda), standing-wave ratio (<=0.35), and FDA acoustic limits. |
 | 172 | `bci_verify_ees_gait_bridge` | `ees_gait_v34` | MCP Tool #172: Audit cortical-to-epidural spinal stimulation (EES) gait burst latency (<=80 ms), symmetry, and autonomic dysreflexia interlock. |
 | 173 | `bci_generate_ctgov_prs_pack` | `ctgov_prs_v34` | MCP Tool #173: Generate and audit a 42 CFR Part 11 / FDAAA 801 ClinicalTrials.gov PRS registration & independent DSMB charter pack. |
+| 174 | `bci_verify_cleanroom_wafer_yield` | `cleanroom_yield_v35` | MCP Tool #174: Verify ISO Class 5 thin-film BCI wafer yield (>=95% site, >=70% die), particle hygiene, and >=5 yr ROS soak. |
+| 175 | `bci_audit_explant_forensics` | `explant_forensics_v35` | MCP Tool #175: Audit post-explant SEM/EIS failure analysis, micro-CT chain-of-custody, <=1% delamination, and <=30-day CAPA. |
+| 176 | `bci_verify_cognitive_load_pacing` | `cognitive_load_v35` | MCP Tool #176: Verify sustainable multi-hour BCI NASA-TLX cognitive load (<=65), theta/alpha fatigue drift, and adaptive pacing. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
