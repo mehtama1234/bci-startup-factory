@@ -187,6 +187,9 @@ from packages.bci_sleep_memory_reactivation import verify_sws_memory_bci
 from packages.bci_chronic_pain_closedloop import verify_pain_biomarker_bci
 from packages.bci_wireless_charging_thermal import verify_wireless_charging_thermal
 from packages.bci_v36_180_milestone import certify_180_tool_platform
+from packages.bci_v1_cortical_vision_safety import verify_v1_cortical_vision
+from packages.bci_wheelchair_mobility_safety import verify_bci_wheelchair_safety
+from packages.bci_pharma_companion_biomarker import audit_pharma_biomarker_cdx
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -371,6 +374,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_pain_biomarker_bci", "description": "MCP Tool #178: Verify chronic neuropathic pain biomarker decoding (AUC >=0.82), >=30% NRS reduction, and >=25% opioid sparing.", "category": "pain_bci_v36"},
     {"name": "bci_verify_wireless_charging_thermal", "description": "MCP Tool #179: Verify transcutaneous wireless implant charging skin temp (<=41 C), receiver delta_T (<=2 C), and <=200 ms FOD cutoff.", "category": "wireless_charge_v36"},
     {"name": "bci_certify_180_tool_platform", "description": "MCP Tool #180: Emit the SHA-256 signed NeuroForge OS v3.6 180-Tool / 170-Package / 60-Route Master Certificate.", "category": "milestone_180_v36"},
+    {"name": "bci_verify_v1_cortical_vision", "description": "MCP Tool #181: Verify V1 visual cortex phosphene count (>=60), <=16 sync channels, >=20 Hz refresh, and after-discharge seizure guard.", "category": "v1_vision_v37"},
+    {"name": "bci_verify_bci_wheelchair_safety", "description": "MCP Tool #182: Audit ISO 7176 shared-autonomy BCI wheelchair braking (<=250 ms), >=0.35 m LiDAR clearance, and cliff cutoff.", "category": "wheelchair_v37"},
+    {"name": "bci_audit_pharma_biomarker_cdx", "description": "MCP Tool #183: Qualify CNS pharma Phase II/III EEG/MEG/fNIRS companion biomarkers (ICC >=0.80, CV <=8%, >=1.5x enrichment lift).", "category": "pharma_cdx_v37"},
 ]
 
 
@@ -1620,6 +1626,30 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         offset_10mm_efficiency_pct=float(a.get("offset_10mm_efficiency_pct", 64.0)),
     ),
     "bci_certify_180_tool_platform": lambda _a: certify_180_tool_platform(),
+    "bci_verify_v1_cortical_vision": lambda a: verify_v1_cortical_vision(
+        device_name=str(a.get("device_name", "CortiSight-V1-256")),
+        discriminable_phosphenes=int(a.get("discriminable_phosphenes", 96)),
+        simultaneous_stim_channels=int(a.get("simultaneous_stim_channels", 12)),
+        phosphene_refresh_hz=float(a.get("phosphene_refresh_hz", 25.0)),
+        cortical_delta_t_c=float(a.get("cortical_delta_t_c", 1.05)),
+        afterdischarge_seizure_interlock=bool(a.get("afterdischarge_seizure_interlock", True)),
+    ),
+    "bci_verify_bci_wheelchair_safety": lambda a: verify_bci_wheelchair_safety(
+        platform_name=str(a.get("platform_name", "NeuroDrive-SharedAutonomy-v2")),
+        emergency_stop_latency_ms=float(a.get("emergency_stop_latency_ms", 140.0)),
+        min_obstacle_clearance_m=float(a.get("min_obstacle_clearance_m", 0.45)),
+        max_indoor_speed_m_s=float(a.get("max_indoor_speed_m_s", 0.95)),
+        false_start_rate_per_hr=float(a.get("false_start_rate_per_hr", 0.01)),
+        cliff_stair_drop_cutoff=bool(a.get("cliff_stair_drop_cutoff", True)),
+    ),
+    "bci_audit_pharma_biomarker_cdx": lambda a: audit_pharma_biomarker_cdx(
+        assay_name=str(a.get("assay_name", "NeuroStrat-EEG-Phase2-CDx")),
+        test_retest_icc=float(a.get("test_retest_icc", 0.88)),
+        cross_site_cv_pct=float(a.get("cross_site_cv_pct", 4.6)),
+        usable_epoch_qc_pct=float(a.get("usable_epoch_qc_pct", 97.2)),
+        effect_size_enrichment_lift_x=float(a.get("effect_size_enrichment_lift_x", 1.85)),
+        part11_blinded_central_qc=bool(a.get("part11_blinded_central_qc", True)),
+    ),
 }
 
 
