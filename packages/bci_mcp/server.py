@@ -152,6 +152,9 @@ from packages.bci_v2_capstone_cert import certify_v2_140_tool_platform
 from packages.bci_cyber_524b import audit_fda_524b_cybersecurity as audit_524b_rta_sbom_gate
 from packages.bci_bids_drift_cal import simulate_bids_nwb_drift_calibration
 from packages.bci_neurorights_gov import audit_neurorights_and_ai_act
+from packages.bci_iso10993_biocompat import audit_iso10993_biocompat
+from packages.bci_lead_fatigue_mech import verify_lead_mech_fatigue
+from packages.bci_clinical_reimburse_ops import model_hospital_reimburse_ops
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -299,6 +302,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_524b_rta_sbom_gate", "description": "MCP Tool #141: Audit FDA Section 524B Refuse-to-Accept premarket cybersecurity controls, AEAD wireless telemetry, hardware stim lockout, and CycloneDX 1.5 SBOM.", "category": "cyber_524b_v21"},
     {"name": "bci_simulate_bids_nwb_drift_calibration", "description": "MCP Tool #142: Simulate Day-1-to-Day-N latent neural manifold rotation/impedance creep, Procrustes few-shot re-calibration, and BIDS 1.9 / NWB 2.7 manifest.", "category": "bids_drift_v21"},
     {"name": "bci_audit_neurorights_and_ai_act", "description": "MCP Tool #143: Audit Colorado HB24-1058, California SB 1223, EU AI Act High-Risk Annex III, and UNESCO/Chile neurorights cognitive-liberty compliance.", "category": "neurorights_v21"},
+    {"name": "bci_audit_iso10993_biocompat", "description": "MCP Tool #144: Audit ISO 10993 CNS biocompatibility matrix (cytotoxicity, USP <85> CSF endotoxin, GFAP/NeuN gliosis, ISO 10993-18 TRA MoS).", "category": "biocompat_v22"},
+    {"name": "bci_verify_lead_mech_fatigue", "description": "MCP Tool #145: Verify 10-year chronic implantable lead S-N pulsatility fatigue safety factor, MIL-STD-883 He hermeticity, bend radius, and anchor strength.", "category": "lead_fatigue_v22"},
+    {"name": "bci_model_hospital_reimburse_ops", "description": "MCP Tool #146: Model Hospital Center-of-Excellence (CoE) MS-DRG/NTAP margin, CMS-0057-F prior-auth SLA, appeal overturn, and FCE gross margin.", "category": "reimburse_ops_v22"},
 ]
 
 
@@ -1263,6 +1269,38 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         human_override_kill_switch_ms=float(a.get("human_override_kill_switch_ms", 45.0)),
         eu_ai_act_annex_iii_dossier_ready=bool(a.get("eu_ai_act_annex_iii_dossier_ready", True)),
         patient_data_deletion_sla_hours=int(a.get("patient_data_deletion_sla_hours", 24)),
+    ),
+    "bci_audit_iso10993_biocompat": lambda a: audit_iso10993_biocompat(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        contact_category=str(a.get("contact_category", "permanent_cns_implant")),
+        cytotoxicity_viability_pct=float(a.get("cytotoxicity_viability_pct", 92.0)),
+        sensitization_irritation_pass=bool(a.get("sensitization_irritation_pass", True)),
+        endotoxin_eu_per_ml=float(a.get("endotoxin_eu_per_ml", 0.02)),
+        endotoxin_eu_per_device=float(a.get("endotoxin_eu_per_device", 0.45)),
+        gfap_glial_rim_um=float(a.get("gfap_glial_rim_um", 52.0)),
+        neun_survival_pct=float(a.get("neun_survival_pct", 88.5)),
+        extractables_mos=float(a.get("extractables_mos", 3.4)),
+        genotoxicity_pass=bool(a.get("genotoxicity_pass", True)),
+    ),
+    "bci_verify_lead_mech_fatigue": lambda a: verify_lead_mech_fatigue(
+        assembly_name=str(a.get("assembly_name", "VenoLink-Lead-16")),
+        conductor_material=str(a.get("conductor_material", "MP35N_COIL")),
+        peak_cyclic_strain_pct=float(a.get("peak_cyclic_strain_pct", 0.22)),
+        target_service_years=int(a.get("target_service_years", 10)),
+        helium_leak_rate_atm_cc_s=float(a.get("helium_leak_rate_atm_cc_s", 2.0e-9)),
+        bend_radius_ratio=float(a.get("bend_radius_ratio", 2.4)),
+        anchor_pull_force_n=float(a.get("anchor_pull_force_n", 4.5)),
+    ),
+    "bci_model_hospital_reimburse_ops": lambda a: model_hospital_reimburse_ops(
+        program_name=str(a.get("program_name", "NeuroForge CoE Launch")),
+        device_asp_usd=float(a.get("device_asp_usd", 38_000.0)),
+        device_cogs_usd=float(a.get("device_cogs_usd", 9_500.0)),
+        hospital_drg_plus_ntap_usd=float(a.get("hospital_drg_plus_ntap_usd", 64_500.0)),
+        hospital_or_and_stay_cost_usd=float(a.get("hospital_or_and_stay_cost_usd", 19_500.0)),
+        prior_auth_turnaround_days=float(a.get("prior_auth_turnaround_days", 9.0)),
+        appeal_overturn_rate_pct=float(a.get("appeal_overturn_rate_pct", 74.0)),
+        patients_per_fce=int(a.get("patients_per_fce", 20)),
+        coe_fixed_setup_usd=float(a.get("coe_fixed_setup_usd", 48_000.0)),
     ),
 }
 

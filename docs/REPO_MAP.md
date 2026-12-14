@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `135` Layer 3 BCI packages · `143` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `138` Layer 3 BCI packages · `146` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -19,6 +19,7 @@
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
 - `packages/bci_clinical/` — `efs_sim.py`
 - `packages/bci_clinical_ops/` — `site_activation.py`
+- `packages/bci_clinical_reimburse_ops/` — `reimburse_ops.py`
 - `packages/bci_cns_microrobot/` — `microrobot.py`
 - `packages/bci_cochlear_neuro/` — `cochlear.py`
 - `packages/bci_competitive/` — `landscape.py`
@@ -64,7 +65,9 @@
 - `packages/bci_insurance/` — `trial_liability_actuary.py`
 - `packages/bci_interop/` — `standards.py`
 - `packages/bci_ip/` — `fto.py`
+- `packages/bci_iso10993_biocompat/` — `biocompat.py`
 - `packages/bci_landscape_intel/` — `landscape.py`
+- `packages/bci_lead_fatigue_mech/` — `lead_fatigue.py`
 - `packages/bci_live_stream/` — `ws_stream.py`
 - `packages/bci_loops/` — `papercuts.py`
 - `packages/bci_manufacturing/` — `dhr_lot_release.py`
@@ -141,7 +144,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 143 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 146 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -288,6 +291,9 @@
 | 141 | `bci_audit_524b_rta_sbom_gate` | `cyber_524b_v21` | MCP Tool #141: Audit FDA Section 524B Refuse-to-Accept premarket cybersecurity controls, AEAD wireless telemetry, hardware stim lockout, and CycloneDX 1.5 SBOM. |
 | 142 | `bci_simulate_bids_nwb_drift_calibration` | `bids_drift_v21` | MCP Tool #142: Simulate Day-1-to-Day-N latent neural manifold rotation/impedance creep, Procrustes few-shot re-calibration, and BIDS 1.9 / NWB 2.7 manifest. |
 | 143 | `bci_audit_neurorights_and_ai_act` | `neurorights_v21` | MCP Tool #143: Audit Colorado HB24-1058, California SB 1223, EU AI Act High-Risk Annex III, and UNESCO/Chile neurorights cognitive-liberty compliance. |
+| 144 | `bci_audit_iso10993_biocompat` | `biocompat_v22` | MCP Tool #144: Audit ISO 10993 CNS biocompatibility matrix (cytotoxicity, USP <85> CSF endotoxin, GFAP/NeuN gliosis, ISO 10993-18 TRA MoS). |
+| 145 | `bci_verify_lead_mech_fatigue` | `lead_fatigue_v22` | MCP Tool #145: Verify 10-year chronic implantable lead S-N pulsatility fatigue safety factor, MIL-STD-883 He hermeticity, bend radius, and anchor strength. |
+| 146 | `bci_model_hospital_reimburse_ops` | `reimburse_ops_v22` | MCP Tool #146: Model Hospital Center-of-Excellence (CoE) MS-DRG/NTAP margin, CMS-0057-F prior-auth SLA, appeal overturn, and FCE gross margin. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

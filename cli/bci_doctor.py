@@ -35,8 +35,8 @@ def run_platform_doctor() -> Dict[str, Any]:
 
     checks = {
         "python_3_11_plus": sys.version_info >= (3, 11),
-        "mcp_tools_ge_143": len(MCP_TOOL_SPECS) >= 143,
-        "bci_packages_ge_135": len(bci_pkgs) >= 135,
+        "mcp_tools_ge_146": len(MCP_TOOL_SPECS) >= 146,
+        "bci_packages_ge_138": len(bci_pkgs) >= 138,
         "flagship_startups_ge_15": len(startups) >= 15,
         "fleet_30_probe_bench_pass": bench["all_gates_verified"],
         "portal_zero_drift_qa_pass": qa["passed"],
