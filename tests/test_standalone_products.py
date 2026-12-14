@@ -1,4 +1,4 @@
-"""End-to-End Verification Suite for All 16 Standalone Market-Ready NeuroForge SaaS Products."""
+"""End-to-End Verification Suite for All 20 Standalone SaaS Startups + Fleet Hub (21 Services)."""
 from __future__ import annotations
 
 import hashlib
@@ -89,12 +89,17 @@ def _verify_product(slug: str, api_path: str, api_body: Dict[str, Any], pass_key
                 st, card = _req(port, "GET", "/api/decoder/export-card", headers={"Authorization": f"Bearer {tok['token']}"})
                 assert st == 200 and card["ok"] is True and len(card["model_card_sha256"]) == 64
                 assert card["model_card"]["pccp_release_gate"] == "PASS"
+            # Extra Fleet Hub catalog check
+            if slug == "fleet-hub":
+                st, cat = _req(port, "GET", "/api/fleet/catalog", headers={"Authorization": f"Bearer {tok['token']}"})
+                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 20
         finally:
             srv.shutdown()
             srv.server_close()
 
 
 def main() -> None:
+    _verify_product("fleet-hub", "/api/fleet/simulate-arr", {"pro_customers_per_product": 8, "ent_customers_per_product": 2}, "fleet_ready")
     _verify_product("neuroreg-copilot", "/api/audit/bundle", {"device_name": "SpikeLink-1024"}, "all_passed")
     _verify_product("signalqc-cloud", "/api/qc/analyze", {"dataset_name": "sub-01_ses-day90_ieeg"}, "all_passed")
     _verify_product("neurovac-diligence", "/api/diligence/evaluate", {"startup_name": "VenoLink Stent-16"}, "investable")
@@ -111,9 +116,13 @@ def main() -> None:
     _verify_product("neurorehab-mobility", "/api/rehab/evaluate", {"system_name": "NeuroRehab-Suite-v2", "intent_to_actuation_ms": 125.0, "emergency_stop_latency_ms": 140.0}, "rehab_ready")
     _verify_product("neurosonic-noninvasive", "/api/noninvasive/verify", {"system_name": "SonoQuant-Frontier-v3", "mechanical_index": 0.95, "sensor_noise_ft_rthz": 9.5}, "noninvasive_ready")
     _verify_product("neurowear-wetware", "/api/frontier/verify", {"platform_name": "FrontierLab-v4", "gesture_accuracy_pct": 96.4, "viable_firing_days": 60}, "frontier_ready")
+    _verify_product("neurobio-autonomic", "/api/autonomic/verify", {"system_name": "VagoLoop-Bioelectronic", "stim_duty_cycle_pct": 12.0, "nerve_cuff_pressure_mmhg": 8.5}, "bioelec_safe")
+    _verify_product("neuroicu-critical", "/api/care/audit", {"device_name": "RapidEEG-ICU10", "setup_to_signal_minutes": 4.2, "nasa_tlx_score_0_100": 42.0}, "care_ready")
+    _verify_product("neuroforensics-capa", "/api/forensics/audit", {"case_id": "EXPLANT-2026-009", "eis_impedance_drift_ratio": 1.45, "capa_age_days": 22}, "vigilance_clear")
+    _verify_product("neuroos-interop", "/api/interop/certify", {"os_bridge_name": "NeuroForge-HID-P2731-Bridge", "hid_bridge_latency_ms": 8.2, "supported_os_targets": 4}, "interop_certified")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 16 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
+    print("[PASS] All 20 standalone SaaS startups + Fleet Hub (21 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
 
 
 if __name__ == "__main__":

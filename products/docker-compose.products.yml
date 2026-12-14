@@ -1,8 +1,22 @@
-# NeuroForge OS v4.0 — 16 Standalone Production Neurotech SaaS Startups
-# Run all 16 products together:
+# NeuroForge OS v4.0 — 20 Standalone Production Neurotech SaaS Startups + Fleet Hub (8300-8320)
+# Run all 21 services together:
 #   docker compose -f products/docker-compose.products.yml up --build
 
 services:
+  fleet-hub:
+    build:
+      context: ..
+      dockerfile: products/fleet-hub/Dockerfile
+    ports:
+      - "8300:8300"
+    environment:
+      PORT: "8300"
+      SF_DATA_DIR: /data/fleet-hub
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8300:-whsec_dev_fleet-hub}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
   neuroreg-copilot:
     build:
       context: ..
@@ -239,6 +253,66 @@ services:
       SF_DATA_DIR: /data/neurowear-wetware
       JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
       STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8316:-whsec_dev_neurowear-wetware}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurobio-autonomic:
+    build:
+      context: ..
+      dockerfile: products/neurobio-autonomic/Dockerfile
+    ports:
+      - "8317:8317"
+    environment:
+      PORT: "8317"
+      SF_DATA_DIR: /data/neurobio-autonomic
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8317:-whsec_dev_neurobio-autonomic}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neuroicu-critical:
+    build:
+      context: ..
+      dockerfile: products/neuroicu-critical/Dockerfile
+    ports:
+      - "8318:8318"
+    environment:
+      PORT: "8318"
+      SF_DATA_DIR: /data/neuroicu-critical
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8318:-whsec_dev_neuroicu-critical}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neuroforensics-capa:
+    build:
+      context: ..
+      dockerfile: products/neuroforensics-capa/Dockerfile
+    ports:
+      - "8319:8319"
+    environment:
+      PORT: "8319"
+      SF_DATA_DIR: /data/neuroforensics-capa
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8319:-whsec_dev_neuroforensics-capa}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neuroos-interop:
+    build:
+      context: ..
+      dockerfile: products/neuroos-interop/Dockerfile
+    ports:
+      - "8320:8320"
+    environment:
+      PORT: "8320"
+      SF_DATA_DIR: /data/neuroos-interop
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8320:-whsec_dev_neuroos-interop}"
     volumes:
       - neuroforge_products_data:/data
     restart: unless-stopped

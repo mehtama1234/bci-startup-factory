@@ -1,9 +1,10 @@
 # NeuroForge OS — Standalone Production Neurotech SaaS Portfolio (`products/`)
 
-Sixteen zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products built on `products/_shared_saas.py` (HS256 JWT auth, RBAC, tenant-isolated SQLite WAL, usage metering, HMAC-SHA256 Stripe webhook verification, hardened security headers, non-root `Dockerfile`, and one-click `render.yaml`).
+Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products plus the **NeuroForge Holdings 20-Startup Fleet Hub (`8300`)**, all built on `products/_shared_saas.py` (HS256 JWT auth, RBAC, tenant-isolated SQLite WAL, usage metering, HMAC-SHA256 Stripe webhook verification, hardened security headers, non-root `Dockerfile`, and one-click `render.yaml`).
 
 | # | Product | Port | Primary API | Pricing Tiers | Core Market |
 | :-: | :--- | :-: | :--- | :--- | :--- |
+| Hub | **NeuroForge Holdings Fleet Hub** | `8300` | `GET /api/fleet/catalog` · `POST /api/fleet/simulate-arr` | `$7,999` / `$24,999` mo | 20-Startup Holding-Co Command Center & ARR Simulator |
 | 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | FDA 524B Cyber RTA, ISO 10993 & eSTAR RegOps |
 | 2 | **SignalQC Cloud** | `8302` | `POST /api/qc/analyze` | `$399` / `$1,499` mo | Clinical EEG/EDF QC, BIDS/NWB Drift & CNS Pharma CDx |
 | 3 | **NeuroVAC & Diligence Desk** | `8303` | `POST /api/diligence/evaluate` | `$599` / `$2,499` mo | Medtech VC FIH Risk, Hospital MS-DRG/NTAP ROI & Runway |
@@ -20,20 +21,24 @@ Sixteen zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products
 | 14 | **NeuroRehab & Mobility OS** | `8314` | `POST /api/rehab/evaluate` | `$799` / `$2,799` mo | Stroke BCI-FES, Brain-Spine EES Gait & Wheelchair Safety |
 | 15 | **NeuroSonic & Non-Invasive Frontier** | `8315` | `POST /api/noninvasive/verify` | `$799` / `$2,699` mo | Phased-Array tFUS, Quantum OPM MEG & SWS Memory |
 | 16 | **NeuroWear sEMG, Optrode & Wetware** | `8316` | `POST /api/frontier/verify` | `$699` / `$2,499` mo | Wrist sEMG Wearables, SiN Optrode Photonics & Organoid MEA |
+| 17 | **NeuroBio Autonomic OS** | `8317` | `POST /api/autonomic/verify` | `$799` / `$2,899` mo | Bioelectronic Medicine, VNS Cuff & IEC 60601 EMC |
+| 18 | **NeuroICU & Home Care Desk** | `8318` | `POST /api/care/audit` | `$699` / `$2,599` mo | Rapid Bedside ICU EEG, Cognitive Load & Home Tele-BCI |
+| 19 | **NeuroForensics & Post-Market CAPA** | `8319` | `POST /api/forensics/audit` | `$799` / `$2,899` mo | Explant SEM/EIS Forensics & FDA Part 7 Recall CAPA |
+| 20 | **NeuroOS Universal Interop Hub** | `8320` | `POST /api/interop/certify` | `$599` / `$2,299` mo | IEEE P2731 Metadata, OS HID Bridge & Zero-Trust Sandbox |
 
 ## Quick Launch
 
-Run any single startup locally:
+Run the Holding-Company Fleet Hub or any single startup locally:
 ```powershell
-python products/neurodecoder-cloud/server.py
+python products/fleet-hub/server.py
 ```
 
-Or launch all 16 standalone SaaS startups together with Docker Compose:
+Or launch all 20 standalone SaaS startups + Fleet Hub together with Docker Compose:
 ```powershell
 docker compose -f products/docker-compose.products.yml up --build
 ```
 
-Verify all 16 products end-to-end:
+Verify all 21 standalone services end-to-end:
 ```powershell
 python tests/test_standalone_products.py
 ```
