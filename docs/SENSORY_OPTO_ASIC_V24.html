@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroForge OS v2.4 · S1 Tactile ICMS, Opto/Sono Gene &amp; Neuromorphic ASIC</title>
+  <style>
+    :root {
+      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
+      --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0;
+      --accent: #9a4a22; --accent-strong: #7b3919;
+      --danger: #7c2d23; --danger-soft: #f2e4e0;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); padding: 28px 22px 56px; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px double var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-family: var(--serif); font-size: 32px; margin: 4px 0 2px; font-weight: 600; }
+    .sub { color: var(--ink-muted); font-size: 14.5px; margin: 0; max-width: 820px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fbf7f0; border-color: var(--accent); }
+    .labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 14px; }
+    .lab { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }
+    .lab.conflict { border: 3px double var(--danger); background: var(--danger-soft); }
+    .lab h3 { font-family: var(--serif); margin: 0 0 4px; font-size: 19px; }
+    .lab small { color: var(--ink-muted); font-weight: 600; }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11px; overflow: auto; max-height: 260px; margin: 10px 0 0; }
+    .notice { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="kicker">NeuroForge OS v2.4 · 145 Packages · 153 MCP Tools · 52 Live Routes</div>
+        <h1>S1 Tactile ICMS, Opto/Sono Gene Safety &amp; Neuromorphic ASIC Console</h1>
+        <p class="sub">Verifies bidirectional S1 tactile ICMS charge &amp; M1 blanking coexistence, audits optogenetic/sonogenetic AAV biodistribution &amp; phototoxicity, and budgets 2,048-channel event-driven neuromorphic spike-compression ASICs under ISO 14708-3 thermal limits.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="runV24(false)">Run All 3 Gates (Nominal)</button>
+        <button class="btn" onclick="runV24(true)">Trigger Conflict / Hold Mode</button>
+        <a class="btn" href="/bci-ops/mcp-explorer">153-Tool MCP Explorer</a>
+        <a class="btn" href="/api/doctor">/api/doctor</a>
+        <a class="btn" href="/">Back to Portal</a>
+      </div>
+    </div>
+
+    <div class="labs">
+      <div class="lab" id="c-s1">
+        <h3>1. Bidirectional S1 Tactile ICMS</h3>
+        <small>MCP #151 · &le;40 nC/phase, &le;35 ms Grasp &amp; M1 Blanking</small>
+        <pre id="o-s1">Running...</pre>
+      </div>
+      <div class="lab" id="c-gene">
+        <h3>2. Opto/Sono AAV Gene Safety</h3>
+        <small>MCP #152 · Vector Dose, DRG Biodist &amp; Phototoxicity</small>
+        <pre id="o-gene">Running...</pre>
+      </div>
+      <div class="lab" id="c-asic">
+        <h3>3. Neuromorphic Spike-Compression ASIC</h3>
+        <small>MCP #153 · &ge;100x Compression, &le;25 mW &amp; &ge;92% F1</small>
+        <pre id="o-asic">Running...</pre>
+      </div>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> All S1 tactile ICMS, AAV gene-vector biodistribution, and neuromorphic ASIC power/thermal calculations are deterministic <em>in-silico</em> engineering verifications — not GLP toxicology reports, post-layout silicon measurements, or FDA clearance.</div>
+  </div>
+
+  <script>
+    async function callMcp(tool, args) {
+      const r = await fetch("/mcp/call", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({tool, arguments: args})
+      });
+      return (await r.json()).result;
+    }
+
+    async function runV24(conflictMode) {
+      const s1 = await callMcp("bci_verify_s1_tactile_icms", conflictMode
+        ? {charge_per_phase_nc: 55.0, contact_to_s1_latency_ms: 52.0, biomimetic_transient_encoding: false}
+        : {charge_per_phase_nc: 16.0, contact_to_s1_latency_ms: 18.5, biomimetic_transient_encoding: true});
+      document.getElementById("o-s1").textContent = JSON.stringify(s1, null, 2);
+      document.getElementById("c-s1").classList.toggle("conflict", !s1.passed);
+
+      const gene = await callMcp("bci_audit_opto_sono_gene_safety", conflictMode
+        ? {vector_dose_vg_per_hemisphere: 5.0e13, optical_irradiance_mw_mm2: 18.5, tissue_delta_t_c: 2.3}
+        : {vector_dose_vg_per_hemisphere: 2.5e12, optical_irradiance_mw_mm2: 4.2, tissue_delta_t_c: 0.75});
+      document.getElementById("o-gene").textContent = JSON.stringify(gene, null, 2);
+      document.getElementById("c-gene").classList.toggle("conflict", !gene.passed);
+
+      const asic = await callMcp("bci_verify_neuromorphic_spike_asic", conflictMode
+        ? {channel_count: 4096, compression_ratio: 40.0, power_uw_per_channel: 18.0, spike_f1_retention_pct: 84.0}
+        : {channel_count: 2048, compression_ratio: 240.0, power_uw_per_channel: 8.5, spike_f1_retention_pct: 95.4});
+      document.getElementById("o-asic").textContent = JSON.stringify(asic, null, 2);
+      document.getElementById("c-asic").classList.toggle("conflict", !asic.passed);
+    }
+
+    runV24(false);
+  </script>
+</body>
+</html>

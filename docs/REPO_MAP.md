@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `142` Layer 3 BCI packages · `150` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `145` Layer 3 BCI packages · `153` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -80,12 +80,14 @@
 - `packages/bci_mri_rf_heating/` — `mri_rf.py`
 - `packages/bci_mri_safety/` — `mri.py`
 - `packages/bci_neuromod/` — `controller.py`
+- `packages/bci_neuromorphic_spike_asic/` — `neuromorphic_asic.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
 - `packages/bci_neurorights_gov/` — `neurorights.py`
 - `packages/bci_onboarding/` — `founder_onboarding.py`
 - `packages/bci_openapi/` — `spec_builder.py`
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
+- `packages/bci_opto_gene_safety/` — `opto_gene.py`
 - `packages/bci_or_human_factors/` — `workflow.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_os_accessibility/` — `accessibility.py`
@@ -125,6 +127,7 @@
 - `packages/bci_signals/` — `formats.py`, `ingest.py`, `qc_gate.py`, `simulator.py`, `splitters.py`
 - `packages/bci_site_enrollment_ops/` — `enrollment.py`
 - `packages/bci_sleep/` — `slow_wave_phase_lock.py`
+- `packages/bci_somatosensory_icms/` — `s1_icms.py`
 - `packages/bci_speech/` — `speech_bci_gate.py`
 - `packages/bci_speech_phoneme_eval/` — `speech_eval.py`
 - `packages/bci_spike_sorting/` — `sorting.py`
@@ -148,7 +151,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 150 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 153 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -302,6 +305,9 @@
 | 148 | `bci_audit_home_caregiver_ops` | `home_ops_v23` | MCP Tool #148: Audit IEC 60601-1-11 home healthcare readiness, caregiver donning burden, coil misalignment margin, and tele-BCI MTTR. |
 | 149 | `bci_audit_postapproval_rwe_registry` | `rwe_522_v23` | MCP Tool #149: Audit FDA Section 522 post-approval neurosurgical RWE registry 5-year retention, explant-free survival, SAE ratio, and UDI linkage. |
 | 150 | `bci_certify_150_tool_platform` | `sesqui_150_v23` | MCP Tool #150: Emit the SHA-256 signed NeuroForge OS v2.3 150-Tool Sesquicentennial Master Certificate across 142 packages, 51 routes, 15 startups, and 60 leaders. |
+| 151 | `bci_verify_s1_tactile_icms` | `s1_icms_v24` | MCP Tool #151: Verify bidirectional S1 somatosensory ICMS tactile feedback charge (<=40 nC), grasp latency (<=35 ms), and M1 blanking coexistence. |
+| 152 | `bci_audit_opto_sono_gene_safety` | `opto_gene_v24` | MCP Tool #152: Audit optogenetic/sonogenetic AAV vector dose, DRG biodistribution, NAb exclusion, and photothermal safety. |
+| 153 | `bci_verify_neuromorphic_spike_asic` | `neuromorphic_v24` | MCP Tool #153: Budget 1,024-65,536 ch event-driven neuromorphic spike-compression ASICs (>=100x compression, <=25 mW, >=92% F1). |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

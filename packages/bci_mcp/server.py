@@ -159,6 +159,9 @@ from packages.bci_mri_rf_heating import verify_mri_rf_conditional
 from packages.bci_home_caregiver_ux import audit_home_caregiver_ops
 from packages.bci_surgical_registry_rwe import audit_postapproval_rwe_registry
 from packages.bci_150_sesqui_cert import certify_150_tool_platform
+from packages.bci_somatosensory_icms import verify_s1_tactile_icms
+from packages.bci_opto_gene_safety import audit_opto_sono_gene_safety
+from packages.bci_neuromorphic_spike_asic import verify_neuromorphic_spike_asic
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -313,6 +316,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_home_caregiver_ops", "description": "MCP Tool #148: Audit IEC 60601-1-11 home healthcare readiness, caregiver donning burden, coil misalignment margin, and tele-BCI MTTR.", "category": "home_ops_v23"},
     {"name": "bci_audit_postapproval_rwe_registry", "description": "MCP Tool #149: Audit FDA Section 522 post-approval neurosurgical RWE registry 5-year retention, explant-free survival, SAE ratio, and UDI linkage.", "category": "rwe_522_v23"},
     {"name": "bci_certify_150_tool_platform", "description": "MCP Tool #150: Emit the SHA-256 signed NeuroForge OS v2.3 150-Tool Sesquicentennial Master Certificate across 142 packages, 51 routes, 15 startups, and 60 leaders.", "category": "sesqui_150_v23"},
+    {"name": "bci_verify_s1_tactile_icms", "description": "MCP Tool #151: Verify bidirectional S1 somatosensory ICMS tactile feedback charge (<=40 nC), grasp latency (<=35 ms), and M1 blanking coexistence.", "category": "s1_icms_v24"},
+    {"name": "bci_audit_opto_sono_gene_safety", "description": "MCP Tool #152: Audit optogenetic/sonogenetic AAV vector dose, DRG biodistribution, NAb exclusion, and photothermal safety.", "category": "opto_gene_v24"},
+    {"name": "bci_verify_neuromorphic_spike_asic", "description": "MCP Tool #153: Budget 1,024-65,536 ch event-driven neuromorphic spike-compression ASICs (>=100x compression, <=25 mW, >=92% F1).", "category": "neuromorphic_v24"},
 ]
 
 
@@ -1341,6 +1347,35 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         pas_report_delay_days=int(a.get("pas_report_delay_days", 12)),
     ),
     "bci_certify_150_tool_platform": lambda _a: certify_150_tool_platform(),
+    "bci_verify_s1_tactile_icms": lambda a: verify_s1_tactile_icms(
+        device_name=str(a.get("device_name", "TouchLink-Bidirectional")),
+        charge_per_phase_nc=float(a.get("charge_per_phase_nc", 16.0)),
+        multi_channel_charge_density_uc_cm2=float(a.get("multi_channel_charge_density_uc_cm2", 68.0)),
+        contact_to_s1_latency_ms=float(a.get("contact_to_s1_latency_ms", 18.5)),
+        m1_artifact_blanking_ms=float(a.get("m1_artifact_blanking_ms", 1.4)),
+        biomimetic_transient_encoding=bool(a.get("biomimetic_transient_encoding", True)),
+        s1_channels_active=int(a.get("s1_channels_active", 32)),
+    ),
+    "bci_audit_opto_sono_gene_safety": lambda a: audit_opto_sono_gene_safety(
+        program_name=str(a.get("program_name", "OptoSight-ChrimsonR")),
+        vector_serotype=str(a.get("vector_serotype", "AAV9-PHP.eB-CellSpecific")),
+        vector_dose_vg_per_hemisphere=float(a.get("vector_dose_vg_per_hemisphere", 2.5e12)),
+        off_target_biodistribution_pct=float(a.get("off_target_biodistribution_pct", 0.35)),
+        nab_exclusion_titer_ratio=int(a.get("nab_exclusion_titer_ratio", 5)),
+        optical_irradiance_mw_mm2=float(a.get("optical_irradiance_mw_mm2", 4.2)),
+        tissue_delta_t_c=float(a.get("tissue_delta_t_c", 0.75)),
+        immunosuppression_taper_defined=bool(a.get("immunosuppression_taper_defined", True)),
+    ),
+    "bci_verify_neuromorphic_spike_asic": lambda a: verify_neuromorphic_spike_asic(
+        asic_name=str(a.get("asic_name", "NeuroSpike-22nm-FDX")),
+        channel_count=int(a.get("channel_count", 2048)),
+        sample_rate_khz=float(a.get("sample_rate_khz", 30.0)),
+        adc_bits=int(a.get("adc_bits", 12)),
+        compression_ratio=float(a.get("compression_ratio", 240.0)),
+        power_uw_per_channel=float(a.get("power_uw_per_channel", 8.5)),
+        spike_f1_retention_pct=float(a.get("spike_f1_retention_pct", 95.4)),
+        fifo_drop_rate_pct=float(a.get("fifo_drop_rate_pct", 0.02)),
+    ),
 }
 
 
