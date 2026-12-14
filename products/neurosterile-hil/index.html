@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroSterile &amp; Battery Verification Bench · ISO 11135 &amp; 10-Yr Battery SaaS</title>
+  <style>
+    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
+    .wrap { max-width:1160px; margin:0 auto; }
+    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
+    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
+    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
+    .sub { color:var(--muted); max-width:780px; margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
+    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
+    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
+    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
+    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker">Standalone Production SaaS #23 · NeuroSterile &amp; Battery Verification Bench · Port 8323</div>
+      <h1>ISO 11135 Sterilization, ASTM F1980 &amp; 10-Yr Battery Aging Bench</h1>
+      <p class="sub">Built for implantable sterilization and reliability QA teams. Verify SAL 10^-6 terminal sterilization, ISO 10993-7 EtO/ECH residuals, ASTM F1980 shelf-life, and 10-year rechargeable Li-ion / solid-state battery SoH &amp; swelling with SHA-256 receipts.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Pre-Clinical QA Pro</h3>
+        <div class="price">$899 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">10 seats · ISO 11135 sterilization, ASTM F1980 &amp; 10-yr battery aging models.</p>
+        <button class="btn btn-primary" onclick="checkout('sterile_pro')">Start Pro Checkout (Stripe)</button>
+      </div>
+      <div class="card">
+        <h3>MedDevice QA Enterprise</h3>
+        <div class="price">$2,999 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">50 seats · Multi-SKU reliability dossiers, PostgreSQL RLS &amp; 21 CFR Part 11 logs.</p>
+        <button class="btn" onclick="checkout('sterile_enterprise')">Start Enterprise Checkout</button>
+      </div>
+      <div class="card">
+        <h3>Live Sterile &amp; Battery Runner</h3>
+        <label>Implant Device Name</label>
+        <input id="dev" value="VenoLink Stent-16" />
+        <div class="row">
+          <div><label>Shelf Life (mo)</label><input id="sh" type="number" value="24" /></div>
+          <div><label>Battery Years</label><input id="yrs" type="number" value="10" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="runSterile()">Run Sterilization + 10-Yr Battery Audit</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Signed Pre-Clinical QA Output &amp; Checkout Telemetry</h3>
+      <pre id="out">Authenticating sterilization &amp; battery bench...</pre>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroSterile &amp; Battery Verification Bench computes deterministic <em>in-silico</em> sterilization and battery-aging gates; accredited ISO 11135/11137 biological indicator runs and accelerated cell-aging tests remain mandatory.</div>
+  </div>
+  <script>
+    let tok = "";
+    async function init() {
+      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"sterile_live", actor:"qa@implantlab.io", role:"founder"})});
+      tok = (await r.json()).token;
+      await runSterile();
+    }
+    async function runSterile() {
+      const r = await fetch("/api/sterile/verify", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+        body:JSON.stringify({
+          device_name:document.getElementById("dev").value,
+          astm_f1980_shelf_life_months:Number(document.getElementById("sh").value || 24),
+          target_years:Number(document.getElementById("yrs").value || 10)
+        })
+      });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function checkout(plan_id) {
+      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"qa@implantlab.io"})});
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    init();
+  </script>
+</body>
+</html>

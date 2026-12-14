@@ -92,7 +92,7 @@ def _verify_product(slug: str, api_path: str, api_body: Dict[str, Any], pass_key
             # Extra Fleet Hub catalog check
             if slug == "fleet-hub":
                 st, cat = _req(port, "GET", "/api/fleet/catalog", headers={"Authorization": f"Bearer {tok['token']}"})
-                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 20
+                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 24
         finally:
             srv.shutdown()
             srv.server_close()
@@ -120,9 +120,13 @@ def main() -> None:
     _verify_product("neuroicu-critical", "/api/care/audit", {"device_name": "RapidEEG-ICU10", "setup_to_signal_minutes": 4.2, "nasa_tlx_score_0_100": 42.0}, "care_ready")
     _verify_product("neuroforensics-capa", "/api/forensics/audit", {"case_id": "EXPLANT-2026-009", "eis_impedance_drift_ratio": 1.45, "capa_age_days": 22}, "vigilance_clear")
     _verify_product("neuroos-interop", "/api/interop/certify", {"os_bridge_name": "NeuroForge-HID-P2731-Bridge", "hid_bridge_latency_ms": 8.2, "supported_os_targets": 4}, "interop_certified")
+    _verify_product("neurodrug-bbb", "/api/bbb/verify", {"device_name": "BarrierSonix-9", "mechanical_index_mi": 0.55, "test_retest_icc": 0.88}, "bbb_ready")
+    _verify_product("neurosleep-dream", "/api/sleep/verify", {"device_name": "BreatheSync-XII", "baseline_ahi": 34.0, "treated_ahi": 9.5}, "sleep_ready")
+    _verify_product("neurosterile-hil", "/api/sterile/verify", {"device_name": "VenoLink Stent-16", "astm_f1980_shelf_life_months": 24.0, "target_years": 10}, "preclin_ready")
+    _verify_product("neurochem-ecap", "/api/neurochem/verify", {"program_name": "DopaOpto-v2", "sensitivity_retention_90d_pct": 78.5, "optical_irradiance_mw_mm2": 4.2}, "translational_safe")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 20 standalone SaaS startups + Fleet Hub (21 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
+    print("[PASS] All 24 standalone SaaS startups + Fleet Hub (25 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
 
 
 if __name__ == "__main__":

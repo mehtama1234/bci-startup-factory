@@ -19,14 +19,14 @@ from products.fleet_ops_cli import audit_fleet_production_readiness, export_inve
 def main() -> None:
     audit = audit_fleet_production_readiness()
     assert audit["passed"] is True, f"Fleet ops audit failed: {audit['issues']}"
-    assert audit["verdict"] == "FLEET_21_PROD_READY"
-    assert audit["services_total"] == 21
-    assert audit["standalone_startups"] == 20
+    assert audit["verdict"] == "FLEET_25_PROD_READY"
+    assert audit["services_total"] == 25
+    assert audit["standalone_startups"] == 24
     assert len(audit["audit_sha256"]) == 64
 
     with tempfile.TemporaryDirectory() as tmp:
         pack = export_investor_pack(Path(tmp) / "pack")
-        assert pack["ok"] is True and pack["verdict"] == "FLEET_21_PROD_READY"
+        assert pack["ok"] is True and pack["verdict"] == "FLEET_25_PROD_READY"
         assert len(pack["pack_sha256"]) == 64
         for fname in ("holdings_manifest.json", "HOLDINGS_CATALOG.csv", "HOLDINGS_EXECUTIVE_MEMO.md"):
             assert (Path(tmp) / "pack" / fname).is_file()
@@ -48,7 +48,7 @@ def main() -> None:
             resp = conn.getresponse()
             data = json.loads(resp.read().decode("utf-8"))
             conn.close()
-            assert resp.status == 200 and data["verdict"] == "FLEET_21_PROD_READY" and data["services_total"] == 21
+            assert resp.status == 200 and data["verdict"] == "FLEET_25_PROD_READY" and data["services_total"] == 25
         finally:
             srv.shutdown()
             srv.server_close()

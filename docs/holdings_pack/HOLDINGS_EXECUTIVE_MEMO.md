@@ -1,8 +1,8 @@
 # NeuroForge Holdings — 20-Startup Neurotech SaaS Portfolio Memo
 
-- **Fleet Readiness Verdict**: `FLEET_21_PROD_READY` (`21` verified services)
-- **Pack SHA-256**: `804c6cd94f3057a1d0ad2571101a00591060a2c2412ff97baf2a4908790e0772`
-- **Scenario (8 Pro + 2 Ent / startup)**: `$237,200` MRR · `$2,846,400` ARR · `$28,464,000` implied value (`10.0x`)
+- **Fleet Readiness Verdict**: `FLEET_25_PROD_READY` (`25` verified services)
+- **Pack SHA-256**: `c9fdcf70e79d836cbb7084b237e1dbc75557d9d6ada7d2f5449ef7625792a500`
+- **Scenario (8 Pro + 2 Ent / startup)**: `$292,360` MRR · `$3,508,320` ARR · `$35,083,200` implied value (`10.0x`)
 
 | # | Startup | Port | Category | Pro / mo | Enterprise / mo | Primary API |
 | :-: | :--- | :-: | :--- | :-: | :-: | :--- |
@@ -26,5 +26,9 @@
 | 18 | **NeuroICU & Home Care Desk** | `8318` | Clinical Ops | `$699` | `$2,599` | `POST /api/care/audit` |
 | 19 | **NeuroForensics & Post-Market CAPA** | `8319` | Regulatory | `$799` | `$2,899` | `POST /api/forensics/audit` |
 | 20 | **NeuroOS Universal Interop Hub** | `8320` | Neural AI | `$599` | `$2,299` | `POST /api/interop/certify` |
+| 21 | **NeuroDrug BBB & CNS Delivery OS** | `8321` | Pharma & Bio | `$1,099` | `$3,799` | `POST /api/bbb/verify` |
+| 22 | **NeuroSleep, Apnea & REM Cloud** | `8322` | Clinical Devices | `$699` | `$2,499` | `POST /api/sleep/verify` |
+| 23 | **NeuroSterile & Battery Verification Bench** | `8323` | Hardware Safety | `$899` | `$2,999` | `POST /api/sterile/verify` |
+| 24 | **NeuroChem FSCV & Opto-Gene Safety OS** | `8324` | Pharma & Bio | `$999` | `$3,499` | `POST /api/neurochem/verify` |
 
 > **Truth-in-Evidence Charter**: Projected ARR/valuation figures are deterministic financial sensitivity scenarios; all 20 standalone products require live Stripe/JWT credentials and human regulatory/clinical sign-off.

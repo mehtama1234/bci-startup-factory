@@ -25,6 +25,10 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 18 | **NeuroICU & Home Care Desk** | `8318` | `POST /api/care/audit` | `$699` / `$2,599` mo | Rapid Bedside ICU EEG, Cognitive Load & Home Tele-BCI |
 | 19 | **NeuroForensics & Post-Market CAPA** | `8319` | `POST /api/forensics/audit` | `$799` / `$2,899` mo | Explant SEM/EIS Forensics & FDA Part 7 Recall CAPA |
 | 20 | **NeuroOS Universal Interop Hub** | `8320` | `POST /api/interop/certify` | `$599` / `$2,299` mo | IEEE P2731 Metadata, OS HID Bridge & Zero-Trust Sandbox |
+| 21 | **NeuroDrug BBB & CNS Delivery OS** | `8321` | `POST /api/bbb/verify` | `$1,099` / `$3,799` mo | Focused Ultrasound BBB Opening & CNS Pharma CDx |
+| 22 | **NeuroSleep, Apnea & REM Cloud** | `8322` | `POST /api/sleep/verify` | `$699` / `$2,499` mo | Hypoglossal Apnea Neurostim & REM Sleep BCI |
+| 23 | **NeuroSterile & Battery Verification** | `8323` | `POST /api/sterile/verify` | `$899` / `$2,999` mo | ISO 11135 Sterilization, ASTM F1980 & 10-Yr Battery |
+| 24 | **NeuroChem FSCV & Opto-Gene Safety** | `8324` | `POST /api/neurochem/verify` | `$999` / `$3,499` mo | Chronic FSCV Dopamine & AAV Opto/Sonogenetic Safety |
 
 ## Quick Launch
 

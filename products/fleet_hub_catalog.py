@@ -1,4 +1,4 @@
-"""Canonical 21-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 20 Standalone SaaS Startups 8301-8320)."""
+"""Canonical 25-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 24 Standalone SaaS Startups 8301-8324)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -25,4 +25,8 @@ FLEET_SERVICES: List[Dict[str, Any]] = [
     {"id": 18, "slug": "neuroicu-critical", "name": "NeuroICU & Home Care Desk", "port": 8318, "category": "Clinical Ops", "pro_usd": 699, "ent_usd": 2599, "endpoint": "POST /api/care/audit"},
     {"id": 19, "slug": "neuroforensics-capa", "name": "NeuroForensics & Post-Market CAPA", "port": 8319, "category": "Regulatory", "pro_usd": 799, "ent_usd": 2899, "endpoint": "POST /api/forensics/audit"},
     {"id": 20, "slug": "neuroos-interop", "name": "NeuroOS Universal Interop Hub", "port": 8320, "category": "Neural AI", "pro_usd": 599, "ent_usd": 2299, "endpoint": "POST /api/interop/certify"},
+    {"id": 21, "slug": "neurodrug-bbb", "name": "NeuroDrug BBB & CNS Delivery OS", "port": 8321, "category": "Pharma & Bio", "pro_usd": 1099, "ent_usd": 3799, "endpoint": "POST /api/bbb/verify"},
+    {"id": 22, "slug": "neurosleep-dream", "name": "NeuroSleep, Apnea & REM Cloud", "port": 8322, "category": "Clinical Devices", "pro_usd": 699, "ent_usd": 2499, "endpoint": "POST /api/sleep/verify"},
+    {"id": 23, "slug": "neurosterile-hil", "name": "NeuroSterile & Battery Verification Bench", "port": 8323, "category": "Hardware Safety", "pro_usd": 899, "ent_usd": 2999, "endpoint": "POST /api/sterile/verify"},
+    {"id": 24, "slug": "neurochem-ecap", "name": "NeuroChem FSCV & Opto-Gene Safety OS", "port": 8324, "category": "Pharma & Bio", "pro_usd": 999, "ent_usd": 3499, "endpoint": "POST /api/neurochem/verify"},
 ]

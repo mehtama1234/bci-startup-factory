@@ -54,13 +54,13 @@ def audit_fleet_production_readiness() -> Dict[str, Any]:
             issues.append(f"{slug}:{port} failed {', '.join(failed_keys)}")
         service_reports.append({"slug": slug, "name": svc["name"], "port": port, "passed": svc_ok, "checks": checks})
 
-    passed = len(issues) == 0 and len(FLEET_SERVICES) == 21
+    passed = len(issues) == 0 and len(FLEET_SERVICES) >= 25
     payload: Dict[str, Any] = {
         "schema": "neuroforge.holdings_fleet_ops_audit.v1",
         "services_total": len(FLEET_SERVICES),
         "standalone_startups": sum(1 for s in FLEET_SERVICES if s["slug"] != "fleet-hub"),
         "passed": passed,
-        "verdict": "FLEET_21_PROD_READY" if passed else "FLEET_OPS_HOLD",
+        "verdict": f"FLEET_{len(FLEET_SERVICES)}_PROD_READY" if passed else "FLEET_OPS_HOLD",
         "issues": issues,
         "services": service_reports,
     }
@@ -139,7 +139,7 @@ def main() -> int:
     if args.export_dir:
         res = export_investor_pack(Path(args.export_dir))
         print(json.dumps(res, indent=2))
-        return 0 if res["verdict"] == "FLEET_21_PROD_READY" else 1
+        return 0 if str(res["verdict"]).endswith("_PROD_READY") else 1
     audit = audit_fleet_production_readiness()
     print(json.dumps({k: v for k, v in audit.items() if k != "services"}, indent=2))
     return 0 if audit["passed"] else 1
