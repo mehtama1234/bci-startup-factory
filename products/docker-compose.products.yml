@@ -1,0 +1,112 @@
+# NeuroForge OS v4.0 — 7 Standalone Production Neurotech SaaS Startups
+# Run all 7 products together:
+#   docker compose -f products/docker-compose.products.yml up --build
+
+services:
+  neuroreg-copilot:
+    build:
+      context: ..
+      dockerfile: products/neuroreg-copilot/Dockerfile
+    ports:
+      - "8301:8301"
+    environment:
+      PORT: "8301"
+      SF_DATA_DIR: /data/neuroreg-copilot
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8301:-whsec_dev_neuroreg-copilot}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  signalqc-cloud:
+    build:
+      context: ..
+      dockerfile: products/signalqc-cloud/Dockerfile
+    ports:
+      - "8302:8302"
+    environment:
+      PORT: "8302"
+      SF_DATA_DIR: /data/signalqc-cloud
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8302:-whsec_dev_signalqc-cloud}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurovac-diligence:
+    build:
+      context: ..
+      dockerfile: products/neurovac-diligence/Dockerfile
+    ports:
+      - "8303:8303"
+    environment:
+      PORT: "8303"
+      SF_DATA_DIR: /data/neurovac-diligence
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8303:-whsec_dev_neurovac-diligence}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  venolink-clinical-suite:
+    build:
+      context: ..
+      dockerfile: products/venolink-clinical-suite/Dockerfile
+    ports:
+      - "8304:8304"
+    environment:
+      PORT: "8304"
+      SF_DATA_DIR: /data/venolink-clinical-suite
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8304:-whsec_dev_venolink-clinical-suite}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurotrial-ops:
+    build:
+      context: ..
+      dockerfile: products/neurotrial-ops/Dockerfile
+    ports:
+      - "8305:8305"
+    environment:
+      PORT: "8305"
+      SF_DATA_DIR: /data/neurotrial-ops
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8305:-whsec_dev_neurotrial-ops}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurosafety-bench:
+    build:
+      context: ..
+      dockerfile: products/neurosafety-bench/Dockerfile
+    ports:
+      - "8306:8306"
+    environment:
+      PORT: "8306"
+      SF_DATA_DIR: /data/neurosafety-bench
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8306:-whsec_dev_neurosafety-bench}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurodecoder-cloud:
+    build:
+      context: ..
+      dockerfile: products/neurodecoder-cloud/Dockerfile
+    ports:
+      - "8307:8307"
+    environment:
+      PORT: "8307"
+      SF_DATA_DIR: /data/neurodecoder-cloud
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8307:-whsec_dev_neurodecoder-cloud}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+volumes:
+  neuroforge_products_data:

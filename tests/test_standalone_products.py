@@ -1,4 +1,4 @@
-"""End-to-End Verification Suite for All 6 Standalone Market-Ready NeuroForge SaaS Products."""
+"""End-to-End Verification Suite for All 7 Standalone Market-Ready NeuroForge SaaS Products."""
 from __future__ import annotations
 
 import hashlib
@@ -81,6 +81,14 @@ def _verify_product(slug: str, api_path: str, api_body: Dict[str, Any], pass_key
 
             st, usg = _req(port, "GET", "/api/usage", headers={"Authorization": f"Bearer {tok['token']}"})
             assert st == 200 and usg["usage"]["total_units"] == 1
+
+            # Extra NeuroDecoder Cloud PCCP Model Card & History endpoints
+            if slug == "neurodecoder-cloud":
+                st, hist = _req(port, "GET", "/api/decoder/history", headers={"Authorization": f"Bearer {tok['token']}"})
+                assert st == 200 and hist["ok"] is True and hist["count"] >= 1
+                st, card = _req(port, "GET", "/api/decoder/export-card", headers={"Authorization": f"Bearer {tok['token']}"})
+                assert st == 200 and card["ok"] is True and len(card["model_card_sha256"]) == 64
+                assert card["model_card"]["pccp_release_gate"] == "PASS"
         finally:
             srv.shutdown()
             srv.server_close()
@@ -93,7 +101,10 @@ def main() -> None:
     _verify_product("venolink-clinical-suite", "/api/venolink/verify", {}, "clinical_ready")
     _verify_product("neurotrial-ops", "/api/trial/orchestrate", {"trial_name": "VenoLink Pivotal IDE", "target_enrollment": 40, "clinical_sites": 8}, "trial_ready")
     _verify_product("neurosafety-bench", "/api/safety/verify", {"device_name": "SpikeLink-1024", "field_strength_tesla": 3.0, "conductor_material": "MP35N_COIL"}, "hardware_safe")
-    print("[PASS] All 6 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine & Usage Metering)!")
+    _verify_product("neurodecoder-cloud", "/api/decoder/benchmark", {"model_name": "NeuroForge-NFM-v3", "neural_snr_db": 14.5, "edge_latency_ms": 18.0}, "decoder_ready")
+    assert (ROOT / "products" / "docker-compose.products.yml").is_file()
+    assert (ROOT / "products" / "README.md").is_file()
+    print("[PASS] All 7 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
 
 
 if __name__ == "__main__":

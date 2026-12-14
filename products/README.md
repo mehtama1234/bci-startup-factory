@@ -1,0 +1,32 @@
+# NeuroForge OS — Standalone Production Neurotech SaaS Portfolio (`products/`)
+
+Seven zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products built on `products/_shared_saas.py` (HS256 JWT auth, RBAC, tenant-isolated SQLite WAL, usage metering, HMAC-SHA256 Stripe webhook verification, hardened security headers, non-root `Dockerfile`, and one-click `render.yaml`).
+
+| # | Product | Port | Primary API | Pricing Tiers | Core Market |
+| :-: | :--- | :-: | :--- | :--- | :--- |
+| 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | FDA 524B Cyber RTA, ISO 10993 & eSTAR RegOps |
+| 2 | **SignalQC Cloud** | `8302` | `POST /api/qc/analyze` | `$399` / `$1,499` mo | Clinical EEG/EDF QC, BIDS/NWB Drift & CNS Pharma CDx |
+| 3 | **NeuroVAC & Diligence Desk** | `8303` | `POST /api/diligence/evaluate` | `$599` / `$2,499` mo | Medtech VC FIH Risk, Hospital MS-DRG/NTAP ROI & Runway |
+| 4 | **VenoLink Clinical Suite** | `8304` | `POST /api/venolink/verify` | `$999` / `$3,999` mo | Flagship Endovascular Stent-16 Portal & Pre-IDE Kit |
+| 5 | **NeuroTrial Ops** | `8305` | `POST /api/trial/orchestrate` | `$799` / `$2,999` mo | Multi-Center Enrollment, CT.gov PRS & FDA 522 RWE |
+| 6 | **NeuroSafety Bench** | `8306` | `POST /api/safety/verify` | `$699` / `$2,499` mo | MRI RF Heating, 10-Yr Lead Fatigue & Wireless Thermal |
+| 7 | **NeuroDecoder Cloud** | `8307` | `POST /api/decoder/benchmark` (+ `/history`, `/export-card`) | `$899` / `$3,499` mo | Real-Time Decoder, Continual PCCP, Speech WER & NFM Zero-Shot |
+
+## Quick Launch
+
+Run any single startup locally:
+```powershell
+python products/neurodecoder-cloud/server.py
+```
+
+Or launch all 7 standalone SaaS startups together with Docker Compose:
+```powershell
+docker compose -f products/docker-compose.products.yml up --build
+```
+
+Verify all 7 products end-to-end:
+```powershell
+python tests/test_standalone_products.py
+```
+
+> **Truth-in-Evidence Charter**: All regulatory, clinical, physics, signal-QC, and financial outputs are deterministic *in-silico* engineering and operational models—not FDA clearance or clinical efficacy claims. Connect live `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `JWT_SECRET` environment variables before accepting real payments.
