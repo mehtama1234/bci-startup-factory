@@ -1,4 +1,4 @@
-"""End-to-End Verification Suite for All 7 Standalone Market-Ready NeuroForge SaaS Products."""
+"""End-to-End Verification Suite for All 10 Standalone Market-Ready NeuroForge SaaS Products."""
 from __future__ import annotations
 
 import hashlib
@@ -102,9 +102,12 @@ def main() -> None:
     _verify_product("neurotrial-ops", "/api/trial/orchestrate", {"trial_name": "VenoLink Pivotal IDE", "target_enrollment": 40, "clinical_sites": 8}, "trial_ready")
     _verify_product("neurosafety-bench", "/api/safety/verify", {"device_name": "SpikeLink-1024", "field_strength_tesla": 3.0, "conductor_material": "MP35N_COIL"}, "hardware_safe")
     _verify_product("neurodecoder-cloud", "/api/decoder/benchmark", {"model_name": "NeuroForge-NFM-v3", "neural_snr_db": 14.5, "edge_latency_ms": 18.0}, "decoder_ready")
+    _verify_product("neurofab-yield", "/api/fab/release", {"lot_id": "WAFER-PI-2026-042", "device_name": "SpikeLink-2048", "channel_count": 2048}, "lot_release_ready")
+    _verify_product("neuroreimburse-pro", "/api/reimburse/model", {"device_name": "VenoLink Stent-16", "device_asp_usd": 34000, "ms_drg_base_payment_usd": 42000}, "market_access_ready")
+    _verify_product("neuroethics-shield", "/api/ethics/audit", {"product_name": "VoxStream Speech BCI", "implanted_patients": 40, "escrow_reserve_usd": 2400000}, "governance_compliant")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 7 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
+    print("[PASS] All 10 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
 
 
 if __name__ == "__main__":

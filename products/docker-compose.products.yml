@@ -1,5 +1,5 @@
-# NeuroForge OS v4.0 — 7 Standalone Production Neurotech SaaS Startups
-# Run all 7 products together:
+# NeuroForge OS v4.0 — 10 Standalone Production Neurotech SaaS Startups
+# Run all 10 products together:
 #   docker compose -f products/docker-compose.products.yml up --build
 
 services:
@@ -104,6 +104,51 @@ services:
       SF_DATA_DIR: /data/neurodecoder-cloud
       JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
       STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8307:-whsec_dev_neurodecoder-cloud}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurofab-yield:
+    build:
+      context: ..
+      dockerfile: products/neurofab-yield/Dockerfile
+    ports:
+      - "8308:8308"
+    environment:
+      PORT: "8308"
+      SF_DATA_DIR: /data/neurofab-yield
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8308:-whsec_dev_neurofab-yield}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neuroreimburse-pro:
+    build:
+      context: ..
+      dockerfile: products/neuroreimburse-pro/Dockerfile
+    ports:
+      - "8309:8309"
+    environment:
+      PORT: "8309"
+      SF_DATA_DIR: /data/neuroreimburse-pro
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8309:-whsec_dev_neuroreimburse-pro}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neuroethics-shield:
+    build:
+      context: ..
+      dockerfile: products/neuroethics-shield/Dockerfile
+    ports:
+      - "8310:8310"
+    environment:
+      PORT: "8310"
+      SF_DATA_DIR: /data/neuroethics-shield
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8310:-whsec_dev_neuroethics-shield}"
     volumes:
       - neuroforge_products_data:/data
     restart: unless-stopped
