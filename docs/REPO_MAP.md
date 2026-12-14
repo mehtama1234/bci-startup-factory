@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `173` Layer 3 BCI packages · `183` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `176` Layer 3 BCI packages · `186` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -17,6 +17,7 @@
 - `packages/bci_benchmarks/` — `metrics.py`
 - `packages/bci_bids_drift_cal/` — `bids_drift.py`
 - `packages/bci_boardroom_diligence/` — `memo.py`
+- `packages/bci_brain_organoid_biocompute/` — `organoid_mea.py`
 - `packages/bci_century_certifier/` — `century.py`
 - `packages/bci_certifier/` — `release_certifier.py`, `semantic_governance.py`
 - `packages/bci_chronic_pain_closedloop/` — `pain_bci.py`
@@ -47,6 +48,7 @@
 - `packages/bci_edf_nwb_parser/` — `parser.py`
 - `packages/bci_edge_ai/` — `nfm_quantizer.py`
 - `packages/bci_emc_iec60601/` — `emc.py`
+- `packages/bci_emg_wrist_wearable/` — `semg_wrist.py`
 - `packages/bci_endovascular/` — `stentrode_gate.py`
 - `packages/bci_epidural_spinal_gait/` — `ees_gait.py`
 - `packages/bci_ethics/` — `neurorights.py`
@@ -100,6 +102,7 @@
 - `packages/bci_opm_meg/` — `opm_sensor_gate.py`
 - `packages/bci_optimizer/` — `pareto.py`
 - `packages/bci_opto_gene_safety/` — `opto_gene.py`
+- `packages/bci_optrode_photonics/` — `optrode_photonics.py`
 - `packages/bci_or_human_factors/` — `workflow.py`
 - `packages/bci_orchestrator/` — `master_foundry.py`
 - `packages/bci_os_accessibility/` — `accessibility.py`
@@ -179,7 +182,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 183 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 186 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -366,6 +369,9 @@
 | 181 | `bci_verify_v1_cortical_vision` | `v1_vision_v37` | MCP Tool #181: Verify V1 visual cortex phosphene count (>=60), <=16 sync channels, >=20 Hz refresh, and after-discharge seizure guard. |
 | 182 | `bci_verify_bci_wheelchair_safety` | `wheelchair_v37` | MCP Tool #182: Audit ISO 7176 shared-autonomy BCI wheelchair braking (<=250 ms), >=0.35 m LiDAR clearance, and cliff cutoff. |
 | 183 | `bci_audit_pharma_biomarker_cdx` | `pharma_cdx_v37` | MCP Tool #183: Qualify CNS pharma Phase II/III EEG/MEG/fNIRS companion biomarkers (ICC >=0.80, CV <=8%, >=1.5x enrichment lift). |
+| 184 | `bci_verify_optrode_photonics` | `optrode_v38` | MCP Tool #184: Verify silicon-photonics optrode waveguide loss (<=3.5 dB/cm), micro-LED WPE (>=12%), and <=1.5 C photothermal rise. |
+| 185 | `bci_audit_organoid_wetware_mea` | `organoid_v38` | MCP Tool #185: Audit living brain organoid wetware MEA perfusion oxygenation (>=40 mmHg), <=10% necrosis, and ISSCR ethics. |
+| 186 | `bci_verify_semg_wrist_bci` | `semg_wrist_v38` | MCP Tool #186: Verify high-density wrist sEMG gesture accuracy (>=94%), <=30 ms latency, <=4% sweat drift, and >=16 h battery. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

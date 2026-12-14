@@ -190,6 +190,9 @@ from packages.bci_v36_180_milestone import certify_180_tool_platform
 from packages.bci_v1_cortical_vision_safety import verify_v1_cortical_vision
 from packages.bci_wheelchair_mobility_safety import verify_bci_wheelchair_safety
 from packages.bci_pharma_companion_biomarker import audit_pharma_biomarker_cdx
+from packages.bci_optrode_photonics import verify_optrode_photonics
+from packages.bci_brain_organoid_biocompute import audit_organoid_wetware_mea
+from packages.bci_emg_wrist_wearable import verify_semg_wrist_bci
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -377,6 +380,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_v1_cortical_vision", "description": "MCP Tool #181: Verify V1 visual cortex phosphene count (>=60), <=16 sync channels, >=20 Hz refresh, and after-discharge seizure guard.", "category": "v1_vision_v37"},
     {"name": "bci_verify_bci_wheelchair_safety", "description": "MCP Tool #182: Audit ISO 7176 shared-autonomy BCI wheelchair braking (<=250 ms), >=0.35 m LiDAR clearance, and cliff cutoff.", "category": "wheelchair_v37"},
     {"name": "bci_audit_pharma_biomarker_cdx", "description": "MCP Tool #183: Qualify CNS pharma Phase II/III EEG/MEG/fNIRS companion biomarkers (ICC >=0.80, CV <=8%, >=1.5x enrichment lift).", "category": "pharma_cdx_v37"},
+    {"name": "bci_verify_optrode_photonics", "description": "MCP Tool #184: Verify silicon-photonics optrode waveguide loss (<=3.5 dB/cm), micro-LED WPE (>=12%), and <=1.5 C photothermal rise.", "category": "optrode_v38"},
+    {"name": "bci_audit_organoid_wetware_mea", "description": "MCP Tool #185: Audit living brain organoid wetware MEA perfusion oxygenation (>=40 mmHg), <=10% necrosis, and ISSCR ethics.", "category": "organoid_v38"},
+    {"name": "bci_verify_semg_wrist_bci", "description": "MCP Tool #186: Verify high-density wrist sEMG gesture accuracy (>=94%), <=30 ms latency, <=4% sweat drift, and >=16 h battery.", "category": "semg_wrist_v38"},
 ]
 
 
@@ -1649,6 +1655,29 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         usable_epoch_qc_pct=float(a.get("usable_epoch_qc_pct", 97.2)),
         effect_size_enrichment_lift_x=float(a.get("effect_size_enrichment_lift_x", 1.85)),
         part11_blinded_central_qc=bool(a.get("part11_blinded_central_qc", True)),
+    ),
+    "bci_verify_optrode_photonics": lambda a: verify_optrode_photonics(
+        probe_name=str(a.get("probe_name", "SiN-Optrode-64")),
+        waveguide_loss_db_per_cm=float(a.get("waveguide_loss_db_per_cm", 1.8)),
+        microled_wpe_pct=float(a.get("microled_wpe_pct", 18.5)),
+        peak_tissue_delta_t_c=float(a.get("peak_tissue_delta_t_c", 0.82)),
+        optical_crosstalk_db=float(a.get("optical_crosstalk_db", -26.5)),
+    ),
+    "bci_audit_organoid_wetware_mea": lambda a: audit_organoid_wetware_mea(
+        platform_name=str(a.get("platform_name", "BioCompute-Organoid-MEA64")),
+        perfusion_po2_mmhg=float(a.get("perfusion_po2_mmhg", 54.0)),
+        necrotic_core_pct=float(a.get("necrotic_core_pct", 4.2)),
+        viable_firing_days=int(a.get("viable_firing_days", 60)),
+        closed_loop_latency_ms=float(a.get("closed_loop_latency_ms", 22.0)),
+        isscr_ethics_and_ipsc_consent=bool(a.get("isscr_ethics_and_ipsc_consent", True)),
+    ),
+    "bci_verify_semg_wrist_bci": lambda a: verify_semg_wrist_bci(
+        band_name=str(a.get("band_name", "PulseBand-sEMG-16")),
+        gesture_accuracy_pct=float(a.get("gesture_accuracy_pct", 96.4)),
+        gesture_to_os_latency_ms=float(a.get("gesture_to_os_latency_ms", 18.0)),
+        sweat_drift_acc_drop_pct=float(a.get("sweat_drift_acc_drop_pct", 2.1)),
+        battery_runtime_hours=float(a.get("battery_runtime_hours", 20.0)),
+        dry_electrode_skin_safe=bool(a.get("dry_electrode_skin_safe", True)),
     ),
 }
 
