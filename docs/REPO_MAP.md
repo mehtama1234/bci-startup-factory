@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `176` Layer 3 BCI packages · `186` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `179` Layer 3 BCI packages · `188` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -121,6 +121,7 @@
 - `packages/bci_postmarket_capas/` — `capa.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_prod_auth/` — `auth.py`
+- `packages/bci_prod_guard/` — `guard.py`
 - `packages/bci_psych_biomarker_dbs/` — `psych_dbs.py`
 - `packages/bci_qa/` — `portal_auditor.py`
 - `packages/bci_rapid_icu_eeg/` — `icu_eeg.py`
@@ -153,6 +154,7 @@
 - `packages/bci_spinal/` — `epidural_bridge_gate.py`
 - `packages/bci_spintronics_meg_opm/` — `opm_meg.py`
 - `packages/bci_sterilization_val/` — `sterile.py`
+- `packages/bci_storage/` — `store.py`
 - `packages/bci_stroke_neuroplasticity/` — `stroke_plasticity.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
@@ -171,6 +173,7 @@
 - `packages/bci_v33_170_milestone/` — `milestone_170.py`
 - `packages/bci_v36_180_milestone/` — `milestone_180.py`
 - `packages/bci_v3_northstar_cert/` — `v3_cert.py`
+- `packages/bci_v4_prod_cert/` — `v4_prod_cert.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_venture_cap_table_diligence/` — `venture_runway.py`
 - `packages/bci_vr_neurorehab/` — `vr_rehab.py`
@@ -182,7 +185,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 186 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 188 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -372,6 +375,8 @@
 | 184 | `bci_verify_optrode_photonics` | `optrode_v38` | MCP Tool #184: Verify silicon-photonics optrode waveguide loss (<=3.5 dB/cm), micro-LED WPE (>=12%), and <=1.5 C photothermal rise. |
 | 185 | `bci_audit_organoid_wetware_mea` | `organoid_v38` | MCP Tool #185: Audit living brain organoid wetware MEA perfusion oxygenation (>=40 mmHg), <=10% necrosis, and ISSCR ethics. |
 | 186 | `bci_verify_semg_wrist_bci` | `semg_wrist_v38` | MCP Tool #186: Verify high-density wrist sEMG gesture accuracy (>=94%), <=30 ms latency, <=4% sweat drift, and >=16 h battery. |
+| 187 | `bci_audit_prod_saas_readiness` | `prod_saas_v4` | MCP Tool #187: Audit all 5 NeuroForge OS v4.0 production SaaS pillars (modular WSGI, SQLite/PG RLS storage, RBAC/JWT, /workspace-v4, K8s/Nginx). |
+| 188 | `bci_certify_v4_prod_platform` | `prod_saas_v4` | MCP Tool #188: Emit the SHA-256 signed NeuroForge OS v4.0 Production Modular Scalable SaaS Certificate (179 packages, 188 tools, 63 routes). |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

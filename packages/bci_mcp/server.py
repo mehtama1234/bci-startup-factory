@@ -193,6 +193,7 @@ from packages.bci_pharma_companion_biomarker import audit_pharma_biomarker_cdx
 from packages.bci_optrode_photonics import verify_optrode_photonics
 from packages.bci_brain_organoid_biocompute import audit_organoid_wetware_mea
 from packages.bci_emg_wrist_wearable import verify_semg_wrist_bci
+from packages.bci_v4_prod_cert import audit_prod_saas_readiness, certify_v4_prod_platform
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -383,6 +384,8 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_optrode_photonics", "description": "MCP Tool #184: Verify silicon-photonics optrode waveguide loss (<=3.5 dB/cm), micro-LED WPE (>=12%), and <=1.5 C photothermal rise.", "category": "optrode_v38"},
     {"name": "bci_audit_organoid_wetware_mea", "description": "MCP Tool #185: Audit living brain organoid wetware MEA perfusion oxygenation (>=40 mmHg), <=10% necrosis, and ISSCR ethics.", "category": "organoid_v38"},
     {"name": "bci_verify_semg_wrist_bci", "description": "MCP Tool #186: Verify high-density wrist sEMG gesture accuracy (>=94%), <=30 ms latency, <=4% sweat drift, and >=16 h battery.", "category": "semg_wrist_v38"},
+    {"name": "bci_audit_prod_saas_readiness", "description": "MCP Tool #187: Audit all 5 NeuroForge OS v4.0 production SaaS pillars (modular WSGI, SQLite/PG RLS storage, RBAC/JWT, /workspace-v4, K8s/Nginx).", "category": "prod_saas_v4"},
+    {"name": "bci_certify_v4_prod_platform", "description": "MCP Tool #188: Emit the SHA-256 signed NeuroForge OS v4.0 Production Modular Scalable SaaS Certificate (179 packages, 188 tools, 63 routes).", "category": "prod_saas_v4"},
 ]
 
 
@@ -1679,6 +1682,8 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         battery_runtime_hours=float(a.get("battery_runtime_hours", 20.0)),
         dry_electrode_skin_safe=bool(a.get("dry_electrode_skin_safe", True)),
     ),
+    "bci_audit_prod_saas_readiness": lambda _a: audit_prod_saas_readiness(),
+    "bci_certify_v4_prod_platform": lambda _a: certify_v4_prod_platform(),
 }
 
 

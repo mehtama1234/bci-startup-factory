@@ -24,6 +24,7 @@ from packages.bci_150_sesqui_cert import certify_150_tool_platform
 from packages.bci_v3_northstar_cert import certify_v3_160_tool_northstar
 from packages.bci_v33_170_milestone import certify_170_tool_platform
 from packages.bci_v36_180_milestone import certify_180_tool_platform
+from packages.bci_v4_prod_cert import certify_v4_prod_platform
 
 
 def run_platform_doctor() -> Dict[str, Any]:
@@ -39,12 +40,13 @@ def run_platform_doctor() -> Dict[str, Any]:
     cap160 = certify_v3_160_tool_northstar()
     cap170 = certify_170_tool_platform()
     cap180 = certify_180_tool_platform()
+    cap_v4 = certify_v4_prod_platform()
     has_pyproject = (ROOT / "pyproject.toml").is_file()
 
     checks = {
         "python_3_11_plus": sys.version_info >= (3, 11),
-        "mcp_tools_ge_186": len(MCP_TOOL_SPECS) >= 186,
-        "bci_packages_ge_176": len(bci_pkgs) >= 176,
+        "mcp_tools_ge_188": len(MCP_TOOL_SPECS) >= 188,
+        "bci_packages_ge_179": len(bci_pkgs) >= 179,
         "flagship_startups_ge_15": len(startups) >= 15,
         "fleet_30_probe_bench_pass": bench["all_gates_verified"],
         "portal_zero_drift_qa_pass": qa["passed"],
@@ -54,6 +56,7 @@ def run_platform_doctor() -> Dict[str, Any]:
         "v3_northstar_160_certified": cap160["certified"],
         "v33_170_milestone_certified": cap170["certified"],
         "v36_180_milestone_certified": cap180["certified"],
+        "v4_prod_saas_certified": cap_v4["certified"],
     }
     healthy = all(checks.values())
     return {
@@ -74,6 +77,7 @@ def run_platform_doctor() -> Dict[str, Any]:
         "v3_northstar_160_sha256": cap160["certificate_sha256"],
         "v33_170_sha256": cap170["certificate_sha256"],
         "v36_180_sha256": cap180["certificate_sha256"],
+        "v4_prod_sha256": cap_v4["certificate_sha256"],
     }
 
 

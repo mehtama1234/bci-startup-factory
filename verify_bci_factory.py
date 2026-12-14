@@ -9,7 +9,11 @@ FACTORY_ROOT = Path(__file__).resolve().parent
 
 
 def main() -> int:
-    suites = [FACTORY_ROOT / "tests" / "test_bci_factory_bench.py", FACTORY_ROOT / "tests" / "test_s2s_ux.py"]
+    suites = [
+        FACTORY_ROOT / "tests" / "test_bci_factory_bench.py",
+        FACTORY_ROOT / "tests" / "test_prod_scale_and_security.py",
+        FACTORY_ROOT / "tests" / "test_s2s_ux.py",
+    ]
     apps_dir = FACTORY_ROOT / "apps"
     for app_dir in sorted(apps_dir.iterdir(), key=lambda p: p.name):
         tfile = app_dir / "test_app.py"

@@ -34,7 +34,9 @@ from packages.bci_redteam import run_adversarial_bci_redteam
 from packages.bci_prod_auth import MetricsRegistry, TenantAuthStore, TokenBucketRateLimiter
 from packages.bci_compute_jobs import ComputeJobQueue
 from packages.bci_fda_estar_export import generate_fda_estar_manifest
+from packages.bci_storage import SQLiteProjectStore
 from packages.kernel import RawResponse, TenantContext
+from server import V1ApiRouter, build_security_headers, make_request_id
 from s2s import site as s2s_site
 
 
@@ -185,11 +187,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 176 Layer 3 BCI Packages (186 MCP Tools North Star v3.8 Optrode/Organoid/Wrist sEMG, 62 Live HTML Routes, 60 Leaders, 15 Startups).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 179 Layer 3 BCI Packages (188 MCP Tools NeuroForge OS v4.0 Production Modular SaaS, /api/v1/*, WSGI+K8s, 63 Live HTML Routes, 60 Leaders, 15 Startups).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/workspace-v4">v4.0 Production SaaS Founder Workspace (/api/v1)</a>
       <a class="primary" href="/bci-ops/northstar-v38">v3.8 Optrode Photonics, Organoid MEA &amp; Wrist sEMG</a>
       <a class="primary" href="/bci-ops/northstar-v37">v3.7 V1 Cortical Vision, Wheelchair Safety &amp; Pharma CDx</a>
       <a class="primary" href="/bci-ops/northstar-v36-180">v3.6 Route #60 · 180-Tool Milestone (SWS / Pain / Wireless Charging)</a>
@@ -212,7 +215,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a class="primary" href="/bci-ops/risk-decoder-v2">v2.0 Monte Carlo Risk &amp; Fitts Decoder</a>
       <a class="primary" href="/bci-ops/codesign-v2">v2.0 Coupled Physics-to-P&amp;L Co-Design</a>
       <a class="primary" href="/bci-ops/audit-warroom">Safety Stress-Test &amp; EU MDR War Room</a>
-      <a class="primary" href="/bci-ops/mcp-explorer">186-Tool MCP Explorer &amp; eSTAR</a>
+      <a class="primary" href="/bci-ops/mcp-explorer">188-Tool MCP Explorer &amp; eSTAR</a>
       <a class="primary" href="/bci-ops/launchpad">Founder Launchpad &amp; 15-Startup Arena</a>
       <a class="primary" href="/bci-ops/wave6-galaxy">60-Company Galaxy (110 Pkgs · 118 Tools)</a>
       <a class="primary" href="/bci-ops/wave5-universe">50-Company Universe (104 Pkgs · 112 Tools)</a>
@@ -253,7 +256,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (186 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (188 BCI MCP Tools)</a>
       <a href="/api/doctor">/api/doctor</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
@@ -272,6 +275,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
     papercuts = PaperCutLedger(store_path=data_dir / "papercuts.json")
     auth_store = TenantAuthStore(db_path=data_dir / "auth.sqlite3")
     job_queue = ComputeJobQueue(db_path=data_dir / "jobs.sqlite3", workspace_root=data_dir / "workspaces")
+    v4_store = SQLiteProjectStore(db_path=data_dir / "v4_projects.sqlite3")
+    v1_router = V1ApiRouter(store=v4_store)
     rate_limiter = TokenBucketRateLimiter(requests_per_minute=int(os.environ.get("NEUROFORGE_RATE_LIMIT_RPM", "600")))
     metrics = MetricsRegistry()
     cors_origin = os.environ.get("NEUROFORGE_CORS_ORIGINS", "*")
@@ -344,6 +349,22 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             if method == "GET" and path == "/":
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
+
+            # NeuroForge OS v4.0 Modular /api/v1/* Production Router (JWT, RBAC, Tenant Isolation, Metering)
+            if path.startswith("/api/v1/"):
+                req_id = make_request_id(self.headers.get("X-Request-Id", ""))
+                hdr_map = {k: v for k, v in self.headers.items()}
+                v1_res = v1_router.dispatch(method, path, hdr_map, body_dict)
+                if v1_res is not None:
+                    v1_st, v1_data = v1_res
+                    self._send_json(v1_st, v1_data, build_security_headers(req_id, cors_origin))
+                    return
+
+            if method == "GET" and path == "/workspace-v4":
+                w4_file = FACTORY_ROOT / "docs" / "WORKSPACE_V4.html"
+                if w4_file.is_file():
+                    self._send_bytes(200, w4_file.read_bytes(), "text/html; charset=utf-8")
+                    return
 
             # S2S startup sheets: one page per startup, generated from visions/ and apps/ at request time
             if method == "GET" and (path == "/s2s" or path.startswith("/s2s/")):
@@ -2523,7 +2544,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
         def log_message(self, format: str, *args: Any) -> None:
             return
 
-    server = ThreadingHTTPServer((host, port), GatewayHandler)
+    class _ProdHTTPServer(ThreadingHTTPServer):
+        request_queue_size = 64
+        daemon_threads = True
+
+    server = _ProdHTTPServer((host, port), GatewayHandler)
     _orig_close = server.server_close
 
     def _close_all() -> None:
@@ -2533,6 +2558,10 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             pass
         try:
             job_queue.close()
+        except Exception:
+            pass
+        try:
+            v4_store.close()
         except Exception:
             pass
         for entry in fleet.values():
