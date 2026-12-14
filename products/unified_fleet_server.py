@@ -107,6 +107,32 @@ def build_unified_fleet_server(
                 self._send_json(200, {"status": "ok", "mode": "unified_fleet_21", "services": len(mounted), "ts": round(time.time(), 3)}, req_id)
                 return
 
+            if method == "GET" and full_path == "/openapi.json":
+                spec_path = PRODUCTS_DIR / "openapi.holdings.json"
+                if spec_path.is_file():
+                    self._send_json(200, json.loads(spec_path.read_text(encoding="utf-8")), req_id)
+                else:
+                    self._send_json(404, {"ok": False, "error": "openapi_not_generated"}, req_id)
+                return
+
+            if method == "GET" and full_path == "/docs":
+                docs_html = (
+                    "<!doctype html><html><head><meta charset='utf-8'><title>NeuroForge Holdings API Docs (OpenAPI 3.1)</title>"
+                    "<style>body{margin:0;background:#f3ede2;color:#2b2622;font-family:Inter,sans-serif;padding:28px 22px;}"
+                    ".wrap{max-width:1100px;margin:0 auto;}h1{font-family:Newsreader,Georgia,serif;color:#9a4a22;}"
+                    ".ep{background:#fbf7f0;border:1px solid #d8cfc0;border-radius:8px;padding:10px 14px;margin:8px 0;font-family:monospace;font-size:12.5px;}"
+                    ".m{display:inline-block;padding:2px 7px;border-radius:4px;background:#9a4a22;color:#fbf7f0;font-weight:700;margin-right:8px;}</style></head>"
+                    "<body><div class='wrap'><h1>NeuroForge Holdings — 40-Startup OpenAPI 3.1 Explorer</h1>"
+                    "<p><a href='/'>← Fleet Hub</a> · <a href='/openapi.json'>Raw OpenAPI 3.1 JSON</a></p><div id='list'>Loading OpenAPI 3.1 spec...</div></div>"
+                    "<script>fetch('/openapi.json').then(r=>r.json()).then(spec=>{"
+                    "const el=document.getElementById('list');let html='';"
+                    "for(const [p,ops] of Object.entries(spec.paths||{})){"
+                    "for(const [m,info] of Object.entries(ops)){html+=`<div class='ep'><span class='m'>${m.toUpperCase()}</span><b>${p}</b> — ${info.summary||''}</div>`;}}"
+                    "el.innerHTML=html;});</script></body></html>"
+                )
+                self._send_html(200, docs_html.encode("utf-8"), req_id)
+                return
+
             slug, path, prefix = self._resolve_target(full_path)
             target = mounted.get(slug)
             if target is None:
