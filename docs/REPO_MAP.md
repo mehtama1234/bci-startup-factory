@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `154` Layer 3 BCI packages · `163` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `157` Layer 3 BCI packages · `166` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -99,6 +99,7 @@
 - `packages/bci_patent_pack/` — `claim_builder.py`
 - `packages/bci_payer/` — `heor.py`
 - `packages/bci_pediatric/` — `pediatric_safety.py`
+- `packages/bci_pediatric_epilepsy_rns/` — `pediatric_rns.py`
 - `packages/bci_pharma_biomarker/` — `biomarker.py`
 - `packages/bci_physics/` — `bioheat.py`, `biohybrid_gate.py`, `cmos_afe.py`, `ecog_surface.py`, `optical_dtof.py`, `retinal_pv.py`, `stim_safety.py`, `tfus_acoustics.py`
 - `packages/bci_pipeline/` — `venture_orchestrator.py`
@@ -137,6 +138,7 @@
 - `packages/bci_speech_phoneme_eval/` — `speech_eval.py`
 - `packages/bci_spike_sorting/` — `sorting.py`
 - `packages/bci_spinal/` — `epidural_bridge_gate.py`
+- `packages/bci_spintronics_meg_opm/` — `opm_meg.py`
 - `packages/bci_sterilization_val/` — `sterile.py`
 - `packages/bci_stroke_neuroplasticity/` — `stroke_plasticity.py`
 - `packages/bci_supply_chain/` — `planner.py`
@@ -153,6 +155,7 @@
 - `packages/bci_v2_capstone_cert/` — `capstone.py`
 - `packages/bci_v3_northstar_cert/` — `v3_cert.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
+- `packages/bci_venture_cap_table_diligence/` — `venture_runway.py`
 - `packages/bci_vr_neurorehab/` — `vr_rehab.py`
 - `packages/bci_wave4_matrix/` — `matrix.py`
 - `packages/bci_wellness_claims/` — `claims.py`
@@ -160,7 +163,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 163 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 166 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -327,6 +330,9 @@
 | 161 | `bci_verify_nfm_zero_shot_transfer` | `nfm_transfer_v31` | MCP Tool #161: Verify cross-subject NFM Day-0 zero-shot (>=72%) & 5-min few-shot (>=88%) transfer with zero pretrain leakage. |
 | 162 | `bci_verify_cadaver_rehearsal` | `cadaver_sim_v31` | MCP Tool #162: Audit Pre-IDE human cadaver implantation/explantation rehearsal (>=3 surgeons, 0 tears, <=1.5 mm flush-fit). |
 | 163 | `bci_audit_global_multiregion_trial` | `global_trial_v31` | MCP Tool #163: Harmonize simultaneous FDA IDE, EU MDR, UK MHRA & Japan PMDA pivotal BCI trials (ISO 14155 + ICH E6(R3)). |
+| 164 | `bci_verify_opm_spintronic_meg` | `opm_meg_v32` | MCP Tool #164: Verify wearable room-temperature OPM/spintronic MEG sensitivity (<=15 fT/rtHz), <=2 nT active nulling, and >=30 deg motion. |
+| 165 | `bci_verify_pediatric_rns_growth` | `pediatric_rns_v32` | MCP Tool #165: Audit pediatric refractory epilepsy RNS skull thickness, >=15 mm somatic growth slack, and FDA 21 CFR 50 Subpart D. |
+| 166 | `bci_model_bci_venture_runway` | `venture_runway_v32` | MCP Tool #166: Model BCI venture non-dilutive NIH/ARPA-H grant leverage (>=20%), FIH cash runway (>=18 mo), and founder dilution. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

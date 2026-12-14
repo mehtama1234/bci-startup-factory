@@ -171,6 +171,9 @@ from packages.bci_v3_northstar_cert import verify_v3_clinical_fleet_readiness, c
 from packages.bci_nfm_multimodal_align import verify_nfm_zero_shot_transfer
 from packages.bci_surgical_cadaver_sim import verify_cadaver_rehearsal
 from packages.bci_global_mhra_pmda_nmpa import audit_global_multiregion_trial
+from packages.bci_spintronics_meg_opm import verify_opm_spintronic_meg
+from packages.bci_pediatric_epilepsy_rns import verify_pediatric_rns_growth
+from packages.bci_venture_cap_table_diligence import model_bci_venture_runway
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -338,6 +341,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_nfm_zero_shot_transfer", "description": "MCP Tool #161: Verify cross-subject NFM Day-0 zero-shot (>=72%) & 5-min few-shot (>=88%) transfer with zero pretrain leakage.", "category": "nfm_transfer_v31"},
     {"name": "bci_verify_cadaver_rehearsal", "description": "MCP Tool #162: Audit Pre-IDE human cadaver implantation/explantation rehearsal (>=3 surgeons, 0 tears, <=1.5 mm flush-fit).", "category": "cadaver_sim_v31"},
     {"name": "bci_audit_global_multiregion_trial", "description": "MCP Tool #163: Harmonize simultaneous FDA IDE, EU MDR, UK MHRA & Japan PMDA pivotal BCI trials (ISO 14155 + ICH E6(R3)).", "category": "global_trial_v31"},
+    {"name": "bci_verify_opm_spintronic_meg", "description": "MCP Tool #164: Verify wearable room-temperature OPM/spintronic MEG sensitivity (<=15 fT/rtHz), <=2 nT active nulling, and >=30 deg motion.", "category": "opm_meg_v32"},
+    {"name": "bci_verify_pediatric_rns_growth", "description": "MCP Tool #165: Audit pediatric refractory epilepsy RNS skull thickness, >=15 mm somatic growth slack, and FDA 21 CFR 50 Subpart D.", "category": "pediatric_rns_v32"},
+    {"name": "bci_model_bci_venture_runway", "description": "MCP Tool #166: Model BCI venture non-dilutive NIH/ARPA-H grant leverage (>=20%), FIH cash runway (>=18 mo), and founder dilution.", "category": "venture_runway_v32"},
 ]
 
 
@@ -1469,6 +1475,32 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         regional_bridging_cohort_pct=float(a.get("regional_bridging_cohort_pct", 18.5)),
         unified_sae_reporting_hours=float(a.get("unified_sae_reporting_hours", 18.0)),
         regions_included=int(a.get("regions_included", 4)),
+    ),
+    "bci_verify_opm_spintronic_meg": lambda a: verify_opm_spintronic_meg(
+        system_name=str(a.get("system_name", "QuantWear-OPM-192")),
+        sensor_noise_ft_rthz=float(a.get("sensor_noise_ft_rthz", 9.5)),
+        residual_nulling_field_nt=float(a.get("residual_nulling_field_nt", 0.85)),
+        head_motion_tolerance_deg=float(a.get("head_motion_tolerance_deg", 42.0)),
+        cortical_source_snr_db=float(a.get("cortical_source_snr_db", 16.4)),
+        wearable_helmet_mass_kg=float(a.get("wearable_helmet_mass_kg", 0.78)),
+    ),
+    "bci_verify_pediatric_rns_growth": lambda a: verify_pediatric_rns_growth(
+        device_name=str(a.get("device_name", "PediShield-RNS-Mini")),
+        patient_age_years=int(a.get("patient_age_years", 9)),
+        skull_thickness_mm=float(a.get("skull_thickness_mm", 5.2)),
+        lead_growth_slack_mm=float(a.get("lead_growth_slack_mm", 22.0)),
+        seizure_detection_latency_s=float(a.get("seizure_detection_latency_s", 0.85)),
+        median_seizure_reduction_pct=float(a.get("median_seizure_reduction_pct", 64.0)),
+        subpart_d_assent_and_dsmb_active=bool(a.get("subpart_d_assent_and_dsmb_active", True)),
+    ),
+    "bci_model_bci_venture_runway": lambda a: model_bci_venture_runway(
+        startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
+        equity_raised_usd_m=float(a.get("equity_raised_usd_m", 22.0)),
+        non_dilutive_grants_usd_m=float(a.get("non_dilutive_grants_usd_m", 7.5)),
+        monthly_net_burn_usd_m=float(a.get("monthly_net_burn_usd_m", 0.95)),
+        months_to_next_fda_milestone=int(a.get("months_to_next_fda_milestone", 20)),
+        founder_ownership_post_series_a_pct=float(a.get("founder_ownership_post_series_a_pct", 46.5)),
+        burn_multiple=float(a.get("burn_multiple", 1.25)),
     ),
 }
 
