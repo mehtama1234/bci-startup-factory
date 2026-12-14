@@ -13,6 +13,7 @@ if str(FACTORY_ROOT) not in sys.path:
 
 from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
+from products.fleet_ops_cli import audit_fleet_production_readiness
 
 FLEET_CATALOG: List[Dict[str, Any]] = [
     {"id": 1, "slug": "neuroreg-copilot", "name": "NeuroReg Copilot", "port": 8301, "category": "Regulatory", "pro_usd": 499, "ent_usd": 1999, "endpoint": "POST /api/audit/bundle"},
@@ -74,6 +75,10 @@ def _handle_api(
 
     if method == "GET" and path == "/api/fleet/catalog":
         return 200, {"ok": True, "fleet_count": len(FLEET_CATALOG), "products": FLEET_CATALOG}
+
+    if method == "GET" and path == "/api/fleet/ops-audit":
+        audit = audit_fleet_production_readiness()
+        return 200, {"ok": True, **audit}
 
     if method == "POST" and path == "/api/fleet/simulate-arr":
         pro_per = max(0, int(body.get("pro_customers_per_product", 8)))

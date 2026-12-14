@@ -3,6 +3,16 @@
 #   docker compose -f products/docker-compose.products.yml up --build
 
 services:
+  nginx-edge:
+    image: nginx:1.27-alpine
+    ports:
+      - "8380:80"
+    volumes:
+      - ./nginx.fleet.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - fleet-hub
+    restart: unless-stopped
+
   fleet-hub:
     build:
       context: ..

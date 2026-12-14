@@ -55,8 +55,13 @@
       <div><label>Enterprise Accounts / Startup</label><input id="ent" type="number" value="2" /></div>
       <div><label>Gross Margin (%)</label><input id="gm" type="number" value="84" /></div>
       <div><label>ARR Multiple (x)</label><input id="mult" type="number" step="0.5" value="10" /></div>
-      <div><button class="btn btn-primary" style="width:100%;" onclick="runSim()">Simulate 20-Startup ARR</button></div>
+      <div>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:6px;" onclick="runSim()">Simulate 20-Startup ARR</button>
+        <button class="btn" style="width:100%;" onclick="runOpsAudit()">Run 21-Service Ops Audit</button>
+      </div>
     </div>
+
+    <div id="audit-banner" style="display:none;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-family:var(--mono);font-size:12px;"></div>
 
     <div class="pills" id="pills"></div>
     <div class="fleet" id="fleet"></div>
@@ -111,6 +116,12 @@
         document.getElementById("k-val").textContent = fmt(d.summary.implied_valuation_usd);
         document.getElementById("k-accts").textContent = d.summary.total_paying_accounts;
       }
+    }
+    async function runOpsAudit() {
+      const d = await (await fetch("/api/fleet/ops-audit", {headers:{"Authorization":"Bearer "+tok}})).json();
+      const el = document.getElementById("audit-banner");
+      el.style.display = "block";
+      el.textContent = `OPS AUDIT: ${d.verdict} · ${d.services_total} services (${d.standalone_startups} startups + Fleet Hub) · Docker/Render/Nginx/Compose verified · SHA-256 ${d.audit_sha256}`;
     }
     init();
   </script>
