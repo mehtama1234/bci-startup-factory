@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 import sys
+import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -53,6 +54,9 @@ def build_unified_fleet_server(
     # Load all 21 services (Fleet Hub + 20 standalone startups)
     mounted: Dict[str, Dict[str, Any]] = {}
     stores: list[SQLiteProjectStore] = []
+    started_at = time.time()
+    metrics_lock = threading.Lock()
+    metrics_state: Dict[str, Any] = {"requests_total": 0, "errors_total": 0, "by_slug": {}}
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -90,6 +94,24 @@ def build_unified_fleet_server(
             self.end_headers()
             self.wfile.write(html_bytes)
 
+        def _send_text(self, status: int, text: str, req_id: str, content_type: str = "text/plain; version=0.0.4; charset=utf-8") -> None:
+            raw = text.encode("utf-8")
+            self.send_response(status)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _record_metric(self, slug: str, status: int) -> None:
+            with metrics_lock:
+                metrics_state["requests_total"] += 1
+                if status >= 400:
+                    metrics_state["errors_total"] += 1
+                by_slug = metrics_state["by_slug"]
+                by_slug[slug] = by_slug.get(slug, 0) + 1
+
         def _resolve_target(self, full_path: str) -> Tuple[str, str, str]:
             """Map /p/<slug>/... to (slug, inner_path, mount_prefix); default to fleet-hub."""
             if full_path.startswith("/p/"):
@@ -104,7 +126,35 @@ def build_unified_fleet_server(
             full_path = urlparse(self.path).path
 
             if method == "GET" and full_path == "/healthz":
+                self._record_metric("fleet-hub", 200)
                 self._send_json(200, {"status": "ok", "mode": "unified_fleet_21", "services": len(mounted), "ts": round(time.time(), 3)}, req_id)
+                return
+
+            if method == "GET" and full_path == "/metrics":
+                with metrics_lock:
+                    req_total = metrics_state["requests_total"]
+                    err_total = metrics_state["errors_total"]
+                    slug_counts = dict(metrics_state["by_slug"])
+                uptime = round(max(0.0, time.time() - started_at), 2)
+                lines = [
+                    "# HELP neuroforge_mounted_services Total mounted NeuroForge Holdings services",
+                    "# TYPE neuroforge_mounted_services gauge",
+                    f"neuroforge_mounted_services {len(mounted)}",
+                    "# HELP neuroforge_uptime_seconds Process uptime in seconds",
+                    "# TYPE neuroforge_uptime_seconds gauge",
+                    f"neuroforge_uptime_seconds {uptime}",
+                    "# HELP neuroforge_http_requests_total Total HTTP requests handled",
+                    "# TYPE neuroforge_http_requests_total counter",
+                    f"neuroforge_http_requests_total {req_total}",
+                    "# HELP neuroforge_http_errors_total Total HTTP 4xx/5xx responses",
+                    "# TYPE neuroforge_http_errors_total counter",
+                    f"neuroforge_http_errors_total {err_total}",
+                    "# HELP neuroforge_product_requests_total HTTP requests partitioned by product slug",
+                    "# TYPE neuroforge_product_requests_total counter",
+                ]
+                for s_name, cnt in sorted(slug_counts.items()):
+                    lines.append(f'neuroforge_product_requests_total{{slug="{s_name}"}} {cnt}')
+                self._send_text(200, "\n".join(lines) + "\n", req_id)
                 return
 
             if method == "GET" and full_path == "/openapi.json":
@@ -136,8 +186,10 @@ def build_unified_fleet_server(
             slug, path, prefix = self._resolve_target(full_path)
             target = mounted.get(slug)
             if target is None:
+                self._record_metric("unknown", 404)
                 self._send_json(404, {"ok": False, "error": "unknown_product", "slug": slug}, req_id)
                 return
+            self._record_metric(slug, 200)
 
             raw_body = b""
             body: Dict[str, Any] = {}
