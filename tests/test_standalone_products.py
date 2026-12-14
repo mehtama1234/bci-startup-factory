@@ -1,4 +1,4 @@
-"""End-to-End Verification Suite for All 5 Standalone Market-Ready NeuroForge SaaS Products."""
+"""End-to-End Verification Suite for All 6 Standalone Market-Ready NeuroForge SaaS Products."""
 from __future__ import annotations
 
 import hashlib
@@ -92,7 +92,8 @@ def main() -> None:
     _verify_product("neurovac-diligence", "/api/diligence/evaluate", {"startup_name": "VenoLink Stent-16"}, "investable")
     _verify_product("venolink-clinical-suite", "/api/venolink/verify", {}, "clinical_ready")
     _verify_product("neurotrial-ops", "/api/trial/orchestrate", {"trial_name": "VenoLink Pivotal IDE", "target_enrollment": 40, "clinical_sites": 8}, "trial_ready")
-    print("[PASS] All 5 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine & Usage Metering)!")
+    _verify_product("neurosafety-bench", "/api/safety/verify", {"device_name": "SpikeLink-1024", "field_strength_tesla": 3.0, "conductor_material": "MP35N_COIL"}, "hardware_safe")
+    print("[PASS] All 6 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine & Usage Metering)!")
 
 
 if __name__ == "__main__":
