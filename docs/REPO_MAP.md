@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `145` Layer 3 BCI packages · `153` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `148` Layer 3 BCI packages · `156` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -79,6 +79,7 @@
 - `packages/bci_monte_carlo_risk/` — `monte_carlo.py`
 - `packages/bci_mri_rf_heating/` — `mri_rf.py`
 - `packages/bci_mri_safety/` — `mri.py`
+- `packages/bci_neurometabolic_implant/` — `fscv_sensor.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neuromorphic_spike_asic/` — `neuromorphic_asic.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
@@ -104,6 +105,7 @@
 - `packages/bci_postmarket_capas/` — `capa.py`
 - `packages/bci_preclinical/` — `glp_animal_study.py`
 - `packages/bci_prod_auth/` — `auth.py`
+- `packages/bci_psych_biomarker_dbs/` — `psych_dbs.py`
 - `packages/bci_qa/` — `portal_auditor.py`
 - `packages/bci_rapid_icu_eeg/` — `icu_eeg.py`
 - `packages/bci_realdata/` — `empirical_bench.py`
@@ -133,6 +135,7 @@
 - `packages/bci_spike_sorting/` — `sorting.py`
 - `packages/bci_spinal/` — `epidural_bridge_gate.py`
 - `packages/bci_sterilization_val/` — `sterile.py`
+- `packages/bci_stroke_neuroplasticity/` — `stroke_plasticity.py`
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
@@ -151,7 +154,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 153 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 156 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -308,6 +311,9 @@
 | 151 | `bci_verify_s1_tactile_icms` | `s1_icms_v24` | MCP Tool #151: Verify bidirectional S1 somatosensory ICMS tactile feedback charge (<=40 nC), grasp latency (<=35 ms), and M1 blanking coexistence. |
 | 152 | `bci_audit_opto_sono_gene_safety` | `opto_gene_v24` | MCP Tool #152: Audit optogenetic/sonogenetic AAV vector dose, DRG biodistribution, NAb exclusion, and photothermal safety. |
 | 153 | `bci_verify_neuromorphic_spike_asic` | `neuromorphic_v24` | MCP Tool #153: Budget 1,024-65,536 ch event-driven neuromorphic spike-compression ASICs (>=100x compression, <=25 mW, >=92% F1). |
+| 154 | `bci_verify_psych_biomarker_dbs` | `psych_dbs_v25` | MCP Tool #154: Verify closed-loop TRD/OCD psychiatric DBS biomarker AUC (>=0.80), sleep lockout, and hypomania watchdog. |
+| 155 | `bci_model_stroke_neuroplasticity` | `stroke_rehab_v25` | MCP Tool #155: Model Hebbian BCI-FES/exoskeleton stroke neuroplasticity (<=200 ms contingency) and 12-wk FMA-UE >=5.25 MCID. |
+| 156 | `bci_verify_neurochemical_fscv` | `neurochem_fscv_v25` | MCP Tool #156: Verify chronic implantable FSCV dopamine/serotonin sensor 90-day biofouling retention, selectivity, and etch safety. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

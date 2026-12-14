@@ -162,6 +162,9 @@ from packages.bci_150_sesqui_cert import certify_150_tool_platform
 from packages.bci_somatosensory_icms import verify_s1_tactile_icms
 from packages.bci_opto_gene_safety import audit_opto_sono_gene_safety
 from packages.bci_neuromorphic_spike_asic import verify_neuromorphic_spike_asic
+from packages.bci_psych_biomarker_dbs import verify_psych_biomarker_dbs
+from packages.bci_stroke_neuroplasticity import model_stroke_neuroplasticity
+from packages.bci_neurometabolic_implant import verify_neurochemical_fscv
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -319,6 +322,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_s1_tactile_icms", "description": "MCP Tool #151: Verify bidirectional S1 somatosensory ICMS tactile feedback charge (<=40 nC), grasp latency (<=35 ms), and M1 blanking coexistence.", "category": "s1_icms_v24"},
     {"name": "bci_audit_opto_sono_gene_safety", "description": "MCP Tool #152: Audit optogenetic/sonogenetic AAV vector dose, DRG biodistribution, NAb exclusion, and photothermal safety.", "category": "opto_gene_v24"},
     {"name": "bci_verify_neuromorphic_spike_asic", "description": "MCP Tool #153: Budget 1,024-65,536 ch event-driven neuromorphic spike-compression ASICs (>=100x compression, <=25 mW, >=92% F1).", "category": "neuromorphic_v24"},
+    {"name": "bci_verify_psych_biomarker_dbs", "description": "MCP Tool #154: Verify closed-loop TRD/OCD psychiatric DBS biomarker AUC (>=0.80), sleep lockout, and hypomania watchdog.", "category": "psych_dbs_v25"},
+    {"name": "bci_model_stroke_neuroplasticity", "description": "MCP Tool #155: Model Hebbian BCI-FES/exoskeleton stroke neuroplasticity (<=200 ms contingency) and 12-wk FMA-UE >=5.25 MCID.", "category": "stroke_rehab_v25"},
+    {"name": "bci_verify_neurochemical_fscv", "description": "MCP Tool #156: Verify chronic implantable FSCV dopamine/serotonin sensor 90-day biofouling retention, selectivity, and etch safety.", "category": "neurochem_fscv_v25"},
 ]
 
 
@@ -1375,6 +1381,33 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         power_uw_per_channel=float(a.get("power_uw_per_channel", 8.5)),
         spike_f1_retention_pct=float(a.get("spike_f1_retention_pct", 95.4)),
         fifo_drop_rate_pct=float(a.get("fifo_drop_rate_pct", 0.02)),
+    ),
+    "bci_verify_psych_biomarker_dbs": lambda a: verify_psych_biomarker_dbs(
+        program_name=str(a.get("program_name", "MoodLoop-VCVS-Adaptive")),
+        indication=str(a.get("indication", "treatment_resistant_depression")),
+        biomarker_auc=float(a.get("biomarker_auc", 0.87)),
+        false_positive_stims_per_hr=float(a.get("false_positive_stims_per_hr", 0.35)),
+        daily_charge_budget_mc=float(a.get("daily_charge_budget_mc", 8.4)),
+        circadian_sleep_lockout_enabled=bool(a.get("circadian_sleep_lockout_enabled", True)),
+        hypomania_watchdog_active=bool(a.get("hypomania_watchdog_active", True)),
+    ),
+    "bci_model_stroke_neuroplasticity": lambda a: model_stroke_neuroplasticity(
+        system_name=str(a.get("system_name", "NeuroRehab-FES-Exo")),
+        intent_to_actuation_ms=float(a.get("intent_to_actuation_ms", 125.0)),
+        intent_sensitivity_pct=float(a.get("intent_sensitivity_pct", 88.0)),
+        false_trigger_rate_pct=float(a.get("false_trigger_rate_pct", 4.5)),
+        sessions_per_week=int(a.get("sessions_per_week", 5)),
+        protocol_weeks=int(a.get("protocol_weeks", 12)),
+        patient_adherence_pct=float(a.get("patient_adherence_pct", 86.0)),
+    ),
+    "bci_verify_neurochemical_fscv": lambda a: verify_neurochemical_fscv(
+        sensor_name=str(a.get("sensor_name", "DopaSense-Diamond-FSCV")),
+        target_analyte=str(a.get("target_analyte", "dopamine")),
+        sensitivity_retention_90d_pct=float(a.get("sensitivity_retention_90d_pct", 78.5)),
+        interferent_selectivity_ratio=float(a.get("interferent_selectivity_ratio", 16.5)),
+        limit_of_detection_nm=float(a.get("limit_of_detection_nm", 12.0)),
+        anodic_switching_potential_v=float(a.get("anodic_switching_potential_v", 1.25)),
+        scan_rate_v_per_s=float(a.get("scan_rate_v_per_s", 400.0)),
     ),
 }
 

@@ -185,11 +185,12 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       function togglePlainMode() {{
         techMode = !techMode;
         document.getElementById('pitch-copy').textContent = techMode
-          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 145 Layer 3 BCI Packages (153 MCP Tools v2.4 S1 ICMS/Opto-Gene/Neuromorphic ASIC, 52 Live HTML Routes, 60 Leaders, 15 Startups).'
+          ? 'Layer 0 Startup Factory Kernel + SDL-OS Safety Gates + NeuroFlow TD-fNIRS/NFM + 148 Layer 3 BCI Packages (156 MCP Tools v2.5 Psych DBS/Stroke Plasticity/FSCV, 53 Live HTML Routes, 60 Leaders, 15 Startups).'
           : 'Turn a plain-English brain-interface idea into a safety-checked engineering blueprint, benchtop test plan, and FDA-ready dossier—before spending millions in the lab.';
       }}
     </script>
     <div class="nav">
+      <a class="primary" href="/bci-ops/neuropsych-vascular-v25">v2.5 Psych DBS, Stroke Plasticity &amp; Neurochem FSCV</a>
       <a class="primary" href="/bci-ops/sensory-opto-asic-v24">v2.4 S1 Tactile ICMS, Opto/Sono Gene &amp; Neuromorphic ASIC</a>
       <a class="primary" href="/bci-ops/sesquicentennial-150">v2.3 150-Tool Sesquicentennial (MRI / Home / RWE)</a>
       <a class="primary" href="/bci-ops/biocompat-fatigue-v22">v2.2 Route #50: ISO 10993, Lead Fatigue &amp; CoE Ops</a>
@@ -202,7 +203,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a class="primary" href="/bci-ops/risk-decoder-v2">v2.0 Monte Carlo Risk &amp; Fitts Decoder</a>
       <a class="primary" href="/bci-ops/codesign-v2">v2.0 Coupled Physics-to-P&amp;L Co-Design</a>
       <a class="primary" href="/bci-ops/audit-warroom">Safety Stress-Test &amp; EU MDR War Room</a>
-      <a class="primary" href="/bci-ops/mcp-explorer">153-Tool MCP Explorer &amp; eSTAR</a>
+      <a class="primary" href="/bci-ops/mcp-explorer">156-Tool MCP Explorer &amp; eSTAR</a>
       <a class="primary" href="/bci-ops/launchpad">Founder Launchpad &amp; 15-Startup Arena</a>
       <a class="primary" href="/bci-ops/wave6-galaxy">60-Company Galaxy (110 Pkgs · 118 Tools)</a>
       <a class="primary" href="/bci-ops/wave5-universe">50-Company Universe (104 Pkgs · 112 Tools)</a>
@@ -243,7 +244,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
       <a href="/bci-ops/quantum-spine">Quantum OPM, Brain-Spine &amp; Cert</a>
       <a href="/bci-ops/pitchroom">Investor Pitch-Room Generator</a>
       <a href="/bci-ops/exits">Stress-Test &amp; M&amp;A Exits</a>
-      <a href="/mcp/tools">/mcp/tools (153 BCI MCP Tools)</a>
+      <a href="/mcp/tools">/mcp/tools (156 BCI MCP Tools)</a>
       <a href="/api/doctor">/api/doctor</a>
       <a href="/metrics">/metrics</a>
       <a href="/health">/health</a>
@@ -525,6 +526,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 soa_file = FACTORY_ROOT / "docs" / "SENSORY_OPTO_ASIC_V24.html"
                 if soa_file.is_file():
                     self._send_bytes(200, soa_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/bci-ops/neuropsych-vascular-v25":
+                npv_file = FACTORY_ROOT / "docs" / "NEUROPSYCH_VASCULAR_V25.html"
+                if npv_file.is_file():
+                    self._send_bytes(200, npv_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path.startswith("/api/estar/"):
