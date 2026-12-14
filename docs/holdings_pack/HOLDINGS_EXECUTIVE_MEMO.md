@@ -1,8 +1,8 @@
 # NeuroForge Holdings — 20-Startup Neurotech SaaS Portfolio Memo
 
-- **Fleet Readiness Verdict**: `FLEET_36_PROD_READY` (`36` verified services)
-- **Pack SHA-256**: `0c6fc33eaf35b8ae8309804de0c36ab7824e48b27e771a60c41ef3426c00ffad`
-- **Scenario (8 Pro + 2 Ent / startup)**: `$432,650` MRR · `$5,191,800` ARR · `$51,918,000` implied value (`10.0x`)
+- **Fleet Readiness Verdict**: `FLEET_41_PROD_READY` (`41` verified services)
+- **Pack SHA-256**: `a1647ad79b6a502bf71ea75e56656e2a8e5a5718c47590ca29dff46610930356`
+- **Scenario (8 Pro + 2 Ent / startup)**: `$495,600` MRR · `$5,947,200` ARR · `$59,472,000` implied value (`10.0x`)
 
 | # | Startup | Port | Category | Pro / mo | Enterprise / mo | Primary API |
 | :-: | :--- | :-: | :--- | :-: | :-: | :--- |
@@ -41,5 +41,10 @@
 | 33 | **NeuroSeizure & Paired Plasticity OS** | `8333` | Clinical Devices | `$899` | `$3,199` | `POST /api/seizure/verify` |
 | 34 | **NeuroWellness Claims & Consumer EMG Desk** | `8334` | Regulatory | `$499` | `$1,799` | `POST /api/wellness/audit` |
 | 35 | **NeuroHD-tDCS FEM & OR Workflow Cloud** | `8335` | Frontier Hardware | `$799` | `$2,699` | `POST /api/hdtcs/verify` |
+| 36 | **NeuroTwin Digital Twin & Arena Cloud** | `8336` | Neural AI | `$799` | `$2,799` | `POST /api/twin/simulate` |
+| 37 | **NeuroSpike Sorting & Edge AI Cloud** | `8337` | Neural AI | `$899` | `$2,999` | `POST /api/edge/compile` |
+| 38 | **NeuroRedTeam Adversarial Security Desk** | `8338` | Regulatory | `$999` | `$3,499` | `POST /api/redteam/run` |
+| 39 | **NeuroFederate Privacy & Diversity Cloud** | `8339` | Signals & Data | `$799` | `$2,899` | `POST /api/federate/run` |
+| 40 | **NeuroBoardroom PitchRoom & Cap-Table OS** | `8340` | Finance & Market | `$699` | `$2,499` | `POST /api/boardroom/memo` |
 
 > **Truth-in-Evidence Charter**: Projected ARR/valuation figures are deterministic financial sensitivity scenarios; all 20 standalone products require live Stripe/JWT credentials and human regulatory/clinical sign-off.

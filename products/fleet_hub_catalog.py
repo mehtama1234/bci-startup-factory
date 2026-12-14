@@ -1,4 +1,4 @@
-"""Canonical 36-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 35 Standalone SaaS Startups 8301-8335)."""
+"""Canonical 41-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 40 Standalone SaaS Startups 8301-8340)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -40,4 +40,9 @@ FLEET_SERVICES: List[Dict[str, Any]] = [
     {"id": 33, "slug": "neuroseizure-guard", "name": "NeuroSeizure & Paired Plasticity OS", "port": 8333, "category": "Clinical Devices", "pro_usd": 899, "ent_usd": 3199, "endpoint": "POST /api/seizure/verify"},
     {"id": 34, "slug": "neurowellness-claims", "name": "NeuroWellness Claims & Consumer EMG Desk", "port": 8334, "category": "Regulatory", "pro_usd": 499, "ent_usd": 1799, "endpoint": "POST /api/wellness/audit"},
     {"id": 35, "slug": "neurohdtcs-fem", "name": "NeuroHD-tDCS FEM & OR Workflow Cloud", "port": 8335, "category": "Frontier Hardware", "pro_usd": 799, "ent_usd": 2699, "endpoint": "POST /api/hdtcs/verify"},
+    {"id": 36, "slug": "neurotwin-arena", "name": "NeuroTwin Digital Twin & Arena Cloud", "port": 8336, "category": "Neural AI", "pro_usd": 799, "ent_usd": 2799, "endpoint": "POST /api/twin/simulate"},
+    {"id": 37, "slug": "neurospike-edge", "name": "NeuroSpike Sorting & Edge AI Cloud", "port": 8337, "category": "Neural AI", "pro_usd": 899, "ent_usd": 2999, "endpoint": "POST /api/edge/compile"},
+    {"id": 38, "slug": "neuroredteam-sec", "name": "NeuroRedTeam Adversarial Security Desk", "port": 8338, "category": "Regulatory", "pro_usd": 999, "ent_usd": 3499, "endpoint": "POST /api/redteam/run"},
+    {"id": 39, "slug": "neurofederate-data", "name": "NeuroFederate Privacy & Diversity Cloud", "port": 8339, "category": "Signals & Data", "pro_usd": 799, "ent_usd": 2899, "endpoint": "POST /api/federate/run"},
+    {"id": 40, "slug": "neuroboardroom-vc", "name": "NeuroBoardroom PitchRoom & Cap-Table OS", "port": 8340, "category": "Finance & Market", "pro_usd": 699, "ent_usd": 2499, "endpoint": "POST /api/boardroom/memo"},
 ]

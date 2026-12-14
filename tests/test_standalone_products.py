@@ -92,7 +92,7 @@ def _verify_product(slug: str, api_path: str, api_body: Dict[str, Any], pass_key
             # Extra Fleet Hub catalog check
             if slug == "fleet-hub":
                 st, cat = _req(port, "GET", "/api/fleet/catalog", headers={"Authorization": f"Bearer {tok['token']}"})
-                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 35
+                assert st == 200 and cat["ok"] is True and cat["fleet_count"] == 40
         finally:
             srv.shutdown()
             srv.server_close()
@@ -135,9 +135,14 @@ def main() -> None:
     _verify_product("neuroseizure-guard", "/api/seizure/verify", {"device_name": "NeuroShield RNS-4", "detection_latency_ms": 62.0}, "seizure_ready")
     _verify_product("neurowellness-claims", "/api/wellness/audit", {"product_name": "FocusHalo Consumer EEG"}, "launch_clear")
     _verify_product("neurohdtcs-fem", "/api/hdtcs/verify", {"system_name": "StarMontage-HD32", "target_efield_v_m": 0.48}, "modeling_ready")
+    _verify_product("neurotwin-arena", "/api/twin/simulate", {"modality": "ecog", "cohort_size": 40}, "twin_ready")
+    _verify_product("neurospike-edge", "/api/edge/compile", {"probe_name": "NeuroPixel-384x4", "channel_count": 1536}, "edge_ready")
+    _verify_product("neuroredteam-sec", "/api/redteam/run", {"modality": "intracortical"}, "defense_passed")
+    _verify_product("neurofederate-data", "/api/federate/run", {"modality": "intracortical", "num_sites": 4}, "consortium_ready")
+    _verify_product("neuroboardroom-vc", "/api/boardroom/memo", {"startup_name": "VenoLink Stent-16"}, "ic_ready")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 35 standalone SaaS startups + Fleet Hub (36 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
+    print("[PASS] All 40 standalone SaaS startups + Fleet Hub (41 services) passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card, ARR Sim & Usage Metering)!")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,11 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 33 | **NeuroSeizure & Paired Plasticity** | `8333` | `POST /api/seizure/verify` | `$899` / `$3,199` mo | Responsive Seizure RNS & Paired-VNS Plasticity |
 | 34 | **NeuroWellness Claims & sEMG** | `8334` | `POST /api/wellness/audit` | `$499` / `$1,799` mo | FDA General Wellness Boundary & Consumer sEMG Scale |
 | 35 | **NeuroHD-tDCS FEM & OR Cloud** | `8335` | `POST /api/hdtcs/verify` | `$799` / `$2,699` mo | HD-tCS E-Field Targeting & OR Human Factors |
+| 36 | **NeuroTwin Digital Twin & Arena** | `8336` | `POST /api/twin/simulate` | `$799` / `$2,799` mo | Longitudinal Virtual-Patient Cohort & Modality Arena |
+| 37 | **NeuroSpike Sorting & Edge AI** | `8337` | `POST /api/edge/compile` | `$899` / `$2,999` mo | HD-Probe Spike Sorting & 22nm FDSOI NFM Compiler |
+| 38 | **NeuroRedTeam Security Desk** | `8338` | `POST /api/redteam/run` | `$999` / `$3,499` mo | 8-Attack Adversarial BCI Gauntlet & 524B Threat Desk |
+| 39 | **NeuroFederate Privacy & Equity** | `8339` | `POST /api/federate/run` | `$799` / `$2,899` mo | Zero-Raw-Data DP-FedAvg & FDA DEPICT Equity Cloud |
+| 40 | **NeuroBoardroom Pitch & Runway** | `8340` | `POST /api/boardroom/memo` | `$699` / `$2,499` mo | Series A/B Runway, Non-Dilutive Grants & IC Memos |
 
 ## Quick Launch
 

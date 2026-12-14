@@ -48,14 +48,14 @@ def main() -> None:
         t.start()
         try:
             st, hz = _req(port, "GET", "/healthz")
-            assert st == 200 and hz["services"] == 36 and hz["mode"] == "unified_fleet_21"
+            assert st == 200 and hz["services"] == 41 and hz["mode"] == "unified_fleet_21"
 
             st, hub_html = _req(port, "GET", "/")
-            assert st == 200 and "35 Standalone Production Neurotech SaaS Startups" in hub_html
+            assert st == 200 and "40 Standalone Production Neurotech SaaS Startups" in hub_html
 
-            # Verify every single one of the 35 standalone startups mounted under /p/<slug>/
+            # Verify every single one of the 40 standalone startups mounted under /p/<slug>/
             startups = [s for s in FLEET_SERVICES if s["slug"] != "fleet-hub"]
-            assert len(startups) == 35
+            assert len(startups) == 40
             for s in startups:
                 slug = s["slug"]
                 st, html = _req(port, "GET", f"/p/{slug}/")
