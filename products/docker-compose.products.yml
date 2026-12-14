@@ -1,5 +1,5 @@
-# NeuroForge OS v4.0 — 10 Standalone Production Neurotech SaaS Startups
-# Run all 10 products together:
+# NeuroForge OS v4.0 — 13 Standalone Production Neurotech SaaS Startups
+# Run all 13 products together:
 #   docker compose -f products/docker-compose.products.yml up --build
 
 services:
@@ -149,6 +149,51 @@ services:
       SF_DATA_DIR: /data/neuroethics-shield
       JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
       STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8310:-whsec_dev_neuroethics-shield}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurosurgical-sim:
+    build:
+      context: ..
+      dockerfile: products/neurosurgical-sim/Dockerfile
+    ports:
+      - "8311:8311"
+    environment:
+      PORT: "8311"
+      SF_DATA_DIR: /data/neurosurgical-sim
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8311:-whsec_dev_neurosurgical-sim}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurostim-closedloop:
+    build:
+      context: ..
+      dockerfile: products/neurostim-closedloop/Dockerfile
+    ports:
+      - "8312:8312"
+    environment:
+      PORT: "8312"
+      SF_DATA_DIR: /data/neurostim-closedloop
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8312:-whsec_dev_neurostim-closedloop}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurovision-sensory:
+    build:
+      context: ..
+      dockerfile: products/neurovision-sensory/Dockerfile
+    ports:
+      - "8313:8313"
+    environment:
+      PORT: "8313"
+      SF_DATA_DIR: /data/neurovision-sensory
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8313:-whsec_dev_neurovision-sensory}"
     volumes:
       - neuroforge_products_data:/data
     restart: unless-stopped

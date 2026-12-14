@@ -1,6 +1,6 @@
 # NeuroForge OS — Standalone Production Neurotech SaaS Portfolio (`products/`)
 
-Ten zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products built on `products/_shared_saas.py` (HS256 JWT auth, RBAC, tenant-isolated SQLite WAL, usage metering, HMAC-SHA256 Stripe webhook verification, hardened security headers, non-root `Dockerfile`, and one-click `render.yaml`).
+Thirteen zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products built on `products/_shared_saas.py` (HS256 JWT auth, RBAC, tenant-isolated SQLite WAL, usage metering, HMAC-SHA256 Stripe webhook verification, hardened security headers, non-root `Dockerfile`, and one-click `render.yaml`).
 
 | # | Product | Port | Primary API | Pricing Tiers | Core Market |
 | :-: | :--- | :-: | :--- | :--- | :--- |
@@ -14,6 +14,9 @@ Ten zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products bui
 | 8 | **NeuroFab Yield & Supply Ops** | `8308` | `POST /api/fab/release` | `$999` / `$3,499` mo | Cleanroom Wafer Yield, Neuromorphic ASIC & BOM Resilience |
 | 9 | **NeuroReimburse & Payer OS** | `8309` | `POST /api/reimburse/model` | `$799` / `$2,999` mo | CMS CPT/NTAP/TCET Coding & Global 4-Region Access |
 | 10 | **NeuroEthics & Neurorights Shield** | `8310` | `POST /api/ethics/audit` | `$599` / `$2,199` mo | EU AI Act Annex III, Neurorights Privacy & Explant Escrow |
+| 11 | **NeuroSurgical Robotics & Cadaver Sim** | `8311` | `POST /api/surgical/rehearse` | `$1,199` / `$3,999` mo | Stereotactic Insertion, Vessel Avoidance & Pre-IDE Cadaver Sim |
+| 12 | **NeuroStim Closed-Loop Therapy OS** | `8312` | `POST /api/stim/audit` | `$899` / `$3,299` mo | Adaptive Psychiatric DBS, Chronic Pain & Pediatric RNS |
+| 13 | **NeuroVision & Sensory Restoration** | `8313` | `POST /api/sensory/verify` | `$899` / `$2,999` mo | V1 Cortical Vision, S1 Tactile ICMS & Auditory/Tinnitus BCI |
 
 ## Quick Launch
 
@@ -22,12 +25,12 @@ Run any single startup locally:
 python products/neurodecoder-cloud/server.py
 ```
 
-Or launch all 10 standalone SaaS startups together with Docker Compose:
+Or launch all 13 standalone SaaS startups together with Docker Compose:
 ```powershell
 docker compose -f products/docker-compose.products.yml up --build
 ```
 
-Verify all 10 products end-to-end:
+Verify all 13 products end-to-end:
 ```powershell
 python tests/test_standalone_products.py
 ```
