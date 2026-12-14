@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `148` Layer 3 BCI packages · `156` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `151` Layer 3 BCI packages · `160` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -79,6 +79,7 @@
 - `packages/bci_monte_carlo_risk/` — `monte_carlo.py`
 - `packages/bci_mri_rf_heating/` — `mri_rf.py`
 - `packages/bci_mri_safety/` — `mri.py`
+- `packages/bci_neural_os_sdk_interop/` — `neural_os_interop.py`
 - `packages/bci_neurometabolic_implant/` — `fscv_sensor.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neuromorphic_spike_asic/` — `neuromorphic_asic.py`
@@ -139,6 +140,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
+- `packages/bci_surgical_nav_robot/` — `surgical_robot.py`
 - `packages/bci_surgical_registry_rwe/` — `rwe_registry.py`
 - `packages/bci_surgical_robotics/` — `robot.py`
 - `packages/bci_talent/` — `hiring.py`
@@ -146,6 +148,7 @@
 - `packages/bci_trial_sim/` — `trial.py`
 - `packages/bci_universe_50/` — `universe.py`
 - `packages/bci_v2_capstone_cert/` — `capstone.py`
+- `packages/bci_v3_northstar_cert/` — `v3_cert.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_vr_neurorehab/` — `vr_rehab.py`
 - `packages/bci_wave4_matrix/` — `matrix.py`
@@ -154,7 +157,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 156 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 160 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -314,6 +317,10 @@
 | 154 | `bci_verify_psych_biomarker_dbs` | `psych_dbs_v25` | MCP Tool #154: Verify closed-loop TRD/OCD psychiatric DBS biomarker AUC (>=0.80), sleep lockout, and hypomania watchdog. |
 | 155 | `bci_model_stroke_neuroplasticity` | `stroke_rehab_v25` | MCP Tool #155: Model Hebbian BCI-FES/exoskeleton stroke neuroplasticity (<=200 ms contingency) and 12-wk FMA-UE >=5.25 MCID. |
 | 156 | `bci_verify_neurochemical_fscv` | `neurochem_fscv_v25` | MCP Tool #156: Verify chronic implantable FSCV dopamine/serotonin sensor 90-day biofouling retention, selectivity, and etch safety. |
+| 157 | `bci_verify_robotic_neurosurgery` | `surgical_robot_v3` | MCP Tool #157: Verify robotic micro-thread/stereotactic neurosurgical insertion (<=0.50 mm RMSE, >=0.25 mm pial vessel clearance, <=50 ms E-stop). |
+| 158 | `bci_audit_neural_os_interop` | `neural_os_v3` | MCP Tool #158: Audit cross-vendor Neural OS IEEE P2731 metadata, LSL sync, <=15 ms OS HID bridge, and zero-trust raw-stream app sandbox. |
+| 159 | `bci_verify_v3_clinical_fleet_readiness` | `v3_northstar` | MCP Tool #159: Orchestrate 6-pillar North Star v3.0 clinical & OS readiness audit across Cyber 524B, ISO 10993, 3T MRI, Home, Robot & OS Interop. |
+| 160 | `bci_certify_v3_160_tool_northstar` | `v3_northstar` | MCP Tool #160: Emit the SHA-256 signed NeuroForge OS v3.0 North Star 160-Tool / 151-Package Master Certificate. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

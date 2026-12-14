@@ -165,6 +165,9 @@ from packages.bci_neuromorphic_spike_asic import verify_neuromorphic_spike_asic
 from packages.bci_psych_biomarker_dbs import verify_psych_biomarker_dbs
 from packages.bci_stroke_neuroplasticity import model_stroke_neuroplasticity
 from packages.bci_neurometabolic_implant import verify_neurochemical_fscv
+from packages.bci_surgical_nav_robot import verify_robotic_neurosurgery
+from packages.bci_neural_os_sdk_interop import audit_neural_os_interop
+from packages.bci_v3_northstar_cert import verify_v3_clinical_fleet_readiness, certify_v3_160_tool_northstar
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -325,6 +328,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_psych_biomarker_dbs", "description": "MCP Tool #154: Verify closed-loop TRD/OCD psychiatric DBS biomarker AUC (>=0.80), sleep lockout, and hypomania watchdog.", "category": "psych_dbs_v25"},
     {"name": "bci_model_stroke_neuroplasticity", "description": "MCP Tool #155: Model Hebbian BCI-FES/exoskeleton stroke neuroplasticity (<=200 ms contingency) and 12-wk FMA-UE >=5.25 MCID.", "category": "stroke_rehab_v25"},
     {"name": "bci_verify_neurochemical_fscv", "description": "MCP Tool #156: Verify chronic implantable FSCV dopamine/serotonin sensor 90-day biofouling retention, selectivity, and etch safety.", "category": "neurochem_fscv_v25"},
+    {"name": "bci_verify_robotic_neurosurgery", "description": "MCP Tool #157: Verify robotic micro-thread/stereotactic neurosurgical insertion (<=0.50 mm RMSE, >=0.25 mm pial vessel clearance, <=50 ms E-stop).", "category": "surgical_robot_v3"},
+    {"name": "bci_audit_neural_os_interop", "description": "MCP Tool #158: Audit cross-vendor Neural OS IEEE P2731 metadata, LSL sync, <=15 ms OS HID bridge, and zero-trust raw-stream app sandbox.", "category": "neural_os_v3"},
+    {"name": "bci_verify_v3_clinical_fleet_readiness", "description": "MCP Tool #159: Orchestrate 6-pillar North Star v3.0 clinical & OS readiness audit across Cyber 524B, ISO 10993, 3T MRI, Home, Robot & OS Interop.", "category": "v3_northstar"},
+    {"name": "bci_certify_v3_160_tool_northstar", "description": "MCP Tool #160: Emit the SHA-256 signed NeuroForge OS v3.0 North Star 160-Tool / 151-Package Master Certificate.", "category": "v3_northstar"},
 ]
 
 
@@ -1409,6 +1416,28 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         anodic_switching_potential_v=float(a.get("anodic_switching_potential_v", 1.25)),
         scan_rate_v_per_s=float(a.get("scan_rate_v_per_s", 400.0)),
     ),
+    "bci_verify_robotic_neurosurgery": lambda a: verify_robotic_neurosurgery(
+        robot_name=str(a.get("robot_name", "NeuroForge-MicroThread-R3")),
+        registration_rmse_mm=float(a.get("registration_rmse_mm", 0.28)),
+        pial_vessel_clearance_mm=float(a.get("pial_vessel_clearance_mm", 0.42)),
+        pulsatility_tracking_latency_ms=float(a.get("pulsatility_tracking_latency_ms", 6.5)),
+        pial_dimpling_depth_mm=float(a.get("pial_dimpling_depth_mm", 0.22)),
+        emergency_retraction_ms=float(a.get("emergency_retraction_ms", 24.0)),
+        threads_planned=int(a.get("threads_planned", 64)),
+    ),
+    "bci_audit_neural_os_interop": lambda a: audit_neural_os_interop(
+        os_bridge_name=str(a.get("os_bridge_name", "NeuroForge-HID-P2731-Bridge")),
+        ieee_p2731_compliant=bool(a.get("ieee_p2731_compliant", True)),
+        lsl_clock_jitter_ms=float(a.get("lsl_clock_jitter_ms", 0.35)),
+        hid_bridge_latency_ms=float(a.get("hid_bridge_latency_ms", 8.2)),
+        raw_stream_sandbox_blocked=bool(a.get("raw_stream_sandbox_blocked", True)),
+        offline_fallback_verified=bool(a.get("offline_fallback_verified", True)),
+        supported_os_targets=int(a.get("supported_os_targets", 4)),
+    ),
+    "bci_verify_v3_clinical_fleet_readiness": lambda a: verify_v3_clinical_fleet_readiness(
+        fleet_label=str(a.get("fleet_label", "NeuroForge 15-Startup Flagship Fleet")),
+    ),
+    "bci_certify_v3_160_tool_northstar": lambda _a: certify_v3_160_tool_northstar(),
 }
 
 
