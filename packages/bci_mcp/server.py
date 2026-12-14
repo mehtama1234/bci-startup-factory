@@ -174,6 +174,9 @@ from packages.bci_global_mhra_pmda_nmpa import audit_global_multiregion_trial
 from packages.bci_spintronics_meg_opm import verify_opm_spintronic_meg
 from packages.bci_pediatric_epilepsy_rns import verify_pediatric_rns_growth
 from packages.bci_venture_cap_table_diligence import model_bci_venture_runway
+from packages.bci_tinnitus_auditory_bci import verify_auditory_tinnitus_bci
+from packages.bci_autonomic_organ_bci import verify_autonomic_organ_bci
+from packages.bci_v33_170_milestone import score_startup_end_to_end_readiness, certify_170_tool_platform
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -344,6 +347,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_verify_opm_spintronic_meg", "description": "MCP Tool #164: Verify wearable room-temperature OPM/spintronic MEG sensitivity (<=15 fT/rtHz), <=2 nT active nulling, and >=30 deg motion.", "category": "opm_meg_v32"},
     {"name": "bci_verify_pediatric_rns_growth", "description": "MCP Tool #165: Audit pediatric refractory epilepsy RNS skull thickness, >=15 mm somatic growth slack, and FDA 21 CFR 50 Subpart D.", "category": "pediatric_rns_v32"},
     {"name": "bci_model_bci_venture_runway", "description": "MCP Tool #166: Model BCI venture non-dilutive NIH/ARPA-H grant leverage (>=20%), FIH cash runway (>=18 mo), and founder dilution.", "category": "venture_runway_v32"},
+    {"name": "bci_verify_auditory_tinnitus_bci", "description": "MCP Tool #167: Verify auditory/tinnitus BCI phase-lock latency (<=8 ms), SiN/THI gain, <=30 uC/cm^2 charge, and 0% facial-nerve co-activation.", "category": "auditory_v33"},
+    {"name": "bci_verify_autonomic_organ_bci", "description": "MCP Tool #168: Verify autonomic bioelectronic VNS/baroreflex duty cycle (<=25%), bradycardia interlock, and <=15 mmHg cuff pressure.", "category": "autonomic_v33"},
+    {"name": "bci_score_startup_end_to_end_readiness", "description": "MCP Tool #169: Compute 0-100 End-to-End BCI Startup Readiness Index across Cyber 524B, ISO 10993, Cadaver, CoE, VC Runway & Neural OS.", "category": "e2e_readiness_v33"},
+    {"name": "bci_certify_170_tool_platform", "description": "MCP Tool #170: Emit the SHA-256 signed NeuroForge OS v3.3 170-Tool / 160-Package Master Certificate.", "category": "milestone_170_v33"},
 ]
 
 
@@ -1502,6 +1509,26 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         founder_ownership_post_series_a_pct=float(a.get("founder_ownership_post_series_a_pct", 46.5)),
         burn_multiple=float(a.get("burn_multiple", 1.25)),
     ),
+    "bci_verify_auditory_tinnitus_bci": lambda a: verify_auditory_tinnitus_bci(
+        device_name=str(a.get("device_name", "ClearHear-Cortical-CI")),
+        phase_lock_latency_ms=float(a.get("phase_lock_latency_ms", 4.5)),
+        speech_in_noise_gain_db=float(a.get("speech_in_noise_gain_db", 6.2)),
+        thi_tinnitus_reduction_pts=float(a.get("thi_tinnitus_reduction_pts", 22.0)),
+        charge_density_uc_cm2=float(a.get("charge_density_uc_cm2", 18.5)),
+        facial_nerve_coactivation_pct=float(a.get("facial_nerve_coactivation_pct", 0.0)),
+    ),
+    "bci_verify_autonomic_organ_bci": lambda a: verify_autonomic_organ_bci(
+        system_name=str(a.get("system_name", "VagoLoop-Bioelectronic")),
+        stim_duty_cycle_pct=float(a.get("stim_duty_cycle_pct", 12.0)),
+        acute_hr_drop_bpm=float(a.get("acute_hr_drop_bpm", 4.5)),
+        off_target_voice_cough_pct=float(a.get("off_target_voice_cough_pct", 2.0)),
+        nerve_cuff_pressure_mmhg=float(a.get("nerve_cuff_pressure_mmhg", 8.5)),
+        biomarker_feedback_closed_loop=bool(a.get("biomarker_feedback_closed_loop", True)),
+    ),
+    "bci_score_startup_end_to_end_readiness": lambda a: score_startup_end_to_end_readiness(
+        startup_name=str(a.get("startup_name", "VenoLink Stent-16")),
+    ),
+    "bci_certify_170_tool_platform": lambda _a: certify_170_tool_platform(),
 }
 
 

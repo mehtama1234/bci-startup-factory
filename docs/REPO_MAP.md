@@ -1,7 +1,7 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `157` Layer 3 BCI packages · `166` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `160` Layer 3 BCI packages · `170` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
@@ -9,6 +9,7 @@
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_animal_to_human_scale/` — `scale.py`
 - `packages/bci_arena/` — `modality_arena.py`
+- `packages/bci_autonomic_organ_bci/` — `autonomic_bci.py`
 - `packages/bci_baroreflex_pacing/` — `baroreflex.py`
 - `packages/bci_battery_thermal_aging/` — `battery.py`
 - `packages/bci_bbb_delivery/` — `bbb.py`
@@ -150,9 +151,11 @@
 - `packages/bci_surgical_robotics/` — `robot.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
+- `packages/bci_tinnitus_auditory_bci/` — `auditory_bci.py`
 - `packages/bci_trial_sim/` — `trial.py`
 - `packages/bci_universe_50/` — `universe.py`
 - `packages/bci_v2_capstone_cert/` — `capstone.py`
+- `packages/bci_v33_170_milestone/` — `milestone_170.py`
 - `packages/bci_v3_northstar_cert/` — `v3_cert.py`
 - `packages/bci_vagus_bioelec/` — `vagus.py`
 - `packages/bci_venture_cap_table_diligence/` — `venture_runway.py`
@@ -163,7 +166,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 166 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 170 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -333,6 +336,10 @@
 | 164 | `bci_verify_opm_spintronic_meg` | `opm_meg_v32` | MCP Tool #164: Verify wearable room-temperature OPM/spintronic MEG sensitivity (<=15 fT/rtHz), <=2 nT active nulling, and >=30 deg motion. |
 | 165 | `bci_verify_pediatric_rns_growth` | `pediatric_rns_v32` | MCP Tool #165: Audit pediatric refractory epilepsy RNS skull thickness, >=15 mm somatic growth slack, and FDA 21 CFR 50 Subpart D. |
 | 166 | `bci_model_bci_venture_runway` | `venture_runway_v32` | MCP Tool #166: Model BCI venture non-dilutive NIH/ARPA-H grant leverage (>=20%), FIH cash runway (>=18 mo), and founder dilution. |
+| 167 | `bci_verify_auditory_tinnitus_bci` | `auditory_v33` | MCP Tool #167: Verify auditory/tinnitus BCI phase-lock latency (<=8 ms), SiN/THI gain, <=30 uC/cm^2 charge, and 0% facial-nerve co-activation. |
+| 168 | `bci_verify_autonomic_organ_bci` | `autonomic_v33` | MCP Tool #168: Verify autonomic bioelectronic VNS/baroreflex duty cycle (<=25%), bradycardia interlock, and <=15 mmHg cuff pressure. |
+| 169 | `bci_score_startup_end_to_end_readiness` | `e2e_readiness_v33` | MCP Tool #169: Compute 0-100 End-to-End BCI Startup Readiness Index across Cyber 524B, ISO 10993, Cadaver, CoE, VC Runway & Neural OS. |
+| 170 | `bci_certify_170_tool_platform` | `milestone_170_v33` | MCP Tool #170: Emit the SHA-256 signed NeuroForge OS v3.3 170-Tool / 160-Package Master Certificate. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 
