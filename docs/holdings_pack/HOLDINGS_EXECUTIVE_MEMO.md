@@ -1,8 +1,8 @@
 # NeuroForge Holdings — 20-Startup Neurotech SaaS Portfolio Memo
 
-- **Fleet Readiness Verdict**: `FLEET_31_PROD_READY` (`31` verified services)
-- **Pack SHA-256**: `195f38c9b8bf2acf64760f81f741a510acc3686de177d357ff88f381b29a1f7e`
-- **Scenario (8 Pro + 2 Ent / startup)**: `$374,100` MRR · `$4,489,200` ARR · `$44,892,000` implied value (`10.0x`)
+- **Fleet Readiness Verdict**: `FLEET_36_PROD_READY` (`36` verified services)
+- **Pack SHA-256**: `0c6fc33eaf35b8ae8309804de0c36ab7824e48b27e771a60c41ef3426c00ffad`
+- **Scenario (8 Pro + 2 Ent / startup)**: `$432,650` MRR · `$5,191,800` ARR · `$51,918,000` implied value (`10.0x`)
 
 | # | Startup | Port | Category | Pro / mo | Enterprise / mo | Primary API |
 | :-: | :--- | :-: | :--- | :-: | :-: | :--- |
@@ -36,5 +36,10 @@
 | 28 | **NeuroMicro CNS Microrobotics & Directional DBS OS** | `8328` | Clinical Devices | `$1,199` | `$3,999` | `POST /api/micro/verify` |
 | 29 | **NeuroScale Animal-to-Human & Co-Design Studio** | `8329` | Hardware Safety | `$899` | `$2,999` | `POST /api/scale/codesign` |
 | 30 | **NeuroExit, Patent Pack & EU MDR Desk** | `8330` | Finance & Market | `$999` | `$3,499` | `POST /api/exit/audit` |
+| 31 | **NeuroBaro & Cardio-Autonomic OS** | `8331` | Clinical Devices | `$899` | `$3,199` | `POST /api/baro/verify` |
+| 32 | **NeuroCochlear & Cranial REN Suite** | `8332` | Clinical Devices | `$799` | `$2,799` | `POST /api/cochlear/verify` |
+| 33 | **NeuroSeizure & Paired Plasticity OS** | `8333` | Clinical Devices | `$899` | `$3,199` | `POST /api/seizure/verify` |
+| 34 | **NeuroWellness Claims & Consumer EMG Desk** | `8334` | Regulatory | `$499` | `$1,799` | `POST /api/wellness/audit` |
+| 35 | **NeuroHD-tDCS FEM & OR Workflow Cloud** | `8335` | Frontier Hardware | `$799` | `$2,699` | `POST /api/hdtcs/verify` |
 
 > **Truth-in-Evidence Charter**: Projected ARR/valuation figures are deterministic financial sensitivity scenarios; all 20 standalone products require live Stripe/JWT credentials and human regulatory/clinical sign-off.

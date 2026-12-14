@@ -35,6 +35,11 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 28 | **NeuroMicro Microrobots & DBS OS** | `8328` | `POST /api/micro/verify` | `$1,199` / `$3,999` mo | CNS Magnetic Microrobots & Directional DBS Steering |
 | 29 | **NeuroScale GLP & Co-Design Studio** | `8329` | `POST /api/scale/codesign` | `$899` / `$2,999` mo | Large-Animal-to-Human Scaling & 5-Domain Co-Design |
 | 30 | **NeuroExit, Patent & EU MDR Desk** | `8330` | `POST /api/exit/audit` | `$999` / `$3,499` mo | USPTO Provisional Claims, EU MDR GSPR & M&A Readiness |
+| 31 | **NeuroBaro & Cardio-Autonomic OS** | `8331` | `POST /api/baro/verify` | `$899` / `$3,199` mo | Carotid Baroreflex & Vagus Cardio-Autonomic Pacing |
+| 32 | **NeuroCochlear & Cranial REN** | `8332` | `POST /api/cochlear/verify` | `$799` / `$2,799` mo | Cochlear Insertion Force & Cranial eTNS/REN |
+| 33 | **NeuroSeizure & Paired Plasticity** | `8333` | `POST /api/seizure/verify` | `$899` / `$3,199` mo | Responsive Seizure RNS & Paired-VNS Plasticity |
+| 34 | **NeuroWellness Claims & sEMG** | `8334` | `POST /api/wellness/audit` | `$499` / `$1,799` mo | FDA General Wellness Boundary & Consumer sEMG Scale |
+| 35 | **NeuroHD-tDCS FEM & OR Cloud** | `8335` | `POST /api/hdtcs/verify` | `$799` / `$2,699` mo | HD-tCS E-Field Targeting & OR Human Factors |
 
 ## Quick Launch
 

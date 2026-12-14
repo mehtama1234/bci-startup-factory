@@ -1,4 +1,4 @@
-"""Canonical 31-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 30 Standalone SaaS Startups 8301-8330)."""
+"""Canonical 36-Service Catalog for NeuroForge Holdings (Fleet Hub 8300 + 35 Standalone SaaS Startups 8301-8335)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -35,4 +35,9 @@ FLEET_SERVICES: List[Dict[str, Any]] = [
     {"id": 28, "slug": "neuromicro-robot", "name": "NeuroMicro CNS Microrobotics & Directional DBS OS", "port": 8328, "category": "Clinical Devices", "pro_usd": 1199, "ent_usd": 3999, "endpoint": "POST /api/micro/verify"},
     {"id": 29, "slug": "neuroscale-bench", "name": "NeuroScale Animal-to-Human & Co-Design Studio", "port": 8329, "category": "Hardware Safety", "pro_usd": 899, "ent_usd": 2999, "endpoint": "POST /api/scale/codesign"},
     {"id": 30, "slug": "neuroexit-ip", "name": "NeuroExit, Patent Pack & EU MDR Desk", "port": 8330, "category": "Finance & Market", "pro_usd": 999, "ent_usd": 3499, "endpoint": "POST /api/exit/audit"},
+    {"id": 31, "slug": "neurobaro-cardio", "name": "NeuroBaro & Cardio-Autonomic OS", "port": 8331, "category": "Clinical Devices", "pro_usd": 899, "ent_usd": 3199, "endpoint": "POST /api/baro/verify"},
+    {"id": 32, "slug": "neurocochlear-hear", "name": "NeuroCochlear & Cranial REN Suite", "port": 8332, "category": "Clinical Devices", "pro_usd": 799, "ent_usd": 2799, "endpoint": "POST /api/cochlear/verify"},
+    {"id": 33, "slug": "neuroseizure-guard", "name": "NeuroSeizure & Paired Plasticity OS", "port": 8333, "category": "Clinical Devices", "pro_usd": 899, "ent_usd": 3199, "endpoint": "POST /api/seizure/verify"},
+    {"id": 34, "slug": "neurowellness-claims", "name": "NeuroWellness Claims & Consumer EMG Desk", "port": 8334, "category": "Regulatory", "pro_usd": 499, "ent_usd": 1799, "endpoint": "POST /api/wellness/audit"},
+    {"id": 35, "slug": "neurohdtcs-fem", "name": "NeuroHD-tDCS FEM & OR Workflow Cloud", "port": 8335, "category": "Frontier Hardware", "pro_usd": 799, "ent_usd": 2699, "endpoint": "POST /api/hdtcs/verify"},
 ]
