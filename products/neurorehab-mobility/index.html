@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroRehab &amp; Mobility OS · Stroke BCI-FES, Spinal Gait &amp; Wheelchair Safety SaaS</title>
+  <style>
+    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
+    .wrap { max-width:1160px; margin:0 auto; }
+    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
+    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
+    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
+    .sub { color:var(--muted); max-width:780px; margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
+    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
+    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
+    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
+    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker">Standalone Production SaaS #14 · NeuroRehab &amp; Mobility OS · Port 8314</div>
+      <h1>Stroke BCI-FES, Brain-Spine Gait &amp; Assistive Mobility OS</h1>
+      <p class="sub">Built for stroke neurorehabilitation networks, spinal cord injury gait centers, and assistive robotics startups. Model Hebbian BCI-FES FMA-UE recovery, audit cortical-to-EES gait bridges, and verify ISO 7176 shared-autonomy wheelchair braking with SHA-256 receipts.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Rehab Pro</h3>
+        <div class="price">$799 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">10 seats · Stroke FMA-UE plasticity, SCI EES gait &amp; ISO 7176 wheelchair safety.</p>
+        <button class="btn btn-primary" onclick="checkout('rehab_pro')">Start Pro Checkout (Stripe)</button>
+      </div>
+      <div class="card">
+        <h3>Rehab Network Enterprise</h3>
+        <div class="price">$2,799 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">50 seats · Multi-clinic outcomes ledger, PostgreSQL RLS &amp; 21 CFR Part 11 logs.</p>
+        <button class="btn" onclick="checkout('rehab_enterprise')">Start Enterprise Checkout</button>
+      </div>
+      <div class="card">
+        <h3>Live NeuroRehab &amp; Mobility Runner</h3>
+        <label>Rehab Platform Name</label>
+        <input id="sys" value="NeuroRehab-Suite-v2" />
+        <div class="row">
+          <div><label>FES Latency (ms)</label><input id="fes" type="number" value="125" /></div>
+          <div><label>E-Stop Latency (ms)</label><input id="estop" type="number" value="140" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="runRehab()">Run Stroke + EES Gait + Wheelchair Audit</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Signed NeuroRehab Verification Output &amp; Checkout Telemetry</h3>
+      <pre id="out">Authenticating neurorehab workspace...</pre>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroRehab &amp; Mobility OS generates deterministic <em>in-silico</em> neuroplasticity, EES gait, and ISO 7176 wheelchair safety checks; clinical PT/OT supervision and FDA clearances remain mandatory.</div>
+  </div>
+  <script>
+    let tok = "";
+    async function init() {
+      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"rehab_live", actor:"pt@neurorehab.io", role:"founder"})});
+      tok = (await r.json()).token;
+      await runRehab();
+    }
+    async function runRehab() {
+      const r = await fetch("/api/rehab/evaluate", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+        body:JSON.stringify({
+          system_name:document.getElementById("sys").value,
+          intent_to_actuation_ms:Number(document.getElementById("fes").value || 125),
+          emergency_stop_latency_ms:Number(document.getElementById("estop").value || 140)
+        })
+      });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function checkout(plan_id) {
+      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"pt@neurorehab.io"})});
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    init();
+  </script>
+</body>
+</html>

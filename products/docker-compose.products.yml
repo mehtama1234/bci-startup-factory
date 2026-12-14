@@ -1,5 +1,5 @@
-# NeuroForge OS v4.0 — 13 Standalone Production Neurotech SaaS Startups
-# Run all 13 products together:
+# NeuroForge OS v4.0 — 16 Standalone Production Neurotech SaaS Startups
+# Run all 16 products together:
 #   docker compose -f products/docker-compose.products.yml up --build
 
 services:
@@ -194,6 +194,51 @@ services:
       SF_DATA_DIR: /data/neurovision-sensory
       JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
       STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8313:-whsec_dev_neurovision-sensory}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurorehab-mobility:
+    build:
+      context: ..
+      dockerfile: products/neurorehab-mobility/Dockerfile
+    ports:
+      - "8314:8314"
+    environment:
+      PORT: "8314"
+      SF_DATA_DIR: /data/neurorehab-mobility
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8314:-whsec_dev_neurorehab-mobility}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurosonic-noninvasive:
+    build:
+      context: ..
+      dockerfile: products/neurosonic-noninvasive/Dockerfile
+    ports:
+      - "8315:8315"
+    environment:
+      PORT: "8315"
+      SF_DATA_DIR: /data/neurosonic-noninvasive
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8315:-whsec_dev_neurosonic-noninvasive}"
+    volumes:
+      - neuroforge_products_data:/data
+    restart: unless-stopped
+
+  neurowear-wetware:
+    build:
+      context: ..
+      dockerfile: products/neurowear-wetware/Dockerfile
+    ports:
+      - "8316:8316"
+    environment:
+      PORT: "8316"
+      SF_DATA_DIR: /data/neurowear-wetware
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET_8316:-whsec_dev_neurowear-wetware}"
     volumes:
       - neuroforge_products_data:/data
     restart: unless-stopped

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud · Wearable, Photonics &amp; Organoid SaaS</title>
+  <style>
+    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
+    .wrap { max-width:1160px; margin:0 auto; }
+    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
+    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
+    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
+    .sub { color:var(--muted); max-width:780px; margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
+    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
+    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
+    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
+    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
+    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker">Standalone Production SaaS #16 · NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud · Port 8316</div>
+      <h1>Wrist sEMG Wearables, SiN Optrode Photonics &amp; Organoid Wetware Cloud</h1>
+      <p class="sub">Built for consumer neural-wristband teams, optogenetic photonics engineers, and wetware biocomputing labs. Verify wrist sEMG gesture accuracy &amp; sweat-drift, SiN optrode photothermal budgets, and organoid MEA perfusion &amp; ISSCR ethics with SHA-256 receipts.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Frontier Dev Pro</h3>
+        <div class="price">$699 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">10 seats · Wrist sEMG, SiN optrode photothermal &amp; organoid MEA perfusion audits.</p>
+        <button class="btn btn-primary" onclick="checkout('frontier_pro')">Start Pro Checkout (Stripe)</button>
+      </div>
+      <div class="card">
+        <h3>BioCompute Enterprise</h3>
+        <div class="price">$2,499 / mo</div>
+        <p style="color:var(--muted);font-size:13.5px;">40 seats · Unlimited QA batches, ISSCR ethics exports &amp; PostgreSQL RLS.</p>
+        <button class="btn" onclick="checkout('frontier_enterprise')">Start Enterprise Checkout</button>
+      </div>
+      <div class="card">
+        <h3>Live Frontier Lab Runner</h3>
+        <label>Platform Name</label>
+        <input id="plat" value="FrontierLab-v4" />
+        <div class="row">
+          <div><label>sEMG Accuracy (%)</label><input id="acc" type="number" step="0.1" value="96.4" /></div>
+          <div><label>MEA Viable Days</label><input id="days" type="number" value="60" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="runFrontier()">Run sEMG + Optrode + Wetware Audit</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Signed Frontier Verification Output &amp; Checkout Telemetry</h3>
+      <pre id="out">Authenticating frontier lab workspace...</pre>
+    </div>
+
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud computes deterministic <em>in-silico</em> wearable, photonics, and wetware safety gates; wet-lab viability assays, optical bench measurements, and ISSCR/IRB oversight remain mandatory.</div>
+  </div>
+  <script>
+    let tok = "";
+    async function init() {
+      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"frontier_live", actor:"lab@biocompute.io", role:"founder"})});
+      tok = (await r.json()).token;
+      await runFrontier();
+    }
+    async function runFrontier() {
+      const r = await fetch("/api/frontier/verify", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+        body:JSON.stringify({
+          platform_name:document.getElementById("plat").value,
+          gesture_accuracy_pct:Number(document.getElementById("acc").value || 96.4),
+          viable_firing_days:Number(document.getElementById("days").value || 60)
+        })
+      });
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function checkout(plan_id) {
+      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"lab@biocompute.io"})});
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""End-to-End Verification Suite for All 13 Standalone Market-Ready NeuroForge SaaS Products."""
+"""End-to-End Verification Suite for All 16 Standalone Market-Ready NeuroForge SaaS Products."""
 from __future__ import annotations
 
 import hashlib
@@ -108,9 +108,12 @@ def main() -> None:
     _verify_product("neurosurgical-sim", "/api/surgical/rehearse", {"robot_name": "NeuroForge-MicroThread-R3", "device_name": "SpikeLink-1024", "threads_planned": 64}, "surgical_ready")
     _verify_product("neurostim-closedloop", "/api/stim/audit", {"program_name": "NeuroStim-Adaptive-v4", "biomarker_auc": 0.87, "patient_age_years": 9}, "therapy_safe")
     _verify_product("neurovision-sensory", "/api/sensory/verify", {"device_name": "CortiSight-V1-256", "discriminable_phosphenes": 96, "charge_per_phase_nc": 16.0}, "sensory_safe")
+    _verify_product("neurorehab-mobility", "/api/rehab/evaluate", {"system_name": "NeuroRehab-Suite-v2", "intent_to_actuation_ms": 125.0, "emergency_stop_latency_ms": 140.0}, "rehab_ready")
+    _verify_product("neurosonic-noninvasive", "/api/noninvasive/verify", {"system_name": "SonoQuant-Frontier-v3", "mechanical_index": 0.95, "sensor_noise_ft_rthz": 9.5}, "noninvasive_ready")
+    _verify_product("neurowear-wetware", "/api/frontier/verify", {"platform_name": "FrontierLab-v4", "gesture_accuracy_pct": 96.4, "viable_firing_days": 60}, "frontier_ready")
     assert (ROOT / "products" / "docker-compose.products.yml").is_file()
     assert (ROOT / "products" / "README.md").is_file()
-    print("[PASS] All 13 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
+    print("[PASS] All 16 standalone market-ready SaaS products passed E2E (UI, Health, Pricing, Stripe Checkout/Webhook, JWT, Live Engine, PCCP Model Card & Usage Metering)!")
 
 
 if __name__ == "__main__":
