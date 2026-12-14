@@ -155,6 +155,10 @@ from packages.bci_neurorights_gov import audit_neurorights_and_ai_act
 from packages.bci_iso10993_biocompat import audit_iso10993_biocompat
 from packages.bci_lead_fatigue_mech import verify_lead_mech_fatigue
 from packages.bci_clinical_reimburse_ops import model_hospital_reimburse_ops
+from packages.bci_mri_rf_heating import verify_mri_rf_conditional
+from packages.bci_home_caregiver_ux import audit_home_caregiver_ops
+from packages.bci_surgical_registry_rwe import audit_postapproval_rwe_registry
+from packages.bci_150_sesqui_cert import certify_150_tool_platform
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -305,6 +309,10 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_iso10993_biocompat", "description": "MCP Tool #144: Audit ISO 10993 CNS biocompatibility matrix (cytotoxicity, USP <85> CSF endotoxin, GFAP/NeuN gliosis, ISO 10993-18 TRA MoS).", "category": "biocompat_v22"},
     {"name": "bci_verify_lead_mech_fatigue", "description": "MCP Tool #145: Verify 10-year chronic implantable lead S-N pulsatility fatigue safety factor, MIL-STD-883 He hermeticity, bend radius, and anchor strength.", "category": "lead_fatigue_v22"},
     {"name": "bci_model_hospital_reimburse_ops", "description": "MCP Tool #146: Model Hospital Center-of-Excellence (CoE) MS-DRG/NTAP margin, CMS-0057-F prior-auth SLA, appeal overturn, and FCE gross margin.", "category": "reimburse_ops_v22"},
+    {"name": "bci_verify_mri_rf_conditional", "description": "MCP Tool #147: Verify 1.5T/3.0T MRI RF lead-tip heating (<=2.0 C), ASTM F2052/F2213 force/torque, and ISO/TS 10974 MR-Conditional labeling.", "category": "mri_rf_v23"},
+    {"name": "bci_audit_home_caregiver_ops", "description": "MCP Tool #148: Audit IEC 60601-1-11 home healthcare readiness, caregiver donning burden, coil misalignment margin, and tele-BCI MTTR.", "category": "home_ops_v23"},
+    {"name": "bci_audit_postapproval_rwe_registry", "description": "MCP Tool #149: Audit FDA Section 522 post-approval neurosurgical RWE registry 5-year retention, explant-free survival, SAE ratio, and UDI linkage.", "category": "rwe_522_v23"},
+    {"name": "bci_certify_150_tool_platform", "description": "MCP Tool #150: Emit the SHA-256 signed NeuroForge OS v2.3 150-Tool Sesquicentennial Master Certificate across 142 packages, 51 routes, 15 startups, and 60 leaders.", "category": "sesqui_150_v23"},
 ]
 
 
@@ -1302,6 +1310,37 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         patients_per_fce=int(a.get("patients_per_fce", 20)),
         coe_fixed_setup_usd=float(a.get("coe_fixed_setup_usd", 48_000.0)),
     ),
+    "bci_verify_mri_rf_conditional": lambda a: verify_mri_rf_conditional(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        field_strength_tesla=float(a.get("field_strength_tesla", 3.0)),
+        b1_plus_rms_ut=float(a.get("b1_plus_rms_ut", 2.0)),
+        whole_body_sar_w_kg=float(a.get("whole_body_sar_w_kg", 2.0)),
+        rf_tip_delta_t_c=float(a.get("rf_tip_delta_t_c", 1.15)),
+        displacement_force_ratio=float(a.get("displacement_force_ratio", 0.22)),
+        torque_ratio=float(a.get("torque_ratio", 0.18)),
+        gradient_induced_voltage_v=float(a.get("gradient_induced_voltage_v", 0.08)),
+        mri_safe_mode_verified=bool(a.get("mri_safe_mode_verified", True)),
+    ),
+    "bci_audit_home_caregiver_ops": lambda a: audit_home_caregiver_ops(
+        system_name=str(a.get("system_name", "VenoLink Home Kit")),
+        caregiver_donning_minutes=float(a.get("caregiver_donning_minutes", 2.8)),
+        caregiver_first_try_success_pct=float(a.get("caregiver_first_try_success_pct", 97.5)),
+        coil_misalignment_tolerance_mm=float(a.get("coil_misalignment_tolerance_mm", 12.0)),
+        home_30day_uptime_pct=float(a.get("home_30day_uptime_pct", 98.4)),
+        remote_tele_mttr_minutes=float(a.get("remote_tele_mttr_minutes", 8.5)),
+        iec60601_1_11_ip22_compliant=bool(a.get("iec60601_1_11_ip22_compliant", True)),
+    ),
+    "bci_audit_postapproval_rwe_registry": lambda a: audit_postapproval_rwe_registry(
+        registry_name=str(a.get("registry_name", "NeuroForge 522 National BCI Registry")),
+        enrolled_commercial_patients=int(a.get("enrolled_commercial_patients", 240)),
+        followup_retention_5yr_pct=float(a.get("followup_retention_5yr_pct", 89.5)),
+        explant_free_survival_5yr_pct=float(a.get("explant_free_survival_5yr_pct", 94.2)),
+        pivotal_sae_rate_pct=float(a.get("pivotal_sae_rate_pct", 4.0)),
+        real_world_sae_rate_pct=float(a.get("real_world_sae_rate_pct", 4.4)),
+        udi_gudid_linkage_pct=float(a.get("udi_gudid_linkage_pct", 99.6)),
+        pas_report_delay_days=int(a.get("pas_report_delay_days", 12)),
+    ),
+    "bci_certify_150_tool_platform": lambda _a: certify_150_tool_platform(),
 }
 
 

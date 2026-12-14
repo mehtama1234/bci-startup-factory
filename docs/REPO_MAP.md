@@ -1,10 +1,11 @@
 # NeuroForge OS — Live Zero-Drift Repository Map
 
 > Auto-generated from live code introspection by `scripts/generate_repo_map.py`.
-> **Live Counts:** `138` Layer 3 BCI packages · `146` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
+> **Live Counts:** `142` Layer 3 BCI packages · `150` MCP tools · `15` Reference BCI Startups · `14` Signed Data Room documents per startup.
 
 ## 1. Layer 3 BCI Domain Factory Packages (`packages/bci_*`)
 
+- `packages/bci_150_sesqui_cert/` — `sesqui_cert.py`
 - `packages/bci_advisor/` — `recommender.py`
 - `packages/bci_animal_to_human_scale/` — `scale.py`
 - `packages/bci_arena/` — `modality_arena.py`
@@ -58,6 +59,7 @@
 - `packages/bci_hardware/` — `bridges.py`
 - `packages/bci_hdtcs_fem/` — `hdtcs.py`
 - `packages/bci_hil/` — `bench_verifier.py`
+- `packages/bci_home_caregiver_ux/` — `home_ops.py`
 - `packages/bci_home_tdcs/` — `home_tdcs.py`
 - `packages/bci_hospital_vac/` — `vac_roi.py`
 - `packages/bci_human_factors/` — `usability_gate.py`
@@ -75,6 +77,7 @@
 - `packages/bci_mcp/` — `server.py`
 - `packages/bci_mems_foundry/` — `foundry.py`
 - `packages/bci_monte_carlo_risk/` — `monte_carlo.py`
+- `packages/bci_mri_rf_heating/` — `mri_rf.py`
 - `packages/bci_mri_safety/` — `mri.py`
 - `packages/bci_neuromod/` — `controller.py`
 - `packages/bci_neurorehab/` — `rehab_protocol.py`
@@ -130,6 +133,7 @@
 - `packages/bci_supply_chain/` — `planner.py`
 - `packages/bci_supply_resilience/` — `bom_resilience.py`
 - `packages/bci_surgical/` — `trajectory.py`
+- `packages/bci_surgical_registry_rwe/` — `rwe_registry.py`
 - `packages/bci_surgical_robotics/` — `robot.py`
 - `packages/bci_talent/` — `hiring.py`
 - `packages/bci_telemetry/` — `rf_power_budget.py`
@@ -144,7 +148,7 @@
 - `packages/bci_wireless_power/` — `power.py`
 - `packages/bci_xr_aac/` — `xraac.py`
 
-## 2. All 146 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
+## 2. All 150 BCI MCP Tools (HTTP `/mcp/call` & Stdio `cli/bci_mcp_stdio.py`)
 
 | # | Tool Name | Category | Description |
 | :---: | :--- | :--- | :--- |
@@ -294,6 +298,10 @@
 | 144 | `bci_audit_iso10993_biocompat` | `biocompat_v22` | MCP Tool #144: Audit ISO 10993 CNS biocompatibility matrix (cytotoxicity, USP <85> CSF endotoxin, GFAP/NeuN gliosis, ISO 10993-18 TRA MoS). |
 | 145 | `bci_verify_lead_mech_fatigue` | `lead_fatigue_v22` | MCP Tool #145: Verify 10-year chronic implantable lead S-N pulsatility fatigue safety factor, MIL-STD-883 He hermeticity, bend radius, and anchor strength. |
 | 146 | `bci_model_hospital_reimburse_ops` | `reimburse_ops_v22` | MCP Tool #146: Model Hospital Center-of-Excellence (CoE) MS-DRG/NTAP margin, CMS-0057-F prior-auth SLA, appeal overturn, and FCE gross margin. |
+| 147 | `bci_verify_mri_rf_conditional` | `mri_rf_v23` | MCP Tool #147: Verify 1.5T/3.0T MRI RF lead-tip heating (<=2.0 C), ASTM F2052/F2213 force/torque, and ISO/TS 10974 MR-Conditional labeling. |
+| 148 | `bci_audit_home_caregiver_ops` | `home_ops_v23` | MCP Tool #148: Audit IEC 60601-1-11 home healthcare readiness, caregiver donning burden, coil misalignment margin, and tele-BCI MTTR. |
+| 149 | `bci_audit_postapproval_rwe_registry` | `rwe_522_v23` | MCP Tool #149: Audit FDA Section 522 post-approval neurosurgical RWE registry 5-year retention, explant-free survival, SAE ratio, and UDI linkage. |
+| 150 | `bci_certify_150_tool_platform` | `sesqui_150_v23` | MCP Tool #150: Emit the SHA-256 signed NeuroForge OS v2.3 150-Tool Sesquicentennial Master Certificate across 142 packages, 51 routes, 15 startups, and 60 leaders. |
 
 ## 3. Reference BCI Startup Fleet (`apps/`, 15 Complete)
 

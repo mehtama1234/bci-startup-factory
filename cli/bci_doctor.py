@@ -20,6 +20,7 @@ from packages.bci_fleet_bench import run_15_startup_live_bench
 from packages.bci_prod_auth import audit_production_readiness
 from packages.bci_qa import audit_portal_and_routes
 from packages.bci_v2_capstone_cert import certify_v2_140_tool_platform
+from packages.bci_150_sesqui_cert import certify_150_tool_platform
 
 
 def run_platform_doctor() -> Dict[str, Any]:
@@ -31,17 +32,19 @@ def run_platform_doctor() -> Dict[str, Any]:
     prod = audit_production_readiness(ROOT)
     qa = audit_portal_and_routes()
     cap = certify_v2_140_tool_platform()
+    cap150 = certify_150_tool_platform()
     has_pyproject = (ROOT / "pyproject.toml").is_file()
 
     checks = {
         "python_3_11_plus": sys.version_info >= (3, 11),
-        "mcp_tools_ge_146": len(MCP_TOOL_SPECS) >= 146,
-        "bci_packages_ge_138": len(bci_pkgs) >= 138,
+        "mcp_tools_ge_150": len(MCP_TOOL_SPECS) >= 150,
+        "bci_packages_ge_142": len(bci_pkgs) >= 142,
         "flagship_startups_ge_15": len(startups) >= 15,
         "fleet_30_probe_bench_pass": bench["all_gates_verified"],
         "portal_zero_drift_qa_pass": qa["passed"],
         "cloud_prod_pack_ready": prod["passed"] and has_pyproject,
         "v2_capstone_certified": cap["certified"],
+        "v23_150_sesqui_certified": cap150["certified"],
     }
     healthy = all(checks.values())
     return {
@@ -58,6 +61,7 @@ def run_platform_doctor() -> Dict[str, Any]:
         "checks": checks,
         "bench_sha256": bench["certificate_sha256"],
         "capstone_sha256": cap["certificate_sha256"],
+        "sesqui_150_sha256": cap150["certificate_sha256"],
     }
 
 
