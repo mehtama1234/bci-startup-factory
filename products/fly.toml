@@ -1,0 +1,24 @@
+# One-Command Fly.io Deployment for ALL 20 Standalone Neurotech SaaS Startups + Fleet Hub
+app = "neuroforge-holdings-fleet"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "Dockerfile.unified"
+
+[env]
+  PORT = "8380"
+  SF_DATA_DIR = "/data/unified-fleet"
+
+[http_service]
+  internal_port = 8380
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  interval = "15s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/healthz"

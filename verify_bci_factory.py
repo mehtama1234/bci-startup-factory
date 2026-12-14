@@ -15,6 +15,7 @@ def main() -> int:
         FACTORY_ROOT / "tests" / "test_standalone_products.py",
         FACTORY_ROOT / "tests" / "test_fleet_ops_and_nginx.py",
         FACTORY_ROOT / "tests" / "test_unified_fleet_multiplexer.py",
+        FACTORY_ROOT / "tests" / "test_ci_and_cloud_deploy.py",
         FACTORY_ROOT / "tests" / "test_s2s_ux.py",
     ]
     apps_dir = FACTORY_ROOT / "apps"

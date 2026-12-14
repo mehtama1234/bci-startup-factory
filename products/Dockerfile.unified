@@ -1,0 +1,12 @@
+# One-Container Production Build for ALL 20 Standalone SaaS Startups + Fleet Hub (21 Services)
+FROM python:3.12-slim
+WORKDIR /app
+COPY packages/ /app/packages/
+COPY server/ /app/server/
+COPY products/ /app/products/
+RUN useradd -u 10001 -m appuser && mkdir -p /data && chown -R appuser:appuser /app /data
+USER 10001
+ENV PORT=8380
+ENV SF_DATA_DIR=/data/unified-fleet
+EXPOSE 8380
+CMD ["python", "products/unified_fleet_server.py"]

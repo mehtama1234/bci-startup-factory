@@ -1,0 +1,45 @@
+name: NeuroForge OS v4.0 & 20-Startup Fleet CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-platform-and-fleet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run NeuroForge v4.0 Production Preflight
+        run: python cli/bci_prod_preflight.py
+
+      - name: Run 21-Service Fleet Ops Production Audit
+        run: python products/fleet_ops_cli.py
+
+      - name: Run All 22 Verification Suites
+        run: python verify_bci_factory.py
+
+  build-unified-container:
+    needs: verify-platform-and-fleet
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Unified 21-Service Holdings Container
+        run: docker build -f products/Dockerfile.unified -t neuroforge-holdings-fleet:ci .
+
+      - name: Smoke-test Unified Container /healthz
+        run: |
+          docker run -d --name nf_smoke -p 8380:8380 neuroforge-holdings-fleet:ci
+          sleep 3
+          curl -fsS http://127.0.0.1:8380/healthz
+          docker rm -f nf_smoke
