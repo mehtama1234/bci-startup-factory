@@ -180,6 +180,58 @@ def build_static_holdings_html() -> str:
 """
 
 
+def build_postman_collection() -> Dict[str, Any]:
+    """Build a Postman v2.1 collection covering Fleet Hub + all 40 standalone SaaS startups."""
+    folders = []
+    for svc in FLEET_SERVICES:
+        slug = svc["slug"]
+        prefix = "" if slug == "fleet-hub" else f"/p/{slug}"
+        ep_parts = str(svc["endpoint"]).split(" ", 1)
+        method = ep_parts[0].upper()
+        ep_path = ep_parts[1].strip()
+        items = [
+            {
+                "name": "Health Check",
+                "request": {"method": "GET", "url": "{{base_url}}" + f"{prefix}/api/healthz"},
+            },
+            {
+                "name": "Issue HS256 JWT",
+                "request": {
+                    "method": "POST",
+                    "header": [{"key": "Content-Type", "value": "application/json"}],
+                    "body": {"mode": "raw", "raw": json.dumps({"tenant_id": f"{slug}_demo", "actor": f"founder@{slug}.io", "role": "founder"})},
+                    "url": "{{base_url}}" + f"{prefix}/api/auth/token",
+                },
+            },
+            {
+                "name": f"Primary Engine ({ep_path})",
+                "request": {
+                    "method": method,
+                    "header": [
+                        {"key": "Content-Type", "value": "application/json"},
+                        {"key": "Authorization", "value": "Bearer {{bearer_token}}"},
+                    ],
+                    "body": {"mode": "raw", "raw": "{}"},
+                    "url": "{{base_url}}" + f"{prefix}{ep_path}",
+                },
+            },
+        ]
+        folders.append({"name": f"#{svc['id']} {svc['name']} (:{svc['port']})", "item": items})
+
+    return {
+        "info": {
+            "name": "NeuroForge Holdings — 40-Startup Neurotech SaaS Fleet",
+            "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+            "description": "Zero-dependency Postman v2.1 collection for Fleet Hub (8300) and all 40 standalone SaaS startups (8301-8340).",
+        },
+        "variable": [
+            {"key": "base_url", "value": "http://127.0.0.1:8380"},
+            {"key": "bearer_token", "value": ""},
+        ],
+        "item": folders,
+    }
+
+
 def main() -> int:
     spec = build_openapi_spec()
     openapi_path = FACTORY_ROOT / "products" / "openapi.holdings.json"
@@ -189,7 +241,14 @@ def main() -> int:
     site_path = FACTORY_ROOT / "site" / "holdings.html"
     site_path.write_text(html, encoding="utf-8")
 
-    print(f"Generated {openapi_path} ({len(spec['paths'])} paths) and {site_path} ({len(FLEET_SERVICES) - 1} startups)")
+    postman = build_postman_collection()
+    postman_path = FACTORY_ROOT / "products" / "postman_collection.holdings.json"
+    postman_path.write_text(json.dumps(postman, indent=2), encoding="utf-8")
+
+    print(
+        f"Generated {openapi_path} ({len(spec['paths'])} paths), {site_path} ({len(FLEET_SERVICES) - 1} startups), "
+        f"and {postman_path} ({len(postman['item'])} folders)"
+    )
     return 0
 
 
