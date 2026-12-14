@@ -168,6 +168,9 @@ from packages.bci_neurometabolic_implant import verify_neurochemical_fscv
 from packages.bci_surgical_nav_robot import verify_robotic_neurosurgery
 from packages.bci_neural_os_sdk_interop import audit_neural_os_interop
 from packages.bci_v3_northstar_cert import verify_v3_clinical_fleet_readiness, certify_v3_160_tool_northstar
+from packages.bci_nfm_multimodal_align import verify_nfm_zero_shot_transfer
+from packages.bci_surgical_cadaver_sim import verify_cadaver_rehearsal
+from packages.bci_global_mhra_pmda_nmpa import audit_global_multiregion_trial
 
 _MCP_PAPERCUTS = PaperCutLedger()
 
@@ -332,6 +335,9 @@ MCP_TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "bci_audit_neural_os_interop", "description": "MCP Tool #158: Audit cross-vendor Neural OS IEEE P2731 metadata, LSL sync, <=15 ms OS HID bridge, and zero-trust raw-stream app sandbox.", "category": "neural_os_v3"},
     {"name": "bci_verify_v3_clinical_fleet_readiness", "description": "MCP Tool #159: Orchestrate 6-pillar North Star v3.0 clinical & OS readiness audit across Cyber 524B, ISO 10993, 3T MRI, Home, Robot & OS Interop.", "category": "v3_northstar"},
     {"name": "bci_certify_v3_160_tool_northstar", "description": "MCP Tool #160: Emit the SHA-256 signed NeuroForge OS v3.0 North Star 160-Tool / 151-Package Master Certificate.", "category": "v3_northstar"},
+    {"name": "bci_verify_nfm_zero_shot_transfer", "description": "MCP Tool #161: Verify cross-subject NFM Day-0 zero-shot (>=72%) & 5-min few-shot (>=88%) transfer with zero pretrain leakage.", "category": "nfm_transfer_v31"},
+    {"name": "bci_verify_cadaver_rehearsal", "description": "MCP Tool #162: Audit Pre-IDE human cadaver implantation/explantation rehearsal (>=3 surgeons, 0 tears, <=1.5 mm flush-fit).", "category": "cadaver_sim_v31"},
+    {"name": "bci_audit_global_multiregion_trial", "description": "MCP Tool #163: Harmonize simultaneous FDA IDE, EU MDR, UK MHRA & Japan PMDA pivotal BCI trials (ISO 14155 + ICH E6(R3)).", "category": "global_trial_v31"},
 ]
 
 
@@ -1438,6 +1444,32 @@ _DISPATCH: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         fleet_label=str(a.get("fleet_label", "NeuroForge 15-Startup Flagship Fleet")),
     ),
     "bci_certify_v3_160_tool_northstar": lambda _a: certify_v3_160_tool_northstar(),
+    "bci_verify_nfm_zero_shot_transfer": lambda a: verify_nfm_zero_shot_transfer(
+        model_name=str(a.get("model_name", "NeuroForge-NFM-v3")),
+        zero_shot_day0_acc_pct=float(a.get("zero_shot_day0_acc_pct", 78.4)),
+        few_shot_5min_acc_pct=float(a.get("few_shot_5min_acc_pct", 91.6)),
+        latent_cosine_alignment=float(a.get("latent_cosine_alignment", 0.86)),
+        zero_test_subject_in_pretrain=bool(a.get("zero_test_subject_in_pretrain", True)),
+        edge_latency_ms=float(a.get("edge_latency_ms", 16.5)),
+        edge_memory_mb=float(a.get("edge_memory_mb", 180.0)),
+    ),
+    "bci_verify_cadaver_rehearsal": lambda a: verify_cadaver_rehearsal(
+        device_name=str(a.get("device_name", "SpikeLink-1024")),
+        independent_surgeons_n=int(a.get("independent_surgeons_n", 4)),
+        dural_or_vascular_tears=int(a.get("dural_or_vascular_tears", 0)),
+        mean_implant_minutes=float(a.get("mean_implant_minutes", 64.0)),
+        mean_explant_minutes=float(a.get("mean_explant_minutes", 28.0)),
+        explant_lead_fragmentation_events=int(a.get("explant_lead_fragmentation_events", 0)),
+        skull_protrusion_mm=float(a.get("skull_protrusion_mm", 0.85)),
+    ),
+    "bci_audit_global_multiregion_trial": lambda a: audit_global_multiregion_trial(
+        trial_name=str(a.get("trial_name", "NeuroForge Global Pivotal BCI-1")),
+        iso14155_ich_e6r3_compliant=bool(a.get("iso14155_ich_e6r3_compliant", True)),
+        endpoint_semantic_parity_pct=float(a.get("endpoint_semantic_parity_pct", 97.2)),
+        regional_bridging_cohort_pct=float(a.get("regional_bridging_cohort_pct", 18.5)),
+        unified_sae_reporting_hours=float(a.get("unified_sae_reporting_hours", 18.0)),
+        regions_included=int(a.get("regions_included", 4)),
+    ),
 }
 
 
