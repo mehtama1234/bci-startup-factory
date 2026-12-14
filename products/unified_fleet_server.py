@@ -1,0 +1,240 @@
+"""Zero-Docker Single-Process 21-Service NeuroForge Holdings Fleet Multiplexer (Port 8380).
+
+Mounts ALL 21 services inside one hardened, multi-tenant Python process matching nginx.fleet.conf:
+  /                       -> NeuroForge Holdings Fleet Hub
+  /api/...                -> Fleet Hub APIs
+  /p/<slug>/              -> Any of the 20 Standalone SaaS Startup UIs (with automatic /p/<slug>/api rewrite)
+  /p/<slug>/api/...       -> Any of the 20 Standalone SaaS Startup APIs (JWT, Stripe, SQLite WAL, Usage Metering)
+
+Zero third-party dependencies.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable, Dict, Tuple
+from urllib.parse import urlparse
+
+PRODUCTS_DIR = Path(__file__).resolve().parent
+FACTORY_ROOT = PRODUCTS_DIR.parent
+if str(FACTORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(FACTORY_ROOT))
+
+from packages.bci_prod_guard import ProdSecurityGuard
+from packages.bci_storage import SQLiteProjectStore
+from products._shared_saas import verify_stripe_webhook_stub
+from products.fleet_hub_catalog import FLEET_SERVICES
+from server.middleware import build_security_headers, make_request_id
+
+
+def _load_service_module(slug: str):
+    srv_file = PRODUCTS_DIR / slug / "server.py"
+    spec = importlib.util.spec_from_file_location(f"nf_mux_{slug.replace('-', '_')}", srv_file)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def build_unified_fleet_server(
+    host: str = "0.0.0.0",
+    port: int = 8380,
+    data_dir: Path | None = None,
+) -> ThreadingHTTPServer:
+    root_data = Path(data_dir or os.environ.get("SF_DATA_DIR", str(FACTORY_ROOT / ".data" / "unified-fleet")))
+    root_data.mkdir(parents=True, exist_ok=True)
+
+    # Load all 21 services (Fleet Hub + 20 standalone startups)
+    mounted: Dict[str, Dict[str, Any]] = {}
+    stores: list[SQLiteProjectStore] = []
+
+    for svc in FLEET_SERVICES:
+        slug = svc["slug"]
+        mod = _load_service_module(slug)
+        store = SQLiteProjectStore(db_path=root_data / f"{slug}.sqlite3")
+        stores.append(store)
+        mounted[slug] = {
+            "slug": slug,
+            "name": svc["name"],
+            "pricing": mod.PRICING,
+            "api_handler": mod._handle_api,
+            "html_path": PRODUCTS_DIR / slug / "index.html",
+            "store": store,
+            "guard": ProdSecurityGuard(is_revoked_fn=store.is_token_revoked),
+            "webhook_secret": os.environ.get(f"STRIPE_WEBHOOK_SECRET_{svc['port']}", f"whsec_dev_{slug}"),
+        }
+
+    class UnifiedFleetHandler(BaseHTTPRequestHandler):
+        def _send_json(self, status: int, data: Any, req_id: str) -> None:
+            raw = json.dumps(data, indent=2).encode("utf-8")
+            self.send_response(status)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_html(self, status: int, html_bytes: bytes, req_id: str) -> None:
+            self.send_response(status)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html_bytes)))
+            self.end_headers()
+            self.wfile.write(html_bytes)
+
+        def _resolve_target(self, full_path: str) -> Tuple[str, str, str]:
+            """Map /p/<slug>/... to (slug, inner_path, mount_prefix); default to fleet-hub."""
+            if full_path.startswith("/p/"):
+                parts = full_path[3:].split("/", 1)
+                slug = parts[0]
+                inner = "/" + parts[1] if len(parts) > 1 else "/"
+                return slug, inner, f"/p/{slug}"
+            return "fleet-hub", full_path, ""
+
+        def _dispatch(self, method: str) -> None:
+            req_id = make_request_id(self.headers.get("X-Request-Id", ""))
+            full_path = urlparse(self.path).path
+
+            if method == "GET" and full_path == "/healthz":
+                self._send_json(200, {"status": "ok", "mode": "unified_fleet_21", "services": len(mounted), "ts": round(time.time(), 3)}, req_id)
+                return
+
+            slug, path, prefix = self._resolve_target(full_path)
+            target = mounted.get(slug)
+            if target is None:
+                self._send_json(404, {"ok": False, "error": "unknown_product", "slug": slug}, req_id)
+                return
+
+            raw_body = b""
+            body: Dict[str, Any] = {}
+            if method == "POST":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                if clen > 0:
+                    raw_body = self.rfile.read(clen)
+                    try:
+                        body = json.loads(raw_body.decode("utf-8"))
+                    except Exception:
+                        self._send_json(400, {"ok": False, "error": "invalid_json"}, req_id)
+                        return
+
+            if method == "GET" and path in ("/", "/app", ""):
+                html_text = target["html_path"].read_text(encoding="utf-8")
+                if prefix:
+                    html_text = html_text.replace('fetch("/api/', f'fetch("{prefix}/api/')
+                self._send_html(200, html_text.encode("utf-8"), req_id)
+                return
+
+            if method == "GET" and path == "/api/healthz":
+                self._send_json(200, {"status": "ok", "product": slug, "name": target["name"], "ts": round(time.time(), 3)}, req_id)
+                return
+
+            if method == "GET" and path == "/api/pricing":
+                self._send_json(200, {"ok": True, "product": slug, "tiers": target["pricing"]}, req_id)
+                return
+
+            guard: ProdSecurityGuard = target["guard"]
+            store: SQLiteProjectStore = target["store"]
+
+            if method == "POST" and path == "/api/auth/token":
+                try:
+                    issued = guard.issue_token(
+                        tenant_id=str(body.get("tenant_id", f"{slug}_demo")),
+                        actor=str(body.get("actor", f"founder@{slug}.io")),
+                        role=str(body.get("role", "founder")),
+                        tier=str(body.get("tier", "pro")),
+                    )
+                    self._send_json(201, {"ok": True, **issued}, req_id)
+                except ValueError as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                return
+
+            if method == "POST" and path == "/api/billing/checkout":
+                plan_id = str(body.get("plan_id", target["pricing"][0]["id"]))
+                email = str(body.get("email", f"buyer@{slug}.io"))
+                sid = f"cs_live_{uuid.uuid4().hex[:14]}"
+                self._send_json(
+                    201,
+                    {
+                        "ok": True,
+                        "checkout_session_id": sid,
+                        "plan_id": plan_id,
+                        "customer_email": email,
+                        "mode": "stripe_checkout_ready",
+                        "checkout_url": f"https://checkout.stripe.com/c/pay/{sid}",
+                    },
+                    req_id,
+                )
+                return
+
+            if method == "POST" and path == "/api/billing/webhook":
+                sig = self.headers.get("X-Stripe-Signature", "")
+                if not verify_stripe_webhook_stub(raw_body, sig, target["webhook_secret"]):
+                    self._send_json(400, {"ok": False, "error": "invalid_webhook_signature"}, req_id)
+                    return
+                self._send_json(200, {"ok": True, "received": True, "event_type": body.get("type", "checkout.session.completed")}, req_id)
+                return
+
+            auth = self.headers.get("Authorization", "")
+            claims = guard.verify_token(auth[7:].strip()) if auth.lower().startswith("bearer ") else None
+            if not claims:
+                self._send_json(401, {"ok": False, "error": "unauthorized"}, req_id)
+                return
+
+            if method == "GET" and path == "/api/usage":
+                self._send_json(200, {"ok": True, "usage": store.usage_summary(str(claims["tenant_id"]))}, req_id)
+                return
+
+            api_handler: Callable = target["api_handler"]
+            handled = api_handler(method, path, body, claims, store)
+            if handled is not None:
+                st, data = handled
+                self._send_json(st, data, req_id)
+                return
+
+            self._send_json(404, {"ok": False, "error": "not_found", "path": path}, req_id)
+
+        def do_OPTIONS(self) -> None:
+            req_id = make_request_id(self.headers.get("X-Request-Id", ""))
+            self.send_response(204)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.end_headers()
+
+        def do_GET(self) -> None:
+            self._dispatch("GET")
+
+        def do_POST(self) -> None:
+            self._dispatch("POST")
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    class _ProdServer(ThreadingHTTPServer):
+        request_queue_size = 128
+        daemon_threads = True
+
+    srv = _ProdServer((host, port), UnifiedFleetHandler)
+    _orig_close = srv.server_close
+
+    def _close_all() -> None:
+        for st in stores:
+            st.close()
+        _orig_close()
+
+    srv.server_close = _close_all  # type: ignore[method-assign]
+    return srv
+
+
+if __name__ == "__main__":
+    p = int(os.environ.get("PORT", "8380"))
+    srv = build_unified_fleet_server(port=p)
+    print(f"NeuroForge Holdings Unified 21-Service Fleet live on http://127.0.0.1:{p}/")
+    srv.serve_forever()

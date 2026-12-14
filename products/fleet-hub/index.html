@@ -87,15 +87,20 @@
     function setCat(c) { activeCat = c; renderPills(); renderFleet(); }
     function renderFleet() {
       const items = activeCat === "All" ? catalog : catalog.filter(p => p.category === activeCat);
-      document.getElementById("fleet").innerHTML = items.map(p => `
+      const isUnified = window.location.port !== "8300";
+      document.getElementById("fleet").innerHTML = items.map(p => {
+        const href = isUnified ? `/p/${p.slug}/` : `http://127.0.0.1:${p.port}/`;
+        const lbl = isUnified ? `Open /p/${p.slug}/` : `Open Standalone App (:${p.port})`;
+        return `
         <div class="pcard">
           <div>
             <div class="cat">#${p.id} · ${p.category} · Port ${p.port}</div>
             <h3>${p.name}</h3>
             <div class="meta">${p.endpoint}<br/>Pro $${p.pro_usd}/mo · Ent $${p.ent_usd}/mo</div>
           </div>
-          <a href="http://127.0.0.1:${p.port}/" target="_blank">Open Standalone App (:${p.port}) &rarr;</a>
-        </div>`).join("");
+          <a href="${href}" target="_blank">${lbl} &rarr;</a>
+        </div>`;
+      }).join("");
     }
     async function runSim() {
       const r = await fetch("/api/fleet/simulate-arr", {

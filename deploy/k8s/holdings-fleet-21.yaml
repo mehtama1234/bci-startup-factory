@@ -1,0 +1,96 @@
+# NeuroForge Holdings — Production Kubernetes Manifest for 21-Service Unified Fleet & TLS Ingress
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neuroforge-holdings-fleet
+  labels:
+    app: neuroforge-holdings-fleet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: neuroforge-holdings-fleet
+  template:
+    metadata:
+      labels:
+        app: neuroforge-holdings-fleet
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: unified-fleet
+          image: ghcr.io/mehtama1234/neuroforge-holdings-fleet:v4.0
+          command: ["python", "products/unified_fleet_server.py"]
+          ports:
+            - containerPort: 8380
+          env:
+            - name: PORT
+              value: "8380"
+            - name: SF_DATA_DIR
+              value: /data/unified-fleet
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: neuroforge-holdings-secrets
+                  key: jwt_secret
+            - name: STRIPE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: neuroforge-holdings-secrets
+                  key: stripe_secret_key
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8380
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8380
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: neuroforge-holdings-fleet
+spec:
+  selector:
+    app: neuroforge-holdings-fleet
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8380
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: neuroforge-holdings-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts:
+        - neuroforge.app
+      secretName: neuroforge-tls
+  rules:
+    - host: neuroforge.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: neuroforge-holdings-fleet
+                port:
+                  number: 80
