@@ -97,8 +97,8 @@ def main() -> None:
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
         try:
-            # 1. Upgraded UI check on both flagship products
-            for slug in ("neuroreg-copilot", "signalqc-cloud"):
+            # 1. Upgraded UI check on all 5 upgraded flagship products
+            for slug in ("neuroreg-copilot", "signalqc-cloud", "neurovac-diligence", "neurotrial-ops", "neuroreimburse-pro"):
                 st, _, html_raw = _req_raw(port, "GET", f"/p/{slug}/")
                 html = html_raw.decode("utf-8")
                 assert st == 200, f"{slug} UI failed: {st}"
@@ -237,7 +237,135 @@ def main() -> None:
             assert st == 200 and "application/zip" in hdrs.get("content-type", "")
             _verify_signed_zip(qc_zip)
 
-            print("[PASS] 27th suite passed: PBKDF2 auth, real CycloneDX SBOM & EEG CSV/EDF uploads, branded PDF 1.4 & SHA-256 ZIP exports verified.")
+            # 5. NeuroVAC & Diligence Desk: Cap-Table CSV + Data-Room JSON + PDF/ZIP Export
+            st, vac_reg = _req_json(port, "POST", "/p/neurovac-diligence/api/auth/register", {
+                "email": "partner@neurovc.io",
+                "password": "Diligence!2026",
+            })
+            assert st == 201 and vac_reg.get("token")
+            vac_hdr = {"Authorization": f"Bearer {vac_reg['token']}"}
+
+            cap_csv = "\n".join([
+                "shareholder,class,shares,investment_usd",
+                "Dr. A. Patel (Founder),Common,4200000,0",
+                "Dr. M. Chen (Founder),Common,2800000,0",
+                "NeuroFrontier Ventures,Series A Preferred,2000000,18000000",
+                "MedTech Catalyst Fund,Seed Preferred,1000000,6000000",
+            ])
+            st, cap_res = _req_json(
+                port,
+                "POST",
+                "/p/neurovac-diligence/api/diligence/upload-dataroom",
+                {"filename": "venolink_captable.csv", "startup_name": "VenoLink Stent-16", "cap_table_csv": cap_csv},
+                headers=vac_hdr,
+            )
+            assert st == 200 and cap_res["upload_analysis"]["format"] == "CAP_TABLE_CSV"
+            assert cap_res["upload_analysis"]["shareholder_count"] == 4
+            assert cap_res["upload_analysis"]["founder_common_pct"] == 70.0
+            assert cap_res["upload_analysis"]["passed"] is True
+
+            st, low_runway = _req_json(
+                port,
+                "POST",
+                "/p/neurovac-diligence/api/diligence/upload-dataroom",
+                {"filename": "low_cash.json", "dataroom_json": {"startup_name": "ShortRunway", "available_cash_usd_m": 4.0, "monthly_burn_usd_m": 1.5, "non_dilutive_grants_usd_m": 0.0}},
+                headers=vac_hdr,
+            )
+            assert st == 200 and low_runway["upload_analysis"]["passed"] is False and low_runway["investable"] is False
+
+            st, hdrs, vac_pdf = _req_raw(port, "GET", "/p/neurovac-diligence/api/diligence/export.pdf", headers=vac_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert vac_pdf.startswith(b"%PDF-1.4") and vac_pdf.endswith(b"%%EOF\n")
+            st, hdrs, vac_zip = _req_raw(port, "GET", "/p/neurovac-diligence/api/diligence/export.zip", headers=vac_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(vac_zip)
+
+            # 6. NeuroTrial Ops: Multi-Center Cohort CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, tr_reg = _req_json(port, "POST", "/p/neurotrial-ops/api/auth/register", {
+                "email": "clinops@venolink.io",
+                "password": "TrialOps!2026",
+            })
+            assert st == 201 and tr_reg.get("token")
+            tr_hdr = {"Authorization": f"Bearer {tr_reg['token']}"}
+
+            cohort_rows = ["subject_id,site_id,age,arm,eligible,baseline_score"]
+            for i in range(1, 33):
+                elig = "false" if i % 8 == 0 else "true"
+                cohort_rows.append(f"SUB-{i:03d},SITE-0{((i - 1) % 8) + 1},{45 + (i % 20)},Active,{elig},25.0")
+            st, tr_res = _req_json(
+                port,
+                "POST",
+                "/p/neurotrial-ops/api/trial/upload-cohort",
+                {"filename": "pivotal_cohort.csv", "trial_name": "VenoLink Pivotal IDE", "cohort_csv": "\n".join(cohort_rows)},
+                headers=tr_hdr,
+            )
+            assert st == 200 and tr_res["cohort_qc"]["screened_subjects"] == 32
+            assert tr_res["cohort_qc"]["eligible_subjects"] == 28
+            assert tr_res["cohort_qc"]["passed"] is True
+
+            bad_cohort = "subject_id,site_id,eligible\nS1,SITE-01,false\nS2,SITE-01,false\nS3,SITE-01,true"
+            st, tr_fail = _req_json(
+                port,
+                "POST",
+                "/p/neurotrial-ops/api/trial/upload-cohort",
+                {"filename": "high_fail.csv", "cohort_csv": bad_cohort},
+                headers=tr_hdr,
+            )
+            assert st == 200 and tr_fail["cohort_qc"]["passed"] is False and tr_fail["trial_ready"] is False
+
+            st, hdrs, tr_pdf = _req_raw(port, "GET", "/p/neurotrial-ops/api/trial/export.pdf", headers=tr_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert tr_pdf.startswith(b"%PDF-1.4") and tr_pdf.endswith(b"%%EOF\n")
+            st, hdrs, tr_zip = _req_raw(port, "GET", "/p/neurotrial-ops/api/trial/export.zip", headers=tr_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(tr_zip)
+
+            # 7. NeuroReimburse & Payer OS: CPT/ICD-10 Claims CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, rm_reg = _req_json(port, "POST", "/p/neuroreimburse-pro/api/auth/register", {
+                "email": "access@neurohealth.io",
+                "password": "PayerOS!2026",
+            })
+            assert st == 201 and rm_reg.get("token")
+            rm_hdr = {"Authorization": f"Bearer {rm_reg['token']}"}
+
+            claims_csv = "\n".join([
+                "claim_id,cpt_code,icd10_code,payer,billed_usd,paid_usd,status",
+                "CLM-101,61867,G12.21,Medicare_MAC,44500,42100,approved",
+                "CLM-102,61867,G12.21,Medicare_MAC,44500,42100,approved",
+                "CLM-103,95970,G12.21,UnitedHealthcare,3800,3420,approved",
+                "CLM-104,61867,G82.50,Anthem_BCBS,44500,41800,approved",
+                "CLM-105,61867,G82.50,Cigna,44500,0,denied",
+                "CLM-106,95970,G82.50,Medicare_MAC,3800,3650,approved",
+            ])
+            st, rm_res = _req_json(
+                port,
+                "POST",
+                "/p/neuroreimburse-pro/api/reimburse/upload-claims",
+                {"filename": "q1_claims.csv", "device_name": "VenoLink Stent-16", "claims_csv": claims_csv},
+                headers=rm_hdr,
+            )
+            assert st == 200 and rm_res["claims_audit"]["claim_count"] == 6
+            assert rm_res["claims_audit"]["denied_claims"] == 1
+            assert rm_res["claims_audit"]["passed"] is True
+
+            bad_claims = "claim_id,cpt_code,billed_usd,paid_usd,status\nC1,61867,40000,0,denied\nC2,61867,40000,0,denied\nC3,61867,40000,38000,approved"
+            st, rm_fail = _req_json(
+                port,
+                "POST",
+                "/p/neuroreimburse-pro/api/reimburse/upload-claims",
+                {"filename": "bad_claims.csv", "claims_csv": bad_claims},
+                headers=rm_hdr,
+            )
+            assert st == 200 and rm_fail["claims_audit"]["passed"] is False and rm_fail["market_access_ready"] is False
+
+            st, hdrs, rm_pdf = _req_raw(port, "GET", "/p/neuroreimburse-pro/api/reimburse/export.pdf", headers=rm_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert rm_pdf.startswith(b"%PDF-1.4") and rm_pdf.endswith(b"%%EOF\n")
+            st, hdrs, rm_zip = _req_raw(port, "GET", "/p/neuroreimburse-pro/api/reimburse/export.zip", headers=rm_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(rm_zip)
+
+            print("[PASS] 27th suite passed: PBKDF2 auth, real file uploads, branded PDF 1.4 & SHA-256 ZIP exports verified across all 5 upgraded flagships.")
         finally:
             srv.shutdown()
             srv.server_close()
