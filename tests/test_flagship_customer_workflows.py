@@ -97,16 +97,18 @@ def main() -> None:
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
         try:
-            # 1. Upgraded UI check on all 8 upgraded flagship products
+            # 1. Upgraded UI check on all 10/10 top flagship products (#1-#10)
             for slug in (
                 "neuroreg-copilot",
                 "signalqc-cloud",
                 "neurovac-diligence",
+                "venolink-clinical-suite",
                 "neurotrial-ops",
                 "neurosafety-bench",
                 "neurodecoder-cloud",
                 "neurofab-yield",
                 "neuroreimburse-pro",
+                "neuroethics-shield",
             ):
                 st, _, html_raw = _req_raw(port, "GET", f"/p/{slug}/")
                 html = html_raw.decode("utf-8")
@@ -489,7 +491,90 @@ def main() -> None:
             assert st == 200 and "application/zip" in hdrs.get("content-type", "")
             _verify_signed_zip(fb_zip)
 
-            print("[PASS] 27th suite passed: PBKDF2 auth, real file uploads, branded PDF 1.4 & SHA-256 ZIP exports verified across all 8 upgraded flagships.")
+            # 11. VenoLink Clinical Suite (#4): Venogram Sizing CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, vn_reg = _req_json(port, "POST", "/p/venolink-clinical-suite/api/auth/register", {
+                "email": "nir@hospitalcoe.org",
+                "password": "VenoLink!2026",
+            })
+            assert st == 201 and vn_reg.get("token")
+            vn_hdr = {"Authorization": f"Bearer {vn_reg['token']}"}
+
+            vessels_csv = "\n".join([
+                "segment_id,vessel_name,lumen_diameter_mm,tortuosity_deg,stenosis_pct",
+                "SEG-1,SSS_Anterior_Motor,3.4,18.0,8.0",
+                "SEG-2,SSS_Mid_Motor,4.1,24.0,12.0",
+                "SEG-3,SSS_Posterior_Motor,4.6,22.0,6.0",
+            ])
+            st, vn_ok = _req_json(
+                port,
+                "POST",
+                "/p/venolink-clinical-suite/api/venolink/upload-vessels",
+                {"filename": "case_014_sss.csv", "patient_case": "Case-014-ALS", "vessels_csv": vessels_csv},
+                headers=vn_hdr,
+            )
+            assert st == 200 and vn_ok["vessel_sizing"]["segment_count"] == 3 and vn_ok["vessel_sizing"]["passed"] is True
+
+            bad_vessels = "segment_id,lumen_diameter_mm,tortuosity_deg,stenosis_pct\nS1,1.5,80.0,60.0"
+            st, vn_fail = _req_json(
+                port,
+                "POST",
+                "/p/venolink-clinical-suite/api/venolink/upload-vessels",
+                {"filename": "stenosed.csv", "vessels_csv": bad_vessels},
+                headers=vn_hdr,
+            )
+            assert st == 200 and vn_fail["vessel_sizing"]["passed"] is False and vn_fail["clinical_ready"] is False
+
+            st, hdrs, vn_pdf = _req_raw(port, "GET", "/p/venolink-clinical-suite/api/venolink/export.pdf", headers=vn_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert vn_pdf.startswith(b"%PDF-1.4") and vn_pdf.endswith(b"%%EOF\n")
+            st, hdrs, vn_zip = _req_raw(port, "GET", "/p/venolink-clinical-suite/api/venolink/export.zip", headers=vn_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(vn_zip)
+
+            # 12. NeuroEthics & Neurorights Shield (#10): Policy JSON (Pass + Fail-Closed) + PDF/ZIP Export
+            st, et_reg = _req_json(port, "POST", "/p/neuroethics-shield/api/auth/register", {
+                "email": "dpo@neuroethics.io",
+                "password": "NeuroRights!2026",
+            })
+            assert st == 201 and et_reg.get("token")
+            et_hdr = {"Authorization": f"Bearer {et_reg['token']}"}
+
+            good_policy = {
+                "product_name": "VoxStream Speech BCI",
+                "neural_data_sale_prohibited": True,
+                "explicit_biometric_consent": True,
+                "human_override_kill_switch_ms": 42.0,
+                "patient_data_deletion_sla_hours": 24,
+                "implanted_patients": 40,
+                "escrow_reserve_usd": 2400000.0,
+            }
+            st, et_ok = _req_json(
+                port,
+                "POST",
+                "/p/neuroethics-shield/api/ethics/upload-policy",
+                {"filename": "voxstream_policy.json", "policy_json": good_policy},
+                headers=et_hdr,
+            )
+            assert st == 200 and et_ok["policy_audit"]["passed"] is True and et_ok["governance_compliant"] is True
+
+            bad_policy = dict(good_policy, neural_data_sale_prohibited=False)
+            st, et_fail = _req_json(
+                port,
+                "POST",
+                "/p/neuroethics-shield/api/ethics/upload-policy",
+                {"filename": "bad_policy.json", "policy_json": bad_policy},
+                headers=et_hdr,
+            )
+            assert st == 200 and et_fail["policy_audit"]["passed"] is False and et_fail["governance_compliant"] is False
+
+            st, hdrs, et_pdf = _req_raw(port, "GET", "/p/neuroethics-shield/api/ethics/export.pdf", headers=et_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert et_pdf.startswith(b"%PDF-1.4") and et_pdf.endswith(b"%%EOF\n")
+            st, hdrs, et_zip = _req_raw(port, "GET", "/p/neuroethics-shield/api/ethics/export.zip", headers=et_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(et_zip)
+
+            print("[PASS] 27th suite passed: PBKDF2 auth, real file uploads, branded PDF 1.4 & SHA-256 ZIP exports verified across all 10/10 top flagships (#1-#10).")
         finally:
             srv.shutdown()
             srv.server_close()
