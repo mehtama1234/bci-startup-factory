@@ -15,11 +15,27 @@ if str(FACTORY_ROOT) not in sys.path:
 
 from products.fleet_hub_catalog import FLEET_SERVICES  # noqa: E402
 
+FLAGSHIP_WORKFLOW_ROUTES: Dict[str, Dict[str, str]] = {
+    "neuroreg-copilot": {"upload": "/api/audit/upload-sbom", "pdf": "/api/audit/export.pdf", "zip": "/api/audit/export.zip", "artifact": "CycloneDX 1.5 / SPDX SBOM JSON"},
+    "signalqc-cloud": {"upload": "/api/qc/upload-recording", "pdf": "/api/qc/export.pdf", "zip": "/api/qc/export.zip", "artifact": "Multi-Ch EEG CSV / EDF Header"},
+    "neurovac-diligence": {"upload": "/api/diligence/upload-dataroom", "pdf": "/api/diligence/export.pdf", "zip": "/api/diligence/export.zip", "artifact": "Cap-Table CSV / Data-Room JSON"},
+    "venolink-clinical-suite": {"upload": "/api/venolink/upload-vessels", "pdf": "/api/venolink/export.pdf", "zip": "/api/venolink/export.zip", "artifact": "SSS Venogram Sizing CSV"},
+    "neurotrial-ops": {"upload": "/api/trial/upload-cohort", "pdf": "/api/trial/export.pdf", "zip": "/api/trial/export.zip", "artifact": "Multi-Center Screening Cohort CSV"},
+    "neurosafety-bench": {"upload": "/api/safety/upload-benchlog", "pdf": "/api/safety/export.pdf", "zip": "/api/safety/export.zip", "artifact": "MRI RF / Thermal / Fatigue Bench CSV"},
+    "neurodecoder-cloud": {"upload": "/api/decoder/upload-eval", "pdf": "/api/decoder/export.pdf", "zip": "/api/decoder/export.zip", "artifact": "Closed-Loop Decoder Eval CSV"},
+    "neurofab-yield": {"upload": "/api/fab/upload-wafermap", "pdf": "/api/fab/export.pdf", "zip": "/api/fab/export.zip", "artifact": "Wafermap Die & Impedance CSV"},
+    "neuroreimburse-pro": {"upload": "/api/reimburse/upload-claims", "pdf": "/api/reimburse/export.pdf", "zip": "/api/reimburse/export.zip", "artifact": "CPT / ICD-10 Payer Claims Batch CSV"},
+    "neuroethics-shield": {"upload": "/api/ethics/upload-policy", "pdf": "/api/ethics/export.pdf", "zip": "/api/ethics/export.zip", "artifact": "EU AI Act / Neurorights Policy JSON"},
+}
+
 
 def build_openapi_spec() -> Dict[str, Any]:
     startups = [s for s in FLEET_SERVICES if s["slug"] != "fleet-hub"]
     paths: Dict[str, Any] = {
         "/healthz": {"get": {"summary": "Unified Fleet Health", "tags": ["Holdings Fleet Hub"], "responses": {"200": {"description": "OK"}}}},
+        "/metrics": {"get": {"summary": "Prometheus / OpenMetrics Fleet Telemetry", "tags": ["Holdings Fleet Hub"], "responses": {"200": {"description": "Prometheus Text Format"}}}},
+        "/api/auth/register": {"post": {"summary": "Register Tenant User (Salted PBKDF2-HMAC-SHA256) & Issue JWT", "tags": ["Auth & Billing"], "responses": {"201": {"description": "Registered & JWT Issued"}, "409": {"description": "Email Already Registered"}}}},
+        "/api/auth/login": {"post": {"summary": "Sign In Tenant User & Issue HS256 JWT", "tags": ["Auth & Billing"], "responses": {"200": {"description": "Authenticated"}, "401": {"description": "Invalid Credentials"}}}},
         "/api/auth/token": {"post": {"summary": "Issue HS256 JWT Token", "tags": ["Auth & Billing"], "responses": {"201": {"description": "JWT Issued"}}}},
         "/api/billing/checkout": {"post": {"summary": "Create Stripe Checkout Session", "tags": ["Auth & Billing"], "responses": {"201": {"description": "Checkout Session"}}}},
         "/api/billing/webhook": {"post": {"summary": "Verify HMAC-SHA256 Stripe Webhook", "tags": ["Auth & Billing"], "responses": {"200": {"description": "Accepted"}}}},
@@ -48,6 +64,32 @@ def build_openapi_spec() -> Dict[str, Any]:
                 "responses": {"200": {"description": "Signed Engine Output with SHA-256 Receipt"}, "401": {"description": "Unauthorized"}},
             }
         }
+        if slug in FLAGSHIP_WORKFLOW_ROUTES:
+            wf = FLAGSHIP_WORKFLOW_ROUTES[slug]
+            paths[f"/p/{slug}{wf['upload']}"] = {
+                "post": {
+                    "summary": f"{s['name']} — Upload {wf['artifact']}",
+                    "tags": [s["category"]],
+                    "security": [{"BearerAuth": []}],
+                    "responses": {"200": {"description": "Parsed Upload Verification with SHA-256 Receipt"}, "400": {"description": "Invalid File Payload"}},
+                }
+            }
+            paths[f"/p/{slug}{wf['pdf']}"] = {
+                "get": {
+                    "summary": f"{s['name']} — Download Branded PDF 1.4 Report",
+                    "tags": [s["category"]],
+                    "security": [{"BearerAuth": []}],
+                    "responses": {"200": {"description": "application/pdf Branded Report"}},
+                }
+            }
+            paths[f"/p/{slug}{wf['zip']}"] = {
+                "get": {
+                    "summary": f"{s['name']} — Download SHA-256 Signed ZIP Dossier",
+                    "tags": [s["category"]],
+                    "security": [{"BearerAuth": []}],
+                    "responses": {"200": {"description": "application/zip Tamper-Evident Dossier"}},
+                }
+            }
 
     return {
         "openapi": "3.1.0",
@@ -71,7 +113,15 @@ def build_openapi_spec() -> Dict[str, Any]:
 
 
 def build_static_holdings_html() -> str:
-    startups = [s for s in FLEET_SERVICES if s["slug"] != "fleet-hub"]
+    startups = []
+    for s in FLEET_SERVICES:
+        if s["slug"] == "fleet-hub":
+            continue
+        item = dict(s)
+        wf = FLAGSHIP_WORKFLOW_ROUTES.get(s["slug"])
+        item["customer_ready"] = bool(wf)
+        item["upload_artifact"] = wf["artifact"] if wf else ""
+        startups.append(item)
     catalog_json = json.dumps(startups)
     return f"""<!doctype html>
 <html lang="en">
@@ -114,7 +164,7 @@ def build_static_holdings_html() -> str:
     <div class="hero">
       <div class="kicker">NeuroForge Holdings · Public Portfolio Showcase · 40 Standalone SaaS Startups</div>
       <h1>40 Production-Ready Neurotech SaaS Startups</h1>
-      <p class="sub">Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet with HS256 JWT auth, SQLite WAL / PostgreSQL RLS, non-root Dockerfiles, Render/Fly/Kubernetes blueprints, OpenAPI 3.1 spec, and 23/23 automated verification suites.</p>
+      <p class="sub">Zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS fleet with PBKDF2 Sign-Up/Sign-In, HS256 JWT auth, SQLite WAL / PostgreSQL RLS, 10/10 Customer-Ready Flagships with real file uploads + branded PDF 1.4 &amp; SHA-256 ZIP exports, 160 OpenAPI 3.1 paths, Python + ESM JS/TS SDKs, and 27/27 automated verification suites.</p>
       <div class="links">
         <a class="btn btn-primary" href="https://github.com/mehtama1234/bci-startup-factory" target="_blank">GitHub Repository &rarr;</a>
         <a class="btn" href="https://github.com/mehtama1234/bci-startup-factory/blob/main/docs/holdings_pack/HOLDINGS_EXECUTIVE_MEMO.md" target="_blank">40-Startup Investor Memo</a>
@@ -148,16 +198,17 @@ def build_static_holdings_html() -> str:
     let activeCat = "All";
     const fmt = n => "$" + Math.round(n).toLocaleString();
     function renderPills() {{
-      const cats = ["All", ...new Set(catalog.map(p => p.category))];
+      const cats = ["All", "Customer-Ready Top 10", ...new Set(catalog.map(p => p.category))];
       document.getElementById("pills").innerHTML = cats.map(c => `<button class="pill ${{c===activeCat?'active':''}}" onclick="setCat('${{c}}')">${{c}}</button>`).join("");
     }}
     function setCat(c) {{ activeCat = c; renderPills(); renderFleet(); }}
     function renderFleet() {{
-      const items = activeCat === "All" ? catalog : catalog.filter(p => p.category === activeCat);
+      const items = activeCat === "All" ? catalog : (activeCat === "Customer-Ready Top 10" ? catalog.filter(p => p.customer_ready) : catalog.filter(p => p.category === activeCat));
       document.getElementById("fleet").innerHTML = items.map(p => `
         <div class="pcard">
           <div class="cat">#${{p.id}} · ${{p.category}} · Port ${{p.port}}</div>
           <h3>${{p.name}}</h3>
+          ${{p.customer_ready ? `<div style="display:inline-block;margin:2px 0 6px;padding:2px 8px;border-radius:999px;background:#efe3d3;color:#9a4a22;font-size:11px;font-weight:700;">Customer-Ready · Upload (${{p.upload_artifact}}) + PDF/ZIP</div>` : ""}}
           <div class="meta">${{p.endpoint}}<br/>Pro $${{p.pro_usd}}/mo · Ent $${{p.ent_usd}}/mo<br/>Route: /p/${{p.slug}}/</div>
         </div>`).join("");
     }}
@@ -216,6 +267,38 @@ def build_postman_collection() -> Dict[str, Any]:
                 },
             },
         ]
+        if slug in FLAGSHIP_WORKFLOW_ROUTES:
+            wf = FLAGSHIP_WORKFLOW_ROUTES[slug]
+            items.extend([
+                {
+                    "name": f"Upload {wf['artifact']} ({wf['upload']})",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {"key": "Content-Type", "value": "application/json"},
+                            {"key": "Authorization", "value": "Bearer {{bearer_token}}"},
+                        ],
+                        "body": {"mode": "raw", "raw": "{}"},
+                        "url": "{{base_url}}" + f"{prefix}{wf['upload']}",
+                    },
+                },
+                {
+                    "name": f"Download Branded PDF 1.4 ({wf['pdf']})",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Authorization", "value": "Bearer {{bearer_token}}"}],
+                        "url": "{{base_url}}" + f"{prefix}{wf['pdf']}",
+                    },
+                },
+                {
+                    "name": f"Download SHA-256 ZIP Dossier ({wf['zip']})",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Authorization", "value": "Bearer {{bearer_token}}"}],
+                        "url": "{{base_url}}" + f"{prefix}{wf['zip']}",
+                    },
+                },
+            ])
         folders.append({"name": f"#{svc['id']} {svc['name']} (:{svc['port']})", "item": items})
 
     return {

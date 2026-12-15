@@ -82,6 +82,42 @@ class NeuroForgeHoldingsClient:
         self._tokens[slug] = tok
         return tok
 
+    def register(self, slug: str, email: str, password: str, role: str = "founder") -> Dict[str, Any]:
+        res = self._request(
+            "POST",
+            f"{self._prefix(slug)}/api/auth/register",
+            {"email": email, "password": password, "role": role},
+        )
+        if res.get("token"):
+            self._tokens[slug] = str(res["token"])
+        return res
+
+    def login(self, slug: str, email: str, password: str) -> Dict[str, Any]:
+        res = self._request(
+            "POST",
+            f"{self._prefix(slug)}/api/auth/login",
+            {"email": email, "password": password},
+        )
+        if res.get("token"):
+            self._tokens[slug] = str(res["token"])
+        return res
+
+    def download_bytes(self, slug: str, api_path: str) -> bytes:
+        tok = self._ensure_token(slug)
+        clean = api_path if api_path.startswith("/") else f"/{api_path}"
+        path = f"{self._prefix(slug)}{clean}"
+        conn_cls = http.client.HTTPSConnection if self.scheme == "https" else http.client.HTTPConnection
+        conn = conn_cls(self.host, self.port, timeout=self.timeout)
+        try:
+            conn.request("GET", path, headers={"Authorization": f"Bearer {tok}"})
+            resp = conn.getresponse()
+            raw = resp.read()
+            if resp.status >= 400:
+                raise RuntimeError(f"HTTP {resp.status} on GET {path}: {raw.decode('utf-8', 'replace')}")
+            return raw
+        finally:
+            conn.close()
+
     def _ensure_token(self, slug: str) -> str:
         if slug not in self._tokens:
             return self.authenticate(slug=slug)

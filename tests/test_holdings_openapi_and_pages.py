@@ -21,12 +21,15 @@ def main() -> None:
     spec = json.loads(openapi_path.read_text(encoding="utf-8"))
     assert spec["openapi"] == "3.1.0"
     assert "BearerAuth" in spec["components"]["securitySchemes"]
-    assert len(spec["paths"]) >= 127, f"Expected >= 127 OpenAPI paths, got {len(spec['paths'])}"
+    assert len(spec["paths"]) >= 160, f"Expected >= 160 OpenAPI paths, got {len(spec['paths'])}"
+    assert "/api/auth/register" in spec["paths"] and "/api/auth/login" in spec["paths"] and "/metrics" in spec["paths"]
+    assert "/p/neuroreg-copilot/api/audit/export.pdf" in spec["paths"] and "/p/neuroethics-shield/api/ethics/export.zip" in spec["paths"]
 
     pages_path = ROOT / "site" / "holdings.html"
     assert pages_path.is_file()
     pages_txt = pages_path.read_text(encoding="utf-8")
     assert "40 Production-Ready Neurotech SaaS Startups" in pages_txt
+    assert "Customer-Ready Top 10" in pages_txt
     assert "neuroboardroom-vc" in pages_txt and "neuroreg-copilot" in pages_txt
     assert "Truth-in-Evidence Charter" in pages_txt
 

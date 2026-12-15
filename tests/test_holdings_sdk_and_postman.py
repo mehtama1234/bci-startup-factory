@@ -56,6 +56,18 @@ def main() -> None:
 
             r4 = client.call_startup("neuroboardroom-vc", "/api/boardroom/memo", {"startup_name": "SDK-Venture"})
             assert r4["ic_ready"] is True and len(r4["receipt_sha256"]) == 64
+
+            # Verify SDK register/login + binary PDF/ZIP downloads
+            reg = client.register("neuroreg-copilot", "sdk_user@bci.io", "SdkStrong!2026")
+            assert reg.get("token")
+            lg = client.login("neuroreg-copilot", "sdk_user@bci.io", "SdkStrong!2026")
+            assert lg.get("token")
+            r_up = client.call_startup("neuroreg-copilot", "/api/audit/bundle", {"device_name": "SDK-PDF-Device"})
+            assert r_up["all_passed"] is True
+            pdf_raw = client.download_bytes("neuroreg-copilot", "/api/audit/export.pdf")
+            assert pdf_raw.startswith(b"%PDF-1.4") and pdf_raw.endswith(b"%%EOF\n")
+            zip_raw = client.download_bytes("neuroreg-copilot", "/api/audit/export.zip")
+            assert zip_raw.startswith(b"PK\x03\x04")
         finally:
             srv.shutdown()
             srv.server_close()

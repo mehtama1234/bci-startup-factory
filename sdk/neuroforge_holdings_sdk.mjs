@@ -50,6 +50,31 @@ export class NeuroForgeHoldingsClient {
     return res.token;
   }
 
+  async register(slug, email, password, role = "founder") {
+    const res = await this._request("POST", `${this._prefix(slug)}/api/auth/register`, { email, password, role });
+    if (res.token) this._tokens.set(slug, res.token);
+    return res;
+  }
+
+  async login(slug, email, password) {
+    const res = await this._request("POST", `${this._prefix(slug)}/api/auth/login`, { email, password });
+    if (res.token) this._tokens.set(slug, res.token);
+    return res;
+  }
+
+  async downloadBytes(slug, apiPath) {
+    const tok = await this._ensureToken(slug);
+    const clean = apiPath.startsWith("/") ? apiPath : `/${apiPath}`;
+    const resp = await fetch(`${this.baseUrl}${this._prefix(slug)}${clean}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${tok}` },
+    });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status} on GET ${clean}: ${await resp.text()}`);
+    }
+    return new Uint8Array(await resp.arrayBuffer());
+  }
+
   async _ensureToken(slug) {
     if (!this._tokens.has(slug)) {
       return this.authenticate(slug);
