@@ -38,6 +38,79 @@ def verify_stripe_webhook_stub(payload_bytes: bytes, sig_header: str, secret: st
     return hmac.compare_digest(expected, sig_header.strip())
 
 
+def resolve_auth_claims(headers: Any, guard: ProdSecurityGuard, store: SQLiteProjectStore) -> Optional[Dict[str, Any]]:
+    """Authenticate via X-API-Key (nf_live_...), Bearer nf_live_..., or HS256 Bearer JWT."""
+    api_key = (headers.get("X-API-Key") or "").strip()
+    if api_key:
+        return store.verify_api_key(api_key)
+    auth = (headers.get("Authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        tok = auth[7:].strip()
+        if tok.startswith("nf_live_"):
+            return store.verify_api_key(tok)
+        return guard.verify_token(tok)
+    return None
+
+
+def handle_enterprise_routes(
+    method: str,
+    path: str,
+    body: Dict[str, Any],
+    claims: Dict[str, Any],
+    store: SQLiteProjectStore,
+) -> Optional[Tuple[int, Dict[str, Any]]]:
+    """Shared B2B SaaS endpoints inherited by all 41 services: API Keys, Audit History, Receipt Verify & Webhooks."""
+    tid, actor = str(claims["tenant_id"]), str(claims["sub"])
+    role, tier = str(claims.get("role", "founder")), str(claims.get("tier", "pro"))
+
+    if method == "GET" and path == "/api/usage":
+        return 200, {"ok": True, "usage": store.usage_summary(tid)}
+
+    if method == "POST" and path == "/api/keys":
+        key = store.create_api_key(tid, actor, label=str(body.get("label", "CI/CD Key")), role=role, tier=tier)
+        return 201, {"ok": True, "key": key}
+
+    if method == "GET" and path == "/api/keys":
+        return 200, {"ok": True, "keys": store.list_api_keys(tid)}
+
+    if method == "DELETE" and path.startswith("/api/keys/"):
+        key_id = path[len("/api/keys/"):].strip("/")
+        revoked = store.revoke_api_key(tid, key_id)
+        if not revoked:
+            return 404, {"ok": False, "error": "api_key_not_found"}
+        return 200, {"ok": True, "key_id": key_id, "revoked": True}
+
+    if method == "GET" and path == "/api/runs/history":
+        runs = store.list_tenant_runs(tid, limit=50)
+        return 200, {"ok": True, "tenant_id": tid, "count": len(runs), "runs": runs}
+
+    if method == "GET" and path.startswith("/api/runs/") and path.endswith("/verify"):
+        run_id = path[len("/api/runs/"):-len("/verify")].strip("/")
+        v = store.verify_run_receipt(tid, run_id)
+        if v is None:
+            return 404, {"ok": False, "error": "run_not_found"}
+        return 200, {"ok": True, **v}
+
+    if method == "POST" and path == "/api/webhooks":
+        try:
+            wh = store.create_webhook(tid, str(body.get("url", "")), events=body.get("events"), secret=body.get("secret"))
+            return 201, {"ok": True, "webhook": wh}
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+
+    if method == "GET" and path == "/api/webhooks":
+        return 200, {"ok": True, "webhooks": store.list_webhooks(tid)}
+
+    if method == "POST" and path == "/api/webhooks/test":
+        wid = str(body.get("webhook_id", ""))
+        signed = store.sign_webhook_test(tid, wid, event_type=str(body.get("event_type", "run.completed")), payload=body.get("payload"))
+        if signed is None:
+            return 404, {"ok": False, "error": "webhook_not_found"}
+        return 200, {"ok": True, **signed}
+
+    return None
+
+
 def build_standalone_product_server(
     product_slug: str,
     product_name: str,
@@ -174,16 +247,16 @@ def build_standalone_product_server(
                 self._send_json(200, {"ok": True, "received": True, "event_type": body.get("type", "checkout.session.completed")}, req_id)
                 return
 
-            # Authenticated product API routes
-            auth = self.headers.get("Authorization", "")
-            claims = guard.verify_token(auth[7:].strip()) if auth.lower().startswith("bearer ") else None
+            # Authenticated product API routes (supports HS256 JWT or X-API-Key / Bearer nf_live_...)
+            claims = resolve_auth_claims(self.headers, guard, store)
             if not claims:
                 self._send_json(401, {"ok": False, "error": "unauthorized"}, req_id)
                 return
 
-            if method == "GET" and path == "/api/usage":
-                summary = store.usage_summary(str(claims["tenant_id"]))
-                self._send_json(200, {"ok": True, "usage": summary}, req_id)
+            ent_handled = handle_enterprise_routes(method, path, body, claims, store)
+            if ent_handled is not None:
+                st, data = ent_handled
+                self._send_json(st, data, req_id)
                 return
 
             handled = api_handler(method, path, body, claims, store)
@@ -209,6 +282,9 @@ def build_standalone_product_server(
 
         def do_POST(self) -> None:
             self._dispatch("POST")
+
+        def do_DELETE(self) -> None:
+            self._dispatch("DELETE")
 
         def log_message(self, format: str, *args: Any) -> None:
             return

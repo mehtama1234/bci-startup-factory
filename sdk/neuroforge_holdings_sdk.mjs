@@ -75,6 +75,45 @@ export class NeuroForgeHoldingsClient {
     return new Uint8Array(await resp.arrayBuffer());
   }
 
+  useApiKey(slug, apiKey) {
+    this._tokens.set(slug, apiKey);
+  }
+
+  async createApiKey(slug, label = "JS SDK Key") {
+    const tok = await this._ensureToken(slug);
+    return this._request("POST", `${this._prefix(slug)}/api/keys`, { label }, tok);
+  }
+
+  async listApiKeys(slug) {
+    const tok = await this._ensureToken(slug);
+    return this._request("GET", `${this._prefix(slug)}/api/keys`, null, tok);
+  }
+
+  async revokeApiKey(slug, keyId) {
+    const tok = await this._ensureToken(slug);
+    return this._request("DELETE", `${this._prefix(slug)}/api/keys/${keyId}`, null, tok);
+  }
+
+  async runHistory(slug) {
+    const tok = await this._ensureToken(slug);
+    return this._request("GET", `${this._prefix(slug)}/api/runs/history`, null, tok);
+  }
+
+  async verifyRun(slug, runId) {
+    const tok = await this._ensureToken(slug);
+    return this._request("GET", `${this._prefix(slug)}/api/runs/${runId}/verify`, null, tok);
+  }
+
+  async createWebhook(slug, url, events = ["run.completed"]) {
+    const tok = await this._ensureToken(slug);
+    return this._request("POST", `${this._prefix(slug)}/api/webhooks`, { url, events }, tok);
+  }
+
+  async testWebhook(slug, webhookId, eventType = "run.completed") {
+    const tok = await this._ensureToken(slug);
+    return this._request("POST", `${this._prefix(slug)}/api/webhooks/test`, { webhook_id: webhookId, event_type: eventType }, tok);
+  }
+
   async _ensureToken(slug) {
     if (!this._tokens.has(slug)) {
       return this.authenticate(slug);

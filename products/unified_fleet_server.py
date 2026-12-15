@@ -29,7 +29,7 @@ if str(FACTORY_ROOT) not in sys.path:
 
 from packages.bci_prod_guard import ProdSecurityGuard
 from packages.bci_storage import SQLiteProjectStore
-from products._shared_saas import verify_stripe_webhook_stub
+from products._shared_saas import handle_enterprise_routes, resolve_auth_claims, verify_stripe_webhook_stub
 from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
 
@@ -295,14 +295,15 @@ def build_unified_fleet_server(
                 self._send_json(200, {"ok": True, "received": True, "event_type": body.get("type", "checkout.session.completed")}, req_id)
                 return
 
-            auth = self.headers.get("Authorization", "")
-            claims = guard.verify_token(auth[7:].strip()) if auth.lower().startswith("bearer ") else None
+            claims = resolve_auth_claims(self.headers, guard, store)
             if not claims:
                 self._send_json(401, {"ok": False, "error": "unauthorized"}, req_id)
                 return
 
-            if method == "GET" and path == "/api/usage":
-                self._send_json(200, {"ok": True, "usage": store.usage_summary(str(claims["tenant_id"]))}, req_id)
+            ent_handled = handle_enterprise_routes(method, path, body, claims, store)
+            if ent_handled is not None:
+                st, data = ent_handled
+                self._send_json(st, data, req_id)
                 return
 
             api_handler: Callable = target["api_handler"]
@@ -329,6 +330,9 @@ def build_unified_fleet_server(
 
         def do_POST(self) -> None:
             self._dispatch("POST")
+
+        def do_DELETE(self) -> None:
+            self._dispatch("DELETE")
 
         def log_message(self, format: str, *args: Any) -> None:
             return

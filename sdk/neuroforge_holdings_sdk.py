@@ -118,6 +118,37 @@ class NeuroForgeHoldingsClient:
         finally:
             conn.close()
 
+    def use_api_key(self, slug: str, api_key: str) -> None:
+        self._tokens[slug] = api_key
+
+    def create_api_key(self, slug: str, label: str = "SDK Key") -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("POST", f"{self._prefix(slug)}/api/keys", {"label": label}, token=tok)
+
+    def list_api_keys(self, slug: str) -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("GET", f"{self._prefix(slug)}/api/keys", token=tok)
+
+    def revoke_api_key(self, slug: str, key_id: str) -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("DELETE", f"{self._prefix(slug)}/api/keys/{key_id}", token=tok)
+
+    def run_history(self, slug: str) -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("GET", f"{self._prefix(slug)}/api/runs/history", token=tok)
+
+    def verify_run(self, slug: str, run_id: str) -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("GET", f"{self._prefix(slug)}/api/runs/{run_id}/verify", token=tok)
+
+    def create_webhook(self, slug: str, url: str, events: Optional[list] = None) -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("POST", f"{self._prefix(slug)}/api/webhooks", {"url": url, "events": events or ["run.completed"]}, token=tok)
+
+    def test_webhook(self, slug: str, webhook_id: str, event_type: str = "run.completed") -> Dict[str, Any]:
+        tok = self._ensure_token(slug)
+        return self._request("POST", f"{self._prefix(slug)}/api/webhooks/test", {"webhook_id": webhook_id, "event_type": event_type}, token=tok)
+
     def _ensure_token(self, slug: str) -> str:
         if slug not in self._tokens:
             return self.authenticate(slug=slug)

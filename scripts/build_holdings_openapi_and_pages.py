@@ -39,9 +39,32 @@ def build_openapi_spec() -> Dict[str, Any]:
         "/api/auth/token": {"post": {"summary": "Issue HS256 JWT Token", "tags": ["Auth & Billing"], "responses": {"201": {"description": "JWT Issued"}}}},
         "/api/billing/checkout": {"post": {"summary": "Create Stripe Checkout Session", "tags": ["Auth & Billing"], "responses": {"201": {"description": "Checkout Session"}}}},
         "/api/billing/webhook": {"post": {"summary": "Verify HMAC-SHA256 Stripe Webhook", "tags": ["Auth & Billing"], "responses": {"200": {"description": "Accepted"}}}},
-        "/api/fleet/catalog": {"get": {"summary": "List All 40 Standalone SaaS Startups", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Catalog"}}}},
-        "/api/fleet/simulate-arr": {"post": {"summary": "Simulate 40-Startup Portfolio ARR & Valuation", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}], "responses": {"200": {"description": "ARR Simulation"}}}},
-        "/api/fleet/ops-audit": {"get": {"summary": "Run 41-Service Production Readiness Audit", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Signed Ops Audit"}}}},
+        "/api/fleet/catalog": {"get": {"summary": "List All 40 Standalone SaaS Startups", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Catalog"}}}},
+        "/api/fleet/simulate-arr": {"post": {"summary": "Simulate 40-Startup Portfolio ARR & Valuation", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "ARR Simulation"}}}},
+        "/api/fleet/ops-audit": {"get": {"summary": "Run 41-Service Production Readiness Audit", "tags": ["Holdings Fleet Hub"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Signed Ops Audit"}}}},
+        "/api/keys": {
+            "post": {"summary": "Mint Scoped SHA-256 Hashed API Key (nf_live_...)", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"201": {"description": "API Key Created (Plaintext Shown Once)"}}},
+            "get": {"summary": "List Tenant API Keys (Metadata Only)", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "API Keys"}}},
+        },
+        "/api/keys/{key_id}": {
+            "delete": {"summary": "Revoke Tenant API Key", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Revoked"}, "404": {"description": "Not Found"}}},
+        },
+        "/api/runs/history": {
+            "get": {"summary": "List Chronological Tenant Audit Run History", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Run History"}}},
+        },
+        "/api/runs/{run_id}/verify": {
+            "get": {"summary": "Cryptographically Verify 21 CFR Part 11 Run SHA-256 Receipt", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Integrity Verification"}}},
+        },
+        "/api/usage": {
+            "get": {"summary": "Get Tenant Metered Usage Summary", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Usage Summary"}}},
+        },
+        "/api/webhooks": {
+            "post": {"summary": "Register Tenant Outbound Webhook (HMAC-SHA256 Secret)", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"201": {"description": "Webhook Created"}}},
+            "get": {"summary": "List Tenant Outbound Webhooks", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Webhooks"}}},
+        },
+        "/api/webhooks/test": {
+            "post": {"summary": "Emit Signed HMAC-SHA256 Webhook Test Delivery", "tags": ["Enterprise B2B SaaS"], "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}], "responses": {"200": {"description": "Signed Test Delivery"}}},
+        },
     }
 
     for s in startups:
@@ -105,7 +128,8 @@ def build_openapi_spec() -> Dict[str, Any]:
         "servers": [{"url": "http://127.0.0.1:8380", "description": "Zero-Docker Unified 41-Service Local Server"}],
         "components": {
             "securitySchemes": {
-                "BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
+                "BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+                "ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
             }
         },
         "paths": paths,

@@ -134,6 +134,29 @@ class SQLiteProjectStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_nf_users_email ON nf_users(email);
+            CREATE TABLE IF NOT EXISTS nf_api_keys (
+                key_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                label TEXT NOT NULL,
+                key_prefix TEXT NOT NULL,
+                key_hash TEXT UNIQUE NOT NULL,
+                role TEXT NOT NULL DEFAULT 'founder',
+                tier TEXT NOT NULL DEFAULT 'pro',
+                revoked INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_nf_api_keys_tenant ON nf_api_keys(tenant_id);
+            CREATE TABLE IF NOT EXISTS nf_webhooks (
+                webhook_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                url TEXT NOT NULL,
+                secret TEXT NOT NULL,
+                events_json TEXT NOT NULL DEFAULT '["run.completed"]',
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_nf_webhooks_tenant ON nf_webhooks(tenant_id);
             """
         )
         self._conn.commit()
@@ -364,6 +387,213 @@ class SQLiteProjectStore:
             "passed": bool(row["passed"]),
             "receipt_sha256": row["receipt_sha256"],
             "created_at": row["created_at"],
+        }
+
+    def list_tenant_runs(self, tenant_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                """SELECT run_id, project_id, tenant_id, actor, tool_name, passed, receipt_sha256, created_at
+                   FROM nf_project_runs WHERE tenant_id = ?
+                   ORDER BY created_at DESC LIMIT ?""",
+                (tenant_id, int(limit)),
+            ).fetchall()
+        return [
+            {
+                "run_id": r["run_id"],
+                "project_id": r["project_id"],
+                "tenant_id": r["tenant_id"],
+                "actor": r["actor"],
+                "tool_name": r["tool_name"],
+                "passed": bool(r["passed"]),
+                "receipt_sha256": r["receipt_sha256"],
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def verify_run_receipt(self, tenant_id: str, run_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT * FROM nf_project_runs WHERE tenant_id = ? AND run_id = ?",
+                (tenant_id, run_id),
+            ).fetchone()
+        if r is None:
+            return None
+        recomputed = hashlib.sha256(
+            f"{r['tenant_id']}|{r['project_id']}|{r['tool_name']}|{r['arguments_json']}|{r['result_json']}".encode("utf-8")
+        ).hexdigest()
+        valid = hmac.compare_digest(recomputed, r["receipt_sha256"])
+        return {
+            "run_id": r["run_id"],
+            "project_id": r["project_id"],
+            "tool_name": r["tool_name"],
+            "stored_sha256": r["receipt_sha256"],
+            "recomputed_sha256": recomputed,
+            "integrity_valid": valid,
+        }
+
+    def create_api_key(
+        self,
+        tenant_id: str,
+        actor: str,
+        label: str = "CI/CD Key",
+        role: str = "founder",
+        tier: str = "pro",
+    ) -> Dict[str, Any]:
+        clean_label = (label or "API Key").strip()[:80]
+        raw_secret = f"nf_live_{os.urandom(18).hex()}"
+        key_hash = hashlib.sha256(raw_secret.encode("utf-8")).hexdigest()
+        key_prefix = raw_secret[:14]
+        key_id = f"key_{uuid.uuid4().hex[:12]}"
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO nf_api_keys
+                   (key_id, tenant_id, actor, label, key_prefix, key_hash, role, tier, revoked, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)""",
+                (key_id, tenant_id, actor, clean_label, key_prefix, key_hash, role, tier, now),
+            )
+            self._conn.commit()
+        return {
+            "key_id": key_id,
+            "tenant_id": tenant_id,
+            "actor": actor,
+            "label": clean_label,
+            "key_prefix": key_prefix,
+            "api_key": raw_secret,
+            "role": role,
+            "tier": tier,
+            "created_at": now,
+        }
+
+    def list_api_keys(self, tenant_id: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                """SELECT key_id, tenant_id, actor, label, key_prefix, role, tier, revoked, created_at
+                   FROM nf_api_keys WHERE tenant_id = ? ORDER BY created_at DESC""",
+                (tenant_id,),
+            ).fetchall()
+        return [
+            {
+                "key_id": r["key_id"],
+                "label": r["label"],
+                "key_prefix": r["key_prefix"],
+                "actor": r["actor"],
+                "role": r["role"],
+                "tier": r["tier"],
+                "revoked": bool(r["revoked"]),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def revoke_api_key(self, tenant_id: str, key_id: str) -> bool:
+        with self._lock:
+            cur = self._conn.execute(
+                "UPDATE nf_api_keys SET revoked = 1 WHERE tenant_id = ? AND key_id = ?",
+                (tenant_id, key_id),
+            )
+            self._conn.commit()
+            return cur.rowcount > 0
+
+    def verify_api_key(self, raw_key: str) -> Optional[Dict[str, Any]]:
+        if not raw_key or not raw_key.startswith("nf_live_"):
+            return None
+        kh = hashlib.sha256(raw_key.strip().encode("utf-8")).hexdigest()
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT * FROM nf_api_keys WHERE key_hash = ? AND revoked = 0",
+                (kh,),
+            ).fetchone()
+        if r is None:
+            return None
+        return {
+            "tenant_id": r["tenant_id"],
+            "sub": r["actor"],
+            "role": r["role"],
+            "tier": r["tier"],
+            "auth_type": "api_key",
+            "key_id": r["key_id"],
+        }
+
+    def create_webhook(
+        self,
+        tenant_id: str,
+        url: str,
+        events: Optional[List[str]] = None,
+        secret: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        clean_url = url.strip()
+        if not (clean_url.startswith("https://") or clean_url.startswith("http://")):
+            raise ValueError("webhook_url_must_start_with_http_or_https")
+        wid = f"whk_{uuid.uuid4().hex[:12]}"
+        sec = (secret or f"whsec_{os.urandom(16).hex()}").strip()
+        evs = events if isinstance(events, list) and events else ["run.completed"]
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO nf_webhooks (webhook_id, tenant_id, url, secret, events_json, active, created_at)
+                   VALUES (?, ?, ?, ?, ?, 1, ?)""",
+                (wid, tenant_id, clean_url, sec, json.dumps(evs), now),
+            )
+            self._conn.commit()
+        return {
+            "webhook_id": wid,
+            "tenant_id": tenant_id,
+            "url": clean_url,
+            "signing_secret": sec,
+            "events": evs,
+            "active": True,
+            "created_at": now,
+        }
+
+    def list_webhooks(self, tenant_id: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT webhook_id, url, secret, events_json, active, created_at FROM nf_webhooks WHERE tenant_id = ? ORDER BY created_at DESC",
+                (tenant_id,),
+            ).fetchall()
+        return [
+            {
+                "webhook_id": r["webhook_id"],
+                "url": r["url"],
+                "secret_prefix": r["secret"][:12] + "...",
+                "events": json.loads(r["events_json"]),
+                "active": bool(r["active"]),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def sign_webhook_test(
+        self,
+        tenant_id: str,
+        webhook_id: str,
+        event_type: str = "run.completed",
+        payload: Optional[Dict[str, Any]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            r = self._conn.execute(
+                "SELECT * FROM nf_webhooks WHERE tenant_id = ? AND webhook_id = ? AND active = 1",
+                (tenant_id, webhook_id),
+            ).fetchone()
+        if r is None:
+            return None
+        body = {
+            "event_id": f"evt_{uuid.uuid4().hex[:12]}",
+            "event_type": event_type,
+            "tenant_id": tenant_id,
+            "created_at": round(time.time(), 3),
+            "data": payload or {"status": "test_ok"},
+        }
+        canonical = json.dumps(body, sort_keys=True).encode("utf-8")
+        sig = hmac.new(r["secret"].encode("utf-8"), canonical, hashlib.sha256).hexdigest()
+        return {
+            "webhook_id": webhook_id,
+            "target_url": r["url"],
+            "signature_header": f"sha256={sig}",
+            "payload": body,
+            "dry_run": True,
         }
 
     @staticmethod
