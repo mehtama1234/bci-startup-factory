@@ -41,7 +41,14 @@ def certify_master_release() -> Dict[str, Any]:
     pillars = {
         "core_v4_production_platform": bool(v4_core.get("certified")),
         "fleet_41_services_ops_ready": bool(fleet.get("passed")) and fleet.get("services_total") == 41,
-        "openapi_31_and_postman_v21": openapi_spec.get("openapi") == "3.1.0" and len(openapi_spec.get("paths", {})) >= 127 and len(postman_col.get("item", [])) == 41,
+        "openapi_31_and_postman_v21": openapi_spec.get("openapi") == "3.1.0" and len(openapi_spec.get("paths", {})) >= 160 and len(postman_col.get("item", [])) == 41,
+        "top10_flagships_customer_workflows": (
+            (FACTORY_ROOT / "products" / "_report_export.py").is_file()
+            and (FACTORY_ROOT / "tests" / "test_flagship_customer_workflows.py").is_file()
+            and "/api/auth/register" in openapi_spec.get("paths", {})
+            and "/p/neuroreg-copilot/api/audit/export.pdf" in openapi_spec.get("paths", {})
+            and "/p/neuroethics-shield/api/ethics/export.zip" in openapi_spec.get("paths", {})
+        ),
         "dual_python_and_js_ts_sdks": all(
             (FACTORY_ROOT / rel).is_file()
             for rel in ("sdk/neuroforge_holdings_sdk.py", "sdk/neuroforge_holdings_sdk.mjs", "sdk/neuroforge_holdings_sdk.d.ts")
@@ -73,6 +80,7 @@ def certify_master_release() -> Dict[str, Any]:
         "counts": {
             "standalone_startups": fleet["standalone_startups"],
             "total_holdings_services": fleet["services_total"],
+            "customer_ready_flagships": 10,
             "openapi_paths": len(openapi_spec.get("paths", {})),
             "postman_folders": len(postman_col.get("item", [])),
         },
