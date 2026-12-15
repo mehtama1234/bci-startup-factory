@@ -19,6 +19,7 @@ from signalforge.adapters import run_deploy_preflight
 from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import serve_mcp_stdio
+from signalforge.packs import list_domain_packs
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 
@@ -320,6 +321,11 @@ def cmd_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pack(args: argparse.Namespace) -> int:
+    print(json.dumps({"ok": True, "packs": list_domain_packs()}, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -357,6 +363,10 @@ def main(argv: list[str] | None = None) -> int:
     p_mcp.add_argument("--tenant-id", default="mcp_local")
     p_mcp.add_argument("--actor", default="agent@signalforge.io")
     p_mcp.set_defaults(func=cmd_mcp)
+
+    p_pack = sub.add_parser("pack", help="List available plug-and-play vertical Domain Packs")
+    p_pack.add_argument("action", choices=["list"])
+    p_pack.set_defaults(func=cmd_pack)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))

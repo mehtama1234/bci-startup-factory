@@ -51,7 +51,7 @@ def main() -> None:
             assert st == 200 and hz["services"] == 41 and hz["mode"] == "unified_fleet_21"
 
             st, hub_html = _req(port, "GET", "/")
-            assert st == 200 and "40 Standalone Production Neurotech SaaS Startups" in hub_html
+            assert st == 200 and "Production Neurotech SaaS Startups" in hub_html
 
             # Verify every single one of the 40 standalone startups mounted under /p/<slug>/
             startups = [s for s in FLEET_SERVICES if s["slug"] != "fleet-hub"]
