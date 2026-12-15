@@ -32,6 +32,10 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import handle_enterprise_routes, resolve_auth_claims, verify_stripe_webhook_stub
 from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
+from signalforge.compliance_pack import generate_compliance_pack
+from signalforge.core import TenantStore
+from signalforge.keys import KeyRing
+from signalforge.retention import get_legal_hold
 
 
 def _load_service_module(slug: str):
@@ -57,6 +61,8 @@ def build_unified_fleet_server(
     started_at = time.time()
     metrics_lock = threading.Lock()
     metrics_state: Dict[str, Any] = {"requests_total": 0, "errors_total": 0, "by_slug": {}}
+    fleet_keyring = KeyRing(root_data / "fleet_keyring.sqlite3")
+    fleet_audit_store = TenantStore(root_data / "fleet_audit.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -256,6 +262,79 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/status":
                 st_file = FACTORY_ROOT / "signalforge" / "ui" / "status.html"
                 self._send_html(200, st_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/.well-known/signalforge-jwks.json":
+                self._send_json(200, fleet_keyring.public_jwks_metadata(), req_id)
+                return
+
+            if method == "GET" and full_path == "/compliance":
+                c_file = FACTORY_ROOT / "signalforge" / "ui" / "compliance.html"
+                self._send_html(200, c_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/compliance/audit-summary":
+                jwks = fleet_keyring.public_jwks_metadata()
+                hold = get_legal_hold(root_data / "fleet_audit.sqlite3", "neuroforge_holdings")
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "schema": "signalforge.compliance_audit_summary.v1",
+                        "jwks": jwks,
+                        "legal_hold": hold,
+                        "controls": [
+                            "SOC 2 CC6.1/CC6.2 Zero-Downtime Key Rotation Ring",
+                            "FDA 21 CFR Part 11 Cryptographic Hash-Chained Audit Ledger",
+                            "SOC 2 CC9.1 Online Hot SQLite WAL Backup & Fail-Closed Restore",
+                            "SOC 2 P4.2 Legal-Hold Protected Retention Archival",
+                        ],
+                    },
+                    req_id,
+                )
+                return
+
+            if method == "POST" and full_path == "/api/compliance/rotate-key":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                r_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                purpose = str(r_body.get("purpose") or "jwt")
+                if purpose not in ("jwt", "webhook"):
+                    self._send_json(400, {"ok": False, "error": "invalid_purpose"}, req_id)
+                    return
+                rot = fleet_keyring.rotate_key(purpose=purpose)
+                fleet_audit_store.record_run("neuroforge_holdings", "compliance_console", f"key_rotate_{purpose}", {"purpose": purpose}, rot, True)
+                self._send_json(200, rot, req_id)
+                return
+
+            if method == "POST" and full_path == "/api/compliance/verify-chain":
+                ch = fleet_audit_store.verify_audit_chain("neuroforge_holdings")
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "all_chains_valid": bool(ch["chain_valid"]),
+                        "tenants_checked": 1,
+                        "total_entries_verified": int(ch["entries_verified"]),
+                        "ledgers": [ch],
+                    },
+                    req_id,
+                )
+                return
+
+            if method == "POST" and full_path == "/api/compliance/download-pack.zip":
+                import io as _io
+                import tempfile as _tf
+                import zipfile as _zf
+
+                with _tf.TemporaryDirectory() as td:
+                    pdir = Path(td) / "pack"
+                    generate_compliance_pack("NeuroForge Holdings Enterprise Fleet", "neuroforge-holdings", pdir)
+                    buf = _io.BytesIO()
+                    with _zf.ZipFile(buf, "w", _zf.ZIP_DEFLATED) as zf:
+                        for f in sorted(pdir.iterdir()):
+                            if f.is_file():
+                                zf.write(f, arcname=f.name)
+                self._send_binary(200, buf.getvalue(), "application/zip", "enterprise_compliance_pack_sha256.zip", req_id)
                 return
 
             if method == "GET" and full_path == "/api/status/summary":
@@ -589,6 +668,8 @@ def build_unified_fleet_server(
     def _close_all() -> None:
         for st in stores:
             st.close()
+        fleet_keyring.close()
+        fleet_audit_store.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
