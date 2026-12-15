@@ -180,6 +180,28 @@ def build_unified_fleet_server(
                 self._send_html(200, p_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/studio":
+                s_file = FACTORY_ROOT / "signalforge" / "ui" / "studio.html"
+                self._send_html(200, s_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/studio/generate-zip":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                s_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                from signalforge.studio import build_studio_app_zip
+                zbytes = build_studio_app_zip(
+                    slug=str(s_body.get("slug", "custom-saas")),
+                    name=str(s_body.get("name", "Custom SaaS")),
+                    template=str(s_body.get("template", "compliance")),
+                    pass_floor_pct=float(s_body.get("pass_floor_pct", 85.0)),
+                    pro_usd=int(s_body.get("pro_usd", 499)),
+                    ent_usd=int(s_body.get("ent_usd", 1999)),
+                    charter_note=str(s_body.get("charter_note", "")),
+                )
+                fname = f"{str(s_body.get('slug', 'custom-saas')).strip().lower() or 'custom-saas'}.zip"
+                self._send_binary(200, zbytes, "application/zip", fname, req_id)
+                return
+
             if method == "GET" and full_path == "/ui/signal-desk.css":
                 c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_bytes()
                 self.send_response(200)

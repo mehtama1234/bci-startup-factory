@@ -23,6 +23,7 @@ def main() -> int:
         FACTORY_ROOT / "tests" / "test_flagship_customer_workflows.py",
         FACTORY_ROOT / "tests" / "test_enterprise_apikeys_history_webhooks.py",
         FACTORY_ROOT / "tests" / "test_signalforge_kit_e2e.py",
+        FACTORY_ROOT / "tests" / "test_signalforge_studio_mcp_adapters.py",
         FACTORY_ROOT / "tests" / "test_s2s_ux.py",
     ]
     apps_dir = FACTORY_ROOT / "apps"

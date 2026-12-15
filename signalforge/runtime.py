@@ -11,8 +11,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
+from signalforge.adapters import create_stripe_checkout_session
 from signalforge.core import SecurityGuard, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
+from signalforge.mcp import handle_mcp_jsonrpc
+from signalforge.studio import build_studio_app_zip
 
 UI_DIR = Path(__file__).resolve().parent / "ui"
 
@@ -162,6 +165,24 @@ class SaaSApp:
                     self._send(200, (UI_DIR / "portal.html").read_bytes(), "text/html; charset=utf-8", req_id)
                     return
 
+                if method == "GET" and path == "/studio":
+                    self._send(200, (UI_DIR / "studio.html").read_bytes(), "text/html; charset=utf-8", req_id)
+                    return
+
+                if method == "POST" and path == "/api/studio/generate-zip":
+                    zbytes = build_studio_app_zip(
+                        slug=str(body.get("slug", "custom-saas")),
+                        name=str(body.get("name", "Custom SaaS")),
+                        template=str(body.get("template", "compliance")),
+                        pass_floor_pct=float(body.get("pass_floor_pct", 85.0)),
+                        pro_usd=int(body.get("pro_usd", 499)),
+                        ent_usd=int(body.get("ent_usd", 1999)),
+                        charter_note=str(body.get("charter_note", "")),
+                    )
+                    fname = f"{str(body.get('slug', 'custom-saas')).strip().lower() or 'custom-saas'}.zip"
+                    self._send(200, zbytes, "application/zip", req_id, {"Content-Disposition": f'attachment; filename="{fname}"'})
+                    return
+
                 if method == "GET" and path == "/ui/signal-desk.css":
                     self._send(200, (UI_DIR / "signal-desk.css").read_bytes(), "text/css; charset=utf-8", req_id)
                     return
@@ -235,8 +256,11 @@ class SaaSApp:
                     return
 
                 if method == "POST" and path == "/api/billing/checkout":
-                    sid = f"cs_live_{uuid.uuid4().hex[:14]}"
-                    self._json(201, {"ok": True, "checkout_session_id": sid, "plan_id": str(body.get("plan_id", app_ref.pricing_tiers[0]["id"])), "customer_email": str(body.get("email", f"buyer@{app_ref.slug}.io")), "checkout_url": f"https://checkout.stripe.com/c/pay/{sid}"}, req_id)
+                    plan_id = str(body.get("plan_id", app_ref.pricing_tiers[0]["id"]))
+                    email = str(body.get("email", f"buyer@{app_ref.slug}.io"))
+                    tier = next((t for t in app_ref.pricing_tiers if t["id"] == plan_id), app_ref.pricing_tiers[0])
+                    session = create_stripe_checkout_session(app_ref.slug, plan_id, email, int(tier.get("price_usd_mo", 499)) * 100)
+                    self._json(201, session, req_id)
                     return
 
                 if method == "POST" and path == "/api/billing/webhook":
@@ -327,6 +351,11 @@ class SaaSApp:
                     else:
                         zbytes = build_signed_dossier_zip(app_ref.slug, f"{app_ref.name} Dossier", verdict, run["receipt_sha256"], run["result"], pdf, app_ref.charter_note)
                         self._send(200, zbytes, "application/zip", req_id, {"Content-Disposition": f'attachment; filename="{app_ref.slug}_dossier.zip"'})
+                    return
+
+                if method == "POST" and path == "/mcp":
+                    st, rpc_resp = handle_mcp_jsonrpc(app_ref, body, claims, store)
+                    self._json(st, rpc_resp, req_id)
                     return
 
                 spec = app_ref._routes.get((method, path))

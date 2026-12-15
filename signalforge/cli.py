@@ -15,6 +15,9 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict
 
+from signalforge.adapters import run_deploy_preflight
+from signalforge.core import TenantStore
+from signalforge.mcp import serve_mcp_stdio
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
 
@@ -295,6 +298,23 @@ def cmd_export_sdk(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_deploy(args: argparse.Namespace) -> int:
+    res = run_deploy_preflight(Path(args.app_dir).resolve(), strict_env=bool(args.strict))
+    print(json.dumps(res, indent=2))
+    return 0 if res["ok"] else 1
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    app_file = Path(args.app_file).resolve()
+    app = _load_saas_app(app_file)
+    store = TenantStore(app_file.parent / ".data" / f"{app.slug}.sqlite3")
+    try:
+        serve_mcp_stdio(app, store, tenant_id=args.tenant_id, actor=args.actor)
+    finally:
+        store.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -320,6 +340,18 @@ def main(argv: list[str] | None = None) -> int:
     p_sdk.add_argument("app_file", help="Path to app.py")
     p_sdk.add_argument("--out", required=True, help="Output directory")
     p_sdk.set_defaults(func=cmd_export_sdk)
+
+    p_dep = sub.add_parser("deploy", help="Run cloud deployment preflight checks (Docker, Render, JWT, Stripe, Postgres RLS)")
+    p_dep.add_argument("app_dir", help="Path to app directory")
+    p_dep.add_argument("--check", action="store_true", help="Run preflight check")
+    p_dep.add_argument("--strict", action="store_true", help="Require live JWT_SECRET & STRIPE_SECRET_KEY in environment")
+    p_dep.set_defaults(func=cmd_deploy)
+
+    p_mcp = sub.add_parser("mcp", help="Expose a SignalForge app as a stdio MCP JSON-RPC 2.0 server")
+    p_mcp.add_argument("app_file", help="Path to app.py")
+    p_mcp.add_argument("--tenant-id", default="mcp_local")
+    p_mcp.add_argument("--actor", default="agent@signalforge.io")
+    p_mcp.set_defaults(func=cmd_mcp)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
