@@ -45,6 +45,7 @@ from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
+from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_policy_presets
 from signalforge.registry import build_registry_pack_zip, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
@@ -454,6 +455,30 @@ def build_unified_fleet_server(
                 self._send_html(200, sb_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/policy":
+                pl_file = FACTORY_ROOT / "signalforge" / "ui" / "policy.html"
+                self._send_html(200, pl_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/policy/presets":
+                self._send_json(200, list_policy_presets(), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/policy/evaluate":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                p_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                pol = p_body.get("policy")
+                if not isinstance(pol, dict):
+                    pid = str(p_body.get("preset_id") or "fda-524b-strict")
+                    if pid not in POLICY_PRESETS:
+                        self._send_json(404, {"ok": False, "error": f"unknown_preset: {pid}"}, req_id)
+                        return
+                    pol = POLICY_PRESETS[pid]
+                workload = p_body.get("workload") if isinstance(p_body.get("workload"), dict) else {}
+                res = evaluate_policy(pol, workload)
+                self._send_json(200 if res["allowed"] else 403, res, req_id)
+                return
+
             if method == "POST" and full_path == "/api/sandbox/run-scenario":
                 clen = int(self.headers.get("Content-Length", "0") or "0")
                 sb_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
@@ -513,7 +538,7 @@ def build_unified_fleet_server(
                     "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
                     "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
                     "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
-                    "/registry", "/proposal", "/federation", "/sandbox",
+                    "/registry", "/proposal", "/federation", "/sandbox", "/policy",
                 ]
                 gen_dir = FACTORY_ROOT / "ventures_generated"
                 gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
