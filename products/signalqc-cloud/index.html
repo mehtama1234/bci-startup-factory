@@ -3,75 +3,127 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignalQC Cloud · Clinical EEG/EDF QC, BIDS/NWB Drift &amp; Pharma CDx SaaS</title>
+  <title>SignalQC Cloud · Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP QC SaaS</title>
   <style>
     :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
+    .wrap { max-width:1180px; margin:0 auto; }
+    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:18px; }
     .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
     h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
+    .sub { color:var(--muted); max-width:820px; margin:0; }
+    .authbar { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .authbar input { width:200px; margin:0; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
     .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
     .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
+    .btn { padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:12.5px; margin-right:6px; margin-top:4px; }
     .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:6px 0 10px; }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:280px; }
+    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
     .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hero">
-      <div class="kicker">Standalone Production SaaS #2 · SignalQC Cloud · Port 8302</div>
-      <h1>Clinical EEG/EDF QC, BIDS/NWB Drift &amp; CNS Pharma Biomarker Cloud</h1>
-      <p class="sub">Built for CNS pharma Phase II/III trials, neuro-CROs, and BCI research labs. Automate BIDS 1.9 / NWB 2.7 cross-session Procrustes drift alignment, multi-site ICC/CV harmonization, and 21 CFR Part 11 blinded central-reader QC.</p>
+      <div class="kicker">Flagship Customer SaaS #2 · SignalQC Cloud · Port 8302</div>
+      <h1>Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC</h1>
+      <p class="sub">Upload real multi-channel EEG/iEEG CSV or EDF recordings, inspect per-channel RMS, flatline &amp; saturation metrics alongside BIDS/NWB drift &amp; Pharma CDx checks, and download a branded PDF report or signed ZIP dossier.</p>
+    </div>
+
+    <div class="authbar">
+      <strong style="font-size:12.5px;">Account:</strong>
+      <input id="email" placeholder="lab@neuropharma.io" value="lab@neuropharma.io" />
+      <input id="pwd" type="password" placeholder="Password (min 8 chars)" value="SignalQC2026!" />
+      <button class="btn" onclick="registerUser()">Sign Up</button>
+      <button class="btn btn-primary" onclick="loginUser()">Sign In</button>
+      <span id="auth-status" style="font-size:12px;color:var(--muted);">Demo session active</span>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h3>Lab Cloud</h3>
-        <div class="price">$799 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · Real CSV/EDF QC, BIDS/NWB manifests &amp; drift calibration.</p>
+        <h3>1. Upload Real EEG Recording (.csv / .edf)</h3>
+        <input id="recFile" type="file" accept=".csv,.tsv,.edf" />
+        <button class="btn btn-primary" onclick="uploadSelectedRec()">Upload &amp; Run Signal QC</button>
+        <button class="btn" onclick="uploadSampleCsv()">Generate &amp; Upload 8-Ch EEG CSV</button>
+      </div>
+      <div class="card">
+        <h3>2. Download Signed QC Reports</h3>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">Export your latest clinical signal QC run as a branded PDF 1.4 report or SHA-256 signed ZIP bundle.</p>
+        <button class="btn btn-primary" onclick="downloadFile('/api/qc/export.pdf', 'signalqc_report.pdf')">Download Branded PDF</button>
+        <button class="btn" onclick="downloadFile('/api/qc/export.zip', 'signalqc_dossier.zip')">Download Signed ZIP Dossier</button>
+      </div>
+      <div class="card">
+        <h3>Lab Cloud · $799 / mo</h3>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">10 seats · Real CSV/EDF upload QC, BIDS/NWB drift &amp; PDF/ZIP exports.</p>
         <button class="btn btn-primary" onclick="checkout('signalqc_lab')">Start Lab Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>Pharma Phase II/III</h3>
-        <div class="price">$2,999 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">50 seats · 21 CFR Part 11 blinded central QC &amp; FDA BQP biomarker packs.</p>
-        <button class="btn" onclick="checkout('signalqc_pharma')">Start Pharma Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live SignalQC &amp; CDx Analyzer</h3>
-        <input id="ds" value="sub-01_ses-day90_task-motor_ieeg" />
-        <button class="btn btn-primary" onclick="runQc()">Run BIDS Drift + Pharma CDx QC</button>
+        <button class="btn" onclick="checkout('signalqc_pharma')">Pharma ($2,999/mo)</button>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
-      <h3>Signed BIDS/NWB &amp; Biomarker QC Output</h3>
-      <pre id="out">Authenticating demo workspace...</pre>
+      <h3>Signed Signal QC Output &amp; Account Telemetry</h3>
+      <pre id="out">Authenticating clinical QC workspace...</pre>
     </div>
 
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> SignalQC Cloud produces <em>in-silico</em> BIDS/NWB drift and biomarker qualification analytics; clinical trial efficacy requires prospective human validation.</div>
+    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> SignalQC Cloud runs deterministic <em>in-silico</em> channel-integrity, BIDS/NWB drift, and biomarker QC; clinical neurophysiologist review remains required.</div>
   </div>
   <script>
     let tok = "";
     async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"signalqc_live", actor:"cro@pharma.bio", role:"founder"})});
+      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"qc_live", actor:"lab@neuropharma.io", role:"founder"})});
       tok = (await r.json()).token;
-      await runQc();
+      await uploadSampleCsv();
     }
-    async function runQc() {
-      const r = await fetch("/api/qc/analyze", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({dataset_name:document.getElementById("ds").value})});
+    async function registerUser() {
+      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
+      const d = await r.json();
+      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
+      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+    }
+    async function loginUser() {
+      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
+      const d = await r.json();
+      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
+      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+    }
+    async function uploadSelectedRec() {
+      const f = document.getElementById("recFile").files[0];
+      if (!f) { alert("Select a .csv or .edf file first, or click Generate & Upload 8-Ch EEG CSV."); return; }
+      let payload = {filename: f.name};
+      if (f.name.toLowerCase().endsWith(".edf")) {
+        const buf = new Uint8Array(await f.arrayBuffer());
+        let bin = ""; for (let i = 0; i < Math.min(buf.length, 512); i++) bin += String.fromCharCode(buf[i]);
+        payload.edf_base64 = btoa(bin);
+      } else {
+        payload.csv_text = await f.text();
+      }
+      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(payload)});
       document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
     }
+    async function uploadSampleCsv() {
+      let lines = ["time_s,Fp1,Fp2,C3,C4,P3,P4,O1,O2"];
+      for (let i = 0; i < 64; i++) {
+        const t = (i / 256).toFixed(4);
+        const row = [t];
+        for (let c = 0; c < 8; c++) row.push((18 * Math.sin(2 * Math.PI * 10 * (i / 256) + c * 0.4) + 2.5 * Math.cos(i * 0.7)).toFixed(2));
+        lines.push(row.join(","));
+      }
+      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"sub-01_ses-day90_8ch_eeg.csv", csv_text:lines.join("\n")})});
+      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function downloadFile(path, filename) {
+      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
     async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"cro@pharma.bio"})});
+      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
       document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
     }
     init();

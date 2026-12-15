@@ -6,7 +6,9 @@ Usage Metering Events, and Revoked Token JTIs. Zero third-party runtime dependen
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -121,6 +123,17 @@ class SQLiteProjectStore:
                 jti TEXT PRIMARY KEY,
                 revoked_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS nf_users (
+                user_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_salt TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'founder',
+                tier TEXT NOT NULL DEFAULT 'pro',
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_nf_users_email ON nf_users(email);
             """
         )
         self._conn.commit()
@@ -279,6 +292,79 @@ class SQLiteProjectStore:
         with self._lock:
             row = self._conn.execute("SELECT 1 FROM nf_revoked_tokens WHERE jti = ?", (jti,)).fetchone()
         return row is not None
+
+    def register_user(
+        self,
+        email: str,
+        password: str,
+        tenant_id: Optional[str] = None,
+        role: str = "founder",
+        tier: str = "pro",
+    ) -> Dict[str, Any]:
+        clean_email = email.strip().lower()
+        if "@" not in clean_email or len(clean_email) < 5:
+            raise ValueError("invalid_email")
+        if len(password) < 8:
+            raise ValueError("password_too_short_min_8")
+        salt = os.urandom(16).hex()
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 120_000).hex()
+        uid = f"usr_{uuid.uuid4().hex[:12]}"
+        tid = (tenant_id or f"org_{uuid.uuid4().hex[:10]}").strip()
+        now = time.time()
+        with self._lock:
+            existing = self._conn.execute("SELECT 1 FROM nf_users WHERE email = ?", (clean_email,)).fetchone()
+            if existing is not None:
+                raise ValueError("email_already_registered")
+            self._conn.execute(
+                """INSERT INTO nf_users (user_id, tenant_id, email, password_salt, password_hash, role, tier, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (uid, tid, clean_email, salt, dk, role, tier, now),
+            )
+            self._conn.commit()
+        return {"user_id": uid, "tenant_id": tid, "email": clean_email, "role": role, "tier": tier, "created_at": now}
+
+    def authenticate_user(self, email: str, password: str) -> Optional[Dict[str, Any]]:
+        clean_email = email.strip().lower()
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM nf_users WHERE email = ?", (clean_email,)).fetchone()
+        if row is None:
+            return None
+        dk = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            bytes.fromhex(row["password_salt"]),
+            120_000,
+        ).hex()
+        if not hmac.compare_digest(dk, row["password_hash"]):
+            return None
+        return {
+            "user_id": row["user_id"],
+            "tenant_id": row["tenant_id"],
+            "email": row["email"],
+            "role": row["role"],
+            "tier": row["tier"],
+        }
+
+    def latest_tenant_run(self, tenant_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM nf_project_runs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 1",
+                (tenant_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "run_id": row["run_id"],
+            "project_id": row["project_id"],
+            "tenant_id": row["tenant_id"],
+            "actor": row["actor"],
+            "tool_name": row["tool_name"],
+            "arguments": json.loads(row["arguments_json"]),
+            "result": json.loads(row["result_json"]),
+            "passed": bool(row["passed"]),
+            "receipt_sha256": row["receipt_sha256"],
+            "created_at": row["created_at"],
+        }
 
     @staticmethod
     def _row_to_project(r: sqlite3.Row) -> Dict[str, Any]:

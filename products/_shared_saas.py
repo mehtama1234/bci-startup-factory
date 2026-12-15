@@ -73,6 +73,16 @@ def build_standalone_product_server(
             self.end_headers()
             self.wfile.write(html_bytes)
 
+        def _send_binary(self, status: int, data: bytes, content_type: str, filename: str, req_id: str) -> None:
+            self.send_response(status)
+            for k, v in build_security_headers(req_id).items():
+                self.send_header(k, v)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def _dispatch(self, method: str) -> None:
             req_id = make_request_id(self.headers.get("X-Request-Id", ""))
             path = urlparse(self.path).path
@@ -98,6 +108,31 @@ def build_standalone_product_server(
 
             if method == "GET" and path == "/api/pricing":
                 self._send_json(200, {"ok": True, "product": product_slug, "tiers": pricing_tiers}, req_id)
+                return
+
+            if method == "POST" and path == "/api/auth/register":
+                try:
+                    usr = store.register_user(
+                        email=str(body.get("email", "")),
+                        password=str(body.get("password", "")),
+                        tenant_id=body.get("tenant_id"),
+                        role=str(body.get("role", "founder")),
+                        tier=str(body.get("tier", "pro")),
+                    )
+                    issued = guard.issue_token(tenant_id=usr["tenant_id"], actor=usr["email"], role=usr["role"], tier=usr["tier"])
+                    self._send_json(201, {"ok": True, "user": usr, **issued}, req_id)
+                except ValueError as exc:
+                    st_code = 409 if str(exc) == "email_already_registered" else 400
+                    self._send_json(st_code, {"ok": False, "error": str(exc)}, req_id)
+                return
+
+            if method == "POST" and path == "/api/auth/login":
+                usr = store.authenticate_user(str(body.get("email", "")), str(body.get("password", "")))
+                if not usr:
+                    self._send_json(401, {"ok": False, "error": "invalid_credentials"}, req_id)
+                    return
+                issued = guard.issue_token(tenant_id=usr["tenant_id"], actor=usr["email"], role=usr["role"], tier=usr["tier"])
+                self._send_json(200, {"ok": True, "user": usr, **issued}, req_id)
                 return
 
             if method == "POST" and path == "/api/auth/token":
@@ -154,7 +189,10 @@ def build_standalone_product_server(
             handled = api_handler(method, path, body, claims, store)
             if handled is not None:
                 st, data = handled
-                self._send_json(st, data, req_id)
+                if isinstance(data, dict) and "_binary" in data:
+                    self._send_binary(st, data["_binary"], str(data.get("_content_type", "application/octet-stream")), str(data.get("_filename", "export.bin")), req_id)
+                else:
+                    self._send_json(st, data, req_id)
                 return
 
             self._send_json(404, {"ok": False, "error": "not_found", "path": path}, req_id)
