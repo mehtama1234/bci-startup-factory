@@ -137,7 +137,24 @@ def build_unified_fleet_server(
 
             if method == "GET" and full_path == "/healthz":
                 self._record_metric("fleet-hub", 200)
-                self._send_json(200, {"status": "ok", "mode": "unified_fleet_21", "services": len(mounted), "ts": round(time.time(), 3)}, req_id)
+                gen_dir = FACTORY_ROOT / "ventures_generated"
+                gen_slugs = sorted([d.name for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else []
+                self._send_json(200, {"status": "ok", "mode": "unified_fleet_21", "services": len(mounted), "generated_ventures": len(gen_slugs), "total_services": len(mounted) + len(gen_slugs), "ts": round(time.time(), 3)}, req_id)
+                return
+
+            if method == "GET" and full_path.startswith("/v/"):
+                parts = full_path[3:].split("/", 1)
+                vslug = parts[0]
+                sub = "/" + parts[1] if len(parts) > 1 else "/"
+                vdir = FACTORY_ROOT / "ventures_generated" / vslug
+                if not vdir.is_dir():
+                    self._send_json(404, {"ok": False, "error": "unknown_generated_venture", "slug": vslug}, req_id)
+                    return
+                page_map = {"/": "index.html", "/landing": "landing.html", "/deck": "deck.html", "/whitepaper": "whitepaper.html"}
+                if sub in page_map and (vdir / page_map[sub]).is_file():
+                    self._send_html(200, (vdir / page_map[sub]).read_bytes(), req_id)
+                    return
+                self._send_json(404, {"ok": False, "error": "venture_route_not_found", "path": sub}, req_id)
                 return
 
             if method == "GET" and full_path == "/metrics":

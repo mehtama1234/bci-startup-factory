@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 from signalforge.adapters import create_stripe_checkout_session
 from signalforge.core import SecurityGuard, SlidingWindowRateLimiter, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
+from signalforge.delivery import deliver_signed_webhook, send_transactional_email
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
@@ -266,6 +267,33 @@ class SaaSApp:
                     self._json(200, {"ok": True, "user": usr, **issued}, req_id)
                     return
 
+                if method == "POST" and path == "/api/auth/request-reset":
+                    tok_info = store.create_password_reset_token(str(body.get("email", "")))
+                    if tok_info is None:
+                        self._json(200, {"ok": True, "sent": True}, req_id)
+                        return
+                    mail = send_transactional_email(
+                        tok_info["email"],
+                        f"{app_ref.name} Password Reset",
+                        f"Use this single-use reset token within 15 minutes: {tok_info['reset_token']}",
+                    )
+                    resp_payload: Dict[str, Any] = {"ok": True, "sent": True, "delivery": mail}
+                    if mail.get("mode") == "local_outbox":
+                        resp_payload["reset_token"] = tok_info["reset_token"]
+                    self._json(200, resp_payload, req_id)
+                    return
+
+                if method == "POST" and path == "/api/auth/reset-password":
+                    try:
+                        changed = store.reset_password_with_token(str(body.get("reset_token", "")), str(body.get("new_password", "")))
+                        if not changed:
+                            self._json(400, {"ok": False, "error": "invalid_or_expired_reset_token"}, req_id)
+                            return
+                        self._json(200, {"ok": True, "password_reset": True}, req_id)
+                    except ValueError as exc:
+                        self._json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
+
                 if method == "POST" and path == "/api/auth/token":
                     try:
                         issued = guard.issue_token(str(body.get("tenant_id", f"{app_ref.slug}_demo")), str(body.get("actor", f"founder@{app_ref.slug}.io")), str(body.get("role", "founder")), str(body.get("tier", "pro")))
@@ -351,6 +379,20 @@ class SaaSApp:
                         self._json(404, {"ok": False, "error": "webhook_not_found"}, req_id)
                         return
                     self._json(200, {"ok": True, **signed}, req_id)
+                    return
+                if method == "POST" and path == "/api/webhooks/deliver":
+                    wid = str(body.get("webhook_id", ""))
+                    wh = store.get_webhook_with_secret(tid, wid)
+                    if not wh:
+                        self._json(404, {"ok": False, "error": "webhook_not_found"}, req_id)
+                        return
+                    ev_type = str(body.get("event_type", "run.completed"))
+                    res = deliver_signed_webhook(wh["url"], wh["secret"], tid, ev_type, body.get("payload") or {"status": "ok"})
+                    rec = store.record_webhook_delivery(tid, wid, ev_type, res["delivered"], res["status_code"], res["attempts"], res["error"])
+                    self._json(200, {"ok": res["delivered"], "delivery": rec, "signature_header": res["signature_header"]}, req_id)
+                    return
+                if method == "GET" and path == "/api/webhooks/deliveries":
+                    self._json(200, {"ok": True, "deliveries": store.list_webhook_deliveries(tid)}, req_id)
                     return
 
                 if method == "GET" and path in ("/api/export.pdf", "/api/export.zip"):

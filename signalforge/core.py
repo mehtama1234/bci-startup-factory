@@ -270,6 +270,24 @@ class TenantStore:
                 stripe_session_id TEXT NOT NULL DEFAULT '',
                 updated_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS sf_password_resets (
+                token_hash TEXT PRIMARY KEY,
+                email TEXT NOT NULL,
+                expires_at REAL NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS sf_webhook_deliveries (
+                delivery_id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL,
+                webhook_id TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                delivered INTEGER NOT NULL,
+                status_code INTEGER NOT NULL,
+                attempts INTEGER NOT NULL,
+                error TEXT NOT NULL DEFAULT '',
+                created_at REAL NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -488,9 +506,70 @@ class TenantStore:
         now = time.time()
         counts: Dict[str, int] = {}
         with self._lock:
-            for tbl in ("sf_runs", "sf_usage", "sf_api_keys", "sf_webhooks", "sf_subscriptions"):
+            for tbl in ("sf_runs", "sf_usage", "sf_api_keys", "sf_webhooks", "sf_webhook_deliveries", "sf_subscriptions"):
                 cur = self._conn.execute(f"DELETE FROM {tbl} WHERE tenant_id = ?", (tenant_id,))
                 counts[tbl] = int(cur.rowcount)
             self._conn.commit()
         receipt = hashlib.sha256(f"PURGE|{tenant_id}|{now}|{json.dumps(counts, sort_keys=True)}".encode("utf-8")).hexdigest()
         return {"tenant_id": tenant_id, "purged_tables": counts, "purged_at": now, "purge_receipt_sha256": receipt}
+
+    def create_password_reset_token(self, email: str, ttl_seconds: int = 900) -> Optional[Dict[str, Any]]:
+        clean = email.strip().lower()
+        with self._lock:
+            u = self._conn.execute("SELECT 1 FROM sf_users WHERE email = ?", (clean,)).fetchone()
+            if u is None:
+                return None
+            raw_tok = f"rst_{os.urandom(18).hex()}"
+            th = hashlib.sha256(raw_tok.encode("utf-8")).hexdigest()
+            now = time.time()
+            self._conn.execute(
+                "INSERT INTO sf_password_resets (token_hash, email, expires_at, used, created_at) VALUES (?, ?, ?, 0, ?)",
+                (th, clean, now + ttl_seconds, now),
+            )
+            self._conn.commit()
+        return {"email": clean, "reset_token": raw_tok, "expires_at": now + ttl_seconds}
+
+    def reset_password_with_token(self, reset_token: str, new_password: str) -> bool:
+        if len(new_password) < 8:
+            raise ValueError("password_too_short_min_8")
+        th = hashlib.sha256(reset_token.strip().encode("utf-8")).hexdigest()
+        now = time.time()
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM sf_password_resets WHERE token_hash = ? AND used = 0 AND expires_at >= ?", (th, now)).fetchone()
+            if row is None:
+                return False
+            salt = os.urandom(16).hex()
+            dk = hashlib.pbkdf2_hmac("sha256", new_password.encode("utf-8"), bytes.fromhex(salt), 120_000).hex()
+            self._conn.execute("UPDATE sf_users SET password_salt = ?, password_hash = ? WHERE email = ?", (salt, dk, row["email"]))
+            self._conn.execute("UPDATE sf_password_resets SET used = 1 WHERE token_hash = ?", (th,))
+            self._conn.commit()
+            return True
+
+    def record_webhook_delivery(self, tenant_id: str, webhook_id: str, event_type: str, delivered: bool, status_code: int, attempts: int, error: str = "") -> Dict[str, Any]:
+        did = f"dlv_{uuid.uuid4().hex[:12]}"
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO sf_webhook_deliveries (delivery_id, tenant_id, webhook_id, event_type, delivered, status_code, attempts, error, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (did, tenant_id, webhook_id, event_type, 1 if delivered else 0, int(status_code), int(attempts), error[:240], now),
+            )
+            self._conn.commit()
+        return {"delivery_id": did, "webhook_id": webhook_id, "event_type": event_type, "delivered": bool(delivered), "status_code": int(status_code), "attempts": int(attempts), "error": error, "created_at": now}
+
+    def list_webhook_deliveries(self, tenant_id: str, limit: int = 30) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT delivery_id, webhook_id, event_type, delivered, status_code, attempts, error, created_at FROM sf_webhook_deliveries WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?",
+                (tenant_id, int(limit)),
+            ).fetchall()
+        return [
+            {"delivery_id": r["delivery_id"], "webhook_id": r["webhook_id"], "event_type": r["event_type"], "delivered": bool(r["delivered"]), "status_code": int(r["status_code"]), "attempts": int(r["attempts"]), "error": r["error"], "created_at": r["created_at"]}
+            for r in rows
+        ]
+
+    def get_webhook_with_secret(self, tenant_id: str, webhook_id: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM sf_webhooks WHERE tenant_id = ? AND webhook_id = ? AND active = 1", (tenant_id, webhook_id)).fetchone()
+        if r is None:
+            return None
+        return {"webhook_id": r["webhook_id"], "url": r["url"], "secret": r["secret"], "events": json.loads(r["events_json"])}
