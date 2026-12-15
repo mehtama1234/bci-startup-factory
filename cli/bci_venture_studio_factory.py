@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import hmac
+import html
 import io
 import json
 import sys
@@ -171,9 +172,16 @@ def verify_generated_startup(app_dir: Path, concept: Dict[str, Any]) -> Dict[str
                 blocked = "HTTP 401" in str(exc)
             assert blocked, "Revoked key was not blocked!"
 
-            # 9. Cloud Deploy Preflight
+            # 9. Cloud Deploy Preflight & Live GTM Assets (/landing, 12-Slide /deck, /whitepaper)
             dep = run_deploy_preflight(app_dir, strict_env=False)
             assert dep["ok"] is True
+            landing_html = client.download_bytes("/landing").decode("utf-8")
+            deck_html = client.download_bytes("/deck").decode("utf-8")
+            wp_html = client.download_bytes("/whitepaper").decode("utf-8")
+            escaped_name = html.escape(concept["name"], quote=True)
+            assert escaped_name in landing_html and "Truth-in-Evidence Charter" in landing_html
+            assert 'data-slide="12"' in deck_html and "12-Slide Investor Pitch Deck" in deck_html
+            assert "Technical White Paper" in wp_html and escaped_name in wp_html
 
             return {
                 "id": concept["id"],
@@ -182,7 +190,8 @@ def verify_generated_startup(app_dir: Path, concept: Dict[str, Any]) -> Dict[str
                 "template": concept["template"],
                 "pro_usd": concept["pro_usd"],
                 "ent_usd": concept["ent_usd"],
-                "verdict": "VENTURE_BUILT_AND_10_OF_10_VERIFIED",
+                "verdict": "VENTURE_BUILT_AND_13_OF_13_VERIFIED",
+                "gtm_assets": ["landing.html", "deck.html (12 slides)", "whitepaper.html"],
                 "sample_receipt_sha256": ok_res["receipt_sha256"],
                 "mcp_tool": tool_name,
             }
@@ -204,6 +213,8 @@ def run_venture_factory(out_root: Path, write_docs: bool = True) -> Dict[str, An
             pro_usd=int(c["pro_usd"]),
             ent_usd=int(c["ent_usd"]),
             charter_note=c["charter"],
+            pain_point=c["pain_point"],
+            buyer=c["buyer"],
         )
         with zipfile.ZipFile(io.BytesIO(zbytes)) as zf:
             zf.extractall(out_root)

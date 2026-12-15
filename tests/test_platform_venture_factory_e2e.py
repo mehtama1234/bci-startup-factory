@@ -22,7 +22,8 @@ def main() -> None:
         expected = {c["slug"] for c in NEW_STARTUP_CONCEPTS}
         assert slugs == expected
         for v in summary["ventures"]:
-            assert v["verdict"] == "VENTURE_BUILT_AND_10_OF_10_VERIFIED"
+            assert v["verdict"] == "VENTURE_BUILT_AND_13_OF_13_VERIFIED"
+            assert len(v["gtm_assets"]) == 3
             assert len(v["sample_receipt_sha256"]) == 64
 
     assert (ROOT / "docs" / "NEW_STARTUP_OPPORTUNITIES_2026.md").is_file()

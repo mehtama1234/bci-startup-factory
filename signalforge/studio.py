@@ -7,6 +7,8 @@ import zipfile
 from pathlib import Path
 from typing import Dict
 
+from signalforge.gtm import build_gtm_bundle
+
 SF_DIR = Path(__file__).resolve().parent
 
 
@@ -18,6 +20,8 @@ def build_studio_app_zip(
     pro_usd: int = 499,
     ent_usd: int = 1999,
     charter_note: str = "",
+    pain_point: str = "",
+    buyer: str = "Enterprise Engineering & QA/RA Teams",
 ) -> bytes:
     """Generate a complete, ready-to-run SignalForge SaaS app bundle as an in-memory ZIP."""
     clean_slug = "".join(c if c.isalnum() or c == "-" else "-" for c in slug.strip().lower()).strip("-") or "custom-saas"
@@ -198,9 +202,24 @@ python app.py
         indent=2,
     )
 
+    gtm = build_gtm_bundle(
+        slug=clean_slug,
+        name=clean_name,
+        template=tpl,
+        pain_point=pain_point,
+        buyer=buyer,
+        pass_floor_pct=float(pass_floor_pct),
+        pro_usd=int(pro_usd),
+        ent_usd=int(ent_usd),
+        charter_note=charter,
+    )
+
     files: Dict[str, bytes] = {
         f"{clean_slug}/app.py": app_py.encode("utf-8"),
         f"{clean_slug}/index.html": index_html.encode("utf-8"),
+        f"{clean_slug}/landing.html": gtm["landing.html"].encode("utf-8"),
+        f"{clean_slug}/deck.html": gtm["deck.html"].encode("utf-8"),
+        f"{clean_slug}/whitepaper.html": gtm["whitepaper.html"].encode("utf-8"),
         f"{clean_slug}/Dockerfile": dockerfile.encode("utf-8"),
         f"{clean_slug}/render.yaml": render_yaml.encode("utf-8"),
         f"{clean_slug}/openapi.json": openapi_stub.encode("utf-8"),

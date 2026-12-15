@@ -17,6 +17,7 @@ from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
 from signalforge.core import TenantStore
+from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import serve_mcp_stdio
 from signalforge.runtime import SaaSApp
 from signalforge.sdk import SignalForgeClient
@@ -202,11 +203,15 @@ def cmd_init(args: argparse.Namespace) -> int:
     name = args.name or slug.replace("-", " ").title()
     out_dir = Path(args.out).resolve() / slug
     out_dir.mkdir(parents=True, exist_ok=True)
+    gtm = build_gtm_bundle(slug=slug, name=name, template=args.template)
     (out_dir / "app.py").write_text(_scaffold_app_py(slug, name, args.template), encoding="utf-8")
     (out_dir / "index.html").write_text(_scaffold_index_html(slug, name, args.template), encoding="utf-8")
+    (out_dir / "landing.html").write_text(gtm["landing.html"], encoding="utf-8")
+    (out_dir / "deck.html").write_text(gtm["deck.html"], encoding="utf-8")
+    (out_dir / "whitepaper.html").write_text(gtm["whitepaper.html"], encoding="utf-8")
     (out_dir / "Dockerfile").write_text(_scaffold_dockerfile(slug), encoding="utf-8")
     (out_dir / "render.yaml").write_text(_scaffold_render_yaml(slug), encoding="utf-8")
-    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "index.html", "Dockerfile", "render.yaml"]}, indent=2))
+    print(json.dumps({"ok": True, "slug": slug, "name": name, "template": args.template, "dir": str(out_dir), "files": ["app.py", "index.html", "landing.html", "deck.html", "whitepaper.html", "Dockerfile", "render.yaml"]}, indent=2))
     return 0
 
 

@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from signalforge.adapters import create_stripe_checkout_session
 from signalforge.core import SecurityGuard, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
+from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
 from signalforge.studio import build_studio_app_zip
 
@@ -159,6 +160,16 @@ class SaaSApp:
                         self._send(200, app_ref.ui_html_path.read_bytes(), "text/html; charset=utf-8", req_id)
                     else:
                         self._send(200, (UI_DIR / "portal.html").read_bytes(), "text/html; charset=utf-8", req_id)
+                    return
+
+                if method == "GET" and path in ("/landing", "/deck", "/whitepaper"):
+                    fname = {"/landing": "landing.html", "/deck": "deck.html", "/whitepaper": "whitepaper.html"}[path]
+                    disk_file = (app_ref.ui_html_path.parent / fname) if app_ref.ui_html_path else None
+                    if disk_file and disk_file.is_file():
+                        self._send(200, disk_file.read_bytes(), "text/html; charset=utf-8", req_id)
+                    else:
+                        gtm = build_gtm_bundle(app_ref.slug, app_ref.name, charter_note=app_ref.charter_note)
+                        self._send(200, gtm[fname].encode("utf-8"), "text/html; charset=utf-8", req_id)
                     return
 
                 if method == "GET" and path == "/portal":
