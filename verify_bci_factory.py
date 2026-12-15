@@ -28,6 +28,7 @@ def main() -> int:
         FACTORY_ROOT / "tests" / "test_production_hardening_and_deep_wedges.py",
         FACTORY_ROOT / "tests" / "test_webhooks_email_reset_and_46_fleet.py",
         FACTORY_ROOT / "tests" / "test_long_term_pillars_e2e.py",
+        FACTORY_ROOT / "tests" / "test_orchestrator_ui_postgres_and_compliance_pack.py",
         FACTORY_ROOT / "tests" / "test_s2s_ux.py",
     ]
     apps_dir = FACTORY_ROOT / "apps"

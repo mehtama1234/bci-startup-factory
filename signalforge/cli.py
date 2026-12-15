@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from signalforge.adapters import run_deploy_preflight
+from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import serve_mcp_stdio
@@ -326,6 +327,13 @@ def cmd_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_compliance_export(args: argparse.Namespace) -> int:
+    app = _load_saas_app(Path(args.app_file).resolve())
+    res = generate_compliance_pack(app.name, app.slug, Path(args.out))
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="signalforge", description="SignalForge Kit — Plug-and-Play Regulated SaaS CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -367,6 +375,11 @@ def main(argv: list[str] | None = None) -> int:
     p_pack = sub.add_parser("pack", help="List available plug-and-play vertical Domain Packs")
     p_pack.add_argument("action", choices=["list"])
     p_pack.set_defaults(func=cmd_pack)
+
+    p_comp = sub.add_parser("compliance-export", help="Generate a SHA-256 signed SOC 2 & 21 CFR Part 11 procurement pack")
+    p_comp.add_argument("app_file", help="Path to app.py")
+    p_comp.add_argument("--out", required=True, help="Output directory")
+    p_comp.set_defaults(func=cmd_compliance_export)
 
     ns = ap.parse_args(argv)
     return int(ns.func(ns))
