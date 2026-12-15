@@ -175,6 +175,33 @@ def build_unified_fleet_server(
                     self._send_json(404, {"ok": False, "error": "openapi_not_generated"}, req_id)
                 return
 
+            if method == "GET" and full_path == "/portal":
+                p_file = FACTORY_ROOT / "signalforge" / "ui" / "portal.html"
+                self._send_html(200, p_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/ui/signal-desk.css":
+                c_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_bytes()
+                self.send_response(200)
+                for k, v in build_security_headers(req_id).items():
+                    self.send_header(k, v)
+                self.send_header("Content-Type", "text/css; charset=utf-8")
+                self.send_header("Content-Length", str(len(c_bytes)))
+                self.end_headers()
+                self.wfile.write(c_bytes)
+                return
+
+            if method == "GET" and full_path == "/ui/signal-desk.js":
+                j_bytes = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.js").read_bytes()
+                self.send_response(200)
+                for k, v in build_security_headers(req_id).items():
+                    self.send_header(k, v)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(j_bytes)))
+                self.end_headers()
+                self.wfile.write(j_bytes)
+                return
+
             if method == "GET" and full_path == "/docs":
                 docs_html = (
                     "<!doctype html><html><head><meta charset='utf-8'><title>NeuroForge Holdings API Docs (OpenAPI 3.1)</title>"
