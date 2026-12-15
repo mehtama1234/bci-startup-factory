@@ -49,6 +49,7 @@ from signalforge.registry import build_registry_pack_zip, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
+from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sentinel import run_sentinel_cycle
 
 
@@ -448,6 +449,21 @@ def build_unified_fleet_server(
                 self._send_html(200, fd_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/sandbox":
+                sb_file = FACTORY_ROOT / "signalforge" / "ui" / "sandbox.html"
+                self._send_html(200, sb_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/sandbox/run-scenario":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                sb_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                res = run_ephemeral_sandbox_scenario(
+                    org_name=str(sb_body.get("org_name") or "Aurora MedTech EU"),
+                    region=str(sb_body.get("region") or "eu-central-1"),
+                )
+                self._send_json(200 if res["ok"] else 500, res, req_id)
+                return
+
             if method == "GET" and full_path == "/api/federation/summary":
                 self._send_json(200, fleet_federation.summary(), req_id)
                 return
@@ -497,7 +513,7 @@ def build_unified_fleet_server(
                     "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
                     "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
                     "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
-                    "/registry", "/proposal", "/federation",
+                    "/registry", "/proposal", "/federation", "/sandbox",
                 ]
                 gen_dir = FACTORY_ROOT / "ventures_generated"
                 gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0

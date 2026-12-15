@@ -46,6 +46,7 @@ def main() -> int:
         FACTORY_ROOT / "tests" / "test_universal_attestation_verifier.py",
         FACTORY_ROOT / "tests" / "test_sentinel_registry_and_release_kit.py",
         FACTORY_ROOT / "tests" / "test_roi_proposal_federation_and_manifest.py",
+        FACTORY_ROOT / "tests" / "test_end_to_end_sandbox_scenario.py",
         FACTORY_ROOT / "tests" / "test_s2s_ux.py",
     ]
     apps_dir = FACTORY_ROOT / "apps"

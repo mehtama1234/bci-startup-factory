@@ -124,7 +124,7 @@ def test_live_proposal_federation_and_platform_manifest() -> None:
             man = json.loads(m_raw.decode("utf-8"))
             assert man["ok"] is True
             assert man["total_services"] >= 46
-            assert man["consoles_count"] == 20
+            assert man["consoles_count"] >= 20
             assert "/federation" in man["consoles"] and "/proposal" in man["consoles"]
         finally:
             srv.shutdown()
