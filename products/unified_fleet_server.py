@@ -32,6 +32,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import handle_enterprise_routes, resolve_auth_claims, verify_stripe_webhook_stub
 from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
+from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.keys import KeyRing
@@ -278,6 +279,44 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/trust":
                 t_file = FACTORY_ROOT / "signalforge" / "ui" / "trust.html"
                 self._send_html(200, t_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/billing":
+                b_file = FACTORY_ROOT / "signalforge" / "ui" / "billing.html"
+                self._send_html(200, b_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/billing/record", "/api/billing/statement", "/api/billing/mark-paid", "/api/billing/invoice.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                b_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                billing_db = root_data / "fleet_billing.sqlite3"
+                if full_path == "/api/billing/record":
+                    res = record_billable_usage(
+                        billing_db,
+                        str(b_body.get("tenant_id") or "org_enterprise_pilot"),
+                        str(b_body.get("metric") or "audit_run"),
+                        int(b_body.get("units") or 1),
+                        actor=str(b_body.get("actor") or "billing_console"),
+                        period_ym=str(b_body.get("period_ym") or "") or None,
+                        idempotency_key=str(b_body.get("idempotency_key") or "") or None,
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/billing/mark-paid":
+                    res = mark_invoice_paid(billing_db, str(b_body.get("invoice_id") or ""), str(b_body.get("payment_ref") or "ach_settled"))
+                    self._send_json(200, res, req_id)
+                    return
+                stmt = generate_monthly_statement(
+                    billing_db,
+                    str(b_body.get("tenant_id") or "org_enterprise_pilot"),
+                    period_ym=str(b_body.get("period_ym") or "") or None,
+                    plan_id=str(b_body.get("plan_id") or "pro"),
+                )
+                if full_path == "/api/billing/invoice.pdf":
+                    pdf_bytes = export_invoice_pdf(stmt, issuer_name="NeuroForge Holdings Enterprise Billing")
+                    self._send_binary(200, pdf_bytes, "application/pdf", f"{stmt['invoice_id']}.pdf", req_id)
+                    return
+                self._send_json(200, stmt, req_id)
                 return
 
             if method == "GET" and full_path == "/api/trust/report.json":
