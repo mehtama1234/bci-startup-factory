@@ -35,6 +35,7 @@ from server.middleware import build_security_headers, make_request_id
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
+from signalforge.flags import FeatureFlagStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
@@ -67,6 +68,7 @@ def build_unified_fleet_server(
     fleet_keyring = KeyRing(root_data / "fleet_keyring.sqlite3")
     fleet_audit_store = TenantStore(root_data / "fleet_audit.sqlite3")
     fleet_outbox = EventOutbox(root_data / "fleet_outbox.sqlite3")
+    fleet_flags = FeatureFlagStore(root_data / "fleet_flags.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -290,6 +292,43 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/onboard":
                 o_file = FACTORY_ROOT / "signalforge" / "ui" / "onboard.html"
                 self._send_html(200, o_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/flags":
+                f_file = FACTORY_ROOT / "signalforge" / "ui" / "flags.html"
+                self._send_html(200, f_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/flags/list":
+                self._send_json(200, {"ok": True, "flags": fleet_flags.list_flags(), "audit_log": fleet_flags.audit_log(limit=25)}, req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/flags/set", "/api/flags/kill", "/api/flags/eval"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                f_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                if full_path == "/api/flags/set":
+                    res = fleet_flags.set_flag(
+                        str(f_body.get("flag_key") or "default_flag"),
+                        enabled=bool(f_body.get("enabled", True)),
+                        rollout_pct=int(f_body.get("rollout_pct", 100)),
+                        allow_tenants=list(f_body.get("allow_tenants") or []),
+                        deny_tenants=list(f_body.get("deny_tenants") or []),
+                        kill_switch=bool(f_body.get("kill_switch", False)),
+                        actor=str(f_body.get("actor") or "ops_console"),
+                        reason=str(f_body.get("reason") or "console_update"),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/flags/kill":
+                    res = fleet_flags.trip_kill_switch(
+                        str(f_body.get("flag_key") or "default_flag"),
+                        actor=str(f_body.get("actor") or "incident_commander"),
+                        reason=str(f_body.get("reason") or "Emergency kill switch"),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                res = fleet_flags.evaluate_all(str(f_body.get("tenant_id") or "default_tenant"))
+                self._send_json(200, res, req_id)
                 return
 
             if method == "POST" and full_path in ("/api/onboard/provision", "/api/onboard/bundle.zip"):
@@ -776,6 +815,7 @@ def build_unified_fleet_server(
         fleet_keyring.close()
         fleet_audit_store.close()
         fleet_outbox.close()
+        fleet_flags.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
