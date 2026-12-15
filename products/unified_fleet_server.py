@@ -39,6 +39,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import TenantStore
+from signalforge.federation import FederationLedger
 from signalforge.flags import FeatureFlagStore
 from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
@@ -47,6 +48,7 @@ from signalforge.outbox import EventOutbox
 from signalforge.registry import build_registry_pack_zip, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
+from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.sentinel import run_sentinel_cycle
 
 
@@ -81,6 +83,7 @@ def build_unified_fleet_server(
     fleet_approvals = ApprovalGateStore(root_data / "fleet_approvals.sqlite3")
     fleet_agent_guard = AgentPolicyGuard(root_data / "fleet_agent_guard.sqlite3")
     fleet_residency = DataResidencyRouter(root_data / "fleet_residency.sqlite3")
+    fleet_federation = FederationLedger(root_data / "fleet_federation.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -416,6 +419,101 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/registry":
                 rg_file = FACTORY_ROOT / "signalforge" / "ui" / "registry.html"
                 self._send_html(200, rg_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/proposal":
+                pr_file = FACTORY_ROOT / "signalforge" / "ui" / "proposal.html"
+                self._send_html(200, pr_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/proposal/generate", "/api/proposal/export.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                p_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                prop = generate_enterprise_proposal(
+                    org_name=str(p_body.get("org_name") or "Enterprise Prospect"),
+                    industry=str(p_body.get("industry") or "Regulated MedTech & Healthcare"),
+                    engineers_saved=int(p_body.get("engineers_saved") or 3),
+                    frameworks=list(p_body.get("frameworks") or ["soc2-type2", "hipaa-baa", "21-cfr-part-11"]),
+                    plan_id=str(p_body.get("plan_id") or "enterprise"),
+                )
+                if full_path == "/api/proposal/export.pdf":
+                    pdf_bytes = export_proposal_pdf(prop, issuer_name="NeuroForge & SignalForge Enterprise")
+                    self._send_binary(200, pdf_bytes, "application/pdf", "enterprise_roi_proposal.pdf", req_id)
+                    return
+                self._send_json(200, prop, req_id)
+                return
+
+            if method == "GET" and full_path == "/federation":
+                fd_file = FACTORY_ROOT / "signalforge" / "ui" / "federation.html"
+                self._send_html(200, fd_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/federation/summary":
+                self._send_json(200, fleet_federation.summary(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/federation/register", "/api/federation/revoke", "/api/federation/issue", "/api/federation/verify"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                f_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                try:
+                    if full_path == "/api/federation/register":
+                        res = fleet_federation.register_peer(
+                            str(f_body.get("peer_id") or "peer_1"),
+                            str(f_body.get("org_name") or "Partner Org"),
+                            allowed_scopes=list(f_body.get("allowed_scopes") or ["compliance_receipt", "sbom_attestation"]),
+                        )
+                        self._send_json(200, res, req_id)
+                        return
+                    if full_path == "/api/federation/revoke":
+                        res = fleet_federation.revoke_peer(str(f_body.get("peer_id") or ""))
+                        self._send_json(200, res, req_id)
+                        return
+                    if full_path == "/api/federation/issue":
+                        res = fleet_federation.issue_envelope(
+                            peer_id=str(f_body.get("peer_id") or ""),
+                            origin_org=str(f_body.get("origin_org") or "NeuroForge Holdings"),
+                            scope=str(f_body.get("scope") or "compliance_receipt"),
+                            artifact_sha256=str(f_body.get("artifact_sha256") or ""),
+                            metadata=f_body.get("metadata") if isinstance(f_body.get("metadata"), dict) else {},
+                            ttl_seconds=int(f_body.get("ttl_seconds") or 3600),
+                        )
+                        self._send_json(200, res, req_id)
+                        return
+                    res = fleet_federation.verify_envelope(
+                        envelope=f_body.get("envelope") if isinstance(f_body.get("envelope"), dict) else {},
+                        signature_hmac_sha256=str(f_body.get("signature_hmac_sha256") or ""),
+                    )
+                    self._send_json(200 if res.get("verified") else 403, res, req_id)
+                    return
+                except PermissionError as exc:
+                    self._send_json(403, {"ok": False, "error": str(exc)}, req_id)
+                    return
+                except (KeyError, ValueError) as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
+
+            if method == "GET" and full_path == "/api/platform/manifest.json":
+                consoles = [
+                    "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
+                    "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
+                    "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
+                    "/registry", "/proposal", "/federation",
+                ]
+                gen_dir = FACTORY_ROOT / "ventures_generated"
+                gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "schema": "signalforge.platform_manifest.v1",
+                        "total_services": len(mounted) + gen_cnt,
+                        "consoles_count": len(consoles),
+                        "consoles": consoles,
+                        "mcp_endpoint": "/mcp",
+                        "jwks_endpoint": "/.well-known/signalforge-jwks.json",
+                    },
+                    req_id,
+                )
                 return
 
             if method == "GET" and full_path == "/api/registry/packs":
@@ -1135,6 +1233,7 @@ def build_unified_fleet_server(
         fleet_approvals.close()
         fleet_agent_guard.close()
         fleet_residency.close()
+        fleet_federation.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
