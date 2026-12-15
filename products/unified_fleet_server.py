@@ -32,6 +32,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import handle_enterprise_routes, resolve_auth_claims, verify_stripe_webhook_stub
 from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
+from signalforge.approvals import ApprovalGateStore
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
@@ -71,6 +72,7 @@ def build_unified_fleet_server(
     fleet_outbox = EventOutbox(root_data / "fleet_outbox.sqlite3")
     fleet_flags = FeatureFlagStore(root_data / "fleet_flags.sqlite3")
     fleet_incidents = IncidentStore(root_data / "fleet_incidents.sqlite3")
+    fleet_approvals = ApprovalGateStore(root_data / "fleet_approvals.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -305,6 +307,56 @@ def build_unified_fleet_server(
                 i_file = FACTORY_ROOT / "signalforge" / "ui" / "incidents.html"
                 self._send_html(200, i_file.read_bytes(), req_id)
                 return
+
+            if method == "GET" and full_path == "/approvals":
+                a_file = FACTORY_ROOT / "signalforge" / "ui" / "approvals.html"
+                self._send_html(200, a_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/approvals/list":
+                self._send_json(200, fleet_approvals.list_requests(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/approvals/request", "/api/approvals/vote", "/api/approvals/verify", "/api/approvals/export.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                a_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                try:
+                    if full_path == "/api/approvals/request":
+                        res = fleet_approvals.request_approval(
+                            tenant_id=str(a_body.get("tenant_id") or "org_enterprise_pilot"),
+                            action_type=str(a_body.get("action_type") or "release_legal_hold"),
+                            target_resource=str(a_body.get("target_resource") or "default_resource"),
+                            requester=str(a_body.get("requester") or "ops@neuroforge.io"),
+                            payload=a_body.get("payload") if isinstance(a_body.get("payload"), dict) else {},
+                            required_approvers=int(a_body.get("required_approvers") or 2),
+                            rationale=str(a_body.get("rationale") or ""),
+                        )
+                        self._send_json(200, res, req_id)
+                        return
+                    if full_path == "/api/approvals/vote":
+                        res = fleet_approvals.cast_vote(
+                            request_id=str(a_body.get("request_id") or ""),
+                            approver=str(a_body.get("approver") or ""),
+                            decision=str(a_body.get("decision") or "approve"),
+                            role=str(a_body.get("role") or "qa_director"),
+                            comment=str(a_body.get("comment") or ""),
+                        )
+                        self._send_json(200, res, req_id)
+                        return
+                    if full_path == "/api/approvals/verify":
+                        res = fleet_approvals.verify_certificate(str(a_body.get("request_id") or ""))
+                        self._send_json(200, res, req_id)
+                        return
+                    aid = str(a_body.get("request_id") or "")
+                    pdf_bytes = fleet_approvals.export_approval_pdf(aid, issuer_name="NeuroForge Holdings Governance")
+                    self._send_binary(200, pdf_bytes, "application/pdf", f"{aid}_certificate.pdf", req_id)
+                    return
+                except PermissionError as exc:
+                    self._send_json(403, {"ok": False, "error": str(exc)}, req_id)
+                    return
+                except (ValueError, KeyError) as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
 
             if method == "GET" and full_path == "/api/incidents/list":
                 self._send_json(200, fleet_incidents.list_incidents(), req_id)
@@ -865,6 +917,7 @@ def build_unified_fleet_server(
         fleet_outbox.close()
         fleet_flags.close()
         fleet_incidents.close()
+        fleet_approvals.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
