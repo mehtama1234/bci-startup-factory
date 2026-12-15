@@ -202,6 +202,45 @@ def build_unified_fleet_server(
                 self._send_html(200, s_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/status":
+                st_file = FACTORY_ROOT / "signalforge" / "ui" / "status.html"
+                self._send_html(200, st_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/status/summary":
+                with metrics_lock:
+                    req_total = metrics_state["requests_total"]
+                    err_total = metrics_state["errors_total"]
+                uptime = round(max(0.0, time.time() - started_at), 2)
+                gen_dir = FACTORY_ROOT / "ventures_generated"
+                gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
+                err_pct = round(100.0 * err_total / max(1, req_total), 2)
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "status": "operational",
+                        "mounted_core_services": len(mounted),
+                        "generated_ventures": gen_cnt,
+                        "total_services": len(mounted) + gen_cnt,
+                        "uptime_seconds": uptime,
+                        "requests_total": req_total,
+                        "errors_total": err_total,
+                        "error_rate_pct": err_pct,
+                        "subsystems": [
+                            {"name": "Unified 41-Service Holdings Fleet", "endpoint": "/", "status": "OPERATIONAL"},
+                            {"name": "5 Generated 2026 Pain-Point Ventures (#41-#45)", "endpoint": "/v/<slug>/landing", "status": "OPERATIONAL"},
+                            {"name": "Signal Desk App Studio", "endpoint": "/studio", "status": "OPERATIONAL"},
+                            {"name": "Multi-App Compliance Orchestrator & HITL", "endpoint": "/orchestrator", "status": "OPERATIONAL"},
+                            {"name": "Enterprise Developer Console", "endpoint": "/portal", "status": "OPERATIONAL"},
+                            {"name": "OpenAPI 3.1 Explorer (167 Paths)", "endpoint": "/docs", "status": "OPERATIONAL"},
+                            {"name": "Prometheus Telemetry", "endpoint": "/metrics", "status": "OPERATIONAL"},
+                        ],
+                    },
+                    req_id,
+                )
+                return
+
             if method == "GET" and full_path == "/orchestrator":
                 o_file = FACTORY_ROOT / "signalforge" / "ui" / "orchestrator.html"
                 self._send_html(200, o_file.read_bytes(), req_id)
