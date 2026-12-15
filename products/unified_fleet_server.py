@@ -34,6 +34,7 @@ from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
 from signalforge.agent_guard import AgentPolicyGuard
 from signalforge.approvals import ApprovalGateStore
+from signalforge.attestation import generate_master_attestation, verify_signed_zip_bytes
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
@@ -385,6 +386,30 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/residency":
                 r_file = FACTORY_ROOT / "signalforge" / "ui" / "residency.html"
                 self._send_html(200, r_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/attestation":
+                at_file = FACTORY_ROOT / "signalforge" / "ui" / "attestation.html"
+                self._send_html(200, at_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/attestation/master.json":
+                self._send_json(200, generate_master_attestation(root_data, audit_tenant="neuroforge_holdings"), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/attestation/verify-zip":
+                import base64 as _b64
+
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                a_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                b64_str = str(a_body.get("zip_base64") or "")
+                try:
+                    zbytes = _b64.b64decode(b64_str)
+                except Exception:
+                    self._send_json(400, {"ok": False, "verified": False, "verdict": "INVALID_BASE64"}, req_id)
+                    return
+                res = verify_signed_zip_bytes(zbytes)
+                self._send_json(200 if res.get("verified") else 422, res, req_id)
                 return
 
             if method == "GET" and full_path == "/api/residency/summary":
