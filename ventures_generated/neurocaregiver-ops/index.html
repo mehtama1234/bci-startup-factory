@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroCaregiver Burnout & Home-Ops OS — Powered by SignalForge Kit</title>
+  <link rel="stylesheet" href="/ui/signal-desk.css" />
+</head>
+<body>
+  <div class="sf-wrap">
+    <div class="sf-hero">
+      <div class="sf-eyebrow">SignalForge SaaS · Telemetry Workspace</div>
+      <h1>NeuroCaregiver Burnout & Home-Ops OS</h1>
+      <p class="sf-lead">Upload a CSV artifact to run fail-closed verification (85.0% floor), mint a 21 CFR Part 11 SHA-256 receipt, and export a branded PDF 1.4 report or SHA-256 signed ZIP dossier.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="sf-btn" href="/portal">Developer Console</a>
+        <a class="sf-btn" href="/docs">OpenAPI 3.1</a>
+      </div>
+    </div>
+    <div id="authHost"></div>
+    <div class="sf-grid">
+      <div class="sf-card">
+        <h3>1. Upload CSV Artifact</h3>
+        <input id="csvFile" type="file" accept=".csv" class="sf-input" style="width:100%;margin-bottom:10px;" />
+        <button class="sf-btn sf-btn-primary" onclick="uploadSelected()">Verify Uploaded CSV</button>
+        <button class="sf-btn" onclick="uploadSample()">Load Sample CSV</button>
+        <div style="margin-top:10px;">
+          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.pdf','neurocaregiver-ops_report.pdf',{token:tok})">Download PDF 1.4</button>
+          <button class="sf-btn" onclick="SignalDesk.downloadFile('/api/export.zip','neurocaregiver-ops_dossier.zip',{token:tok})">Download SHA-256 ZIP</button>
+        </div>
+      </div>
+      <div class="sf-card">
+        <h3>Pricing · $599 / mo Pro · $2299 / mo Enterprise</h3>
+        <p style="color:var(--sf-muted);font-size:13px;">Includes unlimited uploads, PDF 1.4 &amp; SHA-256 ZIP exports, scoped API keys, MCP tools &amp; webhooks.</p>
+        <button class="sf-btn sf-btn-primary" onclick="checkout('neurocaregiver-ops_pro')">Pro ($599/mo)</button>
+        <button class="sf-btn" onclick="checkout('neurocaregiver-ops_enterprise')">Enterprise ($2299/mo)</button>
+      </div>
+    </div>
+    <div class="sf-card"><h3>Signed Output</h3><pre class="sf-pre" id="out">Authenticating...</pre></div>
+    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> NeuroCaregiver Home-Ops OS runs deterministic in-silico caregiver burden and home-uptime telemetry audits; clinical social work and IRB oversight remain required.</div>
+  </div>
+  <script src="/ui/signal-desk.js"></script>
+  <script>
+    let tok = "";
+    SignalDesk.mountAuthBar("#authHost", { onAuth: (t, _u, raw) => { if (t) tok = t; document.getElementById("out").textContent = JSON.stringify(raw, null, 2); } });
+    async function init() {
+      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "neurocaregiver-ops_demo", actor: "dev@neurocaregiver-ops.io", role: "founder" } });
+      tok = r.data.token || ""; await uploadSample();
+    }
+    async function uploadSelected() {
+      const f = document.getElementById("csvFile").files[0]; if (!f) return;
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: await f.text() }, token: tok });
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }
+    async function uploadSample() {
+      const r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: "id,status\nR1,pass\nR2,pass\nR3,pass\nR4,pass" }, token: tok });
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }
+    async function checkout(plan_id) {
+      const r = await SignalDesk.apiFetch("/api/billing/checkout", { method: "POST", body: { plan_id } });
+      document.getElementById("out").textContent = JSON.stringify(r.data, null, 2);
+    }
+    init();
+  </script>
+</body>
+</html>
