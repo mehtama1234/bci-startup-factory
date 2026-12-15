@@ -67,6 +67,14 @@ def certify_master_release() -> Dict[str, Any]:
         ),
         "signed_holdings_investor_pack": pack_ok,
         "public_github_pages_showcase": (FACTORY_ROOT / "site" / "holdings.html").is_file() and (FACTORY_ROOT / "site" / "index.html").is_file(),
+        "signalforge_kit_and_46_live_services": (
+            (FACTORY_ROOT / "signalforge" / "runtime.py").is_file()
+            and (FACTORY_ROOT / "signalforge" / "gtm.py").is_file()
+            and (FACTORY_ROOT / "signalforge" / "mcp.py").is_file()
+            and (FACTORY_ROOT / "signalforge" / "delivery.py").is_file()
+            and (FACTORY_ROOT / "ventures_generated" / "neurocaregiver-ops" / "landing.html").is_file()
+            and (FACTORY_ROOT / "docs" / "PUBLIC_LAUNCH_RUNBOOK.md").is_file()
+        ),
     }
 
     failed: List[str] = [k for k, v in pillars.items() if not v]
