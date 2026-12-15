@@ -35,6 +35,7 @@ from server.middleware import build_security_headers, make_request_id
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.keys import KeyRing
+from signalforge.outbox import EventOutbox
 from signalforge.retention import get_legal_hold
 
 
@@ -63,6 +64,7 @@ def build_unified_fleet_server(
     metrics_state: Dict[str, Any] = {"requests_total": 0, "errors_total": 0, "by_slug": {}}
     fleet_keyring = KeyRing(root_data / "fleet_keyring.sqlite3")
     fleet_audit_store = TenantStore(root_data / "fleet_audit.sqlite3")
+    fleet_outbox = EventOutbox(root_data / "fleet_outbox.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -271,6 +273,45 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/compliance":
                 c_file = FACTORY_ROOT / "signalforge" / "ui" / "compliance.html"
                 self._send_html(200, c_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/trust":
+                t_file = FACTORY_ROOT / "signalforge" / "ui" / "trust.html"
+                self._send_html(200, t_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/trust/report.json":
+                import hashlib as _hl
+
+                with metrics_lock:
+                    req_total = metrics_state["requests_total"]
+                    err_total = metrics_state["errors_total"]
+                uptime = round(max(0.0, time.time() - started_at), 2)
+                gen_dir = FACTORY_ROOT / "ventures_generated"
+                gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
+                report: Dict[str, Any] = {
+                    "ok": True,
+                    "schema": "signalforge.trust_attestation.v1",
+                    "generated_at_epoch": round(time.time(), 3),
+                    "fleet": {
+                        "total_services": len(mounted) + gen_cnt,
+                        "uptime_seconds": uptime,
+                        "requests_total": req_total,
+                        "error_rate_pct": round(100.0 * err_total / max(1, req_total), 2),
+                    },
+                    "jwks": fleet_keyring.public_jwks_metadata(),
+                    "hash_chain": fleet_audit_store.verify_audit_chain("neuroforge_holdings"),
+                    "outbox": fleet_outbox.metrics(),
+                    "endpoints": {
+                        "trust_center": "/trust",
+                        "compliance_console": "/compliance",
+                        "status_page": "/status",
+                        "jwks_metadata": "/.well-known/signalforge-jwks.json",
+                        "fleet_mcp": "/mcp",
+                    },
+                }
+                report["attestation_sha256"] = _hl.sha256(json.dumps(report, sort_keys=True).encode("utf-8")).hexdigest()
+                self._send_json(200, report, req_id)
                 return
 
             if method == "GET" and full_path == "/api/compliance/audit-summary":
@@ -670,6 +711,7 @@ def build_unified_fleet_server(
             st.close()
         fleet_keyring.close()
         fleet_audit_store.close()
+        fleet_outbox.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
