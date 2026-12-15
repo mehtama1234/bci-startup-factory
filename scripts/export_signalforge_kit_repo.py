@@ -206,6 +206,64 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
         encoding="utf-8",
     )
 
+    # 9. External Open-Source Release Kit (LICENSE, CHANGELOG, PyPI Trusted Publisher workflow & Launch Checklist)
+    (target_dir / "LICENSE").write_text(
+        "MIT License\n\nCopyright (c) 2026 SignalForge Labs\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.\n",
+        encoding="utf-8",
+    )
+    (target_dir / "CHANGELOG.md").write_text(
+        """# Changelog
+
+## v1.0.0 — Production Regulated AI SaaS Framework
+- Zero PyPI runtime dependencies (`python>=3.11` stdlib only)
+- 16 Enterprise Modules: `core`, `runtime`, `evidence`, `keys`, `retention`, `backup`, `outbox`, `billing_ledger`, `onboarding`, `flags`, `incidents`, `approvals`, `control_plane`, `agent_guard`, `residency`, `attestation`, `sentinel`, `registry`
+- 5 Turnkey Non-BCI Vertical Showcases (`finaudit-desk`, `medreg-check`, `iot-telemetry-qc`, `biotrial-vault`, `robosafe-gate`)
+- Signal Desk UI Kit + GitHub Pages Documentation Site (`docs/index.html`)
+""",
+        encoding="utf-8",
+    )
+    (wf_dir / "release-pypi.yml").write_text(
+        """name: Publish SignalForge Kit to PyPI
+on:
+  release:
+    types: [published]
+permissions:
+  id-token: write
+jobs:
+  pypi-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+""",
+        encoding="utf-8",
+    )
+    (target_dir / "LAUNCH_CHECKLIST.md").write_text(
+        """# SignalForge Kit — External Launch Checklist
+
+## 1. Publish to Public GitHub Repository
+```bash
+gh repo create signalforge-kit --public --source=. --remote=origin --push
+```
+
+## 2. Publish to PyPI
+```bash
+python -m pip install build twine
+python -m build
+twine upload dist/*
+```
+
+## 3. Enable GitHub Pages
+- Repository Settings -> Pages -> Source: `main` branch, `/docs` folder -> live Signal Desk docs site!
+""",
+        encoding="utf-8",
+    )
+
     return {"ok": True, "target_dir": str(target_dir), "starters": [s[0] for s in starters], "docs_index": str(docs_dir / "index.html")}
 
 

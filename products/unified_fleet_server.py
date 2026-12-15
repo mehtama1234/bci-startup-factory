@@ -44,8 +44,10 @@ from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
+from signalforge.registry import build_registry_pack_zip, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
+from signalforge.sentinel import run_sentinel_cycle
 
 
 def _load_service_module(slug: str):
@@ -391,6 +393,45 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/attestation":
                 at_file = FACTORY_ROOT / "signalforge" / "ui" / "attestation.html"
                 self._send_html(200, at_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/sentinel":
+                s_file = FACTORY_ROOT / "signalforge" / "ui" / "sentinel.html"
+                self._send_html(200, s_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/sentinel/run":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                s_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                res = run_sentinel_cycle(
+                    root_data,
+                    tenant_id=str(s_body.get("tenant_id") or "neuroforge_holdings"),
+                    findings=list(s_body.get("findings") or []),
+                    affected_flag_key=str(s_body.get("affected_flag_key") or ""),
+                    webhook_url=str(s_body.get("webhook_url") or ""),
+                )
+                self._send_json(200, res, req_id)
+                return
+
+            if method == "GET" and full_path == "/registry":
+                rg_file = FACTORY_ROOT / "signalforge" / "ui" / "registry.html"
+                self._send_html(200, rg_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/registry/packs":
+                self._send_json(200, list_registry_packs(), req_id)
+                return
+
+            if method == "POST" and full_path == "/api/registry/install.zip":
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                rg_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                pid = str(rg_body.get("pack_id") or "eu-ai-act")
+                try:
+                    zbytes = build_registry_pack_zip(pid)
+                except KeyError as exc:
+                    self._send_json(404, {"ok": False, "error": str(exc)}, req_id)
+                    return
+                self._send_binary(200, zbytes, "application/zip", f"{pid}_certified_pack.zip", req_id)
                 return
 
             if method == "GET" and full_path == "/api/attestation/master.json":
