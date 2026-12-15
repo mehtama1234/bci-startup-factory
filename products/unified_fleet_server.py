@@ -207,7 +207,7 @@ def build_unified_fleet_server(
                 self._send_html(200, o_file.read_bytes(), req_id)
                 return
 
-            if method == "POST" and full_path == "/api/orchestrator/run":
+            if method == "POST" and full_path in ("/api/orchestrator/run", "/api/orchestrator/export.pdf", "/api/orchestrator/export.zip"):
                 clen = int(self.headers.get("Content-Length", "0") or "0")
                 o_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
                 dev = str(o_body.get("device_name") or "VenoLink-Stent-16-RC4")
@@ -245,7 +245,31 @@ def build_unified_fleet_server(
                     "hitl_signoff": {"reviewer_email": reviewer, "reviewer_role": role, "approved": approved, "rationale": rationale, "signed_at": round(time.time(), 3)},
                 }
                 bundle["master_orchestration_sha256"] = hashlib.sha256(json.dumps(bundle, sort_keys=True).encode("utf-8")).hexdigest()
-                self._send_json(200, {"ok": True, **bundle}, req_id)
+                if full_path == "/api/orchestrator/run":
+                    self._send_json(200, {"ok": True, **bundle}, req_id)
+                    return
+                from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
+                charter = "Cross-app orchestration seals deterministic in-silico receipts with an auditable HITL sign-off; formal FDA/IRB/accredited-lab approvals remain required."
+                kpis = [
+                    ("Release Candidate", dev),
+                    ("HITL Reviewer", f"{reviewer} ({role})"),
+                    ("HITL Decision", "APPROVED" if approved else "HOLD"),
+                    ("Automated Gates", f"{sum(1 for s in step_receipts if s['passed'])}/{len(step_receipts)} PASS"),
+                ] + [(s["step_name"], f"{'PASS' if s['passed'] else 'HOLD'} · {s['receipt_sha256'][:16]}...") for s in step_receipts]
+                pdf = build_branded_pdf(
+                    title=f"Master HITL Release Certificate — {dev}",
+                    subtitle="NeuroForge Multi-App Compliance Orchestrator · 21 CFR Part 11 Sign-Off",
+                    verdict=verdict,
+                    receipt_sha256=bundle["master_orchestration_sha256"],
+                    kpi_rows=kpis,
+                    findings=[f"HITL Rationale: {rationale}"],
+                    charter_note=charter,
+                )
+                if full_path.endswith(".pdf"):
+                    self._send_binary(200, pdf, "application/pdf", f"hitl_{dev.lower().replace(' ', '_')}_certificate.pdf", req_id)
+                else:
+                    zbytes = build_signed_dossier_zip("neuroforge-orchestrator", f"Master HITL Release Dossier — {dev}", verdict, bundle["master_orchestration_sha256"], bundle, pdf, charter)
+                    self._send_binary(200, zbytes, "application/zip", f"hitl_{dev.lower().replace(' ', '_')}_dossier.zip", req_id)
                 return
 
             if method == "POST" and full_path == "/api/studio/generate-zip":
