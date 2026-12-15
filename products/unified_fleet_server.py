@@ -43,6 +43,7 @@ from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
+from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
 
 
@@ -76,6 +77,7 @@ def build_unified_fleet_server(
     fleet_incidents = IncidentStore(root_data / "fleet_incidents.sqlite3")
     fleet_approvals = ApprovalGateStore(root_data / "fleet_approvals.sqlite3")
     fleet_agent_guard = AgentPolicyGuard(root_data / "fleet_agent_guard.sqlite3")
+    fleet_residency = DataResidencyRouter(root_data / "fleet_residency.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -325,6 +327,47 @@ def build_unified_fleet_server(
                 ag_file = FACTORY_ROOT / "signalforge" / "ui" / "agent-guard.html"
                 self._send_html(200, ag_file.read_bytes(), req_id)
                 return
+
+            if method == "GET" and full_path == "/residency":
+                r_file = FACTORY_ROOT / "signalforge" / "ui" / "residency.html"
+                self._send_html(200, r_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/residency/summary":
+                self._send_json(200, fleet_residency.summary(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/residency/assign", "/api/residency/validate", "/api/residency/certificate.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                r_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                try:
+                    if full_path == "/api/residency/assign":
+                        res = fleet_residency.assign_tenant_region(
+                            tenant_id=str(r_body.get("tenant_id") or "org_eu_hospital"),
+                            primary_region=str(r_body.get("primary_region") or "eu-central-1"),
+                            allowed_regions=list(r_body.get("allowed_regions") or []),
+                            cross_border_export_allowed=bool(r_body.get("cross_border_export_allowed", False)),
+                            framework=str(r_body.get("framework") or "GDPR_EU_MDR"),
+                            actor=str(r_body.get("actor") or "residency_console"),
+                        )
+                        self._send_json(200, res, req_id)
+                        return
+                    if full_path == "/api/residency/validate":
+                        res = fleet_residency.validate_operation(
+                            tenant_id=str(r_body.get("tenant_id") or "org_eu_hospital"),
+                            target_region=str(r_body.get("target_region") or "us-east-1"),
+                            operation=str(r_body.get("operation") or "write"),
+                            actor=str(r_body.get("actor") or "residency_console"),
+                        )
+                        self._send_json(200 if res["allowed"] else 403, res, req_id)
+                        return
+                    tid = str(r_body.get("tenant_id") or "org_eu_hospital")
+                    pdf_bytes = fleet_residency.export_sovereignty_certificate_pdf(tid, issuer_name="NeuroForge Holdings Sovereignty")
+                    self._send_binary(200, pdf_bytes, "application/pdf", f"{tid}_residency_certificate.pdf", req_id)
+                    return
+                except (ValueError, KeyError) as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)}, req_id)
+                    return
 
             if method == "GET" and full_path == "/api/agent-guard/summary":
                 self._send_json(200, fleet_agent_guard.summary(), req_id)
@@ -971,6 +1014,7 @@ def build_unified_fleet_server(
         fleet_incidents.close()
         fleet_approvals.close()
         fleet_agent_guard.close()
+        fleet_residency.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
