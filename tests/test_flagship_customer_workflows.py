@@ -97,8 +97,17 @@ def main() -> None:
         t = threading.Thread(target=srv.serve_forever, daemon=True)
         t.start()
         try:
-            # 1. Upgraded UI check on all 5 upgraded flagship products
-            for slug in ("neuroreg-copilot", "signalqc-cloud", "neurovac-diligence", "neurotrial-ops", "neuroreimburse-pro"):
+            # 1. Upgraded UI check on all 8 upgraded flagship products
+            for slug in (
+                "neuroreg-copilot",
+                "signalqc-cloud",
+                "neurovac-diligence",
+                "neurotrial-ops",
+                "neurosafety-bench",
+                "neurodecoder-cloud",
+                "neurofab-yield",
+                "neuroreimburse-pro",
+            ):
                 st, _, html_raw = _req_raw(port, "GET", f"/p/{slug}/")
                 html = html_raw.decode("utf-8")
                 assert st == 200, f"{slug} UI failed: {st}"
@@ -365,7 +374,122 @@ def main() -> None:
             assert st == 200 and "application/zip" in hdrs.get("content-type", "")
             _verify_signed_zip(rm_zip)
 
-            print("[PASS] 27th suite passed: PBKDF2 auth, real file uploads, branded PDF 1.4 & SHA-256 ZIP exports verified across all 5 upgraded flagships.")
+            # 8. NeuroSafety Bench (#6): Bench Thermal CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, hw_reg = _req_json(port, "POST", "/p/neurosafety-bench/api/auth/register", {
+                "email": "hw@spikelink.io",
+                "password": "SafetyBench!2026",
+            })
+            assert st == 201 and hw_reg.get("token")
+            hw_hdr = {"Authorization": f"Bearer {hw_reg['token']}"}
+
+            bench_csv = "\n".join([
+                "timestamp_s,rf_tip_delta_t_c,skin_temp_c,coil_delta_t_c,strain_pct",
+                "0,0.12,37.1,0.15,0.14",
+                "60,0.68,37.8,0.74,0.19",
+                "120,1.18,38.6,1.24,0.21",
+            ])
+            st, hw_ok = _req_json(
+                port,
+                "POST",
+                "/p/neurosafety-bench/api/safety/upload-benchlog",
+                {"filename": "spikelink_3t.csv", "device_name": "SpikeLink-1024", "bench_csv": bench_csv},
+                headers=hw_hdr,
+            )
+            assert st == 200 and hw_ok["bench_telemetry"]["passed"] is True and hw_ok["hardware_safe"] is True
+
+            hot_csv = "timestamp_s,rf_tip_delta_t_c,skin_temp_c,coil_delta_t_c,strain_pct\n0,3.2,42.5,2.8,0.50"
+            st, hw_fail = _req_json(
+                port,
+                "POST",
+                "/p/neurosafety-bench/api/safety/upload-benchlog",
+                {"filename": "overheat.csv", "bench_csv": hot_csv},
+                headers=hw_hdr,
+            )
+            assert st == 200 and hw_fail["bench_telemetry"]["passed"] is False and hw_fail["hardware_safe"] is False
+
+            st, hdrs, hw_pdf = _req_raw(port, "GET", "/p/neurosafety-bench/api/safety/export.pdf", headers=hw_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert hw_pdf.startswith(b"%PDF-1.4") and hw_pdf.endswith(b"%%EOF\n")
+            st, hdrs, hw_zip = _req_raw(port, "GET", "/p/neurosafety-bench/api/safety/export.zip", headers=hw_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(hw_zip)
+
+            # 9. NeuroDecoder Cloud (#7): Closed-Loop Eval CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, ml_reg = _req_json(port, "POST", "/p/neurodecoder-cloud/api/auth/register", {
+                "email": "ml@neurodecoder.io",
+                "password": "DecoderAI!2026",
+            })
+            assert st == 201 and ml_reg.get("token")
+            ml_hdr = {"Authorization": f"Bearer {ml_reg['token']}"}
+
+            eval_rows = ["trial_id,latency_ms,target_hit,bitrate_bps,wer_pct"]
+            for i in range(1, 21):
+                eval_rows.append(f"TR-{i:02d},{15.0 + (i % 6):.1f},true,5.1,10.5")
+            st, ml_ok = _req_json(
+                port,
+                "POST",
+                "/p/neurodecoder-cloud/api/decoder/upload-eval",
+                {"filename": "nfm_v3_eval.csv", "model_name": "NeuroForge-NFM-v3", "eval_csv": "\n".join(eval_rows)},
+                headers=ml_hdr,
+            )
+            assert st == 200 and ml_ok["eval_upload"]["trial_count"] == 20 and ml_ok["eval_upload"]["passed"] is True
+
+            slow_csv = "trial_id,latency_ms,target_hit,bitrate_bps,wer_pct\nT1,85.0,false,1.0,42.0\nT2,90.0,false,0.8,45.0"
+            st, ml_fail = _req_json(
+                port,
+                "POST",
+                "/p/neurodecoder-cloud/api/decoder/upload-eval",
+                {"filename": "slow.csv", "eval_csv": slow_csv},
+                headers=ml_hdr,
+            )
+            assert st == 200 and ml_fail["eval_upload"]["passed"] is False and ml_fail["decoder_ready"] is False
+
+            st, hdrs, ml_pdf = _req_raw(port, "GET", "/p/neurodecoder-cloud/api/decoder/export.pdf", headers=ml_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert ml_pdf.startswith(b"%PDF-1.4") and ml_pdf.endswith(b"%%EOF\n")
+            st, hdrs, ml_zip = _req_raw(port, "GET", "/p/neurodecoder-cloud/api/decoder/export.zip", headers=ml_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(ml_zip)
+
+            # 10. NeuroFab Yield & Supply Ops (#8): Wafermap CSV (Pass + Fail-Closed) + PDF/ZIP Export
+            st, fb_reg = _req_json(port, "POST", "/p/neurofab-yield/api/auth/register", {
+                "email": "fabqa@neurofab.io",
+                "password": "CleanRoom!2026",
+            })
+            assert st == 201 and fb_reg.get("token")
+            fb_hdr = {"Authorization": f"Bearer {fb_reg['token']}"}
+
+            wafer_rows = ["die_id,impedance_kohm,leakage_na,pass_fail"]
+            for i in range(1, 21):
+                fail = i in (7, 18)
+                wafer_rows.append(f"DIE-{i:02d},{210.0 if fail else 48.0},{6.2 if fail else 0.9},{'fail' if fail else 'pass'}")
+            st, fb_ok = _req_json(
+                port,
+                "POST",
+                "/p/neurofab-yield/api/fab/upload-wafermap",
+                {"filename": "WAFER-PI-2026-042.csv", "lot_id": "WAFER-PI-2026-042", "wafermap_csv": "\n".join(wafer_rows)},
+                headers=fb_hdr,
+            )
+            assert st == 200 and fb_ok["wafermap_qc"]["wafer_die_yield_pct"] == 90.0 and fb_ok["wafermap_qc"]["passed"] is True
+
+            bad_wafer = "die_id,impedance_kohm,leakage_na,pass_fail\nD1,250,8.0,fail\nD2,240,7.5,fail\nD3,45,0.8,pass"
+            st, fb_fail = _req_json(
+                port,
+                "POST",
+                "/p/neurofab-yield/api/fab/upload-wafermap",
+                {"filename": "bad_lot.csv", "wafermap_csv": bad_wafer},
+                headers=fb_hdr,
+            )
+            assert st == 200 and fb_fail["wafermap_qc"]["passed"] is False and fb_fail["lot_release_ready"] is False
+
+            st, hdrs, fb_pdf = _req_raw(port, "GET", "/p/neurofab-yield/api/fab/export.pdf", headers=fb_hdr)
+            assert st == 200 and "application/pdf" in hdrs.get("content-type", "")
+            assert fb_pdf.startswith(b"%PDF-1.4") and fb_pdf.endswith(b"%%EOF\n")
+            st, hdrs, fb_zip = _req_raw(port, "GET", "/p/neurofab-yield/api/fab/export.zip", headers=fb_hdr)
+            assert st == 200 and "application/zip" in hdrs.get("content-type", "")
+            _verify_signed_zip(fb_zip)
+
+            print("[PASS] 27th suite passed: PBKDF2 auth, real file uploads, branded PDF 1.4 & SHA-256 ZIP exports verified across all 8 upgraded flagships.")
         finally:
             srv.shutdown()
             srv.server_close()
