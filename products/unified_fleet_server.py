@@ -36,6 +36,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.flags import FeatureFlagStore
+from signalforge.incidents import IncidentStore
 from signalforge.keys import KeyRing
 from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
@@ -69,6 +70,7 @@ def build_unified_fleet_server(
     fleet_audit_store = TenantStore(root_data / "fleet_audit.sqlite3")
     fleet_outbox = EventOutbox(root_data / "fleet_outbox.sqlite3")
     fleet_flags = FeatureFlagStore(root_data / "fleet_flags.sqlite3")
+    fleet_incidents = IncidentStore(root_data / "fleet_incidents.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -297,6 +299,52 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/flags":
                 f_file = FACTORY_ROOT / "signalforge" / "ui" / "flags.html"
                 self._send_html(200, f_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/incidents":
+                i_file = FACTORY_ROOT / "signalforge" / "ui" / "incidents.html"
+                self._send_html(200, i_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/incidents/list":
+                self._send_json(200, fleet_incidents.list_incidents(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/incidents/open", "/api/incidents/update", "/api/incidents/capa", "/api/incidents/export.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                i_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                if full_path == "/api/incidents/open":
+                    res = fleet_incidents.open_incident(
+                        title=str(i_body.get("title") or "Operational Incident"),
+                        severity=str(i_body.get("severity") or "SEV-2"),
+                        service_slug=str(i_body.get("service_slug") or ""),
+                        commander=str(i_body.get("commander") or "oncall_sre"),
+                        summary=str(i_body.get("summary") or ""),
+                        linked_flag_key=str(i_body.get("linked_flag_key") or ""),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/incidents/update":
+                    res = fleet_incidents.append_timeline(
+                        incident_id=str(i_body.get("incident_id") or ""),
+                        message=str(i_body.get("message") or "Status updated"),
+                        actor=str(i_body.get("actor") or "oncall_sre"),
+                        status=str(i_body.get("status") or "") or None,
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/incidents/capa":
+                    res = fleet_incidents.add_capa(
+                        incident_id=str(i_body.get("incident_id") or ""),
+                        owner=str(i_body.get("owner") or "qa_director"),
+                        action_text=str(i_body.get("action_text") or "Preventive action"),
+                        due_date=str(i_body.get("due_date") or "2026-12-31"),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                iid = str(i_body.get("incident_id") or "")
+                pdf_bytes = fleet_incidents.export_postmortem_pdf(iid, issuer_name="NeuroForge Holdings Incident Command")
+                self._send_binary(200, pdf_bytes, "application/pdf", f"{iid}_postmortem.pdf", req_id)
                 return
 
             if method == "GET" and full_path == "/api/flags/list":
@@ -816,6 +864,7 @@ def build_unified_fleet_server(
         fleet_audit_store.close()
         fleet_outbox.close()
         fleet_flags.close()
+        fleet_incidents.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
