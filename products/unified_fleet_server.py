@@ -32,6 +32,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import handle_enterprise_routes, resolve_auth_claims, verify_stripe_webhook_stub
 from products.fleet_hub_catalog import FLEET_SERVICES
 from server.middleware import build_security_headers, make_request_id
+from signalforge.agent_guard import AgentPolicyGuard
 from signalforge.approvals import ApprovalGateStore
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
@@ -74,6 +75,7 @@ def build_unified_fleet_server(
     fleet_flags = FeatureFlagStore(root_data / "fleet_flags.sqlite3")
     fleet_incidents = IncidentStore(root_data / "fleet_incidents.sqlite3")
     fleet_approvals = ApprovalGateStore(root_data / "fleet_approvals.sqlite3")
+    fleet_agent_guard = AgentPolicyGuard(root_data / "fleet_agent_guard.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -317,6 +319,39 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/control-plane":
                 cp_file = FACTORY_ROOT / "signalforge" / "ui" / "control-plane.html"
                 self._send_html(200, cp_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/agent-guard":
+                ag_file = FACTORY_ROOT / "signalforge" / "ui" / "agent-guard.html"
+                self._send_html(200, ag_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/agent-guard/summary":
+                self._send_json(200, fleet_agent_guard.summary(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/agent-guard/policy", "/api/agent-guard/check"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                ag_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                if full_path == "/api/agent-guard/policy":
+                    res = fleet_agent_guard.set_policy(
+                        agent_id=str(ag_body.get("agent_id") or "copilot_agent"),
+                        tenant_id=str(ag_body.get("tenant_id") or "org_enterprise_pilot"),
+                        allowed_tools=list(ag_body.get("allowed_tools") or ["*"]),
+                        denied_tools=list(ag_body.get("denied_tools") or []),
+                        max_calls_per_window=int(ag_body.get("max_calls_per_window") or 100),
+                        max_cost_cents_per_window=int(ag_body.get("max_cost_cents_per_window") or 5000),
+                        require_pii_scrub=bool(ag_body.get("require_pii_scrub", True)),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                res = fleet_agent_guard.authorize_and_record(
+                    agent_id=str(ag_body.get("agent_id") or "copilot_agent"),
+                    tool_name=str(ag_body.get("tool_name") or "holdings_status_summary"),
+                    arguments=ag_body.get("arguments") if isinstance(ag_body.get("arguments"), dict) else {},
+                    estimated_cost_cents=int(ag_body.get("estimated_cost_cents") or 10),
+                )
+                self._send_json(200 if res["allowed"] else 403, res, req_id)
                 return
 
             if method == "GET" and full_path == "/api/control-plane/readiness.json":
@@ -935,6 +970,7 @@ def build_unified_fleet_server(
         fleet_flags.close()
         fleet_incidents.close()
         fleet_approvals.close()
+        fleet_agent_guard.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
