@@ -36,6 +36,7 @@ from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_stat
 from signalforge.compliance_pack import generate_compliance_pack
 from signalforge.core import TenantStore
 from signalforge.keys import KeyRing
+from signalforge.onboarding import build_onboarding_welcome_zip, provision_enterprise_tenant
 from signalforge.outbox import EventOutbox
 from signalforge.retention import get_legal_hold
 
@@ -284,6 +285,30 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/billing":
                 b_file = FACTORY_ROOT / "signalforge" / "ui" / "billing.html"
                 self._send_html(200, b_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/onboard":
+                o_file = FACTORY_ROOT / "signalforge" / "ui" / "onboard.html"
+                self._send_html(200, o_file.read_bytes(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/onboard/provision", "/api/onboard/bundle.zip"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                ob_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                onb_db = root_data / "fleet_onboarding.sqlite3"
+                res = provision_enterprise_tenant(
+                    onb_db,
+                    org_name=str(ob_body.get("org_name") or "Enterprise Customer"),
+                    admin_email=str(ob_body.get("admin_email") or "admin@customer.org"),
+                    plan_id=str(ob_body.get("plan_id") or "enterprise"),
+                    webhook_url=str(ob_body.get("webhook_url") or ""),
+                    enable_legal_hold=bool(ob_body.get("enable_legal_hold", False)),
+                )
+                if full_path == "/api/onboard/bundle.zip":
+                    zbytes = build_onboarding_welcome_zip(res)
+                    self._send_binary(200, zbytes, "application/zip", f"{res['tenant_id']}_welcome_kit.zip", req_id)
+                    return
+                self._send_json(200, res, req_id)
                 return
 
             if method == "POST" and full_path in ("/api/billing/record", "/api/billing/statement", "/api/billing/mark-paid", "/api/billing/invoice.pdf"):
