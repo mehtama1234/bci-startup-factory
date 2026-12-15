@@ -6,6 +6,7 @@ import csv
 import io
 import math
 import os
+import struct
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -83,23 +84,117 @@ def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
     }
 
 
+def _goertzel_power(samples: List[float], target_hz: float, fs_hz: float) -> float:
+    """Pure-Python Goertzel DFT power at target_hz (for 50/60 Hz powerline noise QC)."""
+    n = len(samples)
+    if n < 8 or fs_hz <= 0 or target_hz >= fs_hz / 2.0:
+        return 0.0
+    k = int(round(0.5 + (n * target_hz) / fs_hz))
+    w = (2.0 * math.pi * k) / n
+    coeff = 2.0 * math.cos(w)
+    s0 = s1 = s2 = 0.0
+    for x in samples:
+        s0 = x + coeff * s1 - s2
+        s2, s1 = s1, s0
+    return max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2) / (n * n)
+
+
 def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
     raw = base64.b64decode(edf_b64)
     if len(raw) < 256:
         raise ValueError("edf_header_too_short_min_256_bytes")
     version = raw[0:8].decode("ascii", "replace").strip()
     patient = raw[8:88].decode("ascii", "replace").strip()
+    header_bytes = int(raw[184:192].decode("ascii", "replace").strip() or "256")
     num_records = int(raw[236:244].decode("ascii", "replace").strip() or "0")
+    rec_duration_s = float(raw[244:252].decode("ascii", "replace").strip() or "1.0")
     num_signals = int(raw[252:256].decode("ascii", "replace").strip() or "0")
-    return {
+
+    base_res: Dict[str, Any] = {
         "format": "EDF_BINARY_HEADER",
         "edf_version": version,
         "patient_id_masked": patient[:24] if patient else "ANONYMIZED",
         "channel_count": num_signals,
         "data_records": num_records,
+        "record_duration_s": rec_duration_s,
         "usable_channels_pct": 100.0 if num_signals > 0 else 0.0,
         "passed": version == "0" and num_signals > 0,
     }
+
+    # Full 16-bit binary EDF signal + ADC sample decoding when full EDF payload is provided
+    sig_hdr_end = 256 + 256 * num_signals
+    if num_signals > 0 and num_records > 0 and len(raw) >= max(header_bytes, sig_hdr_end):
+        off = 256
+        labels = [raw[off + i * 16 : off + (i + 1) * 16].decode("ascii", "replace").strip() or f"CH{i+1}" for i in range(num_signals)]
+        off += 16 * num_signals + 80 * num_signals + 8 * num_signals
+        phys_min = [float(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "-500") for i in range(num_signals)]
+        off += 8 * num_signals
+        phys_max = [float(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "500") for i in range(num_signals)]
+        off += 8 * num_signals
+        dig_min = [float(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "-32768") for i in range(num_signals)]
+        off += 8 * num_signals
+        dig_max = [float(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "32767") for i in range(num_signals)]
+        off += 8 * num_signals + 80 * num_signals
+        nsamp = [int(raw[off + i * 8 : off + (i + 1) * 8].decode("ascii", "replace").strip() or "0") for i in range(num_signals)]
+
+        rec_samples_total = sum(nsamp)
+        data_offset = max(header_bytes, sig_hdr_end)
+        if rec_samples_total > 0 and len(raw) >= data_offset + rec_samples_total * 2:
+            per_ch: List[List[float]] = [[] for _ in range(num_signals)]
+            pos = data_offset
+            max_recs = min(num_records, 4)
+            for _ in range(max_recs):
+                if pos + rec_samples_total * 2 > len(raw):
+                    break
+                for ci in range(num_signals):
+                    n = nsamp[ci]
+                    if n <= 0:
+                        continue
+                    digs = struct.unpack_from(f"<{n}h", raw, pos)
+                    pos += n * 2
+                    d_span = max(1.0, dig_max[ci] - dig_min[ci])
+                    p_span = phys_max[ci] - phys_min[ci]
+                    per_ch[ci].extend(((d - dig_min[ci]) * p_span / d_span) + phys_min[ci] for d in digs)
+
+            ch_stats: List[Dict[str, Any]] = []
+            bad_ch = 0
+            for ci, vals in enumerate(per_ch):
+                if not vals:
+                    bad_ch += 1
+                    continue
+                mean_v = sum(vals) / len(vals)
+                var_v = sum((v - mean_v) ** 2 for v in vals) / len(vals)
+                rms = math.sqrt(var_v)
+                peak = max(abs(v) for v in vals)
+                fs = (nsamp[ci] / rec_duration_s) if rec_duration_s > 0 else 256.0
+                p60 = _goertzel_power([v - mean_v for v in vals], 60.0, fs)
+                line_ratio = round(p60 / max(1e-6, var_v), 3) if var_v > 1e-6 else 0.0
+                is_flat = rms < 0.05
+                is_sat = peak > 5000.0
+                is_noisy = line_ratio > 0.45
+                if is_flat or is_sat or is_noisy:
+                    bad_ch += 1
+                ch_stats.append({
+                    "channel": labels[ci],
+                    "samples": len(vals),
+                    "fs_hz": round(fs, 1),
+                    "rms_uv": round(rms, 3),
+                    "dc_offset_uv": round(mean_v, 3),
+                    "line60_ratio": line_ratio,
+                    "flatline": is_flat,
+                    "saturated": is_sat,
+                    "line_noise_flag": is_noisy,
+                })
+            usable_pct = round(100.0 * (num_signals - bad_ch) / num_signals, 1)
+            base_res.update({
+                "format": "EDF_FULL_16BIT_ADC",
+                "decoded_samples_per_channel": max((c["samples"] for c in ch_stats), default=0),
+                "usable_channels_pct": max(0.0, usable_pct),
+                "passed": version == "0" and usable_pct >= 85.0,
+                "channels": ch_stats[:16],
+            })
+
+    return base_res
 
 
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:

@@ -116,6 +116,28 @@ def get_postgres_rls_sql() -> str:
     return POSTGRES_RLS_SQL
 
 
+class SlidingWindowRateLimiter:
+    """Thread-safe in-memory per-key sliding-window rate limiter (zero dependencies)."""
+
+    def __init__(self, max_requests: int = 30, window_seconds: int = 60) -> None:
+        self.max_requests = int(max_requests)
+        self.window_seconds = int(window_seconds)
+        self._lock = threading.Lock()
+        self._buckets: Dict[str, List[float]] = {}
+
+    def allow(self, key: str) -> bool:
+        now = time.time()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            hits = [t for t in self._buckets.get(key, []) if t > cutoff]
+            if len(hits) >= self.max_requests:
+                self._buckets[key] = hits
+                return False
+            hits.append(now)
+            self._buckets[key] = hits
+            return True
+
+
 class SecurityGuard:
     """Zero-dependency HS256 JWT issuer/verifier with revocation support."""
 
@@ -239,6 +261,14 @@ class TenantStore:
                 events_json TEXT NOT NULL DEFAULT '["run.completed"]',
                 active INTEGER NOT NULL DEFAULT 1,
                 created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS sf_subscriptions (
+                tenant_id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                customer_email TEXT NOT NULL DEFAULT '',
+                stripe_session_id TEXT NOT NULL DEFAULT '',
+                updated_at REAL NOT NULL
             );
             """
         )
@@ -432,3 +462,35 @@ class TenantStore:
         canonical = json.dumps(body, sort_keys=True).encode("utf-8")
         sig = hmac.new(r["secret"].encode("utf-8"), canonical, hashlib.sha256).hexdigest()
         return {"webhook_id": webhook_id, "target_url": r["url"], "signature_header": f"sha256={sig}", "payload": body, "dry_run": True}
+
+    def upsert_subscription(self, tenant_id: str, plan_id: str, status: str = "active", customer_email: str = "", stripe_session_id: str = "") -> Dict[str, Any]:
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO sf_subscriptions (tenant_id, plan_id, status, customer_email, stripe_session_id, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(tenant_id) DO UPDATE SET
+                     plan_id=excluded.plan_id, status=excluded.status,
+                     customer_email=excluded.customer_email, stripe_session_id=excluded.stripe_session_id, updated_at=excluded.updated_at""",
+                (tenant_id, plan_id, status, customer_email, stripe_session_id, now),
+            )
+            self._conn.commit()
+        return {"tenant_id": tenant_id, "plan_id": plan_id, "status": status, "customer_email": customer_email, "stripe_session_id": stripe_session_id, "updated_at": now}
+
+    def get_subscription(self, tenant_id: str) -> Dict[str, Any]:
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM sf_subscriptions WHERE tenant_id = ?", (tenant_id,)).fetchone()
+        if r is None:
+            return {"tenant_id": tenant_id, "plan_id": "free", "status": "none", "customer_email": "", "stripe_session_id": "", "updated_at": 0.0}
+        return {"tenant_id": r["tenant_id"], "plan_id": r["plan_id"], "status": r["status"], "customer_email": r["customer_email"], "stripe_session_id": r["stripe_session_id"], "updated_at": r["updated_at"]}
+
+    def purge_tenant_data(self, tenant_id: str) -> Dict[str, Any]:
+        now = time.time()
+        counts: Dict[str, int] = {}
+        with self._lock:
+            for tbl in ("sf_runs", "sf_usage", "sf_api_keys", "sf_webhooks", "sf_subscriptions"):
+                cur = self._conn.execute(f"DELETE FROM {tbl} WHERE tenant_id = ?", (tenant_id,))
+                counts[tbl] = int(cur.rowcount)
+            self._conn.commit()
+        receipt = hashlib.sha256(f"PURGE|{tenant_id}|{now}|{json.dumps(counts, sort_keys=True)}".encode("utf-8")).hexdigest()
+        return {"tenant_id": tenant_id, "purged_tables": counts, "purged_at": now, "purge_receipt_sha256": receipt}

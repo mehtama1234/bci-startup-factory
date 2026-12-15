@@ -157,6 +157,14 @@ class SQLiteProjectStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_nf_webhooks_tenant ON nf_webhooks(tenant_id);
+            CREATE TABLE IF NOT EXISTS nf_subscriptions (
+                tenant_id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                customer_email TEXT NOT NULL DEFAULT '',
+                stripe_session_id TEXT NOT NULL DEFAULT '',
+                updated_at REAL NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -595,6 +603,56 @@ class SQLiteProjectStore:
             "payload": body,
             "dry_run": True,
         }
+
+    def upsert_subscription(
+        self,
+        tenant_id: str,
+        plan_id: str,
+        status: str = "active",
+        customer_email: str = "",
+        stripe_session_id: str = "",
+    ) -> Dict[str, Any]:
+        now = time.time()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO nf_subscriptions (tenant_id, plan_id, status, customer_email, stripe_session_id, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(tenant_id) DO UPDATE SET
+                     plan_id=excluded.plan_id,
+                     status=excluded.status,
+                     customer_email=excluded.customer_email,
+                     stripe_session_id=excluded.stripe_session_id,
+                     updated_at=excluded.updated_at""",
+                (tenant_id, plan_id, status, customer_email, stripe_session_id, now),
+            )
+            self._conn.commit()
+        return {"tenant_id": tenant_id, "plan_id": plan_id, "status": status, "customer_email": customer_email, "stripe_session_id": stripe_session_id, "updated_at": now}
+
+    def get_subscription(self, tenant_id: str) -> Dict[str, Any]:
+        with self._lock:
+            r = self._conn.execute("SELECT * FROM nf_subscriptions WHERE tenant_id = ?", (tenant_id,)).fetchone()
+        if r is None:
+            return {"tenant_id": tenant_id, "plan_id": "free", "status": "none", "customer_email": "", "stripe_session_id": "", "updated_at": 0.0}
+        return {
+            "tenant_id": r["tenant_id"],
+            "plan_id": r["plan_id"],
+            "status": r["status"],
+            "customer_email": r["customer_email"],
+            "stripe_session_id": r["stripe_session_id"],
+            "updated_at": r["updated_at"],
+        }
+
+    def purge_tenant_data(self, tenant_id: str) -> Dict[str, Any]:
+        """GDPR / HIPAA right-to-be-forgotten: delete all tenant data and emit a cryptographic purge receipt."""
+        now = time.time()
+        counts: Dict[str, int] = {}
+        with self._lock:
+            for tbl in ("nf_project_runs", "nf_projects", "nf_usage_events", "nf_api_keys", "nf_webhooks", "nf_subscriptions"):
+                cur = self._conn.execute(f"DELETE FROM {tbl} WHERE tenant_id = ?", (tenant_id,))
+                counts[tbl] = int(cur.rowcount)
+            self._conn.commit()
+        receipt = hashlib.sha256(f"PURGE|{tenant_id}|{now}|{json.dumps(counts, sort_keys=True)}".encode("utf-8")).hexdigest()
+        return {"tenant_id": tenant_id, "purged_tables": counts, "purged_at": now, "purge_receipt_sha256": receipt}
 
     @staticmethod
     def _row_to_project(r: sqlite3.Row) -> Dict[str, Any]:

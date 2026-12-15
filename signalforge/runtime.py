@@ -12,7 +12,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 from signalforge.adapters import create_stripe_checkout_session
-from signalforge.core import SecurityGuard, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
+from signalforge.core import SecurityGuard, SlidingWindowRateLimiter, TenantStore, build_security_headers, make_request_id, verify_stripe_webhook
 from signalforge.evidence import build_branded_pdf, build_signed_dossier_zip
 from signalforge.gtm import build_gtm_bundle
 from signalforge.mcp import handle_mcp_jsonrpc
@@ -103,6 +103,7 @@ class SaaSApp:
         store = TenantStore(base_dir / f"{self.slug}.sqlite3")
         guard = SecurityGuard(os.environ.get("JWT_SECRET", f"sf_dev_secret_{self.slug}_2026"))
         wh_secret = os.environ.get("STRIPE_WEBHOOK_SECRET", f"whsec_{self.slug}_dev")
+        auth_limiter = SlidingWindowRateLimiter(max_requests=int(os.environ.get("SF_AUTH_RATE_LIMIT", "25")), window_seconds=60)
         started_at = time.time()
         metrics_lock = threading.Lock()
         metrics = {"requests_total": 0, "errors_total": 0}
@@ -147,6 +148,9 @@ class SaaSApp:
                 body: Dict[str, Any] = {}
                 if method == "POST":
                     clen = int(self.headers.get("Content-Length", "0") or "0")
+                    if clen > 10 * 1024 * 1024:
+                        self._json(413, {"ok": False, "error": "payload_too_large_max_10mb"}, req_id)
+                        return
                     if clen > 0:
                         raw_body = self.rfile.read(clen)
                         try:
@@ -250,6 +254,10 @@ class SaaSApp:
                     return
 
                 if method == "POST" and path == "/api/auth/login":
+                    client_ip = str(self.client_address[0] if self.client_address else "unknown")
+                    if not auth_limiter.allow(f"login:{client_ip}"):
+                        self._send(429, json.dumps({"ok": False, "error": "rate_limit_exceeded"}).encode("utf-8"), "application/json; charset=utf-8", req_id, {"Retry-After": "60"})
+                        return
                     usr = store.authenticate_user(str(body.get("email", "")), str(body.get("password", "")))
                     if not usr:
                         self._json(401, {"ok": False, "error": "invalid_credentials"}, req_id)
@@ -278,7 +286,14 @@ class SaaSApp:
                     if not verify_stripe_webhook(raw_body, self.headers.get("X-Stripe-Signature", ""), wh_secret):
                         self._json(400, {"ok": False, "error": "invalid_webhook_signature"}, req_id)
                         return
-                    self._json(200, {"ok": True, "received": True}, req_id)
+                    ev_type = str(body.get("type", "checkout.session.completed"))
+                    ev_obj = (body.get("data") or {}).get("object") or {}
+                    sub_tid = str(ev_obj.get("tenant_id") or body.get("tenant_id") or "")
+                    sub_rec = None
+                    if sub_tid:
+                        st_val = "canceled" if "deleted" in ev_type else ("past_due" if "failed" in ev_type else "active")
+                        sub_rec = store.upsert_subscription(sub_tid, str(ev_obj.get("plan_id") or body.get("plan_id") or "pro"), st_val, str(ev_obj.get("customer_email") or ""), str(ev_obj.get("id") or ""))
+                    self._json(200, {"ok": True, "received": True, "event_type": ev_type, "subscription": sub_rec}, req_id)
                     return
 
                 claims = self._resolve_claims()
@@ -289,6 +304,12 @@ class SaaSApp:
                 tid, actor = str(claims["tenant_id"]), str(claims["sub"])
                 if method == "GET" and path == "/api/usage":
                     self._json(200, {"ok": True, "usage": store.usage_summary(tid)}, req_id)
+                    return
+                if method == "GET" and path == "/api/billing/subscription":
+                    self._json(200, {"ok": True, "subscription": store.get_subscription(tid)}, req_id)
+                    return
+                if method == "DELETE" and path == "/api/tenant/purge":
+                    self._json(200, {"ok": True, **store.purge_tenant_data(tid)}, req_id)
                     return
                 if method == "POST" and path == "/api/keys":
                     self._json(201, {"ok": True, "key": store.create_api_key(tid, actor, str(body.get("label", "API Key")), str(claims.get("role", "founder")), str(claims.get("tier", "pro")))}, req_id)

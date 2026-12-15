@@ -254,6 +254,9 @@ def build_unified_fleet_server(
             body: Dict[str, Any] = {}
             if method == "POST":
                 clen = int(self.headers.get("Content-Length", "0") or "0")
+                if clen > 10 * 1024 * 1024:
+                    self._send_json(413, {"ok": False, "error": "payload_too_large_max_10mb"}, req_id)
+                    return
                 if clen > 0:
                     raw_body = self.rfile.read(clen)
                     try:
@@ -341,7 +344,20 @@ def build_unified_fleet_server(
                 if not verify_stripe_webhook_stub(raw_body, sig, target["webhook_secret"]):
                     self._send_json(400, {"ok": False, "error": "invalid_webhook_signature"}, req_id)
                     return
-                self._send_json(200, {"ok": True, "received": True, "event_type": body.get("type", "checkout.session.completed")}, req_id)
+                ev_type = str(body.get("type", "checkout.session.completed"))
+                ev_obj = (body.get("data") or {}).get("object") or {}
+                sub_tid = str(ev_obj.get("tenant_id") or body.get("tenant_id") or "")
+                sub_rec = None
+                if sub_tid:
+                    st_val = "canceled" if "deleted" in ev_type else ("past_due" if "failed" in ev_type else "active")
+                    sub_rec = store.upsert_subscription(
+                        tenant_id=sub_tid,
+                        plan_id=str(ev_obj.get("plan_id") or body.get("plan_id") or "pro"),
+                        status=st_val,
+                        customer_email=str(ev_obj.get("customer_email") or ""),
+                        stripe_session_id=str(ev_obj.get("id") or ""),
+                    )
+                self._send_json(200, {"ok": True, "received": True, "event_type": ev_type, "subscription": sub_rec}, req_id)
                 return
 
             claims = resolve_auth_claims(self.headers, guard, store)

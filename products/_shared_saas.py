@@ -108,6 +108,13 @@ def handle_enterprise_routes(
             return 404, {"ok": False, "error": "webhook_not_found"}
         return 200, {"ok": True, **signed}
 
+    if method == "GET" and path == "/api/billing/subscription":
+        return 200, {"ok": True, "subscription": store.get_subscription(tid)}
+
+    if method == "DELETE" and path == "/api/tenant/purge":
+        purge = store.purge_tenant_data(tid)
+        return 200, {"ok": True, **purge}
+
     return None
 
 

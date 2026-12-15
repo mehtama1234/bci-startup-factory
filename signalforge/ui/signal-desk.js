@@ -66,5 +66,30 @@
     el.querySelector("[data-sf-signin]").onclick = () => doAuth("/api/auth/login", "Signed in");
   }
 
-  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar };
+  function scrubEdfHeader(uint8Buf) {
+    /* Zero-PHI Client-Side De-Identification: overwrite EDF patient (8..88) and recording (88..168) fields in-browser before upload. */
+    const out = new Uint8Array(uint8Buf);
+    if (out.length >= 168) {
+      const pMask = "X X X ANONYMIZED_CLIENT_SIDE".padEnd(80, " ").slice(0, 80);
+      const rMask = "Startdate X ANONYMIZED_REC".padEnd(80, " ").slice(0, 80);
+      for (let i = 0; i < 80; i++) out[8 + i] = pMask.charCodeAt(i);
+      for (let i = 0; i < 80; i++) out[88 + i] = rMask.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function scrubCsvPhi(csvText) {
+    /* Zero-PHI Client-Side De-Identification: strip common PHI columns (name, mrn, dob, ssn, email, phone) before upload. */
+    const phiCols = new Set(["patient_name", "name", "full_name", "mrn", "dob", "date_of_birth", "ssn", "email", "phone"]);
+    const lines = String(csvText || "").split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) return csvText;
+    const hdr = lines[0].split(",");
+    const keepIdx = hdr.map((h, i) => (phiCols.has(h.trim().toLowerCase()) ? -1 : i)).filter(i => i >= 0);
+    return lines.map(l => {
+      const cols = l.split(",");
+      return keepIdx.map(i => (cols[i] !== undefined ? cols[i] : "")).join(",");
+    }).join("\n");
+  }
+
+  global.SignalDesk = { resolveBase, apiFetch, downloadFile, mountAuthBar, scrubEdfHeader, scrubCsvPhi };
 })(window);
