@@ -35,6 +35,7 @@ from server.middleware import build_security_headers, make_request_id
 from signalforge.approvals import ApprovalGateStore
 from signalforge.billing_ledger import export_invoice_pdf, generate_monthly_statement, mark_invoice_paid, record_billable_usage
 from signalforge.compliance_pack import generate_compliance_pack
+from signalforge.control_plane import evaluate_control_plane_readiness, export_readiness_pdf
 from signalforge.core import TenantStore
 from signalforge.flags import FeatureFlagStore
 from signalforge.incidents import IncidentStore
@@ -311,6 +312,22 @@ def build_unified_fleet_server(
             if method == "GET" and full_path == "/approvals":
                 a_file = FACTORY_ROOT / "signalforge" / "ui" / "approvals.html"
                 self._send_html(200, a_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/control-plane":
+                cp_file = FACTORY_ROOT / "signalforge" / "ui" / "control-plane.html"
+                self._send_html(200, cp_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/control-plane/readiness.json":
+                rep = evaluate_control_plane_readiness(root_data, audit_tenant="neuroforge_holdings")
+                self._send_json(200, rep, req_id)
+                return
+
+            if method == "POST" and full_path == "/api/control-plane/readiness.pdf":
+                rep = evaluate_control_plane_readiness(root_data, audit_tenant="neuroforge_holdings")
+                pdf_bytes = export_readiness_pdf(rep, issuer_name="NeuroForge Holdings Control Plane")
+                self._send_binary(200, pdf_bytes, "application/pdf", "executive_readiness_scoreboard.pdf", req_id)
                 return
 
             if method == "GET" and full_path == "/api/approvals/list":
