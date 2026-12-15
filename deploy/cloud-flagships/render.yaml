@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: neuroforge-holdings-flagships
+    runtime: docker
+    dockerfilePath: ./deploy/cloud-flagships/Dockerfile.flagships
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8380"
+      - key: SF_DATA_DIR
+        value: /var/data/unified-fleet
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+    disk:
+      name: neuroforge-wal-disk
+      mountPath: /var/data
+      sizeGB: 10

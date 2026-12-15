@@ -246,29 +246,83 @@ def build_unified_fleet_server(
                 if rm == "tools/call":
                     tname = str(rp.get("name") or "")
                     targs = rp.get("arguments") or {}
-                    m_claims = {"tenant_id": "mcp_fleet_agent", "sub": "agent@neuroforge.io", "role": "founder", "tier": "enterprise"}
+                    agent_id = str(rp.get("agent_id") or "mcp_fleet_agent")
+                    gov_tenant = str(rp.get("tenant_id") or "")
+                    gov_region = str(rp.get("target_region") or "")
+                    gov_approval_id = str(rp.get("approval_request_id") or "")
+                    require_approval = bool(rp.get("require_approval", False))
+                    est_cost = int(rp.get("estimated_cost_cents") or 10)
+
+                    # 1. Verifiable Agent Governance Gateway (Allowlist, Budget Cap & PII/PHI Scrubbing)
+                    guard_res = fleet_agent_guard.authorize_and_record(
+                        agent_id=agent_id,
+                        tool_name=tname,
+                        arguments=targs if isinstance(targs, dict) else {},
+                        estimated_cost_cents=est_cost,
+                    )
+                    if not guard_res["allowed"]:
+                        self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32003, "message": f"agent_policy_blocked: {guard_res['deny_reason']}", "data": guard_res}}, req_id)
+                        return
+
+                    # 2. Fail-Closed Multi-Region Data Sovereignty Check (when tenant_id + target_region supplied)
+                    residency_verified = False
+                    if gov_tenant and gov_region:
+                        res_chk = fleet_residency.validate_operation(gov_tenant, gov_region, operation="write", actor=agent_id)
+                        if not res_chk["allowed"]:
+                            self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32004, "message": f"residency_violation: {res_chk['deny_reason']}", "data": res_chk}}, req_id)
+                            return
+                        residency_verified = True
+
+                    # 3. Four-Eyes Dual-Control Approval Gate (when require_approval=True or approval_request_id provided)
+                    approval_verified = False
+                    if require_approval or gov_approval_id:
+                        if not gov_approval_id:
+                            self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32005, "message": "dual_control_approval_required"}}, req_id)
+                            return
+                        try:
+                            cert_chk = fleet_approvals.verify_certificate(gov_approval_id)
+                        except KeyError:
+                            cert_chk = {"certificate_valid": False, "reason": "approval_request_not_found"}
+                        if not cert_chk.get("certificate_valid"):
+                            self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32005, "message": f"dual_control_approval_invalid: {cert_chk.get('reason', 'unapproved')}", "data": cert_chk}}, req_id)
+                            return
+                        approval_verified = True
+
+                    safe_args = guard_res["scrubbed_arguments"] if isinstance(guard_res["scrubbed_arguments"], dict) else {}
+                    m_claims = {"tenant_id": gov_tenant or "mcp_fleet_agent", "sub": f"{agent_id}@neuroforge.io", "role": "founder", "tier": "enterprise"}
                     out_obj: Dict[str, Any]
                     if tname == "holdings_list_startups":
                         out_obj = {"ok": True, "core_startups": len(mounted) - 1, "generated_ventures": 5, "total_services": len(mounted) + 5}
                     elif tname == "holdings_status_summary":
                         out_obj = {"ok": True, "status": "operational", "total_services": len(mounted) + 5}
                     elif tname == "holdings_neuroreg_sbom_audit":
+                        from packages.bci_live_cve_feed import scan_sbom_against_kev
+                        sbom_in = safe_args.get("sbom_json") or {"bomFormat": "CycloneDX", "specVersion": "1.5", "components": [{"name": "FreeRTOS", "version": "11.1.0"}], "vulnerabilities": []}
                         t_e = mounted["neuroreg-copilot"]
-                        _s, out_obj = t_e["api_handler"]("POST", "/api/audit/upload-sbom", {"filename": "mcp.cdx.json", "sbom_json": targs.get("sbom_json") or {"bomFormat": "CycloneDX", "specVersion": "1.5", "components": [{"name": "FreeRTOS", "version": "11.1.0"}], "vulnerabilities": []}}, m_claims, t_e["store"])
+                        _s, out_obj = t_e["api_handler"]("POST", "/api/audit/upload-sbom", {"filename": "mcp.cdx.json", "sbom_json": sbom_in}, m_claims, t_e["store"])
+                        out_obj["cisa_kev_scan"] = scan_sbom_against_kev(list(sbom_in.get("components") or []), live=False)
                     elif tname == "holdings_signalqc_eeg_audit":
                         t_e = mounted["signalqc-cloud"]
-                        _s, out_obj = t_e["api_handler"]("POST", "/api/qc/analyze", {"dataset_name": str(targs.get("dataset_name", "mcp_eeg"))}, m_claims, t_e["store"])
+                        _s, out_obj = t_e["api_handler"]("POST", "/api/qc/analyze", {"dataset_name": str(safe_args.get("dataset_name", "mcp_eeg"))}, m_claims, t_e["store"])
                     elif tname == "holdings_market_radar":
                         from cli.bci_market_signal_radar import run_market_signal_radar
                         out_obj = run_market_signal_radar(live=False, write_docs=False)
                     elif tname == "holdings_run_orchestrator":
-                        dev = str(targs.get("device_name", "MCP-Device-RC1"))
+                        dev = str(safe_args.get("device_name", "MCP-Device-RC1"))
                         t_e = mounted["neuroreg-copilot"]
                         _s, r_nr = t_e["api_handler"]("POST", "/api/audit/bundle", {"device_name": dev}, m_claims, t_e["store"])
-                        out_obj = {"ok": True, "device_name": dev, "verdict": "ORCHESTRATION_HITL_APPROVED" if targs.get("approved", True) else "ORCHESTRATION_HOLD", "neuroreg_receipt_sha256": r_nr.get("receipt_sha256")}
+                        out_obj = {"ok": True, "device_name": dev, "verdict": "ORCHESTRATION_HITL_APPROVED" if safe_args.get("approved", True) else "ORCHESTRATION_HOLD", "neuroreg_receipt_sha256": r_nr.get("receipt_sha256")}
                     else:
                         self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Unknown tool: {tname}"}}, req_id)
                         return
+                    out_obj["_governance"] = {
+                        "agent_id": agent_id,
+                        "invocation_id": guard_res["invocation_id"],
+                        "invocation_sha256": guard_res["invocation_sha256"],
+                        "pii_redactions": guard_res["pii_redactions"],
+                        "residency_verified": residency_verified,
+                        "approval_verified": approval_verified,
+                    }
                     self._send_json(200, {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": json.dumps(out_obj, indent=2)}]}}, req_id)
                     return
                 self._send_json(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Unsupported MCP method: {rm}"}}, req_id)

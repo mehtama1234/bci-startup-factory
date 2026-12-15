@@ -1,0 +1,18 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8380 \
+    SF_DATA_DIR=/data/unified-fleet
+
+RUN useradd -m -u 10001 appuser && mkdir -p /app /data/unified-fleet && chown -R appuser:appuser /app /data
+WORKDIR /app
+
+COPY --chown=appuser:appuser . /app
+USER 10001
+
+EXPOSE 8380
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import http.client; c=http.client.HTTPConnection('127.0.0.1', 8380, timeout=3); c.request('GET', '/healthz'); r=c.getresponse(); raise SystemExit(0 if r.status==200 else 1)"
+
+CMD ["python", "products/unified_fleet_server.py"]

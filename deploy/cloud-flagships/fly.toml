@@ -1,0 +1,26 @@
+app = "neuroforge-holdings-flagships"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../deploy/cloud-flagships/Dockerfile.flagships"
+
+[env]
+  PORT = "8380"
+  SF_DATA_DIR = "/data/unified-fleet"
+
+[http_service]
+  internal_port = 8380
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  method = "GET"
+  path = "/healthz"
+
+[[mounts]]
+  source = "neuroforge_wal_data"
+  destination = "/data"

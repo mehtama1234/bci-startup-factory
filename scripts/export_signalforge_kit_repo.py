@@ -88,9 +88,11 @@ jobs:
         shutil.rmtree(ex_dir)
     ex_dir.mkdir(parents=True, exist_ok=True)
     starters = [
-        ("finaudit-desk", "FinAudit Desk", "finance"),
-        ("medreg-check", "MedReg Check", "compliance"),
-        ("iot-telemetry-qc", "IoT Telemetry QC", "telemetry"),
+        ("finaudit-desk", "FinAudit Desk (SOX & AML)", "finance"),
+        ("medreg-check", "MedReg Check (FDA & ISO 13485)", "compliance"),
+        ("iot-telemetry-qc", "IoT Telemetry QC (Edge Sensors)", "telemetry"),
+        ("biotrial-vault", "BioTrial Vault (21 CFR Part 11 Pharma)", "compliance"),
+        ("robosafe-gate", "RoboSafe Gate (ISO 10218 Robotics)", "telemetry"),
     ]
     for slug, name, tpl in starters:
         subprocess.run(
@@ -116,7 +118,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    for slug in ("finaudit-desk", "medreg-check", "iot-telemetry-qc"):
+    for slug in ("finaudit-desk", "medreg-check", "iot-telemetry-qc", "biotrial-vault", "robosafe-gate"):
         app_py = ROOT / "examples" / slug / "app.py"
         assert app_py.is_file()
         p = subprocess.run([sys.executable, "-m", "signalforge", "verify", str(app_py)], cwd=str(ROOT), capture_output=True, text=True, check=True)
@@ -126,7 +128,9 @@ def main() -> None:
         d = subprocess.run([sys.executable, "-m", "signalforge", "deploy", "--check", str(app_py.parent)], cwd=str(ROOT), capture_output=True, text=True, check=True)
         dres = json.loads(d.stdout)
         assert dres["ok"] is True
-    print("[PASS] Standalone signalforge-kit verified across all 3 vertical starter apps (FinAudit, MedReg, IoT Telemetry).")
+    doc = subprocess.run([sys.executable, "-m", "signalforge", "doctor", str(ROOT / ".tmp_doctor_data"), "--min-score", "95"], cwd=str(ROOT), capture_output=True, text=True, check=True)
+    assert json.loads(doc.stdout)["grade"] == "A+"
+    print("[PASS] Standalone signalforge-kit verified across all 5 vertical showcase apps + 8-pillar `signalforge doctor`.")
 
 
 if __name__ == "__main__":
@@ -157,7 +161,52 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
         encoding="utf-8",
     )
 
-    return {"ok": True, "target_dir": str(target_dir), "starters": [s[0] for s in starters]}
+    # 8. Public Signal Desk Documentation Site (GitHub Pages ready: docs/index.html)
+    docs_dir = target_dir / "docs"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    (docs_dir / "index.html").write_text(
+        """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge Kit — Zero-Dependency Regulated AI SaaS Framework</title>
+  <style>
+    :root { --bg:#f3ede2; --paper:#fbf7f0; --ink:#2b2622; --muted:#6b5f54; --accent:#9a4a22; --line:#d9cebe; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,sans-serif; line-height:1.55; }
+    .wrap { max-width:1080px; margin:0 auto; padding:36px 20px 64px; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:38px; margin:8px 0 12px; }
+    .lead { color:var(--muted); max-width:780px; font-size:16px; margin-bottom:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:26px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    .card h2 { font-family:Georgia,serif; font-size:19px; margin:0 0 8px; }
+    pre { background:#f2eadc; border:1px solid var(--line); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">SignalForge Kit v1.0 · Zero PyPI Runtime Dependencies</div>
+    <h1>The Open-Core Framework for Regulated AI SaaS</h1>
+    <p class="lead">Ship audit-ready MedTech, Pharma, FinTech, and Robotics SaaS in minutes with PBKDF2/JWT/SSO auth, 21 CFR Part 11 hash-chained audit ledgers, zero-downtime key rotation, data residency, four-eyes approvals, AI agent guardrails, integer-cent PDF 1.4 invoicing, and Signal Desk UI.</p>
+    <pre>pip install -e .
+signalforge init my-regulated-app --name "My Regulated SaaS" --template compliance --out ./apps
+signalforge verify ./apps/my-regulated-app/app.py
+signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
+    <div class="grid">
+      <div class="card"><h2>5 Vertical Showcases</h2><p>FinAudit Desk (SOX/AML), MedReg Check (FDA/ISO 13485), IoT Telemetry QC, BioTrial Vault (21 CFR Part 11 Pharma), and RoboSafe Gate (ISO 10218 Robotics).</p></div>
+      <div class="card"><h2>14 Enterprise Modules</h2><p>Auth/SSO, KeyRing Rotation, Legal Hold &amp; Retention, WAL Backup/DR, Event Outbox/DLQ, Billing Ledger, Atomic Onboarding, Canary Flags, Incidents/CAPA, Dual-Control Approvals, Agent Guard, Data Residency, and Control Plane Doctor.</p></div>
+      <div class="card"><h2>Auto-MCP &amp; SDKs</h2><p>Every app auto-exposes OpenAPI 3.1, Python &amp; ESM TypeScript SDKs, and policy-governed MCP JSON-RPC 2.0 endpoints.</p></div>
+    </div>
+  </div>
+</body>
+</html>
+""",
+        encoding="utf-8",
+    )
+
+    return {"ok": True, "target_dir": str(target_dir), "starters": [s[0] for s in starters], "docs_index": str(docs_dir / "index.html")}
 
 
 def main() -> int:
