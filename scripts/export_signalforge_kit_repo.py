@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.5.1"
+version = "1.6.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.5.1",
+        "version": "1.6.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -101,6 +101,8 @@ jobs:
         run: python tests/test_production_deploy_bundle.py
       - name: Per-Startup Real Domain Engines & All 5 Self-Contained Startup test_app.py
         run: python tests/test_per_startup_domain_engines_and_ux.py
+      - name: Server-Side Four-Eyes Approval PDF Certificates & 5 Live Interactive Previews
+        run: python tests/test_server_approvals_and_live_previews.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:
@@ -172,6 +174,7 @@ jobs:
         "test_oidc_rs256_stripe_and_release_sbom.py",
         "test_production_deploy_bundle.py",
         "test_per_startup_domain_engines_and_ux.py",
+        "test_server_approvals_and_live_previews.py",
     ):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
         if ex_p.is_file():
@@ -353,13 +356,13 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="showcase.html">5 Vertical Showcases</a>
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
-      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.5.1 Release</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.6.0 Release</a>
       <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">SignalForge Kit v1.5.1 &middot; Zero External Packages Required</div>
+      <div class="eyebrow">SignalForge Kit v1.6.0 &middot; Zero External Packages Required</div>
       <h1>Software that checks every file, <em>stops bad releases, and shows its proof.</em></h1>
       <p class="lead">One plain-Python toolkit for medical, clinical, finance, and robotics teams. Remove private names on the user's computer, test every number against strict rules, lock results in an unchangeable logbook, and hand reviewers a print-ready folder in five minutes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -512,8 +515,9 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
           <div class="metric"><strong>72 hrs &rarr; 4 hrs</strong> &middot; Live 150 N Force-Wall Simulator &middot; Safety Eng + Plant Lead sign-off</div>
         </div>
         <div class="links">
-          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/robosafe-gate">Browse Source &rarr;</a>
-          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/robosafe-gate/test_app.py">Domain Test</a>
+          <a class="btn btn-primary" href="previews/robosafe-gate/index.html">Try Live App &rarr;</a>
+          <a class="btn" href="previews/robosafe-gate/landing.html">Overview</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/robosafe-gate">Source</a>
         </div>
       </article>
 
@@ -525,8 +529,9 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
           <div class="metric"><strong>240 hrs &rarr; 18 hrs</strong> &middot; Split-Pane Tie-Out Ledger &middot; Controller + CPA sign-off</div>
         </div>
         <div class="links">
-          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/finaudit-desk">Browse Source &rarr;</a>
-          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/finaudit-desk/test_app.py">Domain Test</a>
+          <a class="btn btn-primary" href="previews/finaudit-desk/index.html">Try Live App &rarr;</a>
+          <a class="btn" href="previews/finaudit-desk/landing.html">Overview</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/finaudit-desk">Source</a>
         </div>
       </article>
 
@@ -538,8 +543,9 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
           <div class="metric"><strong>480 min &rarr; 12 min</strong> &middot; 6-Node Fleet Triage Board &middot; Reliability + Firmware sign-off</div>
         </div>
         <div class="links">
-          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/iot-telemetry-qc">Browse Source &rarr;</a>
-          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/iot-telemetry-qc/test_app.py">Domain Test</a>
+          <a class="btn btn-primary" href="previews/iot-telemetry-qc/index.html">Try Live App &rarr;</a>
+          <a class="btn" href="previews/iot-telemetry-qc/landing.html">Overview</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/iot-telemetry-qc">Source</a>
         </div>
       </article>
 
@@ -551,8 +557,9 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
           <div class="metric"><strong>16 wks &rarr; 1.5 wks</strong> &middot; Live Bench Oscilloscope &middot; QA Lead + Clinical MD sign-off</div>
         </div>
         <div class="links">
-          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/medreg-check">Browse Source &rarr;</a>
-          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/medreg-check/test_app.py">Domain Test</a>
+          <a class="btn btn-primary" href="previews/medreg-check/index.html">Try Live App &rarr;</a>
+          <a class="btn" href="previews/medreg-check/landing.html">Overview</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/medreg-check">Source</a>
         </div>
       </article>
 
@@ -564,8 +571,9 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
           <div class="metric"><strong>28 days &rarr; 2 days</strong> &middot; On-Device PHI Scrubber &middot; Principal Inv. + Part-11 QA sign-off</div>
         </div>
         <div class="links">
-          <a class="btn btn-primary" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/biotrial-vault">Browse Source &rarr;</a>
-          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/blob/main/examples/biotrial-vault/test_app.py">Domain Test</a>
+          <a class="btn btn-primary" href="previews/biotrial-vault/index.html">Try Live App &rarr;</a>
+          <a class="btn" href="previews/biotrial-vault/landing.html">Overview</a>
+          <a class="btn" href="https://github.com/mehtama1234/signalforge-kit/tree/main/examples/biotrial-vault">Source</a>
         </div>
       </article>
     </div>
@@ -582,6 +590,27 @@ signalforge doctor ./.data --min-score 95 --out-pdf ./readiness.pdf</pre>
 """,
         encoding="utf-8",
     )
+
+    # 8c. Export Self-Contained Live Interactive Previews for All 5 Startups into docs/previews/<slug>/
+    css_inline = (target_dir / "signalforge" / "ui" / "signal-desk.css").read_text(encoding="utf-8")
+    js_inline = (target_dir / "signalforge" / "ui" / "signal-desk.js").read_text(encoding="utf-8")
+    previews_root = docs_dir / "previews"
+    if previews_root.exists():
+        shutil.rmtree(previews_root)
+    for slug, _name, _tpl in starters:
+        p_out = previews_root / slug
+        p_out.mkdir(parents=True, exist_ok=True)
+        for fn in ("index.html", "landing.html", "whitepaper.html", "deck.html"):
+            src_html = (ex_dir / slug / fn).read_text(encoding="utf-8")
+            src_html = src_html.replace('<link rel="stylesheet" href="/ui/signal-desk.css" />', f"<style>\n{css_inline}\n</style>")
+            src_html = src_html.replace('<script defer src="/ui/signal-desk.js"></script>', f"<script>\n{js_inline}\n</script>")
+            src_html = src_html.replace('href="/landing"', 'href="landing.html"')
+            src_html = src_html.replace('href="/whitepaper"', 'href="whitepaper.html"')
+            src_html = src_html.replace('href="/deck"', 'href="deck.html"')
+            src_html = src_html.replace('href="/"', 'href="index.html"')
+            src_html = src_html.replace('href="/portal"', 'href="../../showcase.html"')
+            src_html = src_html.replace('href="/docs"', 'href="../../index.html"')
+            (p_out / fn).write_text(src_html, encoding="utf-8")
 
     # 9. External Open-Source Release Kit (LICENSE, CHANGELOG, PyPI Trusted Publisher workflow & Launch Checklist)
     (target_dir / "LICENSE").write_text(
