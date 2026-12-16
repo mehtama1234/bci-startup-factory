@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",

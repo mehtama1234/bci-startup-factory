@@ -52,6 +52,7 @@ from signalforge.retention import get_legal_hold
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sentinel import run_sentinel_cycle
+from signalforge.tprm import SubprocessorRegistry
 
 
 def _load_service_module(slug: str):
@@ -86,6 +87,7 @@ def build_unified_fleet_server(
     fleet_agent_guard = AgentPolicyGuard(root_data / "fleet_agent_guard.sqlite3")
     fleet_residency = DataResidencyRouter(root_data / "fleet_residency.sqlite3")
     fleet_federation = FederationLedger(root_data / "fleet_federation.sqlite3")
+    fleet_tprm = SubprocessorRegistry(root_data / "fleet_tprm.sqlite3")
 
     for svc in FLEET_SERVICES:
         slug = svc["slug"]
@@ -460,6 +462,47 @@ def build_unified_fleet_server(
                 self._send_html(200, pl_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/tprm":
+                tp_file = FACTORY_ROOT / "signalforge" / "ui" / "tprm.html"
+                self._send_html(200, tp_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/tprm/list":
+                self._send_json(200, fleet_tprm.list_vendors(), req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/tprm/register", "/api/tprm/suspend", "/api/tprm/audit", "/api/tprm/schedule.pdf"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                t_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                if full_path == "/api/tprm/register":
+                    res = fleet_tprm.register_vendor(
+                        vendor_id=str(t_body.get("vendor_id") or "vendor_1"),
+                        name=str(t_body.get("name") or "Subprocessor"),
+                        category=str(t_body.get("category") or "cloud_infra"),
+                        region=str(t_body.get("region") or "us-east-1"),
+                        dpa_signed=bool(t_body.get("dpa_signed", True)),
+                        baa_signed=bool(t_body.get("baa_signed", False)),
+                        soc2_status=str(t_body.get("soc2_status") or "certified"),
+                        risk_tier=str(t_body.get("risk_tier") or "LOW"),
+                    )
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/tprm/suspend":
+                    res = fleet_tprm.suspend_vendor(str(t_body.get("vendor_id") or ""), reason=str(t_body.get("reason") or "Suspended"))
+                    self._send_json(200, res, req_id)
+                    return
+                if full_path == "/api/tprm/audit":
+                    res = fleet_tprm.audit_compliance(
+                        required_region=str(t_body.get("required_region") or ""),
+                        require_baa=bool(t_body.get("require_baa", False)),
+                        require_dpa=bool(t_body.get("require_dpa", True)),
+                    )
+                    self._send_json(200 if res["passed"] else 403, res, req_id)
+                    return
+                pdf_bytes = fleet_tprm.export_schedule_pdf(issuer_name="NeuroForge Holdings TPRM")
+                self._send_binary(200, pdf_bytes, "application/pdf", "subprocessor_schedule_sha256.pdf", req_id)
+                return
+
             if method == "GET" and full_path == "/api/policy/presets":
                 self._send_json(200, list_policy_presets(), req_id)
                 return
@@ -538,7 +581,7 @@ def build_unified_fleet_server(
                     "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
                     "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
                     "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
-                    "/registry", "/proposal", "/federation", "/sandbox", "/policy",
+                    "/registry", "/proposal", "/federation", "/sandbox", "/policy", "/tprm",
                 ]
                 gen_dir = FACTORY_ROOT / "ventures_generated"
                 gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
@@ -1275,6 +1318,7 @@ def build_unified_fleet_server(
         fleet_agent_guard.close()
         fleet_residency.close()
         fleet_federation.close()
+        fleet_tprm.close()
         _orig_close()
 
     srv.server_close = _close_all  # type: ignore[method-assign]
