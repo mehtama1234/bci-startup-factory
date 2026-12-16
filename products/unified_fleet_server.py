@@ -473,6 +473,18 @@ def build_unified_fleet_server(
                 self._send_html(200, rf_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/experience":
+                ex_file = FACTORY_ROOT / "signalforge" / "ui" / "experience.html"
+                self._send_html(200, ex_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path in ("/ui/signal-desk.css", "/ui/signal-desk.js"):
+                fname = full_path.split("/")[-1]
+                asset = FACTORY_ROOT / "signalforge" / "ui" / fname
+                ctype = "text/css; charset=utf-8" if fname.endswith(".css") else "application/javascript; charset=utf-8"
+                self._send_text(200, asset.read_text(encoding="utf-8"), req_id, content_type=ctype)
+                return
+
             if method == "GET" and full_path == "/api/rfp/bank":
                 self._send_json(200, {"ok": True, "questions": STANDARD_QUESTION_BANK}, req_id)
                 return
@@ -600,7 +612,7 @@ def build_unified_fleet_server(
 
             if method == "GET" and full_path == "/api/platform/manifest.json":
                 consoles = [
-                    "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
+                    "/", "/experience", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
                     "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
                     "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
                     "/registry", "/proposal", "/federation", "/sandbox", "/policy", "/tprm", "/rfp",
