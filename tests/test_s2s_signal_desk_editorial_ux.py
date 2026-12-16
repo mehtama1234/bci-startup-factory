@@ -65,16 +65,21 @@ def test_signal_desk_css_and_gtm_editorial_laws() -> None:
     assert deck.count('class="sf-card sf-slide"') == 12
     assert "SLIDE 1 SCHEMATIC" in deck and "SLIDE 2 CHART" in deck and "SLIDE 7 PROOF" in deck
 
-    # Per-startup bespoke domain schematics (every vertical gets its own unique visual!)
-    for slug, tpl, marker in (
-        ("robosafe-gate", "robotics", "Robot Cell Force"),
-        ("finaudit-desk", "finance", "Double-Entry Tie-Out"),
-        ("iot-telemetry-qc", "iot", "Live Edge Sensor Fleet"),
-        ("medreg-check", "medical", "Bench Test Waveform"),
-        ("biotrial-vault", "compliance", "Trial Site Privacy Scrub"),
+    # Per-startup bespoke domain schematics & distinct native product workbenches!
+    from signalforge.gtm import build_workbench_html
+
+    for slug, tpl, marker, wb_marker in (
+        ("robosafe-gate", "robotics", "Robot Cell Force", "tqSlider"),
+        ("finaudit-desk", "finance", "Double-Entry Tie-Out", "toggleFinGap"),
+        ("iot-telemetry-qc", "iot", "Live Edge Sensor Fleet", "quarantineNode"),
+        ("medreg-check", "medical", "Bench Test Waveform", "toggleMedFail"),
+        ("biotrial-vault", "compliance", "Trial Site Privacy Scrub", "scrubPhi"),
     ):
         b = build_gtm_bundle(slug, slug.title(), tpl, "Manual errors.", "Teams", 95.0, 999, 2999, "Humans sign.")
         assert marker in b["landing.html"], f"Missing bespoke visual '{marker}' for {slug}"
+        wb = build_workbench_html(slug, slug.title(), tpl)
+        assert wb_marker in wb, f"Missing bespoke product UX '{wb_marker}' in workbench for {slug}"
+        assert not FORBIDDEN_GREEN_RE.search(wb), f"Forbidden green color in {slug} workbench!"
 
 
 def test_live_experience_route_and_assets() -> None:
