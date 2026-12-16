@@ -91,6 +91,8 @@ jobs:
         run: python tests/test_enterprise_subsystems_chaos_mutation.py
       - name: Packaging, Entrypoint, MCP JSON-RPC 2.0 Chaos, Residency, Federation & Sentinel
         run: python tests/test_packaging_wheel_entrypoint_and_mcp_chaos.py
+      - name: Property Fuzzing (150 cases), p50/p95/p99 HTTP SLA, OpenAPI 3.1 Security Headers & TPRM/RFP
+        run: python tests/test_property_fuzz_perf_sla_and_openapi_contract.py
 """,
         encoding="utf-8",
     )
@@ -127,6 +129,9 @@ jobs:
     pkg_src = Path(__file__).resolve().parents[1] / "tests" / "test_packaging_wheel_entrypoint_and_mcp_chaos.py"
     if pkg_src.is_file():
         shutil.copyfile(pkg_src, tests_dir / "test_packaging_wheel_entrypoint_and_mcp_chaos.py")
+    prop_src = Path(__file__).resolve().parents[1] / "tests" / "test_property_fuzz_perf_sla_and_openapi_contract.py"
+    if prop_src.is_file():
+        shutil.copyfile(prop_src, tests_dir / "test_property_fuzz_perf_sla_and_openapi_contract.py")
     (tests_dir / "test_standalone_kit.py").write_text(
         """\"\"\"Standalone SignalForge Kit Verification Suite (zero external dependencies).\"\"\"
 from __future__ import annotations
