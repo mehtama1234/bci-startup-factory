@@ -57,11 +57,13 @@ def test_signal_desk_css_and_gtm_editorial_laws() -> None:
     assert "What this page does not show" in landing
 
     # Archival Technical Whitepaper
-    assert "PLATE I" in wp and "Multi-Specialist Accountability Matrix" in wp
+    assert "PLATE I" in wp and "PLATE II" in wp and "PLATE III" in wp
+    assert "Who Owns Which Check" in wp
     assert "What this paper does not prove" in wp
 
-    # 12-Slide Editorial Deck
+    # 12-Slide Editorial Deck with embedded S2S visual plates
     assert deck.count('class="sf-card sf-slide"') == 12
+    assert "SLIDE 2 CHART" in deck and "SLIDE 7 PROOF" in deck
 
 
 def test_live_experience_route_and_assets() -> None:
