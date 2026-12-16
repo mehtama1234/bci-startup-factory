@@ -80,10 +80,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Standalone 5-Vertical Kit Verification
         run: python tests/test_standalone_kit.py
       - name: Industrial Modularity, CLI, SDK, Mutation (100% Kill), 24-Thread Concurrency, Fuzz & Chaos DR
         run: python tests/test_industrial_chaos_mutation_sdk_e2e.py
+      - name: Enterprise Subsystems Chaos, Mutation & Live Node.js SDK E2E
+        run: python tests/test_enterprise_subsystems_chaos_mutation.py
 """,
         encoding="utf-8",
     )
@@ -114,6 +119,9 @@ jobs:
     ind_src = Path(__file__).resolve().parents[1] / "tests" / "test_industrial_chaos_mutation_sdk_e2e.py"
     if ind_src.is_file():
         shutil.copyfile(ind_src, tests_dir / "test_industrial_chaos_mutation_sdk_e2e.py")
+    ent_src = Path(__file__).resolve().parents[1] / "tests" / "test_enterprise_subsystems_chaos_mutation.py"
+    if ent_src.is_file():
+        shutil.copyfile(ent_src, tests_dir / "test_enterprise_subsystems_chaos_mutation.py")
     (tests_dir / "test_standalone_kit.py").write_text(
         """\"\"\"Standalone SignalForge Kit Verification Suite (zero external dependencies).\"\"\"
 from __future__ import annotations
