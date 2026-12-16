@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.4.1"
+version = "1.5.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.4.1",
+        "version": "1.5.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -99,6 +99,8 @@ jobs:
         run: python tests/test_oidc_rs256_stripe_and_release_sbom.py
       - name: Production Gunicorn/Postgres16/Caddy Deploy Stack & Live WSGI Entrypoint
         run: python tests/test_production_deploy_bundle.py
+      - name: Per-Startup Real Domain Engines & All 5 Self-Contained Startup test_app.py
+        run: python tests/test_per_startup_domain_engines_and_ux.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:
@@ -169,6 +171,7 @@ jobs:
         "test_postgres_rls_live.py",
         "test_oidc_rs256_stripe_and_release_sbom.py",
         "test_production_deploy_bundle.py",
+        "test_per_startup_domain_engines_and_ux.py",
     ):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
         if ex_p.is_file():
@@ -349,13 +352,13 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
     <a class="brand" href="#">SignalForge Kit <span>· Sense-to-Silicon UI</span></a>
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
-      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.4.1 Release</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.5.0 Release</a>
       <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">SignalForge Kit v1.4.1 &middot; Zero External Packages Required</div>
+      <div class="eyebrow">SignalForge Kit v1.5.0 &middot; Zero External Packages Required</div>
       <h1>Software that checks every file, <em>stops bad releases, and shows its proof.</em></h1>
       <p class="lead">One plain-Python toolkit for medical, clinical, finance, and robotics teams. Remove private names on the user's computer, test every number against strict rules, lock results in an unchangeable logbook, and hand reviewers a print-ready folder in five minutes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
