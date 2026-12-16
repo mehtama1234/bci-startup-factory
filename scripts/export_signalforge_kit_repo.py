@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.2.0"
+version = "1.3.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -93,6 +93,34 @@ jobs:
         run: python tests/test_packaging_wheel_entrypoint_and_mcp_chaos.py
       - name: Property Fuzzing (150 cases), p50/p95/p99 HTTP SLA, OpenAPI 3.1 Security Headers & TPRM/RFP
         run: python tests/test_property_fuzz_perf_sla_and_openapi_contract.py
+      - name: Production WSGI (413 DoS Cap + Prometheus Histograms), KMS Envelope Encryption & CycloneDX 1.5 SBOM
+        run: python tests/test_production_wsgi_kms_sbom_observability.py
+  postgres-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: signalforge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]"
+      - name: Live PostgreSQL 16 Row-Level Security (RLS) Cross-Tenant Isolation
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/signalforge_test
+        run: python tests/test_postgres_rls_live.py
 """,
         encoding="utf-8",
     )
@@ -132,6 +160,10 @@ jobs:
     prop_src = Path(__file__).resolve().parents[1] / "tests" / "test_property_fuzz_perf_sla_and_openapi_contract.py"
     if prop_src.is_file():
         shutil.copyfile(prop_src, tests_dir / "test_property_fuzz_perf_sla_and_openapi_contract.py")
+    for extra_t in ("test_production_wsgi_kms_sbom_observability.py", "test_postgres_rls_live.py"):
+        ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
+        if ex_p.is_file():
+            shutil.copyfile(ex_p, tests_dir / extra_t)
     (tests_dir / "test_standalone_kit.py").write_text(
         """\"\"\"Standalone SignalForge Kit Verification Suite (zero external dependencies).\"\"\"
 from __future__ import annotations
@@ -231,13 +263,13 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
     <a class="brand" href="#">SignalForge Kit <span>· Sense-to-Silicon UI</span></a>
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
-      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.2.0 Release</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.3.0 Release</a>
       <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">SignalForge Kit v1.2.0 &middot; Zero External Packages Required</div>
+      <div class="eyebrow">SignalForge Kit v1.3.0 &middot; Zero External Packages Required</div>
       <h1>Software that checks every file, <em>stops bad releases, and shows its proof.</em></h1>
       <p class="lead">One plain-Python toolkit for medical, clinical, finance, and robotics teams. Remove private names on the user's computer, test every number against strict rules, lock results in an unchangeable logbook, and hand reviewers a print-ready folder in five minutes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
