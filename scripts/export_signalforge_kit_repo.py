@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.3.0"
+version = "1.4.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.3.0",
+        "version": "1.4.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -95,6 +95,8 @@ jobs:
         run: python tests/test_property_fuzz_perf_sla_and_openapi_contract.py
       - name: Production WSGI (413 DoS Cap + Prometheus Histograms), KMS Envelope Encryption & CycloneDX 1.5 SBOM
         run: python tests/test_production_wsgi_kms_sbom_observability.py
+      - name: Pure-Python OIDC RS256 JWKS & Stripe Strict Webhook Reconciliation
+        run: python tests/test_oidc_rs256_stripe_and_release_sbom.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:
@@ -160,10 +162,46 @@ jobs:
     prop_src = Path(__file__).resolve().parents[1] / "tests" / "test_property_fuzz_perf_sla_and_openapi_contract.py"
     if prop_src.is_file():
         shutil.copyfile(prop_src, tests_dir / "test_property_fuzz_perf_sla_and_openapi_contract.py")
-    for extra_t in ("test_production_wsgi_kms_sbom_observability.py", "test_postgres_rls_live.py"):
+    for extra_t in ("test_production_wsgi_kms_sbom_observability.py", "test_postgres_rls_live.py", "test_oidc_rs256_stripe_and_release_sbom.py"):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
         if ex_p.is_file():
             shutil.copyfile(ex_p, tests_dir / extra_t)
+
+    # Automated GitHub Release + CycloneDX 1.5 SBOM + PyPI Trusted Publisher workflow
+    (wf_dir / "release.yml").write_text(
+        """name: SignalForge Kit Release & SBOM
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PEP-517 build tool
+        run: pip install build
+      - name: Build Wheel & Sdist
+        run: python -m build
+      - name: Generate CycloneDX 1.5 SBOM
+        run: python -c "import json; from pathlib import Path; from signalforge.sbom import generate_cyclonedx_sbom; Path('dist/SBOM_CYCLONEDX_1_5.json').write_text(json.dumps(generate_cyclonedx_sbom(Path('signalforge')), indent=2), encoding='utf-8')"
+      - name: Publish GitHub Release with Wheel, Sdist & SBOM
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SBOM_CYCLONEDX_1_5.json
+          generate_release_notes: true
+""",
+        encoding="utf-8",
+    )
     (tests_dir / "test_standalone_kit.py").write_text(
         """\"\"\"Standalone SignalForge Kit Verification Suite (zero external dependencies).\"\"\"
 from __future__ import annotations
@@ -263,13 +301,13 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
     <a class="brand" href="#">SignalForge Kit <span>· Sense-to-Silicon UI</span></a>
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
-      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.3.0 Release</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.4.0 Release</a>
       <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">SignalForge Kit v1.3.0 &middot; Zero External Packages Required</div>
+      <div class="eyebrow">SignalForge Kit v1.4.0 &middot; Zero External Packages Required</div>
       <h1>Software that checks every file, <em>stops bad releases, and shows its proof.</em></h1>
       <p class="lead">One plain-Python toolkit for medical, clinical, finance, and robotics teams. Remove private names on the user's computer, test every number against strict rules, lock results in an unchangeable logbook, and hand reviewers a print-ready folder in five minutes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
