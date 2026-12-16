@@ -49,6 +49,7 @@ from signalforge.policy_engine import POLICY_PRESETS, evaluate_policy, list_poli
 from signalforge.registry import build_registry_pack_zip, list_registry_packs
 from signalforge.residency import DataResidencyRouter
 from signalforge.retention import get_legal_hold
+from signalforge.rfp_responder import STANDARD_QUESTION_BANK, answer_security_questionnaire, build_rfp_binder_zip
 from signalforge.roi_proposal import export_proposal_pdf, generate_enterprise_proposal
 from signalforge.sandbox import run_ephemeral_sandbox_scenario
 from signalforge.sentinel import run_sentinel_cycle
@@ -467,6 +468,27 @@ def build_unified_fleet_server(
                 self._send_html(200, tp_file.read_bytes(), req_id)
                 return
 
+            if method == "GET" and full_path == "/rfp":
+                rf_file = FACTORY_ROOT / "signalforge" / "ui" / "rfp.html"
+                self._send_html(200, rf_file.read_bytes(), req_id)
+                return
+
+            if method == "GET" and full_path == "/api/rfp/bank":
+                self._send_json(200, {"ok": True, "questions": STANDARD_QUESTION_BANK}, req_id)
+                return
+
+            if method == "POST" and full_path in ("/api/rfp/answer", "/api/rfp/binder.zip"):
+                clen = int(self.headers.get("Content-Length", "0") or "0")
+                rf_body: Dict[str, Any] = json.loads(self.rfile.read(clen).decode("utf-8")) if clen > 0 else {}
+                qs = rf_body.get("questions") if isinstance(rf_body.get("questions"), list) else list(STANDARD_QUESTION_BANK)
+                resp_obj = answer_security_questionnaire(qs, prospect_org=str(rf_body.get("prospect_org") or "Enterprise Security Review"))
+                if full_path == "/api/rfp/binder.zip":
+                    zbytes = build_rfp_binder_zip(resp_obj)
+                    self._send_binary(200, zbytes, "application/zip", "enterprise_rfp_evidence_binder.zip", req_id)
+                    return
+                self._send_json(200, resp_obj, req_id)
+                return
+
             if method == "GET" and full_path == "/api/tprm/list":
                 self._send_json(200, fleet_tprm.list_vendors(), req_id)
                 return
@@ -581,7 +603,7 @@ def build_unified_fleet_server(
                     "/", "/control-plane", "/trust", "/compliance", "/approvals", "/incidents",
                     "/flags", "/onboard", "/billing", "/orchestrator", "/status", "/portal",
                     "/studio", "/agent-guard", "/residency", "/attestation", "/sentinel",
-                    "/registry", "/proposal", "/federation", "/sandbox", "/policy", "/tprm",
+                    "/registry", "/proposal", "/federation", "/sandbox", "/policy", "/tprm", "/rfp",
                 ]
                 gen_dir = FACTORY_ROOT / "ventures_generated"
                 gen_cnt = len([d for d in gen_dir.iterdir() if d.is_dir() and (d / "app.py").is_file()]) if gen_dir.is_dir() else 0
