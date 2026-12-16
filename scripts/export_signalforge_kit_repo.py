@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.1.0"
+version = "1.2.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -89,6 +89,8 @@ jobs:
         run: python tests/test_industrial_chaos_mutation_sdk_e2e.py
       - name: Enterprise Subsystems Chaos, Mutation & Live Node.js SDK E2E
         run: python tests/test_enterprise_subsystems_chaos_mutation.py
+      - name: Packaging, Entrypoint, MCP JSON-RPC 2.0 Chaos, Residency, Federation & Sentinel
+        run: python tests/test_packaging_wheel_entrypoint_and_mcp_chaos.py
 """,
         encoding="utf-8",
     )
@@ -122,6 +124,9 @@ jobs:
     ent_src = Path(__file__).resolve().parents[1] / "tests" / "test_enterprise_subsystems_chaos_mutation.py"
     if ent_src.is_file():
         shutil.copyfile(ent_src, tests_dir / "test_enterprise_subsystems_chaos_mutation.py")
+    pkg_src = Path(__file__).resolve().parents[1] / "tests" / "test_packaging_wheel_entrypoint_and_mcp_chaos.py"
+    if pkg_src.is_file():
+        shutil.copyfile(pkg_src, tests_dir / "test_packaging_wheel_entrypoint_and_mcp_chaos.py")
     (tests_dir / "test_standalone_kit.py").write_text(
         """\"\"\"Standalone SignalForge Kit Verification Suite (zero external dependencies).\"\"\"
 from __future__ import annotations
@@ -221,13 +226,13 @@ python -m signalforge dev ./apps/my-saas/app.py --port 8400
     <a class="brand" href="#">SignalForge Kit <span>· Sense-to-Silicon UI</span></a>
     <div style="display:flex;gap:14px;align-items:center;">
       <a href="https://github.com/mehtama1234/signalforge-kit">GitHub Repo</a>
-      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.1.0 Release</a>
+      <a href="https://github.com/mehtama1234/signalforge-kit/releases">v1.2.0 Release</a>
       <button class="chip" id="themeBtn" onclick="toggleTheme()">Warm dark</button>
     </div>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">SignalForge Kit v1.1.0 &middot; Zero External Packages Required</div>
+      <div class="eyebrow">SignalForge Kit v1.2.0 &middot; Zero External Packages Required</div>
       <h1>Software that checks every file, <em>stops bad releases, and shows its proof.</em></h1>
       <p class="lead">One plain-Python toolkit for medical, clinical, finance, and robotics teams. Remove private names on the user's computer, test every number against strict rules, lock results in an unchangeable logbook, and hand reviewers a print-ready folder in five minutes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
