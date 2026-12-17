@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "1.7.0"
+version = "1.8.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "1.7.0",
+        "version": "1.8.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -105,6 +105,8 @@ jobs:
         run: python tests/test_server_approvals_and_live_previews.py
       - name: Real Domain Workbench Schemas, Live Audit Ledger + Chain Verification & WebCrypto Previews
         run: python tests/test_workbench_domain_ledger_and_static_preview.py
+      - name: Per-Tenant Configurable Domain Thresholds, Client-Side PDF 1.4 & Run-to-Run Diff Inspector
+        run: python tests/test_thresholds_client_pdf_and_run_diff.py
   postgres-rls:
     runs-on: ubuntu-latest
     services:
@@ -178,6 +180,7 @@ jobs:
         "test_per_startup_domain_engines_and_ux.py",
         "test_server_approvals_and_live_previews.py",
         "test_workbench_domain_ledger_and_static_preview.py",
+        "test_thresholds_client_pdf_and_run_diff.py",
     ):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
         if ex_p.is_file():
