@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signalforge-kit"
-version = "2.0.0"
+version = "2.1.0"
 description = "Zero-dependency modular regulated SaaS framework: PBKDF2/JWT/X-API-Key auth, SQLite WAL / Postgres RLS, PDF 1.4 & SHA-256 ZIP dossiers, Auto-MCP, Signal Desk UI Kit, Python & ESM JS/TS SDKs, and CLI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,7 +48,7 @@ include = ["signalforge*"]
     # 3. Standalone package.json (npm-ready for ESM JS/TS SDK + Signal Desk UI assets)
     pkg_json = {
         "name": "@signalforge/kit",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "description": "Zero-dependency ESM JS/TS SDK and Signal Desk UI Kit for SignalForge SaaS apps.",
         "type": "module",
         "main": "./signalforge/sdk.mjs",
@@ -111,6 +111,22 @@ jobs:
         run: python tests/test_auto_policy_breach_webhooks_and_guided_tour.py
       - name: Fail-Closed CI/CD Gate CLI (JUnit XML + PDF 1.4), Per-Startup Gate Workflows & CI/CD Snippets Drawer
         run: python tests/test_ci_gate_junit_and_snippets.py
+      - name: Postgres 16 RLS Parity (Policies & Approvals), Async Outbox Worker & Fly/Railway Cloud Configs
+        run: python tests/test_pg_rls_parity_worker_and_cloud_deploy.py
+  browser-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright Chromium
+        run: npm install --no-save playwright && npx playwright install chromium
+      - name: Run Live Headless Browser E2E Suite
+        run: node tests/e2e_browser.mjs
   postgres-rls:
     runs-on: ubuntu-latest
     services:
@@ -187,6 +203,8 @@ jobs:
         "test_thresholds_client_pdf_and_run_diff.py",
         "test_auto_policy_breach_webhooks_and_guided_tour.py",
         "test_ci_gate_junit_and_snippets.py",
+        "test_pg_rls_parity_worker_and_cloud_deploy.py",
+        "e2e_browser.mjs",
     ):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
         if ex_p.is_file():
@@ -199,6 +217,46 @@ jobs:
         if prod_dep_dst.exists():
             shutil.rmtree(prod_dep_dst)
         shutil.copytree(prod_dep_src, prod_dep_dst)
+
+    # Write 2-Minute PyPI / npm / Cloud Launch Checklist
+    (target_dir / "PUBLISH_CHECKLIST.md").write_text(
+        """# SignalForge Kit — Production Launch & Package Publish Checklist (`v2.1.0`)
+
+## 1. Publish to PyPI (`pip install signalforge-kit`)
+1. Go to https://pypi.org/manage/account/publishing/ and add a **Trusted Publisher**:
+   - Owner: `mehtama1234` · Repo: `signalforge-kit` · Workflow: `release.yml`
+2. In GitHub repo **Settings → Secrets and variables → Actions → Variables**, set `ENABLE_PYPI_PUBLISH = true`.
+3. Push any `v*` tag (e.g. `git tag v2.1.0 && git push origin --tags`) — `.github/workflows/release.yml` automatically builds the wheel/sdist, attaches the CycloneDX 1.5 SBOM, and publishes to PyPI!
+
+## 2. Publish to npm (`npm install @signalforge/kit`)
+1. Add your `NPM_TOKEN` secret in GitHub repo **Settings → Secrets and variables → Actions**.
+2. Set Actions Variable `ENABLE_NPM_PUBLISH = true`.
+
+## 3. Deploy Any of the 5 Startups Live in Under 2 Minutes
+### Option A: Fly.io (`fly.toml` included in every starter)
+```bash
+cd examples/robosafe-gate
+fly launch --copy-config --no-deploy
+fly secrets set JWT_SECRET="$(openssl rand -hex 32)"
+fly deploy
+```
+### Option B: Render (`render.yaml` Blueprint)
+Connect this repository in Render → **New Blueprint Instance** → select `examples/<slug>/render.yaml`.
+
+### Option C: Railway (`railway.json`)
+```bash
+cd examples/finaudit-desk
+railway init && railway up
+```
+### Option D: Self-Hosted Gunicorn + PostgreSQL 16 RLS + Caddy 2 HTTPS
+```bash
+cd deploy/production-wsgi
+cp .env.production.example .env
+docker compose -f docker-compose.prod.yml up -d
+```
+""",
+        encoding="utf-8",
+    )
 
     # Automated GitHub Release + CycloneDX 1.5 SBOM + Gated PyPI Trusted Publisher & npm Publish
     (wf_dir / "release.yml").write_text(
