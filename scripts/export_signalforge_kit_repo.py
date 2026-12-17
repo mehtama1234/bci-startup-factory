@@ -204,6 +204,7 @@ jobs:
         "test_auto_policy_breach_webhooks_and_guided_tour.py",
         "test_ci_gate_junit_and_snippets.py",
         "test_pg_rls_parity_worker_and_cloud_deploy.py",
+        "test_production_readiness_audit_e2e.py",
         "e2e_browser.mjs",
     ):
         ex_p = Path(__file__).resolve().parents[1] / "tests" / extra_t
