@@ -113,12 +113,18 @@ def test_signed_registry_cli_and_external_release_kit() -> None:
         inst = json.loads(p_in.stdout)
         assert inst["ok"] is True and (out_dir / "MANIFEST_SHA256.json").is_file()
 
-    # Sync standalone signalforge-kit & verify external launch release artifacts
-    p_exp = subprocess.run([sys.executable, str(FACTORY_ROOT / "scripts" / "export_signalforge_kit_repo.py")], cwd=str(FACTORY_ROOT), capture_output=True, text=True)
-    assert p_exp.returncode == 0, p_exp.stderr + p_exp.stdout
-    kit_dir = FACTORY_ROOT.parent / "signalforge-kit"
-    for fn in ("LICENSE", "CHANGELOG.md", "LAUNCH_CHECKLIST.md", ".github/workflows/release-pypi.yml"):
-        assert (kit_dir / fn).is_file(), f"Missing release artifact in signalforge-kit: {fn}"
+    # Sync standalone signalforge-kit in an isolated temp dir & verify external launch release artifacts
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        kit_dir = Path(tmp) / "signalforge-kit"
+        p_exp = subprocess.run(
+            [sys.executable, str(FACTORY_ROOT / "scripts" / "export_signalforge_kit_repo.py"), "--out", str(kit_dir)],
+            cwd=str(FACTORY_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert p_exp.returncode == 0, p_exp.stderr + p_exp.stdout
+        for fn in ("LICENSE", "CHANGELOG.md", "LAUNCH_CHECKLIST.md", ".github/workflows/release-pypi.yml"):
+            assert (kit_dir / fn).is_file(), f"Missing release artifact in signalforge-kit: {fn}"
 
 
 def test_live_sentinel_and_registry_endpoints() -> None:

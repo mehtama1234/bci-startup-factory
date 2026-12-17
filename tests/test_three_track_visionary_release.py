@@ -28,22 +28,24 @@ def _post_json(port: int, path: str, payload: dict) -> tuple[int, dict]:
 
 
 def test_track1_signalforge_kit_5_verticals_and_docs() -> None:
-    kit_dir = FACTORY_ROOT.parent / "signalforge-kit"
-    proc = subprocess.run(
-        [sys.executable, str(FACTORY_ROOT / "scripts" / "export_signalforge_kit_repo.py")],
-        cwd=str(FACTORY_ROOT),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, proc.stderr + proc.stdout
-    out = json.loads(proc.stdout)
-    assert out["ok"] is True
-    assert len(out["starters"]) == 5
-    for slug in ("finaudit-desk", "medreg-check", "iot-telemetry-qc", "biotrial-vault", "robosafe-gate"):
-        assert (kit_dir / "examples" / slug / "app.py").is_file()
-    assert (kit_dir / "docs" / "index.html").is_file()
-    assert (kit_dir / "pyproject.toml").is_file()
-    assert (kit_dir / ".github" / "workflows" / "ci.yml").is_file()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        kit_dir = Path(tmp) / "signalforge-kit"
+        proc = subprocess.run(
+            [sys.executable, str(FACTORY_ROOT / "scripts" / "export_signalforge_kit_repo.py"), "--out", str(kit_dir)],
+            cwd=str(FACTORY_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+        out = json.loads(proc.stdout)
+        assert out["ok"] is True
+        assert Path(out["target_dir"]).resolve() == kit_dir.resolve()
+        assert len(out["starters"]) == 5
+        for slug in ("finaudit-desk", "medreg-check", "iot-telemetry-qc", "biotrial-vault", "robosafe-gate"):
+            assert (kit_dir / "examples" / slug / "app.py").is_file()
+        assert (kit_dir / "docs" / "index.html").is_file()
+        assert (kit_dir / "pyproject.toml").is_file()
+        assert (kit_dir / ".github" / "workflows" / "ci.yml").is_file()
 
 
 def test_track2_cisa_kev_feed_and_cloud_deploy_bundle() -> None:

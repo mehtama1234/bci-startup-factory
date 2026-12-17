@@ -306,7 +306,7 @@ def build_app() -> FactoryAppServer:
         )
         return 200, {"item": updated.to_dict() if hasattr(updated, "to_dict") else str(updated), "audit_valid": ledger.verify_chain(tenant_id=ctx.tenant_id)["valid"]}
 
-    def api_receipt_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_receipt_zip(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
         dhf = build_dhf_readiness_report(
             device_name=STARTUP_META["name"],
@@ -434,7 +434,7 @@ def build_app() -> FactoryAppServer:
             physics_params=STARTUP_META["default_physics_params"],
         )
 
-    def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         docs = {
             "01_physics_safety.json": run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"]),
             "02_signal_simulation_qc.json": simulate_neural_epoch(STARTUP_META["modality"], n_samples=120, inject_artifact=False),
@@ -475,7 +475,7 @@ def build_app() -> FactoryAppServer:
     def api_economics(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, model_bci_unit_economics(STARTUP_META["modality"])
 
-    def api_dossier_html(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_dossier_html(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
         bench = run_modality_benchmark(STARTUP_META["modality"])
         dhf = build_dhf_readiness_report(
@@ -494,27 +494,44 @@ def build_app() -> FactoryAppServer:
         econ = model_bci_unit_economics(STARTUP_META["modality"])
         chain = ledger.verify_chain(tenant_id=ctx.tenant_id)
         doc = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><title>{STARTUP_META['name']} — Printable Signed BCI Dossier</title>
+<html lang="en" data-theme="research-light"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{STARTUP_META['name']} — Printable Signed BCI Dossier</title>
 <style>
-  body {{ font-family: Georgia, serif; max-width: 860px; margin: 28px auto; padding: 0 20px; color: #0f172a; line-height: 1.5; }}
-  .hdr {{ border-bottom: 2px solid #0f172a; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; }}
-  .kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }}
-  .kpi {{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }}
-  .kpi strong {{ display: block; font-size: 20px; color: #0369a1; }}
-  .notice {{ background: #fef3c7; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 13px; margin: 16px 0; }}
-  pre {{ background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 11px; overflow-x: auto; }}
-  @media print {{ .no-print {{ display: none; }} }}
+  :root, [data-theme="research-light"] {{ --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba; --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047; --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8; color-scheme: light; }}
+  [data-theme="research-dark"], [data-theme="dark"] {{ --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e; --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe; --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22; color-scheme: dark; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; line-height: 1.55; }}
+  .sd-bar {{ position: sticky; top: 0; height: 48px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 10px; white-space: nowrap; overflow-x: auto; }}
+  .sd-bar a {{ color: var(--on-espresso); text-decoration: none; font-family: sans-serif; font-size: 13.5px; font-weight: 600; margin-right: 10px; }}
+  .sd-chip {{ min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: monospace; font-size: 12.5px; cursor: pointer; }}
+  .wrap {{ max-width: 880px; margin: 24px auto; padding: 0 20px 44px; }}
+  .hdr {{ border-bottom: 3px double var(--ink); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }}
+  .kpi {{ border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 12px; background: var(--paper); font-size: 13.5px; color: var(--muted); }}
+  .kpi strong {{ display: block; font-family: Fraunces, Georgia, serif; font-size: 22px; color: var(--rust); margin-top: 4px; }}
+  .notice {{ background: var(--hold-wash); border-left: 4px solid var(--hold); border-radius: 4px; padding: 12px 14px; font-size: 13.5px; margin: 16px 0; color: var(--ink); }}
+  .sd-btn {{ min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 4px; font-weight: 600; cursor: pointer; }}
+  pre {{ background: var(--sand); color: var(--ink); border: 1px solid var(--line); padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; }}
+  @media print {{ .no-print, .sd-bar {{ display: none !important; }} body {{ background: #ffffff !important; color: #000000 !important; }} }}
 </style></head><body>
+  <header class="sd-bar no-print">
+    <div><a href="/">Landing</a><a href="/app">Workbench</a><a href="/deck">Deck</a></div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="sd-chip" data-sd-jargon onclick="toggleDossierJargon(this)">Plain words</button>
+      <button type="button" class="sd-chip" id="themeBtn" onclick="toggleDossierTheme()">Warm dark</button>
+      <button type="button" class="sd-chip" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+  <main class="wrap">
   <div class="hdr">
-    <div><h1 style="margin:0;">{STARTUP_META['name']}</h1><div>Modality: <strong>{STARTUP_META['modality']}</strong> · {STARTUP_META['device_class']}</div></div>
-    <button class="no-print" onclick="window.print()" style="padding:8px 14px;cursor:pointer;">Print / Save PDF</button>
+    <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{STARTUP_META['name']}</h1><div style="color:var(--muted);" data-plain="Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}" data-tech="Modality: {STARTUP_META['modality']} · {STARTUP_META['device_class']}">Approach: {STARTUP_META['modality']} · {STARTUP_META['device_class']}</div></div>
+    <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
   <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
   <div class="kpi-grid">
-    <div class="kpi">Physics Gate<strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
-    <div class="kpi">Wolpaw ITR<strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
-    <div class="kpi">Longitudinal ICC(2,1)<strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
-    <div class="kpi">DHF Readiness<strong>{dhf['overall_readiness_pct']}%</strong></div>
+    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{'SAFE' if physics['safe'] else 'BLOCKED'}</strong></div>
+    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{bench['wolpaw_itr']['itr_bits_per_min']} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{bench['longitudinal_icc']['icc_2_1']}</strong></div>
+    <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{dhf['overall_readiness_pct']}%</strong></div>
   </div>
   <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
   <p><strong>Indication:</strong> {STARTUP_META['indication']}<br/>
@@ -529,6 +546,27 @@ def build_app() -> FactoryAppServer:
      <strong>FIH Runway Acceleration:</strong> Saves ~${econ['neuroforge_acceleration']['estimated_capital_saved_m']}M and ~{econ['neuroforge_acceleration']['months_accelerated']} months vs. building from scratch.</p>
   <h3>4. Cryptographic Audit Ledger Provenance</h3>
   <p>SHA-256 Chain Verified: <strong>{chain['valid']}</strong> · Entries Audited: <strong>{chain.get('checked', 0)}</strong></p>
+  </main>
+  <script>
+    var tech = false;
+    function setT(t) {{
+      var n = (t === 'research-dark' || t === 'dark') ? 'research-dark' : 'research-light';
+      document.documentElement.setAttribute('data-theme', n);
+      try {{ localStorage.setItem('sd_theme', n); }} catch (_) {{}}
+      var b = document.getElementById('themeBtn'); if (b) b.textContent = n === 'research-dark' ? 'Paper light' : 'Warm dark';
+    }}
+    function toggleDossierTheme() {{
+      var c = document.documentElement.getAttribute('data-theme');
+      setT(c === 'research-dark' ? 'research-light' : 'research-dark');
+    }}
+    function toggleDossierJargon(btn) {{
+      tech = !tech; btn.textContent = tech ? 'Technical codes' : 'Plain words';
+      document.querySelectorAll('[data-plain][data-tech]').forEach(function (el) {{
+        el.textContent = tech ? el.getAttribute('data-tech') : el.getAttribute('data-plain');
+      }});
+    }}
+    try {{ setT(localStorage.getItem('sd_theme') || 'research-light'); }} catch (_) {{}}
+  </script>
 </body></html>"""
         return RawResponse(status=200, body=doc.encode("utf-8"), content_type="text/html; charset=utf-8")
 

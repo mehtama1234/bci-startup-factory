@@ -4,7 +4,7 @@ const data = fs.mkdtempSync(path.join(os.tmpdir(), 's2s-bci-'));
 module.exports = {
   prefix: '/s2s/',
   servers: {
-    main: p => ({ cmd: ['python3', 'gateway.py'], ready: '/health',
+    main: p => ({ cmd: [process.platform === 'win32' ? 'python' : 'python3', 'gateway.py'], ready: '/health',
                   env: { PORT: String(p.main), NEUROFORGE_RATE_LIMIT_RPM: '100000', SF_DATA_DIR: data, SF_LAUNCH_APPS_DIR: path.join(data, 'apps') } }),
   },
   statePages: list => ['', list.startups[0].sheet],

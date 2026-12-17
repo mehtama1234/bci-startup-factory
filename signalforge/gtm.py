@@ -554,7 +554,7 @@ def build_landing_html(
     </div>
 
     <div class="sf-boundary">
-      <strong>What this page does not show:</strong> {s_charter}
+      <strong>What this page does not show (Truth-in-Evidence Charter):</strong> {s_charter}
     </div>
   </main>
 
@@ -609,7 +609,7 @@ def build_deck_html(
     for num, title, lead, foot, visual in slides:
         tag = "h1" if num == "01" else "h2"
         slide_divs.append(
-            f"""      <article class="sf-card sf-slide" data-slide style="display:none;min-height:380px;padding:34px 36px;">
+            f"""      <article class="sf-card sf-slide" data-slide="{int(num)}" style="display:none;min-height:380px;padding:34px 36px;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double var(--sf-border);padding-bottom:14px;margin-bottom:22px;">
           <span class="sf-eyebrow">{s_name} · Slide {num} / 12</span>
           <span style="font-family:var(--sf-serif);font-size:clamp(2.5rem,1.5rem + 3vw,4.5rem);line-height:1;color:var(--sf-accent);font-weight:400;">{num}</span>
@@ -625,7 +625,7 @@ def build_deck_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{s_name} — 12-Slide Editorial Deck</title>
+  <title>{s_name} — 12-Slide Investor Pitch Deck</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
   <script defer src="/ui/signal-desk.js"></script>
   <style>@media print {{ .sf-slide {{ display:block !important; page-break-after:always; margin-bottom:24px; }} }}</style>

@@ -92,10 +92,17 @@
   }
 
   function initEditorialChrome() {
-    /* Law 1: Live Plain Words <-> Technical Codes toggle + Law 6: Warm Dark Mode toggle */
+    /* Law 1: Live Plain Words <-> Technical Codes toggle + Law 6: Warm Dark Mode (research-dark / research-light) toggle */
     let techMode = false;
-    const savedTheme = (() => { try { return localStorage.getItem("sf_theme") || "light"; } catch (_) { return "light"; } })();
-    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    const savedTheme = (() => {
+      try { return localStorage.getItem("sd_theme") || localStorage.getItem("sf_theme") || "research-light"; }
+      catch (_) { return "research-light"; }
+    })();
+    if (savedTheme === "research-dark" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "research-dark");
+    } else if (!document.documentElement.getAttribute("data-theme")) {
+      document.documentElement.setAttribute("data-theme", "research-light");
+    }
 
     document.querySelectorAll("[data-sf-toggle-jargon]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -108,18 +115,19 @@
     });
 
     document.querySelectorAll("[data-sf-toggle-theme]").forEach(btn => {
-      btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Paper light" : "Warm dark";
+      const curTheme = document.documentElement.getAttribute("data-theme");
+      const isCurrentlyDark = curTheme === "research-dark" || curTheme === "dark";
+      btn.textContent = isCurrentlyDark ? "Paper light" : "Warm dark";
       btn.addEventListener("click", () => {
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        if (isDark) {
-          document.documentElement.removeAttribute("data-theme");
-          btn.textContent = "Warm dark";
-          try { localStorage.setItem("sf_theme", "light"); } catch (_) {}
-        } else {
-          document.documentElement.setAttribute("data-theme", "dark");
-          btn.textContent = "Paper light";
-          try { localStorage.setItem("sf_theme", "dark"); } catch (_) {}
-        }
+        const cur = document.documentElement.getAttribute("data-theme");
+        const isDark = cur === "research-dark" || cur === "dark";
+        const nextTheme = isDark ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", nextTheme);
+        btn.textContent = nextTheme === "research-dark" ? "Paper light" : "Warm dark";
+        try {
+          localStorage.setItem("sd_theme", nextTheme);
+          localStorage.setItem("sf_theme", nextTheme === "research-dark" ? "dark" : "light");
+        } catch (_) {}
       });
     });
 

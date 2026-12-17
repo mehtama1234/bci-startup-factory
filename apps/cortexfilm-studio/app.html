@@ -1,228 +1,359 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CortexFilm Studio — Live BCI Signal Desk Workbench</title>
   <style>
-    :root { --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5; --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0; --accent: #9a4a22; --danger: #7c2d23; --danger-soft: #f2e4e0; }
-    body { font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }
-    .card h3 { font-family: "Newsreader", Georgia, serif; font-size: 19px; }
-    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-alt); color: var(--accent); border: 1px solid var(--border); }
-    .status-ok { background: #e6f2ec; color: #166534; border-color: #86efac; }
-    .status-block { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
-    button { background: var(--accent); color: #fbf7f0; border: 0; padding: 8px 13px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 8px; margin-top: 8px; font-size: 12.5px; }
-    button.danger { background: var(--danger); color: #fbf7f0; }
-    button.ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
-    textarea { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; min-height: 92px; }
-    pre { background: var(--surface-alt); padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; font-size: 12px; max-height: 240px; color: var(--ink); }
-    canvas { width: 100%; height: 190px; background: #1c1815; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 10px; }
-    .hitl-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12px; }
-    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    :root, [data-theme="research-light"] {
+      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
+      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
+      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
+      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      color-scheme: light;
+    }
+    [data-theme="research-dark"], [data-theme="dark"] {
+      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
+      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
+      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
+      --selected-fill: #573f31; --selected-line: #e3b98f;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
+    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .sd-bar::-webkit-scrollbar { display: none; }
+    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
+    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
+    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
+    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
+    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
+    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
+    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
+    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
+    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
+    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
+    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
+    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
+    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
+    .sd-boundary strong { color: var(--ink); }
+    @media print {
+      .sd-bar, .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; }
+    .card.conflict { border: 3px double var(--hold); background: var(--hold-wash); }
+    .card h3 { font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }
+    textarea { width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }
+    canvas { width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }
+    pre { background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }
+    .hitl-row { border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong style="font-family:Georgia,serif;font-size:18px;">CortexFilm Studio</strong> · Signal Desk BCI Workbench (ecog)</div>
-    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/dataroom.zip">14-Doc Data Room .zip</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/">CortexFilm Studio <em>Workbench</em></a>
+    <nav class="sd-nav">
+      <a href="/">Landing</a>
+      <a href="/app" aria-current="page">Workbench</a>
+      <a href="/deck">10-Slide Deck</a>
+      <a href="/dossier">Printable Dossier</a>
+      <a href="/api/dataroom.zip">14-Doc Data Room</a>
+      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+    </nav>
+    <div class="sd-tools">
+      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-chip" data-sd-print>Print</button>
+    </div>
   </header>
-  <div class="wrap">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">1. Pre-Flight Biophysical Safety Gate</h3>
-        <span id="phys-pill" class="status-pill">READY</span>
+  <main class="wrap">
+    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive ecog Cutaway</h2>
+        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
       </div>
-      <canvas id="cortex-canvas" width="440" height="190"></canvas>
-      <p style="font-size:12px;color:#9fb0d4;margin:8px 0 4px;">Edit modality parameters (JSON) or test hard-block:</p>
-      <textarea id="phys-params">{
+      <div class="sd-cutaway-grid">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
+          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
+          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+        </div>
+        <div>
+          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
+            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+          </label>
+          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
+          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
+          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
+            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="grid">
+      <div class="card" id="phys-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
+          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
+        </div>
+        <canvas id="cortex-canvas" width="440" height="190"></canvas>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
+        <textarea id="phys-params">{
   "film_thickness_um": 12.0,
   "electrode_diameter_um": 50.0,
   "site_pitch_um": 400.0
 }</textarea>
-      <div>
-        <button onclick="runPhysics(false)">Evaluate Parameters</button>
-        <button class="danger" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+        </div>
+        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
       </div>
-      <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-    </div>
 
-    <div class="card">
-      <h3>2. Clinician HITL Sign-Off Queue</h3>
-      <p style="font-size:13px;color:#9fb0d4;">Blocked physics runs &amp; high-drift PCCP holds route here for qualified sign-off logged to SHA-256 AuditLedger.</p>
-      <button class="ghost" onclick="loadHitl()">Refresh HITL Queue</button>
-      <div id="hitl-list">No pending HITL items yet. Trigger an unsafe block or high-drift PCCP update to test.</div>
-    </div>
-
-    <div class="card">
-      <h3>3. Live Neural Oscilloscope, Signal QC &amp; PCCP</h3>
-      <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
-      <div>
-        <button onclick="simWave(false)">Simulate Clean Epoch</button>
-        <button class="danger" onclick="simWave(true)">Inject Artifact Burst</button>
-        <button class="ghost" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-        <button class="danger" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+      <div class="card">
+        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
+        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
+        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
+        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
       </div>
-      <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-    </div>
 
-    <div class="card">
-      <h3>4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP</h3>
-      <p style="font-size:13px;color:#9fb0d4;">Live regulatory readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; EFS statistical power.</p>
-      <button onclick="loadDHF()">DHF Readiness</button>
-      <button class="ghost" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-      <button class="ghost" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-      <button class="ghost" onclick="loadIP()">IP / FTO White-Space</button>
-      <button class="ghost" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-      <button class="ghost" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-      <button class="ghost" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-      <pre id="out-dhf">Loading regulatory readiness...</pre>
+      <div class="card">
+        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
+        <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
+          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+        </div>
+        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
+      </div>
+
+      <div class="card">
+        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
+        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
+          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
+          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
+          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
+          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
+          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
+          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
+        </div>
+        <pre id="out-dhf">Loading regulatory readiness...</pre>
+      </div>
     </div>
-  </div>
+    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
+  </main>
   <script>
-    function drawCortex(safeState) {
-      const c = document.getElementById('cortex-canvas');
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-      const color = safeState === null ? '#38bdf8' : (safeState ? '#34d399' : '#f87171');
-      // Draw MNI-152 axial cortical silhouette
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(220, 22); ctx.lineTo(220, 168);
-      ctx.strokeStyle = '#1e293b'; ctx.stroke();
-      // Target node + acoustic/optical/electrode field rings
-      const tx = 165, ty = 78;
-      for (let r = 14; r <= 42; r += 14) {
-        ctx.beginPath();
-        ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.55 - r * 0.008;
-        ctx.stroke();
+    (function () {
+      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
+      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
+      function getTheme() {
+        try {
+          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (v === "research-dark" || v === "dark") return "research-dark";
+        } catch (_) {}
+        return "research-light";
       }
-      ctx.globalAlpha = 1.0;
-      ctx.fillStyle = color;
+      function setTheme(t) {
+        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
+        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
+      }
+      function setJargon(isTech) {
+        techMode = Boolean(isTech);
+        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
+        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
+          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
+        });
+      }
+      function renderCutaway(root) {
+        var svg = root.querySelector("[data-sd-cutaway-svg]");
+        var info = root.querySelector("[data-sd-cutaway-info]");
+        var slider = root.querySelector("[data-sd-explode]");
+        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
+        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+        if (svg) {
+          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+          LAYERS.forEach(function (L, idx) {
+            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
+            var n = Number(L.n), active = n === sel;
+            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
+            var stroke = active ? "var(--rust)" : "var(--ink)";
+            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+          });
+          svg.innerHTML = out.join("");
+          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
+            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
+          });
+        }
+        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
+        if (info) {
+          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
+          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
+        }
+      }
+      setTheme(getTheme());
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var c = document.documentElement.getAttribute("data-theme");
+          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
+        });
+      });
+      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
+      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
+        renderCutaway(root);
+        var sl = root.querySelector("[data-sd-explode]");
+        if (sl) sl.addEventListener("input", function () {
+          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
+        });
+        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
+          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
+        });
+        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
+        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
+        if (fb) fb.addEventListener("click", function () {
+          root.classList.add("is-conflict");
+          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
+          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+        });
+        if (rb) rb.addEventListener("click", function () {
+          root.classList.remove("is-conflict");
+          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
+          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+        });
+      });
+    })();
+    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
+    function getCols() {
+      var cs = getComputedStyle(document.documentElement);
+      return {
+        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
+        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
+        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
+        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
+        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
+      };
+    }
+    function drawCortex(safeState) {
+      lastSafeState = safeState;
+      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
+      ctx.clearRect(0, 0, c.width, c.height);
+      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
+      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
+      var tx = 165, ty = 78;
+      for (var r = 14; r <= 42; r += 14) {
+        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
       ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '12px monospace';
+      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
       ctx.fillText('MNI-152 Target · Modality: ecog', 14, 20);
       ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'GATE: HARD-BLOCKED -> HITL'), 14, 178);
+      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
     }
+    window.onSdThemeChange = function () {
+      drawCortex(lastSafeState);
+      if (lastSamples) drawWave(lastSamples, lastWaveOk);
+    };
     drawCortex(null);
 
     async function runPhysics(unsafe) {
-      let payload = {};
+      var payload = {};
       if (unsafe) {
         payload = { current_ua: 900, pulse_width_us: 800, biphasic_balanced: false, free_field_pnp_mpa: 12.0, duty_cycle_pct: 60.0, laser_power_mw_cm2: 450, dna_sequence: "ATGYNNCCGG", film_thickness_um: 65.0, nir_irradiance_mw_mm2: 25.0, channels: 8192, bias_current_ua: 15.0 };
       } else {
         try { payload = JSON.parse(document.getElementById('phys-params').value); } catch (e) { payload = {}; }
       }
-      const r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-      const data = await r.json();
-      const safe = data.result && data.result.safe === true;
-      const pill = document.getElementById('phys-pill');
-      pill.textContent = safe ? 'SAFE' : 'BLOCKED';
-      pill.className = 'status-pill ' + (safe ? 'status-ok' : 'status-block');
+      var r = await fetch('/api/physics/evaluate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+      var data = await r.json();
+      var safe = data.result && data.result.safe === true;
+      var pill = document.getElementById('phys-pill');
+      var card = document.getElementById('phys-card');
+      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
+      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
+      if (card) card.className = safe ? 'card' : 'card conflict';
       drawCortex(safe);
       document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }
 
     function drawWave(samples, passed) {
-      const c = document.getElementById('wave-canvas');
-      if (!c) return;
-      const ctx = c.getContext('2d');
+      lastSamples = samples; lastWaveOk = passed;
+      var c = document.getElementById('wave-canvas'); if (!c) return;
+      var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? '#38bdf8' : '#f87171';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const maxv = Math.max(1.5, ...samples.map(Math.abs));
-      samples.forEach((v, i) => {
-        const x = (i / Math.max(1, samples.length - 1)) * c.width;
-        const y = c.height / 2 - (v / maxv) * (c.height * 0.42);
+      ctx.strokeStyle = passed ? cols.rust : cols.hold;
+      ctx.lineWidth = 2; ctx.beginPath();
+      var maxv = Math.max(1.5, ...samples.map(Math.abs));
+      samples.forEach(function (v, i) {
+        var x = (i / Math.max(1, samples.length - 1)) * c.width;
+        var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
     }
 
     async function simWave(injectArtifact) {
-      const r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
-      const data = await r.json();
+      var r = await fetch('/api/signals/simulate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ inject_artifact: injectArtifact }) });
+      var data = await r.json();
       drawWave(data.samples || [], data.qc && data.qc.passed);
       document.getElementById('out-pccp').textContent = JSON.stringify({ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }, null, 2);
     }
-
-    async function runQC() {
-      const r = await fetch('/api/signals/qc', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
     async function runPCCP(drift, reg) {
-      const r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
+      var r = await fetch('/api/decoders/pccp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ drift_zscore: drift, safety_regressions: reg }) });
       document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
       loadHitl();
     }
-
     async function loadHitl() {
-      const r = await fetch('/api/hitl');
-      const data = await r.json();
-      const items = data.items || [];
-      const box = document.getElementById('hitl-list');
-      if (!items.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b;">Queue empty.</p>'; return; }
-      box.innerHTML = items.slice(0, 6).map(it => `
-        <div class="hitl-row">
-          <div><strong>${it.title}</strong> <span class="status-pill">${it.status}</span></div>
-          <div style="color:#94a3b8;margin:4px 0;">${it.summary}</div>
-          ${it.status === 'pending' ? `<button onclick="decideHitl('${it.item_id}','approved')">Approve</button><button class="danger" onclick="decideHitl('${it.item_id}','rejected')">Reject</button>` : ''}
-        </div>`).join('');
+      var r = await fetch('/api/hitl');
+      var data = await r.json();
+      var items = data.items || [];
+      var box = document.getElementById('hitl-list');
+      if (!items.length) { box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }
+      box.innerHTML = items.slice(0, 6).map(function (it) { return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\'' + it.item_id + '\',\'approved\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\'' + it.item_id + '\',\'rejected\')">Reject</button></div>' : '') + '</div>'; }).join('');
     }
-
     async function decideHitl(id, status) {
       await fetch('/api/hitl/decide', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }) });
       loadHitl();
     }
-
-    async function loadDHF() {
-      const r = await fetch('/api/regulatory/dhf');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadQSub() {
-      const r = await fetch('/api/regulatory/qsub');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadEcon() {
-      const r = await fetch('/api/economics/model');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadIP() {
-      const r = await fetch('/api/ip/fto');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadSupply() {
-      const r = await fetch('/api/ops/supply-chain');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadSec() {
-      const r = await fetch('/api/security/524b');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
-    async function loadHiring() {
-      const r = await fetch('/api/org/hiring-plan');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }
-
+    async function loadDHF() { var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadQSub() { var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadEcon() { var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadIP() { var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadSupply() { var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadSec() { var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
+    async function loadHiring() { var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }
     loadDHF();
     loadHitl();
   </script>

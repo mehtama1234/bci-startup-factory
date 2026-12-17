@@ -1,99 +1,128 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroForge OS — Rotatable 3D Architectural Cranial &amp; Implant Scale Model</title>
+  <title>NeuroForge OS — Rotatable 3D Cranial &amp; Implant Architectural Scale Model</title>
+  <link rel="stylesheet" href="/sd-kit/tokens.css" />
+  <link rel="stylesheet" href="/sd-kit/fonts.css" />
+  <link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="/ux-kit/sd-gateway.css" />
+  <script defer src="/ux-kit/sd-gateway.js"></script>
   <style>
-    :root {
-      --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5;
-      --ink: #2b2622; --ink-muted: #5a5047; --border: #d8cfc0;
-      --accent: #9a4a22; --danger: #7c2d23; --danger-soft: #f2e4e0;
-      --serif: "Newsreader", Georgia, serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    @layer sd.page {
+      .m3d-wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 52px; }
+      .m3d-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; }
+      @media (max-width: 900px) { .m3d-grid { grid-template-columns: 1fr; } }
+      .m3d-card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; }
+      .m3d-card.conflict { border: 4px double var(--hold); background: var(--hold-wash); }
+      .m3d-canvas { width: 100%; height: 440px; background: var(--sand); border: 1px solid var(--line); border-radius: 6px; display: block; cursor: grab; }
+      .m3d-canvas:active { cursor: grabbing; }
+      .row { margin: 12px 0; }
+      .row label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; font-family: var(--font-label, sans-serif); }
+      .row input[type=range] { width: 100%; accent-color: var(--rust); }
+      .m3d-pre { background: var(--sand); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-family: var(--font-mono, monospace); font-size: 12px; max-height: 190px; overflow: auto; color: var(--ink); }
     }
-    [data-theme="dark"] {
-      --bg: #1c1815; --surface: #26211d; --surface-alt: #322b25;
-      --ink: #f3ede2; --ink-muted: #c9bfb2; --border: #463a32;
-      --accent: #c96b3b; --danger: #df8478; --danger-soft: #35211e;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
-    .topbar {
-      height: 48px; padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; white-space: nowrap; overflow-x: auto;
-    }
-    .topbar a { color: var(--ink-muted); text-decoration: none; font-weight: 600; margin-right: 14px; }
-    .topbar button { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 22px 22px 52px; }
-    h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; margin: 4px 0 12px; }
-    h1 em { font-style: italic; color: var(--accent); }
-    .grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .card.conflict { border: 4px double var(--danger); background: var(--danger-soft); }
-    canvas { width: 100%; height: 440px; background: #ede6d8; border: 1px solid var(--border); border-radius: 10px; display: block; cursor: grab; }
-    canvas:active { cursor: grabbing; }
-    .row { margin: 12px 0; }
-    .row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .row input[type=range] { width: 100%; accent-color: var(--accent); }
-    .btn { background: var(--accent); color: #fbf7f0; border: 0; border-radius: 8px; padding: 8px 13px; font-weight: 600; cursor: pointer; font-size: 12.5px; margin-right: 6px; margin-top: 6px; }
-    .btn-ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
-    .btn-fail { background: var(--danger); color: #fbf7f0; }
-    pre { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11.5px; max-height: 190px; overflow: auto; }
   </style>
 </head>
-<body>
-  <div class="topbar">
-    <div>
-      <strong style="font-family:var(--serif);font-size:16px;margin-right:16px;">NeuroForge OS</strong>
-      <a href="/">Landing</a>
-      <a href="/bci-ops/interactive-lab">2.5D Cutaway</a>
-      <a href="/signal-desk">Signal Desk</a>
-      <a href="/whitepaper">White Paper</a>
+<body class="sd-gw-upgraded">
+  <header class="sd-gw-bar sd-gw-no-print" aria-label="Signal Desk navigation">
+    <a class="sd-gw-brand" href="/">Signal Desk <em>NeuroForge</em></a>
+    <nav class="sd-gw-nav" aria-label="Primary">
+      <a class="sd-gw-link" href="/">Portal</a>
+      <a class="sd-gw-link" href="/signal-desk-app/">Signal Desk App</a>
+      <a class="sd-gw-link" href="/bci-ops/3d-model" aria-current="page">3D Model</a>
+      <a class="sd-gw-link" href="/bci-ops/interactive-lab">Cutaway Lab</a>
+      <a class="sd-gw-link" href="/deck">Deck</a>
+      <a class="sd-gw-link" href="/whitepaper">White Paper</a>
+    </nav>
+    <div class="sd-gw-tools">
+      <button type="button" class="sd-gw-btn" onclick="resetView()">Reset 3D Orbit</button>
+      <button type="button" class="sd-gw-btn" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-gw-btn" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-gw-btn" data-sd-print>Print</button>
+      <button type="button" class="sd-gw-btn" data-sd-help aria-label="Visual state key">?</button>
     </div>
-    <div>
-      <button onclick="resetView()">Reset 3D Orbit</button>
-      <button onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Theme</button>
-    </div>
-  </div>
+  </header>
 
-  <div class="wrap">
-    <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;color:var(--accent);">Zero-CDN Warm Basswood 3D · Drag to Orbit 360&deg; · Live Vascular Clearance</div>
-    <h1>Rotatable 3D Cranial &amp; Implant <em>Architectural Scale Model</em></h1>
+  <main class="m3d-wrap">
+    <section class="sd-gw-intro">
+      <div class="sd-gw-intro__top">
+        <div>
+          <p class="sd-gw-kicker" data-plain="Rotatable 3D Scale Model · Drag to Orbit 360° · Blood-Vessel Clearance" data-tech="Zero-CDN Warm Basswood 3D · Drag to Orbit 360° · Live Vascular Clearance">Rotatable 3D Scale Model · Drag to Orbit 360° · Blood-Vessel Clearance</p>
+          <h1 class="sd-gw-title" data-plain="Rotatable 3D Cranial &amp; Implant <em>Architectural Scale Model</em>" data-tech="Rotatable 3D Cranial &amp; Implant (MNI-152 Trajectory)">Rotatable 3D Cranial &amp; Implant <em>Architectural Scale Model</em></h1>
+          <p class="sd-gw-summary" data-plain="Drag the skull model to check surgical clearance around major blood vessels, slice depth layers, or test a collision." data-tech="Orbit 3D MNI-152 cranial model, adjust axial cutaway depth, and test vascular corridor collision rules via bci_plan_surgical_trajectory.">Drag the skull model to check surgical clearance around major blood vessels, slice depth layers, or test a collision.</p>
+        </div>
+        <span class="sd-gw-state sd-gw-state--verified">3D CORRIDOR CHECK</span>
+      </div>
+    </section>
 
-    <div class="grid">
-      <div class="card">
-        <canvas id="scene3d" width="760" height="440"></canvas>
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);margin-top:8px;">
-          <span>Drag canvas to orbit 360&deg; · Warm daylight projection</span>
+    <div class="m3d-grid" style="margin-bottom:18px;">
+      <div class="m3d-card">
+        <canvas id="scene3d" class="m3d-canvas" width="760" height="440"></canvas>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px;">
+          <span>Drag canvas to orbit 360&deg; · Warm architectural projection</span>
           <span id="orbit-readout">Yaw 32&deg; · Pitch 22&deg;</span>
         </div>
       </div>
 
-      <div class="card" id="ctrl-card">
-        <h3 style="font-family:var(--serif);margin:0 0 8px;font-size:20px;">Live 3D Trajectory &amp; Slice Controls</h3>
+      <div class="m3d-card" id="ctrl-card">
+        <h2 style="font-family:var(--font-display, Fraunces, Georgia, serif);margin:0 0 8px;font-size:20px;">Live 3D Trajectory &amp; Slice Controls</h2>
         <div class="row">
-          <label><span>Axial Cutaway Slice</span><span id="v-slice">100%</span></label>
+          <label><span data-plain="Horizontal skull slice" data-tech="Axial Cutaway Slice">Horizontal skull slice</span><span id="v-slice">100%</span></label>
           <input id="sl-slice" type="range" min="35" max="100" value="100" oninput="render3D()" />
         </div>
         <div class="row">
-          <label><span>Vascular Clearance Margin (mm)</span><span id="v-clr">2.4 mm</span></label>
+          <label><span data-plain="Safe distance from blood vessel (mm)" data-tech="Vascular Clearance Margin (mm)">Safe distance from blood vessel (mm)</span><span id="v-clr">2.4 mm</span></label>
           <input id="sl-clr" type="range" min="5" max="45" value="24" oninput="checkTrajectory()" />
         </div>
         <div class="row">
-          <label><span>Focal Field Radius (mm)</span><span id="v-rad">12 mm</span></label>
+          <label><span data-plain="Signal reach radius (mm)" data-tech="Focal Field Radius (mm)">Signal reach radius (mm)</span><span id="v-rad">12 mm</span></label>
           <input id="sl-rad" type="range" min="6" max="28" value="12" oninput="render3D()" />
         </div>
-        <div>
-          <button class="btn btn-fail" onclick="injectCollision()">Test Vascular Collision (&lt; 1.5 mm)</button>
-          <button class="btn btn-ghost" onclick="safeNominal()">Reset Safe Corridor</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="sd-gw-action sd-gw-action--fail" onclick="injectCollision()">Test Vascular Collision (&lt; 1.5 mm)</button>
+          <button type="button" class="sd-gw-action" onclick="safeNominal()">Reset Safe Corridor</button>
         </div>
-        <pre id="traj-out" style="margin-top:12px;">Verifying 3D MNI-152 trajectory...</pre>
+        <pre id="traj-out" class="m3d-pre" style="margin-top:12px;">Verifying 3D MNI-152 trajectory...</pre>
       </div>
     </div>
-  </div>
+
+    <section class="sd-gw-cutaway" data-sd-cutaway data-sd-modality="intracortical" data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed: tissue warming exceeds 2.0 C limit. Output blocked.">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-family:var(--font-display, Fraunces, Georgia, serif);font-size:21px;">Interactive Cranial Layer Cutaway</h2>
+        <span class="sd-gw-state sd-gw-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+      </div>
+      <div class="sd-gw-cutaway__grid">
+        <div class="sd-gw-cutaway__svgwrap">
+          <svg class="sd-gw-cutaway__svg" viewBox="0 0 540 270" role="img" aria-label="Interactive BCI cutaway layers" data-sd-cutaway-svg></svg>
+          <div class="sd-gw-pins">
+            <button type="button" class="sd-gw-pin" data-sd-pin="1"><span class="sd-gw-pin__num">1</span><span>Outer skin &amp; wireless coil</span></button>
+            <button type="button" class="sd-gw-pin" data-sd-pin="2"><span class="sd-gw-pin__num">2</span><span>Flush skull bone pocket</span></button>
+            <button type="button" class="sd-gw-pin" data-sd-pin="3"><span class="sd-gw-pin__num">3</span><span>Protective fluid cushion</span></button>
+            <button type="button" class="sd-gw-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-gw-pin__num">4</span><span>Flexible electrode threads</span></button>
+            <button type="button" class="sd-gw-pin" data-sd-pin="5"><span class="sd-gw-pin__num">5</span><span>Movement nerve layer</span></button>
+          </div>
+        </div>
+        <div>
+          <label style="display:flex;justify-content:space-between;font-family:var(--font-label, sans-serif);font-weight:600;margin-bottom:6px;">
+            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+          </label>
+          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
+          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
+          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="sd-gw-action sd-gw-action--fail" data-sd-test-failure>Test a failure</button>
+            <button type="button" class="sd-gw-action" data-sd-reset-safe>Reset safe defaults</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sd-gw-boundary" aria-label="What this does not show">
+      <strong>What this does not show:</strong> This architectural scale model illustrates geometric corridor margins only — clinical neurosurgical planning requires patient MRI/CT angiography and licensed neurosurgeon sign-off.
+    </aside>
+  </main>
 
   <script>
     let yaw = 0.56, pitch = 0.38, dragging = false, lastX = 0, lastY = 0, trajSafe = true;
@@ -136,6 +165,13 @@
     }
 
     function render3D() {
+      const cs = getComputedStyle(document.documentElement);
+      const inkCol = cs.getPropertyValue('--ink').trim() || '#2b2622';
+      const muteCol = cs.getPropertyValue('--muted').trim() || '#5a5047';
+      const rustCol = cs.getPropertyValue('--rust').trim() || '#9a4a22';
+      const holdCol = cs.getPropertyValue('--hold').trim() || '#8b2e1f';
+      const gridCol = cs.getPropertyValue('--line').trim() || '#d9cdba';
+
       const slicePct = Number(document.getElementById('sl-slice').value);
       const focalR = Number(document.getElementById('sl-rad').value);
       document.getElementById('v-slice').textContent = slicePct + '%';
@@ -144,26 +180,23 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Base studio architectural plinth grid
       for (let g = -140; g <= 140; g += 35) {
         const p1 = proj(g, 115, -140), p2 = proj(g, 115, 140);
         const p3 = proj(-140, 115, g), p4 = proj(140, 115, g);
-        ctx.strokeStyle = 'rgba(43,38,34,0.12)'; ctx.lineWidth = 1;
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
       }
 
-      // Cranial outer shell & inner cortical latitude rings (sliced by slicePct)
       const maxRing = Math.floor(8 * (slicePct / 100));
       for (let i = -3; i <= maxRing - 3; i++) {
         const t = i / 5.5;
         const r = Math.sqrt(Math.max(0.05, 1 - t * t));
-        drawEllipseRing(125 * r, 145 * r, -i * 19, '#2b2622', 1.4, null);
-        drawEllipseRing(102 * r, 118 * r, -i * 19 + 4, '#5a5047', 1.0, [4, 4]);
+        drawEllipseRing(125 * r, 145 * r, -i * 19, inkCol, 1.4, null);
+        drawEllipseRing(102 * r, 118 * r, -i * 19 + 4, muteCol, 1.0, [4, 4]);
       }
 
-      // Superior sagittal sinus (vascular corridor line)
-      ctx.strokeStyle = trajSafe ? '#5a5047' : '#7c2d23';
+      ctx.strokeStyle = trajSafe ? muteCol : holdCol;
       ctx.lineWidth = trajSafe ? 2.2 : 3.5;
       ctx.beginPath();
       for (let s = -100; s <= 100; s += 10) {
@@ -172,41 +205,47 @@
       }
       ctx.stroke();
 
-      // Recessed titanium implant canister + focal field sphere at M1 hand knob
       const target = proj(-38, -56, -12);
       const entry = proj(-58, -110, -18);
-      ctx.strokeStyle = trajSafe ? '#9a4a22' : '#7c2d23';
+      ctx.strokeStyle = trajSafe ? rustCol : holdCol;
       ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(entry.x, entry.y); ctx.lineTo(target.x, target.y); ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(target.x, target.y, focalR * 1.4 * target.s, 0, Math.PI * 2);
-      ctx.fillStyle = trajSafe ? 'rgba(154,74,34,0.22)' : 'rgba(124,45,35,0.34)';
+      ctx.fillStyle = trajSafe ? 'rgba(154,74,34,0.22)' : 'rgba(139,46,31,0.34)';
       ctx.fill();
-      ctx.strokeStyle = trajSafe ? '#9a4a22' : '#7c2d23';
+      ctx.strokeStyle = trajSafe ? rustCol : holdCol;
       ctx.lineWidth = trajSafe ? 2 : 3;
       ctx.stroke();
 
-      ctx.fillStyle = '#2b2622'; ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillStyle = inkCol; ctx.font = 'bold 13px sans-serif';
       ctx.fillText(trajSafe ? 'M1 Hand Knob · Clear Corridor' : 'CONFLICT · VASCULAR COLLISION', target.x + 14, target.y - 6);
     }
 
     async function checkTrajectory() {
       const clr = Number(document.getElementById('sl-clr').value) / 10.0;
       document.getElementById('v-clr').textContent = clr.toFixed(1) + ' mm';
-      const r = await fetch('/mcp/call', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ tool: 'bci_plan_surgical_trajectory', arguments: { modality: 'intracortical', target_region: 'M1_HAND_KNOB', vascular_clearance_mm: clr } })
-      });
-      const d = (await r.json()).result;
-      trajSafe = d.safe === true;
-      document.getElementById('ctrl-card').className = trajSafe ? 'card' : 'card conflict';
-      document.getElementById('traj-out').textContent = JSON.stringify(d, null, 2);
+      try {
+        const r = await fetch('/mcp/call', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ tool: 'bci_plan_surgical_trajectory', arguments: { modality: 'intracortical', target_region: 'M1_HAND_KNOB', vascular_clearance_mm: clr } })
+        });
+        const d = (await r.json()).result;
+        trajSafe = d.safe === true;
+        document.getElementById('ctrl-card').className = trajSafe ? 'm3d-card' : 'm3d-card conflict';
+        document.getElementById('traj-out').textContent = JSON.stringify(d, null, 2);
+      } catch (err) {
+        trajSafe = clr >= 1.5;
+        document.getElementById('ctrl-card').className = trajSafe ? 'm3d-card' : 'm3d-card conflict';
+        document.getElementById('traj-out').textContent = JSON.stringify({ offline_preview: true, vascular_clearance_mm: clr, safe: trajSafe }, null, 2);
+      }
       render3D();
     }
     function injectCollision() { document.getElementById('sl-clr').value = 8; checkTrajectory(); }
     function safeNominal() { document.getElementById('sl-clr').value = 24; checkTrajectory(); }
     function resetView() { yaw = 0.56; pitch = 0.38; render3D(); }
+    new MutationObserver(() => render3D()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     checkTrajectory();
   </script>
 </body>

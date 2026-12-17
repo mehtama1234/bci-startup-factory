@@ -451,7 +451,7 @@ def build_app() -> FactoryAppServer:
         )
         return 200, {{"item": updated.to_dict() if hasattr(updated, "to_dict") else str(updated), "audit_valid": ledger.verify_chain(tenant_id=ctx.tenant_id)["valid"]}}
 
-    def api_receipt_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_receipt_zip(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
         dhf = build_dhf_readiness_report(
             device_name=STARTUP_META["name"],
@@ -579,7 +579,7 @@ def build_app() -> FactoryAppServer:
             physics_params=STARTUP_META["default_physics_params"],
         )
 
-    def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_dataroom_zip(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         docs = {{
             "01_physics_safety.json": run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"]),
             "02_signal_simulation_qc.json": simulate_neural_epoch(STARTUP_META["modality"], n_samples=120, inject_artifact=False),
@@ -620,7 +620,7 @@ def build_app() -> FactoryAppServer:
     def api_economics(_body: Dict[str, Any], _ctx: Any, _q: Any):
         return 200, model_bci_unit_economics(STARTUP_META["modality"])
 
-    def api_dossier_html(_body: Dict[str, Any], ctx: Any, _q: Any) -> RawResponse:
+    def api_dossier_html(_body: Dict[str, Any], ctx: Any, _q: Any, **_kwargs: Any) -> RawResponse:
         physics = run_modality_physics(STARTUP_META["modality"], STARTUP_META["default_physics_params"])
         bench = run_modality_benchmark(STARTUP_META["modality"])
         dhf = build_dhf_readiness_report(
@@ -639,27 +639,44 @@ def build_app() -> FactoryAppServer:
         econ = model_bci_unit_economics(STARTUP_META["modality"])
         chain = ledger.verify_chain(tenant_id=ctx.tenant_id)
         doc = f\"\"\"<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><title>{{STARTUP_META['name']}} — Printable Signed BCI Dossier</title>
+<html lang="en" data-theme="research-light"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{{STARTUP_META['name']}} — Printable Signed BCI Dossier</title>
 <style>
-  body {{{{ font-family: Georgia, serif; max-width: 860px; margin: 28px auto; padding: 0 20px; color: #0f172a; line-height: 1.5; }}}}
-  .hdr {{{{ border-bottom: 2px solid #0f172a; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; }}}}
-  .kpi-grid {{{{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }}}}
-  .kpi {{{{ border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }}}}
-  .kpi strong {{{{ display: block; font-size: 20px; color: #0369a1; }}}}
-  .notice {{{{ background: #fef3c7; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 13px; margin: 16px 0; }}}}
-  pre {{{{ background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 11px; overflow-x: auto; }}}}
-  @media print {{{{ .no-print {{{{ display: none; }}}} }}}}
+  :root, [data-theme="research-light"] {{{{ --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba; --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047; --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8; color-scheme: light; }}}}
+  [data-theme="research-dark"], [data-theme="dark"] {{{{ --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e; --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe; --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22; color-scheme: dark; }}}}
+  * {{{{ box-sizing: border-box; }}}}
+  body {{{{ margin: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; line-height: 1.55; }}}}
+  .sd-bar {{{{ position: sticky; top: 0; height: 48px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 10px; white-space: nowrap; overflow-x: auto; }}}}
+  .sd-bar a {{{{ color: var(--on-espresso); text-decoration: none; font-family: sans-serif; font-size: 13.5px; font-weight: 600; margin-right: 10px; }}}}
+  .sd-chip {{{{ min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: monospace; font-size: 12.5px; cursor: pointer; }}}}
+  .wrap {{{{ max-width: 880px; margin: 24px auto; padding: 0 20px 44px; }}}}
+  .hdr {{{{ border-bottom: 3px double var(--ink); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }}}}
+  .kpi-grid {{{{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }}}}
+  .kpi {{{{ border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 12px; background: var(--paper); font-size: 13.5px; color: var(--muted); }}}}
+  .kpi strong {{{{ display: block; font-family: Fraunces, Georgia, serif; font-size: 22px; color: var(--rust); margin-top: 4px; }}}}
+  .notice {{{{ background: var(--hold-wash); border-left: 4px solid var(--hold); border-radius: 4px; padding: 12px 14px; font-size: 13.5px; margin: 16px 0; color: var(--ink); }}}}
+  .sd-btn {{{{ min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 4px; font-weight: 600; cursor: pointer; }}}}
+  pre {{{{ background: var(--sand); color: var(--ink); border: 1px solid var(--line); padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; }}}}
+  @media print {{{{ .no-print, .sd-bar {{{{ display: none !important; }}}} body {{{{ background: #ffffff !important; color: #000000 !important; }}}} }}}}
 </style></head><body>
+  <header class="sd-bar no-print">
+    <div><a href="/">Landing</a><a href="/app">Workbench</a><a href="/deck">Deck</a></div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="sd-chip" data-sd-jargon onclick="toggleDossierJargon(this)">Plain words</button>
+      <button type="button" class="sd-chip" id="themeBtn" onclick="toggleDossierTheme()">Warm dark</button>
+      <button type="button" class="sd-chip" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+  <main class="wrap">
   <div class="hdr">
-    <div><h1 style="margin:0;">{{STARTUP_META['name']}}</h1><div>Modality: <strong>{{STARTUP_META['modality']}}</strong> · {{STARTUP_META['device_class']}}</div></div>
-    <button class="no-print" onclick="window.print()" style="padding:8px 14px;cursor:pointer;">Print / Save PDF</button>
+    <div><h1 style="margin:0;font-family:Fraunces,Georgia,serif;">{{STARTUP_META['name']}}</h1><div style="color:var(--muted);" data-plain="Approach: {{STARTUP_META['modality']}} · {{STARTUP_META['device_class']}}" data-tech="Modality: {{STARTUP_META['modality']}} · {{STARTUP_META['device_class']}}">Approach: {{STARTUP_META['modality']}} · {{STARTUP_META['device_class']}}</div></div>
+    <button class="sd-btn no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
   <div class="notice"><strong>Truth-in-Evidence Notice:</strong> All biophysical checks, benchmarks, and FDA Q-Sub/DHF drafts in this report are <em>in-silico</em> engineering records — not FDA clearance or clinical efficacy claims.</div>
   <div class="kpi-grid">
-    <div class="kpi">Physics Gate<strong>{{'SAFE' if physics['safe'] else 'BLOCKED'}}</strong></div>
-    <div class="kpi">Wolpaw ITR<strong>{{bench['wolpaw_itr']['itr_bits_per_min']}} b/m</strong></div>
-    <div class="kpi">Longitudinal ICC(2,1)<strong>{{bench['longitudinal_icc']['icc_2_1']}}</strong></div>
-    <div class="kpi">DHF Readiness<strong>{{dhf['overall_readiness_pct']}}%</strong></div>
+    <div class="kpi"><span data-plain="Device Safety Gate" data-tech="Physics Gate">Device Safety Gate</span><strong>{{'SAFE' if physics['safe'] else 'BLOCKED'}}</strong></div>
+    <div class="kpi"><span data-plain="Typing / Control Speed" data-tech="Wolpaw ITR">Typing / Control Speed</span><strong>{{bench['wolpaw_itr']['itr_bits_per_min']}} b/m</strong></div>
+    <div class="kpi"><span data-plain="Repeatability Score" data-tech="Longitudinal ICC(2,1)">Repeatability Score</span><strong>{{bench['longitudinal_icc']['icc_2_1']}}</strong></div>
+    <div class="kpi"><span data-plain="Paperwork Readiness" data-tech="DHF Readiness">Paperwork Readiness</span><strong>{{dhf['overall_readiness_pct']}}%</strong></div>
   </div>
   <h3>1. Clinical Study Design &amp; Statistical Power (FDA Q-Sub Draft)</h3>
   <p><strong>Indication:</strong> {{STARTUP_META['indication']}}<br/>
@@ -674,6 +691,27 @@ def build_app() -> FactoryAppServer:
      <strong>FIH Runway Acceleration:</strong> Saves ~${{econ['neuroforge_acceleration']['estimated_capital_saved_m']}}M and ~{{econ['neuroforge_acceleration']['months_accelerated']}} months vs. building from scratch.</p>
   <h3>4. Cryptographic Audit Ledger Provenance</h3>
   <p>SHA-256 Chain Verified: <strong>{{chain['valid']}}</strong> · Entries Audited: <strong>{{chain.get('checked', 0)}}</strong></p>
+  </main>
+  <script>
+    var tech = false;
+    function setT(t) {{{{
+      var n = (t === 'research-dark' || t === 'dark') ? 'research-dark' : 'research-light';
+      document.documentElement.setAttribute('data-theme', n);
+      try {{{{ localStorage.setItem('sd_theme', n); }}}} catch (_) {{{{}}}}
+      var b = document.getElementById('themeBtn'); if (b) b.textContent = n === 'research-dark' ? 'Paper light' : 'Warm dark';
+    }}}}
+    function toggleDossierTheme() {{{{
+      var c = document.documentElement.getAttribute('data-theme');
+      setT(c === 'research-dark' ? 'research-light' : 'research-dark');
+    }}}}
+    function toggleDossierJargon(btn) {{{{
+      tech = !tech; btn.textContent = tech ? 'Technical codes' : 'Plain words';
+      document.querySelectorAll('[data-plain][data-tech]').forEach(function (el) {{{{
+        el.textContent = tech ? el.getAttribute('data-tech') : el.getAttribute('data-plain');
+      }}}});
+    }}}}
+    try {{{{ setT(localStorage.getItem('sd_theme') || 'research-light'); }}}} catch (_) {{{{}}}}
+  </script>
 </body></html>\"\"\"
         return RawResponse(status=200, body=doc.encode("utf-8"), content_type="text/html; charset=utf-8")
 
@@ -713,6 +751,253 @@ if __name__ == "__main__":
 '''
 
 
+def _modality_cutaway_layers(modality: str) -> List[Dict[str, str]]:
+    m = modality.lower()
+    catalog: Dict[str, List[Dict[str, str]]] = {
+        "intracortical": [
+            {"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."},
+            {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."},
+            {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."},
+            {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."},
+            {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."},
+        ],
+        "ecog": [
+            {"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."},
+            {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."},
+            {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."},
+            {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."},
+            {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."},
+        ],
+        "tfus": [
+            {"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."},
+            {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."},
+            {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."},
+            {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."},
+            {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."},
+        ],
+        "td-fnirs": [
+            {"n": "1", "depth": "0 - 3 mm", "plain": "Wearable laser & photon cap", "tech": "690/850 nm Picosecond Optodes", "why": "Caps skin irradiance below ANSI Z136.1 MPE safety limit."},
+            {"n": "2", "depth": "3 - 6 mm", "plain": "Outer scalp blood layer", "tech": "Superficial Time-Gate Filter", "why": "Separates shallow scalp blood flow from deep brain photons."},
+            {"n": "3", "depth": "6 - 12 mm", "plain": "Skull light scatter path", "tech": "Calvarial Photon Diffusion", "why": "Models 30 mm source-detector time-of-flight path length."},
+            {"n": "4", "depth": "12 - 18 mm", "plain": "Clear fluid window", "tech": "CSF Optical Scattering Layer", "why": "Preserves early vs. late photon arrival moments."},
+            {"n": "5", "depth": "18 - 25 mm", "plain": "Oxygenated brain cortex", "tech": "HbO / HbR Cortical Hemodynamics", "why": "Tracks cortical oxygenation non-invasively for ICU/outpatient care."},
+        ],
+        "endovascular": [
+            {"n": "1", "depth": "0 - 2 mm", "plain": "Jugular entry catheter path", "tech": "Transvenous Delivery Sheath", "why": "Avoids open craniotomy via standard cath-lab venous access."},
+            {"n": "2", "depth": "2 - 6 mm", "plain": "Chest wireless telemetry unit", "tech": "Subclavicular Inductive Hub", "why": "Keeps implant heating <= 2.0 C and links transvenous lead."},
+            {"n": "3", "depth": "6 - 10 mm", "plain": "Superior sagittal sinus wall", "tech": "Dural Venous Sinus Lumen", "why": "Maintains <= 25% lumen obstruction for safe blood drainage."},
+            {"n": "4", "depth": "10 - 12 mm", "plain": "Self-expanding nitinol stent", "tech": "16-Ch PtIr Stent-Electrode", "why": "Endothelializes safely under 180-day DAPT blood-thinner protocol."},
+            {"n": "5", "depth": "12 - 16 mm", "plain": "Adjacent motor cortex", "tech": "Paramedian M1 Recording Zone", "why": "Captures motor intent across the thin venous wall."},
+        ],
+        "retinal": [
+            {"n": "1", "depth": "0 - 2 mm", "plain": "Smart glasses IR projector", "tech": "880 nm Near-IR Optical Link", "why": "Enforces ocular ANSI Z136.1 MPE corneal irradiance limits."},
+            {"n": "2", "depth": "2 - 18 mm", "plain": "Clear eye vitreous path", "tech": "Intraocular Optical Corridor", "why": "Delivers pulsed IR power cleanly to the subretinal chip."},
+            {"n": "3", "depth": "18 - 20 mm", "plain": "Inner retinal nerve network", "tech": "Bipolar & Ganglion Layers", "why": "Receives gentle biphasic photovoltaic current pulses."},
+            {"n": "4", "depth": "20 - 21 mm", "plain": "2 mm solar pixel wafer", "tech": "Subretinal Photovoltaic Array", "why": "Operates wirelessly from IR light without trans-scleral cables."},
+            {"n": "5", "depth": "21 - 24 mm", "plain": "Support choroid blood layer", "tech": "RPE / Choroid Thermal Sink", "why": "Dissipates optical heat so retinal delta-T stays <= 1.5 C."},
+        ],
+        "cmos_afe": [
+            {"n": "1", "depth": "0 - 4 mm", "plain": "Wireless power & clock coil", "tech": "Inductive 13.56 MHz Link", "why": "Balances RF power transfer against tissue SAR limits."},
+            {"n": "2", "depth": "4 - 8 mm", "plain": "22nm low-power silicon die", "tech": "1024-Ch CMOS AFE + INT4 NFM", "why": "Keeps total ASIC power <= 25 mW and noise floor < 4.5 uVrms."},
+            {"n": "3", "depth": "8 - 10 mm", "plain": "Helium-tight ceramic seal", "tech": "MIL-STD-883 Hermetic Package", "why": "Protects active CMOS from moisture over 10-year soak life."},
+            {"n": "4", "depth": "10 - 13 mm", "plain": "AC-coupled probe bus", "tech": "DC-Blocking Isolation Switches", "why": "Limits patient leakage current <= 10 uA (IEC 60601-1 CF)."},
+            {"n": "5", "depth": "13 - 18 mm", "plain": "Connected neural array", "tech": "Cortical Interface Channels", "why": "Compresses spikes 250x on-chip for < 15 ms decoder latency."},
+        ],
+        "biohybrid": [
+            {"n": "1", "depth": "0 - 4 mm", "plain": "Biosafety DNA sequence screen", "tech": "IUPAC Motif Biosecurity Gate", "why": "Blocks unverified or non-standard genetic constructs before build."},
+            {"n": "2", "depth": "4 - 9 mm", "plain": "Acoustic / optical trigger", "tech": "Low-MI Ultrasound Envelope", "why": "Activates gas-vesicle reporters below cavitation collapse threshold."},
+            {"n": "3", "depth": "9 - 12 mm", "plain": "Biocompatible hydrogel scaffold", "tech": "Living Cell Encapsulation Matrix", "why": "Maintains oxygen diffusion and immune isolation at implant boundary."},
+            {"n": "4", "depth": "12 - 15 mm", "plain": "Engineered living neurons", "tech": "Biohybrid Synaptic Interface", "why": "Forms living synaptic bridges without rigid metal micromotion."},
+            {"n": "5", "depth": "15 - 18 mm", "plain": "Host cortical circuit", "tech": "Target Cortical Column", "why": "Monitors ddG stability and acoustic pressure margin fail-closed."},
+        ],
+    }
+    aliases = {
+        "bbb_fus": "tfus",
+        "closed_loop_rns": "intracortical",
+        "wireless_me": "cmos_afe",
+        "rapid_icu_eeg": "td-fnirs",
+        "directional_dbs": "intracortical",
+        "bioelectronic_vns": "ecog",
+    }
+    key = aliases.get(m, m)
+    return catalog.get(key, catalog["intracortical"])
+
+
+def _shared_standalone_styles() -> str:
+    return """    :root, [data-theme="research-light"] {
+      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
+      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
+      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
+      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      color-scheme: light;
+    }
+    [data-theme="research-dark"], [data-theme="dark"] {
+      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
+      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
+      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
+      --selected-fill: #573f31; --selected-line: #e3b98f;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
+    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .sd-bar::-webkit-scrollbar { display: none; }
+    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
+    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
+    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
+    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
+    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
+    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
+    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
+    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
+    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
+    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
+    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
+    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
+    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
+    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
+    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
+    .sd-boundary strong { color: var(--ink); }
+    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media print {
+      .sd-bar, .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
+      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+    }"""
+
+
+def _shared_standalone_script(layers: List[Dict[str, str]]) -> str:
+    layers_json = json.dumps(layers)
+    return f"""    (function () {{
+      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
+      var LAYERS = {layers_json};
+      function getTheme() {{
+        try {{
+          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (v === "research-dark" || v === "dark") return "research-dark";
+        }} catch (_) {{}}
+        return "research-light";
+      }}
+      function setTheme(t) {{
+        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+        document.documentElement.setAttribute("data-theme", next);
+        try {{ localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); }} catch (_) {{}}
+        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {{ b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; }});
+        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
+      }}
+      function setJargon(isTech) {{
+        techMode = Boolean(isTech);
+        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) {{ b.textContent = techMode ? "Technical codes" : "Plain words"; }});
+        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {{
+          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
+        }});
+      }}
+      function renderCutaway(root) {{
+        var svg = root.querySelector("[data-sd-cutaway-svg]");
+        var info = root.querySelector("[data-sd-cutaway-info]");
+        var slider = root.querySelector("[data-sd-explode]");
+        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
+        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+        if (svg) {{
+          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+          LAYERS.forEach(function (L, idx) {{
+            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
+            var n = Number(L.n), active = n === sel;
+            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
+            var stroke = active ? "var(--rust)" : "var(--ink)";
+            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+          }});
+          svg.innerHTML = out.join("");
+          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {{
+            g.addEventListener("click", function () {{ root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); }});
+          }});
+        }}
+        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {{ b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); }});
+        if (info) {{
+          var picked = LAYERS.find(function (l) {{ return Number(l.n) === sel; }}) || LAYERS[0];
+          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
+        }}
+      }}
+      setTheme(getTheme());
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {{
+        b.addEventListener("click", function () {{
+          var c = document.documentElement.getAttribute("data-theme");
+          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
+        }});
+      }});
+      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) {{ b.addEventListener("click", function () {{ setJargon(!techMode); }}); }});
+      document.querySelectorAll("[data-sd-print]").forEach(function (b) {{ b.addEventListener("click", function () {{ window.print(); }}); }});
+      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {{
+        renderCutaway(root);
+        var sl = root.querySelector("[data-sd-explode]");
+        if (sl) sl.addEventListener("input", function () {{
+          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
+        }});
+        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {{
+          b.addEventListener("click", function () {{ root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); }});
+        }});
+        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
+        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
+        if (fb) fb.addEventListener("click", function () {{
+          root.classList.add("is-conflict");
+          if (badge) {{ badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }}
+          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
+        }});
+        if (rb) rb.addEventListener("click", function () {{
+          root.classList.remove("is-conflict");
+          if (badge) {{ badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }}
+          if (msg) msg.textContent = "All layers verified within physical safety limits.";
+        }});
+      }});
+    }})();"""
+
+
+def _render_cutaway_markup(modality: str, title: str = "Interactive Hardware &amp; Anatomical Cutaway") -> str:
+    layers = _modality_cutaway_layers(modality)
+    pins = "".join(
+        f'<button type="button" class="sd-pin" data-sd-pin="{html.escape(L["n"])}" aria-pressed="{"true" if L["n"] == "4" else "false"}">'
+        f'<span class="sd-pin-num">{html.escape(L["n"])}</span><span>{html.escape(L["plain"])}</span></button>'
+        for L in layers
+    )
+    return f"""    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for {html.escape(modality)}: hardware interlock halted output.">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">{title}</h2>
+        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+      </div>
+      <div class="sd-cutaway-grid">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
+          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive {html.escape(modality)} cutaway" data-sd-cutaway-svg></svg>
+          <div class="sd-pins">{pins}</div>
+        </div>
+        <div>
+          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
+            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+          </label>
+          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
+          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
+          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
+            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+
 def _render_landing_html(spec: Dict[str, Any]) -> str:
     name = html.escape(spec["name"])
     tagline = html.escape(spec["tagline"])
@@ -720,51 +1005,75 @@ def _render_landing_html(spec: Dict[str, Any]) -> str:
     device_class = html.escape(spec["device_class"])
     nfm = html.escape(spec.get("nfm_id", "NDT3"))
     moat = html.escape(spec["moat"])
+    layers = _modality_cutaway_layers(spec["modality"])
+    cutaway_html = _render_cutaway_markup(spec["modality"], f"{name} · Interactive {modality} Cutaway")
+    extra_plate = ""
+    if spec.get("slug") == "venolink-stent":
+        extra_plate = """
+    <figure style="margin:0 0 18px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;">
+      <img src="/assets/venolink_stent_25d.jpg" alt="VenoLink Stent-16 2.5D architectural cutaway of endovascular nitinol stent-electrode array in the superior sagittal sinus" style="width:100%;display:block;max-height:420px;object-fit:cover;" />
+      <figcaption style="padding:11px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);"><strong>Plate IV — Endovascular Architecture:</strong> 16-channel Pt-Ir nitinol stent-electrode deployed transvenously into the superior sagittal sinus (zero open craniotomy, &le;25% lumen obstruction gate, 180-day DAPT endothelialization).</figcaption>
+    </figure>"""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{name} — NeuroForge OS BCI Startup</title>
-  <link rel="stylesheet" href="/ux-kit/tokens.css" />
   <style>
-    :root {{ --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5; --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0; --accent: #9a4a22; --accent-strong: #7b3919; --danger: #7c2d23; --danger-soft: #f2e4e0; }}
-    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; }}
-    .wrap {{ max-width: 980px; margin: 0 auto; padding: 48px 24px; }}
-    .badge {{ display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--accent-strong); font-size: 12px; font-weight: 700; margin-right: 8px; }}
-    .hero h1 {{ font-family: "Newsreader", Georgia, serif; font-size: 42px; font-weight: 600; margin: 16px 0 10px; }}
-    .hero p {{ font-size: 17.5px; color: var(--ink-muted); max-width: 720px; line-height: 1.55; }}
-    .cta {{ display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }}
-    .btn {{ padding: 11px 18px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 14px; }}
-    .btn-primary {{ background: var(--accent); color: #fbf7f0; }}
-    .btn-ghost {{ border: 1px solid var(--border); background: var(--surface); color: var(--ink); }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 34px; }}
-    .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }}
-    .card h3 {{ font-family: "Newsreader", Georgia, serif; margin-top: 0; font-size: 20px; }}
-    .notice {{ margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: var(--danger-soft); border-left: 4px solid var(--danger); font-size: 13px; color: var(--ink); }}
+{_shared_standalone_styles()}
+    .wrap {{ max-width: 1020px; margin: 0 auto; padding: 24px 20px 56px; }}
+    .hero {{ background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 24px; margin-bottom: 18px; }}
+    .badge {{ display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line); color: var(--rust); font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }}
+    .hero h1 {{ font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; margin: 10px 0 8px; color: var(--ink); }}
+    .hero p {{ font-size: 16.5px; color: var(--muted); max-width: 72ch; margin: 0 0 16px; }}
+    .cta {{ display: flex; gap: 10px; flex-wrap: wrap; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }}
+    .card {{ background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 6px; padding: 18px; }}
+    .card h3 {{ font-family: Fraunces, Georgia, serif; margin: 0 0 8px; font-size: 19px; color: var(--ink); }}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
-      <span class="badge">Modality: {modality}</span>
-      <span class="badge">Regulatory: {device_class}</span>
-      <span class="badge">NFM: {nfm}</span>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/">{name} <em>Signal Desk</em></a>
+    <nav class="sd-nav">
+      <a href="/" aria-current="page">Overview</a>
+      <a href="/app">Live Workbench</a>
+      <a href="/deck">10-Slide Deck</a>
+      <a href="/dossier">Printable Dossier</a>
+    </nav>
+    <div class="sd-tools">
+      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-chip" data-sd-print>Print</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge" data-plain="Approach: {modality}" data-tech="Modality: {modality}">Approach: {modality}</span>
+      <span class="badge" data-plain="Path: {device_class}" data-tech="Regulatory: {device_class}">Path: {device_class}</span>
+      <span class="badge" data-plain="Model: {nfm}" data-tech="NFM: {nfm}">Model: {nfm}</span>
       <h1>{name}</h1>
       <p>{tagline}</p>
       <div class="cta">
-        <a class="btn btn-primary" href="/app">Open Live BCI Workbench</a>
-        <a class="btn btn-ghost" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
-        <a class="btn btn-ghost" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
+        <a class="sd-btn sd-btn-primary" href="/app">Open Live BCI Workbench</a>
+        <a class="sd-btn" href="/deck">View 10-Slide Investor &amp; FDA Deck</a>
+        <a class="sd-btn" href="/dossier">Printable Signed Dossier</a>
+        <a class="sd-btn" href="/api/regulatory/receipt.zip">Download Signed .zip Receipt</a>
       </div>
-    </div>
+    </section>
+{extra_plate}
+{cutaway_html}
     <div class="grid">
-      <div class="card"><h3>20% Custom Domain Moat</h3><p>{moat}</p></div>
-      <div class="card"><h3>Fail-Closed Physics Gate</h3><p>Every stimulation, acoustic, optical, thermal, or DNA construct check runs deterministic biophysical validation before execution.</p></div>
-      <div class="card"><h3>FDA PCCP &amp; 21 CFR 820 DHF</h3><p>Shadow-mode neural decoder parity, drift abstention, clinician HITL sign-off, and tamper-evident SHA-256/HMAC audit trails.</p></div>
+      <div class="card"><h3 data-plain="What makes this device unique" data-tech="20% Custom Domain Moat">What makes this device unique</h3><p style="margin:0;color:var(--muted);">{moat}</p></div>
+      <div class="card"><h3 data-plain="Automatic Safety Gate" data-tech="Fail-Closed Physics Gate">Automatic Safety Gate</h3><p style="margin:0;color:var(--muted);">Every stimulation, acoustic, optical, thermal, or DNA check runs deterministic safety verification before execution.</p></div>
+      <div class="card"><h3 data-plain="Audit Log &amp; Human Review" data-tech="FDA PCCP &amp; 21 CFR 820 DHF">Audit Log &amp; Human Review</h3><p style="margin:0;color:var(--muted);">Shadow-mode decoder checks, safe abstention on drift, clinician sign-off, and tamper-evident SHA-256 receipts.</p></div>
     </div>
-    <div class="notice"><strong>Truth-in-Evidence Notice:</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications, not FDA clearance or clinical trial efficacy claims.</div>
-  </div>
+    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> Physics calculations, decoder benchmarks, and DHF drafts shown here are <em>in-silico</em> engineering verifications — not FDA clearance or clinical trial efficacy claims.</aside>
+  </main>
+  <script>
+{_shared_standalone_script(layers)}
+  </script>
 </body>
 </html>
 """
@@ -774,227 +1083,204 @@ def _render_app_html(spec: Dict[str, Any]) -> str:
     name = html.escape(spec["name"])
     modality = html.escape(spec["modality"])
     default_params_json = json.dumps(spec.get("default_physics_params", {}), indent=2)
+    layers = _modality_cutaway_layers(spec["modality"])
+    cutaway_html = _render_cutaway_markup(spec["modality"], f"Interactive {modality} Cutaway")
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{name} — Live BCI Signal Desk Workbench</title>
   <style>
-    :root {{ --bg: #f3ede2; --surface: #fbf7f0; --surface-alt: #ece4d5; --ink: #2b2622; --ink-muted: #5a4b41; --border: #d8cfc0; --accent: #9a4a22; --danger: #7c2d23; --danger-soft: #f2e4e0; }}
-    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }}
-    header {{ display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }}
-    .wrap {{ max-width: 1220px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }}
-    .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }}
-    .card h3 {{ font-family: "Newsreader", Georgia, serif; font-size: 19px; }}
-    .status-pill {{ display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-alt); color: var(--accent); border: 1px solid var(--border); }}
-    .status-ok {{ background: #e6f2ec; color: #166534; border-color: #86efac; }}
-    .status-block {{ background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }}
-    button {{ background: var(--accent); color: #fbf7f0; border: 0; padding: 8px 13px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 8px; margin-top: 8px; font-size: 12.5px; }}
-    button.danger {{ background: var(--danger); color: #fbf7f0; }}
-    button.ghost {{ background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }}
-    textarea {{ width: 100%; box-sizing: border-box; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; min-height: 92px; }}
-    pre {{ background: var(--surface-alt); padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; font-size: 12px; max-height: 240px; color: var(--ink); }}
-    canvas {{ width: 100%; height: 190px; background: #1c1815; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 10px; }}
-    .hitl-row {{ background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 12px; }}
-    a {{ color: var(--accent); text-decoration: none; font-weight: 600; }}
+{_shared_standalone_styles()}
+    .wrap {{ max-width: 1200px; margin: 0 auto; padding: 20px 20px 48px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }}
+    .card {{ background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; }}
+    .card.conflict {{ border: 3px double var(--hold); background: var(--hold-wash); }}
+    .card h3 {{ font-family: Fraunces, Georgia, serif; font-size: 20px; margin: 0 0 8px; }}
+    textarea {{ width: 100%; min-height: 96px; background: var(--page); color: var(--ink); border: 1px solid var(--control-border); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 13px; }}
+    canvas {{ width: 100%; height: 190px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; display: block; margin: 10px 0; }}
+    pre {{ background: var(--sand); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; }}
+    .hitl-row {{ border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 10px; margin-top: 8px; background: var(--page); font-size: 13.5px; }}
+    .btn-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }}
   </style>
 </head>
 <body>
-  <header>
-    <div><strong style="font-family:Georgia,serif;font-size:18px;">{name}</strong> · Signal Desk BCI Workbench ({modality})</div>
-    <div><a href="/">Landing</a> · <a href="/deck">10-Slide Deck</a> · <a href="/dossier">Printable Dossier</a> · <a href="/api/dataroom.zip">14-Doc Data Room .zip</a> · <a href="/api/regulatory/receipt.zip">Signed .zip Receipt</a></div>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/">{name} <em>Workbench</em></a>
+    <nav class="sd-nav">
+      <a href="/">Landing</a>
+      <a href="/app" aria-current="page">Workbench</a>
+      <a href="/deck">10-Slide Deck</a>
+      <a href="/dossier">Printable Dossier</a>
+      <a href="/api/dataroom.zip">14-Doc Data Room</a>
+      <a href="/api/regulatory/receipt.zip">Signed .zip</a>
+    </nav>
+    <div class="sd-tools">
+      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-chip" data-sd-print>Print</button>
+    </div>
   </header>
-  <div class="wrap">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">1. Pre-Flight Biophysical Safety Gate</h3>
-        <span id="phys-pill" class="status-pill">READY</span>
+  <main class="wrap">
+{cutaway_html}
+    <div class="grid">
+      <div class="card" id="phys-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;" data-plain="1. Device Safety Check" data-tech="1. Pre-Flight Biophysical Safety Gate">1. Device Safety Check</h3>
+          <span id="phys-pill" class="sd-state sd-state--verified">READY</span>
+        </div>
+        <canvas id="cortex-canvas" width="440" height="190"></canvas>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0;" data-plain="Edit device settings or test an unsafe value:" data-tech="Edit modality parameters (JSON) or test hard-block:">Edit device settings or test an unsafe value:</p>
+        <textarea id="phys-params">{default_params_json}</textarea>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="runPhysics(false)">Evaluate Parameters</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+        </div>
+        <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
       </div>
-      <canvas id="cortex-canvas" width="440" height="190"></canvas>
-      <p style="font-size:12px;color:#9fb0d4;margin:8px 0 4px;">Edit modality parameters (JSON) or test hard-block:</p>
-      <textarea id="phys-params">{default_params_json}</textarea>
-      <div>
-        <button onclick="runPhysics(false)">Evaluate Parameters</button>
-        <button class="danger" onclick="runPhysics(true)">Test Unsafe Hard-Block</button>
+
+      <div class="card">
+        <h3 data-plain="2. Specialist Review Queue" data-tech="2. Clinician HITL Sign-Off Queue">2. Specialist Review Queue</h3>
+        <p style="font-size:13.5px;color:var(--muted);">Blocked safety runs and high-drift decoder holds route here for licensed human sign-off logged to the SHA-256 ledger.</p>
+        <button type="button" class="sd-btn" onclick="loadHitl()">Refresh HITL Queue</button>
+        <div id="hitl-list" style="margin-top:8px;">No pending review items yet. Trigger an unsafe block or high-drift update to test.</div>
       </div>
-      <pre id="out-physics">Click Evaluate to run fail-closed biophysical safety gate...</pre>
-    </div>
 
-    <div class="card">
-      <h3>2. Clinician HITL Sign-Off Queue</h3>
-      <p style="font-size:13px;color:#9fb0d4;">Blocked physics runs &amp; high-drift PCCP holds route here for qualified sign-off logged to SHA-256 AuditLedger.</p>
-      <button class="ghost" onclick="loadHitl()">Refresh HITL Queue</button>
-      <div id="hitl-list">No pending HITL items yet. Trigger an unsafe block or high-drift PCCP update to test.</div>
-    </div>
-
-    <div class="card">
-      <h3>3. Live Neural Oscilloscope, Signal QC &amp; PCCP</h3>
-      <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
-      <div>
-        <button onclick="simWave(false)">Simulate Clean Epoch</button>
-        <button class="danger" onclick="simWave(true)">Inject Artifact Burst</button>
-        <button class="ghost" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
-        <button class="danger" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+      <div class="card">
+        <h3 data-plain="3. Live Brain Signal &amp; Drift Guard" data-tech="3. Live Neural Oscilloscope, Signal QC &amp; PCCP">3. Live Brain Signal &amp; Drift Guard</h3>
+        <canvas id="wave-canvas" width="440" height="120" style="height:120px;"></canvas>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="simWave(false)">Simulate Clean Epoch</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="simWave(true)">Inject Artifact Burst</button>
+          <button type="button" class="sd-btn" onclick="runPCCP(1.1, 0)">PCCP Promote</button>
+          <button type="button" class="sd-btn sd-btn-fail" onclick="runPCCP(4.1, 0)">High Drift (Abstain)</button>
+        </div>
+        <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
       </div>
-      <pre id="out-pccp">Click Simulate Clean Epoch or PCCP to inspect neural stream...</pre>
-    </div>
 
-    <div class="card">
-      <h3>4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP</h3>
-      <p style="font-size:13px;color:#9fb0d4;">Live regulatory readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; EFS statistical power.</p>
-      <button onclick="loadDHF()">DHF Readiness</button>
-      <button class="ghost" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
-      <button class="ghost" onclick="loadEcon()">Unit Economics &amp; CPT</button>
-      <button class="ghost" onclick="loadIP()">IP / FTO White-Space</button>
-      <button class="ghost" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
-      <button class="ghost" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
-      <button class="ghost" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
-      <pre id="out-dhf">Loading regulatory readiness...</pre>
+      <div class="card">
+        <h3 data-plain="4. FDA Paperwork &amp; Unit Economics" data-tech="4. 21 CFR 820 DHF &amp; FDA Q-Sub / Clinical SAP">4. FDA Paperwork &amp; Unit Economics</h3>
+        <p style="font-size:13.5px;color:var(--muted);">Live engineering readiness across FDA 21 CFR 812, ISO 14708-3, ISO 10993-1, IEC 62304 &amp; clinical power sizing.</p>
+        <div class="btn-row">
+          <button type="button" class="sd-btn sd-btn-primary" onclick="loadDHF()">DHF Readiness</button>
+          <button type="button" class="sd-btn" onclick="loadQSub()">FDA Q-Sub &amp; SAP</button>
+          <button type="button" class="sd-btn" onclick="loadEcon()">Unit Economics &amp; CPT</button>
+          <button type="button" class="sd-btn" onclick="loadIP()">IP / FTO White-Space</button>
+          <button type="button" class="sd-btn" onclick="loadSupply()">Cleanroom &amp; GLP CRO</button>
+          <button type="button" class="sd-btn" onclick="loadSec()">FDA 524B Cyber &amp; SBOM</button>
+          <button type="button" class="sd-btn" onclick="loadHiring()">Talent &amp; Hiring Plan</button>
+        </div>
+        <pre id="out-dhf">Loading regulatory readiness...</pre>
+      </div>
     </div>
-  </div>
+    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
+  </main>
   <script>
+{_shared_standalone_script(layers)}
+    var lastSafeState = null, lastSamples = null, lastWaveOk = true;
+    function getCols() {{
+      var cs = getComputedStyle(document.documentElement);
+      return {{
+        ink: cs.getPropertyValue('--ink').trim() || '#2b2622',
+        muted: cs.getPropertyValue('--muted').trim() || '#5a5047',
+        line: cs.getPropertyValue('--control-border').trim() || '#8f7d69',
+        rust: cs.getPropertyValue('--rust').trim() || '#9a4a22',
+        hold: cs.getPropertyValue('--hold').trim() || '#8b2e1f'
+      }};
+    }}
     function drawCortex(safeState) {{
-      const c = document.getElementById('cortex-canvas');
-      const ctx = c.getContext('2d');
+      lastSafeState = safeState;
+      var c = document.getElementById('cortex-canvas'), ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      const color = safeState === null ? '#38bdf8' : (safeState ? '#34d399' : '#f87171');
-      // Draw MNI-152 axial cortical silhouette
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(220, 22); ctx.lineTo(220, 168);
-      ctx.strokeStyle = '#1e293b'; ctx.stroke();
-      // Target node + acoustic/optical/electrode field rings
-      const tx = 165, ty = 78;
-      for (let r = 14; r <= 42; r += 14) {{
-        ctx.beginPath();
-        ctx.arc(tx, ty, r, 0, Math.PI * 2);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.55 - r * 0.008;
-        ctx.stroke();
+      var color = safeState === null ? cols.ink : (safeState ? cols.rust : cols.hold);
+      ctx.strokeStyle = cols.line; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(220, 95, 130, 74, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(220, 22); ctx.lineTo(220, 168); ctx.stroke();
+      var tx = 165, ty = 78;
+      for (var r = 14; r <= 42; r += 14) {{
+        ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.55 - r * 0.008; ctx.stroke();
       }}
-      ctx.globalAlpha = 1.0;
-      ctx.fillStyle = color;
+      ctx.globalAlpha = 1.0; ctx.fillStyle = color;
       ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '12px monospace';
+      ctx.fillStyle = cols.ink; ctx.font = '12px monospace';
       ctx.fillText('MNI-152 Target · Modality: {modality}', 14, 20);
       ctx.fillStyle = color;
-      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'GATE: HARD-BLOCKED -> HITL'), 14, 178);
+      ctx.fillText(safeState === null ? 'STATUS: STANDBY' : (safeState ? 'GATE: SAFE (WITHIN LIMITS)' : 'CONFLICT: HARD-BLOCKED -> HITL'), 14, 178);
     }}
+    window.onSdThemeChange = function () {{
+      drawCortex(lastSafeState);
+      if (lastSamples) drawWave(lastSamples, lastWaveOk);
+    }};
     drawCortex(null);
 
     async function runPhysics(unsafe) {{
-      let payload = {{}};
+      var payload = {{}};
       if (unsafe) {{
         payload = {{ current_ua: 900, pulse_width_us: 800, biphasic_balanced: false, free_field_pnp_mpa: 12.0, duty_cycle_pct: 60.0, laser_power_mw_cm2: 450, dna_sequence: "ATGYNNCCGG", film_thickness_um: 65.0, nir_irradiance_mw_mm2: 25.0, channels: 8192, bias_current_ua: 15.0 }};
       }} else {{
         try {{ payload = JSON.parse(document.getElementById('phys-params').value); }} catch (e) {{ payload = {{}}; }}
       }}
-      const r = await fetch('/api/physics/evaluate', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify(payload) }});
-      const data = await r.json();
-      const safe = data.result && data.result.safe === true;
-      const pill = document.getElementById('phys-pill');
-      pill.textContent = safe ? 'SAFE' : 'BLOCKED';
-      pill.className = 'status-pill ' + (safe ? 'status-ok' : 'status-block');
+      var r = await fetch('/api/physics/evaluate', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify(payload) }});
+      var data = await r.json();
+      var safe = data.result && data.result.safe === true;
+      var pill = document.getElementById('phys-pill');
+      var card = document.getElementById('phys-card');
+      pill.textContent = safe ? 'SAFE · VERIFIED' : 'CONFLICT · BLOCKED';
+      pill.className = 'sd-state ' + (safe ? 'sd-state--verified' : 'sd-state--conflict');
+      if (card) card.className = safe ? 'card' : 'card conflict';
       drawCortex(safe);
       document.getElementById('out-physics').textContent = JSON.stringify(data, null, 2);
       loadHitl();
     }}
 
     function drawWave(samples, passed) {{
-      const c = document.getElementById('wave-canvas');
-      if (!c) return;
-      const ctx = c.getContext('2d');
+      lastSamples = samples; lastWaveOk = passed;
+      var c = document.getElementById('wave-canvas'); if (!c) return;
+      var ctx = c.getContext('2d'), cols = getCols();
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = passed ? '#38bdf8' : '#f87171';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const maxv = Math.max(1.5, ...samples.map(Math.abs));
-      samples.forEach((v, i) => {{
-        const x = (i / Math.max(1, samples.length - 1)) * c.width;
-        const y = c.height / 2 - (v / maxv) * (c.height * 0.42);
+      ctx.strokeStyle = passed ? cols.rust : cols.hold;
+      ctx.lineWidth = 2; ctx.beginPath();
+      var maxv = Math.max(1.5, ...samples.map(Math.abs));
+      samples.forEach(function (v, i) {{
+        var x = (i / Math.max(1, samples.length - 1)) * c.width;
+        var y = c.height / 2 - (v / maxv) * (c.height * 0.42);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }});
       ctx.stroke();
     }}
 
     async function simWave(injectArtifact) {{
-      const r = await fetch('/api/signals/simulate', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ inject_artifact: injectArtifact }}) }});
-      const data = await r.json();
+      var r = await fetch('/api/signals/simulate', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ inject_artifact: injectArtifact }}) }});
+      var data = await r.json();
       drawWave(data.samples || [], data.qc && data.qc.passed);
       document.getElementById('out-pccp').textContent = JSON.stringify({{ snr_db: data.estimated_snr_db, spikes: data.spike_count, qc: data.qc, edge_latency: data.edge_latency }}, null, 2);
     }}
-
-    async function runQC() {{
-      const r = await fetch('/api/signals/qc', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{}}) }});
-      document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
     async function runPCCP(drift, reg) {{
-      const r = await fetch('/api/decoders/pccp', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ drift_zscore: drift, safety_regressions: reg }}) }});
+      var r = await fetch('/api/decoders/pccp', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ drift_zscore: drift, safety_regressions: reg }}) }});
       document.getElementById('out-pccp').textContent = JSON.stringify(await r.json(), null, 2);
       loadHitl();
     }}
-
     async function loadHitl() {{
-      const r = await fetch('/api/hitl');
-      const data = await r.json();
-      const items = data.items || [];
-      const box = document.getElementById('hitl-list');
-      if (!items.length) {{ box.innerHTML = '<p style="font-size:12px;color:#64748b;">Queue empty.</p>'; return; }}
-      box.innerHTML = items.slice(0, 6).map(it => `
-        <div class="hitl-row">
-          <div><strong>${{it.title}}</strong> <span class="status-pill">${{it.status}}</span></div>
-          <div style="color:#94a3b8;margin:4px 0;">${{it.summary}}</div>
-          ${{it.status === 'pending' ? `<button onclick="decideHitl('${{it.item_id}}','approved')">Approve</button><button class="danger" onclick="decideHitl('${{it.item_id}}','rejected')">Reject</button>` : ''}}
-        </div>`).join('');
+      var r = await fetch('/api/hitl');
+      var data = await r.json();
+      var items = data.items || [];
+      var box = document.getElementById('hitl-list');
+      if (!items.length) {{ box.innerHTML = '<p style="font-size:13px;color:var(--muted);">Queue empty.</p>'; return; }}
+      box.innerHTML = items.slice(0, 6).map(function (it) {{ return '<div class="hitl-row"><div><strong>' + it.title + '</strong> <span class="sd-state sd-state--waiting">' + it.status + '</span></div><div style="color:var(--muted);margin:4px 0;">' + it.summary + '</div>' + (it.status === 'pending' ? '<div class="btn-row"><button type="button" class="sd-btn sd-btn-primary" onclick="decideHitl(\\'' + it.item_id + '\\',\\'approved\\')">Approve</button><button type="button" class="sd-btn sd-btn-fail" onclick="decideHitl(\\'' + it.item_id + '\\',\\'rejected\\')">Reject</button></div>' : '') + '</div>'; }}).join('');
     }}
-
     async function decideHitl(id, status) {{
       await fetch('/api/hitl/decide', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ item_id: id, status: status, note: 'Signed via Signal Desk Workbench' }}) }});
       loadHitl();
     }}
-
-    async function loadDHF() {{
-      const r = await fetch('/api/regulatory/dhf');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadQSub() {{
-      const r = await fetch('/api/regulatory/qsub');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadEcon() {{
-      const r = await fetch('/api/economics/model');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadIP() {{
-      const r = await fetch('/api/ip/fto');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadSupply() {{
-      const r = await fetch('/api/ops/supply-chain');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadSec() {{
-      const r = await fetch('/api/security/524b');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
-    async function loadHiring() {{
-      const r = await fetch('/api/org/hiring-plan');
-      document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2);
-    }}
-
+    async function loadDHF() {{ var r = await fetch('/api/regulatory/dhf'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadQSub() {{ var r = await fetch('/api/regulatory/qsub'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadEcon() {{ var r = await fetch('/api/economics/model'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadIP() {{ var r = await fetch('/api/ip/fto'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadSupply() {{ var r = await fetch('/api/ops/supply-chain'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadSec() {{ var r = await fetch('/api/security/524b'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
+    async function loadHiring() {{ var r = await fetch('/api/org/hiring-plan'); document.getElementById('out-dhf').textContent = JSON.stringify(await r.json(), null, 2); }}
     loadDHF();
     loadHitl();
   </script>
@@ -1010,6 +1296,8 @@ def _render_deck_html(spec: Dict[str, Any]) -> str:
     moat = html.escape(spec["moat"])
     device_class = html.escape(spec["device_class"])
     indication = html.escape(spec.get("indication", "Severe neurological restoration"))
+    layers = _modality_cutaway_layers(spec["modality"])
+    cutaway_html = _render_cutaway_markup(spec["modality"], f"{name} · Interactive {modality} Layer Cutaway")
     slides = [
         (f"{name}", f"{tagline} ({modality} · {device_class})"),
         ("1. Clinical Need", f"Target indication: {indication}. Current standard of care lacks high-bandwidth, durable neural interfaces."),
@@ -1023,22 +1311,87 @@ def _render_deck_html(spec: Dict[str, Any]) -> str:
         ("9. Honest Boundaries & Next Milestones", "In-silico verifications ready today; next gates are bench V&V, GLP preclinical histology, and IRB first-in-human EFS."),
     ]
     slide_divs = "\n".join(
-        f'<section class="slide"><h2>{html.escape(t)}</h2><p>{html.escape(b)}</p></section>' for t, b in slides
+        f'<section class="slide{" active" if i == 0 else ""}" data-slide="{i+1}">'
+        f'<div class="slide-kicker">Slide {i+1} of {len(slides)} · {name}</div>'
+        f'<h2>{html.escape(t)}</h2><p>{html.escape(b)}</p>'
+        + (cutaway_html if i == 3 else "")
+        + f'<div class="slide-num">{i+1:02d} / {len(slides):02d}</div></section>'
+        for i, (t, b) in enumerate(slides)
     )
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{name} — 10-Slide Investor &amp; FDA Q-Sub Deck</title>
   <style>
-    body {{ font-family: "Inter", system-ui, -apple-system, sans-serif; margin: 0; background: #f3ede2; color: #2b2622; padding: 28px; }}
-    .slide {{ max-width: 960px; aspect-ratio: 16/9; margin: 0 auto 24px; background: #fbf7f0; border: 1px solid #d8cfc0; border-radius: 14px; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 16px rgba(43,38,34,0.06); page-break-after: always; }}
-    h2 {{ font-family: "Newsreader", Georgia, serif; font-size: 34px; color: #9a4a22; margin: 0 0 16px; font-weight: 600; }}
-    p {{ font-size: 19px; line-height: 1.55; color: #5a4b41; }}
+{_shared_standalone_styles()}
+    .deck-wrap {{ max-width: 1020px; margin: 0 auto; padding: 20px 20px 56px; }}
+    .deck-ctl {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }}
+    .slide {{ display: none; aspect-ratio: 16/9; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 36px 42px; margin-bottom: 20px; flex-direction: column; justify-content: center; position: relative; }}
+    .slide.active {{ display: flex; }}
+    .slide[data-slide="4"] {{ aspect-ratio: auto; min-height: 460px; }}
+    .slide-kicker {{ font-family: ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); font-weight: 700; margin-bottom: 8px; }}
+    .slide h2 {{ font-family: Fraunces, Georgia, serif; font-size: clamp(24px, 3vw, 34px); color: var(--ink); margin: 0 0 12px; font-weight: 600; }}
+    .slide p {{ font-size: 18px; line-height: 1.55; color: var(--muted); max-width: 68ch; margin: 0 0 14px; }}
+    .slide-num {{ position: absolute; bottom: 14px; right: 20px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }}
+    @media print {{
+      @page {{ size: landscape; margin: 0.35in; }}
+      .deck-ctl {{ display: none !important; }}
+      .deck-wrap {{ padding: 0; max-width: none; }}
+      .slide {{ display: flex !important; aspect-ratio: 16/9; break-after: page; page-break-after: always; margin: 0 0 12px 0; background: #fbf7f0 !important; color: #2b2622 !important; }}
+    }}
   </style>
 </head>
-<body>{slide_divs}</body>
+<body>
+  <header class="sd-bar no-print">
+    <a class="sd-brand" href="/">{name} <em>10-Slide Deck</em></a>
+    <nav class="sd-nav">
+      <a href="/">Landing</a>
+      <a href="/app">Workbench</a>
+      <a href="/deck" aria-current="page">10-Slide Deck</a>
+      <a href="/dossier">Printable Dossier</a>
+    </nav>
+    <div class="sd-tools">
+      <button type="button" class="sd-chip" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-chip" data-sd-print>Print Slides</button>
+    </div>
+  </header>
+  <main class="deck-wrap">
+    <div class="deck-ctl no-print">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="sd-btn" onclick="stepSlide(-1)">&larr; Prev</button>
+        <span id="slideCounter" class="sd-state sd-state--verified">1 / {len(slides)}</span>
+        <button type="button" class="sd-btn sd-btn-primary" onclick="stepSlide(1)">Next &rarr;</button>
+        <button type="button" class="sd-btn" onclick="toggleAllSlides(this)">Show All Slides</button>
+      </div>
+      <button type="button" class="sd-btn" data-sd-print>Print 16:9 PDF</button>
+    </div>
+{slide_divs}
+    <aside class="sd-boundary"><strong>Truth-in-Evidence Notice:</strong> All safety bounds, benchmarks, and regulatory milestones in this deck are <em>in-silico</em> engineering outputs — not FDA clearance or clinical efficacy proof.</aside>
+  </main>
+  <script>
+{_shared_standalone_script(layers)}
+    var slides = Array.from(document.querySelectorAll('.slide')), curIdx = 0, showAll = false;
+    function showSlide(n) {{
+      curIdx = (n + slides.length) % slides.length;
+      if (!showAll) slides.forEach(function (s, i) {{ s.classList.toggle('active', i === curIdx); }});
+      document.getElementById('slideCounter').textContent = (curIdx + 1) + ' / ' + slides.length;
+    }}
+    function stepSlide(d) {{ showSlide(curIdx + d); }}
+    function toggleAllSlides(btn) {{
+      showAll = !showAll;
+      slides.forEach(function (s, i) {{ s.classList.toggle('active', showAll || i === curIdx); }});
+      btn.textContent = showAll ? 'Single Slide View' : 'Show All Slides';
+    }}
+    document.addEventListener('keydown', function (e) {{
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {{}}).tagName)) return;
+      if (e.key === 'ArrowRight') stepSlide(1);
+      if (e.key === 'ArrowLeft') stepSlide(-1);
+    }});
+  </script>
+</body>
 </html>
 """
 

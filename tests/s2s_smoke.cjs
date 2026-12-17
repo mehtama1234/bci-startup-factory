@@ -4,12 +4,66 @@
 // Needs Node and the Playwright package (require('playwright')); the browser must already be installed.
 'use strict';
 const { spawn } = require('child_process');
+const fs = require('fs');
 const net = require('net');
+const os = require('os');
 const path = require('path');
-const { chromium } = require('playwright');
 const CFG = require('./s2s_smoke.config.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
+function loadPlaywright() {
+  try {
+    return require('playwright');
+  } catch (err) {
+    const fallback = path.resolve(ROOT, '../signal-desk-ui/node_modules/playwright');
+    if (fs.existsSync(fallback)) return require(fallback);
+    throw err;
+  }
+}
+const { chromium } = loadPlaywright();
+
+function findChromiumExecutable() {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH && fs.existsSync(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH)) {
+    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  }
+  const cacheDir = process.platform === 'win32'
+    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'ms-playwright')
+    : path.join(os.homedir(), '.cache', 'ms-playwright');
+  if (!fs.existsSync(cacheDir)) return null;
+  const dirs = fs.readdirSync(cacheDir).sort().reverse();
+  const relCandidates = process.platform === 'win32'
+    ? [
+        path.join('chrome-headless-shell-win64', 'chrome-headless-shell.exe'),
+        path.join('chrome-win64', 'chrome.exe'),
+        path.join('chrome-win', 'chrome.exe'),
+      ]
+    : [
+        path.join('chrome-headless-shell-linux64', 'chrome-headless-shell'),
+        path.join('chrome-linux64', 'chrome'),
+        path.join('chrome-linux', 'chrome'),
+      ];
+  for (const prefix of ['chromium_headless_shell-', 'chromium-']) {
+    for (const d of dirs) {
+      if (!d.startsWith(prefix)) continue;
+      for (const rel of relCandidates) {
+        const exe = path.join(cacheDir, d, rel);
+        if (fs.existsSync(exe)) return exe;
+      }
+    }
+  }
+  return null;
+}
+
+async function launchBrowser() {
+  try {
+    return await chromium.launch();
+  } catch (err) {
+    const executablePath = findChromiumExecutable();
+    if (!executablePath) throw err;
+    return await chromium.launch({ executablePath });
+  }
+}
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function freePort() { return new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); }); }
 async function waitFor(url, ms) {
@@ -31,7 +85,7 @@ async function waitFor(url, ms) {
   const base = `http://127.0.0.1:${ports.main}${CFG.prefix}`;
   let failures = 0;
   const fail = (m) => { failures++; console.log('FAIL ' + m); };
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   try {
     const list = await (await fetch(base + 'api/startups.json')).json();
     if (!(list.total > 0) || list.total !== list.startups.length) fail('listing total does not match its rows');

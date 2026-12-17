@@ -1,103 +1,121 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroForge OS — 14-Slide Master Architecture &amp; Vision Deck</title>
+  <title>NeuroForge OS — 12-Slide Master Deck (Expanded 14-Slide Architecture &amp; Vision)</title>
+  <link rel="stylesheet" href="/sd-kit/tokens.css" />
+  <link rel="stylesheet" href="/sd-kit/fonts.css" />
+  <link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="/ux-kit/sd-gateway.css" />
+  <script defer src="/ux-kit/sd-gateway.js"></script>
   <style>
-    :root {
-      --bg: #f3ede2;
-      --surface: #fbf7f0;
-      --surface-alt: #ece4d5;
-      --ink: #2b2622;
-      --ink-muted: #5a4b41;
-      --border: #d8cfc0;
-      --accent: #9a4a22;
-      --accent-strong: #7b3919;
-      --danger: #7c2d23;
-      --danger-soft: #f2e4e0;
-      --serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    @layer sd.page {
+      .deck { padding: 24px 20px 48px; max-width: 1080px; margin: 0 auto; }
+      .slide {
+        aspect-ratio: 16/9; background: var(--paper); border: 1px solid var(--line);
+        border-top: 3px solid var(--ink); border-radius: 6px; padding: 38px 46px; margin-bottom: 24px;
+        display: flex; flex-direction: column; justify-content: center;
+        box-shadow: 0 4px 18px rgba(43,38,34,0.06); page-break-after: always; break-after: page; position: relative;
+      }
+      .slide--cutaway { aspect-ratio: auto; min-height: 540px; }
+      .slide-num { position: absolute; bottom: 14px; right: 22px; font-family: var(--font-mono, monospace); font-size: 12.5px; color: var(--muted); }
+      .kicker { color: var(--rust); font-family: var(--font-label, sans-serif); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+      .slide h1 { font-family: var(--font-display, Fraunces, Georgia, serif); font-size: clamp(28px, 3.4vw, 42px); margin: 0 0 12px; line-height: 1.12; font-weight: 600; color: var(--ink); }
+      .slide h2 { font-family: var(--font-display, Fraunces, Georgia, serif); font-size: clamp(24px, 2.8vw, 32px); margin: 0 0 12px; line-height: 1.18; font-weight: 600; color: var(--ink); }
+      .slide p, .slide li { font-size: 16px; color: var(--muted); line-height: 1.5; margin: 6px 0; }
+      .slide strong { color: var(--ink); }
+      .slide code { font-family: var(--font-mono, monospace); font-size: 13px; background: var(--sand); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+      .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+      .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 12px; }
+      .box { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+      .box b { color: var(--rust); display: block; margin-bottom: 4px; font-size: 15px; }
+      .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+      .stat { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 14px; text-align: center; }
+      .stat b { display: block; font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 30px; color: var(--rust); line-height: 1.1; }
+      .stat span { font-size: 12.5px; color: var(--muted); }
+      .charter { background: var(--hold-wash); border-left: 4px solid var(--hold); padding: 12px 16px; border-radius: 6px; font-size: 14px; color: var(--ink); margin-top: 14px; }
+      @media print {
+        @page { size: landscape; margin: 0.35in; }
+        .deck { padding: 0; max-width: none; }
+        .slide { margin: 0 0 12px 0; border-radius: 0; box-shadow: none; aspect-ratio: 16/9; break-inside: avoid; break-after: page; page-break-after: always; background: #fbf7f0 !important; color: #2b2622 !important; }
+      }
     }
-    [data-theme="dark"] {
-      --bg: #1c1815;
-      --surface: #26201c;
-      --surface-alt: #2f2823;
-      --ink: #f3ede2;
-      --ink-muted: #c9bfb2;
-      --border: #463a32;
-      --accent: #c96b3b;
-      --accent-strong: #d98254;
-      --danger: #df8478;
-      --danger-soft: #35211e;
-    }
-    * { box-sizing: border-box; }
-    body { font-family: var(--sans); margin: 0; background: var(--bg); color: var(--ink); }
-    .topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 13px;
-    }
-    .topbar a { color: var(--accent-strong); text-decoration: none; font-weight: 600; margin-right: 12px; }
-    .topbar button { background: var(--accent); color: #fbf7f0; border: 0; padding: 6px 12px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
-    .topbar button.ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); margin-right: 6px; }
-    .deck { padding: 68px 24px 48px; max-width: 1080px; margin: 0 auto; }
-    .slide {
-      aspect-ratio: 16/9; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 44px 54px; margin-bottom: 28px;
-      display: flex; flex-direction: column; justify-content: center;
-      box-shadow: 0 4px 18px rgba(43,38,34,0.06); page-break-after: always; position: relative;
-    }
-    .slide-num { position: absolute; bottom: 18px; right: 26px; font-family: var(--mono); font-size: 12px; color: var(--ink-muted); }
-    .kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
-    h1 { font-family: var(--serif); font-size: 42px; margin: 0 0 14px; line-height: 1.12; font-weight: 600; }
-    h2 { font-family: var(--serif); font-size: 32px; margin: 0 0 14px; line-height: 1.18; font-weight: 600; }
-    p, li { font-size: 16.5px; color: var(--ink-muted); line-height: 1.5; margin: 6px 0; }
-    strong { color: var(--ink); }
-    code { font-family: var(--mono); font-size: 13px; background: var(--surface-alt); padding: 2px 5px; border-radius: 4px; color: var(--ink); }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
-    .box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
-    .box b { color: var(--accent-strong); display: block; margin-bottom: 5px; font-size: 15px; }
-    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
-    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
-    .stat b { display: block; font-family: var(--serif); font-size: 32px; color: var(--accent); line-height: 1.1; }
-    .stat span { font-size: 12px; color: var(--ink-muted); }
-    .charter { background: var(--danger-soft); border-left: 4px solid var(--danger); padding: 12px 16px; border-radius: 6px; font-size: 14px; color: var(--ink); margin-top: 14px; }
-    @media print { .topbar { display: none; } .deck { padding: 0; } .slide { margin: 0; border-radius: 0; box-shadow: none; } }
+      input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
-<body>
-  <div class="topbar">
-    <div><strong>NeuroForge OS</strong> · 12-Slide Master Deck (Expanded 14-Slide Edition)</div>
-    <div>
-      <a href="/">Editorial Landing</a>
-      <a href="/whitepaper">White Paper</a>
-      <a href="/signal-desk">Signal Desk UI</a>
-      <a href="/one-pager">1-Pager</a>
-      <button class="ghost" onclick="toggleTheme()">Theme</button>
-      <button onclick="window.print()">Print PDF</button>
+<body class="sd-gw-upgraded">
+  <header class="sd-gw-bar sd-gw-no-print" aria-label="Signal Desk navigation">
+    <a class="sd-gw-brand" href="/">Signal Desk <em>NeuroForge</em></a>
+    <nav class="sd-gw-nav" aria-label="Primary">
+      <a class="sd-gw-link" href="/">Portal</a>
+      <a class="sd-gw-link" href="/signal-desk-app/">Signal Desk App</a>
+      <a class="sd-gw-link" href="/deck" aria-current="page">12-Slide Master Deck</a>
+      <a class="sd-gw-link" href="/whitepaper">White Paper</a>
+      <a class="sd-gw-link" href="/one-pager">1-Pager</a>
+      <a class="sd-gw-link" href="/bci-ops/interactive-lab">Cutaway Lab</a>
+    </nav>
+    <div class="sd-gw-tools">
+      <button type="button" class="sd-gw-btn" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-gw-btn" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-gw-btn" data-sd-print>Print Slides</button>
+      <button type="button" class="sd-gw-btn" data-sd-help aria-label="Visual state key">?</button>
     </div>
-  </div>
+  </header>
 
-  <div class="deck">
+  <main class="deck">
     <section class="slide">
-      <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;align-items:center;">
+      <div class="grid2" style="align-items:center;">
         <div>
-          <div class="kicker">North Star Vision · 2026 BCI Infrastructure</div>
-          <h1>NeuroForge OS: The End-to-End BCI Startup Factory</h1>
-          <p>Composing <strong>Startup Factory</strong> + <strong>SDL-OS / AI for Sciences</strong> + <strong>NeuroFlow</strong> into an 80% shared vertical foundry for Brain-Computer Interface startups.</p>
+          <div class="kicker" data-plain="Master Deck · 12-Slide Master Deck (Expanded 14-Slide Edition)" data-tech="North Star Vision · 2026 BCI Infrastructure · 12-Slide Master Deck">Master Deck · 12-Slide Master Deck (Expanded 14-Slide Edition)</div>
+          <h1 data-plain="NeuroForge OS: One shared safety desk for every brain-device startup" data-tech="NeuroForge OS: The End-to-End BCI Startup Factory">NeuroForge OS: One shared safety desk for every brain-device startup</h1>
+          <p data-plain="Turns shared safety physics, signal cleanup, and FDA paperwork into one tested foundation so teams focus on their core medical device." data-tech="Composing Startup Factory + SDL-OS / AI for Sciences + NeuroFlow into an 80% shared vertical foundry for Brain-Computer Interface startups.">Turns shared safety physics, signal cleanup, and FDA paperwork into one tested foundation so teams focus on their core medical device.</p>
         </div>
-        <img src="/assets/bci_hero_25d.jpg" alt="2.5D BCI Cranial Cutaway" style="width:100%;border-radius:10px;border:1px solid var(--border);display:block;" />
+        <img src="/assets/bci_hero_25d.jpg" alt="2.5D BCI Cranial Cutaway" style="width:100%;border-radius:6px;border:1px solid var(--line);display:block;" />
       </div>
       <div class="stat-row">
-        <div class="stat"><b>77</b><span>Fail-Closed MCP Tools</span></div>
-        <div class="stat"><b>69</b><span>Layer 3 BCI Packages</span></div>
-        <div class="stat"><b>25</b><span>Interactive UIs</span></div>
+        <div class="stat"><b>188</b><span data-plain="Automated Safety Tools" data-tech="Fail-Closed MCP Tools">Automated Safety Tools</span></div>
+        <div class="stat"><b>179</b><span data-plain="Domain Modules" data-tech="Layer 3 BCI Packages">Domain Modules</span></div>
+        <div class="stat"><b>63</b><span>Interactive Pages</span></div>
         <div class="stat"><b>0</b><span>Third-Party PyPI Deps</span></div>
       </div>
       <div class="slide-num">01 / 14</div>
+    </section>
+
+    <section class="slide slide--cutaway">
+      <div class="kicker">Interactive Cutaway Plate · Test Safety Boundaries Live</div>
+      <h2 data-plain="Inspect every tissue layer and test a safety failure" data-tech="Interactive Cranial Cutaway &amp; Fail-Closed Interlock">Inspect every tissue layer and test a safety failure</h2>
+      <div class="sd-gw-cutaway" style="margin-bottom:0;" data-sd-cutaway data-sd-modality="intracortical" data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed: tissue warming exceeds 2.0 C limit. Output blocked.">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-family:var(--font-display, Fraunces, Georgia, serif);font-size:18px;">5-Layer Cortical Implant Cross-Section</strong>
+          <span class="sd-gw-state sd-gw-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+        </div>
+        <div class="sd-gw-cutaway__grid">
+          <div class="sd-gw-cutaway__svgwrap">
+            <svg class="sd-gw-cutaway__svg" viewBox="0 0 540 270" role="img" aria-label="Interactive BCI cutaway layers" data-sd-cutaway-svg></svg>
+            <div class="sd-gw-pins">
+              <button type="button" class="sd-gw-pin" data-sd-pin="1"><span class="sd-gw-pin__num">1</span><span>Outer skin &amp; coil</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="2"><span class="sd-gw-pin__num">2</span><span>Skull pocket</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="3"><span class="sd-gw-pin__num">3</span><span>Fluid cushion</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-gw-pin__num">4</span><span>Flexible threads</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="5"><span class="sd-gw-pin__num">5</span><span>Nerve layer</span></button>
+            </div>
+          </div>
+          <div>
+            <label style="display:flex;justify-content:space-between;font-family:var(--font-label, sans-serif);font-weight:600;margin-bottom:6px;">
+              <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+            </label>
+            <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
+            <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
+            <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="sd-gw-action sd-gw-action--fail" data-sd-test-failure>Test a failure</button>
+              <button type="button" class="sd-gw-action" data-sd-reset-safe>Reset safe defaults</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-num">02 / 14</div>
     </section>
 
     <section class="slide">
@@ -108,32 +126,32 @@
         <div class="box"><b>The 5 Silent Killers</b>Biophysical safety walls, fragmented NWB/SNIRF/LSL data plumbing, cross-day neural drift vs. FDA PCCP, 21 CFR 812/820 QMS tax, and FDA 524B cybersecurity RTA holds.</div>
         <div class="box"><b>The NeuroForge Unlock</b>Turn all 5 into a fail-closed, cryptographically signed, zero-dependency Layer 3 factory where a plain-English BCI goal becomes a runnable startup &amp; 14-doc Data Room in seconds.</div>
       </div>
-      <div class="slide-num">02 / 14</div>
+      <div class="slide-num">03 / 14</div>
     </section>
 
     <section class="slide">
       <div class="kicker">02 · 4-Layer Composed Architecture</div>
       <h2>Zero-Dependency Python 3.12 Stdlib for Minimal IEC 62304 SOUP</h2>
-      <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:center;margin-top:8px;">
+      <div class="grid2" style="align-items:center;">
         <div style="display:grid;gap:10px;">
-          <div class="box"><b>Layer 3 · 74 BCI Domain Packages</b>188 MCP Tools, Physics Gates, Edge-ASIC NFM, HIL, DHR, GLP, SIV, Post-Market MDR.</div>
+          <div class="box"><b>Layer 3 · 179 BCI Domain Packages</b>188 MCP Tools, Physics Gates, Edge-ASIC NFM, HIL, DHR, GLP, SIV, Post-Market MDR.</div>
           <div class="box"><b>Layer 2 · NeuroFlow Backbone</b>TD-fNIRS DTOF moments, HbO/HbR inversion, MNI-152, Shrout &amp; Fleiss <code>ICC(2,1)</code>.</div>
           <div class="box"><b>Layer 1 &amp; 0 · SDL-OS + Startup Factory</b>Fail-closed safety gates, IUPAC DNA screen, AuditLedger, Signal Desk UI, OpenAPI 3.1.</div>
         </div>
-        <img src="/assets/bci_stack_25d.jpg" alt="2.5D 4-Layer Exploded Foundry Cutaway" style="width:100%;border-radius:10px;border:1px solid var(--border);display:block;" />
+        <img src="/assets/bci_stack_25d.jpg" alt="2.5D 4-Layer Exploded Foundry Cutaway" style="width:100%;border-radius:6px;border:1px solid var(--line);display:block;" />
       </div>
-      <div class="slide-num">03 / 14</div>
+      <div class="slide-num">04 / 14</div>
     </section>
 
     <section class="slide">
-      <div class="kicker">03 · 8 Flagship Reference BCI Startups</div>
+      <div class="kicker">03 · Flagship Reference BCI Startups</div>
       <h2>Live Portfolio Spanning Every Major 2026 Modality</h2>
       <div class="grid2">
         <div class="box"><b>Invasive &amp; Biohybrid Flagships</b><code>SpikeLink OS</code> (Intracortical / NDT3), <code>CortexFilm Studio</code> (Subdural ECoG / CBraMod), <code>RetinaPulse Clinical</code> (Subretinal PV / POYO), <code>BioMerge Lab</code> (Biohybrid / POYO).</div>
         <div class="box"><b>Non-Invasive &amp; Picks-and-Shovels</b><code>SonoFocus OS</code> (tFUS / CBraMod), <code>OptiNeuro ICU</code> (TD-fNIRS / NeuroFlow-FM), <code>NeuroASIC Forge</code> (CMOS AFE), <code>IDE-Pilot QMS</code> (21 CFR 812/820 QMS).</div>
       </div>
-      <p style="margin-top:14px;">All 9 startups pass <strong>7/7 E2E verification gates</strong>, export <strong>14-document signed Data Rooms</strong>, and compete head-to-head in <code>/bci-ops/arena</code>.</p>
-      <div class="slide-num">04 / 14</div>
+      <p style="margin-top:14px;">All 15 startups pass <strong>7/7 E2E verification gates</strong>, export <strong>14-document signed Data Rooms</strong>, and compete head-to-head in <code>/bci-ops/arena</code>.</p>
+      <div class="slide-num">05 / 14</div>
     </section>
 
     <section class="slide">
@@ -145,7 +163,7 @@
         <li><strong>Optical &amp; Quantum:</strong> TD-fNIRS DTOF moments + ANSI Z136.1 MPE; wearable Rb-87 OPM-MEG (<code>&le; 5 nT</code> nulling, <code>&le; 41&deg;C</code> scalp).</li>
         <li><strong>Endovascular, Brain-Spine &amp; Biohybrid:</strong> Venous obstruction &le; 25%, DAPT &ge; 90d, BSI Autonomic Dysreflexia BP halt, IUPAC DNA screen.</li>
       </ul>
-      <div class="slide-num">05 / 14</div>
+      <div class="slide-num">06 / 14</div>
     </section>
 
     <section class="slide">
@@ -155,21 +173,21 @@
         <div class="box"><b>OpenNeuro/DANDI &amp; Live SSE</b>Public dataset schema replay with SHA-256 provenance, subject-disjoint anti-leakage audits, and live SSE closed-loop oscilloscope (<code>/bci-ops/live-monitor</code>).</div>
         <div class="box"><b>Edge-ASIC NFM &amp; IEC 62304 Class C</b>INT4/INT8 quantization SRAM/power compiler (&le; 20 ms causal), MC/DC &ge; 95%, ISR WCET &le; 500 &mu;s, zero <code>malloc()</code> in ISR, and PCCP Safe Abstention.</div>
       </div>
-      <div class="slide-num">06 / 14</div>
+      <div class="slide-num">07 / 14</div>
     </section>
 
     <section class="slide">
       <div class="kicker">06 · Bench-to-OR Hardware &amp; Cleanroom Gates</div>
       <h2>Catching the 6-Month Hardware &amp; Sterility Traps Before Wet-Lab Spend</h2>
-      <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:center;margin-top:8px;">
+      <div class="grid2" style="align-items:center;">
         <div style="display:grid;gap:10px;">
           <div class="box"><b>HIL Benchtop (MCP #42)</b>Randles EIS (1Hz–100kHz), Arrhenius Q10=2.0 5-yr soak, MIL-STD-883 He leak, ISO/TS 10974 MRI &Delta;T &le; 2&deg;C, IEC 60601-1 CF &le; 10 &mu;A.</div>
           <div class="box"><b>Cleanroom DHR (MCP #43)</b>21 CFR 820.184 lot release, blocks GAMMA on active CMOS, enforces strict CSF endotoxin <code>&le; 2.15 EU/device</code> (USP &lt;85&gt;).</div>
           <div class="box"><b>Wireless RF &amp; SAR (MCP #44)</b>FCC MICS/BLE/UWB link margin &ge; 10 dB, 250x on-chip spike compression, &ge; 12h autonomy, FCC 1g SAR &le; 1.6 W/kg.</div>
         </div>
-        <img src="/assets/bci_hil_25d.jpg" alt="2.5D HIL Benchtop Verification Station" style="width:100%;border-radius:10px;border:1px solid var(--border);display:block;" />
+        <img src="/assets/bci_hil_25d.jpg" alt="2.5D HIL Benchtop Verification Station" style="width:100%;border-radius:6px;border:1px solid var(--line);display:block;" />
       </div>
-      <div class="slide-num">07 / 14</div>
+      <div class="slide-num">08 / 14</div>
     </section>
 
     <section class="slide">
@@ -179,7 +197,7 @@
         <div class="box"><b>21 CFR 58 GLP &amp; ISO 10993-6</b>Species cohort sizing + chronic neuro-histopathology bounds: GFAP glial sheath &le; 100 &mu;m, Iba1 &le; 2.0, NeuN preservation &ge; 75%, zero lesions.</div>
         <div class="box"><b>Clinical Site SIV, ICF &amp; IEC 62366-1</b>IRB + 21 CFR Part 11 eCRF, &ge; 3 surgeon OR dry-runs (RMSE &le; 1.5 mm), 8th-grade Flesch-Kincaid 21 CFR 50.25 ICF, FDA DEPICT Fitzpatrick I–VI equity.</div>
       </div>
-      <div class="slide-num">08 / 14</div>
+      <div class="slide-num">09 / 14</div>
     </section>
 
     <section class="slide">
@@ -189,7 +207,7 @@
         <div class="box"><b>Speech Mental Privacy &amp; Pediatric</b>Streaming voice &le; 80 ms + articulatory intent gate (&le; 0.5 inner-speech false triggers/hr); thin pediatric skull acoustic scaling + 21 CFR 50 Subpart D.</div>
         <div class="box"><b>Sleep &amp; Stroke/SCI Neuro-Rehab</b>Slow-wave up-state PLV &ge; 0.65 (&le; 45 ms, 8-hr &Delta;T &le; 1&deg;C); Hebbian STDP stroke rehab (&le; 250 ms contingent FES, FMA-UE &ge; +5.25 MCID).</div>
       </div>
-      <div class="slide-num">09 / 14</div>
+      <div class="slide-num">10 / 14</div>
     </section>
 
     <section class="slide">
@@ -199,7 +217,7 @@
         <div class="box"><b>Post-Market Fleet Vigilance (MCP #45)</b>Automatic 5-Day FDA MDR (Class I FSCA/OTA lockout) vs. 30-Day eMDR vs. PSUR triage, 5-year freedom-from-explant tracking, and 21 CFR 820.100 CAPA.</div>
         <div class="box"><b>Red-Team &amp; 8-Domain Stress Harness</b>8/8 adversarial attacks blocked (thermal, DNA, leakage, PCCP, 524B cyber, 1-byte tamper) + 8/8 paired nominal/adversarial boundary sweeps verified.</div>
       </div>
-      <div class="slide-num">10 / 14</div>
+      <div class="slide-num">11 / 14</div>
     </section>
 
     <section class="slide">
@@ -210,49 +228,36 @@
         <div class="box"><b>Hospital VAC ROI (MCP #72)</b>Per-case hospital net margin (MS-DRG + NTAP + ICU savings &minus; ASP &minus; OR time) so VACs approve purchasing.</div>
         <div class="box"><b>M&amp;A Exits &amp; Studio Fund</b>Strategic acquirer fit (Medtronic, Boston Sci, Abbott, Stryker, Philips), BOM dual-sourcing, and $100M real-options studio allocator.</div>
       </div>
-      <div class="slide-num">11 / 14</div>
-    </section>
-
-    <section class="slide">
-      <div class="kicker">11 · Autonomous Venture Studio &amp; Developer Ecosystem</div>
-      <h2>From Plain-English Goal to Signed Investor Pitch-Room in One Command</h2>
-      <div class="grid2">
-        <div class="box"><b>CLI &amp; Python SDK</b><code>cli/bci_launch_studio.py</code> exports a complete HTML+JSON Investor Pitch-Room; <code>cli/bci_master_audit.py</code> exports the 10-Gate Master Certificate; <code>NeuroForgeClient</code> wraps all 77 tools.</div>
-        <div class="box"><b>OpenAPI 3.1, MCP &amp; Signal Desk UI</b>188 MCP Tools over JSON-RPC 2.0 stdio + HTTP, live <code>/api/openapi.json</code> &amp; <code>/docs</code>, 90-day founder wizard (<code>/bci-ops/onboarding</code>), and editorial Signal Desk UI (<code>/signal-desk</code>).</div>
-      </div>
       <div class="slide-num">12 / 14</div>
     </section>
 
     <section class="slide">
-      <div class="kicker">12 · Verification &amp; Release Certification</div>
-      <h2>Zero-Drift Automated Quality Across Every Package, Route &amp; Receipt</h2>
+      <div class="kicker">11 · Autonomous Venture Studio &amp; Verification</div>
+      <h2>From Plain-English Goal to Signed Investor Pitch-Room in One Command</h2>
       <div class="stat-row">
-        <div class="stat"><b>9 / 9</b><span>Automated E2E Suites Pass</span></div>
+        <div class="stat"><b>15 / 15</b><span>BCI Startups Verified</span></div>
         <div class="stat"><b>14 / 14</b><span>Signed Data Room Docs</span></div>
         <div class="stat"><b>8 / 8</b><span>Red-Team Attacks Blocked</span></div>
         <div class="stat"><b>100%</b><span>Zero-Drift Portal QA</span></div>
       </div>
-      <p style="margin-top:16px;">Every release is certified by <code>bci_certify_foundry_release</code> (MCP #70) and verified offline with <code>cli/bci_verify_receipt.py</code>.</p>
+      <p style="margin-top:14px;">CLI &amp; SDK: <code>cli/bci_launch_studio.py</code>, <code>cli/bci_master_audit.py</code>, <code>NeuroForgeClient</code>, and <a href="/signal-desk-app/">Signal Desk Workbench</a>.</p>
       <div class="slide-num">13 / 14</div>
     </section>
 
     <section class="slide">
-      <div class="kicker">13 · Truth-in-Evidence Charter &amp; Next Steps</div>
+      <div class="kicker">12 · Truth-in-Evidence Charter &amp; Next Steps</div>
       <h2>Radical Scientific Honesty Built Into Every Artifact</h2>
       <div class="charter">
-        <strong>Truth-in-Evidence Charter:</strong> All biophysical verifications, synthetic neural epochs, HIL EIS/Arrhenius models, GLP histopathology gates, Hospital VAC/M&amp;A models, and FDA Q-Sub/DHF/ICF drafts in NeuroForge OS are <em>in-silico engineering verifications</em> — never physical ISO 17025 lab data, clinical trial efficacy proof, investment advice, or FDA clearance.
+        <strong>What this does not show (Truth-in-Evidence Charter):</strong> All biophysical verifications, synthetic neural epochs, HIL EIS/Arrhenius models, GLP histopathology gates, Hospital VAC/M&amp;A models, and FDA Q-Sub/DHF/ICF drafts in NeuroForge OS are <em>in-silico engineering verifications</em> — never physical ISO 17025 lab data, clinical trial efficacy proof, investment advice, or FDA clearance.
       </div>
-      <p style="margin-top:16px;"><strong>Run locally in 10 seconds:</strong> <code>python run_neuroforge.py</code> &middot; Read the full monograph at <code>/whitepaper</code> &middot; Explore in <code>/signal-desk</code>.</p>
+      <p style="margin-top:16px;"><strong>Run locally:</strong> <code>python gateway.py</code> · Read the <a href="/whitepaper">Technical Monograph</a> · Open <a href="/signal-desk-app/">Signal Desk App</a>.</p>
       <div class="slide-num">14 / 14</div>
     </section>
-  </div>
+  </main>
 
   <script>
-    function toggleTheme() {
-      const root = document.documentElement;
-      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    }
     document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName)) return;
       const slides = Array.from(document.querySelectorAll('.slide'));
       const cur = slides.findIndex(s => s.getBoundingClientRect().top >= -40);
       if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && cur < slides.length - 1) {

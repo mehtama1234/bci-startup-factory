@@ -1,104 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="research-light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroForge OS — Technical White Paper: An End-to-End Brain-Computer Interface Startup Factory</title>
+  <link rel="stylesheet" href="/sd-kit/tokens.css" />
+  <link rel="stylesheet" href="/sd-kit/fonts.css" />
+  <link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="/ux-kit/sd-gateway.css" />
+  <script defer src="/ux-kit/sd-gateway.js"></script>
   <style>
-    :root {
-      --bg: #f3ede2;
-      --surface: #fbf7f0;
-      --surface-alt: #ece4d5;
-      --ink: #2b2622;
-      --ink-muted: #5a4b41;
-      --border: #d8cfc0;
-      --accent: #9a4a22;
-      --accent-strong: #7b3919;
-      --danger: #7c2d23;
-      --danger-soft: #f2e4e0;
-      --serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    @layer sd.page {
+      .wp-layout { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; display: grid; grid-template-columns: 230px 1fr; gap: 32px; }
+      @media (max-width: 900px) { .wp-layout { grid-template-columns: 1fr; } .wp-toc { position: static !important; } }
+      .wp-toc { position: sticky; top: 64px; align-self: start; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 16px; font-size: 13.5px; }
+      .wp-toc h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-family: var(--font-label, sans-serif); }
+      .wp-toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 0 5px 10px; border-left: 2px solid transparent; }
+      .wp-toc a:hover { color: var(--rust); border-left-color: var(--rust); }
+      .wp-article { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 6px; padding: 40px 46px; }
+      @media (max-width: 700px) { .wp-article { padding: 24px 18px; } }
+      .wp-kicker { font-family: var(--font-label, sans-serif); font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rust); margin-bottom: 8px; }
+      .wp-article h1 { font-family: var(--font-display, Fraunces, Georgia, serif); font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15; margin: 0 0 12px; font-weight: 600; color: var(--ink); }
+      .wp-subtitle { font-family: var(--font-body, 'Source Serif 4', Georgia, serif); font-size: 19px; color: var(--muted); margin: 0 0 20px; line-height: 1.45; }
+      .wp-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin-bottom: 24px; }
+      .wp-article h2 { font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 25px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--ink); }
+      .wp-article p { margin: 0 0 14px; font-size: 16px; }
+      .wp-abstract { background: var(--sand); border-left: 4px solid var(--rust); padding: 16px 20px; border-radius: 0 6px 6px 0; margin: 20px 0 26px; font-size: 15.5px; }
+      .wp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+      .wp-kpi { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 14px; text-align: center; }
+      .wp-kpi b { display: block; font-family: var(--font-display, Fraunces, Georgia, serif); font-size: 28px; color: var(--rust); line-height: 1.1; }
+      .wp-kpi span { font-size: 12.5px; color: var(--muted); }
+      .wp-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; margin: 16px 0; }
+      .wp-article table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+      .wp-article th, .wp-article td { border-bottom: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+      .wp-article th { background: var(--sand); color: var(--ink); font-weight: 700; }
+      .wp-article code { font-family: var(--font-mono, monospace); font-size: 12.5px; background: var(--sand); padding: 2px 5px; border-radius: 4px; }
+      .wp-figure { margin: 22px 0; padding: 16px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
+      .wp-figure figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
+      .wp-charter { background: var(--hold-wash); border: 1px solid var(--hold); border-left: 4px solid var(--hold); padding: 14px 18px; border-radius: 6px; margin-top: 26px; font-size: 14px; color: var(--ink); }
+      @media print {
+        .wp-toc { display: none; }
+        .wp-layout { display: block; padding: 0; }
+        .wp-article { border: 0; box-shadow: none; padding: 0; }
+      }
     }
-    [data-theme="dark"] {
-      --bg: #1c1815;
-      --surface: #26201c;
-      --surface-alt: #2f2823;
-      --ink: #f3ede2;
-      --ink-muted: #c9bfb2;
-      --border: #463a32;
-      --accent: #c96b3b;
-      --accent-strong: #d98254;
-      --danger: #df8478;
-      --danger-soft: #35211e;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      font-size: 13px;
-    }
-    .topbar a { color: var(--accent-strong); text-decoration: none; font-weight: 600; margin-right: 14px; }
-    .topbar button {
-      background: var(--accent); color: #fbf7f0; border: 0; border-radius: 7px; padding: 6px 12px;
-      font-weight: 600; cursor: pointer; font-size: 12.5px;
-    }
-    .topbar button.ghost { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
-    .layout { max-width: 1180px; margin: 0 auto; padding: 36px 24px 72px; display: grid; grid-template-columns: 230px 1fr; gap: 36px; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .toc { position: static; } }
-    .toc { position: sticky; top: 68px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-size: 13px; }
-    .toc h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
-    .toc a { display: block; color: var(--ink-muted); text-decoration: none; padding: 4px 0; border-left: 2px solid transparent; padding-left: 8px; }
-    .toc a:hover { color: var(--accent-strong); border-left-color: var(--accent); }
-    article { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 48px 54px; box-shadow: 0 2px 10px rgba(43,38,34,0.05); }
-    @media (max-width: 700px) { article { padding: 28px 20px; } }
-    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-    h1 { font-family: var(--serif); font-size: 40px; line-height: 1.15; margin: 0 0 14px; font-weight: 600; }
-    .subtitle { font-family: var(--serif); font-size: 20px; color: var(--ink-muted); margin: 0 0 22px; line-height: 1.4; }
-    .meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 0; margin-bottom: 28px; }
-    h2 { font-family: var(--serif); font-size: 27px; margin: 38px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-    h3 { font-size: 17px; margin: 22px 0 8px; color: var(--accent-strong); }
-    p { margin: 0 0 14px; font-size: 15.5px; }
-    .abstract { background: var(--surface-alt); border-left: 4px solid var(--accent); padding: 18px 20px; border-radius: 0 10px 10px 0; margin: 22px 0 28px; font-size: 15px; }
-    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
-    @media (max-width: 700px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
-    .kpi b { display: block; font-family: var(--serif); font-size: 28px; color: var(--accent); line-height: 1.1; }
-    .kpi span { font-size: 12px; color: var(--ink-muted); }
-    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; }
-    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
-    th { background: var(--surface-alt); color: var(--ink); font-weight: 700; }
-    code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-alt); padding: 2px 5px; border-radius: 4px; }
-    .figure { margin: 24px 0; padding: 18px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
-    .figure figcaption { font-size: 12.5px; color: var(--ink-muted); margin-top: 10px; }
-    .charter { background: var(--danger-soft); border: 1px solid var(--danger); border-left: 4px solid var(--danger); padding: 14px 18px; border-radius: 8px; margin-top: 28px; font-size: 13.5px; }
-    @media print {
-      .topbar, .toc { display: none; }
-      .layout { display: block; padding: 0; }
-      article { border: 0; box-shadow: none; padding: 0; }
-    }
+      input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
-<body>
-  <div class="topbar">
-    <div><strong>NeuroForge OS</strong> · Technical White Paper (Monograph v1.0)</div>
-    <div>
-      <a href="/">Editorial Landing</a>
-      <a href="/signal-desk">Signal Desk UI</a>
-      <a href="/deck">14-Slide Deck</a>
-      <a href="/one-pager">1-Pager</a>
-      <a href="/docs">OpenAPI 3.1</a>
-      <button class="ghost" onclick="toggleTheme()">Theme</button>
-      <button onclick="window.print()">Print / Save PDF</button>
+<body class="sd-gw-upgraded">
+  <header class="sd-gw-bar sd-gw-no-print" aria-label="Signal Desk navigation">
+    <a class="sd-gw-brand" href="/">Signal Desk <em>NeuroForge</em></a>
+    <nav class="sd-gw-nav" aria-label="Primary">
+      <a class="sd-gw-link" href="/">Portal</a>
+      <a class="sd-gw-link" href="/signal-desk-app/">Signal Desk App</a>
+      <a class="sd-gw-link" href="/whitepaper" aria-current="page">Technical Monograph</a>
+      <a class="sd-gw-link" href="/deck">Deck</a>
+      <a class="sd-gw-link" href="/one-pager">1-Pager</a>
+      <a class="sd-gw-link" href="/docs">OpenAPI &amp; MCP</a>
+    </nav>
+    <div class="sd-gw-tools">
+      <button type="button" class="sd-gw-btn" data-sd-jargon>Plain words</button>
+      <button type="button" class="sd-gw-btn" data-sd-theme-toggle>Warm dark</button>
+      <button type="button" class="sd-gw-btn" data-sd-print>Print</button>
+      <button type="button" class="sd-gw-btn" data-sd-help aria-label="Visual state key">?</button>
     </div>
-  </div>
+  </header>
 
-  <div class="layout">
-    <nav class="toc">
+  <div class="wp-layout">
+    <nav class="wp-toc sd-gw-no-print">
       <h4>Contents</h4>
       <a href="#abstract">Executive Abstract</a>
+      <a href="#cutaway">Interactive Cutaway</a>
       <a href="#landscape">1. The 2026 BCI Landscape</a>
       <a href="#architecture">2. Four-Layer Architecture</a>
       <a href="#physics">3. Fail-Closed Safety Envelopes</a>
@@ -108,104 +80,128 @@
       <a href="#truth">7. Truth-in-Evidence Charter</a>
     </nav>
 
-    <article>
-      <div class="kicker">NeuroForge OS · Technical Monograph · 2026 Edition</div>
-      <h1>NeuroForge OS: Composing an End-to-End Brain-Computer Interface Startup Factory</h1>
-      <p class="subtitle">Turning the 80% non-differentiating biophysical safety, neural signal plumbing, adaptive decoder governance, and FDA 21 CFR 812/820 dossier burden into a zero-dependency, fail-closed engineering foundry.</p>
-      <div class="meta">
+    <article class="wp-article">
+      <div class="wp-kicker" data-plain="NeuroForge OS · Technical Monograph · Plain-English Reading" data-tech="NeuroForge OS · Technical Monograph · 2026 Edition">NeuroForge OS · Technical Monograph · Plain-English Reading</div>
+      <h1 data-plain="One verified safety core for every brain-interface startup" data-tech="NeuroForge OS: Composing an End-to-End Brain-Computer Interface Startup Factory">One verified safety core for every brain-interface startup</h1>
+      <p class="wp-subtitle" data-plain="Turning shared tissue-heating rules, signal quality checks, and FDA review paperwork into one zero-dependency engineering desk." data-tech="Turning the 80% non-differentiating biophysical safety, neural signal plumbing, adaptive decoder governance, and FDA 21 CFR 812/820 dossier burden into a zero-dependency, fail-closed engineering foundry.">Turning shared tissue-heating rules, signal quality checks, and FDA review paperwork into one zero-dependency engineering desk.</p>
+      <div class="wp-meta">
         <span><strong>Platform:</strong> NeuroForge OS</span>
         <span><strong>Runtime Deps:</strong> 0 Third-Party PyPI (Pure Python 3.12 Stdlib)</span>
-        <span><strong>Scope:</strong> 74 BCI Packages · 188 MCP Tools · 9 Reference Startups</span>
-        <span><strong>Verification:</strong> 9/9 Automated Suites · Offline SHA-256 Receipts</span>
+        <span><strong>Scope:</strong> 179 BCI Packages · 188 MCP Tools · 15 Reference Startups</span>
+        <span><strong>Verification:</strong> Offline SHA-256 Receipts</span>
       </div>
 
-      <div id="abstract" class="abstract">
-        <strong>Executive Abstract.</strong> Across the 2026 neurotechnology frontier—spanning intracortical spike arrays, thin-film subdural ECoG, transcranial focused ultrasound (tFUS), time-domain optical neuroimaging (TD-fNIRS), subretinal photovoltaics, endovascular stent-electrodes, wearable quantum OPM-MEG, and biohybrid constructs—early-stage BCI ventures repeatedly spend 12–18 months and $3M–$8M rebuilding identical safety calculators, data-leakage auditors, regulatory Design History Files (DHFs), and cybersecurity SBOMs. <strong>NeuroForge OS</strong> composes a Layer 0 Startup Factory kernel, SDL-OS fail-closed scientific safety gates, and NeuroFlow optical/foundation-model primitives into a unified, zero-dependency BCI Venture Foundry. Every biophysical, silicon, cleanroom, preclinical, clinical-site, and post-market gate fails closed and emits offline-verifiable SHA-256 receipts, allowing founders to focus 100% of their capital on their 20% modality moat.
+      <div id="abstract" class="wp-abstract">
+        <strong>Executive Abstract.</strong> Across the 2026 neurotechnology frontier—spanning intracortical spike arrays, thin-film subdural ECoG, transcranial focused ultrasound (tFUS), time-domain optical neuroimaging (TD-fNIRS), subretinal photovoltaics, endovascular stent-electrodes, wearable quantum OPM-MEG, and biohybrid constructs—early-stage BCI ventures repeatedly spend 12–18 months and $3M–$8M rebuilding identical safety calculators, data-leakage auditors, regulatory Design History Files (DHFs), and cybersecurity SBOMs. <strong>NeuroForge OS</strong> composes a Layer 0 Startup Factory kernel, SDL-OS fail-closed scientific safety gates, and NeuroFlow optical/foundation-model primitives into a unified, zero-dependency BCI Venture Foundry.
       </div>
 
-      <div class="kpi-strip">
-        <div class="kpi"><b>82</b><span>Fail-Closed BCI MCP Tools</span></div>
-        <div class="kpi"><b>69</b><span>Layer 3 BCI Domain Packages</span></div>
-        <div class="kpi"><b>25</b><span>Interactive Engineering UIs</span></div>
-        <div class="kpi"><b>0</b><span>Third-Party PyPI Runtime Deps</span></div>
+      <div class="wp-kpis">
+        <div class="wp-kpi"><b>188</b><span>Fail-Closed BCI MCP Tools</span></div>
+        <div class="wp-kpi"><b>179</b><span>Layer 3 BCI Domain Packages</span></div>
+        <div class="wp-kpi"><b>15</b><span>Reference BCI Startups</span></div>
+        <div class="wp-kpi"><b>0</b><span>Third-Party PyPI Runtime Deps</span></div>
       </div>
 
-      <figure class="figure">
-        <img src="/assets/bci_hero_25d.jpg" alt="Plate I: 2.5D Architectural Cranial BCI Cutaway" style="width:100%;border-radius:8px;display:block;" />
+      <section id="cutaway" class="sd-gw-cutaway sd-gw-no-print" data-sd-cutaway data-sd-modality="intracortical" data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed: tissue warming exceeds 2.0 C limit. Output blocked.">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 style="margin:0;border:0;padding:0;font-size:21px;">Interactive Cranial &amp; Implant Cutaway</h2>
+          <span class="sd-gw-state sd-gw-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+        </div>
+        <div class="sd-gw-cutaway__grid">
+          <div class="sd-gw-cutaway__svgwrap">
+            <svg class="sd-gw-cutaway__svg" viewBox="0 0 540 270" role="img" aria-label="Interactive BCI cutaway layers" data-sd-cutaway-svg></svg>
+            <div class="sd-gw-pins">
+              <button type="button" class="sd-gw-pin" data-sd-pin="1"><span class="sd-gw-pin__num">1</span><span>Outer skin &amp; coil</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="2"><span class="sd-gw-pin__num">2</span><span>Flush skull pocket</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="3"><span class="sd-gw-pin__num">3</span><span>Fluid cushion</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-gw-pin__num">4</span><span>Electrode threads</span></button>
+              <button type="button" class="sd-gw-pin" data-sd-pin="5"><span class="sd-gw-pin__num">5</span><span>Movement nerve layer</span></button>
+            </div>
+          </div>
+          <div>
+            <label style="display:flex;justify-content:space-between;font-family:var(--font-label, sans-serif);font-weight:600;margin-bottom:6px;">
+              <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
+            </label>
+            <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
+            <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
+            <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="sd-gw-action sd-gw-action--fail" data-sd-test-failure>Test a failure</button>
+              <button type="button" class="sd-gw-action" data-sd-reset-safe>Reset safe defaults</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <figure class="wp-figure">
+        <img src="/assets/bci_hero_25d.jpg" alt="Plate I: 2.5D Architectural Cranial BCI Cutaway" style="width:100%;border-radius:6px;display:block;" />
         <figcaption><strong>Plate I · Architectural Cutaway Model.</strong> Cranial cross-section illustrating a recessed titanium telemetry canister, translucent meningeal layers, and a thin-film cortical micro-electrode array (warm basswood &amp; archival vellum scale representation).</figcaption>
       </figure>
 
       <h2 id="landscape">1. The 2026 BCI Landscape &amp; The 80/20 Factory Thesis</h2>
-      <p>The 2026 BCI ecosystem has bifurcated into eight distinct clinical and commercial archetypes, exemplified by <strong>Neuralink, Paradromics, Precision Neuroscience, Science Corp, Merge Labs, Nudge, Kernel, and CoMind</strong>. While their physical transduction physics differ radically—from penetrating polymer threads to acoustic phased arrays and time-resolved photon counting—their surrounding engineering and regulatory stack is roughly 80% identical.</p>
+      <p>The 2026 BCI ecosystem has bifurcated into eight distinct clinical and commercial archetypes, exemplified by <strong>Neuralink, Paradromics, Precision Neuroscience, Science Corp, Merge Labs, Nudge, Kernel, and CoMind</strong>. While their physical transduction physics differ radically, their surrounding engineering and regulatory stack is roughly 80% identical.</p>
 
-      <table>
-        <thead>
-          <tr><th>Reference Startup</th><th>Modality</th><th>2026 Industry Archetype</th><th>Primary Regulatory Path</th><th>Foundation Model</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>SpikeLink OS</strong></td><td>Intracortical Spikes</td><td>Neuralink / Paradromics</td><td>Class III (21 CFR 812 IDE &rarr; PMA)</td><td><code>NDT3</code></td></tr>
-          <tr><td><strong>CortexFilm Studio</strong></td><td>Thin-Film Subdural ECoG</td><td>Precision Neuroscience</td><td>Class II/III (510(k) &rarr; IDE)</td><td><code>CBraMod</code></td></tr>
-          <tr><td><strong>SonoFocus OS</strong></td><td>Focused Ultrasound (tFUS)</td><td>Nudge</td><td>NSR/SR IDE &rarr; De Novo</td><td><code>CBraMod</code></td></tr>
-          <tr><td><strong>OptiNeuro ICU</strong></td><td>TD-fNIRS Optical</td><td>Kernel / CoMind</td><td>Class II (510(k) / De Novo)</td><td><code>NeuroFlow-FM</code></td></tr>
-          <tr><td><strong>RetinaPulse Clinical</strong></td><td>Subretinal Photovoltaic</td><td>Science Corp (PRIMA)</td><td>Class III (HDE / CE &rarr; PMA)</td><td><code>POYO</code></td></tr>
-          <tr><td><strong>BioMerge Lab</strong></td><td>Sonogenetic / Biohybrid</td><td>Merge Labs / Science Biohybrid</td><td>Combination (CDRH + CBER)</td><td><code>POYO</code></td></tr>
-          <tr><td><strong>NeuroASIC Forge</strong></td><td>Implantable CMOS AFE</td><td>Picks &amp; Shovels Silicon</td><td>ISO 14708-3 Subsystem</td><td><code>NDT3</code></td></tr>
-          <tr><td><strong>IDE-Pilot QMS</strong></td><td>Cross-Modality QMS &amp; IDE</td><td>Picks &amp; Shovels Regulatory</td><td>21 CFR 812 / 820 / IEC 62304</td><td><code>NeuroFlow-FM</code></td></tr>
-        </tbody>
-      </table>
+      <div class="wp-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Reference Startup</th><th>Modality</th><th>2026 Industry Archetype</th><th>Primary Regulatory Path</th><th>Foundation Model</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>SpikeLink OS</strong></td><td>Intracortical Spikes</td><td>Neuralink / Paradromics</td><td>Class III (21 CFR 812 IDE &rarr; PMA)</td><td><code>NDT3</code></td></tr>
+            <tr><td><strong>CortexFilm Studio</strong></td><td>Thin-Film Subdural ECoG</td><td>Precision Neuroscience</td><td>Class II/III (510(k) &rarr; IDE)</td><td><code>CBraMod</code></td></tr>
+            <tr><td><strong>SonoFocus OS</strong></td><td>Focused Ultrasound (tFUS)</td><td>Nudge</td><td>NSR/SR IDE &rarr; De Novo</td><td><code>CBraMod</code></td></tr>
+            <tr><td><strong>OptiNeuro ICU</strong></td><td>TD-fNIRS Optical</td><td>Kernel / CoMind</td><td>Class II (510(k) / De Novo)</td><td><code>NeuroFlow-FM</code></td></tr>
+            <tr><td><strong>RetinaPulse Clinical</strong></td><td>Subretinal Photovoltaic</td><td>Science Corp (PRIMA)</td><td>Class III (HDE / CE &rarr; PMA)</td><td><code>POYO</code></td></tr>
+            <tr><td><strong>BioMerge Lab</strong></td><td>Sonogenetic / Biohybrid</td><td>Merge Labs / Science Biohybrid</td><td>Combination (CDRH + CBER)</td><td><code>POYO</code></td></tr>
+            <tr><td><strong>NeuroASIC Forge</strong></td><td>Implantable CMOS AFE</td><td>Picks &amp; Shovels Silicon</td><td>ISO 14708-3 Subsystem</td><td><code>NDT3</code></td></tr>
+            <tr><td><strong>IDE-Pilot QMS</strong></td><td>Cross-Modality QMS &amp; IDE</td><td>Picks &amp; Shovels Regulatory</td><td>21 CFR 812 / 820 / IEC 62304</td><td><code>NeuroFlow-FM</code></td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="architecture">2. Four-Layer Composed Architecture</h2>
-      <p>To minimize IEC 62304 SOUP (Software of Unknown Provenance) and FDA Section 524B cybersecurity CVE surface, NeuroForge OS executes with <strong>zero third-party PyPI runtime dependencies</strong>. All four layers compose cleanly inside a single-entry gateway (<code>gateway.py</code>), JSON-RPC 2.0 stdio MCP server (<code>cli/bci_mcp_stdio.py</code>), and ergonomic Python SDK (<code>NeuroForgeClient</code>).</p>
+      <p>To minimize IEC 62304 SOUP (Software of Unknown Provenance) and FDA Section 524B cybersecurity CVE surface, NeuroForge OS executes with <strong>zero third-party PyPI runtime dependencies</strong>. All four layers compose cleanly inside a single-entry gateway (<code>gateway.py</code>), JSON-RPC 2.0 stdio MCP server (<code>cli/bci_mcp_stdio.py</code>), and Python SDK (<code>NeuroForgeClient</code>).</p>
 
-      <figure class="figure">
-        <img src="/assets/bci_stack_25d.jpg" alt="Plate II: 2.5D Exploded Four-Layer NeuroForge Foundry Stack" style="width:100%;border-radius:8px;display:block;" />
-        <figcaption><strong>Plate II · Four-Layer Exploded Foundry Architecture.</strong> Bottom-to-top: Layer 0 Startup Factory Foundation Kernel, Layer 1 SDL-OS Fail-Closed Safety Interlock Frame, Layer 2 NeuroFlow Optical/Acoustic Physics Plane, and Layer 3 Neural Sensor &amp; ASIC Array (74 BCI packages, 188 MCP Tools).</figcaption>
+      <figure class="wp-figure">
+        <img src="/assets/bci_stack_25d.jpg" alt="Plate II: 2.5D Exploded Four-Layer NeuroForge Foundry Stack" style="width:100%;border-radius:6px;display:block;" />
+        <figcaption><strong>Plate II · Four-Layer Exploded Foundry Architecture.</strong> Bottom-to-top: Layer 0 Startup Factory Foundation Kernel, Layer 1 SDL-OS Fail-Closed Safety Interlock Frame, Layer 2 NeuroFlow Optical/Acoustic Physics Plane, and Layer 3 Neural Sensor &amp; ASIC Array.</figcaption>
       </figure>
 
       <h2 id="physics">3. Fail-Closed Biophysical, Silicon &amp; Cleanroom Safety Envelopes</h2>
-      <p>Every stimulation, acoustic, optical, thermal, electrochemical, and manufacturing parameter is verified deterministically before downstream execution. Unsafe configurations are hard-blocked rather than logged as warnings:</p>
-      <table>
-        <thead>
-          <tr><th>Domain</th><th>Governing Standard</th><th>Fail-Closed Hard Boundary</th><th>MCP Tool</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Electrical Stimulation</td><td>Shannon (1992) / Water Window</td><td><code>k &le; 1.85</code>, charge-balanced biphasic, CIC reversible limit</td><td><code>bci_check_shannon_stim</code></td></tr>
-          <tr><td>Implant Bioheat</td><td>ISO 14708-3</td><td>Cortical <code>&Delta;T &le; 2.0&deg;C</code> (<code>&le; 1.5&deg;C</code> pediatric, <code>&le; 1.0&deg;C</code> 8-hr sleep)</td><td><code>bci_check_bioheat_iso14708</code></td></tr>
-          <tr><td>Focused Ultrasound</td><td>FDA Track 3 / IEC 62359</td><td>Intracranial <code>MI &le; 1.9</code> (<code>&le; 1.5</code> pediatric), <code>I_SPTA &le; 720 mW/cm&sup2;</code></td><td><code>bci_check_tfus_acoustics</code></td></tr>
-          <tr><td>Cleanroom &amp; Pyrogens</td><td>USP &lt;85&gt; / ISO 10993-7 / 21 CFR 820.184</td><td>CSF-contacting endotoxin <code>&le; 2.15 EU/device</code>; blocks GAMMA on active CMOS</td><td><code>bci_verify_cleanroom_dhr_release</code></td></tr>
-          <tr><td>HIL Benchtop &amp; MRI</td><td>ISO/TS 10974 / IEC 60601-1 CF / MIL-STD-883</td><td>EIS 1kHz band, Arrhenius 5-yr survival &ge; 90%, MRI <code>&Delta;T &le; 2.0&deg;C</code>, CF leakage <code>&le; 10 &mu;A</code></td><td><code>bci_run_hil_bench_verification</code></td></tr>
-          <tr><td>Embedded Firmware</td><td>IEC 62304 Class C / FDA 524B</td><td>MC/DC &ge; 95%, ISR WCET &le; 500 &mu;s, zero <code>malloc()</code> in ISR, WDT &le; 50 ms, 0 CVEs</td><td><code>bci_verify_iec62304_firmware</code></td></tr>
-        </tbody>
-      </table>
+      <p>Every stimulation, acoustic, optical, thermal, electrochemical, and manufacturing parameter is verified deterministically before downstream execution:</p>
+      <div class="wp-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Domain</th><th>Governing Standard</th><th>Fail-Closed Hard Boundary</th><th>MCP Tool</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Electrical Stimulation</td><td>Shannon (1992) / Water Window</td><td><code>k &le; 1.85</code>, charge-balanced biphasic, CIC reversible limit</td><td><code>bci_check_shannon_stim</code></td></tr>
+            <tr><td>Implant Bioheat</td><td>ISO 14708-3</td><td>Cortical <code>&Delta;T &le; 2.0&deg;C</code> (<code>&le; 1.5&deg;C</code> pediatric, <code>&le; 1.0&deg;C</code> 8-hr sleep)</td><td><code>bci_check_bioheat_iso14708</code></td></tr>
+            <tr><td>Focused Ultrasound</td><td>FDA Track 3 / IEC 62359</td><td>Intracranial <code>MI &le; 1.9</code> (<code>&le; 1.5</code> pediatric), <code>I_SPTA &le; 720 mW/cm&sup2;</code></td><td><code>bci_check_tfus_acoustics</code></td></tr>
+            <tr><td>Cleanroom &amp; Pyrogens</td><td>USP &lt;85&gt; / ISO 10993-7 / 21 CFR 820.184</td><td>CSF-contacting endotoxin <code>&le; 2.15 EU/device</code>; blocks GAMMA on active CMOS</td><td><code>bci_verify_cleanroom_dhr_release</code></td></tr>
+            <tr><td>HIL Benchtop &amp; MRI</td><td>ISO/TS 10974 / IEC 60601-1 CF / MIL-STD-883</td><td>EIS 1kHz band, Arrhenius 5-yr survival &ge; 90%, MRI <code>&Delta;T &le; 2.0&deg;C</code>, CF leakage <code>&le; 10 &mu;A</code></td><td><code>bci_run_hil_bench_verification</code></td></tr>
+            <tr><td>Embedded Firmware</td><td>IEC 62304 Class C / FDA 524B</td><td>MC/DC &ge; 95%, ISR WCET &le; 500 &mu;s, zero <code>malloc()</code> in ISR, WDT &le; 50 ms, 0 CVEs</td><td><code>bci_verify_iec62304_firmware</code></td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="nfm">4. Neural Foundation Models, Edge-ASIC Compilation &amp; FDA PCCP</h2>
-      <p>Chronic neural implants suffer from daily electrode micromotion and impedance drift. Rather than freezing decoders or deploying unverified black-box online updates, NeuroForge OS enforces an <strong>FDA Predetermined Change Control Plan (PCCP)</strong> envelope across <code>NDT3</code>, <code>POYO</code>, <code>CBraMod</code>, <code>LaBraM</code>, and <code>NeuroFlow-FM</code>. Candidate decoder updates must pass subject-disjoint anti-leakage audits, shadow-mode parity, longitudinal <code>ICC(2,1)</code> reliability, and Edge-ASIC INT4/INT8 SRAM/power compilation (<code>&le; 20 ms</code> causal streaming latency). When confidence drops below threshold, the system enters <strong>Safe Abstention (zero actuation)</strong> and routes to the Clinician HITL queue.</p>
+      <p>NeuroForge OS enforces an <strong>FDA Predetermined Change Control Plan (PCCP)</strong> envelope across <code>NDT3</code>, <code>POYO</code>, <code>CBraMod</code>, <code>LaBraM</code>, and <code>NeuroFlow-FM</code>. Candidate decoder updates must pass subject-disjoint anti-leakage audits, shadow-mode parity, longitudinal <code>ICC(2,1)</code> reliability, and Edge-ASIC INT4/INT8 SRAM/power compilation (<code>&le; 20 ms</code> causal streaming latency).</p>
 
       <h2 id="bench-to-market">5. Full Lifecycle: Benchtop HIL &rarr; GLP &rarr; SIV &rarr; Post-Market MDR</h2>
-      <figure class="figure">
-        <img src="/assets/bci_hil_25d.jpg" alt="Plate III: 2.5D Benchtop HIL & Cleanroom Verification Station" style="width:100%;border-radius:8px;display:block;" />
-        <figcaption><strong>Plate III · Hardware-in-the-Loop (HIL) &amp; Cleanroom Verification Bench.</strong> Isometric illustration of hermetically sealed implant verification inside a controlled glass chamber with micromanipulator impedance probes (EIS 1 Hz–100 kHz, Arrhenius Q10=2.0 soak, MIL-STD-883 helium leak, and USP &lt;85&gt; CSF endotoxin gating).</figcaption>
+      <figure class="wp-figure">
+        <img src="/assets/bci_hil_25d.jpg" alt="Plate III: 2.5D Benchtop HIL & Cleanroom Verification Station" style="width:100%;border-radius:6px;display:block;" />
+        <figcaption><strong>Plate III · Hardware-in-the-Loop (HIL) &amp; Cleanroom Verification Bench.</strong> Hermetically sealed implant verification with EIS impedance probes, Arrhenius soak, MIL-STD-883 helium leak, and USP &lt;85&gt; CSF endotoxin gating.</figcaption>
       </figure>
-      <p>Via the <strong>Master 10-Gate Foundry Orchestrator</strong> (<code>bci_run_master_foundry_audit</code> / <code>cli/bci_master_audit.py</code>), any plain-English BCI concept is verified across all ten lifecycle stages—from Pareto hardware co-design and wireless RF/SAR budgets through 21 CFR Part 58 GLP histopathology (GFAP &le; 100 &mu;m, NeuN &ge; 75%), hospital IRB/21 CFR Part 11 SIV readiness, 8th-grade 21 CFR 50.25 Informed Consent, IEC 62366-1 Human Factors, and FDA 21 CFR Part 803 (5-day/30-day eMDR) post-market vigilance.</p>
 
       <h2 id="economics">6. Hospital VAC Contribution Margin, Payer ICER &amp; Strategic Exits</h2>
-      <p>Technical feasibility alone does not build a durable BCI company. NeuroForge OS integrates 5-year payer ICER/QALY modeling (&le; $150K/QALY WTP for CMS TCET/NTAP), <strong>Hospital Value Analysis Committee (VAC)</strong> per-case contribution margin (MS-DRG + CMS NTAP + ICU savings minus ASP and OR time), dual-sourced BOM resilience, and MedTech strategic M&amp;A exit modeling—exported directly into a 14-document cryptographically signed Investor &amp; FDA Data Room (<code>/&lt;slug&gt;/api/dataroom.zip</code>) and printable Pitch-Room (<code>cli/bci_launch_studio.py</code>).</p>
+      <p>NeuroForge OS integrates 5-year payer ICER/QALY modeling (&le; $150K/QALY WTP for CMS TCET/NTAP), <strong>Hospital Value Analysis Committee (VAC)</strong> per-case contribution margin, dual-sourced BOM resilience, and MedTech strategic M&amp;A exit modeling—exported directly into a 14-document cryptographically signed Investor &amp; FDA Data Room.</p>
 
-      <h2 id="empirical">Appendix A · Empirical Multi-Channel Motor-Imagery Benchmark</h2>
-      <p>To verify real-file ingestion beyond synthetic waveforms, NeuroForge OS ships a version-controlled, SHA-256 checksummed 8-channel PhysioNet EEGBCI-schema motor-cortex CSV dataset (<code>data/open_physionet_eegmmidb_sample.csv</code>: C3, Cz, C4, FC3, FC4, CP3, CP4, Oz) executed via <code>bci_run_empirical_open_dataset_bench</code> (MCP #78). The pipeline verifies multichannel CSV parsing, flatline/rail QC, strict subject-disjoint anti-leakage splits, longitudinal <code>ICC(2,1) &ge; 0.85</code>, and FDA PCCP shadow-mode promotion.</p>
-
-      <div id="truth" class="charter">
-        <strong>7. Truth-in-Evidence Charter (Mandatory Scientific Honesty Disclosure).</strong>
-        All biophysical calculations, synthetic neural waveforms, OpenNeuro/DANDI replays, HIL EIS/Arrhenius models, GLP histopathology checks, Hospital VAC/M&amp;A models, and FDA Q-Sub/DHF/ICF drafts generated by NeuroForge OS are <em>deterministic in-silico engineering verifications</em>. Cryptographic SHA-256 and HMAC-SHA256 receipts prove file integrity and audit-chain provenance only—they do <strong>not</strong> constitute physical ISO 17025 lab test reports, USP &lt;85&gt; wet-lab assays, IRB approval, clinical trial efficacy proof, investment advice, or FDA clearance.
+      <div id="truth" class="wp-charter">
+        <strong>7. What this does not show (Truth-in-Evidence Charter).</strong>
+        All biophysical calculations, synthetic neural waveforms, OpenNeuro/DANDI replays, HIL EIS/Arrhenius models, GLP histopathology checks, Hospital VAC/M&amp;A models, and FDA Q-Sub/DHF/ICF drafts generated by NeuroForge OS are <em>deterministic in-silico engineering verifications</em>. Cryptographic SHA-256 and HMAC-SHA256 receipts prove file integrity and audit-chain provenance only—never physical ISO 17025 lab test reports, IRB approval, clinical trial efficacy proof, or FDA clearance.
       </div>
     </article>
   </div>
-
-  <script>
-    function toggleTheme() {
-      const root = document.documentElement;
-      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    }
-  </script>
 </body>
 </html>
