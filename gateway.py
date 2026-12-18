@@ -634,6 +634,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 if op_file.is_file():
                     self._send_bytes(200, op_file.read_bytes(), "text/html; charset=utf-8")
                     return
+            if method == "GET" and path in ("/playbooks", "/story"):
+                pb_file = FACTORY_ROOT / "docs" / "BCI_STARTUP_PLAYBOOKS.html"
+                if pb_file.is_file():
+                    self._send_bytes(200, pb_file.read_bytes(), "text/html; charset=utf-8")
+                    return
 
             if method == "GET" and path.startswith("/assets/"):
                 asset_name = Path(path).name
