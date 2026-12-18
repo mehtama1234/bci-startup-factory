@@ -63,6 +63,7 @@ def build_strategy_matrix() -> Dict[str, Any]:
     trials_doc = load_json("clinical_trials.json")
     reg_doc = load_json("regulatory_reimbursement.json")
     cap_doc = load_json("capital_ma.json")
+    sc_doc = load_json("supply_chain_sites.json")
 
     startups: List[Dict[str, Any]] = startups_doc["startups"]
     layers_by_id: Dict[str, Dict[str, Any]] = {l["id"]: l for l in patents_doc["layers"]}
@@ -219,6 +220,29 @@ def build_strategy_matrix() -> Dict[str, Any]:
                 "capital_note_plain": s.get("playbook", {}).get("monetization", ""),
             }
 
+        # Layer 7: Supply-Chain & Clinical Trial Sites
+        sc_nodes = [
+            {
+                "id": n["id"],
+                "name": n["name"],
+                "lead_time_weeks": n["typical_lead_time_weeks"],
+                "bottleneck_risk": n["bottleneck_risk_0_to_100"],
+            }
+            for n in sc_doc.get("supply_chain_nodes", [])
+            if sid in n.get("affected_our_startups", [])
+        ]
+        sc_sites = [
+            {"id": st["id"], "name": st["name"], "location": st["location"]}
+            for st in sc_doc.get("clinical_trial_sites", [])
+            if sid in st.get("target_our_startups", [])
+        ]
+        supply_chain_summary = {
+            "max_lead_time_weeks": max((n["lead_time_weeks"] for n in sc_nodes), default=12),
+            "max_bottleneck_risk": max((n["bottleneck_risk"] for n in sc_nodes), default=45),
+            "nodes": sc_nodes,
+            "target_sites": sc_sites,
+        }
+
         dossiers.append({
             "startup_id": sid,
             "name": s["name"],
@@ -246,13 +270,14 @@ def build_strategy_matrix() -> Dict[str, Any]:
             },
             "regulatory_summary": regulatory_summary,
             "capital_summary": capital_summary,
+            "supply_chain_summary": supply_chain_summary,
             "provenance": [
                 {
                     "evidence_tier": "verified_local_repo",
                     "source_type": "local_repo_artifact",
                     "source_ref": "repo://bci-startup-factory/scripts/refresh_bci_atlas.py",
                     "verified_at": "2026-12-18",
-                    "boundary_note": "Deterministically cross-linked across all 6 verified Atlas layers (startups, patents, literature, clinical trials, FDA/CMS billing, and capital/M&A).",
+                    "boundary_note": "Deterministically cross-linked across all 7 verified Atlas layers (startups, patents, literature, clinical trials, FDA/CMS billing, capital/M&A, and supply chain/trial sites).",
                 }
             ],
         })

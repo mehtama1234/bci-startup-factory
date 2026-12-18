@@ -715,6 +715,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "clinical_trials.json",
                 "regulatory_reimbursement.json",
                 "capital_ma.json",
+                "supply_chain_sites.json",
                 "strategy_matrix.json",
             ):
                 st_j, hdr_j, body_j = _http_get(port, f"/atlas_data/{fname}")
@@ -739,6 +740,35 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 assert "6-Layer Diligence Memo" in html_m and not FORBIDDEN_GREEN_HEX_RE.search(html_m), (
                     f"/atlas/memo/{memo_id} missing memo header or contains green hex"
                 )
+
+            # Live Atlas MCP discovery & JSON-RPC 2.0 tool calls
+            st_mt, _, body_mt = _http_get(port, "/atlas/mcp/tools")
+            assert st_mt == 200, f"GET /atlas/mcp/tools expected 200, got {st_mt}"
+            mt_json = json.loads(body_mt)
+            assert len(mt_json.get("tools", [])) == 6, f"Expected 6 Atlas MCP tools, got {mt_json}"
+
+            def _http_post_json(path_str: str, payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+                try:
+                    raw = json.dumps(payload).encode("utf-8")
+                    conn.request("POST", path_str, body=raw, headers={"Content-Type": "application/json"})
+                    resp = conn.getresponse()
+                    return resp.status, json.loads(resp.read().decode("utf-8"))
+                finally:
+                    conn.close()
+
+            st_rpc1, rpc_list = _http_post_json("/atlas/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+            assert st_rpc1 == 200 and len(rpc_list["result"]["tools"]) == 6, f"tools/list failed: {rpc_list}"
+            st_rpc2, rpc_sim = _http_post_json(
+                "/atlas/mcp",
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "atlas_simulate_portfolio", "arguments": {"budget_usd_m": 120}}},
+            )
+            assert st_rpc2 == 200 and rpc_sim["result"]["structuredContent"]["funded_count"] >= 5, f"atlas_simulate_portfolio failed: {rpc_sim}"
+            st_rpc3, rpc_sc = _http_post_json(
+                "/atlas/mcp",
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "atlas_supply_chain_bottlenecks", "arguments": {"startup_id": "spikelink-os"}}},
+            )
+            assert st_rpc3 == 200 and len(rpc_sc["result"]["structuredContent"]["supply_chain_nodes"]) >= 3, f"atlas_supply_chain_bottlenecks failed: {rpc_sc}"
 
             st_pb, _, html_pb = _http_get(port, "/playbooks")
             assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"
@@ -881,7 +911,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             all_btn.click()
                             page.wait_for_timeout(150)
 
-                    # Interactive SVG chart click checks (verify ALL 7 clickable SVG charts + Comparator + Budget Slider)
+                    # Interactive SVG chart click checks (verify ALL 8 clickable SVG charts + Comparator + Budget Slider)
                     chart_probes = [
                         ("#svg-modality-2x2", "#svg-modality-2x2 [data-startup-id]", 1, None),
                         ("#svg-patent-matrix", "#svg-patent-matrix [data-layer-id]", 1, None),
@@ -890,6 +920,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                         ("#svg-clinical-pipeline", "#svg-clinical-pipeline [data-trial-nct]", 1, None),
                         ("#svg-fda-matrix", "#svg-fda-matrix [data-pathway-id]", 2, None),
                         ("#svg-capital-frontier", "#svg-capital-frontier [data-cap-startup]", 3, None),
+                        ("#svg-supply-chain-risk", "#svg-supply-chain-risk [data-supply-node]", 2, None),
                     ]
                     if page.locator("#dossier-5-layer").count() == 0:
                         failures.append("Missing 6-layer strategic dossier panel (#dossier-5-layer) inside #selected-startup-drawer")
@@ -1105,6 +1136,43 @@ def validate_capital_ma_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str,
     return data
 
 
+def validate_supply_chain_and_static_bundle(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
+    path = FACTORY_ROOT / "atlas_data" / "supply_chain_sites.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    nodes = data.get("supply_chain_nodes") or []
+    sites = data.get("clinical_trial_sites") or []
+    assert len(nodes) >= 6, f"Expected >=6 supply-chain nodes, got {len(nodes)}"
+    assert len(sites) >= 6, f"Expected >=6 clinical trial sites, got {len(sites)}"
+    for n in nodes:
+        for sid in n.get("affected_our_startups") or []:
+            assert sid in our_ids, f"Supply-chain node {n['id']} unknown startup {sid}"
+        assert n.get("provenance"), f"Supply-chain node {n['id']} missing provenance"
+    for st in sites:
+        for sid in st.get("target_our_startups") or []:
+            assert sid in our_ids, f"Clinical site {st['id']} unknown startup {sid}"
+        assert st.get("provenance"), f"Clinical site {st['id']} missing provenance"
+
+    # Verify Python SDK directly
+    from packages.atlas_sdk import BCIAtlasClient
+    sdk = BCIAtlasClient()
+    assert sdk.search("Synchron")["counts"]["startups"] >= 1
+    assert sdk.get_dossier("spikelink-os") is not None
+    assert sdk.compare_startups(["spikelink-os", "neuralink"])["found"] == 2
+    assert sdk.check_patent_layer("electrodes_biomaterials") is not None
+    assert sdk.simulate_portfolio(120)["funded_count"] >= 5
+    assert len(sdk.supply_chain_bottlenecks("spikelink-os")["supply_chain_nodes"]) >= 3
+
+    # Verify static GitHub Pages bundle under docs/
+    docs_data = FACTORY_ROOT / "docs" / "atlas_data"
+    docs_memos = FACTORY_ROOT / "docs" / "memos"
+    for fname in ("startups.json", "patents.json", "literature.json", "clinical_trials.json", "regulatory_reimbursement.json", "capital_ma.json", "supply_chain_sites.json", "strategy_matrix.json"):
+        assert (docs_data / fname).is_file(), f"Missing static GitHub Pages file: docs/atlas_data/{fname}"
+    assert (docs_memos / "index.html").is_file(), "Missing docs/memos/index.html"
+    for sid in our_ids | peer_ids:
+        assert (docs_memos / f"{sid}.html").is_file(), f"Missing static memo docs/memos/{sid}.html"
+    return data
+
+
 def validate_strategy_matrix_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
     path = FACTORY_ROOT / "atlas_data" / "strategy_matrix.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -1113,9 +1181,14 @@ def validate_strategy_matrix_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict
     expected = our_ids | peer_ids
     assert got_ids == expected, f"strategy_matrix.json dossier mismatch: missing={expected - got_ids}"
     for d in dossiers:
-        assert d.get("patent_summary") and d.get("literature_summary") and d.get("clinical_trials_summary") and d.get("regulatory_summary") and d.get("capital_summary"), (
-            f"strategy_matrix dossier {d['startup_id']} missing 6-layer sections"
-        )
+        assert (
+            d.get("patent_summary")
+            and d.get("literature_summary")
+            and d.get("clinical_trials_summary")
+            and d.get("regulatory_summary")
+            and d.get("capital_summary")
+            and d.get("supply_chain_summary")
+        ), f"strategy_matrix dossier {d['startup_id']} missing 7-layer sections"
     ours_with_lit = sum(
         1 for d in dossiers
         if d["cohort"] == "ours" and (d["literature_summary"]["accelerating_count"] + d["literature_summary"]["threatening_count"]) > 0
@@ -1131,6 +1204,7 @@ def main() -> int:
     trials_data = validate_clinical_trials_data(our_ids, peer_ids)
     reg_data = validate_regulatory_data(our_ids)
     cap_data = validate_capital_ma_data(our_ids, peer_ids)
+    sc_data = validate_supply_chain_and_static_bundle(our_ids, peer_ids)
     matrix_data = validate_strategy_matrix_data(our_ids, peer_ids)
     ui_details = verify_gateway_and_playwright()
     print(
@@ -1147,6 +1221,8 @@ def main() -> int:
                 "cms_billing_codes": len(reg_data["reimbursement_codes"]),
                 "capital_comps": len(cap_data["public_and_private_comps"]),
                 "strategic_acquirers": len(cap_data["strategic_acquirers"]),
+                "supply_chain_nodes": len(sc_data["supply_chain_nodes"]),
+                "clinical_trial_sites": len(sc_data["clinical_trial_sites"]),
                 "strategy_dossiers": len(matrix_data["dossiers"]),
                 "light_contrast": ui_details["light_1440"]["contrastRatio"],
                 "dark_bg_lum": ui_details["dark_1440"]["bgLum"],
@@ -1155,7 +1231,7 @@ def main() -> int:
             indent=2,
         )
     )
-    print("[PASS] 6-Layer BCI Industry, Patent, Science, Clinical Trials, FDA/Billing & Capital/M&A Atlas (Wave 3) verified E2E!")
+    print("[PASS] 7-Layer BCI Intelligence Atlas, MCP Server, Python SDK & Static Deal-Room (Wave 4) verified E2E!")
     return 0
 
 

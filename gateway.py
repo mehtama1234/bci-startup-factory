@@ -658,6 +658,17 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(404, {"error": "not_found", "path": path})
                 return
 
+            if method == "GET" and path == "/atlas/mcp/tools":
+                from packages.atlas_sdk import ATLAS_MCP_TOOLS
+                self._send_json(200, {"server": "bci-intelligence-atlas-mcp", "version": "4.0.0", "tools": ATLAS_MCP_TOOLS})
+                return
+
+            if method == "POST" and path == "/atlas/mcp":
+                from packages.atlas_sdk import handle_atlas_mcp_request
+                rpc_res = handle_atlas_mcp_request(body_dict)
+                self._send_json(200, rpc_res)
+                return
+
             if method == "GET" and path.startswith("/atlas_data/"):
                 raw_seg = path[len("/atlas_data/"):]
                 allowed_atlas_files = {
@@ -667,6 +678,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     "clinical_trials.json",
                     "regulatory_reimbursement.json",
                     "capital_ma.json",
+                    "supply_chain_sites.json",
                     "strategy_matrix.json",
                 }
                 if raw_seg in allowed_atlas_files:

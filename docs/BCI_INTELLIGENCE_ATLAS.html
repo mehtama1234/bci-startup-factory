@@ -778,6 +778,7 @@
       <a class="topbar-link" href="#regulatory">FDA &amp; Billing</a>
       <a class="topbar-link" href="#comparator">Compare</a>
       <a class="topbar-link" href="#capital-workbench">Capital &amp; M&amp;A</a>
+      <a class="topbar-link" href="#supply-chain">Supply Chain</a>
       <a class="topbar-link" href="/playbooks">15 Playbooks</a>
       <a class="topbar-link" href="/">Portal</a>
     </nav>
@@ -790,7 +791,7 @@
   <main class="atlas-shell">
     <!-- Hero / Overview -->
     <section id="overview" class="atlas-hero">
-      <p class="atlas-kicker">PLAIN-ENGLISH INTELLIGENCE HUB · WAVE 3 · 6-LAYER BCI VENTURE &amp; DILIGENCE WORKBENCH</p>
+      <p class="atlas-kicker">PLAIN-ENGLISH INTELLIGENCE HUB · WAVE 4 · 7-LAYER BCI OPERATING SYSTEM &amp; MCP ATLAS</p>
       <h1 class="atlas-h1">BCI Industry, Patent &amp; Science <em>Intelligence Atlas</em></h1>
       <p class="atlas-lead">
         A single plain-English field guide connecting all 15 NeuroForge startups with 23 real-world BCI peers,
@@ -1248,6 +1249,55 @@
         </div>
       </div>
     </section>
+
+    <!-- SECTION 9: Physical Supply-Chain, Foundries & Academic Trial Sites -->
+    <section id="supply-chain" class="atlas-section">
+      <div class="atlas-section-head">
+        <div>
+          <p class="atlas-kicker">SECTION 9 · LAYER 7 · FOUNDRIES, CLEANROOMS &amp; TRIAL-SITE BOTTLENECKS</p>
+          <h2 class="atlas-h2">Physical Supply-Chain Lead Times &amp; Academic Trial Sites</h2>
+          <p class="atlas-sub">Maps the real hardware manufacturing, ISO 10993/GLP animal lab, and academic neurosurgery IRB queues that actually constrain BCI launch schedules—and where pooling across startups saves months.</p>
+        </div>
+        <span class="atlas-badge" id="supply-count-badge">6 nodes · 6 trial sites</span>
+      </div>
+
+      <div class="atlas-chart-card">
+        <div class="atlas-chart-head">
+          <h3 class="atlas-chart-title">Chart 9 · BCI Supply-Chain Lead Time vs. Bottleneck Risk (Click a node)</h3>
+          <div class="atlas-legend">
+            <span class="atlas-legend-item">
+              <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--rust)"/></svg>
+              Selected Bottleneck
+            </span>
+            <span class="atlas-legend-item">
+              <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--espresso)"/></svg>
+              Other Nodes (Size = Startups Affected)
+            </span>
+          </div>
+        </div>
+        <svg id="svg-supply-chain-risk" class="atlas-svg" viewBox="0 0 720 350" role="img" aria-label="Supply chain lead time in weeks versus bottleneck risk score across 6 BCI manufacturing nodes"></svg>
+        <div id="supply-chain-readout" class="atlas-readout">Click any supply-chain node above to see single-source exposure and shared procurement pooling savings.</div>
+      </div>
+
+      <div class="atlas-table-wrap">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>Supply-Chain Node</th>
+              <th>Lead Time / Risk</th>
+              <th>Single-Source Exposure &amp; Pooling Opportunity</th>
+              <th>Shared Across Startups</th>
+            </tr>
+          </thead>
+          <tbody id="supply-nodes-table-body"></tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 10px;font-family:var(--font-display);font-size:20px;">Anchor US Academic Neurosurgery Trial Centers</h3>
+        <div id="clinical-sites-grid" class="atlas-cards-grid"></div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -1294,6 +1344,7 @@
         trialsData: null,
         regData: null,
         capitalData: null,
+        supplyData: null,
         matrixData: null,
         startupById: {},
         dossierById: {},
@@ -1308,6 +1359,7 @@
         selectedTrialNct: "NCT06429735",
         selectedPathwayId: "510k",
         selectedCapStartupId: "rapideeg-icu",
+        selectedSupplyNodeId: "hermetic_feedthroughs",
         cmpSlots: ["spikelink-os", "neuralink", "paradromics"],
         simBudgetM: 120,
         simWaves: { wave_1_fast_cash: true, wave_2_de_novo_hde: true, wave_3_class_iii_pma: true }
@@ -1346,14 +1398,28 @@
         syncThemeButton();
       }
 
+      function memoHref(startupId) {
+        if (window.location.pathname.indexOf("BCI_INTELLIGENCE_ATLAS.html") !== -1) {
+          return "memos/" + encodeURIComponent(startupId) + ".html";
+        }
+        return "/atlas/memo/" + encodeURIComponent(startupId);
+      }
+
       /* Fetch with fallback */
       function fetchWithFallback(filename) {
         var primary = "/atlas_data/" + filename;
+        var staticLocal = "atlas_data/" + filename;
         var fallback = "../atlas_data/" + filename;
         return fetch(primary)
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status + " on " + primary);
             return res.json();
+          })
+          .catch(function () {
+            return fetch(staticLocal).then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status + " on " + staticLocal);
+              return res.json();
+            });
           })
           .catch(function (err1) {
             return fetch(fallback).then(function (res2) {
@@ -2216,7 +2282,7 @@
             '<div class="atlas-dossier-5__head">' +
               '<h4 class="atlas-dossier-5__title">6-Layer Strategic Dossier (Patents &middot; Science &middot; Trials &middot; FDA &middot; Capital)</h4>' +
               '<div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">' +
-                '<a class="atlas-btn atlas-btn--rust" href="/atlas/memo/' + esc(startupId) + '">Open 6-Layer Memo &rarr;</a>' +
+                '<a class="atlas-btn atlas-btn--rust" href="' + esc(memoHref(startupId)) + '">Open 7-Layer Memo &rarr;</a>' +
                 '<button type="button" class="atlas-btn" onclick="window.print()">Print 1-Page Brief</button>' +
               "</div>" +
             "</div>" +
@@ -2520,7 +2586,7 @@
         if (!headRow || !body || !slots.length) return;
 
         headRow.innerHTML = "<th>Diligence Dimension</th>" + slots.map(function (x) {
-          return '<th><strong>' + esc(x.s.name) + '</strong> <a href="/atlas/memo/' + esc(x.s.id) + '" style="font-size:11.5px;color:var(--rust-dark);margin-left:6px;">Memo &rarr;</a></th>';
+          return '<th><strong>' + esc(x.s.name) + '</strong> <a href="' + esc(memoHref(x.s.id)) + '" style="font-size:11.5px;color:var(--rust-dark);margin-left:6px;">Memo &rarr;</a></th>';
         }).join("");
 
         var rows = [
@@ -2707,6 +2773,112 @@
         }
       }
 
+      /* SECTION 9: Supply-Chain Lead Time vs Bottleneck Risk (Chart 9) + Clinical Sites */
+      function renderSupplyChainSection() {
+        var nodes = (state.supplyData && state.supplyData.supply_chain_nodes) || [];
+        var sites = (state.supplyData && state.supplyData.clinical_trial_sites) || [];
+        if (!nodes.length) return;
+
+        var svg9 = document.getElementById("svg-supply-chain-risk");
+        if (svg9) {
+          var W = 720, H = 350, padL = 62, padR = 32, padT = 28, padB = 50;
+          var plotW = W - padL - padR, plotH = H - padT - padB;
+          var xOf = function (wk) { return padL + (Math.min(30, Math.max(0, wk)) / 30) * plotW; };
+          var yOf = function (rk) { return padT + plotH - (Math.min(100, Math.max(0, rk)) / 100) * plotH; };
+
+          var out = [];
+          [0, 6, 12, 18, 24, 30].forEach(function (wk) {
+            var gx = xOf(wk);
+            out.push('<line x1="' + gx.toFixed(1) + '" y1="' + padT + '" x2="' + gx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--line)" stroke-width="1"/>');
+            out.push('<text x="' + gx.toFixed(1) + '" y="' + (padT + plotH + 17) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">' + wk + "w</text>");
+          });
+          [0, 25, 50, 75, 100].forEach(function (rk) {
+            var gy = yOf(rk);
+            out.push('<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + gy.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>');
+            out.push('<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">' + rk + "</text>");
+          });
+          out.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" font-family="var(--font-label)">Typical Manufacturing / GLP Slot Lead Time (Weeks)</text>');
+          out.push('<text transform="rotate(-90 18 ' + (padT + plotH / 2) + ')" x="18" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" font-family="var(--font-label)">Single-Source Bottleneck Risk (0 &ndash; 100)</text>');
+
+          var cands = [];
+          nodes.forEach(function (n) {
+            var cx = xOf(n.typical_lead_time_weeks);
+            var cy = yOf(n.bottleneck_risk_0_to_100);
+            var rad = 9 + (n.affected_our_startups || []).length * 2.1;
+            var isSel = n.id === state.selectedSupplyNodeId;
+            var shortN = n.name.split(" ").slice(0, 3).join(" ").replace(/\s*\/\s*$/, "");
+            cands.push({ id: n.id, label: shortN, x: cx, y: cy, force: isSel });
+            out.push('<g class="svg-interactive" data-supply-node="' + esc(n.id) + '" role="button" tabindex="0" aria-label="' + esc(n.name) + '">');
+            if (isSel) {
+              out.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (rad + 4.5).toFixed(1) + '" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>');
+            }
+            out.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + (isSel ? "var(--rust)" : "var(--espresso)") + '" fill-opacity="0.92" stroke="' + (isSel ? "var(--paper)" : "var(--line-strong)") + '" stroke-width="1.8"/>');
+            out.push("</g>");
+          });
+          cands.sort(function (a, b) { return (b.force ? 1 : 0) - (a.force ? 1 : 0); });
+          placeNonOverlappingLabels(cands).forEach(function (lbl) {
+            if (!lbl) return;
+            out.push('<text x="' + lbl.x.toFixed(1) + '" y="' + lbl.y.toFixed(1) + '" text-anchor="' + lbl.anchor + '" font-size="' + (lbl.force ? "11.5" : "10.5") + '" font-weight="' + (lbl.force ? "700" : "600") + '" fill="' + (lbl.id === state.selectedSupplyNodeId ? "var(--rust-dark)" : "var(--ink)") + '" font-family="var(--font-label)" pointer-events="none">' + esc(lbl.label) + "</text>");
+          });
+
+          svg9.innerHTML = out.join("");
+          svg9.querySelectorAll("[data-supply-node]").forEach(function (el) {
+            var pick = function () {
+              state.selectedSupplyNodeId = el.getAttribute("data-supply-node");
+              renderSupplyChainSection();
+            };
+            el.addEventListener("click", pick);
+            el.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); }
+            });
+          });
+        }
+
+        var selNode = nodes.find(function (n) { return n.id === state.selectedSupplyNodeId; }) || nodes[0];
+        var readout = document.getElementById("supply-chain-readout");
+        if (readout && selNode) {
+          readout.innerHTML = "<strong>" + esc(selNode.name) + "</strong> (Lead Time: <strong>" + esc(selNode.typical_lead_time_weeks) + " wks</strong> · Risk: <strong>" + esc(selNode.bottleneck_risk_0_to_100) + "/100</strong>) — <strong>Pooling:</strong> " + esc(selNode.shared_pooling_opportunity_plain);
+        }
+
+        var tb = document.getElementById("supply-nodes-table-body");
+        if (tb) {
+          tb.innerHTML = nodes.map(function (n) {
+            var chips = (n.affected_our_startups || []).map(function (sid) {
+              return '<button type="button" class="atlas-chip-link" data-jump-startup="' + esc(sid) + '">' + esc(startupDisplayName(sid)) + "</button>";
+            }).join(" ");
+            return "<tr>" +
+              "<td><strong>" + esc(n.name) + "</strong></td>" +
+              "<td><strong>" + esc(n.typical_lead_time_weeks) + " wks</strong><div style=\"font-size:12px;color:var(--muted);\">Risk " + esc(n.bottleneck_risk_0_to_100) + "/100</div></td>" +
+              "<td>" + esc(n.single_source_exposure_plain) + '<div style="font-size:12.5px;color:var(--rust-dark);margin-top:4px;"><strong>Pool:</strong> ' + esc(n.shared_pooling_opportunity_plain) + "</div></td>" +
+              "<td>" + chips + "</td>" +
+            "</tr>";
+          }).join("");
+          tb.querySelectorAll("[data-jump-startup]").forEach(function (btn) {
+            btn.addEventListener("click", function () { selectStartup(btn.getAttribute("data-jump-startup"), true); });
+          });
+        }
+
+        var sitesGrid = document.getElementById("clinical-sites-grid");
+        if (sitesGrid) {
+          sitesGrid.innerHTML = sites.map(function (st) {
+            var chips = (st.target_our_startups || []).map(function (sid) {
+              return '<button type="button" class="atlas-chip-link" data-jump-startup="' + esc(sid) + '">' + esc(startupDisplayName(sid)) + "</button>";
+            }).join(" ");
+            return '<article class="atlas-card">' +
+              '<div class="atlas-chip-row"><span class="atlas-badge atlas-badge--espresso">' + esc(st.location) + "</span></div>" +
+              '<h4 class="atlas-card__title">' + esc(st.name) + "</h4>" +
+              '<p class="atlas-card__field"><strong>Specialty:</strong> ' + esc(st.specialty) + "</p>" +
+              '<p class="atlas-card__field">' + esc(st.competing_trials_note_plain) + "</p>" +
+              '<div class="atlas-chip-row">' + chips + "</div>" +
+              renderProvenance(st.provenance) +
+            "</article>";
+          }).join("");
+          sitesGrid.querySelectorAll("[data-jump-startup]").forEach(function (btn) {
+            btn.addEventListener("click", function () { selectStartup(btn.getAttribute("data-jump-startup"), true); });
+          });
+        }
+      }
+
       function syncFilterPills() {
         document.querySelectorAll("[data-cohort]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", btn.getAttribute("data-cohort") === state.cohort ? "true" : "false");
@@ -2765,6 +2937,7 @@
         if (state.regData) renderRegulatorySection();
         if (state.startupsData && state.matrixData) renderComparatorSection();
         if (state.capitalData) renderCapitalSection();
+        if (state.supplyData) renderSupplyChainSection();
       }
 
       function bindControls() {
@@ -2861,7 +3034,8 @@
           fetchWithFallback("clinical_trials.json"),
           fetchWithFallback("regulatory_reimbursement.json"),
           fetchWithFallback("strategy_matrix.json"),
-          fetchWithFallback("capital_ma.json")
+          fetchWithFallback("capital_ma.json"),
+          fetchWithFallback("supply_chain_sites.json")
         ]).then(function (results) {
           var errors = [];
           if (results[0].status === "fulfilled") {
@@ -2914,6 +3088,12 @@
             state.capitalData = results[6].value;
           } else {
             errors.push("capital_ma.json (" + results[6].reason.message + ")");
+          }
+
+          if (results[7].status === "fulfilled") {
+            state.supplyData = results[7].value;
+          } else {
+            errors.push("supply_chain_sites.json (" + results[7].reason.message + ")");
           }
 
           var startupsCount = ((state.startupsData && state.startupsData.startups) || []).length;
