@@ -647,6 +647,17 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, atlas_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path.startswith("/atlas/memo/"):
+                raw_sid = path[len("/atlas/memo/"):].strip("/")
+                if raw_sid and "/" not in raw_sid and ".." not in raw_sid:
+                    from scripts.export_diligence_memo import render_memo_html
+                    memo_html = render_memo_html(raw_sid)
+                    if memo_html is not None:
+                        self._send_bytes(200, memo_html.encode("utf-8"), "text/html; charset=utf-8")
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
+                return
+
             if method == "GET" and path.startswith("/atlas_data/"):
                 raw_seg = path[len("/atlas_data/"):]
                 allowed_atlas_files = {
@@ -655,6 +666,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     "literature.json",
                     "clinical_trials.json",
                     "regulatory_reimbursement.json",
+                    "capital_ma.json",
                     "strategy_matrix.json",
                 }
                 if raw_seg in allowed_atlas_files:

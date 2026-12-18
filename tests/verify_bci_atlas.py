@@ -714,6 +714,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "literature.json",
                 "clinical_trials.json",
                 "regulatory_reimbursement.json",
+                "capital_ma.json",
                 "strategy_matrix.json",
             ):
                 st_j, hdr_j, body_j = _http_get(port, f"/atlas_data/{fname}")
@@ -725,9 +726,19 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "/atlas_data/../gateway.py",
                 "/atlas_data/%2e%2e/gateway.py",
                 "/atlas_data/unknown.json",
+                "/atlas/memo/../gateway.py",
+                "/atlas/memo/unknown_startup_xyz",
             ):
                 st_bad, _, _ = _http_get(port, bad_path)
                 assert st_bad == 404, f"GET {bad_path} expected 404, got {st_bad}"
+
+            for memo_id in ("spikelink-os", "neuralink"):
+                st_m, hdr_m, html_m = _http_get(port, f"/atlas/memo/{memo_id}")
+                assert st_m == 200, f"GET /atlas/memo/{memo_id} expected 200, got {st_m}"
+                assert "text/html" in hdr_m.get("content-type", ""), f"/atlas/memo/{memo_id} bad content-type"
+                assert "6-Layer Diligence Memo" in html_m and not FORBIDDEN_GREEN_HEX_RE.search(html_m), (
+                    f"/atlas/memo/{memo_id} missing memo header or contains green hex"
+                )
 
             st_pb, _, html_pb = _http_get(port, "/playbooks")
             assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"
@@ -870,7 +881,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             all_btn.click()
                             page.wait_for_timeout(150)
 
-                    # Interactive SVG chart click checks (verify ALL 6 SVG charts individually)
+                    # Interactive SVG chart click checks (verify ALL 7 clickable SVG charts + Comparator + Budget Slider)
                     chart_probes = [
                         ("#svg-modality-2x2", "#svg-modality-2x2 [data-startup-id]", 1, None),
                         ("#svg-patent-matrix", "#svg-patent-matrix [data-layer-id]", 1, None),
@@ -878,9 +889,30 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                         ("#svg-ours-vs-peers", "#svg-ours-vs-peers [data-lane-mod]", 0, "[data-modality='all']"),
                         ("#svg-clinical-pipeline", "#svg-clinical-pipeline [data-trial-nct]", 1, None),
                         ("#svg-fda-matrix", "#svg-fda-matrix [data-pathway-id]", 2, None),
+                        ("#svg-capital-frontier", "#svg-capital-frontier [data-cap-startup]", 3, None),
                     ]
                     if page.locator("#dossier-5-layer").count() == 0:
-                        failures.append("Missing 5-layer strategic dossier panel (#dossier-5-layer) inside #selected-startup-drawer")
+                        failures.append("Missing 6-layer strategic dossier panel (#dossier-5-layer) inside #selected-startup-drawer")
+                    if page.locator("#svg-portfolio-sim rect").count() == 0:
+                        failures.append("Chart 8 (#svg-portfolio-sim) rendered 0 portfolio sequencing bars")
+                    cmp_btn = page.locator("[data-cmp-preset]").nth(1)
+                    if cmp_btn.count() > 0:
+                        before_cmp = page.locator("#comparator-body").inner_text()
+                        cmp_btn.click()
+                        page.wait_for_timeout(150)
+                        if page.locator("#comparator-body").inner_text() == before_cmp:
+                            failures.append("Comparator preset click produced no update in #comparator-body")
+                    slider = page.locator("#budget-slider")
+                    if slider.count() > 0:
+                        before_sim = page.locator("#portfolio-sim-readout").inner_text()
+                        slider.fill("40")
+                        slider.dispatch_event("input")
+                        page.wait_for_timeout(150)
+                        if page.locator("#portfolio-sim-readout").inner_text() == before_sim:
+                            failures.append("Portfolio budget slider input produced no update in #portfolio-sim-readout")
+                        slider.fill("120")
+                        slider.dispatch_event("input")
+                        page.wait_for_timeout(100)
                     for chart_id, marker_sel, pick_idx, reset_sel in chart_probes:
                         loc = page.locator(marker_sel)
                         if loc.count() == 0:
@@ -1044,6 +1076,35 @@ def validate_regulatory_data(our_ids: Set[str]) -> Dict[str, Any]:
     return data
 
 
+def validate_capital_ma_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
+    path = FACTORY_ROOT / "atlas_data" / "capital_ma.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors: List[str] = []
+    comps = data.get("public_and_private_comps") or []
+    acqs = data.get("strategic_acquirers") or []
+    profs = data.get("startup_capital_profiles") or []
+    if len(comps) < 8:
+        errors.append(f"capital_ma.json expected >=8 comps, got {len(comps)}")
+    if len(acqs) < 5:
+        errors.append(f"capital_ma.json expected >=5 strategic acquirers, got {len(acqs)}")
+    for c in comps:
+        if c.get("peer_id") not in peer_ids:
+            errors.append(f"comp unknown peer_id: {c.get('peer_id')!r}")
+        if not c.get("provenance"):
+            errors.append(f"comp {c.get('name')} missing provenance")
+    prof_ids = {p["startup_id"] for p in profs}
+    if prof_ids != our_ids:
+        errors.append(f"startup_capital_profiles mismatch: missing={our_ids - prof_ids}")
+    for p in profs:
+        note = str(p.get("capital_efficiency_note_plain", ""))
+        if PLACEHOLDER_RE.search(note):
+            errors.append(f"capital profile {p['startup_id']} contains placeholder")
+        if CLICHE_RE.search(note):
+            errors.append(f"capital profile {p['startup_id']} contains cliche")
+    assert not errors, "capital_ma.json validation failed:\n  - " + "\n  - ".join(errors)
+    return data
+
+
 def validate_strategy_matrix_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
     path = FACTORY_ROOT / "atlas_data" / "strategy_matrix.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -1052,8 +1113,8 @@ def validate_strategy_matrix_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict
     expected = our_ids | peer_ids
     assert got_ids == expected, f"strategy_matrix.json dossier mismatch: missing={expected - got_ids}"
     for d in dossiers:
-        assert d.get("patent_summary") and d.get("literature_summary") and d.get("clinical_trials_summary") and d.get("regulatory_summary"), (
-            f"strategy_matrix dossier {d['startup_id']} missing 5-layer sections"
+        assert d.get("patent_summary") and d.get("literature_summary") and d.get("clinical_trials_summary") and d.get("regulatory_summary") and d.get("capital_summary"), (
+            f"strategy_matrix dossier {d['startup_id']} missing 6-layer sections"
         )
     ours_with_lit = sum(
         1 for d in dossiers
@@ -1069,6 +1130,7 @@ def main() -> int:
     lit_data = validate_literature_data(our_ids)
     trials_data = validate_clinical_trials_data(our_ids, peer_ids)
     reg_data = validate_regulatory_data(our_ids)
+    cap_data = validate_capital_ma_data(our_ids, peer_ids)
     matrix_data = validate_strategy_matrix_data(our_ids, peer_ids)
     ui_details = verify_gateway_and_playwright()
     print(
@@ -1083,6 +1145,8 @@ def main() -> int:
                 "clinical_trials": len(trials_data["trials"]),
                 "fda_pathways": len(reg_data["pathways"]),
                 "cms_billing_codes": len(reg_data["reimbursement_codes"]),
+                "capital_comps": len(cap_data["public_and_private_comps"]),
+                "strategic_acquirers": len(cap_data["strategic_acquirers"]),
                 "strategy_dossiers": len(matrix_data["dossiers"]),
                 "light_contrast": ui_details["light_1440"]["contrastRatio"],
                 "dark_bg_lum": ui_details["dark_1440"]["bgLum"],
@@ -1091,7 +1155,7 @@ def main() -> int:
             indent=2,
         )
     )
-    print("[PASS] BCI Industry, Patent, Science, Clinical Trials & FDA/Reimbursement Atlas (Wave 2) verified E2E!")
+    print("[PASS] 6-Layer BCI Industry, Patent, Science, Clinical Trials, FDA/Billing & Capital/M&A Atlas (Wave 3) verified E2E!")
     return 0
 
 

@@ -62,6 +62,7 @@ def build_strategy_matrix() -> Dict[str, Any]:
     lit_doc = load_json("literature.json")
     trials_doc = load_json("clinical_trials.json")
     reg_doc = load_json("regulatory_reimbursement.json")
+    cap_doc = load_json("capital_ma.json")
 
     startups: List[Dict[str, Any]] = startups_doc["startups"]
     layers_by_id: Dict[str, Dict[str, Any]] = {l["id"]: l for l in patents_doc["layers"]}
@@ -70,6 +71,12 @@ def build_strategy_matrix() -> Dict[str, Any]:
     pathways_by_id: Dict[str, Dict[str, Any]] = {p["id"]: p for p in reg_doc["pathways"]}
     reg_by_startup: Dict[str, Dict[str, Any]] = {
         p["startup_id"]: p for p in reg_doc["startup_regulatory_profiles"]
+    }
+    cap_by_startup: Dict[str, Dict[str, Any]] = {
+        c["startup_id"]: c for c in cap_doc["startup_capital_profiles"]
+    }
+    comp_by_peer: Dict[str, Dict[str, Any]] = {
+        c["peer_id"]: c for c in cap_doc["public_and_private_comps"]
     }
 
     our_by_peer: Dict[str, List[str]] = {}
@@ -183,6 +190,35 @@ def build_strategy_matrix() -> Dict[str, Any]:
                 "biggest_reimbursement_bottleneck": s.get("playbook", {}).get("why_hard", ""),
             }
 
+        # Layer 6: Capital & Strategic Acquirers
+        cap_profile = cap_by_startup.get(sid)
+        peer_comp = comp_by_peer.get(sid)
+        if cap_profile:
+            capital_summary = {
+                "funding_wave": cap_profile["funding_wave"],
+                "seed_to_first_revenue_usd_m": cap_profile["seed_to_first_revenue_usd_m"],
+                "clinical_risk_0_to_100": cap_profile["clinical_risk_0_to_100"],
+                "peak_5yr_arr_illustrative_usd_m": cap_profile["peak_5yr_arr_illustrative_usd_m"],
+                "likely_strategic_acquirers": cap_profile["likely_strategic_acquirers"],
+                "capital_note_plain": cap_profile["capital_efficiency_note_plain"],
+            }
+        elif peer_comp:
+            capital_summary = {
+                "funding_wave": "public_or_late_peer",
+                "market_status": peer_comp["market_status"],
+                "headline_capital": peer_comp["headline_capital"],
+                "likely_strategic_acquirers": [],
+                "capital_note_plain": peer_comp["capital_lesson_plain"],
+            }
+        else:
+            capital_summary = {
+                "funding_wave": "peer_observed",
+                "market_status": "Private / Specialty Peer",
+                "headline_capital": "Tracked via public company filings",
+                "likely_strategic_acquirers": [],
+                "capital_note_plain": s.get("playbook", {}).get("monetization", ""),
+            }
+
         dossiers.append({
             "startup_id": sid,
             "name": s["name"],
@@ -209,13 +245,14 @@ def build_strategy_matrix() -> Dict[str, Any]:
                 "trials": matched_trials,
             },
             "regulatory_summary": regulatory_summary,
+            "capital_summary": capital_summary,
             "provenance": [
                 {
                     "evidence_tier": "verified_local_repo",
                     "source_type": "local_repo_artifact",
                     "source_ref": "repo://bci-startup-factory/scripts/refresh_bci_atlas.py",
                     "verified_at": "2026-12-18",
-                    "boundary_note": "Deterministically cross-linked from verified startups.json, patents.json, literature.json, clinical_trials.json, and regulatory_reimbursement.json.",
+                    "boundary_note": "Deterministically cross-linked across all 6 verified Atlas layers (startups, patents, literature, clinical trials, FDA/CMS billing, and capital/M&A).",
                 }
             ],
         })
