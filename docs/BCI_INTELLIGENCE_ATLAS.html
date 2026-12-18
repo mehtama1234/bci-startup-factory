@@ -242,6 +242,55 @@
       flex-direction: column;
       gap: 8px;
     }
+    .cmdk-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 16, 13, 0.58);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .cmdk-backdrop.is-open { display: flex; }
+    .cmdk-dialog {
+      width: 100%;
+      max-width: 640px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cmdk-results {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cmdk-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--line);
+      background: var(--sand);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cmdk-item:hover {
+      border-color: var(--rust);
+    }
     .atlas-kpi {
       background: var(--paper);
       border: 1.5px solid var(--line);
@@ -779,10 +828,12 @@
       <a class="topbar-link" href="#comparator">Compare</a>
       <a class="topbar-link" href="#capital-workbench">Capital &amp; M&amp;A</a>
       <a class="topbar-link" href="#supply-chain">Supply Chain</a>
+      <a class="topbar-link" href="#venture-scorer">Score Concept</a>
       <a class="topbar-link" href="/playbooks">15 Playbooks</a>
       <a class="topbar-link" href="/">Portal</a>
     </nav>
     <div class="topbar-tools">
+      <button type="button" class="topbar-btn" id="cmdk-open-btn">Quick Jump (Ctrl+K)</button>
       <button type="button" class="topbar-btn" onclick="window.print()">Print Briefs</button>
       <button type="button" class="topbar-btn" id="themeToggleBtn" data-sd-toggle-theme>Warm dark</button>
     </div>
@@ -1298,7 +1349,59 @@
         <div id="clinical-sites-grid" class="atlas-cards-grid"></div>
       </div>
     </section>
+
+    <!-- SECTION 10: Interactive "Score a New BCI Startup" 7-Layer Feasibility Workbench -->
+    <section id="venture-scorer" class="atlas-section">
+      <div class="atlas-section-head">
+        <div>
+          <p class="atlas-kicker">SECTION 10 · INTERACTIVE 7-LAYER VENTURE FEASIBILITY SCORER</p>
+          <h2 class="atlas-h2">Score a New BCI Startup Concept Across All 7 Layers</h2>
+          <p class="atlas-sub">Test any new BCI concept against our verified peers, patent white space, literature readiness, ClinicalTrials.gov endpoints, FDA/CMS pathways, and supply-chain lead times. Also callable via MCP tool <code>atlas_score_new_venture</code>.</p>
+        </div>
+        <span class="atlas-badge" id="vs-verdict-badge">READY</span>
+      </div>
+
+      <div class="atlas-grid-2 no-print">
+        <label style="display:flex;flex-direction:column;gap:4px;font-family:var(--font-label);font-size:13px;font-weight:600;">
+          Concept Name
+          <input id="vs-name" class="atlas-search-input" style="flex:0 0 auto;height:42px;min-height:42px;" type="text" value="CortexPatch Speech 510(k)" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-family:var(--font-label);font-size:13px;font-weight:600;">
+          BCI Modality
+          <select id="vs-modality" class="atlas-search-input" style="flex:0 0 auto;height:42px;min-height:42px;"></select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-family:var(--font-label);font-size:13px;font-weight:600;">
+          Target FDA Pathway
+          <select id="vs-pathway" class="atlas-search-input" style="flex:0 0 auto;height:42px;min-height:42px;">
+            <option value="510k">FDA 510(k) Clearance (Class II)</option>
+            <option value="de_novo">FDA De Novo (Novel Class II)</option>
+            <option value="hde_pma">HDE -> PMA (Rare Severe)</option>
+            <option value="pma_class_iii">Class III IDE -> PMA</option>
+            <option value="combo_cdrh_cber">Combination CDRH + CBER</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-family:var(--font-label);font-size:13px;font-weight:600;">
+          Seed-to-Milestone Budget ($M): <strong id="vs-budget-label">$18M</strong>
+          <input id="vs-budget" type="range" min="2" max="120" step="1" value="18" aria-label="Venture budget in millions" />
+        </label>
+      </div>
+
+      <div id="vs-output" class="atlas-drawer" aria-live="polite"></div>
+    </section>
   </main>
+
+  <!-- Quick Jump Command Palette Modal (Ctrl+K / Cmd+K) -->
+  <div id="cmdk-modal" class="cmdk-backdrop no-print" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
+    <div class="cmdk-dialog">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <strong style="font-family:var(--font-display);font-size:18px;">Quick Jump Across All 7 Atlas Layers</strong>
+        <button type="button" class="atlas-btn" id="cmdk-close-btn">Close (Esc)</button>
+      </div>
+      <input id="cmdk-input" class="atlas-search-input" style="flex:0 0 auto;height:42px;min-height:42px;" type="search"
+             placeholder="Jump to any startup, NCT trial, patent layer, CMS code, or foundry..." />
+      <div id="cmdk-results" class="cmdk-results"></div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -2879,6 +2982,164 @@
         }
       }
 
+      /* SECTION 10: Interactive 7-Layer New Venture Feasibility Scorer */
+      function populateVentureScorerModality() {
+        var sel = document.getElementById("vs-modality");
+        if (!sel || sel.options.length) return;
+        sel.innerHTML = MODALITY_ENUM.map(function (m) {
+          return '<option value="' + esc(m) + '">' + esc(modalityName(m)) + "</option>";
+        }).join("");
+        sel.value = "ecog";
+      }
+
+      function renderVentureScorer() {
+        if (!state.startupsData || !state.patentsData || !state.regData) return;
+        populateVentureScorerModality();
+        var nameEl = document.getElementById("vs-name");
+        var modEl = document.getElementById("vs-modality");
+        var pwEl = document.getElementById("vs-pathway");
+        var budEl = document.getElementById("vs-budget");
+        var budLbl = document.getElementById("vs-budget-label");
+        if (!modEl || !pwEl || !budEl) return;
+
+        var vName = (nameEl && nameEl.value.trim()) || "Custom BCI Concept";
+        var modality = modEl.value || "ecog";
+        var pwId = pwEl.value || "510k";
+        var budget = Number(budEl.value) || 18;
+        if (budLbl) budLbl.textContent = "$" + budget + "M";
+
+        var startups = state.startupsData.startups || [];
+        var peers = startups.filter(function (s) { return s.cohort === "peer" && s.modality === modality; });
+        var ours = startups.filter(function (s) { return s.cohort === "ours" && s.modality === modality; });
+        var trials = ((state.trialsData && state.trialsData.trials) || []).filter(function (t) { return t.modality === modality; });
+        var lit = ((state.literatureData && state.literatureData.entries) || []).filter(function (e) { return e.modality === modality; });
+        var clinicReady = lit.filter(function (e) { return e.translation_readiness === "clinic_ready"; }).length;
+
+        var pathways = state.regData.pathways || [];
+        var pw = pathways.find(function (p) { return p.id === pwId; }) || pathways[0];
+        var reqCost = Number(pw.typical_evidence_cost_usd_m || 10);
+        var capRatio = Math.min(2.0, budget / Math.max(1, reqCost));
+
+        var layers = state.patentsData.layers || [];
+        var pat = layers[0];
+        if (modality === "tfus" || modality === "bbb_fus") pat = layers.find(function (l) { return l.id === "focused_ultrasound_bbb"; }) || pat;
+        else if (["closed_loop_rns", "bioelectronic_vns", "directional_dbs", "spinal_bci"].indexOf(modality) !== -1) pat = layers.find(function (l) { return l.id === "closed_loop_stimulation"; }) || pat;
+        else if (["cmos_afe", "rapid_icu_eeg", "noninvasive_eeg", "td-fnirs"].indexOf(modality) !== -1) pat = layers.find(function (l) { return l.id === "cmos_afe_decoders"; }) || pat;
+
+        var score = Math.max(12, Math.min(96, Math.round(
+          45 - (pat.crowdedness_score_0_to_100 * 0.25) - (pw.clinical_trial_burden_0_to_100 * 0.30) +
+          Math.min(30, capRatio * 22) + Math.min(20, clinicReady * 6 + lit.length * 2) + (pat.white_space_score_0_to_100 * 0.20)
+        )));
+        var verdict = score >= 70 && capRatio >= 0.85
+          ? "STRONG WEDGE READY"
+          : score >= 50 ? "VIABLE WITH PARTNER OR GRANT" : "HIGH CAPITAL & CLINICAL BARRIER";
+
+        var vBadge = document.getElementById("vs-verdict-badge");
+        if (vBadge) vBadge.textContent = score + "/100 · " + verdict;
+
+        var outEl = document.getElementById("vs-output");
+        if (outEl) {
+          outEl.innerHTML =
+            '<div class="atlas-drawer__top">' +
+              "<div>" +
+                '<div class="atlas-chip-row" style="margin-bottom:6px;">' +
+                  '<span class="atlas-badge atlas-badge--rust">FEASIBILITY SCORE: ' + score + "/100</span>" +
+                  '<span class="atlas-badge atlas-badge--espresso">' + esc(verdict) + "</span>" +
+                  '<span class="atlas-badge">Illustrative Planning Model</span>' +
+                "</div>" +
+                '<h3 class="atlas-drawer__title">' + esc(vName) + " (" + esc(modalityName(modality)) + ")</h3>" +
+              "</div>" +
+            "</div>" +
+            '<div class="atlas-grid-2">' +
+              '<div class="atlas-subcard"><div class="atlas-subhead">Competitive Overlap</div>' +
+                '<p><strong>Real-World Peers:</strong> ' + esc(peers.map(function (s) { return s.name; }).join(", ") || "Open modality wedge (no direct peer)") + "</p>" +
+                '<p style="margin-top:4px;"><strong>Our Fleet:</strong> ' + esc(ours.map(function (s) { return s.name; }).join(", ") || "None yet") + "</p>" +
+              "</div>" +
+              '<div class="atlas-subcard"><div class="atlas-subhead">Patent Risk &amp; Design-Around</div>' +
+                '<p><strong>' + esc(pat.name) + ":</strong> Crowdedness " + esc(pat.crowdedness_score_0_to_100) + "/100 &middot; White Space " + esc(pat.white_space_score_0_to_100) + "/100</p>" +
+                '<p style="margin-top:4px;">' + esc((pat.design_around_notes || [""])[0]) + "</p>" +
+              "</div>" +
+              '<div class="atlas-subcard"><div class="atlas-subhead">Science &amp; Clinical Trial Bar</div>' +
+                '<p><strong>' + lit.length + "</strong> modality papers (<strong>" + clinicReady + "</strong> clinic-ready) &middot; <strong>" + trials.length + "</strong> verified NCT benchmarks.</p>" +
+                '<p style="margin-top:4px;"><strong>Benchmark NCTs:</strong> ' + esc(trials.map(function (t) { return t.nct_id; }).join(", ") || "No modality NCT linked yet") + "</p>" +
+              "</div>" +
+              '<div class="atlas-subcard"><div class="atlas-subhead">FDA Budget Fit &amp; Reimbursement</div>' +
+                '<p><strong>' + esc(pw.name) + ":</strong> Typical evidence cost ~$" + esc(reqCost) + "M vs. your <strong>$" + esc(budget) + "M</strong> budget (fit ratio " + capRatio.toFixed(2) + "x).</p>" +
+                '<p style="margin-top:4px;"><strong>Est. Time to Reimbursement:</strong> ~' + esc(pw.time_to_reimbursement_months) + " months.</p>" +
+              "</div>" +
+            "</div>";
+        }
+      }
+
+      /* Quick Jump Command Palette (Ctrl+K / Cmd+K) */
+      function buildCmdkIndex() {
+        var items = [];
+        ((state.startupsData && state.startupsData.startups) || []).forEach(function (s) {
+          items.push({ label: s.name, tag: s.cohort === "ours" ? "Our 15" : "Peer", kind: "startup", id: s.id });
+        });
+        ((state.trialsData && state.trialsData.trials) || []).forEach(function (t) {
+          items.push({ label: t.nct_id + " · " + t.short_name, tag: "Trial", kind: "trial", id: t.nct_id });
+        });
+        ((state.patentsData && state.patentsData.layers) || []).forEach(function (l) {
+          items.push({ label: l.name, tag: "Patent Layer", kind: "patent", id: l.id });
+        });
+        ((state.supplyData && state.supplyData.supply_chain_nodes) || []).forEach(function (n) {
+          items.push({ label: n.name, tag: "Supply Chain", kind: "supply", id: n.id });
+        });
+        return items;
+      }
+
+      function renderCmdkResults(q) {
+        var box = document.getElementById("cmdk-results");
+        if (!box) return;
+        var term = (q || "").trim().toLowerCase();
+        var hits = buildCmdkIndex().filter(function (it) {
+          return !term || it.label.toLowerCase().indexOf(term) !== -1 || it.tag.toLowerCase().indexOf(term) !== -1;
+        }).slice(0, 12);
+        box.innerHTML = hits.map(function (it, idx) {
+          return '<button type="button" class="cmdk-item" data-cmdk-idx="' + idx + '">' +
+            "<span>" + esc(it.label) + "</span>" +
+            '<span class="atlas-badge">' + esc(it.tag) + "</span>" +
+          "</button>";
+        }).join("") || '<p style="margin:6px;color:var(--muted);">No Atlas items match that search.</p>';
+        box.querySelectorAll("[data-cmdk-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var item = hits[Number(btn.getAttribute("data-cmdk-idx"))];
+            closeCmdk();
+            if (!item) return;
+            if (item.kind === "startup") {
+              selectStartup(item.id, true);
+            } else if (item.kind === "trial") {
+              state.selectedTrialNct = item.id;
+              renderClinicalTrialsSection();
+              document.getElementById("clinical-trials").scrollIntoView({ behavior: "smooth" });
+            } else if (item.kind === "patent") {
+              state.selectedLayerId = item.id;
+              renderPatentSection();
+              document.getElementById("patents").scrollIntoView({ behavior: "smooth" });
+            } else if (item.kind === "supply") {
+              state.selectedSupplyNodeId = item.id;
+              renderSupplyChainSection();
+              document.getElementById("supply-chain").scrollIntoView({ behavior: "smooth" });
+            }
+          });
+        });
+      }
+
+      function openCmdk() {
+        var modal = document.getElementById("cmdk-modal");
+        var inp = document.getElementById("cmdk-input");
+        if (!modal) return;
+        modal.classList.add("is-open");
+        if (inp) { inp.value = ""; inp.focus(); }
+        renderCmdkResults("");
+      }
+
+      function closeCmdk() {
+        var modal = document.getElementById("cmdk-modal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
       function syncFilterPills() {
         document.querySelectorAll("[data-cohort]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", btn.getAttribute("data-cohort") === state.cohort ? "true" : "false");
@@ -2938,6 +3199,7 @@
         if (state.startupsData && state.matrixData) renderComparatorSection();
         if (state.capitalData) renderCapitalSection();
         if (state.supplyData) renderSupplyChainSection();
+        renderVentureScorer();
       }
 
       function bindControls() {
@@ -3006,6 +3268,29 @@
             btn.setAttribute("aria-pressed", state.simWaves[w] ? "true" : "false");
             renderCapitalSection();
           });
+        });
+
+        ["vs-name", "vs-modality", "vs-pathway", "vs-budget"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.addEventListener("input", renderVentureScorer);
+            el.addEventListener("change", renderVentureScorer);
+          }
+        });
+
+        var cmdkOpen = document.getElementById("cmdk-open-btn");
+        var cmdkClose = document.getElementById("cmdk-close-btn");
+        var cmdkInp = document.getElementById("cmdk-input");
+        if (cmdkOpen) cmdkOpen.addEventListener("click", openCmdk);
+        if (cmdkClose) cmdkClose.addEventListener("click", closeCmdk);
+        if (cmdkInp) cmdkInp.addEventListener("input", function () { renderCmdkResults(cmdkInp.value); });
+        document.addEventListener("keydown", function (ev) {
+          if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
+            ev.preventDefault();
+            openCmdk();
+          } else if (ev.key === "Escape") {
+            closeCmdk();
+          }
         });
 
         var resetBtn = document.getElementById("atlas-reset-filters");

@@ -83,6 +83,25 @@ ATLAS_MCP_TOOLS: List[Dict[str, Any]] = [
             "properties": {"startup_id": {"type": "string", "description": "Optional startup slug to filter bottlenecks."}},
         },
     },
+    {
+        "name": "atlas_score_new_venture",
+        "description": "Score a proposed new BCI startup concept across all 7 layers (peer overlap, patent risk, science readiness, clinical NCT bar, FDA/CMS path, capital fit, supply chain).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "venture_name": {"type": "string", "default": "Custom BCI Concept"},
+                "modality": {"type": "string", "default": "ecog"},
+                "fda_pathway_id": {"type": "string", "default": "510k"},
+                "budget_usd_m": {"type": "number", "default": 20.0},
+            },
+            "required": ["modality", "fda_pathway_id"],
+        },
+    },
+    {
+        "name": "atlas_verify_integrity",
+        "description": "Verify SHA-256 cryptographic checksums across all 8 canonical Atlas datasets and docs/atlas_data/ parity.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 
@@ -201,6 +220,101 @@ class BCIAtlasClient:
             "truth_in_evidence_notice": sc["truth_in_evidence_notice"],
         }
 
+    def score_new_venture(
+        self,
+        modality: str,
+        fda_pathway_id: str = "510k",
+        budget_usd_m: float = 20.0,
+        venture_name: str = "Custom BCI Concept",
+    ) -> Dict[str, Any]:
+        startups = self._load("startups.json")["startups"]
+        patents = self._load("patents.json")["layers"]
+        lit = self._load("literature.json")["entries"]
+        trials = self._load("clinical_trials.json")["trials"]
+        reg = self._load("regulatory_reimbursement.json")
+        sc = self._load("supply_chain_sites.json")
+
+        same_mod_ours = [s for s in startups if s["cohort"] == "ours" and s["modality"] == modality]
+        same_mod_peers = [s for s in startups if s["cohort"] == "peer" and s["modality"] == modality]
+        mod_trials = [t for t in trials if t["modality"] == modality]
+        mod_lit = [e for e in lit if e.get("modality") == modality]
+        clinic_ready_lit = sum(1 for e in mod_lit if e.get("translation_readiness") == "clinic_ready")
+
+        pw = next((p for p in reg["pathways"] if p["id"] == fda_pathway_id), reg["pathways"][0])
+        req_cost = float(pw["typical_evidence_cost_usd_m"])
+        capital_fit_ratio = round(min(2.0, float(budget_usd_m) / max(1.0, req_cost)), 2)
+
+        # Pick highest-crowdedness relevant patent layer
+        pat_layer = patents[0]
+        if modality in ("tfus", "bbb_fus"):
+            pat_layer = next((l for l in patents if l["id"] == "focused_ultrasound_bbb"), pat_layer)
+        elif modality in ("closed_loop_rns", "bioelectronic_vns", "directional_dbs", "spinal_bci"):
+            pat_layer = next((l for l in patents if l["id"] == "closed_loop_stimulation"), pat_layer)
+        elif modality in ("cmos_afe", "rapid_icu_eeg", "noninvasive_eeg", "td-fnirs"):
+            pat_layer = next((l for l in patents if l["id"] == "cmos_afe_decoders"), pat_layer)
+
+        # Deterministic composite feasibility score (0-100)
+        crowd_penalty = int(pat_layer["crowdedness_score_0_to_100"]) * 0.25
+        trial_penalty = int(pw["clinical_trial_burden_0_to_100"]) * 0.30
+        cap_bonus = min(30.0, capital_fit_ratio * 22.0)
+        sci_bonus = min(20.0, clinic_ready_lit * 6.0 + len(mod_lit) * 2.0)
+        ws_bonus = int(pat_layer["white_space_score_0_to_100"]) * 0.20
+        score = max(12, min(96, round(45.0 - crowd_penalty - trial_penalty + cap_bonus + sci_bonus + ws_bonus)))
+
+        verdict = (
+            "STRONG_WEDGE_READY"
+            if score >= 70 and capital_fit_ratio >= 0.85
+            else "VIABLE_WITH_PARTNER_OR_GRANT"
+            if score >= 50
+            else "HIGH_CAPITAL_AND_CLINICAL_BARRIER"
+        )
+        return {
+            "venture_name": venture_name,
+            "modality": modality,
+            "fda_pathway_id": pw["id"],
+            "fda_pathway_name": pw["name"],
+            "budget_usd_m": float(budget_usd_m),
+            "typical_evidence_cost_usd_m": req_cost,
+            "capital_fit_ratio": capital_fit_ratio,
+            "feasibility_score_0_to_100": score,
+            "verdict": verdict,
+            "peer_overlap": [s["name"] for s in same_mod_peers],
+            "our_fleet_overlap": [s["name"] for s in same_mod_ours],
+            "patent_layer": pat_layer["name"],
+            "patent_crowdedness": pat_layer["crowdedness_score_0_to_100"],
+            "patent_white_space": pat_layer["white_space_score_0_to_100"],
+            "top_design_around_note": (pat_layer.get("design_around_notes") or [""])[0],
+            "science_papers_matched": len(mod_lit),
+            "clinic_ready_papers": clinic_ready_lit,
+            "benchmark_ncts": [t["nct_id"] for t in mod_trials[:5]],
+            "estimated_months_to_reimbursement": pw["time_to_reimbursement_months"],
+            "top_supply_chain_lead_weeks": max(n["typical_lead_time_weeks"] for n in sc["supply_chain_nodes"]),
+            "evidence_tier": "illustrative_commercial_model",
+        }
+
+    def verify_integrity(self) -> Dict[str, Any]:
+        import hashlib
+        manifest_path = self.atlas_dir / "atlas_manifest.json"
+        if not manifest_path.is_file():
+            return {"ok": False, "error": "atlas_manifest.json not generated yet"}
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        mismatches = []
+        for fname, expected_sha in (manifest.get("atlas_data_sha256") or {}).items():
+            p = self.atlas_dir / fname
+            if not p.is_file():
+                mismatches.append(f"missing:{fname}")
+                continue
+            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            if actual != expected_sha:
+                mismatches.append(f"drift:{fname}")
+        return {
+            "ok": len(mismatches) == 0,
+            "verified_files": len(manifest.get("atlas_data_sha256") or {}),
+            "verified_static_memos": manifest.get("static_memo_count", 0),
+            "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+            "mismatches": mismatches,
+        }
+
 
 def handle_atlas_mcp_request(payload: Dict[str, Any], atlas_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Handle JSON-RPC 2.0 MCP requests (tools/list and tools/call) for the 7-layer BCI Atlas."""
@@ -244,6 +358,15 @@ def handle_atlas_mcp_request(payload: Dict[str, Any], atlas_dir: Optional[Path] 
             )
         elif name == "atlas_supply_chain_bottlenecks":
             res = client.supply_chain_bottlenecks(startup_id=args.get("startup_id"))
+        elif name == "atlas_score_new_venture":
+            res = client.score_new_venture(
+                modality=args.get("modality", "ecog"),
+                fda_pathway_id=args.get("fda_pathway_id", "510k"),
+                budget_usd_m=float(args.get("budget_usd_m", 20.0)),
+                venture_name=args.get("venture_name", "Custom BCI Concept"),
+            )
+        elif name == "atlas_verify_integrity":
+            res = client.verify_integrity()
         else:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         return {

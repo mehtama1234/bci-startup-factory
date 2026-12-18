@@ -669,6 +669,11 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(200, rpc_res)
                 return
 
+            if method == "GET" and path == "/atlas/manifest":
+                from packages.atlas_sdk import BCIAtlasClient
+                self._send_json(200, BCIAtlasClient().verify_integrity())
+                return
+
             if method == "GET" and path.startswith("/atlas_data/"):
                 raw_seg = path[len("/atlas_data/"):]
                 allowed_atlas_files = {
@@ -680,6 +685,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     "capital_ma.json",
                     "supply_chain_sites.json",
                     "strategy_matrix.json",
+                    "atlas_manifest.json",
                 }
                 if raw_seg in allowed_atlas_files:
                     atlas_root = (FACTORY_ROOT / "atlas_data").resolve()

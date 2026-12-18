@@ -745,7 +745,14 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
             st_mt, _, body_mt = _http_get(port, "/atlas/mcp/tools")
             assert st_mt == 200, f"GET /atlas/mcp/tools expected 200, got {st_mt}"
             mt_json = json.loads(body_mt)
-            assert len(mt_json.get("tools", [])) == 6, f"Expected 6 Atlas MCP tools, got {mt_json}"
+            assert len(mt_json.get("tools", [])) == 8, f"Expected 8 Atlas MCP tools, got {mt_json}"
+
+            st_mf, _, body_mf = _http_get(port, "/atlas/manifest")
+            assert st_mf == 200, f"GET /atlas/manifest expected 200, got {st_mf}"
+            mf_json = json.loads(body_mf)
+            assert mf_json.get("ok") is True and mf_json.get("verified_files") == 8 and mf_json.get("verified_static_memos") == 38, (
+                f"GET /atlas/manifest failed integrity check: {mf_json}"
+            )
 
             def _http_post_json(path_str: str, payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
                 conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
@@ -758,7 +765,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     conn.close()
 
             st_rpc1, rpc_list = _http_post_json("/atlas/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-            assert st_rpc1 == 200 and len(rpc_list["result"]["tools"]) == 6, f"tools/list failed: {rpc_list}"
+            assert st_rpc1 == 200 and len(rpc_list["result"]["tools"]) == 8, f"tools/list failed: {rpc_list}"
             st_rpc2, rpc_sim = _http_post_json(
                 "/atlas/mcp",
                 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "atlas_simulate_portfolio", "arguments": {"budget_usd_m": 120}}},
@@ -769,6 +776,16 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "atlas_supply_chain_bottlenecks", "arguments": {"startup_id": "spikelink-os"}}},
             )
             assert st_rpc3 == 200 and len(rpc_sc["result"]["structuredContent"]["supply_chain_nodes"]) >= 3, f"atlas_supply_chain_bottlenecks failed: {rpc_sc}"
+            st_rpc4, rpc_vs = _http_post_json(
+                "/atlas/mcp",
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "atlas_score_new_venture", "arguments": {"modality": "ecog", "fda_pathway_id": "510k", "budget_usd_m": 20}}},
+            )
+            assert st_rpc4 == 200 and rpc_vs["result"]["structuredContent"]["feasibility_score_0_to_100"] >= 40, f"atlas_score_new_venture failed: {rpc_vs}"
+            st_rpc5, rpc_int = _http_post_json(
+                "/atlas/mcp",
+                {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "atlas_verify_integrity", "arguments": {}}},
+            )
+            assert st_rpc5 == 200 and rpc_int["result"]["structuredContent"]["ok"] is True, f"atlas_verify_integrity failed: {rpc_int}"
 
             st_pb, _, html_pb = _http_get(port, "/playbooks")
             assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"
@@ -943,6 +960,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             failures.append("Portfolio budget slider input produced no update in #portfolio-sim-readout")
                         slider.fill("120")
                         slider.dispatch_event("input")
+                        page.wait_for_timeout(100)
+
+                    # Section 10 Venture Scorer interaction
+                    vs_pw = page.locator("#vs-pathway")
+                    if vs_pw.count() > 0:
+                        before_vs = page.locator("#vs-verdict-badge").inner_text()
+                        vs_pw.select_option("pma_class_iii")
+                        page.wait_for_timeout(150)
+                        if page.locator("#vs-verdict-badge").inner_text() == before_vs:
+                            failures.append("Venture Scorer #vs-pathway change produced no update in #vs-verdict-badge")
+                        vs_pw.select_option("510k")
+                        page.wait_for_timeout(100)
+
+                    # Quick Jump Command Palette interaction
+                    cmdk_open = page.locator("#cmdk-open-btn")
+                    if cmdk_open.count() > 0:
+                        cmdk_open.click()
+                        page.wait_for_timeout(150)
+                        page.locator("#cmdk-input").fill("Synchron")
+                        page.wait_for_timeout(150)
+                        if page.locator("#cmdk-results .cmdk-item").count() == 0:
+                            failures.append("Command palette search for 'Synchron' returned 0 hits")
+                        page.locator("#cmdk-close-btn").click()
                         page.wait_for_timeout(100)
                     for chart_id, marker_sel, pick_idx, reset_sel in chart_probes:
                         loc = page.locator(marker_sel)

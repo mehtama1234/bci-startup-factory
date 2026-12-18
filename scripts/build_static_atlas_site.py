@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import shutil
@@ -90,7 +91,36 @@ def build_static_site() -> int:
 </html>
 """
     (dst_memos / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"[OK] Synced {len(ATLAS_FILES)} JSON files to docs/atlas_data/ and generated {len(startups)} static memos in docs/memos/")
+
+    # Compute deterministic SHA-256 provenance manifest across all 8 canonical JSONs + 38 static memos
+    atlas_hashes = {}
+    for fname in ATLAS_FILES:
+        src_sha = hashlib.sha256((src_dir / fname).read_bytes()).hexdigest()
+        dst_sha = hashlib.sha256((dst_data / fname).read_bytes()).hexdigest()
+        assert src_sha == dst_sha, f"Static parity mismatch on {fname}"
+        atlas_hashes[fname] = src_sha
+
+    memo_hashes = {}
+    for s in startups:
+        sid = s["id"]
+        memo_hashes[f"{sid}.html"] = hashlib.sha256((dst_memos / f"{sid}.html").read_bytes()).hexdigest()
+
+    manifest = {
+        "schema_version": "1.0.0",
+        "generated_at": "2026-12-18",
+        "parity_verified": True,
+        "atlas_data_count": len(atlas_hashes),
+        "static_memo_count": len(memo_hashes),
+        "atlas_data_sha256": atlas_hashes,
+        "static_memos_sha256": memo_hashes,
+    }
+    manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    (src_dir / "atlas_manifest.json").write_bytes(manifest_bytes)
+    (dst_data / "atlas_manifest.json").write_bytes(manifest_bytes)
+    print(
+        f"[OK] Synced {len(ATLAS_FILES)} JSON files to docs/atlas_data/, generated {len(startups)} static memos in docs/memos/, "
+        f"and wrote SHA-256 atlas_manifest.json"
+    )
     return 0
 
 
