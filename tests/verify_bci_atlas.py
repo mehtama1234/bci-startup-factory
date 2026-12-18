@@ -708,7 +708,14 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
             st_alias, _, html_alias = _http_get(port, "/BCI_INTELLIGENCE_ATLAS.html")
             assert st_alias == 200 and "svg-modality-2x2" in html_alias, f"GET /BCI_INTELLIGENCE_ATLAS.html failed: {st_alias}"
 
-            for fname in ("startups.json", "patents.json", "literature.json"):
+            for fname in (
+                "startups.json",
+                "patents.json",
+                "literature.json",
+                "clinical_trials.json",
+                "regulatory_reimbursement.json",
+                "strategy_matrix.json",
+            ):
                 st_j, hdr_j, body_j = _http_get(port, f"/atlas_data/{fname}")
                 assert st_j == 200, f"GET /atlas_data/{fname} expected 200, got {st_j}"
                 assert "application/json" in hdr_j.get("content-type", ""), f"/atlas_data/{fname} bad content-type: {hdr_j}"
@@ -863,13 +870,17 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             all_btn.click()
                             page.wait_for_timeout(150)
 
-                    # Interactive SVG chart click checks (verify ALL 4 SVG charts individually)
+                    # Interactive SVG chart click checks (verify ALL 6 SVG charts individually)
                     chart_probes = [
                         ("#svg-modality-2x2", "#svg-modality-2x2 [data-startup-id]", 1, None),
                         ("#svg-patent-matrix", "#svg-patent-matrix [data-layer-id]", 1, None),
                         ("#svg-literature-radar", "#svg-literature-radar [data-venue-id]", 0, "[data-pick-venue='all']"),
                         ("#svg-ours-vs-peers", "#svg-ours-vs-peers [data-lane-mod]", 0, "[data-modality='all']"),
+                        ("#svg-clinical-pipeline", "#svg-clinical-pipeline [data-trial-nct]", 1, None),
+                        ("#svg-fda-matrix", "#svg-fda-matrix [data-pathway-id]", 2, None),
                     ]
+                    if page.locator("#dossier-5-layer").count() == 0:
+                        failures.append("Missing 5-layer strategic dossier panel (#dossier-5-layer) inside #selected-startup-drawer")
                     for chart_id, marker_sel, pick_idx, reset_sel in chart_probes:
                         loc = page.locator(marker_sel)
                         if loc.count() == 0:
@@ -963,10 +974,102 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     os.environ[k] = old_v
 
 
+def validate_clinical_trials_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
+    path = FACTORY_ROOT / "atlas_data" / "clinical_trials.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors: List[str] = []
+    nct_re = re.compile(r"^NCT\d{8}$")
+    allowed_stages = {"efs_ide", "pivotal", "post_approval", "clinical_validation"}
+    trials = data.get("trials") or []
+    if len(trials) < 20:
+        errors.append(f"clinical_trials.json expected >=20 verified trials, got {len(trials)}")
+    seen_ncts: Set[str] = set()
+    for i, t in enumerate(trials):
+        nct = str(t.get("nct_id", ""))
+        if not nct_re.match(nct):
+            errors.append(f"trial[{i}] invalid NCT ID: {nct!r}")
+        if nct in seen_ncts:
+            errors.append(f"duplicate NCT ID: {nct}")
+        seen_ncts.add(nct)
+        if t.get("stage") not in allowed_stages:
+            errors.append(f"{nct} invalid stage: {t.get('stage')!r}")
+        if t.get("modality") not in MODALITY_ENUM:
+            errors.append(f"{nct} invalid modality: {t.get('modality')!r}")
+        if t.get("peer_id") not in peer_ids:
+            errors.append(f"{nct} unknown peer_id: {t.get('peer_id')!r}")
+        for sid in t.get("maps_to_our_startups") or []:
+            if sid not in our_ids:
+                errors.append(f"{nct} unknown mapped startup: {sid!r}")
+        for f in ("short_name", "primary_endpoint_plain", "why_it_matters_plain", "verified_readout_or_bar"):
+            val = str(t.get(f, ""))
+            if not val.strip():
+                errors.append(f"{nct} missing {f}")
+            if PLACEHOLDER_RE.search(val):
+                errors.append(f"{nct}.{f} contains placeholder")
+            if CLICHE_RE.search(val):
+                errors.append(f"{nct}.{f} contains cliche: {CLICHE_RE.search(val).group(0)!r}")
+        if not t.get("provenance"):
+            errors.append(f"{nct} missing provenance")
+    assert not errors, "clinical_trials.json validation failed:\n  - " + "\n  - ".join(errors)
+    return data
+
+
+def validate_regulatory_data(our_ids: Set[str]) -> Dict[str, Any]:
+    path = FACTORY_ROOT / "atlas_data" / "regulatory_reimbursement.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    errors: List[str] = []
+    pathways = data.get("pathways") or []
+    codes = data.get("reimbursement_codes") or []
+    profiles = data.get("startup_regulatory_profiles") or []
+    if len(pathways) != 5:
+        errors.append(f"expected 5 FDA pathways, got {len(pathways)}")
+    if len(codes) < 8:
+        errors.append(f"expected >=8 CMS reimbursement codes, got {len(codes)}")
+    pw_ids = {p["id"] for p in pathways}
+    prof_ids = {p["startup_id"] for p in profiles}
+    if prof_ids != our_ids:
+        errors.append(f"startup_regulatory_profiles mismatch: missing={our_ids - prof_ids}, extra={prof_ids - our_ids}")
+    for p in profiles:
+        if p.get("fda_pathway_id") not in pw_ids:
+            errors.append(f"profile {p['startup_id']} unknown fda_pathway_id {p.get('fda_pathway_id')!r}")
+        for f in ("nearest_fda_precedent", "hospital_roi_driver_plain", "biggest_reimbursement_bottleneck"):
+            val = str(p.get(f, ""))
+            if PLACEHOLDER_RE.search(val):
+                errors.append(f"profile {p['startup_id']}.{f} contains placeholder")
+            if CLICHE_RE.search(val):
+                errors.append(f"profile {p['startup_id']}.{f} contains cliche")
+        if not p.get("provenance"):
+            errors.append(f"profile {p['startup_id']} missing provenance")
+    assert not errors, "regulatory_reimbursement.json validation failed:\n  - " + "\n  - ".join(errors)
+    return data
+
+
+def validate_strategy_matrix_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
+    path = FACTORY_ROOT / "atlas_data" / "strategy_matrix.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    dossiers = data.get("dossiers") or []
+    got_ids = {d["startup_id"] for d in dossiers}
+    expected = our_ids | peer_ids
+    assert got_ids == expected, f"strategy_matrix.json dossier mismatch: missing={expected - got_ids}"
+    for d in dossiers:
+        assert d.get("patent_summary") and d.get("literature_summary") and d.get("clinical_trials_summary") and d.get("regulatory_summary"), (
+            f"strategy_matrix dossier {d['startup_id']} missing 5-layer sections"
+        )
+    ours_with_lit = sum(
+        1 for d in dossiers
+        if d["cohort"] == "ours" and (d["literature_summary"]["accelerating_count"] + d["literature_summary"]["threatening_count"]) > 0
+    )
+    assert ours_with_lit == 15, f"Expected all 15 internal startups to have linked literature signals, got {ours_with_lit}"
+    return data
+
+
 def main() -> int:
     startups_data, our_ids, peer_ids = validate_startups_data()
     patents_data = validate_patents_data(our_ids, peer_ids)
     lit_data = validate_literature_data(our_ids)
+    trials_data = validate_clinical_trials_data(our_ids, peer_ids)
+    reg_data = validate_regulatory_data(our_ids)
+    matrix_data = validate_strategy_matrix_data(our_ids, peer_ids)
     ui_details = verify_gateway_and_playwright()
     print(
         json.dumps(
@@ -977,6 +1080,10 @@ def main() -> int:
                 "patent_families": sum(len(l["verified_families"]) for l in patents_data["layers"]),
                 "literature_venues": len(lit_data["venues"]),
                 "literature_entries": len(lit_data["entries"]),
+                "clinical_trials": len(trials_data["trials"]),
+                "fda_pathways": len(reg_data["pathways"]),
+                "cms_billing_codes": len(reg_data["reimbursement_codes"]),
+                "strategy_dossiers": len(matrix_data["dossiers"]),
                 "light_contrast": ui_details["light_1440"]["contrastRatio"],
                 "dark_bg_lum": ui_details["dark_1440"]["bgLum"],
                 "dark_contrast": ui_details["dark_1440"]["contrastRatio"],
@@ -984,7 +1091,7 @@ def main() -> int:
             indent=2,
         )
     )
-    print("[PASS] BCI Industry, Patent & Science Intelligence Atlas verified E2E!")
+    print("[PASS] BCI Industry, Patent, Science, Clinical Trials & FDA/Reimbursement Atlas (Wave 2) verified E2E!")
     return 0
 
 

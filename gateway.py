@@ -649,7 +649,14 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
             if method == "GET" and path.startswith("/atlas_data/"):
                 raw_seg = path[len("/atlas_data/"):]
-                allowed_atlas_files = {"startups.json", "patents.json", "literature.json"}
+                allowed_atlas_files = {
+                    "startups.json",
+                    "patents.json",
+                    "literature.json",
+                    "clinical_trials.json",
+                    "regulatory_reimbursement.json",
+                    "strategy_matrix.json",
+                }
                 if raw_seg in allowed_atlas_files:
                     atlas_root = (FACTORY_ROOT / "atlas_data").resolve()
                     target = (atlas_root / raw_seg).resolve()
