@@ -1,0 +1,992 @@
+"""Verification suite for the BCI Industry, Patent & Science Intelligence Atlas.
+
+Validates:
+1. Data, schema, referential integrity, strict provenance, placeholder rejection,
+   and plain-English cliché/buzzword lint across:
+   - atlas_data/startups.json
+   - atlas_data/patents.json
+   - atlas_data/literature.json
+2. Live gateway.py routes, allowlist path-traversal hardening, and cross-links
+   using a single shared build_gateway_server("127.0.0.1", 0) instance.
+3. Playwright DPR-2 audit on /atlas across 1440x900 Light, 1440x900 Warm Dark
+   (research-dark), 390x844 Mobile, and 1440x900 @media print, plus search,
+   modality filter, and interactive SVG chart clicks.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Set, Tuple
+
+FACTORY_ROOT = Path(__file__).resolve().parents[1]
+if str(FACTORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(FACTORY_ROOT))
+
+MODALITY_ENUM: Set[str] = {
+    "intracortical",
+    "ecog",
+    "endovascular",
+    "tfus",
+    "bbb_fus",
+    "td-fnirs",
+    "noninvasive_eeg",
+    "rapid_icu_eeg",
+    "biohybrid",
+    "retinal",
+    "wireless_me",
+    "closed_loop_rns",
+    "bioelectronic_vns",
+    "directional_dbs",
+    "spinal_bci",
+    "cmos_afe",
+}
+
+ALLOWED_EVIDENCE_TIERS: Set[str] = {
+    "verified_primary_public",
+    "verified_local_repo",
+    "in_silico_engineering_model",
+    "illustrative_commercial_model",
+}
+
+ALLOWED_SOURCE_TYPES: Set[str] = {
+    "fda_database",
+    "uspto_google_patents",
+    "crossref_pubmed_openalex",
+    "official_company_site",
+    "local_repo_artifact",
+    "engineering_simulation",
+    "market_model_estimate",
+}
+
+ALLOWED_CATEGORIES: Set[str] = {"implant", "noninvasive", "infra"}
+ALLOWED_JURISDICTIONS: Set[str] = {"US", "WO", "EP", "CN", "JP", "GB", "DE"}
+ALLOWED_PATENT_STATUSES: Set[str] = {"Application", "Granted", "Expired"}
+ALLOWED_CROWDEDNESS: Set[str] = {"high", "moderate", "open"}
+ALLOWED_READINESS: Set[str] = {"lab_only", "clinic_ready"}
+
+EXPECTED_OUR_SLUGS: Set[str] = {
+    "spikelink-os",
+    "sonofocus-os",
+    "biomerge-lab",
+    "optineuro-icu",
+    "cortexfilm-studio",
+    "retinapulse-clinical",
+    "neuroasic-forge",
+    "ide-pilot-qms",
+    "venolink-stent",
+    "pulsedot-neuro",
+    "neuroshield-rns",
+    "vaguspulse-bio",
+    "barriersonix-bbb",
+    "steerdbs-neuro",
+    "rapideeg-icu",
+}
+
+EXPECTED_PEER_IDS: Set[str] = {
+    "neuralink",
+    "synchron",
+    "precision-neuroscience",
+    "paradromics",
+    "blackrock-neurotech",
+    "science-corp",
+    "forest-neurotech",
+    "nudge",
+    "kernel",
+    "neurable",
+    "openbci",
+    "emotiv",
+    "ceribell",
+    "cortical-labs",
+    "motif-neurotech",
+    "mintneuro",
+    "onward-medical",
+    "neuropace",
+    "setpoint-medical",
+    "insightec",
+    "carthera",
+    "inbrain-neuroelectronics",
+    "cortec",
+}
+
+REQUIRED_PATENT_LAYER_IDS: Set[str] = {
+    "electrodes_biomaterials",
+    "hermetic_packaging_feedthroughs",
+    "wireless_power_sar",
+    "cmos_afe_decoders",
+    "closed_loop_stimulation",
+    "focused_ultrasound_bbb",
+}
+
+REQUIRED_JOURNAL_IDS: Set[str] = {
+    "nature",
+    "nature-bme",
+    "nature-neuroscience",
+    "science",
+    "science-translational-medicine",
+    "nejm",
+    "lancet-neurology",
+    "journal-of-neural-engineering",
+    "ieee-tbme-tnsre",
+}
+
+REQUIRED_CONFERENCE_IDS: Set[str] = {
+    "sfn",
+    "bci-society",
+    "ieee-ner-embc",
+    "nans",
+    "cns",
+}
+
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+PLACEHOLDER_RE = re.compile(
+    r"(?:\bTBD\b|\bTODO\b|\bN/A\b|US0000000|10\.0000/|example\.com|unverified_pending_lookup)",
+    re.IGNORECASE,
+)
+
+CLICHE_RE = re.compile(
+    r"\b(?:paradigm shift|game[- ]changer|disruptive|revolutionary|synergy|"
+    r"cutting[- ]edge|next[- ]generation|world[- ]class|best[- ]in[- ]class|"
+    r"holistic|leverage|unlock(?:ing)? value|democratize|10x better|"
+    r"moonshot|turnkey|silver bullet|bleeding[- ]edge)\b",
+    re.IGNORECASE,
+)
+
+FORBIDDEN_GREEN_HEX_RE = re.compile(
+    r"#(?:00ff00|008000|16a34a|22c55e|10b981|15803d|4ade80|2e7d32|166534|34d399|064e3b|6ee7b7|a7f3d0|86efac)\b",
+    re.IGNORECASE,
+)
+
+AUDIT_JS = """() => {
+  const parseRgba = (s) => {
+    if (!s) return null;
+    const trimmed = String(s).trim();
+    if (!trimmed || trimmed === 'none' || trimmed === 'transparent') return null;
+    const hm = trimmed.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+    if (hm) {
+      let h = hm[1];
+      if (h.length === 3 || h.length === 4) {
+        h = h.split('').map((c) => c + c).join('');
+      }
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+      if (a === 0) return null;
+      return [r, g, b, a];
+    }
+    const m = trimmed.match(/rgba?\\((\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)(?:,\\s*(\\d+(?:\\.\\d+)?))?\\)/i);
+    if (!m) return null;
+    const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+    if (a === 0) return null;
+    return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), a];
+  };
+  const isGreen = (c) => {
+    if (!c) return false;
+    const [r, g, b] = c;
+    return g > r + 12 && g >= b && g > 60;
+  };
+  const relLum = ([r, g, b]) => {
+    const ch = [r, g, b].map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  };
+  const contrast = (c1, c2) => {
+    if (!c1 || !c2) return 21;
+    const l1 = relLum(c1), l2 = relLum(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  const greenViolations = [];
+  const lowContrastRustOrEspresso = [];
+  const rootCs = getComputedStyle(document.documentElement);
+  const rustColor = parseRgba(rootCs.getPropertyValue('--rust')) || parseRgba('rgb(154, 74, 34)');
+  const espressoColor = parseRgba(rootCs.getPropertyValue('--espresso')) || parseRgba('rgb(58, 46, 38)');
+  const eqColor = (a, b) => a && b && Math.abs(a[0] - b[0]) < 3 && Math.abs(a[1] - b[1]) < 3 && Math.abs(a[2] - b[2]) < 3;
+
+  for (const el of document.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    for (const prop of ['backgroundColor', 'color', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'fill', 'stroke']) {
+      const parsed = parseRgba(cs[prop]);
+      if (isGreen(parsed)) {
+        greenViolations.push({
+          tag: el.tagName.toLowerCase(),
+          cls: String(el.className || '').slice(0, 60),
+          prop,
+          val: cs[prop],
+        });
+        if (greenViolations.length >= 10) break;
+      }
+    }
+    const bgParsed = parseRgba(cs.backgroundColor);
+    const fgParsed = parseRgba(cs.color);
+    const r = el.getBoundingClientRect();
+    if (bgParsed && fgParsed && r.width > 12 && r.height > 12 && (el.innerText || '').trim().length > 0) {
+      if (eqColor(bgParsed, rustColor) || eqColor(bgParsed, espressoColor)) {
+        const cr = contrast(fgParsed, bgParsed);
+        if (cr < 4.5) {
+          lowContrastRustOrEspresso.push({
+            tag: el.tagName.toLowerCase(),
+            cls: String(el.className || '').slice(0, 60),
+            bg: cs.backgroundColor,
+            fg: cs.color,
+            contrast: Number(cr.toFixed(2)),
+          });
+        }
+      }
+    }
+    if (greenViolations.length >= 10) break;
+  }
+
+  const scrollWidth = document.documentElement.scrollWidth;
+  const clientWidth = document.documentElement.clientWidth;
+  const overflowX = scrollWidth > clientWidth + 2;
+
+  const bodyCs = getComputedStyle(document.body);
+  const rootBg = parseRgba(bodyCs.backgroundColor) || parseRgba(rootCs.backgroundColor);
+  const rootFg = parseRgba(bodyCs.color);
+  const chartIds = ['svg-modality-2x2', 'svg-patent-matrix', 'svg-literature-radar', 'svg-ours-vs-peers'];
+  const charts = {};
+  for (const cid of chartIds) {
+    const host = document.getElementById(cid);
+    if (!host) {
+      charts[cid] = { present: false, width: 0, height: 0, primitives: 0 };
+      continue;
+    }
+    const svg = host.tagName.toLowerCase() === 'svg' ? host : host.querySelector('svg');
+    const target = svg || host;
+    const rect = target.getBoundingClientRect();
+    const prims = target.querySelectorAll('circle, rect, path, polygon, line, polyline').length;
+    charts[cid] = {
+      present: Boolean(svg),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+      primitives: prims,
+    };
+  }
+
+  return {
+    theme: document.documentElement.getAttribute('data-theme') || '',
+    sdThemeStorage: window.localStorage ? window.localStorage.getItem('sd_theme') : null,
+    bg: bodyCs.backgroundColor,
+    fg: bodyCs.color,
+    bgLum: rootBg ? Number(relLum(rootBg).toFixed(4)) : 1,
+    contrastRatio: Number(contrast(rootFg, rootBg).toFixed(2)),
+    greenViolations,
+    lowContrastRustOrEspresso,
+    overflowX,
+    scrollWidth,
+    clientWidth,
+    charts,
+  };
+}"""
+
+
+def _load_json(path: Path) -> Dict[str, Any]:
+    assert path.is_file(), f"Missing required atlas data file: {path}"
+    raw = path.read_text(encoding="utf-8")
+    assert not PLACEHOLDER_RE.search(raw), f"Forbidden placeholder or unverified token found in {path.name}: {PLACEHOLDER_RE.search(raw).group(0)}"  # type: ignore[union-attr]
+    data = json.loads(raw)
+    assert isinstance(data, dict), f"{path.name} root must be a JSON object"
+    return data
+
+
+def _require_nonempty_str(val: Any, ctx: str) -> str:
+    assert isinstance(val, str) and val.strip(), f"Expected non-empty string for {ctx}, got {val!r}"
+    return val.strip()
+
+
+def _lint_narrative(text: Any, ctx: str) -> str:
+    s = _require_nonempty_str(text, ctx)
+    m = CLICHE_RE.search(s)
+    assert not m, f"Cliché/buzzword '{m.group(0)}' detected in {ctx}: {s!r}"  # type: ignore[union-attr]
+    pm = PLACEHOLDER_RE.search(s)
+    assert not pm, f"Placeholder '{pm.group(0)}' detected in {ctx}: {s!r}"  # type: ignore[union-attr]
+    return s
+
+
+def _validate_provenance_list(prov: Any, ctx: str) -> None:
+    assert isinstance(prov, list) and len(prov) >= 1, f"{ctx}.provenance must be a non-empty list"
+    for idx, item in enumerate(prov):
+        ictx = f"{ctx}.provenance[{idx}]"
+        assert isinstance(item, dict), f"{ictx} must be an object"
+        tier = item.get("evidence_tier")
+        assert tier in ALLOWED_EVIDENCE_TIERS, f"{ictx}.evidence_tier invalid: {tier!r}"
+        stype = item.get("source_type")
+        assert stype in ALLOWED_SOURCE_TYPES, f"{ictx}.source_type invalid: {stype!r}"
+        _require_nonempty_str(item.get("source_ref"), f"{ictx}.source_ref")
+        vdate = item.get("verified_at")
+        assert isinstance(vdate, str) and ISO_DATE_RE.match(vdate), f"{ictx}.verified_at must be YYYY-MM-DD, got {vdate!r}"
+        _lint_narrative(item.get("boundary_note"), f"{ictx}.boundary_note")
+
+
+def _check_score(val: Any, ctx: str) -> float:
+    assert isinstance(val, (int, float)) and not isinstance(val, bool), f"{ctx} must be numeric, got {val!r}"
+    assert 0 <= float(val) <= 100, f"{ctx} out of [0, 100] range: {val}"
+    return float(val)
+
+
+def validate_startups_data() -> Tuple[Dict[str, Any], Set[str], Set[str]]:
+    data = _load_json(FACTORY_ROOT / "atlas_data" / "startups.json")
+    _require_nonempty_str(data.get("schema_version"), "startups.schema_version")
+    vdate = data.get("generated_at")
+    assert isinstance(vdate, str) and ISO_DATE_RE.match(vdate), f"startups.generated_at invalid: {vdate!r}"
+    _lint_narrative(data.get("truth_in_evidence_notice"), "startups.truth_in_evidence_notice")
+
+    counts = data.get("counts")
+    assert isinstance(counts, dict), "startups.counts must be an object"
+    assert counts.get("ours") == 15 and counts.get("peers") == 23 and counts.get("total") == 38, (
+        f"startups.counts mismatch: {counts!r}"
+    )
+
+    startups = data.get("startups")
+    assert isinstance(startups, list) and len(startups) == 38, (
+        f"startups[] must have 38 entries, got {len(startups) if isinstance(startups, list) else type(startups)}"
+    )
+
+    vision_slugs = {p.stem for p in (FACTORY_ROOT / "visions").glob("*.json")}
+    assert vision_slugs == EXPECTED_OUR_SLUGS, f"visions/*.json slugs drifted: {vision_slugs ^ EXPECTED_OUR_SLUGS}"
+
+    by_id: Dict[str, Dict[str, Any]] = {}
+    our_ids: Set[str] = set()
+    peer_ids: Set[str] = set()
+
+    for idx, entry in enumerate(startups):
+        ectx = f"startups[{idx}]"
+        assert isinstance(entry, dict), f"{ectx} must be an object"
+        sid = _require_nonempty_str(entry.get("id"), f"{ectx}.id")
+        assert sid not in by_id, f"Duplicate startup id: {sid}"
+        by_id[sid] = entry
+        _require_nonempty_str(entry.get("name"), f"{ectx}.name")
+        cohort = entry.get("cohort")
+        assert cohort in {"ours", "peer"}, f"{ectx}.cohort invalid: {cohort!r}"
+        if cohort == "ours":
+            our_ids.add(sid)
+        else:
+            peer_ids.add(sid)
+
+        mod = entry.get("modality")
+        assert mod in MODALITY_ENUM, f"{ectx} ({sid}).modality invalid: {mod!r}"
+        _require_nonempty_str(entry.get("modality_label"), f"{ectx}.modality_label")
+        cat = entry.get("category")
+        assert cat in ALLOWED_CATEGORIES, f"{ectx} ({sid}).category invalid: {cat!r}"
+        _require_nonempty_str(entry.get("regulatory_pathway"), f"{ectx}.regulatory_pathway")
+        _lint_narrative(entry.get("stage_summary"), f"{ectx} ({sid}).stage_summary")
+
+        coords = entry.get("coordinates_2x2")
+        assert isinstance(coords, dict), f"{ectx}.coordinates_2x2 must be an object"
+        _check_score(coords.get("invasiveness_0_to_100"), f"{ectx}.coordinates_2x2.invasiveness_0_to_100")
+        _check_score(coords.get("signal_bandwidth_0_to_100"), f"{ectx}.coordinates_2x2.signal_bandwidth_0_to_100")
+        _lint_narrative(coords.get("rationale"), f"{ectx} ({sid}).coordinates_2x2.rationale")
+
+        pb = entry.get("playbook")
+        assert isinstance(pb, dict), f"{ectx}.playbook must be an object"
+        for field in ("problem_solved", "why_hard", "unique_value", "why_care_and_buyer", "target_buyer", "monetization"):
+            _lint_narrative(pb.get(field), f"{ectx} ({sid}).playbook.{field}")
+        channels = pb.get("distribution_channels")
+        assert isinstance(channels, list) and len(channels) >= 1, f"{ectx} ({sid}).playbook.distribution_channels must be non-empty"
+        for cidx, ch in enumerate(channels):
+            _lint_narrative(ch, f"{ectx} ({sid}).playbook.distribution_channels[{cidx}]")
+
+        plinks = entry.get("peer_links")
+        assert isinstance(plinks, list), f"{ectx} ({sid}).peer_links must be a list"
+        _validate_provenance_list(entry.get("provenance"), f"{ectx} ({sid})")
+
+    assert our_ids == EXPECTED_OUR_SLUGS, f"our startup IDs mismatch: missing={EXPECTED_OUR_SLUGS - our_ids}, extra={our_ids - EXPECTED_OUR_SLUGS}"
+    assert peer_ids == EXPECTED_PEER_IDS, f"peer IDs mismatch: missing={EXPECTED_PEER_IDS - peer_ids}, extra={peer_ids - EXPECTED_PEER_IDS}"
+
+    all_ids = set(by_id.keys())
+    for sid, entry in by_id.items():
+        for link in entry["peer_links"]:
+            assert link in all_ids, f"startups ({sid}).peer_links references unknown id: {link!r}"
+
+    comp = data.get("our_15_vs_peers")
+    assert isinstance(comp, dict), "startups.our_15_vs_peers must be an object"
+    _lint_narrative(comp.get("summary"), "our_15_vs_peers.summary")
+
+    czones = comp.get("crowded_zones")
+    assert isinstance(czones, list) and len(czones) >= 1, "our_15_vs_peers.crowded_zones must be non-empty"
+    for idx, z in enumerate(czones):
+        zctx = f"our_15_vs_peers.crowded_zones[{idx}]"
+        assert isinstance(z, dict), f"{zctx} must be an object"
+        _lint_narrative(z.get("zone"), f"{zctx}.zone")
+        _require_nonempty_str(z.get("modality"), f"{zctx}.modality")
+        peers_p = z.get("peers_present")
+        ours_p = z.get("our_startups_present")
+        assert isinstance(peers_p, list) and len(peers_p) >= 1, f"{zctx}.peers_present must be non-empty"
+        assert isinstance(ours_p, list), f"{zctx}.our_startups_present must be a list"
+        for pid in peers_p:
+            assert pid in peer_ids, f"{zctx}.peers_present unknown peer: {pid!r}"
+        for oid in ours_p:
+            assert oid in our_ids, f"{zctx}.our_startups_present unknown our slug: {oid!r}"
+        _lint_narrative(z.get("why_crowded"), f"{zctx}.why_crowded")
+        _validate_provenance_list(z.get("provenance"), zctx)
+
+    owedges = comp.get("open_wedges")
+    assert isinstance(owedges, list) and len(owedges) >= 1, "our_15_vs_peers.open_wedges must be non-empty"
+    for idx, w in enumerate(owedges):
+        wctx = f"our_15_vs_peers.open_wedges[{idx}]"
+        assert isinstance(w, dict), f"{wctx} must be an object"
+        _lint_narrative(w.get("wedge"), f"{wctx}.wedge")
+        _require_nonempty_str(w.get("modality"), f"{wctx}.modality")
+        ours_t = w.get("our_startups_targeting")
+        assert isinstance(ours_t, list) and len(ours_t) >= 1, f"{wctx}.our_startups_targeting must be non-empty"
+        for oid in ours_t:
+            assert oid in our_ids, f"{wctx}.our_startups_targeting unknown our slug: {oid!r}"
+        _lint_narrative(w.get("peer_gap"), f"{wctx}.peer_gap")
+        _lint_narrative(w.get("defensibility_note"), f"{wctx}.defensibility_note")
+        _validate_provenance_list(w.get("provenance"), wctx)
+
+    mrows = comp.get("modality_comparison_rows")
+    assert isinstance(mrows, list) and len(mrows) >= 1, "our_15_vs_peers.modality_comparison_rows must be non-empty"
+    for idx, row in enumerate(mrows):
+        rctx = f"our_15_vs_peers.modality_comparison_rows[{idx}]"
+        assert isinstance(row, dict), f"{rctx} must be an object"
+        mod = row.get("modality")
+        assert mod in MODALITY_ENUM, f"{rctx}.modality invalid: {mod!r}"
+        _require_nonempty_str(row.get("modality_label"), f"{rctx}.modality_label")
+        assert row.get("crowdedness_level") in ALLOWED_CROWDEDNESS, f"{rctx}.crowdedness_level invalid: {row.get('crowdedness_level')!r}"
+        ours_l = row.get("our_startups")
+        peers_l = row.get("real_world_peers")
+        assert isinstance(ours_l, list) and isinstance(peers_l, list), f"{rctx} startup lists must be arrays"
+        for oid in ours_l:
+            assert oid in our_ids, f"{rctx}.our_startups unknown slug: {oid!r}"
+        for pid in peers_l:
+            assert pid in peer_ids, f"{rctx}.real_world_peers unknown peer: {pid!r}"
+        _lint_narrative(row.get("plain_english_takeaway"), f"{rctx}.plain_english_takeaway")
+        _validate_provenance_list(row.get("provenance"), rctx)
+
+    return data, our_ids, peer_ids
+
+
+def validate_patents_data(our_ids: Set[str], peer_ids: Set[str]) -> Dict[str, Any]:
+    data = _load_json(FACTORY_ROOT / "atlas_data" / "patents.json")
+    _require_nonempty_str(data.get("schema_version"), "patents.schema_version")
+    vdate = data.get("generated_at")
+    assert isinstance(vdate, str) and ISO_DATE_RE.match(vdate), f"patents.generated_at invalid: {vdate!r}"
+    notice = _lint_narrative(data.get("not_legal_advice_notice"), "patents.not_legal_advice_notice")
+    assert "not" in notice.lower() or "never" in notice.lower(), "patents.not_legal_advice_notice must clearly state it is not legal advice"
+
+    layers = data.get("layers")
+    assert isinstance(layers, list) and len(layers) == 6, (
+        f"patents.layers must have 6 entries, got {len(layers) if isinstance(layers, list) else type(layers)}"
+    )
+
+    seen_layers: Set[str] = set()
+    for idx, layer in enumerate(layers):
+        lctx = f"patents.layers[{idx}]"
+        assert isinstance(layer, dict), f"{lctx} must be an object"
+        lid = _require_nonempty_str(layer.get("id"), f"{lctx}.id")
+        seen_layers.add(lid)
+        _require_nonempty_str(layer.get("name"), f"{lctx}.name")
+        _lint_narrative(layer.get("plain_summary"), f"{lctx} ({lid}).plain_summary")
+        _check_score(layer.get("crowdedness_score_0_to_100"), f"{lctx}.crowdedness_score_0_to_100")
+        _check_score(layer.get("white_space_score_0_to_100"), f"{lctx}.white_space_score_0_to_100")
+
+        for list_field in ("crowded_zones", "white_space_opportunities", "design_around_notes"):
+            items = layer.get(list_field)
+            assert isinstance(items, list) and len(items) >= 1, f"{lctx} ({lid}).{list_field} must be non-empty"
+            for i_idx, item in enumerate(items):
+                _lint_narrative(item, f"{lctx} ({lid}).{list_field}[{i_idx}]")
+
+        families = layer.get("verified_families")
+        assert isinstance(families, list) and len(families) >= 1, f"{lctx} ({lid}).verified_families must have >= 1 entry"
+        for fidx, fam in enumerate(families):
+            fctx = f"{lctx} ({lid}).verified_families[{fidx}]"
+            assert isinstance(fam, dict), f"{fctx} must be an object"
+            _require_nonempty_str(fam.get("publication_number"), f"{fctx}.publication_number")
+            _require_nonempty_str(fam.get("assignee"), f"{fctx}.assignee")
+            _require_nonempty_str(fam.get("title"), f"{fctx}.title")
+            jur = fam.get("jurisdiction")
+            assert jur in ALLOWED_JURISDICTIONS, f"{fctx}.jurisdiction invalid: {jur!r}"
+            yr = fam.get("year")
+            assert isinstance(yr, int) and 1980 <= yr <= 2030, f"{fctx}.year invalid: {yr!r}"
+            st = fam.get("status")
+            assert st in ALLOWED_PATENT_STATUSES, f"{fctx}.status invalid: {st!r}"
+            surl = _require_nonempty_str(fam.get("source_url"), f"{fctx}.source_url")
+            assert surl.startswith("https://"), f"{fctx}.source_url must start with https://, got {surl!r}"
+            _lint_narrative(fam.get("plain_claim_summary"), f"{fctx}.plain_claim_summary")
+            _validate_provenance_list(fam.get("provenance"), fctx)
+
+        mapped_ours = layer.get("mapped_our_startups")
+        mapped_peers = layer.get("mapped_peers")
+        assert isinstance(mapped_ours, list) and len(mapped_ours) >= 1, f"{lctx} ({lid}).mapped_our_startups must be non-empty"
+        assert isinstance(mapped_peers, list) and len(mapped_peers) >= 1, f"{lctx} ({lid}).mapped_peers must be non-empty"
+        for oid in mapped_ours:
+            assert oid in our_ids, f"{lctx} ({lid}).mapped_our_startups unknown slug: {oid!r}"
+        for pid in mapped_peers:
+            assert pid in peer_ids, f"{lctx} ({lid}).mapped_peers unknown peer: {pid!r}"
+        _validate_provenance_list(layer.get("provenance"), f"{lctx} ({lid})")
+
+    assert seen_layers == REQUIRED_PATENT_LAYER_IDS, (
+        f"patents.layers mismatch: missing={REQUIRED_PATENT_LAYER_IDS - seen_layers}, extra={seen_layers - REQUIRED_PATENT_LAYER_IDS}"
+    )
+    return data
+
+
+def validate_literature_data(our_ids: Set[str]) -> Dict[str, Any]:
+    data = _load_json(FACTORY_ROOT / "atlas_data" / "literature.json")
+    _require_nonempty_str(data.get("schema_version"), "literature.schema_version")
+    vdate = data.get("generated_at")
+    assert isinstance(vdate, str) and ISO_DATE_RE.match(vdate), f"literature.generated_at invalid: {vdate!r}"
+    _lint_narrative(data.get("truth_in_evidence_notice"), "literature.truth_in_evidence_notice")
+
+    venues = data.get("venues")
+    assert isinstance(venues, list) and len(venues) >= 14, (
+        f"literature.venues must have >= 14 entries, got {len(venues) if isinstance(venues, list) else type(venues)}"
+    )
+
+    venue_by_id: Dict[str, Dict[str, Any]] = {}
+    for idx, v in enumerate(venues):
+        vctx = f"literature.venues[{idx}]"
+        assert isinstance(v, dict), f"{vctx} must be an object"
+        vid = _require_nonempty_str(v.get("id"), f"{vctx}.id")
+        assert vid not in venue_by_id, f"Duplicate venue id: {vid}"
+        venue_by_id[vid] = v
+        _require_nonempty_str(v.get("name"), f"{vctx}.name")
+        vtype = v.get("venue_type")
+        assert vtype in {"journal", "conference"}, f"{vctx}.venue_type invalid: {vtype!r}"
+        _check_score(v.get("signal_strength_0_to_100"), f"{vctx}.signal_strength_0_to_100")
+        _check_score(v.get("clinical_readiness_0_to_100"), f"{vctx}.clinical_readiness_0_to_100")
+        _lint_narrative(v.get("plain_focus"), f"{vctx} ({vid}).plain_focus")
+        _validate_provenance_list(v.get("provenance"), f"{vctx} ({vid})")
+
+    for jid in REQUIRED_JOURNAL_IDS:
+        assert jid in venue_by_id and venue_by_id[jid]["venue_type"] == "journal", f"Missing/mis-typed required journal venue: {jid}"
+    for cid in REQUIRED_CONFERENCE_IDS:
+        assert cid in venue_by_id and venue_by_id[cid]["venue_type"] == "conference", f"Missing/mis-typed required conference venue: {cid}"
+
+    entries = data.get("entries")
+    assert isinstance(entries, list) and len(entries) >= 14, "literature.entries must have >= 14 entries"
+
+    entries_by_venue: Dict[str, List[Dict[str, Any]]] = {}
+    referenced_our_slugs: Set[str] = set()
+    seen_entry_ids: Set[str] = set()
+
+    for idx, e in enumerate(entries):
+        ectx = f"literature.entries[{idx}]"
+        assert isinstance(e, dict), f"{ectx} must be an object"
+        eid = _require_nonempty_str(e.get("id"), f"{ectx}.id")
+        assert eid not in seen_entry_ids, f"Duplicate literature entry id: {eid}"
+        seen_entry_ids.add(eid)
+
+        vid = _require_nonempty_str(e.get("venue_id"), f"{ectx}.venue_id")
+        assert vid in venue_by_id, f"{ectx} ({eid}) unknown venue_id: {vid!r}"
+        entries_by_venue.setdefault(vid, []).append(e)
+
+        _require_nonempty_str(e.get("venue_name"), f"{ectx}.venue_name")
+        vtype = e.get("venue_type")
+        assert vtype == venue_by_id[vid]["venue_type"], f"{ectx} ({eid}).venue_type mismatches venue {vid}"
+
+        _require_nonempty_str(e.get("title"), f"{ectx}.title")
+        _require_nonempty_str(e.get("authors_or_group"), f"{ectx}.authors_or_group")
+        yr = e.get("year")
+        assert isinstance(yr, int) and 1990 <= yr <= 2030, f"{ectx}.year invalid: {yr!r}"
+        _require_nonempty_str(e.get("citation_id"), f"{ectx}.citation_id")
+        surl = _require_nonempty_str(e.get("source_url"), f"{ectx}.source_url")
+        assert surl.startswith("https://"), f"{ectx} ({eid}).source_url must start with https://, got {surl!r}"
+
+        mod = e.get("modality")
+        assert mod in MODALITY_ENUM, f"{ectx} ({eid}).modality invalid: {mod!r}"
+        _lint_narrative(e.get("problem_solved"), f"{ectx} ({eid}).problem_solved")
+        _lint_narrative(e.get("why_hard"), f"{ectx} ({eid}).why_hard")
+
+        readiness = e.get("translation_readiness")
+        assert readiness in ALLOWED_READINESS, f"{ectx} ({eid}).translation_readiness invalid: {readiness!r}"
+        _lint_narrative(e.get("readiness_reason"), f"{ectx} ({eid}).readiness_reason")
+
+        acc = e.get("accelerates")
+        thr = e.get("threatens")
+        assert isinstance(acc, list) and isinstance(thr, list), f"{ectx} ({eid}) accelerates/threatens must be arrays"
+        assert len(acc) + len(thr) >= 1, f"{ectx} ({eid}) must map to at least one startup in accelerates or threatens"
+
+        for rel_name, rel_list in (("accelerates", acc), ("threatens", thr)):
+            for ridx, item in enumerate(rel_list):
+                rctx = f"{ectx} ({eid}).{rel_name}[{ridx}]"
+                assert isinstance(item, dict), f"{rctx} must be an object"
+                sid = _require_nonempty_str(item.get("startup_id"), f"{rctx}.startup_id")
+                assert sid in our_ids, f"{rctx}.startup_id must be one of our 15 slugs, got {sid!r}"
+                referenced_our_slugs.add(sid)
+                _lint_narrative(item.get("reason"), f"{rctx}.reason")
+
+        _validate_provenance_list(e.get("provenance"), f"{ectx} ({eid})")
+
+    all_required_venues = REQUIRED_JOURNAL_IDS | REQUIRED_CONFERENCE_IDS
+    for vid in all_required_venues:
+        assert len(entries_by_venue.get(vid, [])) >= 1, f"Required venue '{vid}' has zero entries in literature.entries[]"
+
+    # Paired venue sub-venue/track coverage
+    def _venue_blob(vid: str) -> str:
+        parts = []
+        for item in entries_by_venue.get(vid, []):
+            parts.append(str(item.get("sub_venue") or ""))
+            parts.append(str(item.get("venue_name") or ""))
+            parts.append(str(item.get("title") or ""))
+            parts.append(str(item.get("citation_id") or ""))
+        return " ".join(parts).lower()
+
+    tbme_blob = _venue_blob("ieee-tbme-tnsre")
+    assert "tbme" in tbme_blob and "tnsre" in tbme_blob, (
+        "ieee-tbme-tnsre entries must explicitly cover both IEEE TBME and IEEE TNSRE"
+    )
+    ner_blob = _venue_blob("ieee-ner-embc")
+    assert "ner" in ner_blob and "embc" in ner_blob, (
+        "ieee-ner-embc entries must explicitly cover both IEEE NER and IEEE EMBC"
+    )
+    cns_blob = _venue_blob("cns")
+    assert "congress of neurological surgeons" in cns_blob or "cognitive neuroscience society" in cns_blob, (
+        "cns entries must explicitly document Congress of Neurological Surgeons and/or Cognitive Neuroscience Society"
+    )
+
+    missing_startup_refs = our_ids - referenced_our_slugs
+    assert not missing_startup_refs, (
+        f"literature.entries[] accelerates/threatens must cover all 15 of our startups; missing: {sorted(missing_startup_refs)}"
+    )
+    return data
+
+
+def _http_get(port: int, path: str) -> Tuple[int, Dict[str, str], str]:
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+    try:
+        conn.request("GET", path)
+        resp = conn.getresponse()
+        headers = {k.lower(): v for k, v in resp.getheaders()}
+        body = resp.read().decode("utf-8", errors="replace")
+        return resp.status, headers, body
+    finally:
+        conn.close()
+
+
+def verify_gateway_and_playwright() -> Dict[str, Any]:
+    from playwright.sync_api import sync_playwright
+    from gateway import build_gateway_server
+
+    env_keys = ("SF_DATA_DIR", "SF_LAUNCH_APPS_DIR", "NEUROFORGE_RATE_LIMIT_RPM")
+    saved_env = {k: os.environ.get(k) for k in env_keys}
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        tmp_root = Path(tmp)
+        os.environ["SF_DATA_DIR"] = str(tmp_root / "gw_data")
+        os.environ["SF_LAUNCH_APPS_DIR"] = str(tmp_root / "gw_apps")
+        os.environ["NEUROFORGE_RATE_LIMIT_RPM"] = "100000"
+
+        server, _fleet = build_gateway_server(host="127.0.0.1", port=0)
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        try:
+            # 1. HTTP & Path Traversal checks
+            st_atlas, hdr_atlas, html_atlas = _http_get(port, "/atlas")
+            assert st_atlas == 200, f"GET /atlas expected 200, got {st_atlas}"
+            assert "text/html" in hdr_atlas.get("content-type", ""), f"GET /atlas bad content-type: {hdr_atlas}"
+            assert "fonts.googleapis.com" not in html_atlas, "External fonts.googleapis.com reference forbidden in /atlas"
+            assert not FORBIDDEN_GREEN_HEX_RE.search(html_atlas), "Forbidden green hex detected in /atlas HTML"
+            for required_token in (
+                "sd-kit/tokens.css",
+                "sd-kit/fonts.css",
+                "sd-kit/signal-desk-ui.css",
+                "data-sd-toggle-theme",
+                "atlas-search",
+                "svg-modality-2x2",
+                "svg-patent-matrix",
+                "svg-literature-radar",
+                "svg-ours-vs-peers",
+            ):
+                assert required_token in html_atlas, f"GET /atlas missing required UI hook/asset: {required_token}"
+
+            st_alias, _, html_alias = _http_get(port, "/BCI_INTELLIGENCE_ATLAS.html")
+            assert st_alias == 200 and "svg-modality-2x2" in html_alias, f"GET /BCI_INTELLIGENCE_ATLAS.html failed: {st_alias}"
+
+            for fname in ("startups.json", "patents.json", "literature.json"):
+                st_j, hdr_j, body_j = _http_get(port, f"/atlas_data/{fname}")
+                assert st_j == 200, f"GET /atlas_data/{fname} expected 200, got {st_j}"
+                assert "application/json" in hdr_j.get("content-type", ""), f"/atlas_data/{fname} bad content-type: {hdr_j}"
+                json.loads(body_j)
+
+            for bad_path in (
+                "/atlas_data/../gateway.py",
+                "/atlas_data/%2e%2e/gateway.py",
+                "/atlas_data/unknown.json",
+            ):
+                st_bad, _, _ = _http_get(port, bad_path)
+                assert st_bad == 404, f"GET {bad_path} expected 404, got {st_bad}"
+
+            st_pb, _, html_pb = _http_get(port, "/playbooks")
+            assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"
+            assert 'href="/atlas"' in html_pb, "GET /playbooks missing cross-link href='/atlas'"
+            assert "sd-kit/core.css" not in html_pb, "GET /playbooks still references missing sd-kit/core.css"
+            assert "sd-kit/tokens.css" in html_pb and "sd-kit/signal-desk-ui.css" in html_pb, (
+                "GET /playbooks must load sd-kit/tokens.css and sd-kit/signal-desk-ui.css"
+            )
+            assert "fonts.googleapis.com" not in html_pb, "GET /playbooks must not load Google Fonts CDN"
+            assert not FORBIDDEN_GREEN_HEX_RE.search(html_pb), "Forbidden green hex detected in /playbooks"
+
+            st_root, _, html_root = _http_get(port, "/")
+            assert st_root == 200 and 'href="/atlas"' in html_root, "GET / missing portal link href='/atlas'"
+
+            # 2. Playwright DPR-2 Checks against the same server
+            failures: List[str] = []
+            details: Dict[str, Any] = {}
+
+            def _attach_error_listeners(page: Any, tag: str, c_errs: List[str], p_errs: List[str], f_reqs: List[str]) -> None:
+                page.on("console", lambda m: c_errs.append(f"{tag}: {m.text}") if m.type == "error" else None)
+                page.on("pageerror", lambda e: p_errs.append(f"{tag}: {e}"))
+                page.on("response", lambda r: f_reqs.append(f"{tag}: {r.status} {r.url}") if r.status >= 400 else None)
+                page.on("requestfailed", lambda r: f_reqs.append(f"{tag}: FAILED {r.url}"))
+
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                try:
+                    # 2a. Verify /playbooks has zero missing CSS/font 404s or console errors
+                    ctx_pb = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_pb = ctx_pb.new_page()
+                    pb_c, pb_p, pb_r = [], [], []
+                    _attach_error_listeners(page_pb, "/playbooks", pb_c, pb_p, pb_r)
+                    resp_pb = page_pb.goto(f"{base}/playbooks", wait_until="networkidle", timeout=25000)
+                    if not resp_pb or resp_pb.status != 200:
+                        failures.append(f"/playbooks status {resp_pb.status if resp_pb else 0}")
+                    if pb_c or pb_p or pb_r:
+                        failures.append(f"/playbooks browser errors: console={pb_c} page={pb_p} net={pb_r}")
+                    ctx_pb.close()
+
+                    # 2b. Desktop 1440x900 Light + Warm Dark + Interactions
+                    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page = ctx.new_page()
+                    c_errs: List[str] = []
+                    p_errs: List[str] = []
+                    f_reqs: List[str] = []
+                    _attach_error_listeners(page, "/atlas(1440)", c_errs, p_errs, f_reqs)
+
+                    resp = page.goto(f"{base}/atlas", wait_until="networkidle", timeout=25000)
+                    if not resp or resp.status != 200:
+                        failures.append(f"/atlas 1440x900 HTTP {resp.status if resp else 0}")
+                    page.wait_for_timeout(350)
+
+                    light_audit = page.evaluate(AUDIT_JS)
+                    details["light_1440"] = light_audit
+                    if light_audit["theme"] != "research-light":
+                        failures.append(f"Expected initial data-theme='research-light', got {light_audit['theme']!r}")
+                    if light_audit["contrastRatio"] < 4.5:
+                        failures.append(f"Light theme contrast {light_audit['contrastRatio']} < 4.5")
+                    if light_audit["greenViolations"]:
+                        failures.append(f"Light theme green violations: {light_audit['greenViolations'][:3]}")
+                    if light_audit["lowContrastRustOrEspresso"]:
+                        failures.append(f"Light theme low contrast rust/espresso: {light_audit['lowContrastRustOrEspresso'][:3]}")
+                    if light_audit["overflowX"]:
+                        failures.append(f"Light 1440x900 overflow: {light_audit['scrollWidth']} > {light_audit['clientWidth']}")
+                    for cid, cinfo in light_audit["charts"].items():
+                        if not cinfo["present"] or cinfo["width"] < 120 or cinfo["height"] < 80 or cinfo["primitives"] < 4:
+                            failures.append(f"Chart {cid} missing or empty in Light mode: {cinfo}")
+
+                    # Toggle Warm Dark (research-dark)
+                    toggle_btn = page.locator("[data-sd-toggle-theme]").first
+                    if toggle_btn.count() == 0:
+                        failures.append("Missing [data-sd-toggle-theme] button")
+                    else:
+                        toggle_btn.click()
+                        page.wait_for_timeout(200)
+                        dark_audit = page.evaluate(AUDIT_JS)
+                        details["dark_1440"] = dark_audit
+                        if dark_audit["theme"] != "research-dark":
+                            failures.append(f"Dark toggle expected data-theme='research-dark', got {dark_audit['theme']!r}")
+                        if dark_audit["sdThemeStorage"] != "research-dark":
+                            failures.append(f"Expected localStorage sd_theme='research-dark', got {dark_audit['sdThemeStorage']!r}")
+                        if dark_audit["bgLum"] >= 0.15:
+                            failures.append(f"Dark theme bgLum {dark_audit['bgLum']} >= 0.15 (bg={dark_audit['bg']})")
+                        if dark_audit["contrastRatio"] < 4.5:
+                            failures.append(f"Dark theme contrast {dark_audit['contrastRatio']} < 4.5")
+                        if dark_audit["greenViolations"]:
+                            failures.append(f"Dark theme green violations: {dark_audit['greenViolations'][:3]}")
+                        if dark_audit["lowContrastRustOrEspresso"]:
+                            failures.append(f"Dark theme low contrast rust/espresso: {dark_audit['lowContrastRustOrEspresso'][:3]}")
+                        if dark_audit["overflowX"]:
+                            failures.append(f"Dark 1440x900 overflow: {dark_audit['scrollWidth']} > {dark_audit['clientWidth']}")
+
+                        # Toggle back to Light
+                        toggle_btn.click()
+                        page.wait_for_timeout(150)
+
+                    # Instant search + zero-result search regression check
+                    search_input = page.locator("#atlas-search").first
+                    if search_input.count() == 0:
+                        failures.append("Missing #atlas-search input")
+                    else:
+                        before_search = page.evaluate("document.body.innerText")
+                        search_input.fill("Neuralink")
+                        page.wait_for_timeout(200)
+                        after_search = page.evaluate("document.body.innerText")
+                        if after_search == before_search or "Neuralink" not in after_search:
+                            failures.append("#atlas-search for 'Neuralink' produced no filtering update")
+
+                        # Zero-result search regression check
+                        search_input.fill("zzzz_no_such_bci_entity_99999")
+                        page.wait_for_timeout(200)
+                        badge_text = (page.locator("#startup-count-badge").inner_text() or "").strip()
+                        drawer_text = page.locator("#selected-startup-drawer").inner_text() or ""
+                        readout_text = page.locator("#modality-2x2-readout").inner_text() or ""
+                        if badge_text != "0 shown":
+                            failures.append(f"Zero-result search expected #startup-count-badge == '0 shown', got {badge_text!r}")
+                        if "No startups match" not in drawer_text or "SpikeLink OS" in drawer_text:
+                            failures.append(f"Zero-result search stale/bad #selected-startup-drawer: {drawer_text[:120]!r}")
+                        if "SpikeLink OS" in readout_text:
+                            failures.append(f"Zero-result search leaked 'SpikeLink OS' into #modality-2x2-readout: {readout_text!r}")
+
+                        search_input.fill("")
+                        page.wait_for_timeout(150)
+
+                    # Modality filter click check
+                    mod_btn = page.locator("[data-modality]:not([data-modality='all'])").first
+                    if mod_btn.count() == 0:
+                        mod_btn = page.locator("[data-filter-modality]:not([data-filter-modality='all'])").first
+                    if mod_btn.count() == 0:
+                        failures.append("Missing modality filter pills ([data-modality])")
+                    else:
+                        before_mod = page.evaluate("document.body.innerText")
+                        mod_btn.click()
+                        page.wait_for_timeout(200)
+                        after_mod = page.evaluate("document.body.innerText")
+                        if after_mod == before_mod:
+                            failures.append("Clicking modality filter pill produced no DOM update")
+                        all_btn = page.locator("[data-modality='all'], [data-filter-modality='all']").first
+                        if all_btn.count() > 0:
+                            all_btn.click()
+                            page.wait_for_timeout(150)
+
+                    # Interactive SVG chart click checks (verify ALL 4 SVG charts individually)
+                    chart_probes = [
+                        ("#svg-modality-2x2", "#svg-modality-2x2 [data-startup-id]", 1, None),
+                        ("#svg-patent-matrix", "#svg-patent-matrix [data-layer-id]", 1, None),
+                        ("#svg-literature-radar", "#svg-literature-radar [data-venue-id]", 0, "[data-pick-venue='all']"),
+                        ("#svg-ours-vs-peers", "#svg-ours-vs-peers [data-lane-mod]", 0, "[data-modality='all']"),
+                    ]
+                    for chart_id, marker_sel, pick_idx, reset_sel in chart_probes:
+                        loc = page.locator(marker_sel)
+                        if loc.count() == 0:
+                            failures.append(f"{chart_id}: no clickable markers matched {marker_sel!r}")
+                            continue
+                        target_idx = pick_idx if loc.count() > pick_idx else 0
+                        before_svg = page.evaluate("document.body.innerText")
+                        loc.nth(target_idx).click(force=True)
+                        page.wait_for_timeout(200)
+                        after_svg = page.evaluate("document.body.innerText")
+                        if after_svg == before_svg:
+                            failures.append(f"{chart_id}: clicking {marker_sel!r} (index {target_idx}) produced no observable DOM update")
+                        if reset_sel:
+                            rbtn = page.locator(reset_sel).first
+                            if rbtn.count() > 0:
+                                rbtn.click()
+                                page.wait_for_timeout(150)
+
+                    # Ensure all filters are reset before @media print
+                    all_mod_btn = page.locator("[data-modality='all']").first
+                    if all_mod_btn.count() > 0:
+                        all_mod_btn.click()
+                        page.wait_for_timeout(100)
+                    all_ven_btn = page.locator("[data-pick-venue='all']").first
+                    if all_ven_btn.count() > 0:
+                        all_ven_btn.click()
+                        page.wait_for_timeout(100)
+
+                    if c_errs or p_errs or f_reqs:
+                        failures.append(f"/atlas 1440x900 errors: console={c_errs} page={p_errs} net={f_reqs}")
+
+                    # 2c. @media print check at 1440x900
+                    page.emulate_media(media="print")
+                    page.wait_for_timeout(200)
+                    print_audit = page.evaluate(
+                        """() => {
+                          const hiddenTargets = Array.from(document.querySelectorAll('.topbar, .no-print, #atlas-search'));
+                          const stillVisible = hiddenTargets.filter((el) => {
+                            const cs = getComputedStyle(el);
+                            const r = el.getBoundingClientRect();
+                            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 2 && r.width > 2;
+                          }).map((el) => el.id || el.className || el.tagName);
+                          return {
+                            stillVisible,
+                            overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+                            scrollWidth: document.documentElement.scrollWidth,
+                            clientWidth: document.documentElement.clientWidth,
+                            textLen: (document.body.innerText || '').trim().length,
+                          };
+                        }"""
+                    )
+                    details["print_1440"] = print_audit
+                    if print_audit["stillVisible"]:
+                        failures.append(f"/atlas @media print did not hide chrome/inputs: {print_audit['stillVisible']}")
+                    if print_audit["overflowX"]:
+                        failures.append(f"/atlas @media print horizontal overflow: {print_audit['scrollWidth']} > {print_audit['clientWidth']}")
+                    if print_audit["textLen"] < 500:
+                        failures.append(f"/atlas @media print body unexpectedly short: {print_audit['textLen']}")
+                    ctx.close()
+
+                    # 2d. Mobile 390x844
+                    ctx_m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+                    page_m = ctx_m.new_page()
+                    mc_errs, mp_errs, mf_reqs = [], [], []
+                    _attach_error_listeners(page_m, "/atlas(390)", mc_errs, mp_errs, mf_reqs)
+                    resp_m = page_m.goto(f"{base}/atlas", wait_until="networkidle", timeout=25000)
+                    if not resp_m or resp_m.status != 200:
+                        failures.append(f"/atlas 390x844 HTTP {resp_m.status if resp_m else 0}")
+                    page_m.wait_for_timeout(300)
+                    mob_audit = page_m.evaluate(AUDIT_JS)
+                    details["mobile_390"] = mob_audit
+                    if mob_audit["overflowX"]:
+                        failures.append(f"/atlas 390x844 overflow: {mob_audit['scrollWidth']} > {mob_audit['clientWidth']}")
+                    if mob_audit["greenViolations"]:
+                        failures.append(f"/atlas 390x844 green violations: {mob_audit['greenViolations'][:3]}")
+                    if mc_errs or mp_errs or mf_reqs:
+                        failures.append(f"/atlas 390x844 errors: console={mc_errs} page={mp_errs} net={mf_reqs}")
+                    ctx_m.close()
+                finally:
+                    browser.close()
+
+            assert not failures, "Playwright DPR-2 / Atlas UI checks failed:\n  - " + "\n  - ".join(failures)
+            return details
+        finally:
+            server.shutdown()
+            server.server_close()
+            for k, old_v in saved_env.items():
+                if old_v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = old_v
+
+
+def main() -> int:
+    startups_data, our_ids, peer_ids = validate_startups_data()
+    patents_data = validate_patents_data(our_ids, peer_ids)
+    lit_data = validate_literature_data(our_ids)
+    ui_details = verify_gateway_and_playwright()
+    print(
+        json.dumps(
+            {
+                "status": "PASS",
+                "startups": startups_data["counts"],
+                "patent_layers": len(patents_data["layers"]),
+                "patent_families": sum(len(l["verified_families"]) for l in patents_data["layers"]),
+                "literature_venues": len(lit_data["venues"]),
+                "literature_entries": len(lit_data["entries"]),
+                "light_contrast": ui_details["light_1440"]["contrastRatio"],
+                "dark_bg_lum": ui_details["dark_1440"]["bgLum"],
+                "dark_contrast": ui_details["dark_1440"]["contrastRatio"],
+            },
+            indent=2,
+        )
+    )
+    print("[PASS] BCI Industry, Patent & Science Intelligence Atlas verified E2E!")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

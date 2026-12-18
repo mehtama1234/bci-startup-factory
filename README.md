@@ -3,6 +3,7 @@
 **NeuroForge OS** composes **`startup-factory`** (Layer 0 Platform Kernel, AI Mesh, Signal Desk UI, Deck Kit), **`ai-for-sciences` (SDL-OS)** (fail-closed safety gates, DNA biosecurity, CMOS AFE sizing, offline-verifiable `.zip` receipts, MCP design), and **`neuro-foundation-platform` (NeuroFlow)** (TD-fNIRS DTOF physics, SNIRF QC, `ICC(2,1)`, a neural foundation model) into a zero-dependency vertical factory for building Brain-Computer Interface (BCI) startups end-to-end.
 
 ## Key Artifacts & Live Docs
+- **[BCI Industry, Patent & Science Intelligence Atlas](docs/BCI_INTELLIGENCE_ATLAS.html)** (served live at `/atlas` — plain-English playbooks for all 15 NeuroForge startups &amp; 23 real-world peers, 6-layer patent white-space atlas, and 14-venue journal &amp; conference intelligence with 4 interactive SVG charts)
 - **[All 15 BCI Startups — Plain-English Business, Pricing & Distribution Playbooks](docs/BCI_STARTUP_PLAYBOOKS.html)** (served live at `/playbooks` — problem space, why it is hard, unique value, monetization & distribution channels for all 15 startups)
 - **[Signal Desk Interactive App (`@mehtama1234/signal-desk-ui` v0.5.0)](docs/signal-desk-app/index.html)** (served live at `/signal-desk-app/` with Paper Light & Warm Dark `research-dark` themes)
 - **[Technical White Paper Monograph (Archival Paper HTML/PDF)](docs/NEUROFORGE_WHITEPAPER.html)** (served live at `/whitepaper`)

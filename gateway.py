@@ -425,6 +425,7 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     <details class="sd-dir">
       <summary>Complete Route Directory (All 65+ Consoles, Publications &amp; API Endpoints)</summary>
       <div class="nav">
+        <a class="primary" href="/atlas">BCI Industry, Patent &amp; Science Atlas</a>
         <a class="primary" href="/signal-desk-app/">Signal Desk React Workbench (Cutaways &amp; Decks)</a>
         <a class="primary" href="/workspace-v4">v4.0 Production SaaS Founder Workspace (/api/v1)</a>
         <a class="primary" href="/bci-ops/northstar-v38">v3.8 Optrode Photonics, Organoid MEA &amp; Wrist sEMG</a>
@@ -639,6 +640,24 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 if pb_file.is_file():
                     self._send_bytes(200, pb_file.read_bytes(), "text/html; charset=utf-8")
                     return
+
+            if method == "GET" and (path == "/atlas" or path == "/BCI_INTELLIGENCE_ATLAS.html"):
+                atlas_file = FACTORY_ROOT / "docs" / "BCI_INTELLIGENCE_ATLAS.html"
+                if atlas_file.is_file():
+                    self._send_bytes(200, atlas_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path.startswith("/atlas_data/"):
+                raw_seg = path[len("/atlas_data/"):]
+                allowed_atlas_files = {"startups.json", "patents.json", "literature.json"}
+                if raw_seg in allowed_atlas_files:
+                    atlas_root = (FACTORY_ROOT / "atlas_data").resolve()
+                    target = (atlas_root / raw_seg).resolve()
+                    if target.parent == atlas_root and target.is_file():
+                        self._send_bytes(200, target.read_bytes(), "application/json; charset=utf-8")
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
+                return
 
             if method == "GET" and path.startswith("/assets/"):
                 asset_name = Path(path).name
