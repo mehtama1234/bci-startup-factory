@@ -3,10 +3,12 @@
 **NeuroForge OS** composes **`startup-factory`** (Layer 0 Platform Kernel, AI Mesh, Signal Desk UI, Deck Kit), **`ai-for-sciences` (SDL-OS)** (fail-closed safety gates, DNA biosecurity, CMOS AFE sizing, offline-verifiable `.zip` receipts, MCP design), and **`neuro-foundation-platform` (NeuroFlow)** (TD-fNIRS DTOF physics, SNIRF QC, `ICC(2,1)`, a neural foundation model) into a zero-dependency vertical factory for building Brain-Computer Interface (BCI) startups end-to-end.
 
 ## Key Artifacts & Live Docs
-- **[Technical White Paper Monograph (Sense-to-Silicon Editorial HTML/PDF)](docs/NEUROFORGE_WHITEPAPER.html)** (served live at `/whitepaper`)
+- **[Signal Desk Interactive App (`@mehtama1234/signal-desk-ui` v0.5.0)](docs/signal-desk-app/index.html)** (served live at `/signal-desk-app/` with Paper Light & Warm Dark `research-dark` themes)
+- **[Technical White Paper Monograph (Archival Paper HTML/PDF)](docs/NEUROFORGE_WHITEPAPER.html)** (served live at `/whitepaper`)
 - **[Signal Desk Research & Foundry UI](docs/SIGNAL_DESK.html)** (served live at `/signal-desk`)
 - **[14-Slide Master Architecture & Vision Deck](docs/NEUROFORGE_DECK.html)** (served live at `/deck`)
 - **[1-Page Executive Leave-Behind](docs/ONE_PAGER.html)** (served live at `/one-pager`)
+- **[Companion Platform: SignalForge Kit v2.2.0](https://mehtama1234.github.io/signalforge-kit/)** (12-page SignalForge Studio · 5 Regulated Verticals · Postgres 16 RLS)
 - **[North Star Vision & 2026 SOTA Blueprint](docs/NORTH_STAR_VISION.md)**
 - **[Automated Fleet Audit Report](docs/FLEET_AUDIT_REPORT.md)** · **[Zero-Drift Repository Map](docs/REPO_MAP.md)**
 - **[Founder Press-Kit](docs/DEMO_SCRIPT_90S.md)** · **[Plain-English FAQ](docs/FAQ_PLAIN_ENGLISH.md)** · **[Launch Posts](docs/LAUNCH_POSTS.md)**
@@ -21,7 +23,7 @@
 ## Quick Start
 
 ```bash
-# 1. Run BCIFactoryBench + all 9 BCI startup E2E suites + the UX smoke suite (11 suites)
+# 1. Run BCIFactoryBench + all 57 BCI startup, safety-gate & UX suites (57 / 57 passing)
 python verify_bci_factory.py
 
 # 2. Launch the Unified Control Tower Gateway (9 startups + 24 UIs + 82 MCP tools on :8200; S2S UX at /ux, one sheet per startup at /s2s/)
