@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Head-to-Head BCI Venture Comparator &amp; IC Brief · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .cmp-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .cmp-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .cmp-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .cmp-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+    .cmp-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .cmp-link:hover, .cmp-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .cmp-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cmp-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .cmp-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .cmp-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .cmp-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 20px; }
+    .cmp-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .cmp-h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 21px; }
+
+    /* Presets & Selectors */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .preset-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.is-active, .preset-btn:hover {
+      background: var(--cream-paper, #fbf7f0); color: var(--espresso-deep, #241c17);
+      border-color: var(--rust, #9a4a22);
+    }
+
+    .picker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .picker-card {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .picker-card.is-ours { border-top-color: var(--rust); }
+    .picker-card label {
+      font-family: var(--font-label); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    .picker-card select {
+      width: 100%; min-height: 40px; padding: 6px 10px; border-radius: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+    }
+
+    /* Visual Boards Grid */
+    .viz-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .dumbbell-svg { width: 100%; height: auto; display: block; }
+    .axis-row { display: grid; grid-template-columns: 155px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .axis-row:last-child { border-bottom: 0; }
+    .axis-label { font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .axis-bars { display: flex; flex-direction: column; gap: 5px; }
+    .axis-bar-item { display: grid; grid-template-columns: 96px 1fr 66px; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+    .axis-track { height: 10px; background: var(--sand); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+    .axis-fill { height: 100%; background: var(--espresso); }
+    .axis-fill.is-rust { background: var(--rust); }
+    .axis-fill.is-taupe { background: var(--line-strong); }
+
+    /* Side-by-Side 7-Layer Evidence Matrix */
+    .cmp-table-wrap { overflow-x: auto; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); }
+    table.cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.cmp-table th, table.cmp-table td {
+      text-align: left; vertical-align: top; padding: 11px 13px; border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    table.cmp-table th:last-child, table.cmp-table td:last-child { border-right: 0; }
+    table.cmp-table thead th {
+      background: var(--espresso); color: var(--on-espresso); font-family: var(--font-display);
+      font-size: 16px; font-weight: 600;
+    }
+    table.cmp-table tbody th {
+      width: 185px; background: var(--sand); font-family: var(--font-label); font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink);
+    }
+    .cmp-toast {
+      font-family: var(--font-mono); font-size: 12px; color: var(--peach); min-height: 18px;
+    }
+
+    @media (max-width: 900px) { .picker-grid, .viz-grid { grid-template-columns: 1fr; } }
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; }
+      .sd-espresso-band { background: #241c17 !important; color: #f3ede2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cmp-top sd-espresso-bar no-print" aria-label="Comparator navigation">
+    <a class="cmp-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Head-to-Head</em>
+    </a>
+    <nav class="cmp-nav" aria-label="Operating System Hubs">
+      <a class="cmp-link" href="index.html">Home</a>
+      <a class="cmp-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="cmp-link active" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Head-to-Head</a>
+      <a class="cmp-link" href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+      <a class="cmp-link" href="BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
+      <a class="cmp-link" href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> 19 Decks</a>
+      <a class="cmp-link" href="memos/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> 38 Memos</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="cmp-btn cmp-btn--rust" id="cmpExportMdBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export .md</button>
+      <button type="button" class="cmp-btn" id="cmpCopyLinkBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/link.svg');mask-image:url('sd-kit/icons/link.svg');" aria-hidden="true"></span> Share</button>
+      <button type="button" class="cmp-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="cmp-btn" id="cmpThemeBtn">Dark</button>
+    </div>
+  </header>
+
+  <main class="cmp-shell">
+    <!-- ESPRESSO MASTHEAD + PRESET MATCHUPS -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> SENSE.SILICON INVESTMENT COMMITTEE WORKBENCH · 7-LAYER HEAD-TO-HEAD</p>
+          <h1 class="cmp-h1" style="color:var(--on-espresso);">Compare Any 2 or 3 BCI Startups Side-by-Side</h1>
+          <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+            Put any NeuroForge startup directly against real-world public peers across patents, peer-reviewed science, ClinicalTrials.gov human studies, FDA approval pathways, Medicare billing rails, and hospital economics — then export a clean Investment Committee brief in one click.
+          </p>
+        </div>
+        <div class="cmp-toast" id="cmp-toast" aria-live="polite"></div>
+      </div>
+      <div class="preset-row no-print" id="cmp-presets" role="group" aria-label="Preset head-to-head matchups">
+        <button type="button" class="preset-btn is-active" data-preset="spikelink-os,neuralink,paradromics">Deep Cortex: SpikeLink vs. Neuralink vs. Paradromics</button>
+        <button type="button" class="preset-btn" data-preset="venolink-stent,synchron,">Blood Vein: VenoLink vs. Synchron</button>
+        <button type="button" class="preset-btn" data-preset="cortexfilm-studio,precision-neuroscience,cortec">Surface Film: CortexFilm vs. Precision vs. CorTec</button>
+        <button type="button" class="preset-btn" data-preset="rapideeg-icu,ceribell,">Fast 510(k) ICU: RapidEEG vs. Ceribell</button>
+        <button type="button" class="preset-btn" data-preset="sonofocus-os,nudge,insightec">Ultrasound: SonoFocus vs. Nudge vs. Insightec</button>
+      </div>
+    </section>
+
+    <!-- 3 STARTUP SELECTORS -->
+    <section class="picker-grid no-print" aria-label="Select startups to compare">
+      <div class="picker-card is-ours">
+        <label for="sel-a">Venture A (Primary · Rust Accent)</label>
+        <select id="sel-a" aria-label="Select Venture A"></select>
+      </div>
+      <div class="picker-card">
+        <label for="sel-b">Venture B (Comparison · Espresso)</label>
+        <select id="sel-b" aria-label="Select Venture B"></select>
+      </div>
+      <div class="picker-card">
+        <label for="sel-c">Venture C (Optional 3rd · Taupe)</label>
+        <select id="sel-c" aria-label="Select optional Venture C"></select>
+      </div>
+    </section>
+
+    <!-- SIGNAL DESK VISUAL COMPARISON BOARDS -->
+    <section class="viz-grid" aria-label="Visual comparison boards">
+      <!-- Signal Desk Dumbbell Chart: Patent Crowdedness vs White Space -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="sd-board-head">
+          <div class="sd-board-head-left">
+            <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');"></span></span>
+            <div>
+              <h2 class="cmp-h2" style="margin:0;">Patent Crowdedness vs. White Space (Dumbbell)</h2>
+              <p class="sd-board-sub">Open dot = Patent Crowdedness (0–100) · Filled dot = Design-Around White Space (0–100).</p>
+            </div>
+          </div>
+          <span class="sd-kf-tag reading">Signal Desk · Dumbbell</span>
+        </div>
+        <svg id="svg-dumbbell" class="dumbbell-svg" viewBox="0 0 540 220" role="img" aria-label="Dumbbell chart comparing Patent Crowdedness versus Design-Around White Space"></svg>
+      </div>
+
+      <!-- 5-Axis Diligence Bar Comparison -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="sd-board-head">
+          <div class="sd-board-head-left">
+            <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/line-chart.svg');mask-image:url('sd-kit/icons/line-chart.svg');"></span></span>
+            <div>
+              <h2 class="cmp-h2" style="margin:0;">5-Axis Evidence &amp; Clinical Proof Bars</h2>
+              <p class="sd-board-sub">Real counts from ClinicalTrials.gov, peer-reviewed literature, CMS codes, and patent space.</p>
+            </div>
+          </div>
+          <span class="sd-kf-tag public">Grounded Evidence</span>
+        </div>
+        <div id="axis-bars-host"></div>
+      </div>
+    </section>
+
+    <!-- COMPLETE 7-LAYER SIDE-BY-SIDE EVIDENCE MATRIX -->
+    <section aria-label="7-Layer Side-by-Side Comparison Matrix">
+      <div class="sd-board-head" style="margin-bottom:10px;">
+        <div>
+          <h2 class="cmp-h2">Complete 7-Layer Evidence &amp; Deal-Room Comparison</h2>
+          <p class="sd-board-sub">Every row separates verified public filings from internal NeuroForge engineering models.</p>
+        </div>
+      </div>
+      <div class="cmp-table-wrap">
+        <table class="cmp-table" id="cmp-matrix-table">
+          <thead id="cmp-thead"></thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Charter:</strong> Real-world peers reflect verified public FDA clearances, ClinicalTrials.gov NCT records, USPTO filings, and peer-reviewed journals. All 15 NeuroForge OS startups reflect in-silico engineering safety models and illustrative commercial plans—never FDA-cleared products or audited revenue.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var startups = [], dossierById = {}, startupById = {};
+      var selA = document.getElementById("sel-a");
+      var selB = document.getElementById("sel-b");
+      var selC = document.getElementById("sel-c");
+      var toastEl = document.getElementById("cmp-toast");
+
+      // Theme toggle
+      var tBtn = document.getElementById("cmpThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+
+      function selectedIds() {
+        return [selA.value, selB.value, selC.value].filter(Boolean);
+      }
+
+      function renderAll() {
+        var ids = selectedIds();
+        var items = ids.map(function (id) {
+          return { s: startupById[id], d: dossierById[id] || {} };
+        }).filter(function (x) { return !!x.s; });
+        if (!items.length) return;
+
+        // 1. Signal Desk Dumbbell Chart (Patent Crowdedness vs White Space)
+        var svg = document.getElementById("svg-dumbbell");
+        var W = 540, padL = 152, padR = 26, barW = W - padL - padR;
+        var xOf = function (v) { return padL + (Math.min(100, Math.max(0, v)) / 100) * barW; };
+        var rowsSvg = items.map(function (it, idx) {
+          var y = 44 + idx * 54;
+          var pat = it.d.patent_summary || {};
+          var crowd = Number(pat.max_crowdedness_0_to_100 || 0);
+          var space = Number(pat.max_white_space_0_to_100 || 0);
+          var col = idx === 0 ? "var(--rust)" : (idx === 1 ? "var(--espresso)" : "var(--line-strong)");
+          return '<text x="' + (padL - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">' + esc(it.s.name.slice(0, 20)) + '</text>'
+            + '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1.5"/>'
+            + '<line x1="' + xOf(crowd).toFixed(1) + '" x2="' + xOf(space).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-width="3"/>'
+            + '<circle cx="' + xOf(crowd).toFixed(1) + '" cy="' + y + '" r="6" fill="var(--paper)" stroke="' + col + '" stroke-width="2.2"/>'
+            + '<circle cx="' + xOf(space).toFixed(1) + '" cy="' + y + '" r="6.5" fill="' + col + '"/>'
+            + '<text x="' + xOf(crowd).toFixed(1) + '" y="' + (y - 11) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">C:' + crowd + '</text>'
+            + '<text x="' + xOf(space).toFixed(1) + '" y="' + (y + 20) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--ink)">WS:' + space + '</text>';
+        }).join("");
+        var ticks = [0, 25, 50, 75, 100].map(function (t) {
+          var x = xOf(t).toFixed(1);
+          return '<line x1="' + x + '" x2="' + x + '" y1="18" y2="196" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>'
+            + '<text x="' + x + '" y="212" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">' + t + '</text>';
+        }).join("");
+        svg.innerHTML = ticks + rowsSvg;
+
+        // 2. 5-Axis Evidence & Clinical Proof Bars
+        var axes = [
+          { label: "Patent White Space", max: 100, val: function (it) { return Number((it.d.patent_summary || {}).max_white_space_0_to_100 || 0); }, fmt: function (v) { return v + "/100"; } },
+          { label: "Science Tailwinds", max: 12, val: function (it) { return Number((it.d.literature_summary || {}).accelerating_count || 0); }, fmt: function (v) { return v + " papers"; } },
+          { label: "Clinic-Ready Science", max: 10, val: function (it) { return Number((it.d.literature_summary || {}).clinic_ready_count || 0); }, fmt: function (v) { return v + " ready"; } },
+          { label: "Verified NCT Trials", max: 6, val: function (it) { return ((it.d.clinical_trials_summary || {}).trials || []).length; }, fmt: function (v) { return v + " NCT"; } },
+          { label: "CMS Billing Codes", max: 4, val: function (it) { return ((it.d.regulatory_summary || {}).target_billing_codes || []).length; }, fmt: function (v) { return v + " codes"; } }
+        ];
+        var clsList = ["is-rust", "", "is-taupe"];
+        document.getElementById("axis-bars-host").innerHTML = axes.map(function (ax) {
+          return '<div class="axis-row"><div class="axis-label">' + ax.label + '</div><div class="axis-bars">'
+            + items.map(function (it, idx) {
+              var v = ax.val(it);
+              var pct = Math.min(100, Math.round((v / Math.max(1, ax.max)) * 100));
+              return '<div class="axis-bar-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.s.name.split(" ")[0]) + '</span>'
+                + '<div class="axis-track"><div class="axis-fill ' + clsList[idx] + '" style="width:' + pct + '%;"></div></div>'
+                + '<span style="text-align:right;font-weight:700;">' + ax.fmt(v) + '</span></div>';
+            }).join("") + '</div></div>';
+        }).join("");
+
+        // 3. Complete 7-Layer Table
+        document.getElementById("cmp-thead").innerHTML = '<tr><th style="background:var(--espresso-deep,#241c17);">Diligence Layer</th>'
+          + items.map(function (it, idx) {
+            var isOurs = it.s.cohort === "ours";
+            return '<th>' + esc(it.s.name) + ' <div style="margin-top:4px;"><span class="sd-kf-tag ' + (isOurs ? 'illustrative' : 'public') + '" style="font-size:9.5px;">' + (isOurs ? 'Our 15 · NeuroForge' : 'Real-World Peer') + '</span></div></th>';
+          }).join("") + '</tr>';
+
+        var rows = [
+          ["Modality & Layer", function (it) { return '<strong>' + esc(it.s.modality_label) + '</strong><br/><span style="color:var(--muted);font-size:12.5px;">' + esc(it.s.stage_summary) + '</span>'; }],
+          ["Problem Solved (Plain English)", function (it) { return esc((it.s.playbook || {}).problem_solved); }],
+          ["Why Physics / Biology Is Hard", function (it) { return esc((it.s.playbook || {}).why_hard); }],
+          ["Unique Value Proposition", function (it) { return esc((it.s.playbook || {}).unique_value); }],
+          ["Buyer, Pricing & Distribution", function (it) {
+            var pb = it.s.playbook || {};
+            return '<strong>Buyer:</strong> ' + esc(pb.target_buyer) + '<br/><strong>Pricing:</strong> ' + esc(pb.monetization);
+          }],
+          ["Patent Crowdedness & White Space", function (it) {
+            var pat = it.d.patent_summary || {};
+            var alert = (pat.design_around_alerts || [])[0] || "Inspect full patent layer in Atlas.";
+            return '<strong>Crowded:</strong> ' + esc(pat.max_crowdedness_0_to_100) + '/100 &middot; <strong>Open Room:</strong> ' + esc(pat.max_white_space_0_to_100) + '/100<br/><span style="font-size:12.5px;color:var(--muted);">' + esc(alert) + '</span>';
+          }],
+          ["Verified Human Trials (NCT)", function (it) {
+            var tr = (it.d.clinical_trials_summary || {}).trials || [];
+            if (!tr.length) return '<span style="color:var(--muted);">No direct NCT study linked yet (in-silico / preclinical).</span>';
+            return tr.slice(0, 3).map(function (t) { return '<div><strong>' + esc(t.nct_id) + '</strong> (' + esc(t.stage_label) + '): ' + esc(t.short_name) + '</div>'; }).join("");
+          }],
+          ["FDA Precedent & CMS Billing", function (it) {
+            var reg = it.d.regulatory_summary || {};
+            var codes = (reg.target_billing_codes || []).join(", ") || "See peer FDA filings";
+            return '<strong>Path:</strong> ' + esc(it.s.regulatory_pathway) + '<br/><strong>Precedent:</strong> ' + esc(reg.nearest_fda_precedent) + '<br/><strong>Billing:</strong> ' + esc(codes);
+          }],
+          ["Direct Deal-Room Links", function (it) {
+            var links = '<a href="memos/' + encodeURIComponent(it.s.id) + '.html" style="color:var(--rust-dark);font-weight:700;">6-Layer Diligence Memo &rarr;</a>';
+            if (it.s.cohort === "ours") {
+              links += '<br/><a href="decks/' + encodeURIComponent(it.s.id) + '.html" style="color:var(--ink);font-weight:600;">Keynote Stage Deck &rarr;</a>';
+            }
+            return links;
+          }]
+        ];
+        document.getElementById("cmp-tbody").innerHTML = rows.map(function (r) {
+          return '<tr><th>' + r[0] + '</th>' + items.map(function (it) { return '<td>' + r[1](it) + '</td>'; }).join("") + '</tr>';
+        }).join("");
+      }
+
+      // Export IC Brief (.md)
+      document.getElementById("cmpExportMdBtn").addEventListener("click", function () {
+        var ids = selectedIds();
+        var items = ids.map(function (id) { return { s: startupById[id], d: dossierById[id] || {} }; }).filter(function (x) { return !!x.s; });
+        if (!items.length) return;
+        var md = ["# Sense.Silicon BCI Head-to-Head Investment Committee Brief", "", "**Matchup:** " + items.map(function (x) { return x.s.name; }).join(" vs. "), "", "**Truth-in-Evidence:** Internal NeuroForge OS ventures are in-silico engineering and commercial planning models; real-world peers reflect verified public records.", ""];
+        items.forEach(function (it) {
+          var pb = it.s.playbook || {}, pat = it.d.patent_summary || {}, reg = it.d.regulatory_summary || {};
+          md.push("## " + it.s.name + " (" + (it.s.cohort === "ours" ? "NeuroForge OS" : "Real-World Peer") + ")");
+          md.push("- **Modality:** " + it.s.modality_label);
+          md.push("- **FDA Path:** " + it.s.regulatory_pathway + " (Precedent: " + (reg.nearest_fda_precedent || "N/A") + ")");
+          md.push("- **Problem Solved:** " + (pb.problem_solved || ""));
+          md.push("- **Unique Value:** " + (pb.unique_value || ""));
+          md.push("- **Patent Space:** Crowdedness " + (pat.max_crowdedness_0_to_100 || 0) + "/100 | White Space " + (pat.max_white_space_0_to_100 || 0) + "/100");
+          md.push("- **Monetization:** " + (pb.monetization || ""));
+          md.push("");
+        });
+        var blob = new Blob([md.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-ic-brief-" + ids.join("-vs-") + ".md";
+        a.click();
+        toastEl.textContent = "Downloaded IC Brief (.md)";
+      });
+
+      // Shareable URL
+      document.getElementById("cmpCopyLinkBtn").addEventListener("click", function () {
+        var ids = selectedIds();
+        var u = new URL(window.location.href);
+        u.searchParams.set("a", ids[0] || "");
+        u.searchParams.set("b", ids[1] || "");
+        if (ids[2]) u.searchParams.set("c", ids[2]); else u.searchParams.delete("c");
+        window.history.replaceState({}, "", u.toString());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u.toString()).catch(function () {});
+        }
+        toastEl.textContent = "Shareable URL updated: ?a=" + (ids[0] || "") + "&b=" + (ids[1] || "") + (ids[2] ? "&c=" + ids[2] : "");
+      });
+
+      // Presets
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-preset]").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          var parts = btn.getAttribute("data-preset").split(",");
+          selA.value = parts[0] || "";
+          selB.value = parts[1] || "";
+          selC.value = parts[2] || "";
+          renderAll();
+        });
+      });
+
+      [selA, selB, selC].forEach(function (el) { el.addEventListener("change", renderAll); });
+
+      Promise.all([fetchJson("startups.json"), fetchJson("strategy_matrix.json")]).then(function (res) {
+        startups = res[0].startups || [];
+        startups.forEach(function (s) { startupById[s.id] = s; });
+        (res[1].dossiers || []).forEach(function (d) { dossierById[d.startup_id] = d; });
+
+        var opts = startups.map(function (s) {
+          var tag = s.cohort === "ours" ? "[Our 15] " : "[Peer] ";
+          return '<option value="' + esc(s.id) + '">' + tag + esc(s.name) + ' — ' + esc(s.modality_label) + '</option>';
+        }).join("");
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        selC.innerHTML = '<option value="">— None (2-way comparison) —</option>' + opts;
+
+        var qp = new URLSearchParams(window.location.search);
+        selA.value = (qp.get("a") && startupById[qp.get("a")]) ? qp.get("a") : "spikelink-os";
+        selB.value = (qp.get("b") && startupById[qp.get("b")]) ? qp.get("b") : "neuralink";
+        selC.value = (qp.get("c") && startupById[qp.get("c")]) ? qp.get("c") : "paradromics";
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

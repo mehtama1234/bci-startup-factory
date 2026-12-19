@@ -647,6 +647,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, home_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/compare", "/atlas/compare", "/BCI_HEAD_TO_HEAD.html"):
+                cmp_file = FACTORY_ROOT / "docs" / "BCI_HEAD_TO_HEAD.html"
+                if cmp_file.is_file():
+                    self._send_bytes(200, cmp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and (path == "/atlas" or path == "/BCI_INTELLIGENCE_ATLAS.html"):
                 atlas_file = FACTORY_ROOT / "docs" / "BCI_INTELLIGENCE_ATLAS.html"
                 if atlas_file.is_file():

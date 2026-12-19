@@ -1142,6 +1142,36 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if hc_errs or hp_errs or hf_reqs:
                         failures.append(f"/home errors: console={hc_errs} page={hp_errs} net={hf_reqs}")
                     ctx_h.close()
+
+                    # Head-to-Head Venture Comparator (/compare -> docs/BCI_HEAD_TO_HEAD.html)
+                    ctx_c = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_c = ctx_c.new_page()
+                    cc_errs, cp_errs, cf_reqs = [], [], []
+                    _attach_error_listeners(page_c, "/compare(1440)", cc_errs, cp_errs, cf_reqs)
+                    resp_c = page_c.goto(f"{base}/compare", wait_until="networkidle", timeout=25000)
+                    if not resp_c or resp_c.status != 200:
+                        failures.append(f"/compare HTTP {resp_c.status if resp_c else 0}")
+                    page_c.wait_for_timeout(300)
+                    cmp_audit = page_c.evaluate(AUDIT_JS)
+                    if cmp_audit["overflowX"]:
+                        failures.append(f"/compare 1440x900 overflow: {cmp_audit['scrollWidth']} > {cmp_audit['clientWidth']}")
+                    if cmp_audit["greenViolations"]:
+                        failures.append(f"/compare green violations: {cmp_audit['greenViolations'][:3]}")
+                    # Default 3-way matchup check + Dumbbell SVG + Preset click + Share URL
+                    if "SpikeLink OS" not in (page_c.locator("#cmp-thead").text_content() or ""):
+                        failures.append("/compare missing default SpikeLink OS column")
+                    if page_c.locator("#svg-dumbbell circle").count() < 6:
+                        failures.append("/compare Dumbbell SVG did not render 3-way circles")
+                    page_c.locator('[data-preset="rapideeg-icu,ceribell,"]').click()
+                    page_c.wait_for_timeout(150)
+                    if "Ceribell" not in (page_c.locator("#cmp-thead").text_content() or ""):
+                        failures.append("/compare preset RapidEEG vs Ceribell did not update table")
+                    page_c.locator("#cmpCopyLinkBtn").click()
+                    if "a=rapideeg-icu" not in page_c.url:
+                        failures.append(f"/compare Share Link did not update URL query params: {page_c.url}")
+                    if cc_errs or cp_errs or cf_reqs:
+                        failures.append(f"/compare errors: console={cc_errs} page={cp_errs} net={cf_reqs}")
+                    ctx_c.close()
                 finally:
                     browser.close()
 
