@@ -665,6 +665,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, fda_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/patents", "/atlas/patents", "/BCI_PATENT_SCIENCE_RADAR.html"):
+                pat_file = FACTORY_ROOT / "docs" / "BCI_PATENT_SCIENCE_RADAR.html"
+                if pat_file.is_file():
+                    self._send_bytes(200, pat_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and (path == "/atlas" or path == "/BCI_INTELLIGENCE_ATLAS.html"):
                 atlas_file = FACTORY_ROOT / "docs" / "BCI_INTELLIGENCE_ATLAS.html"
                 if atlas_file.is_file():

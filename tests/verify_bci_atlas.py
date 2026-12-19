@@ -1224,6 +1224,31 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if fc_errs or fp_errs or ff_reqs:
                         failures.append(f"/fda errors: console={fc_errs} page={fp_errs} net={ff_reqs}")
                     ctx_f.close()
+
+                    # Patent Design-Around & Science Radar (/patents -> docs/BCI_PATENT_SCIENCE_RADAR.html)
+                    ctx_p = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_p = ctx_p.new_page()
+                    pc_errs, pp_errs, pf_reqs = [], [], []
+                    _attach_error_listeners(page_p, "/patents(1440)", pc_errs, pp_errs, pf_reqs)
+                    resp_p = page_p.goto(f"{base}/patents", wait_until="networkidle", timeout=25000)
+                    if not resp_p or resp_p.status != 200:
+                        failures.append(f"/patents HTTP {resp_p.status if resp_p else 0}")
+                    page_p.wait_for_timeout(300)
+                    pat_audit = page_p.evaluate(AUDIT_JS)
+                    if pat_audit["overflowX"]:
+                        failures.append(f"/patents 1440x900 overflow: {pat_audit['scrollWidth']} > {pat_audit['clientWidth']}")
+                    if pat_audit["greenViolations"]:
+                        failures.append(f"/patents green violations: {pat_audit['greenViolations'][:3]}")
+                    if page_p.locator("#svg-pat-quadrant circle").count() != 6:
+                        failures.append(f"/patents expected 6 quadrant circles, got {page_p.locator('#svg-pat-quadrant circle').count()}")
+                    # Filter science to Clinic-Ready Only
+                    page_p.locator('[data-ready="clinic_ready"]').click()
+                    page_p.wait_for_timeout(150)
+                    if page_p.locator("#sci-cards-grid .sci-card").count() < 1:
+                        failures.append("/patents clinic_ready filter returned 0 science cards")
+                    if pc_errs or pp_errs or pf_reqs:
+                        failures.append(f"/patents errors: console={pc_errs} page={pp_errs} net={pf_reqs}")
+                    ctx_p.close()
                 finally:
                     browser.close()
 

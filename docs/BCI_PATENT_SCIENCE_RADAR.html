@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patent Design-Around &amp; Peer-Reviewed Science Radar · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .ip-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .ip-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .ip-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .ip-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .ip-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .ip-link:hover, .ip-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .ip-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .ip-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .ip-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .ip-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .ip-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .ip-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .ip-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .ip-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 18px; align-items: start; }
+    .layer-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .pill-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--line-strong);
+      background: var(--sand); color: var(--ink); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.is-active {
+      background: var(--espresso); color: var(--on-espresso);
+      border-color: var(--rust); box-shadow: inset 0 -2px 0 var(--rust);
+    }
+
+    .ip-drawer {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .ip-drawer.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .fam-list { display: grid; gap: 8px; }
+    .fam-card {
+      background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--espresso);
+      border-radius: 4px; padding: 10px 12px; font-size: 13.5px;
+    }
+    .fam-card strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--rust-dark); }
+    [data-theme="research-dark"] .fam-card strong { color: var(--peach); }
+
+    /* Science Filter Bar & Cards */
+    .sci-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .sci-select {
+      min-height: 38px; padding: 6px 10px; border-radius: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    }
+    .sci-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .sci-card {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--espresso);
+      border-radius: 5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .sci-card.is-clinic { border-top-color: var(--rust); }
+    .sci-card h3 { margin: 0; font-family: var(--font-display); font-size: 16.5px; line-height: 1.25; }
+    .sci-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .sci-body { margin: 0; font-size: 13.5px; color: var(--ink); }
+    .sci-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .sci-chip {
+      padding: 2px 7px; border-radius: 3px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      background: var(--paper); border: 1px solid var(--line-strong); color: var(--ink);
+    }
+    .sci-chip.threat { border-color: var(--hold); color: var(--hold); background: var(--hold-wash); }
+
+    @media (max-width: 920px) { .ip-grid, .sci-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="ip-top sd-espresso-bar no-print" aria-label="Patent and Science Radar navigation">
+    <a class="ip-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>IP &amp; Science</em>
+    </a>
+    <nav class="ip-nav" aria-label="Operating System Hubs">
+      <a class="ip-link" href="index.html">Home</a>
+      <a class="ip-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="ip-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="ip-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> ROI</a>
+      <a class="ip-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA</a>
+      <a class="ip-link active" href="BCI_PATENT_SCIENCE_RADAR.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> IP &amp; Science</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="ip-btn ip-btn--rust" id="ipExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Brief (.md)</button>
+      <button type="button" class="ip-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="ip-btn" id="ipThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="ip-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SENSE.SILICON IP &amp; RESEARCH RADAR · 27 PATENT FAMILIES &amp; 30 VERIFIED PAPERS</p>
+      <h1 class="ip-h1" style="color:var(--on-espresso);">Patent Design-Around Matrix &amp; Peer-Reviewed Science Radar</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Click any of the 6 BCI technology layers on the 2&times;2 Patent Quadrant to inspect verified USPTO filings, crowded claim zones, and plain-English design-around room — then filter all 30 peer-reviewed papers and conference tracks by clinical readiness and startup impact.
+      </p>
+    </section>
+
+    <!-- VAKEYFIGURE EVIDENCE LEDGER -->
+    <section class="sd-kf-grid" style="margin:0;" aria-label="IP and Science Summary">
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">27</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Verified BCI patent families across 6 layers</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">6</div><span class="sd-kf-tag reading">Our reading</span></div><div class="sd-kf-title">Hardware, silicon, surgical &amp; AI IP zones</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">30</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Verified papers &amp; flagship conference tracks</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">14</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">9 peer-reviewed journals + 5 conferences</div></article>
+    </section>
+
+    <!-- PANEL 1: PATENT 2x2 QUADRANT & DESIGN-AROUND DRAWER -->
+    <section class="sd-board-panel" id="patent-quadrant-panel" aria-label="Patent Crowdedness versus White Space Quadrant">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');"></span></span>
+          <div>
+            <h2 class="ip-h2">1. Patent Crowdedness vs. Design-Around White Space (2&times;2)</h2>
+            <p class="sd-board-sub">Click any circle on the 2&times;2 matrix or layer pill below. Layers at 80+/100 crowdedness trigger a double-rule Conflict design-around alert.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading">Signal Desk · TwoByTwo</span>
+      </div>
+
+      <div class="layer-pills" id="pat-layer-pills" role="group" aria-label="Select patent layer"></div>
+
+      <div class="ip-grid">
+        <div style="background:var(--sand);border:1px solid var(--line);border-radius:6px;padding:12px;">
+          <svg id="svg-pat-quadrant" viewBox="0 0 500 340" style="width:100%;height:auto;display:block;" role="img" aria-label="2 by 2 scatter plot of Patent Crowdedness versus White Space across 6 BCI layers"></svg>
+        </div>
+        <div class="ip-drawer" id="pat-drawer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <hr class="sd-editorial-rule" />
+
+    <!-- PANEL 2: PEER-REVIEWED SCIENCE & CONFERENCE RADAR -->
+    <section class="sd-board-panel" id="science-radar-panel" aria-label="Peer-Reviewed Science and Conference Radar">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');"></span></span>
+          <div>
+            <h2 class="ip-h2">2. Peer-Reviewed Science &amp; Conference Tailwinds vs. Threats</h2>
+            <p class="sd-board-sub">Filter all 30 verified papers and conference tracks by clinical readiness or by which of our 15 startups they accelerate or threaten.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public" id="sci-count-badge">30 shown</span>
+      </div>
+
+      <div class="sci-controls no-print">
+        <button type="button" class="pill-btn is-active" data-ready="all">All 30</button>
+        <button type="button" class="pill-btn" data-ready="clinic_ready">Clinic-Ready Only</button>
+        <button type="button" class="pill-btn" data-ready="lab_only">Lab-Only Only</button>
+        <select id="sci-startup-filter" class="sci-select" aria-label="Filter papers by NeuroForge startup">
+          <option value="all">All 15 NeuroForge Startups</option>
+        </select>
+      </div>
+
+      <div class="sci-grid" id="sci-cards-grid"></div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Not Legal Advice:</strong> Patent landscape synthesis is for engineering &amp; product orientation only—never formal legal freedom-to-operate (FTO), validity, or infringement counsel.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("ipThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var layers = [], entries = [], ourStartups = [];
+      var activeLayerId = "", activeReadiness = "all", activeStartup = "all";
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderPatents() {
+        var layer = layers.find(function (l) { return l.id === activeLayerId; }) || layers[0];
+        if (!layer) return;
+        activeLayerId = layer.id;
+
+        document.getElementById("pat-layer-pills").innerHTML = layers.map(function (l) {
+          return '<button type="button" class="pill-btn' + (l.id === layer.id ? ' is-active' : '') + '" data-pat-layer="' + esc(l.id) + '">' + esc(l.name) + '</button>';
+        }).join("");
+        document.querySelectorAll("[data-pat-layer]").forEach(function (b) {
+          b.addEventListener("click", function () { activeLayerId = b.getAttribute("data-pat-layer"); renderPatents(); });
+        });
+
+        // 2x2 Quadrant SVG (X = Crowdedness 0..100, Y = White Space 0..100)
+        var W = 500, H = 340, padL = 48, padR = 26, padT = 24, padB = 42;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var xOf = function (v) { return padL + (Math.min(100, Math.max(0, v)) / 100) * plotW; };
+        var yOf = function (v) { return padT + plotH - (Math.min(100, Math.max(0, v)) / 100) * plotH; };
+
+        var grid = '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.2"/>'
+          + '<line x1="' + xOf(50) + '" x2="' + xOf(50) + '" y1="' + padT + '" y2="' + (padT + plotH) + '" stroke="var(--line)" stroke-dasharray="4 3"/>'
+          + '<line x1="' + padL + '" x2="' + (padL + plotW) + '" y1="' + yOf(50) + '" y2="' + yOf(50) + '" stroke="var(--line)" stroke-dasharray="4 3"/>'
+          + '<text x="' + (padL + plotW / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--muted)">PATENT CROWDEDNESS (0 → 100) &rarr;</text>'
+          + '<text x="14" y="' + (padT + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--muted)">WHITE SPACE (0 → 100) &rarr;</text>';
+
+        var offsets = [
+          { dx: 14, dy: 4, anchor: "start" },
+          { dx: -14, dy: 16, anchor: "end" },
+          { dx: 14, dy: -8, anchor: "start" },
+          { dx: 14, dy: -12, anchor: "start" },
+          { dx: -14, dy: -10, anchor: "end" },
+          { dx: -14, dy: 4, anchor: "end" }
+        ];
+        var dots = layers.map(function (l, idx) {
+          var cx = xOf(Number(l.crowdedness_score_0_to_100 || 50));
+          var cy = yOf(Number(l.white_space_score_0_to_100 || 50));
+          var sel = l.id === layer.id;
+          var r = sel ? 10 : 7.5;
+          var off = offsets[idx % offsets.length];
+          return '<g data-svg-layer="' + esc(l.id) + '" style="cursor:pointer;">'
+            + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + (sel ? 'var(--rust)' : 'var(--ink)') + '" stroke="var(--paper)" stroke-width="2"/>'
+            + '<text x="' + (cx + off.dx).toFixed(1) + '" y="' + (cy + off.dy).toFixed(1) + '" text-anchor="' + off.anchor + '" font-family="var(--font-mono)" font-size="10.5" font-weight="' + (sel ? '700' : '600') + '" fill="var(--ink)">' + esc(l.name.split(" ")[0]) + '</text>'
+            + '</g>';
+        }).join("");
+        var svg = document.getElementById("svg-pat-quadrant");
+        svg.innerHTML = grid + dots;
+        svg.querySelectorAll("[data-svg-layer]").forEach(function (g) {
+          g.addEventListener("click", function () { activeLayerId = g.getAttribute("data-svg-layer"); renderPatents(); });
+        });
+
+        // Drawer
+        var crowded = Number(layer.crowdedness_score_0_to_100 || 0);
+        var space = Number(layer.white_space_score_0_to_100 || 0);
+        var conflict = crowded >= 80;
+        var drawer = document.getElementById("pat-drawer");
+        drawer.classList.toggle("is-conflict", conflict);
+        var badge = conflict
+          ? '<span class="sd-kf-tag illustrative" style="border:3px double var(--hold);background:var(--hold-wash);color:var(--hold);">CONFLICT · CROWDED CLAIM ZONE (' + crowded + '/100)</span>'
+          : '<span class="sd-kf-tag public">MANAGEABLE IP ZONE (' + crowded + '/100)</span>';
+        var fams = (layer.verified_families || []).slice(0, 4).map(function (f) {
+          return '<div class="fam-card"><strong>' + esc(f.publication_number) + ' · ' + esc(f.assignee) + ' (' + esc(f.year) + ')</strong>'
+            + '<div style="margin-top:3px;">' + esc(f.plain_claim_summary || f.title) + '</div></div>';
+        }).join("");
+        var notesArr = Array.isArray(layer.design_around_notes) ? layer.design_around_notes : [layer.design_around_notes];
+        var notesHtml = '<ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px;">' + notesArr.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>';
+        drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+          + '<strong style="font-family:var(--font-display);font-size:19px;">' + esc(layer.name) + '</strong>' + badge + '</div>'
+          + '<p style="margin:0;font-size:14px;">' + esc(layer.plain_summary) + '</p>'
+          + '<div style="font-size:13.5px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px 12px;">'
+          + '<strong>Design-Around Strategy (White Space ' + space + '/100):</strong>' + notesHtml + '</div>'
+          + '<div class="fam-list">' + fams + '</div>';
+      }
+
+      function refId(x) { return typeof x === "string" ? x : (x && (x.startup_id || x.id) || ""); }
+      function refLabel(x) { return typeof x === "string" ? x : (x && (x.startup_name || x.startup_id || x.id) || ""); }
+
+      function renderScience() {
+        document.querySelectorAll("[data-ready]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-ready") === activeReadiness);
+        });
+        var filtered = entries.filter(function (e) {
+          if (activeReadiness !== "all" && e.translation_readiness !== activeReadiness) return false;
+          if (activeStartup !== "all") {
+            var accIds = (e.accelerates || []).map(refId), thrIds = (e.threatens || []).map(refId);
+            if (accIds.indexOf(activeStartup) === -1 && thrIds.indexOf(activeStartup) === -1) return false;
+          }
+          return true;
+        });
+        document.getElementById("sci-count-badge").textContent = filtered.length + " / " + entries.length + " shown";
+        document.getElementById("sci-cards-grid").innerHTML = filtered.slice(0, 12).map(function (e) {
+          var isClinic = e.translation_readiness === "clinic_ready";
+          var accChips = (e.accelerates || []).slice(0, 3).map(function (item) { return '<span class="sci-chip">Accelerates: ' + esc(refLabel(item)) + '</span>'; }).join("");
+          var thrChips = (e.threatens || []).slice(0, 2).map(function (item) { return '<span class="sci-chip threat">Threatens: ' + esc(refLabel(item)) + '</span>'; }).join("");
+          return '<article class="sci-card' + (isClinic ? ' is-clinic' : '') + '">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+            + '<span class="sci-meta">' + esc(e.venue_name) + ' · ' + esc(e.year) + '</span>'
+            + '<span class="sd-kf-tag ' + (isClinic ? 'public' : 'reading') + '">' + (isClinic ? 'Clinic-Ready' : 'Lab-Only') + '</span></div>'
+            + '<h3>' + esc(e.title) + '</h3>'
+            + '<p class="sci-body">' + esc(e.problem_solved) + '</p>'
+            + '<div class="sci-tags">' + accChips + thrChips + '</div>'
+            + '</article>';
+        }).join("") || '<div style="grid-column:1/-1;color:var(--muted);">No matching papers for this filter combination.</div>';
+      }
+
+      document.querySelectorAll("[data-ready]").forEach(function (b) {
+        b.addEventListener("click", function () { activeReadiness = b.getAttribute("data-ready"); renderScience(); });
+      });
+      document.getElementById("sci-startup-filter").addEventListener("change", function (e) {
+        activeStartup = e.target.value;
+        renderScience();
+      });
+
+      document.getElementById("ipExportBtn").addEventListener("click", function () {
+        var layer = layers.find(function (l) { return l.id === activeLayerId; }) || layers[0];
+        var lines = ["# Sense.Silicon Patent Design-Around & Science Brief", "", "## Selected Patent Layer: " + (layer ? layer.name : ""), "- **Crowdedness:** " + (layer ? layer.crowdedness_score_0_to_100 : 0) + "/100 | **White Space:** " + (layer ? layer.white_space_score_0_to_100 : 0) + "/100", "- **Design-Around Strategy:** " + (layer ? layer.design_around_notes : ""), "", "## Science Radar Summary", "- **Readiness Filter:** " + activeReadiness + " | **Startup Filter:** " + activeStartup, ""];
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-ip-science-brief.md";
+        a.click();
+      });
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([fetchJson("patents.json"), fetchJson("literature.json"), fetchJson("startups.json")]).then(function (res) {
+        layers = res[0].layers || [];
+        entries = res[1].entries || [];
+        ourStartups = (res[2].startups || []).filter(function (s) { return s.cohort === "ours"; });
+        var sel = document.getElementById("sci-startup-filter");
+        sel.innerHTML = '<option value="all">All 15 NeuroForge Startups</option>' + ourStartups.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+        }).join("");
+        renderPatents();
+        renderScience();
+      });
+    })();
+  </script>
+</body>
+</html>
