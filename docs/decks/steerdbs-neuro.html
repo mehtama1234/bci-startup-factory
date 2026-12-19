@@ -79,6 +79,19 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
     .slide--cover { border-top-color: var(--rust); background: var(--paper); }
+    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
+    body.stage-mode .slide { display: none; min-height: 540px; }
+    body.stage-mode .slide.is-active { display: flex; }
+    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
+    .stage-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
+    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
     .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
     .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
     .slide-foot {
@@ -88,28 +101,38 @@
     }
     @media print {
       @page { size: landscape; margin: 0.4in; }
-      .deck-shell { max-width: 100%; padding: 0; gap: 0; }
-      .slide { page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      body.stage-mode .deck-shell, body.grid-mode .deck-shell { display: block !important; max-width: 100%; padding: 0; gap: 0; }
+      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      .stage-bar { display: none !important; }
     }
     
   </style>
 </head>
-<body>
+<body class="stage-mode">
   <header class="pub-top no-print">
     <div>
-      <a href="index.html">&larr; All Decks</a>
+      <a href="index.html">&larr; All 19 Decks</a>
       <a href="../BCI_ATLAS_WHITEPAPER.html">White Paper</a>
-      <a href="../BCI_INTELLIGENCE_ATLAS.html">Live 7-Layer Atlas</a>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html">7-Layer Atlas</a>
+      <a href="../BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="pub-btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
+      <button type="button" class="pub-btn" id="deckGridBtn">Grid (G)</button>
+      <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="deck-shell">
-    <div class="pub-notice no-print"><strong>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for SteerDBS Neuro (Directional Segmented Deep Brain Stimulation), synced directly from atlas_data/*.json. (Press <strong>Print / Save PDF</strong> for clean 1-slide-per-page landscape export.)</div>
+    <div class="pub-notice no-print" id="deckIntroBanner"><strong>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for SteerDBS Neuro (Directional Segmented Deep Brain Stimulation), synced directly from atlas_data/*.json. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
     <section class="slide slide--cover" id="slide-1"><div><p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · DIRECTIONAL SEGMENTED DEEP BRAIN STIMULATION</p><h2 class="slide-h">SteerDBS Neuro — Plain-English Executive Brief</h2><p style="font-size:18px;">Standard deep brain stimulation sends electricity in all directions, often causing slurred speech or muscle pulling and requiring hours of manual clinic tuning.</p><div class="pub-box" style="margin-top:14px;"><h4>Current Stage &amp; Boundary</h4><p>In-silico 8-contact Multiple Independent Current Control (MICC) achieving &gt;=82% target overlap and &lt;=4.5% internal-capsule spillover.</p></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 1/8</span></div></section><section class="slide" id="slide-2"><div><p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD &amp; OUR EDGE</p><h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2><div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>Shaping electric fields across eight segmented contacts requires accurate tissue-activation math so nearby motor pathways are not accidentally stimulated.</p></div><div class="pub-box"><h4>Our Unique Advantage</h4><p>Automates directional current steering with visual safety boundaries that aim to cut clinic programming visits from three hours to 15 minutes.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 2/8</span></div></section><section class="slide" id="slide-3"><div><p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p><h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2><div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Value</h4><p><strong>Movement Disorder Clinics &amp; Functional Neurosurgeons</strong> — Serves a large established Parkinson&#x27;s and tremor market with existing hospital billing codes while boosting neurologist clinic throughput.</p></div><div class="pub-box"><h4>How It Makes Money (Illustrative)</h4><p>Illustrative model: $38k directional DBS hardware kit plus $1,500/year automated clinic programming software license.</p><ul style="margin-top:8px;"><li>Movement disorder and Parkinson&#x27;s centers of excellence</li><li>Functional neurosurgery professional societies</li><li>Hospital integrated delivery network (IDN) purchasing contracts</li></ul></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 3/8</span></div></section><section class="slide" id="slide-4"><div><p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p><h2 class="slide-h">Peers (NeuroPace, Inbrain Neuroelectronics) &amp; Patent Design-Around</h2><div class="pub-grid-2"><div class="pub-box"><h4>Nearest Real-World Peers</h4><p>NeuroPace, Inbrain Neuroelectronics</p></div><div class="pub-box"><h4>Patent Crowdedness &amp; Design-Around</h4><p><strong>Crowdedness:</strong> 86/100 · <strong>Open Space:</strong> 54/100</p><p style="margin-top:6px;">In `patent-landscape-atlas` (`med-closed-loop`), most 2026 filings (including Motif&#x27;s US20260295258A1 and Amber Therapeutics&#x27; WO2026087599A1) stop at software ML adjustment and do NOT claim an independent hardware watchdog or physical power-cutoff interlock.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 4/8</span></div></section><section class="slide" id="slide-5"><div><p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p><h2 class="slide-h">Verified Literature Signals &amp; Benchmark NCT Studies</h2><div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4><p><strong>5</strong> linked tailwinds (<strong>4</strong> clinic-ready) · <strong>2</strong> threats.</p></div><div class="pub-box"><h4>Benchmark ClinicalTrials.gov Studies</h4><ul><li><strong>NCT04697472</strong> (Pivotal Trial (Cleared via De Novo)): ONWARD Up-LIFT Pivotal Trial — 65 participants across 14 US, EU, and UK centers</li><li><strong>NCT05339126</strong> (Pivotal Expansion Study): NeuroPace RNS Lennox-Gastaut (LGS) — Patients with Lennox-Gastaut Syndrome</li></ul></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 5/8</span></div></section><section class="slide" id="slide-6"><div><p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p><h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital ROI</h2><div class="pub-grid-2"><div class="pub-box"><h4>FDA Path &amp; Precedent</h4><p><strong>FDA IDE -&gt; Premarket Approval (Class III PMA)</strong></p><p style="margin-top:6px;">Medtronic Percept / Boston Scientific Vercise / Abbott Infinity Directional DBS PMAs</p></div><div class="pub-box"><h4>Billing Codes &amp; Hospital ROI</h4><p><span class=pub-badge>CPT 61867 &amp; MS-DRG 025-027</span></p><p style="margin-top:6px;">Uses fully mature DBS hospital payment codes while cutting neurologist programming clinic visits in half via automated field steering.</p><p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Breaking into entrenched hospital purchasing contracts held by the three incumbent DBS majors.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 6/8</span></div></section><section class="slide" id="slide-7"><div><p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p><h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2><div class="pub-grid-2"><div class="pub-box"><h4>Shared Supply-Chain Nodes</h4><ul><li><strong>Hermetic Titanium / Ceramic High-Density Feedthroughs</strong> — 26 weeks lead time (risk 92/100)</li><li><strong>Low-Noise Implantable CMOS ASIC Foundry Shuttle (180nm / 65nm)</strong> — 24 weeks lead time (risk 78/100)</li></ul></div><div class="pub-box"><h4>Target US Academic Trial Centers</h4><p>Mount Sinai Health System (New York, NY), UC San Francisco (UCSF) (San Francisco, CA)</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 7/8</span></div></section><section class="slide" id="slide-8"><div><p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN &amp; STRATEGIC EXITS</p><h2 class="slide-h">Illustrative Budget, Timeline &amp; Likely Acquirers</h2><div class="pub-grid-2"><div class="pub-box"><h4>Illustrative Capital Plan</h4><p><strong>Seed-to-1st-Revenue:</strong> ~$48.0M · <strong>Est. Months:</strong> 58 mo · <strong>Clinical Risk:</strong> 74/100</p><p style="margin-top:6px;">Highest M&amp;A liquidity among Class III implants because CPT 61867 and MS-DRG 025-027 billing rails already exist.</p></div><div class="pub-box"><h4>Likely Strategic Acquirers</h4><p>boston-scientific, medtronic, abbott</p><p style="margin-top:8px;"><a href="../memos/steerdbs-neuro.html" style="color:var(--rust-dark);font-weight:700;">Open Full 7-Layer Diligence Memo &rarr;</a></p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 8/8</span></div></section>
   </main>
+  <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
+    <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
+    <span id="slideCounter">Slide 1 / 8</span>
+    <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:12.5%"></div></div>
+    <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
+  </footer>
   <script>
   (function () {
     var btn = document.getElementById("pubThemeBtn");
@@ -128,5 +151,62 @@
     sync();
   })();
 </script>
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var cur = 0;
+      function show(idx) {
+        cur = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach(function (s, i) { s.classList.toggle("is-active", i === cur); });
+        var c = document.getElementById("slideCounter");
+        var f = document.getElementById("stageFill");
+        if (c) c.textContent = "Slide " + (cur + 1) + " / " + slides.length;
+        if (f) f.style.width = (((cur + 1) / Math.max(1, slides.length)) * 100).toFixed(1) + "%";
+      }
+      function setMode(mode) {
+        document.body.classList.remove("stage-mode", "grid-mode");
+        var bar = document.getElementById("stageBar");
+        var mBtn = document.getElementById("deckModeBtn");
+        if (mode === "stage") {
+          document.body.classList.add("stage-mode");
+          if (bar) bar.style.display = "flex";
+          if (mBtn) mBtn.textContent = "Scroll view";
+        } else if (mode === "grid") {
+          document.body.classList.add("grid-mode");
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        } else {
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        }
+      }
+      slides.forEach(function (s, i) {
+        s.addEventListener("click", function () {
+          if (document.body.classList.contains("grid-mode")) {
+            show(i);
+            setMode("stage");
+          }
+        });
+      });
+      var prev = document.getElementById("slidePrevBtn");
+      var next = document.getElementById("slideNextBtn");
+      var mBtn = document.getElementById("deckModeBtn");
+      var gBtn = document.getElementById("deckGridBtn");
+      if (prev) prev.addEventListener("click", function () { show(cur - 1); });
+      if (next) next.addEventListener("click", function () { show(cur + 1); });
+      if (mBtn) mBtn.addEventListener("click", function () {
+        setMode(document.body.classList.contains("stage-mode") ? "scroll" : "stage");
+      });
+      if (gBtn) gBtn.addEventListener("click", function () {
+        setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid");
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowRight" || ev.key === "PageDown") { show(cur + 1); }
+        else if (ev.key === "ArrowLeft" || ev.key === "PageUp") { show(cur - 1); }
+        else if (ev.key.toLowerCase() === "g") { setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }
+      });
+      show(0);
+    })();
+  </script>
 </body>
 </html>

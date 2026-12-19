@@ -136,6 +136,71 @@ def _theme_script() -> str:
 </script>"""
 
 
+def _whitepaper_script() -> str:
+    return """<script>
+  (function () {
+    var bar = document.getElementById("wp-progress");
+    window.addEventListener("scroll", function () {
+      if (!bar) return;
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0).toFixed(1) + "%";
+    }, { passive: true });
+
+    var sl = document.getElementById("wp-heat-slider");
+    var box = document.getElementById("wp-thermal-sim");
+    var mwEl = document.getElementById("wp-heat-mw");
+    var vEl = document.getElementById("wp-heat-verdict");
+    var nEl = document.getElementById("wp-heat-note");
+    function updateHeat() {
+      if (!sl) return;
+      var mw = Number(sl.value) || 28;
+      var dt = mw * 0.033;
+      var fail = dt > 2.0;
+      if (mwEl) mwEl.textContent = mw + " mW";
+      if (box) box.classList.toggle("is-conflict", fail);
+      if (vEl) {
+        vEl.className = "pub-badge " + (fail ? "pub-badge--rust" : "pub-badge--espresso");
+        vEl.textContent = fail
+          ? "CONFLICT · +" + dt.toFixed(2) + " °C (SAFETY SHUTOFF TRIGGERED)"
+          : "SAFE · +" + dt.toFixed(2) + " °C (Within 2.0 °C Cap)";
+      }
+      if (nEl) {
+        nEl.textContent = fail
+          ? "Hardware thermal watchdog trips immediately: " + mw + " mW heats cortex by +" + dt.toFixed(2) + " °C, violating the 2.0 °C ISO 14708-3 safety ceiling."
+          : "At " + mw + " mW, local brain tissue warms by roughly +" + dt.toFixed(2) + " °C—safely below the 2.0 °C ISO 14708-3 safety ceiling.";
+      }
+    }
+    if (sl) sl.addEventListener("input", updateHeat);
+    var bSafe = document.getElementById("wp-heat-safe-btn");
+    var bFail = document.getElementById("wp-heat-fail-btn");
+    if (bSafe) bSafe.addEventListener("click", function () { sl.value = "28"; updateHeat(); });
+    if (bFail) bFail.addEventListener("click", function () { sl.value = "76"; updateHeat(); });
+    updateHeat();
+
+    var fIds = ["wf-tot", "wf-elig", "wf-will", "wf-pay"];
+    function updateFunnel() {
+      var tot = Number((document.getElementById("wf-tot") || {}).value || 1000000);
+      var elig = Number((document.getElementById("wf-elig") || {}).value || 35);
+      var will = Number((document.getElementById("wf-will") || {}).value || 12);
+      var pay = Number((document.getElementById("wf-pay") || {}).value || 35);
+      var treated = Math.round(tot * (elig / 100) * (will / 100) * (pay / 100));
+      var pct = ((treated / Math.max(1, tot)) * 100).toFixed(2);
+      var el = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
+      el("wf-tot-v", tot.toLocaleString());
+      el("wf-elig-v", elig + "%");
+      el("wf-will-v", will + "%");
+      el("wf-pay-v", pay + "%");
+      el("wf-out", "Realistic Years 1-3 Treated Patients: " + treated.toLocaleString() + " (" + pct + "% of headline total)");
+    }
+    fIds.forEach(function (id) {
+      var x = document.getElementById(id);
+      if (x) x.addEventListener("input", updateFunnel);
+    });
+    updateFunnel();
+  })();
+</script>"""
+
+
 def _svg_three_wave_ladder(cap_profiles: List[Dict[str, Any]], names: Dict[str, str]) -> str:
     w1 = [p for p in cap_profiles if p["funding_wave"] == "wave_1_fast_cash"]
     w2 = [p for p in cap_profiles if p["funding_wave"] == "wave_2_de_novo_hde"]
@@ -271,6 +336,9 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
     .wp-kpi { background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: var(--radius-inner); padding: 10px 12px; }
     .wp-kpi strong { display: block; font-family: var(--font-display); font-size: 26px; color: var(--rust-dark); line-height: 1.1; }
     .wp-kpi span { font-family: var(--font-label); font-size: 12.5px; color: var(--muted); }
+    .wp-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--rust); z-index: 60; transition: width 120ms ease; }
+    .wp-sim-box { margin-top: 14px; padding: 16px 18px; background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: var(--radius-inner); }
+    .wp-sim-box.is-conflict { border-style: double; border-width: 4px; border-color: var(--rust); }
     @media (max-width: 720px) { .wp-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     """
 
@@ -305,11 +373,13 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
 
     body = f"""
 <body>
+  <div id="wp-progress" class="wp-progress no-print" aria-hidden="true"></div>
   <header class="pub-top no-print">
     <div>
-      <a href="BCI_INTELLIGENCE_ATLAS.html">&larr; Live 7-Layer Atlas</a>
-      <a href="decks/index.html">All 18 Executive Decks</a>
-      <a href="BCI_STARTUP_PLAYBOOKS.html">15 Startup Playbooks</a>
+      <a href="BCI_INTELLIGENCE_ATLAS.html">&larr; 7-Layer Atlas</a>
+      <a href="BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
+      <a href="decks/index.html">19 Decks</a>
+      <a href="BCI_PLAIN_GLOSSARY.html">Glossary</a>
     </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="pub-btn" onclick="window.print()">Print / Save PDF</button>
@@ -366,6 +436,25 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
           <h3>FDA Approval Is Not Payment</h3>
           <p>A hospital will not buy a cleared device if Medicare and insurers do not pay enough to cover the kit, the operating room hour, and the doctor's time.</p>
         </div>
+      </div>
+
+      <div id="wp-thermal-sim" class="wp-sim-box no-print">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <p class="wp-kicker" style="margin:0 0 2px;">TRY IT LIVE · 2.0 &deg;C BRAIN-HEAT SAFETY GATE</p>
+            <strong style="font-family:var(--font-display);font-size:18px;">Drag Implant Power &amp; Test a Real Safety Shutoff</strong>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="pub-btn" style="color:var(--ink);border-color:var(--line-strong);" id="wp-heat-safe-btn">Safe Baseline (28 mW)</button>
+            <button type="button" class="pub-btn" style="color:var(--rust-dark);border-color:var(--rust);" id="wp-heat-fail-btn">Test a Failure (76 mW)</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+          <label for="wp-heat-slider" style="font-family:var(--font-mono);font-size:13px;">Implant Power: <strong id="wp-heat-mw">28 mW</strong></label>
+          <input id="wp-heat-slider" type="range" min="10" max="85" step="1" value="28" style="flex:1 1 220px;" />
+          <span id="wp-heat-verdict" class="pub-badge pub-badge--espresso">SAFE · +0.92 &deg;C (Within 2.0 &deg;C Cap)</span>
+        </div>
+        <p id="wp-heat-note" style="margin:8px 0 0;font-size:13.5px;color:var(--muted);">At 28 mW, local brain tissue warms by roughly 0.92 &deg;C—safely below the 2.0 &deg;C ISO 14708-3 safety ceiling.</p>
       </div>
     </section>
 
@@ -524,6 +613,25 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
         and insurance prior authorization. A sound business must still make money on the real Year 1–3 treated cohort, not the headline number.
       </p>
       {_svg_honest_patient_funnel()}
+      <div class="wp-sim-box no-print" id="wp-funnel-calc">
+        <p class="wp-kicker" style="margin:0 0 4px;">INTERACTIVE FIRST-PRINCIPLES CALCULATOR</p>
+        <strong style="font-family:var(--font-display);font-size:18px;">Test Your Own Honest Patient Funnel (Years 1-3)</strong>
+        <div class="pub-grid-2" style="margin-top:10px;">
+          <label style="font-family:var(--font-mono);font-size:12.5px;">Headline Patients: <strong id="wf-tot-v">1,000,000</strong><br/>
+            <input id="wf-tot" type="range" min="50000" max="3000000" step="50000" value="1000000" style="width:100%;" />
+          </label>
+          <label style="font-family:var(--font-mono);font-size:12.5px;">Medical Eligibility (%): <strong id="wf-elig-v">35%</strong><br/>
+            <input id="wf-elig" type="range" min="5" max="80" step="5" value="35" style="width:100%;" />
+          </label>
+          <label style="font-family:var(--font-mono);font-size:12.5px;">Near Trained Center &amp; Willing (%): <strong id="wf-will-v">12%</strong><br/>
+            <input id="wf-will" type="range" min="2" max="50" step="2" value="12" style="width:100%;" />
+          </label>
+          <label style="font-family:var(--font-mono);font-size:12.5px;">Insurer Paid &amp; Treated (%): <strong id="wf-pay-v">35%</strong><br/>
+            <input id="wf-pay" type="range" min="10" max="90" step="5" value="35" style="width:100%;" />
+          </label>
+        </div>
+        <p id="wf-out" style="margin:10px 0 0;font-size:14.5px;font-weight:700;color:var(--rust-dark);">Realistic Years 1-3 Treated Patients: 14,700 (1.47% of headline total)</p>
+      </div>
     </section>
 
     <section class="wp-chapter">
@@ -587,6 +695,7 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
     </section>
   </main>
   {_theme_script()}
+  {_whitepaper_script()}
 </body>
 </html>
 """
@@ -602,6 +711,19 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
     .slide--cover { border-top-color: var(--rust); background: var(--paper); }
+    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
+    body.stage-mode .slide { display: none; min-height: 540px; }
+    body.stage-mode .slide.is-active { display: flex; }
+    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
+    .stage-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
+    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
     .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
     .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
     .slide-foot {
@@ -611,8 +733,9 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
     }
     @media print {
       @page { size: landscape; margin: 0.4in; }
-      .deck-shell { max-width: 100%; padding: 0; gap: 0; }
-      .slide { page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      body.stage-mode .deck-shell, body.grid-mode .deck-shell { display: block !important; max-width: 100%; padding: 0; gap: 0; }
+      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      .stage-bar { display: none !important; }
     }
     """
     total = len(slides)
@@ -630,23 +753,89 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
             f'</section>'
         )
     body = f"""
-<body>
+<body class="stage-mode">
   <header class="pub-top no-print">
     <div>
-      <a href="index.html">&larr; All Decks</a>
+      <a href="index.html">&larr; All 19 Decks</a>
       <a href="{sd_prefix}BCI_ATLAS_WHITEPAPER.html">White Paper</a>
-      <a href="{sd_prefix}BCI_INTELLIGENCE_ATLAS.html">Live 7-Layer Atlas</a>
+      <a href="{sd_prefix}BCI_INTELLIGENCE_ATLAS.html">7-Layer Atlas</a>
+      <a href="{sd_prefix}BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="pub-btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
+      <button type="button" class="pub-btn" id="deckGridBtn">Grid (G)</button>
+      <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="deck-shell">
-    <div class="pub-notice no-print"><strong>{_esc(title)}</strong> — {_esc(subtitle)} (Press <strong>Print / Save PDF</strong> for clean 1-slide-per-page landscape export.)</div>
+    <div class="pub-notice no-print" id="deckIntroBanner"><strong>{_esc(title)}</strong> — {_esc(subtitle)} (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
     {''.join(slides_html)}
   </main>
+  <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
+    <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
+    <span id="slideCounter">Slide 1 / {total}</span>
+    <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:{100/max(1,total):.1f}%"></div></div>
+    <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
+  </footer>
   {_theme_script()}
+  <script>
+    (function () {{
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var cur = 0;
+      function show(idx) {{
+        cur = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach(function (s, i) {{ s.classList.toggle("is-active", i === cur); }});
+        var c = document.getElementById("slideCounter");
+        var f = document.getElementById("stageFill");
+        if (c) c.textContent = "Slide " + (cur + 1) + " / " + slides.length;
+        if (f) f.style.width = (((cur + 1) / Math.max(1, slides.length)) * 100).toFixed(1) + "%";
+      }}
+      function setMode(mode) {{
+        document.body.classList.remove("stage-mode", "grid-mode");
+        var bar = document.getElementById("stageBar");
+        var mBtn = document.getElementById("deckModeBtn");
+        if (mode === "stage") {{
+          document.body.classList.add("stage-mode");
+          if (bar) bar.style.display = "flex";
+          if (mBtn) mBtn.textContent = "Scroll view";
+        }} else if (mode === "grid") {{
+          document.body.classList.add("grid-mode");
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        }} else {{
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        }}
+      }}
+      slides.forEach(function (s, i) {{
+        s.addEventListener("click", function () {{
+          if (document.body.classList.contains("grid-mode")) {{
+            show(i);
+            setMode("stage");
+          }}
+        }});
+      }});
+      var prev = document.getElementById("slidePrevBtn");
+      var next = document.getElementById("slideNextBtn");
+      var mBtn = document.getElementById("deckModeBtn");
+      var gBtn = document.getElementById("deckGridBtn");
+      if (prev) prev.addEventListener("click", function () {{ show(cur - 1); }});
+      if (next) next.addEventListener("click", function () {{ show(cur + 1); }});
+      if (mBtn) mBtn.addEventListener("click", function () {{
+        setMode(document.body.classList.contains("stage-mode") ? "scroll" : "stage");
+      }});
+      if (gBtn) gBtn.addEventListener("click", function () {{
+        setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid");
+      }});
+      document.addEventListener("keydown", function (ev) {{
+        if (ev.key === "ArrowRight" || ev.key === "PageDown") {{ show(cur + 1); }}
+        else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {{ show(cur - 1); }}
+        else if (ev.key.toLowerCase() === "g") {{ setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }}
+      }});
+      show(0);
+    }})();
+  </script>
 </body>
 </html>
 """

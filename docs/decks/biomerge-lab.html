@@ -79,6 +79,19 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
     .slide--cover { border-top-color: var(--rust); background: var(--paper); }
+    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
+    body.stage-mode .slide { display: none; min-height: 540px; }
+    body.stage-mode .slide.is-active { display: flex; }
+    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
+    .stage-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
+    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
     .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
     .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
     .slide-foot {
@@ -88,28 +101,38 @@
     }
     @media print {
       @page { size: landscape; margin: 0.4in; }
-      .deck-shell { max-width: 100%; padding: 0; gap: 0; }
-      .slide { page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      body.stage-mode .deck-shell, body.grid-mode .deck-shell { display: block !important; max-width: 100%; padding: 0; gap: 0; }
+      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
+      .stage-bar { display: none !important; }
     }
     
   </style>
 </head>
-<body>
+<body class="stage-mode">
   <header class="pub-top no-print">
     <div>
-      <a href="index.html">&larr; All Decks</a>
+      <a href="index.html">&larr; All 19 Decks</a>
       <a href="../BCI_ATLAS_WHITEPAPER.html">White Paper</a>
-      <a href="../BCI_INTELLIGENCE_ATLAS.html">Live 7-Layer Atlas</a>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html">7-Layer Atlas</a>
+      <a href="../BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="pub-btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
+      <button type="button" class="pub-btn" id="deckGridBtn">Grid (G)</button>
+      <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="deck-shell">
-    <div class="pub-notice no-print"><strong>BioMerge Lab — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for BioMerge Lab (Biohybrid Living Neural Interface), synced directly from atlas_data/*.json. (Press <strong>Print / Save PDF</strong> for clean 1-slide-per-page landscape export.)</div>
+    <div class="pub-notice no-print" id="deckIntroBanner"><strong>BioMerge Lab — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for BioMerge Lab (Biohybrid Living Neural Interface), synced directly from atlas_data/*.json. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
     <section class="slide slide--cover" id="slide-1"><div><p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · BIOHYBRID LIVING NEURAL INTERFACE</p><h2 class="slide-h">BioMerge Lab — Plain-English Executive Brief</h2><p style="font-size:18px;">Stiff metal electrodes placed inside the brain trigger scar tissue buildup within months, which gradually weakens recorded brain signals.</p><div class="pub-box" style="margin-top:14px;"><h4>Current Stage &amp; Boundary</h4><p>In-silico DNA biosecurity screening, gas-vesicle protein stability checks, and acoustic coupling modeling.</p></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 1/8</span></div></section><section class="slide" id="slide-2"><div><p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD &amp; OUR EDGE</p><h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2><div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>Combining living engineered cells or proteins with electronics triggers dual FDA medical-device and biologic rules alongside strict sterility and genetic biosecurity checks.</p></div><div class="pub-box"><h4>Our Unique Advantage</h4><p>Integrates sequence biosecurity screening, protein stability checks, and cleanroom sterilization records into one auditable combination-product dossier.</p></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 2/8</span></div></section><section class="slide" id="slide-3"><div><p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p><h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2><div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Value</h4><p><strong>Regenerative Medicine Centers &amp; Biopharma R&amp;D Partners</strong> — Aims for long-lasting neural links with less scarring, helping regenerative medicine centers and pharma partners avoid repeat replacement surgeries.</p></div><div class="pub-box"><h4>How It Makes Money (Illustrative)</h4><p>Illustrative model: Biopharma co-development milestones plus $75k per biohybrid graft and surgical delivery kit.</p><ul style="margin-top:8px;"><li>Cell-therapy and regenerative neurosurgery research consortia</li><li>Biopharma neuro-regeneration co-development partnerships</li><li>Translational research grants (NIH and DARPA)</li></ul></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 3/8</span></div></section><section class="slide" id="slide-4"><div><p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p><h2 class="slide-h">Peers (Cortical Labs, Science Corp) &amp; Patent Design-Around</h2><div class="pub-grid-2"><div class="pub-box"><h4>Nearest Real-World Peers</h4><p>Cortical Labs, Science Corp</p></div><div class="pub-box"><h4>Patent Crowdedness &amp; Design-Around</h4><p><strong>Crowdedness:</strong> 86/100 · <strong>Open Space:</strong> 74/100</p><p style="margin-top:6px;">Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</p></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 4/8</span></div></section><section class="slide" id="slide-5"><div><p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p><h2 class="slide-h">Verified Literature Signals &amp; Benchmark NCT Studies</h2><div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4><p><strong>2</strong> linked tailwinds (<strong>0</strong> clinic-ready) · <strong>3</strong> threats.</p></div><div class="pub-box"><h4>Benchmark ClinicalTrials.gov Studies</h4><ul><li>No direct NCT trial linked yet for this modality.</li></ul></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 5/8</span></div></section><section class="slide" id="slide-6"><div><p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p><h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital ROI</h2><div class="pub-grid-2"><div class="pub-box"><h4>FDA Path &amp; Precedent</h4><p><strong>Combination Product (CDRH + CBER / IND + IDE)</strong></p><p style="margin-top:6px;">Dual CDRH + CBER Combination Product (Pre-IND / Pre-Sub; no approved living BCI precedent yet)</p></div><div class="pub-box"><h4>Billing Codes &amp; Hospital ROI</h4><p><span class=pub-badge>Pharma R&amp;D Assay Licensing -&gt; Long-Term Combination PMA</span></p><p style="margin-top:6px;">Generates early non-clinical revenue selling living-interface biosecurity and drug-screening assays while dual cell-device safety data matures.</p><p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Longest clinical and manufacturing (GMP cell + hardware) path in the portfolio; requires staged pharma partnerships before hospital billing.</p></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 6/8</span></div></section><section class="slide" id="slide-7"><div><p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p><h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2><div class="pub-grid-2"><div class="pub-box"><h4>Shared Supply-Chain Nodes</h4><ul><li><strong>ISO 10993 CNS Biocompatibility &amp; Large-Animal GLP CRO</strong> — 22 weeks lead time (risk 84/100)</li><li><strong>Medical Piezoelectric / CMUT Ultrasound Transducer Arrays</strong> — 16 weeks lead time (risk 70/100)</li></ul></div><div class="pub-box"><h4>Target US Academic Trial Centers</h4><p>Leading US academic neurosurgery centers</p></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 7/8</span></div></section><section class="slide" id="slide-8"><div><p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN &amp; STRATEGIC EXITS</p><h2 class="slide-h">Illustrative Budget, Timeline &amp; Likely Acquirers</h2><div class="pub-grid-2"><div class="pub-box"><h4>Illustrative Capital Plan</h4><p><strong>Seed-to-1st-Revenue:</strong> ~$95.0M · <strong>Est. Months:</strong> 96 mo · <strong>Clinical Risk:</strong> 96/100</p><p style="margin-top:6px;">Longest dual CDRH+CBER horizon; monetizes biosecurity and living-interface pharma screening assays years before human implant trials.</p></div><div class="pub-box"><h4>Likely Strategic Acquirers</h4><p>medtronic, boston-scientific</p><p style="margin-top:8px;"><a href="../memos/biomerge-lab.html" style="color:var(--rust-dark);font-weight:700;">Open Full 7-Layer Diligence Memo &rarr;</a></p></div></div></div><div class="slide-foot"><span>BioMerge Lab — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 8/8</span></div></section>
   </main>
+  <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
+    <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
+    <span id="slideCounter">Slide 1 / 8</span>
+    <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:12.5%"></div></div>
+    <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
+  </footer>
   <script>
   (function () {
     var btn = document.getElementById("pubThemeBtn");
@@ -128,5 +151,62 @@
     sync();
   })();
 </script>
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var cur = 0;
+      function show(idx) {
+        cur = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach(function (s, i) { s.classList.toggle("is-active", i === cur); });
+        var c = document.getElementById("slideCounter");
+        var f = document.getElementById("stageFill");
+        if (c) c.textContent = "Slide " + (cur + 1) + " / " + slides.length;
+        if (f) f.style.width = (((cur + 1) / Math.max(1, slides.length)) * 100).toFixed(1) + "%";
+      }
+      function setMode(mode) {
+        document.body.classList.remove("stage-mode", "grid-mode");
+        var bar = document.getElementById("stageBar");
+        var mBtn = document.getElementById("deckModeBtn");
+        if (mode === "stage") {
+          document.body.classList.add("stage-mode");
+          if (bar) bar.style.display = "flex";
+          if (mBtn) mBtn.textContent = "Scroll view";
+        } else if (mode === "grid") {
+          document.body.classList.add("grid-mode");
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        } else {
+          if (bar) bar.style.display = "none";
+          if (mBtn) mBtn.textContent = "Stage mode";
+        }
+      }
+      slides.forEach(function (s, i) {
+        s.addEventListener("click", function () {
+          if (document.body.classList.contains("grid-mode")) {
+            show(i);
+            setMode("stage");
+          }
+        });
+      });
+      var prev = document.getElementById("slidePrevBtn");
+      var next = document.getElementById("slideNextBtn");
+      var mBtn = document.getElementById("deckModeBtn");
+      var gBtn = document.getElementById("deckGridBtn");
+      if (prev) prev.addEventListener("click", function () { show(cur - 1); });
+      if (next) next.addEventListener("click", function () { show(cur + 1); });
+      if (mBtn) mBtn.addEventListener("click", function () {
+        setMode(document.body.classList.contains("stage-mode") ? "scroll" : "stage");
+      });
+      if (gBtn) gBtn.addEventListener("click", function () {
+        setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid");
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowRight" || ev.key === "PageDown") { show(cur + 1); }
+        else if (ev.key === "ArrowLeft" || ev.key === "PageUp") { show(cur - 1); }
+        else if (ev.key.toLowerCase() === "g") { setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }
+      });
+      show(0);
+    })();
+  </script>
 </body>
 </html>

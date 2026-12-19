@@ -1009,6 +1009,27 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             failures.append("Command palette search for 'Synchron' returned 0 hits")
                         page.locator("#cmdk-close-btn").click()
                         page.wait_for_timeout(100)
+
+                    # Pillar 1 Craft Guards: single-line topbar (<=58px), Scalp-to-Neuron Cutaway click, Plain<->Tech toggle
+                    tb_h = page.evaluate("() => { const t = document.querySelector('.topbar'); return t ? t.getBoundingClientRect().height : 0; }")
+                    if tb_h > 58:
+                        failures.append(f"Topbar wrapped on 1440px desktop (height={tb_h:.1f}px > 58px)")
+                    cut_layer = page.locator("#svg-anatomy-cutaway [data-depth-layer='cortex']")
+                    if cut_layer.count() > 0:
+                        before_cut = page.locator("#cutaway-readout").inner_text()
+                        cut_layer.click(force=True)
+                        page.wait_for_timeout(120)
+                        if page.locator("#cutaway-readout").inner_text() == before_cut:
+                            failures.append("Clicking #svg-anatomy-cutaway layer produced no update in #cutaway-readout")
+                    mode_btn = page.locator("#modeToggleBtn")
+                    if mode_btn.count() > 0:
+                        before_mode = page.locator("#cutaway-readout").inner_text()
+                        mode_btn.click()
+                        page.wait_for_timeout(100)
+                        if page.locator("#cutaway-readout").inner_text() == before_mode:
+                            failures.append("Clicking #modeToggleBtn produced no Plain<->Tech update")
+                        mode_btn.click()
+                        page.wait_for_timeout(80)
                     for chart_id, marker_sel, pick_idx, reset_sel in chart_probes:
                         loc = page.locator(marker_sel)
                         if loc.count() == 0:
@@ -1016,6 +1037,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                             continue
                         target_idx = pick_idx if loc.count() > pick_idx else 0
                         before_svg = page.evaluate("document.body.innerText")
+                        loc.nth(target_idx).scroll_into_view_if_needed()
                         loc.nth(target_idx).click(force=True)
                         page.wait_for_timeout(200)
                         after_svg = page.evaluate("document.body.innerText")

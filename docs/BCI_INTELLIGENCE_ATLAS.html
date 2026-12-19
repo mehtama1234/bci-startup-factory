@@ -39,15 +39,17 @@
       top: 0;
       z-index: 40;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 14px;
-      padding: 8px 18px;
+      gap: 10px;
+      min-height: 48px;
+      padding: 6px 16px;
       background: var(--espresso);
       color: var(--on-espresso);
       border-bottom: 1px solid var(--band-line);
       font-family: var(--font-label);
+      overflow-x: auto;
     }
     .topbar-brand {
       display: inline-flex;
@@ -67,20 +69,22 @@
     }
     .topbar-nav {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 4px 8px;
+      white-space: nowrap;
     }
     .topbar-link {
       display: inline-flex;
       align-items: center;
-      min-height: 38px;
+      min-height: 36px;
       padding: 4px 8px;
       color: var(--on-espresso-muted);
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 600;
       border-radius: 4px;
+      white-space: nowrap;
     }
     .topbar-link:hover {
       color: var(--on-espresso);
@@ -89,24 +93,26 @@
     }
     .topbar-tools {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
     .topbar-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
-      padding: 6px 12px;
+      min-height: 36px;
+      padding: 4px 10px;
       border-radius: 4px;
       border: 1px solid var(--band-accent);
       background: transparent;
       color: var(--peach);
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .topbar-btn:hover {
       background: var(--paper);
@@ -816,29 +822,19 @@
 </head>
 <body>
   <header class="topbar no-print" aria-label="Atlas navigation">
-    <a class="topbar-brand" href="/atlas">Signal Desk <em>BCI Intelligence Atlas</em></a>
-    <nav class="topbar-nav" aria-label="Atlas sections">
-      <a class="topbar-link" href="#overview">Overview</a>
+    <a class="topbar-brand" href="/atlas">Signal Desk <em>BCI Atlas</em></a>
+    <nav class="topbar-nav" aria-label="Primary hubs">
       <a class="topbar-link" href="#startups">38 Startups</a>
-      <a class="topbar-link" href="#comparison">Ours vs Peers</a>
-      <a class="topbar-link" href="#patents">6 Patent Layers</a>
-      <a class="topbar-link" href="#literature">14 Venues</a>
-      <a class="topbar-link" href="#clinical-trials">22 Trials</a>
-      <a class="topbar-link" href="#regulatory">FDA &amp; Billing</a>
-      <a class="topbar-link" href="#comparator">Compare</a>
-      <a class="topbar-link" href="#capital-workbench">Capital &amp; M&amp;A</a>
-      <a class="topbar-link" href="#supply-chain">Supply Chain</a>
-      <a class="topbar-link" href="#venture-scorer">Score Concept</a>
       <a class="topbar-link" href="BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
       <a class="topbar-link" href="BCI_ATLAS_WHITEPAPER.html">White Paper</a>
       <a class="topbar-link" href="decks/index.html">19 Decks</a>
       <a class="topbar-link" href="BCI_PLAIN_GLOSSARY.html">Glossary</a>
-      <a class="topbar-link" href="/playbooks">15 Playbooks</a>
-      <a class="topbar-link" href="/">Portal</a>
+      <a class="topbar-link" href="/playbooks">Playbooks</a>
     </nav>
     <div class="topbar-tools">
-      <button type="button" class="topbar-btn" id="cmdk-open-btn">Quick Jump (Ctrl+K)</button>
-      <button type="button" class="topbar-btn" onclick="window.print()">Print Briefs</button>
+      <button type="button" class="topbar-btn" id="modeToggleBtn" title="Switch between Plain Words and Technical Codes">Plain words</button>
+      <button type="button" class="topbar-btn" id="cmdk-open-btn">⌘K Jump</button>
+      <button type="button" class="topbar-btn" onclick="window.print()">Print</button>
       <button type="button" class="topbar-btn" id="themeToggleBtn" data-sd-toggle-theme>Warm dark</button>
     </div>
   </header>
@@ -859,6 +855,55 @@
       <div id="truth-notice" class="atlas-notice">
         <strong>Truth-in-Evidence Notice:</strong> Every entry carries an explicit provenance tag distinguishing
         verified public records (FDA, USPTO/Google Patents, DOIs) from local engineering models and illustrative commercial estimates.
+      </div>
+    </section>
+
+    <!-- 2-SECOND AHA: Interactive "From Scalp to Neuron" Anatomical Cutaway -->
+    <section id="anatomy-cutaway" class="atlas-section">
+      <div class="atlas-section-head">
+        <div>
+          <p class="atlas-kicker">2-SECOND VISUAL GUIDE · CLICK ANY LAYER FROM SCALP TO NEURON</p>
+          <h2 class="atlas-h2">How Deep Does Each Brain Device Go — And What Is the Tradeoff?</h2>
+          <p class="atlas-sub">Every brain device trades surgical risk against signal sharpness. Click any layer in the cross-section below to see how it works in plain English, how long FDA approval takes, and which startups build there.</p>
+        </div>
+        <button type="button" class="atlas-btn atlas-btn--rust no-print" id="cutaway-filter-btn">Filter Atlas to This Layer &darr;</button>
+      </div>
+      <div class="atlas-grid-2" style="align-items:center;">
+        <div class="atlas-chart-card" style="padding:12px;">
+          <svg id="svg-anatomy-cutaway" class="atlas-svg" viewBox="0 0 560 320" role="img" aria-label="Interactive cross-section diagram from outer scalp down through skull, blood vein, brain surface, and deep cortex">
+            <!-- Layer 1: Outside Scalp -->
+            <g class="svg-interactive" data-depth-layer="scalp" role="button" tabindex="0" aria-label="Layer 1: Outside Scalp">
+              <path d="M 30 58 Q 280 8 530 58 L 530 94 Q 280 44 30 94 Z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.6"/>
+              <text x="48" y="70" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">1. OUTSIDE SCALP</text>
+              <text x="512" y="70" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">0 surgery · ~18 mo FDA 510(k)</text>
+            </g>
+            <!-- Layer 2: Skull Bone -->
+            <g class="svg-interactive" data-depth-layer="skull" role="button" tabindex="0" aria-label="Layer 2: Through Skull">
+              <path d="M 30 98 Q 280 48 530 98 L 530 140 Q 280 90 30 140 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+              <text x="48" y="114" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">2. THROUGH SKULL (SOUND)</text>
+              <text x="512" y="114" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">0 cuts · Focused Ultrasound</text>
+            </g>
+            <!-- Layer 3: Blood Vein -->
+            <g class="svg-interactive" data-depth-layer="vein" role="button" tabindex="0" aria-label="Layer 3: Inside Blood Vein">
+              <path d="M 30 144 Q 280 94 530 144 L 530 184 Q 280 134 30 184 Z" fill="var(--sand)" stroke="var(--ink)" stroke-width="1.6"/>
+              <text x="48" y="159" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">3. INSIDE BLOOD VEIN</text>
+              <text x="512" y="159" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Cath lab stent · No open skull</text>
+            </g>
+            <!-- Layer 4: Brain Surface -->
+            <g class="svg-interactive" data-depth-layer="surface" role="button" tabindex="0" aria-label="Layer 4: Brain Surface Film">
+              <path d="M 30 188 Q 280 138 530 188 L 530 230 Q 280 180 30 230 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+              <text x="48" y="205" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--ink)">4. BRAIN SURFACE FILM</text>
+              <text x="512" y="205" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Rests on cortex · K242618 path</text>
+            </g>
+            <!-- Layer 5: Inside Cortex -->
+            <g class="svg-interactive" data-depth-layer="cortex" role="button" tabindex="0" aria-label="Layer 5: Inside Cortex Threads">
+              <path d="M 30 234 Q 280 184 530 234 L 530 296 L 30 296 Z" fill="var(--espresso)" stroke="var(--ink)" stroke-width="1.8"/>
+              <text x="48" y="264" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--on-espresso)">5. INSIDE BRAIN TISSUE (NEURONS)</text>
+              <text x="512" y="264" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--peach)">Single-cell clarity · 6+ yr PMA</text>
+            </g>
+          </svg>
+        </div>
+        <div id="cutaway-readout" class="atlas-drawer" style="margin:0;" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1467,6 +1512,8 @@
         selectedPathwayId: "510k",
         selectedCapStartupId: "rapideeg-icu",
         selectedSupplyNodeId: "hermetic_feedthroughs",
+        selectedDepthLayer: "surface",
+        techMode: false,
         cmpSlots: ["spikelink-os", "neuralink", "paradromics"],
         simBudgetM: 120,
         simWaves: { wave_1_fast_cash: true, wave_2_de_novo_hde: true, wave_3_class_iii_pma: true }
@@ -3190,8 +3237,73 @@
         });
       }
 
+      var DEPTH_LAYERS = {
+        scalp: {
+          title: "1. Outside Scalp (Headbands & Light Caps)",
+          plain: "Sensors rest gently on the outside of the head—zero surgery, 5-minute nurse setup, and fastest FDA 510(k) hospital approval (~14-22 months). Tradeoff: skull bone blurs fine neuron signals.",
+          tech: "Class II 510(k) (OMB/OMC/NCG) · Rapid ICU EEG (CPT 95700 + CMS NTAP up to $2,171/case) & TD-fNIRS cerebral oximetry.",
+          modality: "rapid_icu_eeg",
+          startups: "RapidEEG ICU, OptiNeuro ICU vs. Ceribell (NASDAQ: CBLL), Kernel, OpenBCI, Emotiv"
+        },
+        skull: {
+          title: "2. Through Skull Bone (Focused Ultrasound Beams)",
+          plain: "Aimed sound waves pass through intact skull bone to calm deep tremor/mood circuits or gently open the blood-brain barrier for cancer drugs—zero open brain cuts.",
+          tech: "Class II De Novo / Class III PMA (P150038, CPT 61715) · Phase-compensated tFUS & microbubble cavitation BBB opening (NCT05902169).",
+          modality: "tfus",
+          startups: "SonoFocus OS, BarrierSonix BBB vs. Insightec, Carthera, Nudge, Forest Neurotech"
+        },
+        vein: {
+          title: "3. Inside a Brain Blood Vein (Stent-Electrode)",
+          plain: "A tiny flexible mesh tube is threaded up from a neck vein in a standard stroke catheter lab—avoiding open skull surgery while recording clear movement intent.",
+          tech: "Class III 21 CFR 812 IDE / Breakthrough Device · Jugular endovascular delivery to superior sagittal sinus (NCT05035823 COMMAND).",
+          modality: "endovascular",
+          startups: "VenoLink Stent-16 vs. Synchron ($1B Series D)"
+        },
+        surface: {
+          title: "4. Resting on the Brain Surface (Thin-Film ECoG)",
+          plain: "A hair-thin flexible film sits gently on top of the brain without poking needles into brain cells. Can enter hospitals fast via a 30-day surgical mapping 510(k) before scaling to chronic speech.",
+          tech: "Class II 510(k) K242618 (Product Code GYC, <=30-day intraop ECoG, CPT 95829 / 95961) -> Class III chronic IDE.",
+          modality: "ecog",
+          startups: "CortexFilm Studio vs. Precision Neuroscience ($1B), Inbrain Neuroelectronics, CorTec"
+        },
+        cortex: {
+          title: "5. Inside Brain Tissue (Hair-Thin Threads & Microwires)",
+          plain: "Placed directly beside individual neurons for top speech (>60 wpm) and cursor control, but requires open surgery, strict 2.0 C heat caps, and a 6+ year Class III PMA clinical path.",
+          tech: "Class III 21 CFR 812 IDE / PMA · >1,000-ch intracortical spikes, ISO 14708-3 hermeticity, Shannon charge limits (NCT06429735 PRIME).",
+          modality: "intracortical",
+          startups: "SpikeLink OS vs. Neuralink ($9B), Paradromics, Blackrock Neurotech"
+        }
+      };
+
+      function renderAnatomyCutaway() {
+        var svg = document.getElementById("svg-anatomy-cutaway");
+        var readout = document.getElementById("cutaway-readout");
+        var info = DEPTH_LAYERS[state.selectedDepthLayer] || DEPTH_LAYERS.surface;
+        if (svg) {
+          svg.querySelectorAll("[data-depth-layer]").forEach(function (g) {
+            var isSel = g.getAttribute("data-depth-layer") === state.selectedDepthLayer;
+            var path = g.querySelector("path");
+            if (path) {
+              path.setAttribute("stroke", isSel ? "var(--rust)" : "var(--ink)");
+              path.setAttribute("stroke-width", isSel ? "3.2" : "1.6");
+            }
+          });
+        }
+        if (readout) {
+          readout.innerHTML =
+            '<div class="atlas-chip-row" style="margin-bottom:6px;">' +
+              '<span class="atlas-badge atlas-badge--rust">' + (state.techMode ? "TECHNICAL / REGULATORY VIEW" : "PLAIN-ENGLISH VIEW") + "</span>" +
+              '<span class="atlas-badge">' + esc(modalityName(info.modality)) + "</span>" +
+            "</div>" +
+            '<h3 class="atlas-drawer__title">' + esc(info.title) + "</h3>" +
+            '<p style="margin:6px 0 0;">' + esc(state.techMode ? info.tech : info.plain) + "</p>" +
+            '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);"><strong>Who Builds Here:</strong> ' + esc(info.startups) + "</p>";
+        }
+      }
+
       function renderAll() {
         syncFilterPills();
+        renderAnatomyCutaway();
         if (state.startupsData) {
           renderStartupSection();
           renderComparisonSection();
@@ -3210,6 +3322,38 @@
         var themeBtn = document.getElementById("themeToggleBtn");
         if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
         syncThemeButton();
+
+        var modeBtn = document.getElementById("modeToggleBtn");
+        if (modeBtn) {
+          modeBtn.addEventListener("click", function () {
+            state.techMode = !state.techMode;
+            modeBtn.textContent = state.techMode ? "Tech codes" : "Plain words";
+            renderAnatomyCutaway();
+          });
+        }
+
+        document.querySelectorAll("#svg-anatomy-cutaway [data-depth-layer]").forEach(function (g) {
+          var pick = function () {
+            state.selectedDepthLayer = g.getAttribute("data-depth-layer");
+            renderAnatomyCutaway();
+          };
+          g.addEventListener("click", pick);
+          g.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); }
+          });
+        });
+
+        var cutBtn = document.getElementById("cutaway-filter-btn");
+        if (cutBtn) {
+          cutBtn.addEventListener("click", function () {
+            var info = DEPTH_LAYERS[state.selectedDepthLayer];
+            if (info) {
+              state.modality = info.modality;
+              renderAll();
+              document.getElementById("startups").scrollIntoView({ behavior: "smooth" });
+            }
+          });
+        }
 
         var searchInput = document.getElementById("atlas-search");
         if (searchInput) {
