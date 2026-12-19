@@ -1249,6 +1249,31 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if pc_errs or pp_errs or pf_reqs:
                         failures.append(f"/patents errors: console={pc_errs} page={pp_errs} net={pf_reqs}")
                     ctx_p.close()
+
+                    # Developer MCP Playground & SHA-256 Integrity Console (/developer -> docs/BCI_DEVELOPER_MCP_CONSOLE.html)
+                    ctx_d = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_d = ctx_d.new_page()
+                    dc_errs, dp_errs, df_reqs = [], [], []
+                    _attach_error_listeners(page_d, "/developer(1440)", dc_errs, dp_errs, df_reqs)
+                    resp_d = page_d.goto(f"{base}/developer", wait_until="networkidle", timeout=25000)
+                    if not resp_d or resp_d.status != 200:
+                        failures.append(f"/developer HTTP {resp_d.status if resp_d else 0}")
+                    page_d.wait_for_timeout(300)
+                    dev_audit = page_d.evaluate(AUDIT_JS)
+                    if dev_audit["overflowX"]:
+                        failures.append(f"/developer 1440x900 overflow: {dev_audit['scrollWidth']} > {dev_audit['clientWidth']}")
+                    if dev_audit["greenViolations"]:
+                        failures.append(f"/developer green violations: {dev_audit['greenViolations'][:3]}")
+                    if page_d.locator("#sha-table-body tr").count() < 9:
+                        failures.append(f"/developer expected >=9 SHA-256 manifest rows, got {page_d.locator('#sha-table-body tr').count()}")
+                    # Execute a live JSON-RPC 2.0 MCP tool call against POST /atlas/mcp
+                    page_d.locator("#mcp-run-btn").click()
+                    page_d.wait_for_timeout(400)
+                    if "OK" not in (page_d.locator("#mcp-latency-badge").text_content() or ""):
+                        failures.append(f"/developer live MCP execution did not return OK: {page_d.locator('#mcp-latency-badge').text_content()}")
+                    if dc_errs or dp_errs or df_reqs:
+                        failures.append(f"/developer errors: console={dc_errs} page={dp_errs} net={df_reqs}")
+                    ctx_d.close()
                 finally:
                     browser.close()
 

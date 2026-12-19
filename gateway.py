@@ -671,6 +671,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, pat_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/developer", "/atlas/developer", "/BCI_DEVELOPER_MCP_CONSOLE.html"):
+                dev_file = FACTORY_ROOT / "docs" / "BCI_DEVELOPER_MCP_CONSOLE.html"
+                if dev_file.is_file():
+                    self._send_bytes(200, dev_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and (path == "/atlas" or path == "/BCI_INTELLIGENCE_ATLAS.html"):
                 atlas_file = FACTORY_ROOT / "docs" / "BCI_INTELLIGENCE_ATLAS.html"
                 if atlas_file.is_file():
@@ -762,6 +768,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     "clinical_trials.json",
                     "regulatory_reimbursement.json",
                     "capital_ma.json",
+                    "atlas_manifest.json",
                     "supply_chain_sites.json",
                     "knowledge_graph.json",
                     "strategy_matrix.json",
