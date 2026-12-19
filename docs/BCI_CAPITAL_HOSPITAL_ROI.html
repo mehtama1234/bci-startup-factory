@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hospital CFO Economics &amp; Studio Capital Allocator · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .roi-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .roi-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .roi-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .roi-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .roi-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .roi-link:hover, .roi-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .roi-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .roi-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .roi-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .roi-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .roi-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .roi-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .roi-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .roi-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: start; }
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line-strong);
+      background: var(--sand); color: var(--ink); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.is-active {
+      background: var(--espresso); color: var(--on-espresso);
+      border-color: var(--rust); box-shadow: inset 0 -2px 0 var(--rust);
+    }
+
+    .ctrl-box {
+      background: var(--sand); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .slider-row label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .slider-row strong { font-family: var(--font-mono); font-size: 13.5px; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 4px; }
+
+    .cfo-out {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .cfo-out.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .metric-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metric-box { background: var(--sand); border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px; }
+    .metric-k { font-family: var(--font-label); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .metric-v { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .wave-checks { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .wave-chk {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 4px;
+      border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .wave-chk input { accent-color: var(--rust); }
+
+    .funded-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .funded-card {
+      background: var(--sand); border: 1px solid var(--line); border-left: 3px solid var(--espresso);
+      border-radius: 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .funded-card.is-wave1 { border-left-color: var(--rust); }
+    .funded-card.is-unfunded { opacity: 0.45; border-left-style: dashed; }
+    .funded-card strong { font-family: var(--font-display); font-size: 15px; }
+    .funded-card small { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 920px) { .roi-grid-2, .metric-strip, .funded-list { grid-template-columns: 1fr; } }
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="roi-top sd-espresso-bar no-print" aria-label="Hospital and Fund ROI navigation">
+    <a class="roi-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Hospital &amp; Fund ROI</em>
+    </a>
+    <nav class="roi-nav" aria-label="Operating System Hubs">
+      <a class="roi-link" href="index.html">Home</a>
+      <a class="roi-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="roi-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="roi-link active" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> Hospital &amp; Fund ROI</a>
+      <a class="roi-link" href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Graph</a>
+      <a class="roi-link" href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> Decks</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="roi-btn roi-btn--rust" id="roiExportMdBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export .md</button>
+      <button type="button" class="roi-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="roi-btn" id="roiThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="roi-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> SENSE.SILICON FINANCIAL WORKBENCH · HOSPITAL MARGIN &amp; 3-WAVE STUDIO CAPITAL</p>
+      <h1 class="roi-h1" style="color:var(--on-espresso);">Hospital CFO Unit Economics &amp; Studio Capital Allocator</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Great brain science still stalls if a hospital loses money per procedure or if a venture fund runs out of cash before FDA clearance. Test both sides live below using verified Medicare billing rails and our 15-startup 3-wave capital ladder.
+      </p>
+    </section>
+
+    <!-- PANEL 1: HOSPITAL CFO UNIT-ECONOMICS CALCULATOR -->
+    <section class="sd-board-panel" id="hospital-cfo-panel" aria-label="Hospital CFO Unit Economics Calculator">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');"></span></span>
+          <div>
+            <h2 class="roi-h2">1. Hospital CFO Per-Case Margin Simulator (Verified CMS Billing Anchors)</h2>
+            <p class="sd-board-sub">Pick a brain-device category and slide reimbursement vs. device price to see when a hospital Value Analysis Committee says Yes vs. No.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag illustrative">Illustrative Hospital Model</span>
+      </div>
+
+      <div class="preset-pills" id="cfo-presets" role="group" aria-label="Select clinical business model"></div>
+
+      <div class="roi-grid-2">
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="cfo-reimb"><span>Medicare / Commercial Payment per Case:</span><strong id="cfo-reimb-v">$0</strong></label>
+            <input id="cfo-reimb" type="range" min="1000" max="90000" step="500" value="42000" />
+          </div>
+          <div class="slider-row">
+            <label for="cfo-device"><span>Device / Implant Kit Price to Hospital:</span><strong id="cfo-device-v">$0</strong></label>
+            <input id="cfo-device" type="range" min="500" max="70000" step="500" value="24000" />
+          </div>
+          <div class="slider-row">
+            <label for="cfo-or"><span>OR, Cath Lab &amp; Clinical Staff Cost:</span><strong id="cfo-or-v">$0</strong></label>
+            <input id="cfo-or" type="range" min="200" max="30000" step="200" value="9600" />
+          </div>
+          <div class="slider-row">
+            <label for="cfo-cases"><span>Annual Cases at This Hospital:</span><strong id="cfo-cases-v">40 / yr</strong></label>
+            <input id="cfo-cases" type="range" min="5" max="250" step="5" value="40" />
+          </div>
+          <div id="cfo-cms-note" style="font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;"></div>
+        </div>
+
+        <div class="cfo-out" id="cfo-output" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong id="cfo-title" style="font-family:var(--font-display);font-size:19px;"></strong>
+            <span id="cfo-verdict" class="sd-kf-tag public"></span>
+          </div>
+          <svg id="svg-cfo-waterfall" viewBox="0 0 540 165" style="width:100%;height:auto;display:block;" role="img" aria-label="Hospital revenue versus device cost, OR cost, and net margin waterfall"></svg>
+          <div class="metric-strip">
+            <div class="metric-box"><div class="metric-k">Net Margin / Case</div><div class="metric-v" id="cfo-margin-case">$0</div></div>
+            <div class="metric-box"><div class="metric-k">Annual Hospital Profit</div><div class="metric-v" id="cfo-annual-profit">$0</div></div>
+            <div class="metric-box"><div class="metric-k">Vendor Annual Rev / Site</div><div class="metric-v" id="cfo-vendor-rev">$0</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="sd-editorial-rule" />
+
+    <!-- PANEL 2: STUDIO CAPITAL ALLOCATOR & 3-WAVE SIMULATOR -->
+    <section class="sd-board-panel" id="studio-allocator-panel" aria-label="Studio Capital Allocator">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/line-chart.svg');mask-image:url('sd-kit/icons/line-chart.svg');"></span></span>
+          <div>
+            <h2 class="roi-h2">2. Studio Capital Allocator &amp; Shared-Core Pooling Simulator (All 15 Startups)</h2>
+            <p class="sd-board-sub">Slide total studio capital and toggle shared FDA QMS / ASIC / GLP CRO pooling to see how many of our 15 startups reach first hospital revenue.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading">Grounded in capital_ma.json</span>
+      </div>
+
+      <div class="ctrl-box" style="margin-bottom:14px;">
+        <div class="slider-row">
+          <label for="fund-budget"><span>Total Studio Capital Available ($M):</span><strong id="fund-budget-v">$90M</strong></label>
+          <input id="fund-budget" type="range" min="15" max="260" step="5" value="90" />
+        </div>
+        <div class="wave-checks">
+          <label class="wave-chk"><input type="checkbox" id="chk-w1" checked /> Wave 1 · Fast Cash 510(k) (6–22 mo)</label>
+          <label class="wave-chk"><input type="checkbox" id="chk-w2" checked /> Wave 2 · De Novo / HDE (34–54 mo)</label>
+          <label class="wave-chk"><input type="checkbox" id="chk-w3" checked /> Wave 3 · Class III PMA (58–96 mo)</label>
+          <label class="wave-chk" style="border-color:var(--rust);"><input type="checkbox" id="chk-pool" checked /> Enable Shared QMS + ASIC + CRO Pooling (~30% capex saved)</label>
+        </div>
+      </div>
+
+      <div class="sd-kf-grid" style="margin:0 0 14px;" id="fund-kpis"></div>
+
+      <svg id="svg-fund-timeline" viewBox="0 0 980 180" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;" role="img" aria-label="60-month wave launch timeline across funded startups"></svg>
+
+      <div class="funded-list" id="fund-startups-grid"></div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> CMS CPT/MS-DRG billing rails reflect verified public Medicare codes, while per-case hospital margins and studio capital allocations are illustrative planning models—never audited hospital financials or investment advice.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("roiThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      function fmtUsd(n) {
+        var neg = n < 0;
+        var a = Math.abs(Math.round(n));
+        var s = a >= 1000000 ? "$" + (a / 1000000).toFixed(2) + "M" : "$" + a.toLocaleString();
+        return neg ? "−" + s : s;
+      }
+
+      // 1. Hospital CFO Presets (grounded in verified CMS codes)
+      var cfoModels = [
+        { id: "icu", name: "ICU Rapid EEG (RapidEEG / Ceribell)", cms: "CPT 95700–95726 + ICU LOS reduction", reimb: 4500, device: 1200, orCost: 800, cases: 180 },
+        { id: "ecog", name: "30-Day Surface Film (CortexFilm / Precision)", cms: "CPT 95961–95962 (Intra-op brain mapping)", reimb: 18500, device: 8500, orCost: 5200, cases: 55 },
+        { id: "fus", name: "Focused Ultrasound (SonoFocus / Insightec)", cms: "CPT 0398T / C9763 (Outpatient MRgFUS)", reimb: 28000, device: 12500, orCost: 6800, cases: 45 },
+        { id: "vein", name: "Blood-Vein Stent (VenoLink / Synchron)", cms: "MS-DRG 023–027 + NTAP add-on", reimb: 54000, device: 32000, orCost: 11400, cases: 25 },
+        { id: "cortex", name: "Deep Brain Implant (SpikeLink / Neuralink)", cms: "MS-DRG 023 + Future CMS BCI Code", reimb: 68000, device: 45000, orCost: 14800, cases: 15 }
+      ];
+      var activeCfo = cfoModels[1];
+      var elReimb = document.getElementById("cfo-reimb");
+      var elDev = document.getElementById("cfo-device");
+      var elOr = document.getElementById("cfo-or");
+      var elCases = document.getElementById("cfo-cases");
+
+      function loadCfoPreset(m) {
+        activeCfo = m;
+        elReimb.value = String(m.reimb);
+        elDev.value = String(m.device);
+        elOr.value = String(m.orCost);
+        elCases.value = String(m.cases);
+        renderCfo();
+      }
+
+      function renderCfo() {
+        var reimb = Number(elReimb.value), dev = Number(elDev.value), orCost = Number(elOr.value), cases = Number(elCases.value);
+        document.getElementById("cfo-reimb-v").textContent = fmtUsd(reimb);
+        document.getElementById("cfo-device-v").textContent = fmtUsd(dev);
+        document.getElementById("cfo-or-v").textContent = fmtUsd(orCost);
+        document.getElementById("cfo-cases-v").textContent = cases + " / yr";
+        document.getElementById("cfo-cms-note").innerHTML = "<strong>Verified CMS Billing Rail:</strong> " + activeCfo.cms;
+
+        document.getElementById("cfo-presets").innerHTML = cfoModels.map(function (m) {
+          return '<button type="button" class="pill-btn' + (m.id === activeCfo.id ? ' is-active' : '') + '" data-cfo-id="' + m.id + '">' + m.name + '</button>';
+        }).join("");
+        document.querySelectorAll("[data-cfo-id]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var hit = cfoModels.find(function (x) { return x.id === b.getAttribute("data-cfo-id"); });
+            if (hit) loadCfoPreset(hit);
+          });
+        });
+
+        var margin = reimb - dev - orCost;
+        var conflict = margin < 0;
+        var box = document.getElementById("cfo-output");
+        box.classList.toggle("is-conflict", conflict);
+        document.getElementById("cfo-title").textContent = activeCfo.name;
+        var vEl = document.getElementById("cfo-verdict");
+        vEl.className = "sd-kf-tag " + (conflict ? "illustrative" : "public");
+        vEl.style.border = conflict ? "3px double var(--hold)" : "";
+        vEl.textContent = conflict ? "CONFLICT · HOSPITAL LOSES MONEY" : "POSITIVE HOSPITAL MARGIN";
+
+        document.getElementById("cfo-margin-case").textContent = fmtUsd(margin);
+        document.getElementById("cfo-annual-profit").textContent = fmtUsd(margin * cases);
+        document.getElementById("cfo-vendor-rev").textContent = fmtUsd(dev * cases);
+
+        // Signal Desk Horizontal Waterfall SVG
+        var maxV = Math.max(reimb, dev + orCost, 1000);
+        var W = 540, padL = 136, padR = 72, barW = W - padL - padR;
+        var wOf = function (v) { return Math.max(2, (Math.abs(v) / maxV) * barW); };
+        var bars = [
+          { label: "Hospital Payment", val: reimb, x: padL, w: wOf(reimb), fill: "var(--espresso)" },
+          { label: "− Device Kit Price", val: -dev, x: padL, w: wOf(dev), fill: "var(--line-strong)" },
+          { label: "− OR & Staff Cost", val: -orCost, x: padL + wOf(dev), w: wOf(orCost), fill: "var(--peach)" },
+          { label: "= Net Margin / Case", val: margin, x: padL, w: wOf(margin), fill: conflict ? "var(--hold)" : "var(--rust)" }
+        ];
+        document.getElementById("svg-cfo-waterfall").innerHTML = bars.map(function (b, i) {
+          var y = 16 + i * 36;
+          return '<text x="' + (padL - 8) + '" y="' + (y + 16) + '" text-anchor="end" font-family="var(--font-label)" font-size="12.5" font-weight="700" fill="var(--ink)">' + b.label + '</text>'
+            + '<rect x="' + padL + '" y="' + y + '" width="' + barW + '" height="22" rx="3" fill="var(--sand)"/>'
+            + '<rect x="' + Math.min(padL + barW - 4, b.x).toFixed(1) + '" y="' + y + '" width="' + Math.min(barW, b.w).toFixed(1) + '" height="22" rx="3" fill="' + b.fill + '"/>'
+            + '<text x="' + (padL + barW + 8) + '" y="' + (y + 15) + '" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="' + (conflict && i === 3 ? 'var(--hold)' : 'var(--ink)') + '">' + fmtUsd(b.val) + '</text>';
+        }).join("");
+      }
+
+      [elReimb, elDev, elOr, elCases].forEach(function (el) { el.addEventListener("input", renderCfo); });
+      loadCfoPreset(cfoModels[1]);
+
+      // 2. Studio Capital Allocator (loads atlas_data/capital_ma.json + startups.json)
+      var profiles = [], nameById = {};
+      var elBudget = document.getElementById("fund-budget");
+      var chkW1 = document.getElementById("chk-w1");
+      var chkW2 = document.getElementById("chk-w2");
+      var chkW3 = document.getElementById("chk-w3");
+      var chkPool = document.getElementById("chk-pool");
+
+      function renderAllocator() {
+        var budget = Number(elBudget.value) || 90;
+        document.getElementById("fund-budget-v").textContent = "$" + budget + "M";
+        var pooled = chkPool.checked;
+        var discount = pooled ? 0.70 : 1.0;
+        var allowed = {};
+        if (chkW1.checked) allowed.wave_1_fast_cash = true;
+        if (chkW2.checked) allowed.wave_2_de_novo_hde = true;
+        if (chkW3.checked) allowed.wave_3_class_iii_pma = true;
+
+        var sorted = profiles.slice().sort(function (a, b) {
+          return (a.estimated_months_to_first_dollar || 99) - (b.estimated_months_to_first_dollar || 99);
+        });
+        var spent = 0, rawSpent = 0, funded = [], unfunded = [];
+        sorted.forEach(function (p) {
+          var rawCost = Number(p.seed_to_first_revenue_usd_m || 15);
+          var effCost = Number((rawCost * discount).toFixed(1));
+          if (allowed[p.funding_wave] && (spent + effCost <= budget)) {
+            spent = Number((spent + effCost).toFixed(1));
+            rawSpent = Number((rawSpent + rawCost).toFixed(1));
+            funded.push({ p: p, effCost: effCost });
+          } else {
+            unfunded.push({ p: p, effCost: effCost });
+          }
+        });
+        var saved = Math.max(0, Number((rawSpent - spent).toFixed(1)));
+        var earliest = funded.length ? Math.min.apply(null, funded.map(function (x) { return x.p.estimated_months_to_first_dollar || 99; })) : 0;
+
+        document.getElementById("fund-kpis").innerHTML =
+          '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + funded.length + ' / ' + profiles.length + '</div><span class="sd-kf-tag reading">Studio model</span></div><div class="sd-kf-title">Startups funded to first hospital revenue</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">$' + spent.toFixed(1) + 'M</div><span class="sd-kf-tag reading">Allocated</span></div><div class="sd-kf-title">Capital deployed (Remaining: $' + Math.max(0, budget - spent).toFixed(1) + 'M)</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">$' + saved.toFixed(1) + 'M</div><span class="sd-kf-tag ' + (pooled ? 'public' : 'illustrative') + '">' + (pooled ? 'Pooling ON' : 'Pooling OFF') + '</span></div><div class="sd-kf-title">Capex saved via shared QMS, ASIC &amp; CRO core</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + (earliest ? earliest + ' mo' : '—') + '</div><span class="sd-kf-tag reading">Wave 1 cash</span></div><div class="sd-kf-title">Earliest path to first hospital billing</div></article>';
+
+        // 5-Year Milestone Bar SVG
+        var buckets = [0, 0, 0, 0, 0];
+        funded.forEach(function (x) {
+          var mo = x.p.estimated_months_to_first_dollar || 12;
+          var yr = Math.min(4, Math.floor((mo - 1) / 12));
+          buckets[yr] += 1;
+        });
+        var maxB = Math.max(1, Math.max.apply(null, buckets));
+        var barsSvg = buckets.map(function (cnt, i) {
+          var x = 70 + i * 178, h = cnt > 0 ? Math.round((cnt / maxB) * 76) : 4, y = 142 - h;
+          var fill = i === 0 ? "var(--rust)" : (i <= 2 ? "var(--ink)" : "var(--line-strong)");
+          return '<rect x="' + x + '" y="' + y + '" width="110" height="' + h + '" rx="3" fill="' + fill + '"/>'
+            + '<text x="' + (x + 55) + '" y="' + (y - 8) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">' + cnt + ' launch' + (cnt === 1 ? '' : 'es') + '</text>'
+            + '<text x="' + (x + 55) + '" y="164" text-anchor="middle" font-family="var(--font-label)" font-size="12.5" font-weight="700" fill="var(--muted)">Year ' + (i + 1) + '</text>';
+        }).join("");
+        document.getElementById("svg-fund-timeline").innerHTML = '<text x="16" y="24" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--muted)">FUNDED STARTUPS REACHING FIRST HOSPITAL REVENUE BY YEAR (YEARS 1–5+)</text>' + barsSvg;
+
+        var cardsHtml = funded.map(function (x) {
+          var isW1 = x.p.funding_wave === "wave_1_fast_cash";
+          return '<div class="funded-card' + (isW1 ? ' is-wave1' : '') + '"><strong>' + (nameById[x.p.startup_id] || x.p.startup_id) + '</strong>'
+            + '<small>Funded · $' + x.effCost + 'M · ~' + x.p.estimated_months_to_first_dollar + ' mo to revenue</small></div>';
+        }).concat(unfunded.map(function (x) {
+          return '<div class="funded-card is-unfunded"><strong>' + (nameById[x.p.startup_id] || x.p.startup_id) + '</strong>'
+            + '<small>Deferred · Needs $' + x.effCost + 'M (~' + x.p.estimated_months_to_first_dollar + ' mo)</small></div>';
+        })).join("");
+        document.getElementById("fund-startups-grid").innerHTML = cardsHtml;
+      }
+
+      [elBudget, chkW1, chkW2, chkW3, chkPool].forEach(function (el) { el.addEventListener("input", renderAllocator); el.addEventListener("change", renderAllocator); });
+
+      document.getElementById("roiExportMdBtn").addEventListener("click", function () {
+        var md = [
+          "# Sense.Silicon Hospital CFO & Studio Capital ROI Brief",
+          "",
+          "## 1. Hospital CFO Model: " + activeCfo.name,
+          "- **Verified CMS Rail:** " + activeCfo.cms,
+          "- **Payment / Case:** " + fmtUsd(Number(elReimb.value)),
+          "- **Device Kit Price:** " + fmtUsd(Number(elDev.value)),
+          "- **OR & Staff Cost:** " + fmtUsd(Number(elOr.value)),
+          "- **Net Margin / Case:** " + document.getElementById("cfo-margin-case").textContent,
+          "- **Annual Hospital Profit:** " + document.getElementById("cfo-annual-profit").textContent,
+          "",
+          "## 2. Studio Capital Allocator",
+          "- **Budget:** $" + elBudget.value + "M | **Shared Core Pooling:** " + (chkPool.checked ? "ON (~30% saved)" : "OFF"),
+          ""
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-hospital-fund-roi-brief.md";
+        a.click();
+      });
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([fetchJson("capital_ma.json"), fetchJson("startups.json")]).then(function (res) {
+        profiles = res[0].startup_capital_profiles || [];
+        (res[1].startups || []).forEach(function (s) { nameById[s.id] = s.name; });
+        renderAllocator();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1172,6 +1172,32 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if cc_errs or cp_errs or cf_reqs:
                         failures.append(f"/compare errors: console={cc_errs} page={cp_errs} net={cf_reqs}")
                     ctx_c.close()
+
+                    # Hospital CFO & Studio Capital Allocator (/roi -> docs/BCI_CAPITAL_HOSPITAL_ROI.html)
+                    ctx_r = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_r = ctx_r.new_page()
+                    rc_errs, rp_errs, rf_reqs = [], [], []
+                    _attach_error_listeners(page_r, "/roi(1440)", rc_errs, rp_errs, rf_reqs)
+                    resp_r = page_r.goto(f"{base}/roi", wait_until="networkidle", timeout=25000)
+                    if not resp_r or resp_r.status != 200:
+                        failures.append(f"/roi HTTP {resp_r.status if resp_r else 0}")
+                    page_r.wait_for_timeout(300)
+                    roi_audit = page_r.evaluate(AUDIT_JS)
+                    if roi_audit["overflowX"]:
+                        failures.append(f"/roi 1440x900 overflow: {roi_audit['scrollWidth']} > {roi_audit['clientWidth']}")
+                    if roi_audit["greenViolations"]:
+                        failures.append(f"/roi green violations: {roi_audit['greenViolations'][:3]}")
+                    # Trigger hospital negative-margin CONFLICT state
+                    page_r.locator("#cfo-device").fill("55000")
+                    page_r.locator("#cfo-device").dispatch_event("input")
+                    if "CONFLICT" not in (page_r.locator("#cfo-verdict").text_content() or ""):
+                        failures.append("/roi Hospital CFO simulator did not trigger CONFLICT on negative margin")
+                    # Verify Studio Capital Allocator loaded all 15 startup cards
+                    if page_r.locator("#fund-startups-grid .funded-card").count() != 15:
+                        failures.append(f"/roi expected 15 studio startup cards, got {page_r.locator('#fund-startups-grid .funded-card').count()}")
+                    if rc_errs or rp_errs or rf_reqs:
+                        failures.append(f"/roi errors: console={rc_errs} page={rp_errs} net={rf_reqs}")
+                    ctx_r.close()
                 finally:
                     browser.close()
 
