@@ -729,9 +729,24 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "/atlas_data/unknown.json",
                 "/atlas/memo/../gateway.py",
                 "/atlas/memo/unknown_startup_xyz",
+                "/atlas/decks/../gateway.py",
+                "/atlas/decks/no_such_deck",
             ):
                 st_bad, _, _ = _http_get(port, bad_path)
                 assert st_bad == 404, f"GET {bad_path} expected 404, got {st_bad}"
+
+            for pub_route in (
+                "/atlas/whitepaper",
+                "/atlas/decks",
+                "/atlas/decks/studio-investor-deck",
+                "/atlas/decks/hospital-acquirer-deck",
+                "/atlas/decks/technical-regulatory-deck",
+                "/atlas/decks/spikelink-os",
+            ):
+                st_p, _, html_p = _http_get(port, pub_route)
+                assert st_p == 200, f"GET {pub_route} expected 200, got {st_p}"
+                assert not FORBIDDEN_GREEN_HEX_RE.search(html_p), f"Forbidden green hex in {pub_route}"
+                assert not CLICHE_RE.search(html_p), f"Cliche detected in {pub_route}: {CLICHE_RE.search(html_p).group(0)!r}"
 
             for memo_id in ("spikelink-os", "neuralink"):
                 st_m, hdr_m, html_m = _http_get(port, f"/atlas/memo/{memo_id}")
@@ -1210,6 +1225,22 @@ def validate_supply_chain_and_static_bundle(our_ids: Set[str], peer_ids: Set[str
     assert (docs_memos / "index.html").is_file(), "Missing docs/memos/index.html"
     for sid in our_ids | peer_ids:
         assert (docs_memos / f"{sid}.html").is_file(), f"Missing static memo docs/memos/{sid}.html"
+
+    # Verify White Paper + 3 Master Decks + 15 Startup Decks (zero clichés, zero green)
+    wp_path = FACTORY_ROOT / "docs" / "BCI_ATLAS_WHITEPAPER.html"
+    decks_dir = FACTORY_ROOT / "docs" / "decks"
+    pub_files = [
+        wp_path,
+        decks_dir / "index.html",
+        decks_dir / "studio-investor-deck.html",
+        decks_dir / "hospital-acquirer-deck.html",
+        decks_dir / "technical-regulatory-deck.html",
+    ] + [decks_dir / f"{sid}.html" for sid in sorted(our_ids)]
+    for pf in pub_files:
+        assert pf.is_file(), f"Missing publication HTML: {pf}"
+        txt = pf.read_text(encoding="utf-8")
+        assert not FORBIDDEN_GREEN_HEX_RE.search(txt), f"Forbidden green hex in {pf.name}"
+        assert not CLICHE_RE.search(txt), f"Cliche in {pf.name}: {CLICHE_RE.search(txt).group(0)!r}"
     return data
 
 

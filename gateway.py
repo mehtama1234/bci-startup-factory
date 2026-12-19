@@ -647,6 +647,43 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, atlas_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path.startswith("/atlas/sd-kit/"):
+                rel_sd = path[len("/atlas/sd-kit/"):]
+                if rel_sd and ".." not in rel_sd:
+                    sd_root = (FACTORY_ROOT / "docs" / "sd-kit").resolve()
+                    target = (sd_root / rel_sd).resolve()
+                    if str(target).startswith(str(sd_root)) and target.is_file():
+                        ext_map = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml"}
+                        self._send_bytes(200, target.read_bytes(), ext_map.get(target.suffix.lower(), "application/octet-stream"))
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
+                return
+
+            if method == "GET" and (path == "/atlas/whitepaper" or path == "/BCI_ATLAS_WHITEPAPER.html"):
+                wp_file = FACTORY_ROOT / "docs" / "BCI_ATLAS_WHITEPAPER.html"
+                if wp_file.is_file():
+                    self._send_bytes(200, wp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and (path == "/atlas/decks" or path == "/atlas/decks/" or path == "/decks/index.html"):
+                idx_file = FACTORY_ROOT / "docs" / "decks" / "index.html"
+                if idx_file.is_file():
+                    self._send_bytes(200, idx_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and (path.startswith("/atlas/decks/") or path.startswith("/decks/")):
+                prefix = "/atlas/decks/" if path.startswith("/atlas/decks/") else "/decks/"
+                raw_deck = path[len(prefix):].strip("/")
+                if raw_deck and "/" not in raw_deck and ".." not in raw_deck:
+                    fname = raw_deck if raw_deck.endswith(".html") else f"{raw_deck}.html"
+                    decks_root = (FACTORY_ROOT / "docs" / "decks").resolve()
+                    target = (decks_root / fname).resolve()
+                    if target.parent == decks_root and target.is_file():
+                        self._send_bytes(200, target.read_bytes(), "text/html; charset=utf-8")
+                        return
+                self._send_json(404, {"error": "not_found", "path": path})
+                return
+
             if method == "GET" and path.startswith("/atlas/memo/"):
                 raw_sid = path[len("/atlas/memo/"):].strip("/")
                 if raw_sid and "/" not in raw_sid and ".." not in raw_sid:
