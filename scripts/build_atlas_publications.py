@@ -46,6 +46,7 @@ def _shared_head(title: str, sd_prefix: str, extra_css: str = "") -> str:
   <link rel="stylesheet" href="{sd_prefix}sd-kit/tokens.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/fonts.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="{sd_prefix}sd-kit/bci-sense-board.css" />
   <script>
     (function () {{
       try {{
@@ -374,35 +375,35 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
     body = f"""
 <body>
   <div id="wp-progress" class="wp-progress no-print" aria-hidden="true"></div>
-  <header class="pub-top no-print">
-    <div>
-      <a href="BCI_INTELLIGENCE_ATLAS.html">&larr; 7-Layer Atlas</a>
-      <a href="BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
-      <a href="decks/index.html">19 Decks</a>
-      <a href="BCI_PLAIN_GLOSSARY.html">Glossary</a>
+  <header class="pub-top sd-espresso-bar no-print">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+      <a href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
+      <a href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+      <a href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> 19 Decks</a>
+      <a href="BCI_PLAIN_GLOSSARY.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> Glossary</a>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="pub-btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="pub-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="wp-shell">
-    <section class="wp-chapter">
-      <p class="wp-kicker">PLAIN-ENGLISH MONOGRAPH · 2026 EDITION · FIRST PRINCIPLES</p>
-      <h1 class="wp-h1">The State of Brain-Computer Interfaces: Science, Patents, Trials &amp; Hospital Economics</h1>
-      <p class="wp-lead">
+    <section class="wp-chapter sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SENSE.SILICON PLAIN-ENGLISH MONOGRAPH · 2026 EDITION · FIRST PRINCIPLES</p>
+      <h1 class="wp-h1" style="color:var(--on-espresso);">The State of Brain-Computer Interfaces: Science, Patents, Trials &amp; Hospital Economics</h1>
+      <p class="wp-lead" style="color:var(--on-espresso-muted);">
         Most writing about brain-computer interfaces (BCIs) is full of hype and vague promises. This paper strips all of that away.
         It explains in plain everyday English what problems brain devices actually solve, why the physics and biology are hard,
         what patents block newcomers, what human trials have actually proved, and how hospitals decide whether to pay for a device.
       </p>
-      <div class="wp-kpi-row">
-        <div class="wp-kpi"><strong>{len(startups)}</strong><span>15 Ours + {len(peers)} Real-World Peers</span></div>
-        <div class="wp-kpi"><strong>{len(trials)}</strong><span>Verified ClinicalTrials.gov Studies</span></div>
-        <div class="wp-kpi"><strong>{sum(len(l['verified_families']) for l in patents)}</strong><span>Verified Patent Families (6 Layers)</span></div>
-        <div class="wp-kpi"><strong>{len(reg['reimbursement_codes'])}</strong><span>Verified CMS Medicare Billing Rails</span></div>
+      <div class="sd-kf-grid">
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{len(startups)}</div><span class="sd-kf-tag reading">Our reading</span></div><div class="sd-kf-title">15 NeuroForge + {len(peers)} Real-World Peers</div></div>
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{len(trials)}</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Verified ClinicalTrials.gov Studies</div></div>
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{sum(len(l['verified_families']) for l in patents)}</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Verified Patent Families (6 Layers)</div></div>
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{len(reg['reimbursement_codes'])}</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Verified CMS Medicare Billing Rails</div></div>
       </div>
-      <div class="pub-notice">
-        <strong>Truth-in-Evidence Charter:</strong> Every public patent number, paper DOI, ClinicalTrials.gov NCT ID, FDA approval code,
+      <div class="pub-notice" style="background:rgba(251,247,240,0.08);border-color:var(--peach);color:var(--on-espresso);">
+        <strong style="color:var(--peach);">Truth-in-Evidence Charter:</strong> Every public patent number, paper DOI, ClinicalTrials.gov NCT ID, FDA approval code,
         Medicare billing code, and funding round in this paper is verified from public records. All 15 NeuroForge OS startups are
         engineering simulations and planning models—never FDA-cleared products or audited revenue.
       </div>
@@ -710,7 +711,19 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
       border-radius: var(--radius); padding: 26px 30px; min-height: 460px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
-    .slide--cover { border-top-color: var(--rust); background: var(--paper); }
+    .slide--cover {
+      border-top: 5px solid var(--rust);
+      background: var(--espresso);
+      color: var(--on-espresso);
+      border-color: var(--espresso-deep, #241c17);
+    }
+    .slide--cover .slide-kicker { color: var(--peach); }
+    .slide--cover .slide-h { color: var(--on-espresso); }
+    .slide--cover p, .slide--cover li { color: var(--on-espresso-muted); }
+    .slide--cover .pub-box { background: rgba(251,247,240,0.08); border-color: rgba(227,185,143,0.35); color: var(--on-espresso); }
+    .slide--cover .pub-box h3, .slide--cover .pub-box h4 { color: var(--peach); }
+    .slide--cover .pub-notice { background: rgba(251,247,240,0.08); border-color: var(--peach); color: var(--on-espresso); }
+    .slide--cover .slide-foot { border-top-color: rgba(227,185,143,0.28); color: var(--on-espresso-muted); }
     body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; padding-bottom: 84px; }
     body.stage-mode .slide { display: none; min-height: 540px; }
     body.stage-mode .slide.is-active { display: flex; }
@@ -754,17 +767,17 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
         )
     body = f"""
 <body class="stage-mode">
-  <header class="pub-top no-print">
-    <div>
-      <a href="index.html">&larr; All 19 Decks</a>
-      <a href="{sd_prefix}BCI_ATLAS_WHITEPAPER.html">White Paper</a>
-      <a href="{sd_prefix}BCI_INTELLIGENCE_ATLAS.html">7-Layer Atlas</a>
-      <a href="{sd_prefix}BCI_KNOWLEDGE_GRAPH.html">Knowledge Graph</a>
+  <header class="pub-top sd-espresso-bar no-print">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+      <a href="index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');mask-image:url('{sd_prefix}sd-kit/icons/columns.svg');" aria-hidden="true"></span> All 19 Decks</a>
+      <a href="{sd_prefix}BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/document.svg');mask-image:url('{sd_prefix}sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
+      <a href="{sd_prefix}BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/compass.svg');mask-image:url('{sd_prefix}sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
+      <a href="{sd_prefix}BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/flow.svg');mask-image:url('{sd_prefix}sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
     </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
-      <button type="button" class="pub-btn" id="deckGridBtn">Grid (G)</button>
-      <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
+      <button type="button" class="pub-btn" id="deckGridBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/layers.svg');mask-image:url('{sd_prefix}sd-kit/icons/layers.svg');" aria-hidden="true"></span> Grid (G)</button>
+      <button type="button" class="pub-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('{sd_prefix}sd-kit/icons/print.svg');mask-image:url('{sd_prefix}sd-kit/icons/print.svg');" aria-hidden="true"></span> Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
