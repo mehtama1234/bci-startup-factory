@@ -1109,6 +1109,39 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if mc_errs or mp_errs or mf_reqs:
                         failures.append(f"/atlas 390x844 errors: console={mc_errs} page={mp_errs} net={mf_reqs}")
                     ctx_m.close()
+
+                    # North Star Flagship Front Door (/home -> docs/index.html)
+                    ctx_h = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_h = ctx_h.new_page()
+                    hc_errs, hp_errs, hf_reqs = [], [], []
+                    _attach_error_listeners(page_h, "/home(1440)", hc_errs, hp_errs, hf_reqs)
+                    resp_h = page_h.goto(f"{base}/home", wait_until="networkidle", timeout=25000)
+                    if not resp_h or resp_h.status != 200:
+                        failures.append(f"/home HTTP {resp_h.status if resp_h else 0}")
+                    page_h.wait_for_timeout(300)
+                    home_audit = page_h.evaluate(AUDIT_JS)
+                    if home_audit["overflowX"]:
+                        failures.append(f"/home 1440x900 overflow: {home_audit['scrollWidth']} > {home_audit['clientWidth']}")
+                    if home_audit["greenViolations"]:
+                        failures.append(f"/home green violations: {home_audit['greenViolations'][:3]}")
+                    # Role switcher check
+                    page_h.locator('[data-role="founder"]').click()
+                    if "Knowledge Graph" not in (page_h.locator("#ns-role-panel").text_content() or ""):
+                        failures.append("/home role switcher did not update to Founder recommendations")
+                    # Venture Workbench layer + thermal conflict check
+                    page_h.locator('[data-wb-layer="cortex"]').click()
+                    page_h.locator("#wb-power").fill("76")
+                    page_h.locator("#wb-power").dispatch_event("input")
+                    if "CONFLICT" not in (page_h.locator("#wb-output").text_content() or ""):
+                        failures.append("/home Venture Workbench did not trigger 2.0 C CONFLICT shutoff at 76 mW")
+                    # Live 38-startup search check
+                    page_h.locator("#ns-search").fill("SpikeLink")
+                    page_h.wait_for_timeout(150)
+                    if "SpikeLink OS" not in (page_h.locator("#ns-search-results").text_content() or ""):
+                        failures.append("/home live 38-startup search did not match SpikeLink OS")
+                    if hc_errs or hp_errs or hf_reqs:
+                        failures.append(f"/home errors: console={hc_errs} page={hp_errs} net={hf_reqs}")
+                    ctx_h.close()
                 finally:
                     browser.close()
 

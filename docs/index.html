@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sense.Silicon · NeuroForge BCI Operating System &amp; Venture Deal Room</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.58;
+    }
+    .ns-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .ns-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .ns-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .ns-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+    .ns-link {
+      display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .ns-link:hover, .ns-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .ns-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 5px 11px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+    }
+    .ns-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+
+    .ns-shell { max-width: 1180px; margin: 0 auto; padding: 24px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .ns-h1 { margin: 8px 0 10px; font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); line-height: 1.12; }
+    .ns-h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; line-height: 1.2; }
+    .ns-lead { margin: 0 0 18px; max-width: 72ch; font-size: 16.5px; line-height: 1.55; }
+
+    /* Role Selector */
+    .ns-roles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .ns-role-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(227, 185, 143, 0.45); background: rgba(251, 247, 240, 0.08);
+      color: var(--on-espresso); font-family: var(--font-label); font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .ns-role-btn.is-active {
+      background: var(--cream-paper, #fbf7f0); color: var(--espresso-deep, #241c17);
+      border-color: var(--rust, #9a4a22); box-shadow: inset 0 -2px 0 var(--rust, #9a4a22);
+    }
+    .ns-role-panel {
+      background: rgba(251, 247, 240, 0.09); border: 1px solid rgba(227, 185, 143, 0.35);
+      border-radius: 6px; padding: 14px 16px; display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr); gap: 16px; align-items: center;
+    }
+    .ns-role-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ns-cta {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 4px;
+      text-decoration: none; font-family: var(--font-label); font-size: 13px; font-weight: 600;
+      background: var(--cream-paper, #fbf7f0); color: var(--espresso-deep, #241c17);
+      border: 1px solid var(--cream-paper, #fbf7f0);
+    }
+    .ns-cta:hover { background: var(--peach, #e3b98f); border-color: var(--peach, #e3b98f); }
+    .ns-cta--rust { background: var(--rust, #9a4a22); color: #fbf6ee; border-color: var(--rust, #9a4a22); }
+    .ns-cta--rust:hover { background: var(--rust-dark, #6e3214); border-color: var(--rust-dark, #6e3214); }
+
+    /* Interactive Venture Workbench */
+    .wb-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 18px; align-items: start; }
+    .wb-layers { display: grid; gap: 8px; }
+    .wb-layer-btn {
+      width: 100%; text-align: left; padding: 10px 13px; border-radius: 5px;
+      border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink);
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-family: var(--font-label); font-size: 13.5px; font-weight: 600;
+    }
+    .wb-layer-btn.is-active {
+      background: var(--espresso); color: var(--on-espresso);
+      border-color: var(--rust); box-shadow: inset 4px 0 0 var(--rust);
+    }
+    .wb-layer-btn small { font-family: var(--font-mono); font-size: 11px; opacity: 0.85; }
+    .wb-out {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .wb-out.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .wb-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .wb-metric {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px;
+    }
+    .wb-metric-k { font-family: var(--font-label); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .wb-metric-v { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+    .wb-slider-box {
+      margin-top: 12px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px;
+    }
+    .wb-slider-box input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 6px; }
+
+    /* Hub Cards & Live Search */
+    .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .hub-card {
+      background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--espresso);
+      border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+      text-decoration: none; color: var(--ink);
+    }
+    .hub-card:hover { border-color: var(--line-strong); border-top-color: var(--rust); }
+    .hub-card h3 { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--ink); }
+    .hub-card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
+    .hub-card-foot { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--rust-dark); }
+    [data-theme="research-dark"] .hub-card-foot { color: var(--peach); }
+
+    .search-input {
+      width: 100%; min-height: 44px; padding: 9px 14px; border-radius: 5px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 15px;
+    }
+    .search-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .sr-card {
+      background: var(--sand); border: 1px solid var(--line); border-radius: 5px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sr-card strong { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
+    .sr-card small { font-size: 12.5px; color: var(--muted); }
+    .sr-links { display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px; }
+    .sr-links a { color: var(--rust-dark); font-weight: 600; text-decoration: none; }
+    .sr-links a:hover { text-decoration: underline; }
+    [data-theme="research-dark"] .sr-links a { color: var(--peach); }
+
+    @media (max-width: 920px) {
+      .ns-role-panel, .wb-grid, .hub-grid, .search-results { grid-template-columns: 1fr; }
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="ns-top sd-espresso-bar no-print" aria-label="Primary navigation">
+    <a class="ns-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>NeuroForge BCI</em>
+    </a>
+    <nav class="ns-nav" aria-label="Operating System Hubs">
+      <a class="ns-link active" href="index.html">Home</a>
+      <a class="ns-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
+      <a class="ns-link" href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+      <a class="ns-link" href="BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
+      <a class="ns-link" href="decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');" aria-hidden="true"></span> 19 Decks</a>
+      <a class="ns-link" href="memos/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> 38 Memos</a>
+      <a class="ns-link" href="BCI_PLAIN_GLOSSARY.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> Glossary</a>
+    </nav>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="ns-btn" id="nsThemeBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/moon.svg');mask-image:url('sd-kit/icons/moon.svg');" aria-hidden="true"></span> Warm dark</button>
+    </div>
+  </header>
+
+  <main class="ns-shell">
+    <!-- HERO MASTHEAD + ROLE ROUTER -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker">
+        <span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span>
+        SENSE.SILICON · PLAIN-ENGLISH BCI OPERATING SYSTEM &amp; VENTURE DEAL ROOM
+      </p>
+      <h1 class="ns-h1">Every Brain-Device Startup, Patent, Trial &amp; Hospital Billing Code — In One Honest Workbench</h1>
+      <p class="ns-lead">
+        No hype, no black-box buzzwords, and no prior medical or chip background required. Pick your role below to jump straight to the exact evidence, Keynote decks, and interactive physics tools built for your decisions.
+      </p>
+
+      <div class="ns-roles" role="group" aria-label="Choose your reader role">
+        <button type="button" class="ns-role-btn is-active" data-role="investor">Investor / Acquirer</button>
+        <button type="button" class="ns-role-btn" data-role="founder">Founder / Hardware Builder</button>
+        <button type="button" class="ns-role-btn" data-role="clinician">Neurosurgeon / Hospital Buyer</button>
+        <button type="button" class="ns-role-btn" data-role="newcomer">New to Brain Devices</button>
+      </div>
+      <div class="ns-role-panel" id="ns-role-panel" aria-live="polite"></div>
+    </section>
+
+    <!-- VAKEYFIGURE OPTION C EVIDENCE LEDGER -->
+    <section class="sd-kf-grid" aria-label="Platform Evidence Summary" style="margin:0;">
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">38</div><span class="sd-kf-tag reading">Our reading</span></div>
+        <div class="sd-kf-title">Brain-device companies mapped side by side</div>
+        <div class="sd-kf-notes">
+          <div><strong>Counts:</strong> 15 NeuroForge startups + 23 public BCI peers</div>
+          <div><strong>Does not show:</strong> Future FDA approval or audited hospital revenue</div>
+        </div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">22</div><span class="sd-kf-tag public">Public evidence</span></div>
+        <div class="sd-kf-title">Verified human trials on ClinicalTrials.gov</div>
+        <div class="sd-kf-notes">
+          <div><strong>Counts:</strong> Active &amp; completed NCT trials across 5 brain layers</div>
+          <div><strong>Does not show:</strong> Unreported 5-year explant or home-use dropout</div>
+        </div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">27</div><span class="sd-kf-tag public">Public evidence</span></div>
+        <div class="sd-kf-title">Core patent families across 6 technology layers</div>
+        <div class="sd-kf-notes">
+          <div><strong>Counts:</strong> Verified USPTO &amp; Google Patents filings</div>
+          <div><strong>Does not show:</strong> Formal legal freedom-to-operate opinion</div>
+        </div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">62</div><span class="sd-kf-tag public">Verified build</span></div>
+        <div class="sd-kf-title">Unified pages: Atlas, Paper, 19 Decks &amp; 38 Memos</div>
+        <div class="sd-kf-notes">
+          <div><strong>Counts:</strong> Print-ready &amp; keyboard-presentable HTML deal room</div>
+          <div><strong>Does not show:</strong> Legal, clinical, or investment advice</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- INTERACTIVE NORTH STAR WORKBENCH: BUILD YOUR OWN BCI VENTURE -->
+    <section class="sd-board-panel" id="venture-workbench" aria-label="Interactive BCI Venture Decision Workbench">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');"></span></span>
+          <div>
+            <h2 class="ns-h2" style="margin:0;">Interactive Venture Workbench · Test a Brain Layer &amp; Power Budget</h2>
+            <p class="sd-board-sub">Pick where your device sits in the head and slide its chip power to see real FDA timelines, ISO 14708-3 brain-heat limits, Medicare billing rails, and matching startups.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading">Live Physics &amp; Economics Model</span>
+      </div>
+
+      <div class="wb-grid">
+        <div>
+          <div class="wb-layers" id="wb-layers" role="group" aria-label="Select brain depth layer"></div>
+          <div class="wb-slider-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label for="wb-power" style="font-family:var(--font-label);font-size:13px;font-weight:700;">Implant / Head-Unit Power Draw:</label>
+              <strong id="wb-power-val" style="font-family:var(--font-mono);font-size:14px;">28 mW</strong>
+            </div>
+            <input id="wb-power" type="range" min="10" max="90" step="2" value="28" aria-label="Device power draw in milliwatts" />
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+              <span>10 mW (cool)</span><span>60 mW (2.0 °C cap)</span><span>90 mW (shutoff)</span>
+            </div>
+          </div>
+        </div>
+        <div class="wb-out" id="wb-output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6-HUB DEAL ROOM DIRECTORY -->
+    <section aria-label="Complete Deal Room Hubs">
+      <div class="sd-board-head" style="margin-bottom:10px;">
+        <div>
+          <h2 class="ns-h2">Explore All 6 Flagship Hubs</h2>
+          <p class="sd-board-sub">Every hub shares the exact same plain-English vocabulary, provenance tags, and print-to-PDF export.</p>
+        </div>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="BCI_INTELLIGENCE_ATLAS.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');"></span></span><h3>7-Layer Intelligence Atlas</h3></div>
+          <p>Interactive Scalp-to-Neuron cutaway, Falsifier Gauges, 150 ms Latency Budget, 9 charts, comparator, and 60-month cash simulator.</p>
+          <span class="hub-card-foot">Open 7-Layer Atlas &rarr;</span>
+        </a>
+        <a class="hub-card" href="BCI_KNOWLEDGE_GRAPH.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');"></span></span><h3>4-Column Knowledge Graph</h3></div>
+          <p>Click any Human Problem, Solution Approach, Research SOTA Gap, or Patent Layer to trace every connected startup across 62 nodes.</p>
+          <span class="hub-card-foot">Open Knowledge Graph &rarr;</span>
+        </a>
+        <a class="hub-card" href="BCI_ATLAS_WHITEPAPER.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');"></span></span><h3>15-Chapter White Paper</h3></div>
+          <p>First-principles monograph with interactive 2.0 °C brain-heat failure simulator and Honest Patient Funnel calculator.</p>
+          <span class="hub-card-foot">Read White Paper &rarr;</span>
+        </a>
+        <a class="hub-card" href="decks/index.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/columns.svg');mask-image:url('sd-kit/icons/columns.svg');"></span></span><h3>19 Keynote Stage Decks</h3></div>
+          <p>4 master decks (Investor, Hospital Acquirer, Regulatory, Hard Questions) + 15 startup deal decks with arrow-key Stage Mode.</p>
+          <span class="hub-card-foot">Open 19 Decks &rarr;</span>
+        </a>
+        <a class="hub-card" href="memos/index.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');"></span></span><h3>38 Diligence Memos</h3></div>
+          <p>Standalone 6-layer print-to-PDF diligence dossiers covering all 15 NeuroForge startups and 23 real-world BCI peers.</p>
+          <span class="hub-card-foot">Browse 38 Memos &rarr;</span>
+        </a>
+        <a class="hub-card" href="BCI_STARTUP_PLAYBOOKS.html">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/layers.svg');mask-image:url('sd-kit/icons/layers.svg');"></span></span><h3>15 Startup Playbooks &amp; Glossary</h3></div>
+          <p>Problem, solution, pricing, and hospital distribution for every startup — paired with our Zero-Know-How Plain-English Glossary.</p>
+          <span class="hub-card-foot">Open Playbooks &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- LIVE CROSS-ATLAS STARTUP FINDER -->
+    <section class="sd-board-panel" aria-label="Live Cross-Atlas Startup Finder">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/search.svg');mask-image:url('sd-kit/icons/search.svg');"></span></span>
+          <div>
+            <h2 class="ns-h2" style="margin:0;">Instant Cross-Atlas Finder (All 38 Startups)</h2>
+            <p class="sd-board-sub">Type any company, brain layer, disease, or FDA path to jump straight to its Diligence Memo or Keynote Deck.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public" id="sr-count">38 startups</span>
+      </div>
+      <input id="ns-search" class="search-input" type="search" placeholder="Search Neuralink, Synchron, SpikeLink, Ceribell, Ultrasound, 510(k), Epilepsy, Stroke..." aria-label="Search all 38 BCI startups" />
+      <div class="search-results" id="ns-search-results"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      // Theme toggle
+      var tBtn = document.getElementById("nsThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.innerHTML = '<span class="sd-ico sm" style="-webkit-mask-image:url(\'sd-kit/icons/' + (dark ? 'sun' : 'moon') + '.svg\');mask-image:url(\'sd-kit/icons/' + (dark ? 'sun' : 'moon') + '.svg\');" aria-hidden="true"></span> ' + (dark ? "Paper light" : "Warm dark");
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      // 1. Role Router
+      var roles = {
+        investor: {
+          summary: "Start with our 3-wave cash ladder: how fast 510(k) ICU & chip wedges generate hospital cash while funding long-horizon Class III brain implants.",
+          links: [
+            { label: "Studio Investor Deck (12 Slides)", href: "decks/studio-investor-deck.html", rust: true },
+            { label: "Real-World Hard Questions Deck", href: "decks/real-world-hard-questions-deck.html" },
+            { label: "7-Layer Intelligence Atlas", href: "BCI_INTELLIGENCE_ATLAS.html" }
+          ]
+        },
+        founder: {
+          summary: "Inspect the 6 patent claim zones with design-around white space, ISO 14708-3 thermal & charge limits, and our 15 shared-core startup blueprints.",
+          links: [
+            { label: "4-Column Knowledge Graph", href: "BCI_KNOWLEDGE_GRAPH.html", rust: true },
+            { label: "15 Startup Playbooks", href: "BCI_STARTUP_PLAYBOOKS.html" },
+            { label: "Technical & Regulatory Deck", href: "decks/technical-regulatory-deck.html" }
+          ]
+        },
+        clinician: {
+          summary: "See verified ClinicalTrials.gov studies, Medicare CPT/MS-DRG hospital billing codes, OR workflow times, and realistic patient funnels.",
+          links: [
+            { label: "Hospital & Acquirer Deck", href: "decks/hospital-acquirer-deck.html", rust: true },
+            { label: "15-Chapter White Paper", href: "BCI_ATLAS_WHITEPAPER.html" },
+            { label: "Browse 38 Diligence Memos", href: "memos/index.html" }
+          ]
+        },
+        newcomer: {
+          summary: "Zero medical or engineering background needed. Learn every acronym in plain English and click through the 5 brain depth layers.",
+          links: [
+            { label: "Zero-Know-How Glossary", href: "BCI_PLAIN_GLOSSARY.html", rust: true },
+            { label: "15-Chapter Plain-English White Paper", href: "BCI_ATLAS_WHITEPAPER.html" },
+            { label: "Scalp-to-Neuron Cutaway", href: "BCI_INTELLIGENCE_ATLAS.html#anatomy-cutaway" }
+          ]
+        }
+      };
+      var rolePanel = document.getElementById("ns-role-panel");
+      function renderRole(key) {
+        var r = roles[key] || roles.investor;
+        document.querySelectorAll(".ns-role-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-role") === key);
+        });
+        rolePanel.innerHTML = '<div style="font-size:14.5px;color:var(--on-espresso);">' + r.summary + '</div>'
+          + '<div class="ns-role-links">' + r.links.map(function (l) {
+            return '<a class="ns-cta' + (l.rust ? ' ns-cta--rust' : '') + '" href="' + l.href + '">' + l.label + ' &rarr;</a>';
+          }).join("") + '</div>';
+      }
+      document.querySelectorAll(".ns-role-btn").forEach(function (b) {
+        b.addEventListener("click", function () { renderRole(b.getAttribute("data-role")); });
+      });
+      renderRole("investor");
+
+      // 2. Interactive Venture Workbench
+      var layers = [
+        { id: "scalp", name: "1. Outside Scalp (EEG / Optical)", tag: "0 surgery · ~18 mo", fda: "FDA 510(k) Class II", months: "14–22 months", billing: "CPT 95700–95726 / NTAP", patent: "48/100 crowded · 74/100 open", heatFactor: 0.012, matchId: "rapideeg-icu", matchName: "RapidEEG ICU", peer: "Ceribell (NASDAQ: CBLL)" },
+        { id: "skull", name: "2. Through Skull (Focused Ultrasound)", tag: "0 cuts · ~38 mo", fda: "FDA De Novo / Class II", months: "34–48 months", billing: "CPT 0398T / C9763", patent: "56/100 crowded · 76/100 open", heatFactor: 0.022, matchId: "sonofocus-os", matchName: "SonoFocus OS", peer: "Insightec / Nudge" },
+        { id: "vein", name: "3. Inside Blood Vein (Stent-Electrode)", tag: "Cath lab · ~64 mo", fda: "FDA IDE → Class III PMA", months: "58–74 months", billing: "MS-DRG 023–027 / New Tech", patent: "71/100 crowded · 68/100 open", heatFactor: 0.028, matchId: "venolink-stent", matchName: "VenoLink Stent-16", peer: "Synchron (NCT05035823)" },
+        { id: "surface", name: "4. Brain Surface Film (Thin-Film ECoG)", tag: "Surface · 30d 510(k) → PMA", fda: "30-day 510(k) → Chronic PMA", months: "18 mo wedge / 60 mo chronic", billing: "CPT 95961–95962", patent: "79/100 crowded · 65/100 open", heatFactor: 0.031, matchId: "cortexfilm-studio", matchName: "CortexFilm Studio", peer: "Precision Neuroscience (K242618)" },
+        { id: "cortex", name: "5. Inside Brain Tissue (Intracortical)", tag: "Single neuron · 72+ mo", fda: "FDA IDE → Class III PMA", months: "68–96 months", billing: "MS-DRG 023 / Future CMS", patent: "86/100 crowded · 72/100 open", heatFactor: 0.033, matchId: "spikelink-os", matchName: "SpikeLink OS", peer: "Neuralink / Paradromics" }
+      ];
+      var activeLayer = layers[3];
+      var layersEl = document.getElementById("wb-layers");
+      var powerEl = document.getElementById("wb-power");
+      var powerValEl = document.getElementById("wb-power-val");
+      var wbOutEl = document.getElementById("wb-output");
+
+      function renderWorkbench() {
+        var mw = Number(powerEl.value) || 28;
+        powerValEl.textContent = mw + " mW";
+        var dt = mw * activeLayer.heatFactor;
+        var conflict = dt > 2.0;
+        wbOutEl.classList.toggle("is-conflict", conflict);
+        layersEl.innerHTML = layers.map(function (l) {
+          return '<button type="button" class="wb-layer-btn' + (l.id === activeLayer.id ? ' is-active' : '') + '" data-wb-layer="' + l.id + '">'
+            + '<span>' + l.name + '</span><small>' + l.tag + '</small></button>';
+        }).join("");
+        layersEl.querySelectorAll("[data-wb-layer]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            activeLayer = layers.find(function (x) { return x.id === b.getAttribute("data-wb-layer"); }) || layers[0];
+            renderWorkbench();
+          });
+        });
+
+        var heatBadge = conflict
+          ? '<span class="sd-kf-tag illustrative" style="border:3px double var(--hold);background:var(--hold-wash);color:var(--hold);">CONFLICT · +' + dt.toFixed(2) + ' °C (SHUTOFF)</span>'
+          : '<span class="sd-kf-tag public">SAFE · +' + dt.toFixed(2) + ' °C (&le; 2.0 °C CAP)</span>';
+
+        wbOutEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+          + '<strong style="font-family:var(--font-display);font-size:19px;">' + activeLayer.name + '</strong>' + heatBadge + '</div>'
+          + '<div class="wb-metrics">'
+          + '<div class="wb-metric"><div class="wb-metric-k">FDA Pathway</div><div class="wb-metric-v">' + activeLayer.fda + '</div></div>'
+          + '<div class="wb-metric"><div class="wb-metric-k">Time to Hospital Revenue</div><div class="wb-metric-v">' + activeLayer.months + '</div></div>'
+          + '<div class="wb-metric"><div class="wb-metric-k">Medicare Billing Rail</div><div class="wb-metric-v" style="font-size:16px;">' + activeLayer.billing + '</div></div>'
+          + '<div class="wb-metric"><div class="wb-metric-k">Patent Space</div><div class="wb-metric-v" style="font-size:16px;">' + activeLayer.patent + '</div></div>'
+          + '</div>'
+          + '<div style="font-size:13.5px;color:var(--ink);"><strong>Nearest Public Peer:</strong> ' + activeLayer.peer + ' &middot; <strong>Matching NeuroForge Venture:</strong> ' + activeLayer.matchName + '</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<a class="ns-cta ns-cta--rust" href="memos/' + activeLayer.matchId + '.html">Open ' + activeLayer.matchName + ' Memo &rarr;</a>'
+          + '<a class="ns-cta" style="border-color:var(--espresso);" href="decks/' + activeLayer.matchId + '.html">Present ' + activeLayer.matchName + ' Deck &rarr;</a>'
+          + '</div>';
+      }
+      if (powerEl) powerEl.addEventListener("input", renderWorkbench);
+      renderWorkbench();
+
+      // 3. Live Cross-Atlas 38-Startup Search
+      var allStartups = [];
+      var searchInput = document.getElementById("ns-search");
+      var resultsEl = document.getElementById("ns-search-results");
+      var countEl = document.getElementById("sr-count");
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function renderSearch() {
+        var q = (searchInput.value || "").trim().toLowerCase();
+        var hits = allStartups.filter(function (s) {
+          if (!q) return true;
+          var blob = [s.name, s.modality_label, s.regulatory_pathway, s.stage_summary, s.cohort, (s.playbook && s.playbook.problem_solved) || ""].join(" ").toLowerCase();
+          return blob.indexOf(q) !== -1;
+        });
+        countEl.textContent = hits.length + " / " + allStartups.length + " shown";
+        resultsEl.innerHTML = hits.slice(0, 9).map(function (s) {
+          var isOurs = s.cohort === "ours";
+          return '<div class="sr-card">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>' + esc(s.name) + '</strong>'
+            + '<span class="sd-kf-tag ' + (isOurs ? 'illustrative' : 'public') + '">' + (isOurs ? 'Our 15' : 'Peer') + '</span></div>'
+            + '<small>' + esc(s.modality_label) + ' &middot; ' + esc(s.regulatory_pathway) + '</small>'
+            + '<div class="sr-links"><a href="memos/' + encodeURIComponent(s.id) + '.html">Diligence Memo &rarr;</a>'
+            + (isOurs ? '<a href="decks/' + encodeURIComponent(s.id) + '.html">Keynote Deck &rarr;</a>' : '')
+            + '</div></div>';
+        }).join("") || '<div style="grid-column:1/-1;color:var(--muted);font-size:14px;">No matching startups found. Try "Ultrasound", "510(k)", or "SpikeLink".</div>';
+      }
+      if (searchInput) searchInput.addEventListener("input", renderSearch);
+      fetch("atlas_data/startups.json")
+        .then(function (r) { return r.ok ? r.json() : fetch("/atlas_data/startups.json").then(function (r2) { return r2.json(); }); })
+        .then(function (doc) { allStartups = doc.startups || []; renderSearch(); })
+        .catch(function () { resultsEl.innerHTML = '<div style="color:var(--muted);">Open via local HTTP server or GitHub Pages to search all 38 startups live.</div>'; });
+    })();
+  </script>
+</body>
+</html>

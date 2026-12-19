@@ -52,6 +52,7 @@ def build_static_site() -> int:
         static_html = (
             raw_html
             .replace('href="/sd-kit/', 'href="../sd-kit/')
+            .replace("url('/sd-kit/", "url('../sd-kit/")
             .replace('href="/atlas"', 'href="../BCI_INTELLIGENCE_ATLAS.html"')
         )
         (dst_memos / f"{sid}.html").write_text(static_html, encoding="utf-8")
@@ -66,23 +67,51 @@ def build_static_site() -> int:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>38 BCI Diligence Memos · NeuroForge OS</title>
+  <title>38 BCI Diligence Memos · Sense.Silicon NeuroForge OS</title>
   <link rel="stylesheet" href="../sd-kit/tokens.css" />
   <link rel="stylesheet" href="../sd-kit/fonts.css" />
   <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {{
+      try {{
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      }} catch (_) {{}}
+    }})();
+  </script>
   <style>
-    body {{ margin: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }}
-    .wrap {{ max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }}
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    body {{ margin: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; overflow-x: clip; }}
+    .m-top {{ position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 18px; font-family: var(--font-label); }}
+    .m-top a {{ color: var(--peach); text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: 12px; display: inline-flex; align-items: center; }}
+    .m-top a:hover {{ text-decoration: underline; }}
+    .wrap {{ max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; display: flex; flex-direction: column; gap: 18px; }}
     .grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }}
-    .card {{ background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }}
-    a {{ color: var(--rust-dark); }}
+    .card {{ background: var(--paper); border: 1.5px solid var(--line); border-top: 3px solid var(--espresso); border-radius: var(--radius); padding: 18px 20px; }}
+    .card h2 {{ margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; }}
+    .card ul {{ margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: 14.5px; }}
+    .card a {{ color: var(--rust-dark); text-decoration: none; }}
+    .card a:hover {{ text-decoration: underline; }}
+    [data-theme="research-dark"] .card a {{ color: var(--peach); }}
     @media (max-width: 720px) {{ .grid {{ grid-template-columns: 1fr; }} }}
   </style>
 </head>
 <body>
+  <header class="m-top sd-espresso-bar no-print">
+    <div>
+      <a href="../index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/cpu.svg');mask-image:url('../sd-kit/icons/cpu.svg');" aria-hidden="true"></span> Home</a>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
+      <a href="../BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/flow.svg');mask-image:url('../sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+      <a href="../decks/index.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> 19 Decks</a>
+    </div>
+  </header>
   <main class="wrap">
-    <p><a href="../BCI_INTELLIGENCE_ATLAS.html">&larr; Back to 7-Layer BCI Intelligence Atlas</a></p>
-    <h1 style="font-family:var(--font-display);margin:6px 0 12px;">38 Standalone BCI Diligence Memos</h1>
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/briefcase.svg');mask-image:url('../sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> SENSE.SILICON DEAL ROOM · PRINT-READY 6-LAYER DOSSIERS</p>
+      <h1 style="font-family:var(--font-display);margin:6px 0 8px;font-size:32px;color:var(--on-espresso);">38 Standalone BCI Diligence Memos</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);">Every internal NeuroForge startup and real-world BCI peer packaged as a self-contained, print-to-PDF diligence brief covering playbook, patents, literature, clinical trials, FDA path, and CMS billing.</p>
+    </section>
     <div class="grid">
       <section class="card"><h2>Our 15 NeuroForge Startups</h2><ul>{''.join(links_ours)}</ul></section>
       <section class="card"><h2>23 Real-World BCI Peers</h2><ul>{''.join(links_peers)}</ul></section>
