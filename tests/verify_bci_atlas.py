@@ -736,6 +736,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 assert st_bad == 404, f"GET {bad_path} expected 404, got {st_bad}"
 
             for pub_route in (
+                "/glossary",
                 "/atlas/whitepaper",
                 "/atlas/decks",
                 "/atlas/decks/studio-investor-deck",
@@ -852,6 +853,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     resp = page.goto(f"{base}/atlas", wait_until="networkidle", timeout=25000)
                     if not resp or resp.status != 200:
                         failures.append(f"/atlas 1440x900 HTTP {resp.status if resp else 0}")
+                    page.wait_for_selector("#svg-modality-2x2 circle", timeout=15000)
                     page.wait_for_timeout(350)
 
                     light_audit = page.evaluate(AUDIT_JS)
@@ -1243,6 +1245,15 @@ def validate_supply_chain_and_static_bundle(our_ids: Set[str], peer_ids: Set[str
         txt = pf.read_text(encoding="utf-8")
         assert not FORBIDDEN_GREEN_HEX_RE.search(txt), f"Forbidden green hex in {pf.name}"
         assert not CLICHE_RE.search(txt), f"Cliche in {pf.name}: {CLICHE_RE.search(txt).group(0)!r}"
+
+    # Repo-wide zero-cliché & plain-English clarity check across ALL docs/*.html, docs/decks/*.html, docs/memos/*.html, apps/*/*.html
+    gl_path = FACTORY_ROOT / "docs" / "BCI_PLAIN_GLOSSARY.html"
+    assert gl_path.is_file(), "Missing docs/BCI_PLAIN_GLOSSARY.html"
+    for pat in ("docs/*.html", "docs/decks/*.html", "docs/memos/*.html", "apps/*/*.html"):
+        for html_file in sorted(FACTORY_ROOT.glob(pat)):
+            txt = html_file.read_text(encoding="utf-8", errors="ignore")
+            m = CLICHE_RE.search(txt)
+            assert not m, f"Repo-wide cliché detected in {html_file.relative_to(FACTORY_ROOT)}: {m.group(0)!r}"
     return data
 
 

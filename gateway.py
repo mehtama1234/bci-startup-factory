@@ -659,6 +659,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(404, {"error": "not_found", "path": path})
                 return
 
+            if method == "GET" and (path == "/glossary" or path == "/atlas/glossary" or path == "/BCI_PLAIN_GLOSSARY.html"):
+                gl_file = FACTORY_ROOT / "docs" / "BCI_PLAIN_GLOSSARY.html"
+                if gl_file.is_file():
+                    self._send_bytes(200, gl_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and (path == "/atlas/whitepaper" or path == "/BCI_ATLAS_WHITEPAPER.html"):
                 wp_file = FACTORY_ROOT / "docs" / "BCI_ATLAS_WHITEPAPER.html"
                 if wp_file.is_file():
