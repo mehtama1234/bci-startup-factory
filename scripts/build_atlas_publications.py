@@ -181,6 +181,70 @@ def _svg_three_wave_ladder(cap_profiles: List[Dict[str, Any]], names: Dict[str, 
 </svg>"""
 
 
+def _svg_honest_patient_funnel() -> str:
+    return """<svg viewBox="0 0 840 248" style="width:100%;height:auto;display:block;" role="img" aria-label="Honest patient funnel showing why 1,000,000 headline patients shrink to roughly 10,000 treated in Years 1 to 3">
+  <text x="12" y="22" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--rust-dark)">ILLUSTRATIVE FIRST-PRINCIPLES FUNNEL · WHY HEADLINE DISEASE COUNTS SHRINK FAST</text>
+
+  <rect x="12" y="38" width="600" height="30" rx="5" fill="var(--espresso)"/>
+  <text x="24" y="57" font-family="var(--font-label)" font-size="12.5" font-weight="700" fill="var(--on-espresso)">1. Total people with condition (headline pitch number)</text>
+  <text x="624" y="57" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ink)">100% (e.g. 1,000,000)</text>
+
+  <rect x="12" y="78" width="380" height="30" rx="5" fill="var(--espresso)" fill-opacity="0.82"/>
+  <text x="24" y="97" font-family="var(--font-label)" font-size="12.5" font-weight="600" fill="var(--on-espresso)">2. Meet strict medical &amp; age safety rules</text>
+  <text x="404" y="97" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">~35% (350,000)</text>
+
+  <rect x="12" y="118" width="230" height="30" rx="5" fill="var(--espresso)" fill-opacity="0.65"/>
+  <text x="24" y="137" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-espresso)">3. Near a trained center</text>
+  <text x="254" y="137" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">~12% (120,000)</text>
+
+  <rect x="12" y="158" width="132" height="30" rx="5" fill="var(--rust)" fill-opacity="0.78"/>
+  <text x="22" y="177" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-rust)">4. Say yes</text>
+  <text x="156" y="177" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">~4% willing to accept surgery (40,000)</text>
+
+  <rect x="12" y="198" width="66" height="30" rx="5" fill="var(--rust)"/>
+  <text x="20" y="217" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-rust)">5. Paid</text>
+  <text x="90" y="217" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--rust-dark)">~1% to 2% approved &amp; treated in Years 1-3 (10,000-20,000)</text>
+</svg>"""
+
+
+def _svg_ten_year_lifecycle() -> str:
+    return """<svg viewBox="0 0 840 198" style="width:100%;height:auto;display:block;" role="img" aria-label="10-year brain implant lifecycle from Day 1 surgery to Year 10 upgrade or removal">
+  <line x1="48" y1="64" x2="792" y2="64" stroke="var(--line-strong)" stroke-width="3"/>
+
+  <circle cx="88" cy="64" r="14" fill="var(--rust)" stroke="var(--paper)" stroke-width="2.5"/>
+  <text x="88" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--rust-dark)">DAY 1</text>
+  <text x="88" y="98" text-anchor="middle" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="var(--ink)">Surgery &amp; Setup</text>
+  <text x="88" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">Fit inside OR hour;</text>
+  <text x="88" y="131" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">pass safety check.</text>
+
+  <circle cx="268" cy="64" r="14" fill="var(--espresso)" stroke="var(--line-strong)" stroke-width="2"/>
+  <text x="268" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">MONTHS 1-6</text>
+  <text x="268" y="98" text-anchor="middle" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="var(--ink)">Scar &amp; Drift</text>
+  <text x="268" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">Tissue wraps leads;</text>
+  <text x="268" y="131" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">auto-tuning kicks in.</text>
+
+  <circle cx="456" cy="64" r="14" fill="var(--espresso)" stroke="var(--line-strong)" stroke-width="2"/>
+  <text x="456" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">YEARS 1-5</text>
+  <text x="456" y="98" text-anchor="middle" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="var(--ink)">Real-Life Tests</text>
+  <text x="456" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">MRIs, falls, wireless</text>
+  <text x="456" y="131" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">security &amp; daily home use.</text>
+
+  <circle cx="644" cy="64" r="14" fill="var(--espresso)" stroke="var(--line-strong)" stroke-width="2"/>
+  <text x="644" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">YEARS 5-8</text>
+  <text x="644" y="98" text-anchor="middle" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="var(--ink)">Battery / Upgrade</text>
+  <text x="644" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">Swap battery or hub</text>
+  <text x="644" y="131" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">without touching cortex.</text>
+
+  <circle cx="776" cy="64" r="14" fill="var(--rust)" stroke="var(--paper)" stroke-width="2.5"/>
+  <text x="776" y="36" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--rust-dark)">YEAR 10+</text>
+  <text x="776" y="98" text-anchor="middle" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="var(--ink)">Safe Continuity</text>
+  <text x="776" y="116" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">Escrowed keys &amp; local</text>
+  <text x="776" y="131" text-anchor="middle" font-family="var(--font-body)" font-size="11.5" fill="var(--muted)">offline fallback mode.</text>
+
+  <text x="12" y="178" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">First-principles rule: A brain implant is a 10-year patient promise, not a 90-day lab demo.</text>
+</svg>"""
+
+
 def build_whitepaper(data: Dict[str, Any]) -> str:
     startups = data["startups"]["startups"]
     ours = [s for s in startups if s["cohort"] == "ours"]
@@ -428,10 +492,96 @@ def build_whitepaper(data: Dict[str, Any]) -> str:
         <code>atlas_manifest.json</code> and tested automatically in GitHub Actions CI. External engineers and AI agents can query all
         7 layers live over <code>POST /atlas/mcp</code> (8 JSON-RPC 2.0 tools) or via the zero-dependency Python SDK (<code>packages/atlas_sdk</code>).
       </p>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 9 · THE 10-YEAR REALITY</p>
+      <h2 class="wp-h2">9. What Happens 3 to 10 Years After Surgery?</h2>
+      <p>
+        Most brain-device demos celebrate Day 1. The real test happens in Year 5. The human brain treats any foreign wire or film
+        like a splinter and slowly wraps it in glial scar tissue, raising electrical resistance and dulling signals. Tiny wires also
+        flex millions of times with every heartbeat, and implanted batteries wear out.
+      </p>
+      {_svg_ten_year_lifecycle()}
+      <div class="pub-grid-2" style="margin-top:14px;">
+        <div class="pub-box">
+          <h3>Safe Removal &amp; Upgrade</h3>
+          <p>Modular designs keep the battery and radio in an easy-to-reach chest or skull-surface hub so doctors can swap worn electronics without disturbing fragile brain tissue.</p>
+        </div>
+        <div class="pub-box">
+          <h3>Bankruptcy Protection</h3>
+          <p>Hospital ethics boards now ask directly: if your startup shuts down in Year 4, who keeps the patient's implant working? Early retinal-implant patients lost support when a pioneer company folded.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 10 · THE HONEST PATIENT FUNNEL</p>
+      <h2 class="wp-h2">10. Why "Millions of Patients" Shrinks to Thousands</h2>
+      <p>
+        Founders often quote giant disease totals ("5 million stroke survivors"). In real clinical medicine, that headline number
+        drops sharply at every practical step: medical eligibility, distance to a trained hospital, willingness to accept surgery,
+        and insurance prior authorization. A sound business must still make money on the real Year 1–3 treated cohort, not the headline number.
+      </p>
+      {_svg_honest_patient_funnel()}
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 11 · HOSPITAL &amp; HOME WORKFLOW</p>
+      <h2 class="wp-h2">11. Who Runs the Device at 7:00 AM?</h2>
+      <p>
+        A brain device fails commercially if it requires a PhD engineer sitting in the hospital room or living room every morning.
+        In the ICU, a tired nurse has <strong>5 minutes</strong> to put a headband on a seizing patient. In the operating room, a neurosurgeon
+        will not add 45 unpaid minutes to a brain tumor resection. At home, a paralyzed patient's family caregiver needs one-button
+        startup and automatic charging—not daily troubleshooting.
+      </p>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 12 · SIGNAL DRIFT &amp; SELF-UPDATING SOFTWARE</p>
+      <h2 class="wp-h2">12. Why Brain Signals Change Every Week</h2>
+      <p>
+        The brain is alive and plastic, not a fixed USB cable. Sleep quality, medication, tiny micromotions of the implant, and
+        normal learning shift which neurons fire for the same word or hand movement from week to week. Modern decoders must adapt
+        quietly in the background while staying inside strict FDA Predetermined Change Control Plan (PCCP) safety guardrails so
+        software updates can never unlock unsafe stimulation levels.
+      </p>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 13 · EVERYDAY LIFE PHYSICS</p>
+      <h2 class="wp-h2">13. MRIs, Falls, Heat &amp; Security Scanners Outside the Lab</h2>
+      <p>
+        Patients live normal lives: they get older, slip and fall, need 1.5T or 3T MRI scans for knees or strokes, and walk through
+        airport and retail security gates. Metal leads inside an MRI magnet can act like an antenna and heat surrounding brain tissue.
+        Designing for MRI-conditional safety, impact-resistant cranial housings, and electromagnetic immunity from Day 1 avoids
+        painful redesigns after first-in-human trials.
+      </p>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 14 · CYBERSECURITY &amp; BRAIN-DATA OWNERSHIP</p>
+      <h2 class="wp-h2">14. Wireless Attack Surface &amp; Who Owns Your Brain Data</h2>
+      <p>
+        Any wireless brain implant or ICU monitor is a radio-connected computer attached to a human nervous system. Under FDA Section 524B
+        medical-device cybersecurity rules, devices must enforce hardware-backed authentication, encrypted telemetry, signed firmware updates,
+        and physical hardware safety clamps that no remote radio command can override. Just as important: raw neural recordings must belong
+        to the patient, with local-first processing so private thoughts never require an external cloud server to function.
+      </p>
+    </section>
+
+    <section class="wp-chapter">
+      <p class="wp-kicker">CHAPTER 15 · PATIENT TRUST AS A BUSINESS MOAT</p>
+      <h2 class="wp-h2">15. The "Keep-It-Running" Compact</h2>
+      <p>
+        Trust is not a soft PR line in neurotechnology—it is a concrete speed advantage. Committing upfront to escrowed firmware keys,
+        offline local-only fallback decoders (so a patient's implant still works even without a cloud subscription), and a dedicated
+        long-term maintenance reserve directly accelerates hospital IRB approvals, neurosurgeon referrals, and patient trial enrollment.
+      </p>
       <div class="pub-notice">
         <strong>Explore Interactive Views:</strong>
         <a href="BCI_INTELLIGENCE_ATLAS.html" style="color:var(--rust-dark);font-weight:700;">Interactive 7-Layer Atlas</a> &middot;
-        <a href="decks/index.html" style="color:var(--rust-dark);font-weight:700;">3 Master Decks + 15 Startup Decks</a> &middot;
+        <a href="decks/index.html" style="color:var(--rust-dark);font-weight:700;">4 Master Decks + 15 Startup Decks</a> &middot;
         <a href="memos/index.html" style="color:var(--rust-dark);font-weight:700;">38 Standalone Diligence Memos</a>
       </div>
     </section>
@@ -810,6 +960,83 @@ def build_technical_regulatory_deck(data: Dict[str, Any]) -> str:
     )
 
 
+def build_hard_questions_deck() -> str:
+    slides = [
+        {
+            "kicker": "DECK D · FIRST-PRINCIPLES REALITY CHECK",
+            "title": "The 7 Hard Real-World Questions Every Brain Startup Must Answer",
+            "body": '<p style="font-size:18px;">Almost every pitch deck talks about Day-1 lab demos and giant disease totals. Hospital doctors, patients, and experienced investors ask 7 much harder questions before they say yes.</p>',
+        },
+        {
+            "kicker": "QUESTION 1 · YEAR 3 TO YEAR 10",
+            "title": "What Happens When Scar Tissue Forms & Batteries Wear Out?",
+            "body": _svg_ten_year_lifecycle() +
+                    '<p style="margin-top:12px;">The brain wraps foreign wires in scar tissue and wires flex with every heartbeat. Modular skull/chest hubs let doctors swap worn electronics without disturbing brain tissue.</p>',
+        },
+        {
+            "kicker": "QUESTION 2 · THE HONEST PATIENT FUNNEL",
+            "title": "Why '1 Million Patients' Shrinks to ~10,000 in Years 1 to 3",
+            "body": _svg_honest_patient_funnel() +
+                    '<p style="margin-top:10px;">A real business must make money on the 1% to 2% of patients who pass safety rules, live near a trained center, want surgery, and get insurer approval.</p>',
+        },
+        {
+            "kicker": "QUESTION 3 · 7:00 AM WORKFLOW",
+            "title": "Can a Tired Nurse or Family Caregiver Run It Without a PhD?",
+            "body": '<div class="pub-grid-3">'
+                    '<div class="pub-box"><h4>ICU Nurse (5 Minutes)</h4><p>RapidEEG ICU headband goes on in 5 minutes with zero hair shaving and zero special tech setup.</p></div>'
+                    '<div class="pub-box"><h4>Neurosurgeon (Zero Extra OR Drag)</h4><p>CortexFilm Studio and VenoLink Stent-16 fit existing tumor-mapping and stroke-catheter lab routines.</p></div>'
+                    '<div class="pub-box"><h4>Family Caregiver (One Button)</h4><p>Home implants must charge wirelessly and wake up with one button—never 30 minutes of daily wiring.</p></div></div>',
+        },
+        {
+            "kicker": "QUESTION 4 · SIGNAL DRIFT",
+            "title": "How Do You Handle Brain Signals That Shift Every Week?",
+            "body": '<div class="pub-grid-2">'
+                    '<div class="pub-box"><h4>Why Signals Drift</h4><p>Sleep, medication, tiny implant shifts, and natural brain rewiring change neuron firing patterns week to week.</p></div>'
+                    '<div class="pub-box"><h4>Safe Auto-Tuning (FDA PCCP)</h4><p>Background recalibration removes daily dot-staring chores while staying inside strict FDA Predetermined Change Control safety bounds.</p></div></div>',
+        },
+        {
+            "kicker": "QUESTION 5 · OUTSIDE THE LAB",
+            "title": "MRIs, Falls, Fever & Airport Scanners in Everyday Life",
+            "body": '<div class="pub-grid-2">'
+                    '<div class="pub-box"><h4>MRI Heating Physics</h4><p>Metal leads inside a 1.5T or 3T MRI magnet act like an antenna. Designing MRI-conditional leads upfront prevents painful post-trial redesigns.</p></div>'
+                    '<div class="pub-box"><h4>Physical &amp; Radio Durability</h4><p>Cranial housings must survive real-world bumps and reject everyday electromagnetic noise from phones and store security gates.</p></div></div>',
+        },
+        {
+            "kicker": "QUESTION 6 · WIRELESS CYBERSECURITY",
+            "title": "Stopping Bad Radio Signals & Protecting Brain-Data Ownership",
+            "body": '<div class="pub-grid-2">'
+                    '<div class="pub-box"><h4>Hardware Safety Clamps (FDA 524B)</h4><p>Signed firmware, encrypted links, and physical current/heat shutoff circuits ensure no remote radio attack can deliver an unsafe pulse.</p></div>'
+                    '<div class="pub-box"><h4>Local-First Data Ownership</h4><p>Raw brain signals stay under patient control and decode locally—never locked behind a mandatory cloud subscription.</p></div></div>',
+        },
+        {
+            "kicker": "QUESTION 7 · COMPANY CONTINUITY",
+            "title": "What Happens to Implanted Patients If a Startup Shuts Down?",
+            "body": '<div class="pub-grid-2">'
+                    '<div class="pub-box"><h4>The Historical Warning</h4><p>Early retinal-implant patients lost technical support when a pioneer company ran out of cash—making IRBs and patients rightly cautious.</p></div>'
+                    '<div class="pub-box"><h4>The Keep-It-Running Compact</h4><p>Escrowed firmware keys, offline local fallback mode, and a ring-fenced maintenance reserve turn patient trust into faster IRB approval.</p></div></div>',
+        },
+        {
+            "kicker": "HOW WE ENGINEER FOR ALL 7",
+            "title": "Built Into Our Shared Platform Before First-in-Human Surgery",
+            "body": '<div class="pub-box"><h4>Platform-Wide Guardrails</h4>'
+                    '<p>Because all 15 NeuroForge startups share the same 188 physics/safety checks, FDA IDE QMS templates, MRI/thermal models, and local-first decoder architecture, every team answers all 7 hard questions from Day 1 instead of patching them in Year 5.</p></div>',
+        },
+        {
+            "kicker": "AUDIT EVERYTHING LIVE",
+            "title": "Read the Full 15-Chapter White Paper & Live 7-Layer Atlas",
+            "body": '<div class="pub-box"><h4>Direct Links</h4>'
+                    '<p><a href="../BCI_ATLAS_WHITEPAPER.html" style="color:var(--rust-dark);font-weight:700;">15-Chapter Plain-English White Paper &rarr;</a> &middot; '
+                    '<a href="../BCI_INTELLIGENCE_ATLAS.html" style="color:var(--rust-dark);font-weight:700;">Live 7-Layer BCI Intelligence Atlas &rarr;</a> &middot; '
+                    '<a href="index.html" style="color:var(--rust-dark);font-weight:700;">All 19 Executive &amp; Startup Decks &rarr;</a></p></div>',
+        },
+    ]
+    return _render_deck_html(
+        "The 7 Hard Real-World Questions — First-Principles BCI Deck",
+        "10 plain-English slides covering 10-year implant reality, the honest patient funnel, nurse/caregiver workflow, signal drift, MRIs, cybersecurity, and patient continuity.",
+        slides,
+    )
+
+
 def build_startup_deck(s: Dict[str, Any], d: Dict[str, Any], names: Dict[str, str]) -> str:
     pb = s["playbook"]
     pat = d["patent_summary"]
@@ -917,14 +1144,14 @@ def build_decks_index(ours: List[Dict[str, Any]]) -> str:
   <main class="idx-shell">
     <section class="pub-box" style="background:var(--paper);border-top:4px solid var(--rust);padding:22px 24px;">
       <p style="margin:0 0 6px;font-family:var(--font-mono);font-size:12px;color:var(--rust-dark);">FIRST-PRINCIPLES PUBLICATIONS HUB · ZERO BUZZWORDS</p>
-      <h1 style="margin:0 0 8px;font-family:var(--font-display);font-size:32px;">Plain-English White Paper &amp; 18 Executive Decks</h1>
+      <h1 style="margin:0 0 8px;font-family:var(--font-display);font-size:32px;">Plain-English White Paper &amp; 19 Executive Decks</h1>
       <p style="margin:0;">Every document below is generated directly from our verified 7-layer Atlas (38 startups, 27 patent families, 30 papers, 22 NCT trials, 9 CMS billing codes, M&amp;A comps, and supply chain). Press Print on any deck for clean 1-slide-per-page PDF export.</p>
     </section>
 
     <section class="pub-grid-2">
       <div class="pub-box" style="background:var(--paper);">
-        <h3><a href="../BCI_ATLAS_WHITEPAPER.html" style="color:var(--rust-dark);text-decoration:none;">Flagship White Paper (8 Chapters) &rarr;</a></h3>
-        <p>The State of Brain-Computer Interfaces (2026): Science, Patents, Trials &amp; Hospital Economics in plain everyday English.</p>
+        <h3><a href="../BCI_ATLAS_WHITEPAPER.html" style="color:var(--rust-dark);text-decoration:none;">Flagship White Paper (15 Chapters) &rarr;</a></h3>
+        <p>The State of Brain-Computer Interfaces (2026): Science, Patents, Trials, Hospital Economics &amp; the 7 Hard Real-World Questions in plain everyday English.</p>
       </div>
       <div class="pub-box" style="background:var(--paper);">
         <h3><a href="studio-investor-deck.html" style="color:var(--rust-dark);text-decoration:none;">Deck A · Studio Investor Deck (12 Slides) &rarr;</a></h3>
@@ -937,6 +1164,10 @@ def build_decks_index(ours: List[Dict[str, Any]]) -> str:
       <div class="pub-box" style="background:var(--paper);">
         <h3><a href="technical-regulatory-deck.html" style="color:var(--rust-dark);text-decoration:none;">Deck C · Technical &amp; Regulatory Deck (10 Slides) &rarr;</a></h3>
         <p>188 physics/safety tools, 6 patent design-around layers, supply-chain lead times, 8-tool MCP server, and SHA-256 verification.</p>
+      </div>
+      <div class="pub-box" style="background:var(--paper);grid-column:1 / -1;border-left:4px solid var(--rust);">
+        <h3><a href="real-world-hard-questions-deck.html" style="color:var(--rust-dark);text-decoration:none;">Deck D · The 7 Hard Real-World Questions (10 Slides) &rarr;</a></h3>
+        <p>10-year scar tissue &amp; battery reality, the honest patient funnel, 7:00 AM nurse/caregiver workflow, weekly signal drift, MRI safety, FDA 524B cybersecurity, and bankruptcy protection.</p>
       </div>
     </section>
 
@@ -971,6 +1202,7 @@ def main() -> int:
     (DECKS_DIR / "studio-investor-deck.html").write_text(build_studio_investor_deck(data), encoding="utf-8")
     (DECKS_DIR / "hospital-acquirer-deck.html").write_text(build_hospital_acquirer_deck(data), encoding="utf-8")
     (DECKS_DIR / "technical-regulatory-deck.html").write_text(build_technical_regulatory_deck(data), encoding="utf-8")
+    (DECKS_DIR / "real-world-hard-questions-deck.html").write_text(build_hard_questions_deck(), encoding="utf-8")
 
     startups = data["startups"]["startups"]
     names = {s["id"]: s["name"] for s in startups}

@@ -741,6 +741,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "/atlas/decks/studio-investor-deck",
                 "/atlas/decks/hospital-acquirer-deck",
                 "/atlas/decks/technical-regulatory-deck",
+                "/atlas/decks/real-world-hard-questions-deck",
                 "/atlas/decks/spikelink-os",
             ):
                 st_p, _, html_p = _http_get(port, pub_route)
@@ -1235,6 +1236,7 @@ def validate_supply_chain_and_static_bundle(our_ids: Set[str], peer_ids: Set[str
         decks_dir / "studio-investor-deck.html",
         decks_dir / "hospital-acquirer-deck.html",
         decks_dir / "technical-regulatory-deck.html",
+        decks_dir / "real-world-hard-questions-deck.html",
     ] + [decks_dir / f"{sid}.html" for sid in sorted(our_ids)]
     for pf in pub_files:
         assert pf.is_file(), f"Missing publication HTML: {pf}"
