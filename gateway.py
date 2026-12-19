@@ -659,6 +659,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_json(404, {"error": "not_found", "path": path})
                 return
 
+            if method == "GET" and (path == "/atlas/graph" or path == "/BCI_KNOWLEDGE_GRAPH.html"):
+                kg_file = FACTORY_ROOT / "docs" / "BCI_KNOWLEDGE_GRAPH.html"
+                if kg_file.is_file():
+                    self._send_bytes(200, kg_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and (path == "/glossary" or path == "/atlas/glossary" or path == "/BCI_PLAIN_GLOSSARY.html"):
                 gl_file = FACTORY_ROOT / "docs" / "BCI_PLAIN_GLOSSARY.html"
                 if gl_file.is_file():
@@ -727,6 +733,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     "regulatory_reimbursement.json",
                     "capital_ma.json",
                     "supply_chain_sites.json",
+                    "knowledge_graph.json",
                     "strategy_matrix.json",
                     "atlas_manifest.json",
                 }

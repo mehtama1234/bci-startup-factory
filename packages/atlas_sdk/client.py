@@ -99,8 +99,18 @@ ATLAS_MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "atlas_verify_integrity",
-        "description": "Verify SHA-256 cryptographic checksums across all 8 canonical Atlas datasets and docs/atlas_data/ parity.",
+        "description": "Verify SHA-256 cryptographic checksums across all canonical Atlas datasets and docs/atlas_data/ parity.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "atlas_query_knowledge_graph",
+        "description": "Traverse the plain-English BCI Knowledge Graph (Problem Clusters <-> Solution Clusters <-> Research SOTA <-> Patent Layers <-> 38 Startups).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "node_id": {"type": "string", "description": "Optional node ID (e.g. 'prob_paralysis_speech', 'sol_surface_vascular', 'res_speech_drift', 'pat_electrodes_biomaterials')."}
+            },
+        },
     },
 ]
 
@@ -315,6 +325,50 @@ class BCIAtlasClient:
             "mismatches": mismatches,
         }
 
+    def query_knowledge_graph(self, node_id: Optional[str] = None) -> Dict[str, Any]:
+        kg = self._load("knowledge_graph.json")
+        nodes_by_id = {n["id"]: n for n in kg["nodes"]}
+        if not node_id:
+            return {
+                "counts": kg["counts"],
+                "problem_clusters": [n for n in kg["nodes"] if n["layer"] == "problem_cluster"],
+                "solution_clusters": [n for n in kg["nodes"] if n["layer"] == "solution_cluster"],
+                "research_sota": [n for n in kg["nodes"] if n["layer"] == "research_sota"],
+                "patent_clusters": [n for n in kg["nodes"] if n["layer"] == "patent_cluster"],
+            }
+        root = nodes_by_id.get(node_id)
+        if not root:
+            return {"error": f"Unknown node_id: {node_id}", "counts": kg["counts"]}
+        fwd = {node_id}
+        bwd = {node_id}
+        for _ in range(3):
+            for e in kg["edges"]:
+                sn = nodes_by_id.get(e["source"])
+                tn = nodes_by_id.get(e["target"])
+                if not sn or not tn or sn["layer"] == "startup" or tn["layer"] == "startup":
+                    continue
+                if e["source"] in fwd:
+                    fwd.add(e["target"])
+                if e["target"] in bwd:
+                    bwd.add(e["source"])
+        visited = fwd | bwd
+        connected_startups = [
+            n for n in kg["nodes"]
+            if n["layer"] == "startup" and any(
+                e["source"] == n["id"] and (
+                    e["target"] == node_id if root["layer"] in ("problem_cluster", "solution_cluster")
+                    else (e["target"] in visited and nodes_by_id[e["target"]]["layer"] == "solution_cluster")
+                )
+                for e in kg["edges"]
+            )
+        ]
+        return {
+            "selected": root,
+            "connected_nodes": [nodes_by_id[nid] for nid in visited if nid != node_id],
+            "connected_startups": connected_startups,
+            "truth_in_evidence_notice": kg["truth_in_evidence_notice"],
+        }
+
 
 def handle_atlas_mcp_request(payload: Dict[str, Any], atlas_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Handle JSON-RPC 2.0 MCP requests (tools/list and tools/call) for the 7-layer BCI Atlas."""
@@ -367,6 +421,8 @@ def handle_atlas_mcp_request(payload: Dict[str, Any], atlas_dir: Optional[Path] 
             )
         elif name == "atlas_verify_integrity":
             res = client.verify_integrity()
+        elif name == "atlas_query_knowledge_graph":
+            res = client.query_knowledge_graph(node_id=args.get("node_id"))
         else:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}}
         return {

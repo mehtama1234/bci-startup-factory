@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plain-English BCI Knowledge Graph (Problems, Solutions, SOTA &amp; Patents) · NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.58;
+    }
+    .kg-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-bottom: 1px solid var(--band-line); font-family: var(--font-label);
+    }
+    .kg-top a { color: var(--peach); text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: 12px; }
+    .kg-top a:hover { text-decoration: underline; }
+    .kg-btn {
+      min-height: 36px; padding: 6px 12px; border-radius: 4px;
+      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .kg-btn:hover { background: var(--paper); color: var(--ink); }
+    .kg-shell { max-width: 1240px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 20px; }
+    .kg-hero, .kg-card {
+      background: var(--paper); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px;
+    }
+    .kg-hero { border-top: 4px solid var(--rust); }
+    .kg-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
+    .kg-h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: 34px; line-height: 1.15; }
+    .kg-h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 22px; }
+    .kg-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .kg-kpi {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--ink);
+      border-radius: var(--radius-inner); padding: 10px 12px;
+    }
+    .kg-kpi strong { display: block; font-family: var(--font-display); font-size: 24px; color: var(--rust-dark); line-height: 1.1; }
+    .kg-kpi span { font-family: var(--font-label); font-size: 12px; color: var(--muted); }
+    .kg-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .kg-pill {
+      min-height: 36px; padding: 5px 12px; border-radius: 999px;
+      border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink);
+      font-family: var(--font-label); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .kg-pill[aria-pressed="true"] { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
+    .kg-svg-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--sand); padding: 10px; }
+    svg#svg-knowledge-graph { width: 100%; min-width: 860px; height: auto; display: block; }
+    .kg-node { cursor: pointer; }
+    .kg-node:focus-visible { outline: 2px solid var(--rust); }
+    .kg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .kg-sub { background: var(--sand); border: 1px solid var(--line); border-radius: var(--radius-inner); padding: 14px 16px; }
+    .kg-sub h4 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--rust-dark); }
+    .kg-sub p, .kg-sub ul { margin: 0; font-size: 14.5px; }
+    .kg-sub ul { padding-left: 18px; }
+    .kg-badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; margin: 0 5px 5px 0; text-decoration: none;
+    }
+    .kg-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
+    .kg-badge--espresso { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    .kg-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-inner); }
+    table.kg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.kg-table th, table.kg-table td { text-align: left; vertical-align: top; padding: 10px 11px; border-bottom: 1px solid var(--line); }
+    table.kg-table th { font-family: var(--font-label); font-size: 12px; text-transform: uppercase; background: var(--sand); color: var(--ink); }
+    .kg-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
+    @media (max-width: 900px) { .kg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kg-grid-2 { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } }
+  </style>
+</head>
+<body>
+  <header class="kg-top no-print">
+    <div>
+      <a href="BCI_INTELLIGENCE_ATLAS.html">&larr; 7-Layer BCI Atlas</a>
+      <a href="BCI_ATLAS_WHITEPAPER.html">15-Chapter White Paper</a>
+      <a href="decks/index.html">19 Executive Decks</a>
+      <a href="BCI_PLAIN_GLOSSARY.html">Zero-Know-How Glossary</a>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="kg-btn" onclick="window.print()">Print Graph Brief</button>
+      <button type="button" class="kg-btn" id="kgThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="kg-shell">
+    <section class="kg-hero">
+      <p class="kg-kicker">LAYMAN-FIRST KNOWLEDGE GRAPH · PROBLEMS &rarr; SOLUTIONS &rarr; RESEARCH SOTA &rarr; PATENTS &rarr; 38 STARTUPS</p>
+      <h1 class="kg-h1">Comprehensive BCI Knowledge Graph Explorer</h1>
+      <p style="margin:0;">
+        See the entire brain-computer interface world in one connected picture—no prior background needed. Click any
+        <strong>Human Problem</strong>, <strong>Solution Approach</strong>, <strong>Research SOTA Gap</strong>, or
+        <strong>Patent Layer</strong> below to trace how every piece connects to our 15 startups and 23 real-world peers.
+      </p>
+      <div class="kg-kpis" id="kg-kpis">
+        <div class="kg-kpi"><strong id="k-prob">6</strong><span>Human Problem Clusters</span></div>
+        <div class="kg-kpi"><strong id="k-sol">6</strong><span>Solution Approaches</span></div>
+        <div class="kg-kpi"><strong id="k-res">6</strong><span>Research SOTA &amp; Gaps</span></div>
+        <div class="kg-kpi"><strong id="k-pat">6</strong><span>Verified Patent Layers</span></div>
+        <div class="kg-kpi"><strong id="k-st">38</strong><span>Startups (15 Ours + 23 Peers)</span></div>
+      </div>
+    </section>
+
+    <section class="kg-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 class="kg-h2" style="margin:0;">Interactive 4-Layer Knowledge Graph (Click Any Node to Trace Its Path)</h2>
+          <p style="margin:4px 0 0;font-size:14px;color:var(--muted);">Warm rust highlights the selected node and every directly connected problem, solution, research SOTA, and patent layer.</p>
+        </div>
+        <div class="kg-filters no-print" id="kg-quick-pills"></div>
+      </div>
+      <div class="kg-svg-wrap">
+        <svg id="svg-knowledge-graph" viewBox="0 0 1120 490" role="img" aria-label="Interactive 4-column BCI Knowledge Graph linking Human Problems, Solutions, Research SOTA, and Patent Layers"></svg>
+      </div>
+    </section>
+
+    <section class="kg-card" id="kg-inspector" aria-live="polite">
+      <p style="margin:0;color:var(--muted);">Loading Knowledge Graph...</p>
+    </section>
+
+    <section class="kg-card">
+      <h2 class="kg-h2">Complete End-to-End Cluster Matrix (Plain Everyday English)</h2>
+      <p style="margin:0 0 12px;font-size:14.5px;color:var(--muted);">Every Human Problem Cluster mapped straight across to its Solution Approaches, Current Research SOTA vs. Open Gap, Patent Space, and Startups.</p>
+      <div class="kg-table-wrap">
+        <table class="kg-table">
+          <thead>
+            <tr>
+              <th>Human Problem Cluster</th>
+              <th>Solution Approaches</th>
+              <th>Research SOTA &amp; Open Gap</th>
+              <th>Patent Layers &amp; Space</th>
+              <th>Our 15 vs. Real-World Peers</th>
+            </tr>
+          </thead>
+          <tbody id="kg-matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="kg-notice" id="kg-notice">
+      <strong>Truth-in-Evidence Notice:</strong> Patent notes are engineering orientation only (never legal advice), and internal NeuroForge OS startups remain in-silico engineering and commercial planning models.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var kg = null;
+      var nodeById = {};
+      var selectedId = "prob_paralysis_speech";
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function fetchKG() {
+        return fetch("/atlas_data/knowledge_graph.json")
+          .then(function (r) { if (!r.ok) throw new Error("primary"); return r.json(); })
+          .catch(function () {
+            return fetch("atlas_data/knowledge_graph.json").then(function (r) {
+              if (!r.ok) throw new Error("static"); return r.json();
+            });
+          })
+          .catch(function () {
+            return fetch("../atlas_data/knowledge_graph.json").then(function (r) { return r.json(); });
+          });
+      }
+
+      function isStaticMode() {
+        return window.location.pathname.indexOf("BCI_KNOWLEDGE_GRAPH.html") !== -1;
+      }
+
+      function memoHref(sid) {
+        return isStaticMode() ? "memos/" + encodeURIComponent(sid) + ".html" : "/atlas/memo/" + encodeURIComponent(sid);
+      }
+
+      function deckHref(sid) {
+        return isStaticMode() ? "decks/" + encodeURIComponent(sid) + ".html" : "/atlas/decks/" + encodeURIComponent(sid);
+      }
+
+      function connectedSet(startId) {
+        var visited = {};
+        visited[startId] = true;
+        // Forward directed traversal (Problem -> Solution -> Research/Patent)
+        var fwd = {};
+        fwd[startId] = true;
+        for (var h = 0; h < 3; h++) {
+          (kg.edges || []).forEach(function (e) {
+            var sn = nodeById[e.source], tn = nodeById[e.target];
+            if (!sn || !tn || sn.layer === "startup" || tn.layer === "startup") return;
+            if (fwd[e.source]) { fwd[e.target] = true; visited[e.target] = true; }
+          });
+        }
+        // Backward directed traversal (Patent/Research -> Solution -> Problem)
+        var bwd = {};
+        bwd[startId] = true;
+        for (var k = 0; k < 3; k++) {
+          (kg.edges || []).forEach(function (e) {
+            var sn = nodeById[e.source], tn = nodeById[e.target];
+            if (!sn || !tn || sn.layer === "startup" || tn.layer === "startup") return;
+            if (bwd[e.target]) { bwd[e.source] = true; visited[e.source] = true; }
+          });
+        }
+        return visited;
+      }
+
+      function startupsForCluster(cid) {
+        var root = nodeById[cid];
+        if (!root) return [];
+        var conn = connectedSet(cid);
+        var hits = [];
+        (kg.nodes || []).forEach(function (n) {
+          if (n.layer !== "startup") return;
+          var linked = (kg.edges || []).some(function (e) {
+            if (e.source !== n.id) return false;
+            if (root.layer === "problem_cluster") return e.target === cid;
+            if (root.layer === "solution_cluster") return e.target === cid;
+            return conn[e.target] && nodeById[e.target] && nodeById[e.target].layer === "solution_cluster";
+          });
+          if (linked) hits.push(n);
+        });
+        return hits;
+      }
+
+      function renderGraph() {
+        var svg = document.getElementById("svg-knowledge-graph");
+        if (!svg || !kg) return;
+
+        var cols = [
+          { layer: "problem_cluster", title: "1. HUMAN PROBLEMS", x: 16 },
+          { layer: "solution_cluster", title: "2. SOLUTION APPROACHES", x: 296 },
+          { layer: "research_sota", title: "3. RESEARCH SOTA & GAPS", x: 576 },
+          { layer: "patent_cluster", title: "4. PATENT LAYERS", x: 856 }
+        ];
+        var boxW = 248, boxH = 56, gapY = 14, topY = 48;
+        var pos = {};
+        var conn = connectedSet(selectedId);
+        var out = [];
+
+        cols.forEach(function (c) {
+          out.push('<text x="' + (c.x + 6) + '" y="28" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--rust-dark)">' + esc(c.title) + "</text>");
+          var list = kg.nodes.filter(function (n) { return n.layer === c.layer; });
+          list.forEach(function (n, idx) {
+            var y = topY + idx * (boxH + gapY);
+            pos[n.id] = { x: c.x, y: y, cxL: c.x, cxR: c.x + boxW, cy: y + boxH / 2 };
+          });
+        });
+
+        // Edges first
+        kg.edges.forEach(function (e) {
+          var p1 = pos[e.source], p2 = pos[e.target];
+          if (!p1 || !p2) return;
+          var active = conn[e.source] && conn[e.target];
+          var x1 = p1.cxR, y1 = p1.cy, x2 = p2.cxL, y2 = p2.cy;
+          if (p1.x > p2.x) { x1 = p1.cxL; x2 = p2.cxR; }
+          var mx = (x1 + x2) / 2;
+          out.push(
+            '<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" ' +
+            'fill="none" stroke="' + (active ? "var(--rust)" : "var(--line-strong)") + '" ' +
+            'stroke-width="' + (active ? "2.4" : "1.1") + '" stroke-opacity="' + (active ? "0.95" : "0.35") + '"/>'
+          );
+        });
+
+        // Nodes
+        cols.forEach(function (c) {
+          var list = kg.nodes.filter(function (n) { return n.layer === c.layer; });
+          list.forEach(function (n) {
+            var p = pos[n.id];
+            var isSel = n.id === selectedId;
+            var isConn = !!conn[n.id];
+            var fill = isSel ? "var(--rust)" : (isConn ? "var(--paper)" : "var(--paper)");
+            var stroke = isSel ? "var(--rust)" : (isConn ? "var(--rust)" : "var(--line-strong)");
+            var textFill = isSel ? "var(--on-rust)" : "var(--ink)";
+            var subFill = isSel ? "var(--on-rust)" : "var(--muted)";
+            var sub = "";
+            if (n.layer === "research_sota") sub = n.readiness === "clinic_ready" ? "Clinic-Ready SOTA" : "Lab-Only Gap";
+            else if (n.layer === "patent_cluster") sub = "Crowd " + n.crowdedness + "/100 · Open " + n.white_space + "/100";
+            else if (n.layer === "problem_cluster") sub = "Click to trace solutions";
+            else sub = "Hardware / Software Family";
+
+            out.push('<g class="kg-node" data-kg-node="' + esc(n.id) + '" role="button" tabindex="0" opacity="' + (isConn ? "1" : "0.42") + '">');
+            out.push('<rect x="' + p.x + '" y="' + p.y + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isSel ? "2.5" : isConn ? "1.8" : "1") + '"/>');
+            out.push('<text x="' + (p.x + 12) + '" y="' + (p.y + 24) + '" font-family="var(--font-display)" font-size="13.5" font-weight="700" fill="' + textFill + '">' + esc(n.short_label) + "</text>");
+            out.push('<text x="' + (p.x + 12) + '" y="' + (p.y + 42) + '" font-family="var(--font-mono)" font-size="10.5" fill="' + subFill + '">' + esc(sub) + "</text>");
+            out.push("</g>");
+          });
+        });
+
+        svg.innerHTML = out.join("");
+        svg.querySelectorAll("[data-kg-node]").forEach(function (el) {
+          var pick = function () {
+            selectedId = el.getAttribute("data-kg-node");
+            renderAll();
+          };
+          el.addEventListener("click", pick);
+          el.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); }
+          });
+        });
+      }
+
+      function renderInspector() {
+        var box = document.getElementById("kg-inspector");
+        var n = nodeById[selectedId];
+        if (!box || !n) return;
+        var conn = connectedSet(selectedId);
+        var linkedRes = kg.nodes.filter(function (x) { return x.layer === "research_sota" && conn[x.id]; });
+        var linkedPat = kg.nodes.filter(function (x) { return x.layer === "patent_cluster" && conn[x.id]; });
+        var matchedStartups = startupsForCluster(selectedId);
+        var ours = matchedStartups.filter(function (s) { return s.cohort === "ours"; });
+        var peers = matchedStartups.filter(function (s) { return s.cohort === "peer"; });
+
+        var detailExtra = "";
+        if (n.layer === "problem_cluster") detailExtra = '<p style="margin:6px 0 0;"><strong>Why It Is Hard:</strong> ' + esc(n.why_hard_plain) + "</p>";
+        else if (n.layer === "solution_cluster") detailExtra = '<p style="margin:6px 0 0;"><strong>Key Tradeoff:</strong> ' + esc(n.tradeoff_plain) + "</p>";
+        else if (n.layer === "research_sota") detailExtra = '<p style="margin:6px 0 0;"><strong>Current SOTA:</strong> ' + esc(n.sota_plain) + '</p><p style="margin:4px 0 0;"><strong>Open Research Gap:</strong> ' + esc(n.open_gap_plain) + "</p>";
+        else if (n.layer === "patent_cluster") detailExtra = '<p style="margin:6px 0 0;"><strong>Design-Around Note:</strong> ' + esc(n.top_design_around) + "</p>";
+
+        var oursHtml = ours.map(function (s) {
+          return '<a class="kg-badge kg-badge--rust" href="' + esc(deckHref(s.startup_id)) + '">' + esc(s.title) + " (Deck &rarr;)</a>";
+        }).join("") || '<span style="font-size:13px;color:var(--muted);">None directly in this slice</span>';
+
+        var peersHtml = peers.map(function (s) {
+          return '<a class="kg-badge kg-badge--espresso" href="' + esc(memoHref(s.startup_id)) + '">' + esc(s.title) + " (Memo &rarr;)</a>";
+        }).join("") || '<span style="font-size:13px;color:var(--muted);">Open wedge — no direct peer</span>';
+
+        box.innerHTML =
+          '<div style="margin-bottom:12px;">' +
+            '<span class="kg-badge kg-badge--rust">' + esc(n.layer.replace("_", " ").toUpperCase()) + "</span>" +
+            '<h2 class="kg-h2" style="margin:4px 0 6px;">' + esc(n.title) + "</h2>" +
+            '<p style="margin:0;">' + esc(n.plain_summary || n.problem_plain || "") + "</p>" +
+            detailExtra +
+          "</div>" +
+          '<div class="kg-grid-2">' +
+            '<div class="kg-sub"><h4>Connected Research SOTA &amp; Open Gaps (' + linkedRes.length + ")</h4>" +
+              "<ul>" + linkedRes.map(function (r) {
+                return "<li><strong>" + esc(r.short_label) + "</strong> (" + (r.readiness === "clinic_ready" ? "Clinic-Ready" : "Lab-Only") + "): " + esc(r.sota_plain) + "</li>";
+              }).join("") + "</ul></div>" +
+            '<div class="kg-sub"><h4>Connected Patent Layers &amp; Open Space (' + linkedPat.length + ")</h4>" +
+              "<ul>" + linkedPat.map(function (p) {
+                return "<li><strong>" + esc(p.title) + "</strong> (Crowd " + p.crowdedness + "/100 · Open " + p.white_space + "/100 · " + p.family_count + " verified families): " + esc(p.top_design_around) + "</li>";
+              }).join("") + "</ul></div>" +
+            '<div class="kg-sub"><h4>Our NeuroForge Startups on This Path (' + ours.length + ")</h4><div>" + oursHtml + "</div></div>" +
+            '<div class="kg-sub"><h4>Real-World BCI Peers on This Path (' + peers.length + ")</h4><div>" + peersHtml + "</div></div>" +
+          "</div>";
+      }
+
+      function renderMatrixTable() {
+        var tb = document.getElementById("kg-matrix-body");
+        if (!tb || !kg) return;
+        var probs = kg.nodes.filter(function (n) { return n.layer === "problem_cluster"; });
+        tb.innerHTML = probs.map(function (p) {
+          var conn = connectedSet(p.id);
+          var sols = kg.nodes.filter(function (x) { return x.layer === "solution_cluster" && conn[x.id]; });
+          var res = kg.nodes.filter(function (x) { return x.layer === "research_sota" && conn[x.id]; });
+          var pats = kg.nodes.filter(function (x) { return x.layer === "patent_cluster" && conn[x.id]; });
+          var sts = startupsForCluster(p.id);
+          var ours = sts.filter(function (s) { return s.cohort === "ours"; }).map(function (s) { return s.title; });
+          var peers = sts.filter(function (s) { return s.cohort === "peer"; }).map(function (s) { return s.title; });
+          return "<tr>" +
+            "<td><strong>" + esc(p.short_label) + '</strong><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">' + esc(p.plain_summary) + "</div></td>" +
+            "<td>" + sols.map(function (s) { return '<div style="margin-bottom:4px;"><strong>' + esc(s.short_label) + "</strong></div>"; }).join("") + "</td>" +
+            "<td>" + res.map(function (r) { return '<div style="margin-bottom:4px;"><strong>' + esc(r.short_label) + "</strong> (" + (r.readiness === "clinic_ready" ? "Clinic-Ready" : "Lab-Only") + ")</div>"; }).join("") + "</td>" +
+            "<td>" + pats.map(function (pt) { return '<div style="margin-bottom:4px;">' + esc(pt.short_label) + " (Open " + pt.white_space + "/100)</div>"; }).join("") + "</td>" +
+            "<td><div><strong>Ours (" + ours.length + "):</strong> " + esc(ours.join(", ")) + '</div><div style="margin-top:4px;color:var(--muted);"><strong>Peers (' + peers.length + "):</strong> " + esc(peers.slice(0, 6).join(", ")) + (peers.length > 6 ? "..." : "") + "</div></td>" +
+          "</tr>";
+        }).join("");
+      }
+
+      function renderQuickPills() {
+        var wrap = document.getElementById("kg-quick-pills");
+        if (!wrap || !kg) return;
+        var probs = kg.nodes.filter(function (n) { return n.layer === "problem_cluster"; });
+        wrap.innerHTML = probs.map(function (p) {
+          return '<button type="button" class="kg-pill" data-pick-prob="' + esc(p.id) + '" aria-pressed="' + (selectedId === p.id ? "true" : "false") + '">' + esc(p.short_label) + "</button>";
+        }).join("");
+        wrap.querySelectorAll("[data-pick-prob]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            selectedId = b.getAttribute("data-pick-prob");
+            renderAll();
+          });
+        });
+      }
+
+      function renderAll() {
+        renderQuickPills();
+        renderGraph();
+        renderInspector();
+        renderMatrixTable();
+      }
+
+      var themeBtn = document.getElementById("kgThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (themeBtn) themeBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (themeBtn) themeBtn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sd_theme", next); } catch (_) {}
+        syncTheme();
+      });
+      syncTheme();
+
+      fetchKG().then(function (data) {
+        kg = data;
+        (kg.nodes || []).forEach(function (n) { nodeById[n.id] = n; });
+        document.getElementById("k-prob").textContent = String(kg.counts.problem_clusters);
+        document.getElementById("k-sol").textContent = String(kg.counts.solution_clusters);
+        document.getElementById("k-res").textContent = String(kg.counts.research_sota);
+        document.getElementById("k-pat").textContent = String(kg.counts.patent_clusters);
+        document.getElementById("k-st").textContent = String(kg.counts.startups);
+        if (kg.truth_in_evidence_notice) {
+          document.getElementById("kg-notice").innerHTML = "<strong>Truth-in-Evidence Notice:</strong> " + esc(kg.truth_in_evidence_notice);
+        }
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

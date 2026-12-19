@@ -716,6 +716,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 "regulatory_reimbursement.json",
                 "capital_ma.json",
                 "supply_chain_sites.json",
+                "knowledge_graph.json",
                 "strategy_matrix.json",
             ):
                 st_j, hdr_j, body_j = _http_get(port, f"/atlas_data/{fname}")
@@ -736,6 +737,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 assert st_bad == 404, f"GET {bad_path} expected 404, got {st_bad}"
 
             for pub_route in (
+                "/atlas/graph",
                 "/glossary",
                 "/atlas/whitepaper",
                 "/atlas/decks",
@@ -762,12 +764,12 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
             st_mt, _, body_mt = _http_get(port, "/atlas/mcp/tools")
             assert st_mt == 200, f"GET /atlas/mcp/tools expected 200, got {st_mt}"
             mt_json = json.loads(body_mt)
-            assert len(mt_json.get("tools", [])) == 8, f"Expected 8 Atlas MCP tools, got {mt_json}"
+            assert len(mt_json.get("tools", [])) == 9, f"Expected 9 Atlas MCP tools, got {mt_json}"
 
             st_mf, _, body_mf = _http_get(port, "/atlas/manifest")
             assert st_mf == 200, f"GET /atlas/manifest expected 200, got {st_mf}"
             mf_json = json.loads(body_mf)
-            assert mf_json.get("ok") is True and mf_json.get("verified_files") == 8 and mf_json.get("verified_static_memos") == 38, (
+            assert mf_json.get("ok") is True and mf_json.get("verified_files") == 9 and mf_json.get("verified_static_memos") == 38, (
                 f"GET /atlas/manifest failed integrity check: {mf_json}"
             )
 
@@ -782,7 +784,7 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     conn.close()
 
             st_rpc1, rpc_list = _http_post_json("/atlas/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-            assert st_rpc1 == 200 and len(rpc_list["result"]["tools"]) == 8, f"tools/list failed: {rpc_list}"
+            assert st_rpc1 == 200 and len(rpc_list["result"]["tools"]) == 9, f"tools/list failed: {rpc_list}"
             st_rpc2, rpc_sim = _http_post_json(
                 "/atlas/mcp",
                 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "atlas_simulate_portfolio", "arguments": {"budget_usd_m": 120}}},
@@ -803,6 +805,11 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                 {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "atlas_verify_integrity", "arguments": {}}},
             )
             assert st_rpc5 == 200 and rpc_int["result"]["structuredContent"]["ok"] is True, f"atlas_verify_integrity failed: {rpc_int}"
+            st_rpc6, rpc_kg = _http_post_json(
+                "/atlas/mcp",
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "atlas_query_knowledge_graph", "arguments": {"node_id": "prob_paralysis_speech"}}},
+            )
+            assert st_rpc6 == 200 and len(rpc_kg["result"]["structuredContent"]["connected_startups"]) >= 5, f"atlas_query_knowledge_graph failed: {rpc_kg}"
 
             st_pb, _, html_pb = _http_get(port, "/playbooks")
             assert st_pb == 200, f"GET /playbooks expected 200, got {st_pb}"

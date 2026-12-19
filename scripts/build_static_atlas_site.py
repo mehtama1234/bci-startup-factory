@@ -28,6 +28,7 @@ ATLAS_FILES = (
     "regulatory_reimbursement.json",
     "capital_ma.json",
     "supply_chain_sites.json",
+    "knowledge_graph.json",
     "strategy_matrix.json",
 )
 
