@@ -141,6 +141,7 @@ def render_memo_html(startup_id: str) -> Optional[str]:
   <link rel="stylesheet" href="/sd-kit/tokens.css" />
   <link rel="stylesheet" href="/sd-kit/fonts.css" />
   <link rel="stylesheet" href="/sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="/sd-kit/bci-sense-board.css" />
   <script>
     (function () {{
       try {{
@@ -168,25 +169,30 @@ def render_memo_html(startup_id: str) -> Optional[str]:
   </style>
 </head>
 <body>
-  <header class="memo-top no-print">
-    <div><a href="/atlas">&larr; Back to 6-Layer BCI Intelligence Atlas</a></div>
+  <header class="memo-top sd-espresso-bar no-print">
+    <div><a href="/atlas"><span class="sd-ico sm" style="-webkit-mask-image:url('/sd-kit/icons/compass.svg');mask-image:url('/sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="memo-btn" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('/sd-kit/icons/print.svg');mask-image:url('/sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
     </div>
   </header>
   <main class="memo-shell">
-    <section class="memo-card">
-      <div>
+    <section class="memo-card sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">{'OUR 15 · NEUROFORGE' if s['cohort'] == 'ours' else 'REAL-WORLD PEER'}</span>
-        <span class="memo-badge">{e(s['modality_label'])}</span>
-        <span class="memo-badge">{e(s.get('regulatory_pathway', ''))}</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">{e(s['modality_label'])}</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">{e(s.get('regulatory_pathway', ''))}</span>
       </div>
-      <h1 class="memo-h1">{e(s['name'])} &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--muted);">{e(s.get('stage_summary', ''))}</p>
+      <h1 class="memo-h1" style="color:var(--on-espresso);">{e(s['name'])} &mdash; 6-Layer Diligence Memo</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);">{e(s.get('stage_summary', ''))}</p>
+      <div class="sd-kf-grid" style="margin-bottom:0;">
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{e(str(pat.get('max_crowdedness_0_to_100')))}/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{e(str(pat.get('max_white_space_0_to_100')))}/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
+        <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{e(str(lit.get('accelerating_count', 0)))}</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Linked Science Tailwinds</div></div>
+      </div>
     </section>
 
-    <section class="memo-card">
-      <h2 class="memo-h2">1. Plain-English Business Playbook</h2>
+    <section class="memo-card" style="border-top:3px solid var(--espresso);">
+      <h2 class="memo-h2"><span class="sd-ico" style="-webkit-mask-image:url('/sd-kit/icons/document.svg');mask-image:url('/sd-kit/icons/document.svg');color:var(--rust);" aria-hidden="true"></span> 1. Plain-English Business Playbook</h2>
       <div class="memo-grid">
         <div><strong>Problem Solved:</strong><p>{e(pb.get('problem_solved', ''))}</p></div>
         <div><strong>Why It Is Hard:</strong><p>{e(pb.get('why_hard', ''))}</p></div>
