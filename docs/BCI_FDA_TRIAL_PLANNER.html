@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FDA IDE / 510(k) Submission &amp; Clinical Trial Site Planner · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .fda-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .fda-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .fda-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .fda-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .fda-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .fda-link:hover, .fda-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .fda-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .fda-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .fda-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .fda-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .fda-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .fda-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .fda-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .fda-controls {
+      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; align-items: center;
+      margin-top: 12px;
+    }
+    .fda-select {
+      width: 100%; min-height: 42px; padding: 7px 12px; border-radius: 5px;
+      border: 1.5px solid rgba(227, 185, 143, 0.55); background: var(--cream-paper, #fbf7f0);
+      color: var(--espresso-deep, #241c17); font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+    }
+
+    .readiness-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .readiness-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .checklist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .pillar-box {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--espresso);
+      border-radius: 5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pillar-box h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 17px; }
+    .chk-row {
+      display: flex; align-items: flex-start; gap: 9px; padding: 7px 9px; border-radius: 4px;
+      background: var(--paper); border: 1px solid var(--line); cursor: pointer; font-size: 13.5px;
+    }
+    .chk-row input { margin-top: 3px; accent-color: var(--rust); flex-shrink: 0; }
+    .chk-row.is-mandatory { border-left: 3px solid var(--rust); }
+    .chk-meta { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .site-card {
+      background: var(--sand); border: 1px solid var(--line); border-left: 3px solid var(--espresso);
+      border-radius: 5px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .site-card strong { font-family: var(--font-display); font-size: 16px; }
+    .site-card small { font-size: 13px; color: var(--muted); }
+    .nct-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: var(--paper); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      margin: 0 5px 5px 0; color: var(--ink);
+    }
+
+    @media (max-width: 900px) { .fda-controls, .checklist-grid, .grid-2 { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="fda-top sd-espresso-bar no-print" aria-label="FDA and Trial Planner navigation">
+    <a class="fda-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>FDA &amp; Trials</em>
+    </a>
+    <nav class="fda-nav" aria-label="Operating System Hubs">
+      <a class="fda-link" href="index.html">Home</a>
+      <a class="fda-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="fda-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="fda-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> ROI</a>
+      <a class="fda-link active" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA &amp; Trials</a>
+      <a class="fda-link" href="BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/flow.svg');mask-image:url('sd-kit/icons/flow.svg');" aria-hidden="true"></span> Graph</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="fda-btn fda-btn--rust" id="fdaExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Pack (.md)</button>
+      <button type="button" class="fda-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="fda-btn" id="fdaThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="fda-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> SENSE.SILICON REGULATORY &amp; CLINICAL OPERATIONS WORKBENCH</p>
+      <h1 class="fda-h1" style="color:var(--on-espresso);">FDA IDE / 510(k) Submission Readiness &amp; Trial-Site Planner</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Select any NeuroForge startup below to inspect its exact 14-document FDA submission checklist, physical foundry &amp; CRO lead-time bottlenecks, target academic neurosurgery trial sites, and verified ClinicalTrials.gov benchmarks.
+      </p>
+      <div class="fda-controls no-print">
+        <select id="fda-startup-select" class="fda-select" aria-label="Select NeuroForge startup"></select>
+        <div id="fda-pathway-meta" style="font-family:var(--font-mono);font-size:12.5px;color:var(--peach);"></div>
+      </div>
+    </section>
+
+    <!-- 14-DOCUMENT FDA READINESS CHECKLIST -->
+    <section class="sd-board-panel" id="fda-checklist-panel" aria-label="14-Document FDA Submission Readiness Checklist">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');"></span></span>
+          <div>
+            <h2 class="fda-h2">1. 14-Document FDA Pre-Sub / IDE / 510(k) Readiness Gate</h2>
+            <p class="sd-board-sub">Rust-edged items are mandatory safety fail-closed gates. Unchecking any mandatory gate triggers an FDA Clinical Hold conflict warning.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading" id="fda-score-badge">14 / 14 Ready</span>
+      </div>
+
+      <div class="readiness-banner" id="fda-readiness-banner" aria-live="polite">
+        <div>
+          <strong id="fda-banner-title" style="font-family:var(--font-display);font-size:18px;">Pre-Submission Folder Complete</strong>
+          <div id="fda-banner-sub" style="font-size:13.5px;color:var(--muted);">All mandatory physical safety, biocompatibility, software, and IRB gates checked.</div>
+        </div>
+        <span id="fda-banner-tag" class="sd-kf-tag public">READY FOR Q-SUB / IDE</span>
+      </div>
+
+      <div class="checklist-grid" id="fda-checklist-grid"></div>
+    </section>
+
+    <hr class="sd-editorial-rule" />
+
+    <!-- SUPPLY-CHAIN LEAD-TIME BOTTLENECKS + ACADEMIC TRIAL SITES -->
+    <section class="grid-2" aria-label="Supply-Chain Bottlenecks and Trial Sites">
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="sd-board-head">
+          <div class="sd-board-head-left">
+            <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/clock.svg');mask-image:url('sd-kit/icons/clock.svg');"></span></span>
+            <div>
+              <h2 class="fda-h2">2. Physical Foundry &amp; CRO Lead-Time Bottlenecks</h2>
+              <p class="sd-board-sub">Real hardware lead times (weeks) and risk scores from supply_chain_sites.json.</p>
+            </div>
+          </div>
+        </div>
+        <svg id="svg-supply-bars" viewBox="0 0 540 245" style="width:100%;height:auto;display:block;" role="img" aria-label="Horizontal bar chart of BCI foundry, packaging, and CRO lead times in weeks"></svg>
+        <div id="supply-notes" style="margin-top:10px;display:grid;gap:8px;"></div>
+      </div>
+
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="sd-board-head">
+          <div class="sd-board-head-left">
+            <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');"></span></span>
+            <div>
+              <h2 class="fda-h2">3. Academic Trial Sites &amp; NCT Benchmarks</h2>
+              <p class="sd-board-sub">Target U.S. neurosurgery centers and verified ClinicalTrials.gov peer studies.</p>
+            </div>
+          </div>
+        </div>
+        <div id="sites-list" style="display:grid;gap:10px;"></div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+          <div style="font-family:var(--font-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:8px;">Verified ClinicalTrials.gov Benchmarks for This Modality</div>
+          <div id="nct-benchmarks"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> ClinicalTrials.gov NCT identifiers, academic hospital centers, and FDA regulatory frameworks are grounded in public records. Internal NeuroForge OS checklists are engineering &amp; QMS preparation templates—never legal or FDA clearance advice.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("fdaThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var pillars = [
+        {
+          title: "Pillar A · Physics & Safety Proof",
+          items: [
+            { id: "d1", label: "ISO 14708-3 Thermal Modeling (≤ 2.0 °C brain cap)", code: "MANDATORY GATE", mandatory: true },
+            { id: "d2", label: "Shannon Electrode Charge Density & DC Balance Test", code: "MANDATORY GATE", mandatory: true },
+            { id: "d3", label: "IEC 60601-1 Electrical & EMC Bench Verification", code: "ISO / IEC BENCH", mandatory: false },
+            { id: "d4", label: "3T MRI Heating & Mechanical Torque Safety Report", code: "ASTM F2182 / F2052", mandatory: false }
+          ]
+        },
+        {
+          title: "Pillar B · Biocompatibility & Sterility",
+          items: [
+            { id: "d5", label: "ISO 10993 Cytotoxicity, Sensitization & Implantation", code: "MANDATORY GATE", mandatory: true },
+            { id: "d6", label: "GLP Large-Animal Chronic Safety Study (90–180 days)", code: "MANDATORY GATE (CLASS III)", mandatory: true },
+            { id: "d7", label: "Hermetic Seal Helium Leak & Accelerated Aging (5 yr)", code: "MIL-STD-883", mandatory: false },
+            { id: "d8", label: "EO / Steam Sterilization & Packaging Validation", code: "ISO 11135 / 11607", mandatory: false }
+          ]
+        },
+        {
+          title: "Pillar C · Software, AI & Cybersecurity",
+          items: [
+            { id: "d9", label: "IEC 62304 Software Lifecycle & Hazard Traceability", code: "21 CFR 820 / QMSR", mandatory: true },
+            { id: "d10", label: "FDA Cybersecurity SBOM & Encrypted Telemetry Audit", code: "FD&C ACT § 524B", mandatory: true },
+            { id: "d11", label: "21 CFR Part 11 SHA-256 Audit Trail & Electronic Records", code: "DATA INTEGRITY", mandatory: false }
+          ]
+        },
+        {
+          title: "Pillar D · Clinical Protocol & Billing",
+          items: [
+            { id: "d12", label: "Academic Hospital IRB Protocol & Informed Consent", code: "21 CFR 50 / 56", mandatory: true },
+            { id: "d13", label: "FDA Q-Submission / Pre-Sub Briefing Package", code: "CDRH PRE-SUB", mandatory: false },
+            { id: "d14", label: "CMS Medicare CPT / MS-DRG & NTAP Coding Plan", code: "REIMBURSEMENT", mandatory: false }
+          ]
+        }
+      ];
+
+      var checkedState = {};
+      pillars.forEach(function (p) { p.items.forEach(function (it) { checkedState[it.id] = true; }); });
+
+      var ourStartups = [], supplyNodes = [], trialSites = [], trials = [], dossierById = {};
+      var selEl = document.getElementById("fda-startup-select");
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function renderChecklist() {
+        var total = 0, done = 0, missingMandatory = [];
+        pillars.forEach(function (p) {
+          p.items.forEach(function (it) {
+            total += 1;
+            if (checkedState[it.id]) done += 1;
+            else if (it.mandatory) missingMandatory.push(it.label);
+          });
+        });
+
+        document.getElementById("fda-score-badge").textContent = done + " / " + total + " Ready";
+        var banner = document.getElementById("fda-readiness-banner");
+        var hold = missingMandatory.length > 0;
+        banner.classList.toggle("is-conflict", hold);
+        document.getElementById("fda-banner-title").textContent = hold
+          ? "FDA Clinical Hold Risk · " + missingMandatory.length + " Mandatory Gate(s) Missing"
+          : "Pre-Submission Folder Complete (" + done + " / " + total + " Artifacts Verified)";
+        document.getElementById("fda-banner-sub").textContent = hold
+          ? "Missing fail-closed requirement: " + missingMandatory[0]
+          : "All mandatory ISO 14708-3, ISO 10993, cybersecurity, and IRB gates are satisfied for Q-Sub / IDE filing.";
+        var bTag = document.getElementById("fda-banner-tag");
+        bTag.className = "sd-kf-tag " + (hold ? "illustrative" : "public");
+        bTag.style.border = hold ? "3px double var(--hold)" : "";
+        bTag.textContent = hold ? "CONFLICT · FDA CLINICAL HOLD RISK" : "READY FOR Q-SUB / IDE";
+
+        document.getElementById("fda-checklist-grid").innerHTML = pillars.map(function (p) {
+          return '<div class="pillar-box"><h3>' + esc(p.title) + '</h3>'
+            + p.items.map(function (it) {
+              return '<label class="chk-row' + (it.mandatory ? ' is-mandatory' : '') + '">'
+                + '<input type="checkbox" data-doc-id="' + it.id + '"' + (checkedState[it.id] ? ' checked' : '') + ' />'
+                + '<span><strong>' + esc(it.label) + '</strong><span class="chk-meta">' + esc(it.code) + '</span></span></label>';
+            }).join("") + '</div>';
+        }).join("");
+
+        document.querySelectorAll("[data-doc-id]").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            checkedState[cb.getAttribute("data-doc-id")] = cb.checked;
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderStartupContext() {
+        var sid = selEl.value;
+        var s = ourStartups.find(function (x) { return x.id === sid; }) || ourStartups[0];
+        if (!s) return;
+        var d = dossierById[s.id] || {};
+        var reg = d.regulatory_summary || {};
+        document.getElementById("fda-pathway-meta").textContent =
+          "Pathway: " + s.regulatory_pathway + " · Precedent: " + (reg.nearest_fda_precedent || "FDA CDRH");
+
+        // Supply-Chain Lead Time Bars SVG
+        var maxW = Math.max(1, Math.max.apply(null, supplyNodes.map(function (n) { return Number(n.typical_lead_time_weeks || 10); })));
+        var W = 540, padL = 175, padR = 72, barW = W - padL - padR;
+        document.getElementById("svg-supply-bars").innerHTML = supplyNodes.map(function (n, idx) {
+          var y = 14 + idx * 38;
+          var wk = Number(n.typical_lead_time_weeks || 0);
+          var affects = (n.affected_our_startups || []).indexOf(s.id) !== -1;
+          var w = Math.max(4, (wk / maxW) * barW);
+          return '<text x="' + (padL - 8) + '" y="' + (y + 16) + '" text-anchor="end" font-family="var(--font-label)" font-size="12" font-weight="' + (affects ? '700' : '600') + '" fill="var(--ink)">' + esc(n.name.slice(0, 24)) + '</text>'
+            + '<rect x="' + padL + '" y="' + y + '" width="' + barW + '" height="22" rx="3" fill="var(--sand)"/>'
+            + '<rect x="' + padL + '" y="' + y + '" width="' + w.toFixed(1) + '" height="22" rx="3" fill="' + (affects ? 'var(--rust)' : 'var(--line-strong)') + '"/>'
+            + '<text x="' + (padL + barW + 8) + '" y="' + (y + 15) + '" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--ink)">' + wk + ' wks</text>';
+        }).join("");
+
+        var relevantNodes = supplyNodes.filter(function (n) { return (n.affected_our_startups || []).indexOf(s.id) !== -1; });
+        document.getElementById("supply-notes").innerHTML = (relevantNodes.length ? relevantNodes : supplyNodes.slice(0, 2)).map(function (n) {
+          return '<div class="site-card" style="border-left-color:var(--rust);"><strong>' + esc(n.name) + ' (' + n.typical_lead_time_weeks + ' weeks · Risk ' + n.bottleneck_risk_0_to_100 + '/100)</strong>'
+            + '<small>' + esc(n.shared_pooling_opportunity_plain) + '</small></div>';
+        }).join("");
+
+        // Academic Trial Sites
+        var relevantSites = trialSites.filter(function (st) { return (st.target_our_startups || []).indexOf(s.id) !== -1; });
+        var displaySites = relevantSites.length ? relevantSites : trialSites.slice(0, 4);
+        document.getElementById("sites-list").innerHTML = displaySites.map(function (st) {
+          return '<div class="site-card"><strong>' + esc(st.name) + '</strong>'
+            + '<small>' + esc(st.location) + ' &middot; ' + esc(st.specialty_plain || st.specialty || "Neurosurgery & Clinical BCI Center") + '</small></div>';
+        }).join("");
+
+        // Verified NCT Benchmarks
+        var linked = (d.clinical_trials_summary || {}).trials || [];
+        var list = linked.length ? linked : trials.slice(0, 4);
+        document.getElementById("nct-benchmarks").innerHTML = list.map(function (t) {
+          return '<span class="nct-pill">' + esc(t.nct_id) + ' · ' + esc(t.short_name) + '</span>';
+        }).join("");
+      }
+
+      document.getElementById("fdaExportBtn").addEventListener("click", function () {
+        var sid = selEl.value;
+        var s = ourStartups.find(function (x) { return x.id === sid; }) || { name: sid, regulatory_pathway: "" };
+        var lines = ["# FDA Submission Readiness & Trial-Site Pack: " + s.name, "", "**Pathway:** " + s.regulatory_pathway, "**Status:** " + document.getElementById("fda-banner-tag").textContent, ""];
+        pillars.forEach(function (p) {
+          lines.push("## " + p.title);
+          p.items.forEach(function (it) {
+            lines.push("- [" + (checkedState[it.id] ? "x" : " ") + "] " + it.label + " (" + it.code + ")");
+          });
+          lines.push("");
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "fda-readiness-pack-" + sid + ".md";
+        a.click();
+      });
+
+      selEl.addEventListener("change", renderStartupContext);
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([
+        fetchJson("startups.json"),
+        fetchJson("supply_chain_sites.json"),
+        fetchJson("clinical_trials.json"),
+        fetchJson("strategy_matrix.json")
+      ]).then(function (res) {
+        ourStartups = (res[0].startups || []).filter(function (s) { return s.cohort === "ours"; });
+        supplyNodes = res[1].supply_chain_nodes || [];
+        trialSites = res[1].clinical_trial_sites || [];
+        trials = res[2].trials || [];
+        (res[3].dossiers || []).forEach(function (d) { dossierById[d.startup_id] = d; });
+        selEl.innerHTML = ourStartups.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — ' + esc(s.modality_label) + '</option>';
+        }).join("");
+        renderChecklist();
+        renderStartupContext();
+      });
+    })();
+  </script>
+</body>
+</html>

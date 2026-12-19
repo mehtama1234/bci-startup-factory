@@ -1198,6 +1198,32 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if rc_errs or rp_errs or rf_reqs:
                         failures.append(f"/roi errors: console={rc_errs} page={rp_errs} net={rf_reqs}")
                     ctx_r.close()
+
+                    # FDA Submission Readiness & Trial Site Planner (/fda -> docs/BCI_FDA_TRIAL_PLANNER.html)
+                    ctx_f = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_f = ctx_f.new_page()
+                    fc_errs, fp_errs, ff_reqs = [], [], []
+                    _attach_error_listeners(page_f, "/fda(1440)", fc_errs, fp_errs, ff_reqs)
+                    resp_f = page_f.goto(f"{base}/fda", wait_until="networkidle", timeout=25000)
+                    if not resp_f or resp_f.status != 200:
+                        failures.append(f"/fda HTTP {resp_f.status if resp_f else 0}")
+                    page_f.wait_for_timeout(300)
+                    fda_audit = page_f.evaluate(AUDIT_JS)
+                    if fda_audit["overflowX"]:
+                        failures.append(f"/fda 1440x900 overflow: {fda_audit['scrollWidth']} > {fda_audit['clientWidth']}")
+                    if fda_audit["greenViolations"]:
+                        failures.append(f"/fda green violations: {fda_audit['greenViolations'][:3]}")
+                    if page_f.locator('[data-doc-id]').count() != 14:
+                        failures.append(f"/fda expected 14 checklist items, got {page_f.locator('[data-doc-id]').count()}")
+                    # Uncheck mandatory safety gate d1 -> must trigger CONFLICT
+                    page_f.locator('[data-doc-id="d1"]').uncheck()
+                    if "CONFLICT" not in (page_f.locator("#fda-banner-tag").text_content() or ""):
+                        failures.append("/fda unchecking mandatory gate d1 did not trigger FDA CLINICAL HOLD CONFLICT")
+                    if page_f.locator("#svg-supply-bars rect").count() < 12:
+                        failures.append("/fda supply-chain SVG did not render all 6 bottleneck bars")
+                    if fc_errs or fp_errs or ff_reqs:
+                        failures.append(f"/fda errors: console={fc_errs} page={fp_errs} net={ff_reqs}")
+                    ctx_f.close()
                 finally:
                     browser.close()
 
