@@ -1284,6 +1284,44 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if dc_errs or dp_errs or df_reqs:
                         failures.append(f"/developer errors: console={dc_errs} page={dp_errs} net={df_reqs}")
                     ctx_d.close()
+
+                    # M&A Exit & Strategic Acquirer Matchmaker (/exits) + Offline Deal-Room .zip (/atlas/bundle.zip)
+                    ctx_e = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_e = ctx_e.new_page()
+                    ec_errs, ep_errs, ef_reqs = [], [], []
+                    _attach_error_listeners(page_e, "/exits(1440)", ec_errs, ep_errs, ef_reqs)
+                    resp_e = page_e.goto(f"{base}/exits", wait_until="networkidle", timeout=25000)
+                    if not resp_e or resp_e.status != 200:
+                        failures.append(f"/exits HTTP {resp_e.status if resp_e else 0}")
+                    page_e.wait_for_timeout(300)
+                    ex_audit = page_e.evaluate(AUDIT_JS)
+                    if ex_audit["overflowX"]:
+                        failures.append(f"/exits 1440x900 overflow: {ex_audit['scrollWidth']} > {ex_audit['clientWidth']}")
+                    if ex_audit["greenViolations"]:
+                        failures.append(f"/exits green violations: {ex_audit['greenViolations'][:3]}")
+                    if page_e.locator("#acq-list .acq-btn").count() < 6:
+                        failures.append(f"/exits expected >=6 strategic acquirers, got {page_e.locator('#acq-list .acq-btn').count()}")
+                    if page_e.locator("#comps-grid .comp-card").count() < 9:
+                        failures.append(f"/exits expected >=9 comps cards, got {page_e.locator('#comps-grid .comp-card').count()}")
+                    if ec_errs or ep_errs or ef_reqs:
+                        failures.append(f"/exits errors: console={ec_errs} page={ep_errs} net={ef_reqs}")
+                    ctx_e.close()
+
+                    # Verify live GET /atlas/bundle.zip returns a valid SHA-256 verified offline ZIP
+                    import http.client as _hc, io as _io, zipfile as _zf
+                    _conn = _hc.HTTPConnection("127.0.0.1", port, timeout=25)
+                    _conn.request("GET", "/atlas/bundle.zip")
+                    _zresp = _conn.getresponse()
+                    _zraw = _zresp.read()
+                    _conn.close()
+                    if _zresp.status != 200:
+                        failures.append(f"/atlas/bundle.zip HTTP {_zresp.status}")
+                    else:
+                        with _zf.ZipFile(_io.BytesIO(_zraw), "r") as zobj:
+                            znames = set(zobj.namelist())
+                            for req_f in ("index.html", "BCI_MA_EXIT_MATCHMAKER.html", "BUNDLE_MANIFEST.json"):
+                                if req_f not in znames:
+                                    failures.append(f"/atlas/bundle.zip missing {req_f}")
                 finally:
                     browser.close()
 

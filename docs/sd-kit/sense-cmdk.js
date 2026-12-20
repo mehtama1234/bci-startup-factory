@@ -16,6 +16,7 @@
     { group: "Flagship Workbenches", title: "Hospital CFO & Studio Capital Allocator", sub: "CMS per-case margin waterfall & 15-startup pooling simulator", href: prefix + "BCI_CAPITAL_HOSPITAL_ROI.html", badge: "ROI" },
     { group: "Flagship Workbenches", title: "FDA IDE / 510(k) & Trial Site Planner", sub: "14-document FDA gate, 6 foundry bottlenecks & NCT benchmarks", href: prefix + "BCI_FDA_TRIAL_PLANNER.html", badge: "FDA" },
     { group: "Flagship Workbenches", title: "Patent Design-Around & Science Radar", sub: "2x2 Patent Quadrant (27 families) & 30 verified papers", href: prefix + "BCI_PATENT_SCIENCE_RADAR.html", badge: "IP" },
+    { group: "Flagship Workbenches", title: "M&A Exit & Strategic Acquirer Matchmaker", sub: "6 verified medtech buyers, 9 public/private comps & exit multiple modeler", href: prefix + "BCI_MA_EXIT_MATCHMAKER.html", badge: "EXITS" },
     { group: "Flagship Workbenches", title: "Live MCP Playground, Python SDK & SHA-256", sub: "Run 9 live JSON-RPC 2.0 MCP tools & inspect dataset checksums", href: prefix + "BCI_DEVELOPER_MCP_CONSOLE.html", badge: "MCP" },
     { group: "Flagship Workbenches", title: "4-Column Plain-English Knowledge Graph", sub: "62 nodes linking Problems, Solutions, Research SOTA & Patents", href: prefix + "BCI_KNOWLEDGE_GRAPH.html", badge: "GRAPH" },
     { group: "Publications & Directories", title: "15-Chapter Plain-English White Paper", sub: "Interactive 2.0 C thermal failure simulator & patient funnel", href: prefix + "BCI_ATLAS_WHITEPAPER.html", badge: "PAPER" },

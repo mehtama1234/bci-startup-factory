@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M&amp;A Exit &amp; Strategic Acquirer Matchmaker · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .ma-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .ma-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .ma-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .ma-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .ma-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .ma-link:hover, .ma-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .ma-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+    }
+    .ma-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .ma-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .ma-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .ma-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .ma-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .ma-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .ma-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; align-items: start; }
+    .acq-list { display: grid; gap: 8px; }
+    .acq-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 5px;
+      border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink);
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .acq-btn strong { font-family: var(--font-display); font-size: 16px; }
+    .acq-btn small { font-family: var(--font-mono); font-size: 11px; opacity: 0.85; }
+    .acq-btn.is-active {
+      background: var(--espresso); color: var(--on-espresso);
+      border-color: var(--rust); box-shadow: inset 4px 0 0 var(--rust);
+    }
+
+    .acq-drawer {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .fit-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .fit-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 4px;
+      background: var(--paper); border: 1px solid var(--espresso); color: var(--ink);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .fit-chip:hover { border-color: var(--rust); color: var(--rust-dark); }
+
+    .comps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .comp-card {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--espresso);
+      border-radius: 5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .comp-card.is-public { border-top-color: var(--rust); }
+    .comp-card h3 { margin: 0; font-family: var(--font-display); font-size: 17px; }
+    .comp-cap { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--rust-dark); }
+    [data-theme="research-dark"] .comp-cap { color: var(--peach); }
+
+    .model-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+    .ma-select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+    }
+
+    @media (max-width: 920px) { .ma-grid-2, .comps-grid, .model-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="ma-top sd-espresso-bar no-print" aria-label="M and A Exit Matchmaker navigation">
+    <a class="ma-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>M&amp;A Exits</em>
+    </a>
+    <nav class="ma-nav" aria-label="Operating System Hubs">
+      <a class="ma-link" href="index.html">Home</a>
+      <a class="ma-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="ma-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="ma-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> ROI</a>
+      <a class="ma-link active" href="BCI_MA_EXIT_MATCHMAKER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> M&amp;A Exits</a>
+      <a class="ma-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="ma-btn ma-btn--rust" id="maExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export M&amp;A Brief (.md)</button>
+      <button type="button" class="ma-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="ma-btn" id="maThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="ma-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> SENSE.SILICON STRATEGIC EXIT WORKBENCH · 6 MEDTECH ACQUIRERS &amp; 9 VERIFIED COMPS</p>
+      <h1 class="ma-h1" style="color:var(--on-espresso);">Strategic M&amp;A Acquirer Matchmaker &amp; Public BCI Valuation Comps</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Most medical-device startups exit via strategic acquisition by an existing hospital sales giant—not a standalone IPO. Match all 15 NeuroForge startups against 6 verified medtech acquirers and 9 real-world BCI public &amp; private benchmarks below.
+      </p>
+    </section>
+
+    <!-- PANEL 1: INTERACTIVE STRATEGIC ACQUIRER MATCHMAKER -->
+    <section class="sd-board-panel" id="acquirer-matchmaker" aria-label="Strategic Medtech Acquirer Matchmaker">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');"></span></span>
+          <div>
+            <h2 class="ma-h2">1. Strategic Medtech Acquirer Fit Matrix (6 Verified Buyers)</h2>
+            <p class="sd-board-sub">Click any acquirer to inspect its core neurotech franchise, real historical M&amp;A benchmark, and which NeuroForge startups fit its sales channel.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public">Verified Public Benchmarks</span>
+      </div>
+      <div class="ma-grid-2">
+        <div class="acq-list" id="acq-list" role="group" aria-label="Select strategic acquirer"></div>
+        <div class="acq-drawer" id="acq-drawer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: INTERACTIVE EXIT SCENARIO MODELER -->
+    <section class="sd-board-panel" id="exit-modeler" aria-label="Illustrative Exit Scenario Modeler">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/line-chart.svg');mask-image:url('sd-kit/icons/line-chart.svg');"></span></span>
+          <div>
+            <h2 class="ma-h2">2. Illustrative Venture Exit Multiple Modeler (15 Startups)</h2>
+            <p class="sd-board-sub">Pick a startup and an exit revenue multiple (grounded in medtech M&amp;A comps) to model illustrative return on studio seed capital.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag illustrative">Illustrative Commercial Model</span>
+      </div>
+      <div class="model-grid">
+        <div style="background:var(--sand);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:12px;">
+          <div>
+            <label for="ex-startup" style="font-family:var(--font-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);display:block;margin-bottom:4px;">Select NeuroForge Startup</label>
+            <select id="ex-startup" class="ma-select" aria-label="Select NeuroForge startup for exit modeling"></select>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-label);font-size:13px;font-weight:700;">
+              <label for="ex-mult">Medtech M&amp;A Revenue Multiple:</label>
+              <strong id="ex-mult-v" style="font-family:var(--font-mono);">8.0&times; ARR</strong>
+            </div>
+            <input id="ex-mult" type="range" min="4" max="16" step="0.5" value="8" style="width:100%;accent-color:var(--rust);margin-top:5px;" />
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+              <span>4&times; (conservative)</span><span>8&times; (medtech median)</span><span>16&times; (platform premium)</span>
+            </div>
+          </div>
+        </div>
+        <div class="sd-kf-grid" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr));" id="ex-out-cards" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <hr class="sd-editorial-rule" />
+
+    <!-- PANEL 3: 9 VERIFIED PUBLIC & PRIVATE BCI VALUATION COMPS -->
+    <section class="sd-board-panel" id="comps-board" aria-label="9 Verified Public and Private BCI Comps">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');"></span></span>
+          <div>
+            <h2 class="ma-h2">3. 9 Real-World Public &amp; Private BCI Capital Benchmarks</h2>
+            <p class="sd-board-sub">Rust top-edge marks publicly listed tickers (NASDAQ / Euronext); Espresso marks private clinical-stage peers.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public">Public Evidence</span>
+      </div>
+      <div class="comps-grid" id="comps-grid"></div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> Acquirer M&amp;A benchmarks (e.g., Boston Scientific / Axonics) and peer capital rounds reflect verified public filings. Illustrative exit multiples for NeuroForge startups are planning scenarios only—never financial projections or investment advice.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("maThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var acquirers = [], comps = [], profiles = [], nameById = {};
+      var activeAcqId = "";
+      var selStartup = document.getElementById("ex-startup");
+      var slMult = document.getElementById("ex-mult");
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderAcquirers() {
+        var acq = acquirers.find(function (a) { return a.id === activeAcqId; }) || acquirers[0];
+        if (!acq) return;
+        activeAcqId = acq.id;
+        document.getElementById("acq-list").innerHTML = acquirers.map(function (a) {
+          return '<button type="button" class="acq-btn' + (a.id === acq.id ? ' is-active' : '') + '" data-acq-id="' + esc(a.id) + '">'
+            + '<strong>' + esc(a.name) + '</strong><small>' + (a.target_our_startups || []).length + ' startup fits</small></button>';
+        }).join("");
+        document.querySelectorAll("[data-acq-id]").forEach(function (b) {
+          b.addEventListener("click", function () { activeAcqId = b.getAttribute("data-acq-id"); renderAcquirers(); });
+        });
+
+        var chips = (acq.target_our_startups || []).map(function (sid) {
+          return '<a class="fit-chip" href="memos/' + encodeURIComponent(sid) + '.html">' + esc(nameById[sid] || sid) + ' &rarr;</a>';
+        }).join("");
+        document.getElementById("acq-drawer").innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+          + '<strong style="font-family:var(--font-display);font-size:21px;">' + esc(acq.name) + '</strong>'
+          + '<span class="sd-kf-tag public">Verified Strategic Buyer</span></div>'
+          + '<div style="font-size:14px;"><strong>Core Hospital Franchise:</strong> ' + esc(acq.core_franchise) + '</div>'
+          + '<div style="background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:4px;padding:10px 12px;font-size:13.5px;">'
+          + '<strong>Verified M&amp;A Benchmark:</strong> ' + esc(acq.verified_ma_benchmark) + '</div>'
+          + '<div style="font-size:14px;color:var(--muted);"><strong>What Triggers an Acquisition:</strong> ' + esc(acq.trigger_milestone_plain) + '</div>'
+          + '<div><div style="font-family:var(--font-label);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;">Matching NeuroForge Startups (Click for Memo)</div>'
+          + '<div class="fit-chips">' + chips + '</div></div>';
+      }
+
+      function renderModeler() {
+        var sid = selStartup.value;
+        var p = profiles.find(function (x) { return x.startup_id === sid; }) || profiles[0];
+        if (!p) return;
+        var mult = Number(slMult.value) || 8;
+        document.getElementById("ex-mult-v").textContent = mult.toFixed(1) + "× ARR";
+        var arr = Number(p.peak_5yr_arr_illustrative_usd_m || 25);
+        var seed = Number(p.seed_to_first_revenue_usd_m || 10);
+        var exitVal = arr * mult;
+        var moic = exitVal / Math.max(0.5, seed);
+        document.getElementById("ex-out-cards").innerHTML =
+          '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">$' + exitVal.toFixed(0) + 'M</div><span class="sd-kf-tag illustrative">Illustrative</span></div><div class="sd-kf-title">Implied M&amp;A Exit Value (' + mult.toFixed(1) + '&times; $' + arr + 'M ARR)</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + moic.toFixed(1) + '&times;</div><span class="sd-kf-tag illustrative">Capital ratio</span></div><div class="sd-kf-title">Exit Value vs. $' + seed + 'M Seed-to-Revenue Capital</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">~' + p.estimated_months_to_first_dollar + ' mo</div><span class="sd-kf-tag reading">Timeline</span></div><div class="sd-kf-title">Estimated months to first hospital revenue</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + (p.likely_strategic_acquirers || []).length + '</div><span class="sd-kf-tag reading">Buyer fit</span></div><div class="sd-kf-title">Mapped strategic medtech acquirers</div></article>';
+      }
+
+      function renderComps() {
+        document.getElementById("comps-grid").innerHTML = comps.map(function (c) {
+          var isPub = /public|nasdaq|euronext/i.test(c.market_status || "");
+          return '<article class="comp-card' + (isPub ? ' is-public' : '') + '">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+            + '<h3>' + esc(c.name) + '</h3>'
+            + '<span class="sd-kf-tag ' + (isPub ? 'public' : 'reading') + '">' + (isPub ? 'Public' : 'Private') + '</span></div>'
+            + '<div class="comp-cap">' + esc(c.headline_capital) + '</div>'
+            + '<div style="font-size:13px;color:var(--ink);">' + esc(c.valuation_or_exit_note) + '</div>'
+            + '<div style="font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;"><strong>Lesson:</strong> ' + esc(c.capital_lesson_plain) + '</div>'
+            + '</article>';
+        }).join("");
+      }
+
+      document.getElementById("maExportBtn").addEventListener("click", function () {
+        var acq = acquirers.find(function (a) { return a.id === activeAcqId; }) || acquirers[0];
+        var lines = ["# Sense.Silicon BCI Strategic M&A & Exit Brief", "", "## Selected Acquirer: " + (acq ? acq.name : ""), "- **Franchise:** " + (acq ? acq.core_franchise : ""), "- **Verified Benchmark:** " + (acq ? acq.verified_ma_benchmark : ""), "- **Matching Startups:** " + (acq ? (acq.target_our_startups || []).join(", ") : ""), ""];
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-ma-exit-brief.md";
+        a.click();
+      });
+
+      selStartup.addEventListener("change", renderModeler);
+      slMult.addEventListener("input", renderModeler);
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([fetchJson("capital_ma.json"), fetchJson("startups.json")]).then(function (res) {
+        acquirers = res[0].strategic_acquirers || [];
+        comps = res[0].public_and_private_comps || [];
+        profiles = res[0].startup_capital_profiles || [];
+        (res[1].startups || []).forEach(function (s) { nameById[s.id] = s.name; });
+        selStartup.innerHTML = profiles.map(function (p) {
+          return '<option value="' + esc(p.startup_id) + '">' + esc(nameById[p.startup_id] || p.startup_id) + ' ($' + p.seed_to_first_revenue_usd_m + 'M seed)</option>';
+        }).join("");
+        renderAcquirers();
+        renderModeler();
+        renderComps();
+      });
+    })();
+  </script>
+</body>
+</html>

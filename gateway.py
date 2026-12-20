@@ -677,6 +677,18 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, dev_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/exits", "/atlas/exits", "/BCI_MA_EXIT_MATCHMAKER.html"):
+                ma_file = FACTORY_ROOT / "docs" / "BCI_MA_EXIT_MATCHMAKER.html"
+                if ma_file.is_file():
+                    self._send_bytes(200, ma_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path == "/atlas/bundle.zip":
+                from scripts.export_deal_room_bundle import build_deal_room_zip_bytes
+                zip_bytes, _ = build_deal_room_zip_bytes()
+                self._send_bytes(200, zip_bytes, "application/zip")
+                return
+
             if method == "GET" and (path == "/atlas" or path == "/BCI_INTELLIGENCE_ATLAS.html"):
                 atlas_file = FACTORY_ROOT / "docs" / "BCI_INTELLIGENCE_ATLAS.html"
                 if atlas_file.is_file():

@@ -39,6 +39,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_kg = sub.add_parser("graph", help="Query the 4-column plain-English BCI Knowledge Graph")
     p_kg.add_argument("--node", default=None, help="Optional node ID (e.g. prob_paralysis_speech)")
 
+    p_exp = sub.add_parser("export-bundle", help="Export portable offline Sense.Silicon Deal-Room .zip bundle")
+    p_exp.add_argument("--out", default="exports/sense_silicon_bci_deal_room.zip", help="Output .zip path")
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -57,6 +60,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     elif args.cmd == "graph":
         out = client.query_knowledge_graph(node_id=args.node)
+    elif args.cmd == "export-bundle":
+        from pathlib import Path
+        from scripts.export_deal_room_bundle import build_deal_room_zip_bytes
+        raw_zip, manifest = build_deal_room_zip_bytes()
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(raw_zip)
+        out = {"ok": True, "output_path": str(out_path), "zip_bytes": len(raw_zip), "packaged_files": manifest["file_count"]}
     else:
         parser.error(f"Unknown command: {args.cmd}")
         return 2
