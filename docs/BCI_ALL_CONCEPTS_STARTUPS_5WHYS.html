@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · All 18 BCI Concepts &amp; All 38 Startups (First-Principles 5-Whys Encyclopedia)</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.58; }
+    .en-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .en-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap;
+    }
+    .en-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .en-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .en-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .en-link:hover, .en-link.active { color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach); }
+    .en-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .en-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .en-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .en-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .en-shell { max-width: 1240px; margin: 0 auto; padding: 22px 18px 76px; display: flex; flex-direction: column; gap: 24px; }
+    .en-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(27px, 3vw, 40px); line-height: 1.12; }
+    .en-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 23px; line-height: 1.2; }
+
+    .tab-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .tab-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-pill.is-active, .tab-pill:hover { background: #fbf7f0; color: #241c17; border-color: #9a4a22; }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 12px 14px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-pill {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+      background: var(--paper); color: var(--ink); font-family: var(--font-label); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .f-pill.is-active, .f-pill:hover { background: #241c17; color: #fbf7f0; border-color: #9a4a22; }
+    .f-input, .f-select {
+      min-height: 36px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border);
+      background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 13.5px;
+    }
+
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .c-card {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 3.5px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .c-kicker { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rust); }
+    .c-title { margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 1.25; }
+    .c-analogy { background: var(--sand); border-left: 3px solid var(--rust); padding: 7px 10px; border-radius: 4px; font-size: 13.5px; }
+    .c-whys { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+    .c-whys li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+    .w-tag { background: #241c17; color: #fbf7f0; font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-align: center; padding: 2px 5px; border-radius: 3px; }
+    .w-tag.root { background: #9a4a22; }
+
+    .st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .st-card {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 3.5px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .st-card.is-ours { border-top-color: #9a4a22; }
+    .st-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .st-badge {
+      padding: 2px 7px; border-radius: 4px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      background: #241c17; color: #fbf7f0;
+    }
+    .st-badge.ours { background: #9a4a22; }
+    .st-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .st-block { background: var(--sand); border: 1px solid var(--line); border-radius: 5px; padding: 9px 11px; font-size: 13.5px; }
+    .st-block strong { color: var(--rust); font-family: var(--font-label); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 2px; }
+    .st-details summary {
+      cursor: pointer; font-family: var(--font-label); font-size: 13px; font-weight: 700; color: var(--ink);
+      padding: 6px 8px; background: var(--sand); border-radius: 4px; border: 1px solid var(--line-strong);
+    }
+    .st-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .st-a {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 4px;
+      text-decoration: none; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      border: 1px solid var(--line-strong); background: var(--sand); color: var(--ink); cursor: pointer;
+    }
+    .st-a:hover { background: #241c17; color: #fbf7f0; border-color: #241c17; }
+    .st-a--rust { background: #9a4a22; color: #fbf7f0; border-color: #9a4a22; }
+
+    @media (max-width: 920px) { .concept-grid, .st-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } .st-details[open], .st-card, .c-card { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="en-top sd-espresso-bar no-print" aria-label="First-Principles Encyclopedia navigation">
+    <a class="en-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/layers.svg');mask-image:url('sd-kit/icons/layers.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>All Concepts &amp; 38 Startups</em>
+    </a>
+    <nav class="en-nav" aria-label="Primary Curriculum Navigation">
+      <a class="en-link" href="index.html">Home</a>
+      <a class="en-link" href="BCI_FIRST_PRINCIPLES_COURSE.html">Master Course</a>
+      <a class="en-link active" href="BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html">All 18 Concepts &amp; 38 Startups</a>
+      <a class="en-link" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html">SOTA White Paper</a>
+      <a class="en-link" href="decks/conference-big-picture-deck.html">Conference Deck</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="en-btn en-btn--rust" id="enExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export All (.md)</button>
+      <button type="button" class="en-btn" onclick="window.print()">Print PDF</button>
+      <button type="button" class="en-btn" id="enThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="en-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/layers.svg');mask-image:url('sd-kit/icons/layers.svg');" aria-hidden="true"></span> COMPLETE COVERAGE · 18 CORE CONCEPTS + ALL 38 STARTUPS (15 STUDIO + 23 GLOBAL PEERS)</p>
+      <h1 class="en-h1" style="color:var(--on-espresso);">Every BCI Concept &amp; Every Startup from First Principles</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:80ch;">
+        Nothing left out. Part 1 breaks down all <strong>18 fundamental engineering, biological, AI, and hospital-economics concepts</strong> with everyday analogies and 5-Whys root laws. Part 2 applies that exact same first-principles 5-Whys lens to <strong>all 38 BCI startups</strong> across all 16 modalities—with live search, patent white space, memo links, and 1-click Markdown export.
+      </p>
+      <div class="tab-row no-print">
+        <button type="button" class="tab-pill is-active" data-view="both">Show Both (18 Concepts + 38 Startups)</button>
+        <button type="button" class="tab-pill" data-view="concepts">Part 1: All 18 Concepts Only</button>
+        <button type="button" class="tab-pill" data-view="startups">Part 2: All 38 Startups Only</button>
+      </div>
+    </section>
+
+    <!-- KPI ROW -->
+    <section class="sd-kf-grid" aria-label="Coverage Metrics">
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">18</div><span class="sd-kf-tag public">All Concepts</span></div>
+        <div class="sd-kf-title">Core first-principles concepts across 6 BCI layers</div>
+        <div class="sd-kf-notes"><div><strong>Depth:</strong> 90 causal "Why?" steps written in plain everyday words</div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="kpi-startups">38</div><span class="sd-kf-tag public">All Startups</span></div>
+        <div class="sd-kf-title">15 Studio ventures + 23 global peers across 16 modalities</div>
+        <div class="sd-kf-notes"><div><strong>Includes:</strong> Problem, why hard, 5-Whys chain, IP white space &amp; memo link</div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">16</div><span class="sd-kf-tag reading">Modalities</span></div>
+        <div class="sd-kf-title">From scalp EEG &amp; ultrasound to veins, ECoG, retina &amp; spine</div>
+        <div class="sd-kf-notes"><div><strong>Grounded:</strong> Live data loaded from verified <code>atlas_data/*.json</code></div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">1-Click</div><span class="sd-kf-tag reading">Export</span></div>
+        <div class="sd-kf-title">Export any single startup 5-Whys or the full 38-startup book</div>
+        <div class="sd-kf-notes"><div><strong>Use for:</strong> Conference talks, board packets, and team onboarding</div></div>
+      </article>
+    </section>
+
+    <!-- PART 1: ALL 18 CONCEPTS -->
+    <section id="sec-concepts" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <h2 class="en-h2">Part 1 · All 18 Fundamental BCI Concepts (Deep 5-Whys)</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Filter by domain or search any concept to see how it works, why it is hard, and its 5-Whys bedrock law.</p>
+      </div>
+      <div class="filter-bar no-print">
+        <div class="filter-pills" id="concept-domains"></div>
+        <input id="concept-search" class="f-input" type="search" placeholder="Filter 18 concepts (e.g. skull, MRI, NTAP, scar)..." style="width:280px;max-width:100%;" />
+      </div>
+      <div class="concept-grid" id="concept-grid"></div>
+    </section>
+
+    <!-- PART 2: ALL 38 STARTUPS -->
+    <section id="sec-startups" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 class="en-h2">Part 2 · All 38 BCI Startups Analyzed from First Principles</h2>
+          <p style="margin:0;color:var(--muted);font-size:14px;">Every single studio venture (15) and global industry peer (23)—why their approach works, why it is hard, and their exact 5-Whys causal chain.</p>
+        </div>
+        <span class="sd-kf-tag public" id="st-showing-badge">Showing 38 / 38 Startups</span>
+      </div>
+      <div class="filter-bar no-print">
+        <div class="filter-pills" id="cohort-pills">
+          <button type="button" class="f-pill is-active" data-cohort="all">All 38 Startups</button>
+          <button type="button" class="f-pill" data-cohort="ours">Our 15 Studio Ventures</button>
+          <button type="button" class="f-pill" data-cohort="peer">23 Global Peers</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="st-mod-filter" class="f-select" aria-label="Filter startups by modality"><option value="all">All 16 Modalities</option></select>
+          <input id="st-search" class="f-input" type="search" placeholder="Search Neuralink, Synchron, SpikeLink, Spine..." style="width:240px;max-width:100%;" />
+        </div>
+      </div>
+      <div class="st-grid" id="startup-grid"></div>
+    </section>
+
+    <!-- TRUTH IN EVIDENCE -->
+    <section class="sd-board-panel" style="border-left:4px solid var(--rust);margin:0;">
+      <h2 class="en-h2">Truth-in-Evidence Notice</h2>
+      <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+        Startup profiles, regulatory pathways, patent crowdedness/white-space scores, and peer linkages are loaded directly from <code>docs/atlas_data/startups.json</code> and <code>docs/atlas_data/strategy_matrix.json</code>. Public milestones reflect <code>verified_primary_public</code> filings; studio revenue/pricing projections are <code>illustrative_commercial_models</code>.
+      </p>
+    </section>
+  </main>
+
+  <script src="sd-kit/sense-cmdk.js"></script>
+  <script>
+    (function () {
+      var CONCEPTS = [
+        { dom: "Sensing Physics", title: "1. Skull Electrical Attenuation & Volume Conduction", analogy: "Listening to a whisper through a frosted glass wall in a noisy stadium.", whys: ["Scalp EEG cannot isolate single neurons.", "Skull bone resists electricity ~80x more than brain fluid.", "Current spreads sideways across wet skin and bone.", "High-frequency spikes fade within ~0.1 mm of the cell.", "Root Law: Sharp single-cell decoding requires placing sensors inside the skull."] },
+        { dom: "Sensing Physics", title: "2. Time-Domain Optical Brain Imaging (TD-fNIRS)", analogy: "Shining a flashlight through your hand and timing which light beams went deepest.", whys: ["Standard infrared headsets mostly measure shallow scalp blood.", "Human skin and skull scatter photons in every direction.", "Time-domain picosecond laser pulses separate early shallow light from late deep-cortex light.", "Blood oxygen changes still lag real thoughts by 2–5 seconds.", "Root Law: Great for zero-surgery mood/ICU monitoring, too slow for fast cursor typing."] },
+        { dom: "Sensing Physics", title: "3. Transcranial Focused Ultrasound (tFUS & BBB)", analogy: "Using a magnifying glass to warm one tiny spot deep inside a clear block.", whys: ["Non-invasive electricity cannot reach deep brain mood or tremor centers cleanly.", "Ultrasound sound waves pass through skull bone and focus to ~2 mm spots deep inside.", "Different skull thicknesses bend sound beams unpredictably.", "CT-guided phase arrays correct beam bending for each patient's exact skull.", "Root Law: Enables zero-cut deep modulation or temporary blood-brain barrier opening for drugs."] },
+        { dom: "Bio-Materials", title: "4. Glial Scarring & Mechanical Stiffness Mismatch", analogy: "Sticking a stiff steel fork into a bowl of Jell-O that shakes 100,000 times a day.", whys: ["Rigid silicon probes lose signal quality within 6–18 months.", "Brain immune cells (microglia) wrap stiff tips in an insulating scar.", "Heartbeat and breathing shift soft brain tissue by tens of microns around a fixed needle.", "Microscopic rubbing triggers nonstop chronic inflammation.", "Root Law: Shrink probes to 4–10 micron flexible threads or rest 7-micron films on top without piercing."] },
+        { dom: "Bio-Materials", title: "5. Endovascular Stent-Electrodes (Blood-Vein Highway)", analogy: "Threading a tiny wire through a plumbing pipe instead of knocking down the wall.", whys: ["Many patients refuse open-skull brain surgery.", "Natural blood veins run right beside the brain's motor strip.", "Interventional radiologists already thread stents through neck veins every day.", "Over ~90 days, the vein wall naturally grows over the stent, locking it in place.", "Root Law: Zero craniotomy and lower surgical risk, traded for fewer channels (16–32 vs. 1,024+)."] },
+        { dom: "Bio-Materials", title: "6. Bio-Hybrid & Wireless Magnetoelectric Frontiers", analogy: "Planting tiny living wire-bridges or dust-sized wireless antennas instead of metal cables.", whys: ["Even thin metal wires eventually face fatigue and connector bulk.", "Living stem-cell neurons can form real biological synapses with host brain tissue.", "Magnetoelectric nanoparticles convert safe magnetic fields into local electric pulses without wires.", "Both face multi-year FDA safety proof for long-term cell survival or particle clearance.", "Root Law: Long-horizon Wave-3/4 platforms requiring strict biological containment proof."] },
+        { dom: "Neural Silicon", title: "7. CMOS Analog Front-End (AFE) Noise vs. Power Law", analogy: "Turning up a microphone preamp so low-volume whispers aren't drowned in static hiss.", whys: ["Brain spikes are tiny (50–100 microvolts)—smaller than ordinary electronics noise.", "Thermal electron jitter creates an unavoidable noise floor inside every transistor.", "Cutting amplifier current to save battery raises input-referred noise by 1/sqrt(power).", "Above 4.0 uVrms of chip hiss, faint neuron spikes vanish.", "Root Law: Each channel needs ~7–10 uW of carefully biased analog CMOS to hear cleanly."] },
+        { dom: "Neural Silicon", title: "8. ISO 14708-3 2.0 °C Brain-Heat Ceiling", analogy: "A smartphone runs at 5,000 mW in your pocket; a brain chip must stay under 35 mW.", whys: ["Every milliwatt of silicon power turns directly into heat inside the skull.", "Brain proteins and blood-brain barrier cells stress when held > 2.0 °C above 37 °C.", "ISO 14708-3 legally caps any implanted surface rise at 2.0 °C.", "Cranium heat dissipation limits coin-sized implants to roughly 30–40 mW total.", "Root Law: Mandatory hardware thermal watchdog shuts power off independently if die rises > 1.8 °C."] },
+        { dom: "Neural Silicon", title: "9. On-Chip Spike Compression (18x Radio Reduction)", analogy: "Sending a 10-word text message instead of streaming raw 4K video over a tiny battery.", whys: ["1,024 channels sampled at 20 kHz generate ~205 Mbps of raw electrical data.", "Sending 205 Mbps through skin burns ~94 mW in the radio alone—violating the 2.0 °C wall.", "95% of raw brain recordings are quiet background between brief neuron spikes.", "Detecting threshold crossings on the 65 nm chip cuts radio traffic by ~18x (to ~11 Mbps).", "Root Law: On-chip DSP compression is mandatory for wireless high-channel implants."] },
+        { dom: "Stimulation", title: "10. Charge-Balanced Biphasic Pulses & Shannon Limit", analogy: "Pushing a swing forward and pulling it back identically so it never tips over.", whys: ["Writing sensations back to the brain injects real electrical current into salty tissue.", "Unbalanced DC charge splits water into gas bubbles and shifts tissue pH.", "Metal tips corrode into toxic salts and damage nearby neurons.", "An exact opposite recovery pulse (+Q = -Q) returns net DC charge to 0.00 uC.", "Root Law: Every pulse must stay strictly charge-balanced and below Shannon k <= 1.5."] },
+        { dom: "Stimulation", title: "11. Closed-Loop Artifact Blanking (Sense + Stim)", analogy: "Trying to hear a pin drop a millisecond after firing a cannon next to the microphone.", whys: ["Closed-loop devices (epilepsy, tremor, touch) must both listen and stimulate.", "A stimulation pulse is 10,000x louder than a neuron's electrical whisper.", "That giant pulse blinds the sensitive recording amplifier for tens of milliseconds.", "Fast hardware blanking switches disconnect and rapidly settle the amplifier after each pulse.", "Root Law: Sub-millisecond amplifier recovery unlocks real-time closed-loop brain control."] },
+        { dom: "Stimulation", title: "12. Directional DBS, Spinal Bridges & Retinal/Vagus", analogy: "Using a focused spotlight instead of a floodlight so you only hit the target nerve.", whys: ["Round macro-electrodes spill current into neighboring brain areas, causing side effects.", "Segmented directional leads steer current toward the exact motor or nerve bundle.", "Spinal bridges read motor intent in the brain and relay timed pulses below a spinal injury.", "Retinal and vagus interfaces target peripheral/sensory nerves with lower surgical risk.", "Root Law: Spatial current steering doubles clinical benefit while halving unwanted side effects."] },
+        { dom: "AI & Reliability", title: "13. 365-Day Chronic Drift & 150 ms Human Feel Loop", analogy: "Auto-tuning a guitar silently while you play so it never goes out of key.", whys: ["Static brain AI models lose accuracy within weeks of implantation.", "Microscopic brain shift moves which neurons sit near each electrode.", "Home patients abandon devices that force 30-minute daily recalibration chores.", "Pre-trained foundation decoders adapt silently in the background during normal typing.", "Root Law: Must run under 150 ms end-to-end with an FDA PCCP plan allowing safe AI updates."] },
+        { dom: "AI & Reliability", title: "14. Hermetic Titanium vs. Polymer Seals at 37 °C", analogy: "A wristwatch rated for rain fails at the bottom of a warm saltwater ocean.", whys: ["Promising university implants often short out within months inside living tissue.", "Warm 37 °C salty fluid diffuses slowly through ordinary epoxy and polymer coatings.", "Even microscopic moisture corrodes nanometer-scale CMOS silicon wires.", "Laser-welded titanium cans with ceramic feedthroughs achieve > 97% 5-year survival.", "Root Law: Helium-leak-tested hermetic packaging is non-negotiable for multi-year implants."] },
+        { dom: "AI & Reliability", title: "15. 3T MRI RF-Heating & FDA Section 524B Security", analogy: "Keeping metal forks out of a microwave and locking your front door by law.", whys: ["Patients inevitably need hospital MRI scans for strokes, backs, or knees.", "Long unshielded implant wires act like antennas inside 3-Tesla MRI fields and burn tissue.", "RF choke filters and short cranial leads keep MRI tip heating safely bounded.", "Meanwhile, FDA Section 524B makes SBOM, signed firmware, and encrypted RF mandatory.", "Root Law: Missing MRI safety or 524B cybersecurity triggers instant FDA Refuse-to-Accept."] },
+        { dom: "Clinical & Payer", title: "16. FDA 510(k) vs. De Novo vs. Class III IDE/PMA", analogy: "A 18-month highway on-ramp versus a 7-year mountain tunnel.", whys: ["Not every brain device takes 7 years to reach patients.", "Non-invasive or 30-day acute devices with a predicate clear FDA 510(k) in 14–22 months.", "First-of-a-kind moderate-risk tools use De Novo (~34–48 months).", "Permanent brain implants require Class III IDE human trials then PMA (60–84 months).", "Root Law: Smart studios use fast 510(k) wedges to fund long Class III PMA trials."] },
+        { dom: "Clinical & Payer", title: "17. 120-Minute Surgical OR Block & Explant Escrow", analogy: "A restaurant table that takes 5 hours to turn bankrupts the kitchen.", whys: ["Neurosurgery operating rooms cost ~$150+ per minute and run on tight daily schedules.", "If an implant takes 4 hours to set up, surgeons refuse to adopt it.", "Hospital ethics boards (IRBs) also fear startups going bankrupt and stranding patients.", "Pre-funded explant escrow reserves guarantee safe removal if ever needed.", "Root Law: Design for sub-120-minute OR workflow and pre-fund patient explant safety."] },
+        { dom: "Clinical & Payer", title: "18. CMS MS-DRG Bundles, CPT Codes & NTAP/TPT", analogy: "Even a life-saving car won't sell if the dealership loses $40,000 on every sale.", whys: ["FDA approval lets you sell, but Medicare (CMS) decides if hospitals get paid back.", "Hospitals receive a fixed bundle (MS-DRG) per inpatient surgery.", "If your implant + OR cost exceeds the bundle, the hospital CFO vetoes purchasing.", "CMS NTAP (65% add-on) or HOPPS TPT pass-through reimburses excess breakthrough cost.", "Root Law: Prove positive hospital margin + <= $150k/QALY health economics before launch."] }
+      ];
+
+      var MODALITY_5WHYS = {
+        intracortical: [
+          "Why place hair-thin sensors directly inside brain tissue?",
+          "Because skull bone smears microvolt spikes ~80x; only inside-tissue tips hear single neurons.",
+          "Why is keeping signals stable for 5+ years so hard?",
+          "Heartbeat micro-motion causes stiff probes to rub soft brain tissue and form glial scars, while wireless chips hit the 2.0 C heat wall.",
+          "Root Law: Combine flexible micro-threads, 18x on-chip spike compression (< 35 mW), self-recalibrating decoders, and CMS NTAP hospital coverage."
+        ],
+        ecog: [
+          "Why lay a thin flexible film on the brain surface instead of piercing tissue?",
+          "Because resting on top avoids slicing blood vessels and minimizes chronic glial scarring.",
+          "Why can surface ECoG reach commercial hospital cash years faster than deep threads?",
+          "Because a 30-day surgical mapping version clears FDA 510(k) (~18 mo) and bills existing intra-op CPT 95829 immediately.",
+          "Root Law: Use the 30-day acute 510(k) surgical wedge to fund long-term chronic PMA speech/motor restoration."
+        ],
+        endovascular: [
+          "Why thread a stent-electrode through a neck vein instead of opening the skull?",
+          "Because millions of stroke and paralysis patients avoid open-skull craniotomy.",
+          "Why is signal bandwidth lower than deep intracortical arrays?",
+          "Because vessel geometry limits electrode count (16–32 contacts) sitting inside the vein wall.",
+          "Root Law: Optimize for ultra-reliable everyday digital switches, clicks, and home independence via standard cath-lab workflow."
+        ],
+        rapid_icu_eeg: [
+          "Why build a 5-minute bedside EEG headband for hospital ICUs?",
+          "Because silent non-convulsive seizures cause permanent brain injury while patients wait 4–12 hours for a traditional EEG tech.",
+          "Why does this wedge scale rapidly across US hospitals?",
+          "Because it requires zero surgery, clears FDA 510(k), bills existing CPT 95700, and earns CMS NTAP add-on payments.",
+          "Root Law: Immediate clinical urgency + existing Medicare billing rails = fastest commercial BCI cash flow."
+        ],
+        noninvasive_eeg: [
+          "Why build non-invasive scalp interfaces despite skull signal blur?",
+          "Because zero surgery opens massive home, rehab, and assistive markets at consumer-friendly cost.",
+          "Why do most generic EEG headsets fail commercially?",
+          "Because dry electrodes suffer motion artifacts and weak clinical billing codes.",
+          "Root Law: Pair high-SNR signal processing with a concrete clinical indication or reimbursed rehab workflow."
+        ],
+        "td-fnirs": [
+          "Why use picosecond laser light instead of electrical scalp sensors?",
+          "Because time-domain optical photons separate deep cortical blood-oxygen changes from shallow scalp noise.",
+          "Why can't optical imaging drive millisecond cursor clicks?",
+          "Because blood-flow (hemodynamic) responses naturally lag neural firing by 2–5 seconds.",
+          "Root Law: Target precision psychiatry, ICU perfusion, and cognitive biomarker measurement where 2-second latency is ideal."
+        ],
+        tfus: [
+          "Why focus ultrasound waves through an intact skull?",
+          "Because sound waves can reach millimeter-scale deep brain structures (mood, pain, tremor) with zero cuts.",
+          "Why is skull variability the core engineering challenge?",
+          "Every person's skull thickness bends and absorbs acoustic energy differently.",
+          "Root Law: Pair patient-specific skull phase correction with thermal safety monitoring for non-invasive deep neuromodulation."
+        ],
+        bbb_fus: [
+          "Why use focused ultrasound with microbubbles to temporarily open the blood-brain barrier?",
+          "Because 98% of brain drugs cannot cross the tight blood-brain barrier on their own.",
+          "Why must acoustic pressure be controlled with extreme precision?",
+          "Too little pressure fails to open the barrier; too much causes micro-hemorrhages.",
+          "Root Law: Real-time cavitation feedback turns focused ultrasound into a repeatable precision drug-delivery platform."
+        ],
+        cmos_afe: [
+          "Why build dedicated low-power neural ASIC chips instead of using off-the-shelf electronics?",
+          "Because standard chips burn hundreds of milliwatts and violate the 2.0 C brain-heat safety limit.",
+          "Why is selling OEM neural silicon a high-margin picks-and-shovels wedge?",
+          "Because every implant startup needs sub-4 uVrms amplifiers and 18x on-chip compression without spending $15M+ reinventing silicon.",
+          "Root Law: Shared 65 nm / 180 nm neural ASICs compress tape-out risk across the entire BCI industry."
+        ],
+        closed_loop_rns: [
+          "Why stimulate only when a seizure or symptom starts instead of running nonstop?",
+          "Because responsive closed-loop therapy saves battery, cuts side effects, and adapts to real brain state.",
+          "Why is sensing during stimulation technically difficult?",
+          "Stimulation pulses are 10,000x louder than brain signals and blind recording amplifiers.",
+          "Root Law: Microsecond artifact blanking + charge-balanced biphasic pulses prove commercial closed-loop neuromodulation."
+        ],
+        directional_dbs: [
+          "Why segment deep-brain leads into directional contacts?",
+          "Because round leads spill electricity into nearby pathways, causing speech or muscle side effects.",
+          "Why is automated programming critical for clinic adoption?",
+          "Neurologists lack time to manually test hundreds of contact combinations per patient.",
+          "Root Law: Local-field-potential sensing + automated directional steering expands DBS to more hospitals."
+        ],
+        spinal_bci: [
+          "Why bridge brain motor intent directly to epidural spinal stimulation?",
+          "Because spinal cord injuries break the cable while both the brain and lower spinal circuits stay alive.",
+          "Why must brain-to-spine latency stay strictly under 150 ms?",
+          "Walking and balance fail immediately if leg muscle activation lags conscious step intent.",
+          "Root Law: Tight closed-loop cortical-to-spinal timing restores natural voluntary gait and rehabilitation."
+        ],
+        retinal: [
+          "Why stimulate the retina or visual cortex directly for blind patients?",
+          "Because photoreceptor degeneration destroys eye sensors while downstream visual neurons remain alive.",
+          "Why is restoring sharp vision harder than restoring cursor clicks?",
+          "Visual perception requires high-density, safe, charge-balanced pixel stimulation without cross-talk.",
+          "Root Law: Micro-photovoltaic or high-density charge-safe arrays restore functional reading and mobility."
+        ],
+        bioelectronic_vns: [
+          "Why target the vagus nerve in the neck instead of the brain itself?",
+          "Because the vagus nerve is a major highway to immune, stroke-rehab, and autonomic circuits with simpler outpatient surgery.",
+          "Why does precision nerve-fiber selectivity matter?",
+          "Unselective stimulation triggers voice hoarseness or heart-rate side effects.",
+          "Root Law: Closed-loop nerve-selective pulses unlock reimbursed outpatient stroke and inflammatory therapy."
+        ],
+        wireless_me: [
+          "Why use millimeter-scale wireless magnetoelectric implants without leads?",
+          "Because traditional wired leads break, migrate, and require bulky chest battery pockets.",
+          "Why is energy coupling efficiency the key physical hurdle?",
+          "Tiny untethered receivers must harvest enough clean magnetic energy through skull/tissue safely.",
+          "Root Law: Leadless millimeter-scale receivers eliminate wire-fracture failures and simplify minimally invasive delivery."
+        ],
+        biohybrid: [
+          "Why combine living engineered neurons with a micro-electronic scaffold?",
+          "Because living axons grow natural biological synapses into host cortex instead of triggering metal-scar walls.",
+          "Why is manufacturing and regulatory approval the main hurdle?",
+          "Living cell-device hybrids require both sterile biologics manufacturing and Class III device safety proof.",
+          "Root Law: Biological integration promises ultra-high chronic channel density once GMP cell-device durability is proven."
+        ]
+      };
+
+      var activeDomain = "All";
+      var activeCohort = "all";
+      var allStartups = [];
+      var dossierMap = {};
+
+      // Render domain filter pills
+      var domains = ["All"].concat(Array.from(new Set(CONCEPTS.map(function (c) { return c.dom; }))));
+      var domEl = document.getElementById("concept-domains");
+      domEl.innerHTML = domains.map(function (d, i) {
+        return '<button type="button" class="f-pill' + (i === 0 ? ' is-active' : '') + '" data-dom="' + d + '">' + d + '</button>';
+      }).join("");
+
+      function renderConcepts() {
+        var q = (document.getElementById("concept-search").value || "").trim().toLowerCase();
+        var list = CONCEPTS.filter(function (c) {
+          if (activeDomain !== "All" && c.dom !== activeDomain) return false;
+          if (!q) return true;
+          return (c.title + " " + c.dom + " " + c.analogy + " " + c.whys.join(" ")).toLowerCase().indexOf(q) !== -1;
+        });
+        document.getElementById("concept-grid").innerHTML = list.map(function (c) {
+          var whysHtml = c.whys.map(function (w, idx) {
+            var isRoot = idx === c.whys.length - 1;
+            return '<li><span class="w-tag' + (isRoot ? ' root' : '') + '">' + (isRoot ? 'ROOT' : 'WHY #' + (idx + 1)) + '</span><span>' + w + '</span></li>';
+          }).join("");
+          return '<article class="c-card">'
+            + '<div class="c-kicker">' + c.dom + '</div>'
+            + '<h3 class="c-title">' + c.title + '</h3>'
+            + '<div class="c-analogy"><strong>Everyday Picture:</strong> ' + c.analogy + '</div>'
+            + '<ul class="c-whys">' + whysHtml + '</ul>'
+            + '</article>';
+        }).join("") || '<p style="color:var(--muted);">No matching concepts.</p>';
+      }
+
+      function renderStartups() {
+        var modF = document.getElementById("st-mod-filter").value;
+        var q = (document.getElementById("st-search").value || "").trim().toLowerCase();
+        var list = allStartups.filter(function (s) {
+          if (activeCohort !== "all" && s.cohort !== activeCohort) return false;
+          if (modF !== "all" && s.modality !== modF) return false;
+          if (!q) return true;
+          var pb = s.playbook || {};
+          var hay = [s.name, s.id, s.modality_label, s.modality, s.regulatory_pathway, pb.problem_solved, pb.why_hard, pb.unique_value].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+        document.getElementById("st-showing-badge").textContent = "Showing " + list.length + " / " + allStartups.length + " Startups";
+
+        document.getElementById("startup-grid").innerHTML = list.map(function (s) {
+          var pb = s.playbook || {};
+          var dos = dossierMap[s.id] || {};
+          var ip = dos.patent_summary || {};
+          var whys = MODALITY_5WHYS[s.modality] || MODALITY_5WHYS.intracortical;
+          var isOurs = s.cohort === "ours";
+          var whysHtml = whys.map(function (w, idx) {
+            var isRoot = idx === whys.length - 1;
+            return '<li><span class="w-tag' + (isRoot ? ' root' : '') + '">' + (isRoot ? 'ROOT' : 'WHY #' + (idx + 1)) + '</span><span>' + w + '</span></li>';
+          }).join("");
+
+          return '<article class="st-card' + (isOurs ? ' is-ours' : '') + '" data-sid="' + s.id + '">'
+            + '<div class="st-head">'
+            + '<div><h3 class="c-title" style="margin:0;">' + s.name + '</h3>'
+            + '<div class="st-meta">' + (s.modality_label || s.modality) + ' &middot; ' + (s.regulatory_pathway || "FDA Track") + '</div></div>'
+            + '<span class="st-badge' + (isOurs ? ' ours' : '') + '">' + (isOurs ? 'OUR STUDIO' : 'GLOBAL PEER') + '</span>'
+            + '</div>'
+            + '<div class="st-block"><strong>Plain-English Problem Solved</strong>' + (pb.problem_solved || "Targeted neural interface clinical indication.") + '</div>'
+            + '<div class="st-block"><strong>Why It Is Hard (First-Principles Bottleneck)</strong>' + (pb.why_hard || "Must balance signal resolution, chronic safety, and hospital economics.") + '</div>'
+            + '<div class="st-block"><strong>Unique Mechanism &amp; Buyer</strong>' + (pb.unique_value || "") + (pb.target_buyer ? ' <br/><span style="color:var(--muted);font-family:var(--font-mono);font-size:11.5px;">Buyer: ' + pb.target_buyer + '</span>' : '') + '</div>'
+            + '<details class="st-details"><summary>Open 5-Whys First-Principles Chain (' + (s.modality_label || s.modality) + ')' + (ip.max_white_space_0_to_100 ? ' &middot; IP White Space ' + ip.max_white_space_0_to_100 + '/100' : '') + '</summary>'
+            + '<ul class="c-whys" style="margin-top:8px;">' + whysHtml + '</ul>'
+            + '</details>'
+            + '<div class="st-actions no-print">'
+            + '<a class="st-a st-a--rust" href="memos/' + s.id + '.html">Diligence Memo &rarr;</a>'
+            + (isOurs ? '<a class="st-a" href="decks/' + s.id + '-deck.html">Keynote Deck &rarr;</a>' : '')
+            + '<button type="button" class="st-a" data-export-st="' + s.id + '">Export 5-Whys (.md)</button>'
+            + '</div>'
+            + '</article>';
+        }).join("") || '<p style="color:var(--muted);">No matching startups found.</p>';
+      }
+
+      // View Tabs
+      document.querySelectorAll("[data-view]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-view]").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          var v = btn.getAttribute("data-view");
+          document.getElementById("sec-concepts").style.display = (v === "both" || v === "concepts") ? "flex" : "none";
+          document.getElementById("sec-startups").style.display = (v === "both" || v === "startups") ? "flex" : "none";
+        });
+      });
+
+      domEl.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-dom]");
+        if (!b) return;
+        domEl.querySelectorAll(".f-pill").forEach(function (x) { x.classList.remove("is-active"); });
+        b.classList.add("is-active");
+        activeDomain = b.getAttribute("data-dom");
+        renderConcepts();
+      });
+
+      document.getElementById("cohort-pills").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-cohort]");
+        if (!b) return;
+        document.querySelectorAll("#cohort-pills .f-pill").forEach(function (x) { x.classList.remove("is-active"); });
+        b.classList.add("is-active");
+        activeCohort = b.getAttribute("data-cohort");
+        renderStartups();
+      });
+
+      document.getElementById("concept-search").addEventListener("input", renderConcepts);
+      document.getElementById("st-mod-filter").addEventListener("change", renderStartups);
+      document.getElementById("st-search").addEventListener("input", renderStartups);
+
+      // Single startup 5-Whys export
+      document.getElementById("startup-grid").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-export-st]");
+        if (!b) return;
+        var sid = b.getAttribute("data-export-st");
+        var s = allStartups.find(function (x) { return x.id === sid; });
+        if (!s) return;
+        var pb = s.playbook || {};
+        var whys = MODALITY_5WHYS[s.modality] || MODALITY_5WHYS.intracortical;
+        var md = [
+          "# " + s.name + " — First-Principles 5-Whys Analysis",
+          "",
+          "- **Cohort:** " + (s.cohort === "ours" ? "Our Studio Venture" : "Global Industry Peer"),
+          "- **Modality:** " + (s.modality_label || s.modality),
+          "- **Regulatory Path:** " + (s.regulatory_pathway || "FDA Track"),
+          "- **Problem Solved:** " + (pb.problem_solved || ""),
+          "- **Why It Is Hard:** " + (pb.why_hard || ""),
+          "- **Unique Mechanism:** " + (pb.unique_value || ""),
+          "- **Target Buyer:** " + (pb.target_buyer || ""),
+          "",
+          "## Deep 5-Whys Root-Cause Chain"
+        ].concat(whys.map(function (w, i) { return (i + 1) + ". " + w; })).join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = s.id + "-5whys.md"; a.click();
+      });
+
+      // Full Export All (.md)
+      document.getElementById("enExportBtn").addEventListener("click", function () {
+        var lines = ["# Sense.Silicon Complete First-Principles BCI Encyclopedia (18 Concepts + " + allStartups.length + " Startups)", ""];
+        lines.push("## Part 1: All 18 Core Concepts");
+        CONCEPTS.forEach(function (c) {
+          lines.push("### " + c.title + " (" + c.dom + ")");
+          lines.push("- **Everyday Picture:** " + c.analogy);
+          c.whys.forEach(function (w, i) { lines.push((i + 1) + ". " + w); });
+          lines.push("");
+        });
+        lines.push("## Part 2: All " + allStartups.length + " Startups");
+        allStartups.forEach(function (s) {
+          var pb = s.playbook || {};
+          lines.push("### " + s.name + " [" + s.cohort.toUpperCase() + " · " + (s.modality_label || s.modality) + "]");
+          lines.push("- **Problem:** " + (pb.problem_solved || ""));
+          lines.push("- **Why Hard:** " + (pb.why_hard || ""));
+          lines.push("- **Unique Value:** " + (pb.unique_value || ""));
+          lines.push("");
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sense-silicon-all-concepts-38-startups-5whys.md"; a.click();
+      });
+
+      var tBtn = document.getElementById("enThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+
+      renderConcepts();
+      Promise.all([
+        fetch("atlas_data/startups.json").then(function (r) { return r.ok ? r.json() : { startups: [] }; }),
+        fetch("atlas_data/strategy_matrix.json").then(function (r) { return r.ok ? r.json() : { dossiers: [] }; })
+      ]).then(function (res) {
+        allStartups = (res[0] && res[0].startups) ? res[0].startups : [];
+        ((res[1] && res[1].dossiers) || []).forEach(function (d) { dossierMap[d.startup_id] = d; });
+        document.getElementById("kpi-startups").textContent = String(allStartups.length);
+        var modSel = document.getElementById("st-mod-filter");
+        var mods = Array.from(new Set(allStartups.map(function (s) { return s.modality; }))).sort();
+        modSel.innerHTML = '<option value="all">All ' + mods.length + ' Modalities</option>' + mods.map(function (m) {
+          var lbl = (allStartups.find(function (s) { return s.modality === m; }) || {}).modality_label || m;
+          return '<option value="' + m + '">' + lbl + '</option>';
+        }).join("");
+        renderStartups();
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>
