@@ -379,6 +379,70 @@
         }).join("") || '<p style="color:var(--muted);">No matching principles.</p>';
       }
 
+      var PLAIN_MODALITY = {
+        intracortical: "Thin wires placed inside brain tissue",
+        ecog: "Thin flexible sheet resting on top of the brain",
+        endovascular: "Sensor placed inside a brain blood vein",
+        rapid_icu_eeg: "5-minute outside-the-head hospital seizure headband",
+        noninvasive_eeg: "Outside-the-head electrical sensor",
+        "td-fnirs": "Timed light pulses measuring brain blood oxygen",
+        tfus: "Focused sound waves aimed through skull bone",
+        bbb_fus: "Focused sound waves opening brain blood vessels for medicine",
+        cmos_afe: "Custom low-power brain recording chip",
+        closed_loop_rns: "Implant that listens for seizures and sends a calming pulse",
+        directional_dbs: "Deep-brain wire that aims electricity to one side",
+        spinal_bci: "Brain-to-spine bridge for voluntary leg movement",
+        retinal: "Eye or vision-brain implant for blind patients",
+        bioelectronic_vns: "Neck-nerve stimulator for stroke recovery and immune care",
+        wireless_me: "Grain-sized wireless implant with no long cables",
+        biohybrid: "Living lab-grown nerve cells on a tiny chip"
+      };
+
+      function plainPath(raw) {
+        var t = (raw || "").toLowerCase();
+        if (t.indexOf("cber") !== -1 || t.indexOf("combination") !== -1) return "Living-cell + hardware implant (joint drug & device human trials)";
+        if (t.indexOf("pma") !== -1 || t.indexOf("class iii") !== -1) return "Permanent high-risk implant (5 to 7 years of human safety trials)";
+        if (t.indexOf("de novo") !== -1) return "New medium-risk medical tool (3 to 4 years of safety review)";
+        if (t.indexOf("510(k)") !== -1) return "Lower-risk medical tool (1 to 2 years of safety review)";
+        if (t.indexOf("oem") !== -1 || t.indexOf("supplier") !== -1 || t.indexOf("component") !== -1) return "Core chip or component supplied to medical device makers";
+        return "Medical safety review path";
+      }
+
+      function plainText(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/\b21 CFR 812\b/gi, "US human-trial safety rules")
+          .replace(/\bFDA IDE\b/gi, "government human-trial")
+          .replace(/\bFDA 510\(k\)\b/gi, "1-to-2-year US safety review")
+          .replace(/\b510\(k\)\b/gi, "1-to-2-year US safety review")
+          .replace(/\bClass III PMA\b/gi, "full multi-year permanent-implant approval")
+          .replace(/\bPMA\b/g, "permanent-implant approval")
+          .replace(/\bIDE\b/g, "human safety trial")
+          .replace(/\bDe Novo\b/gi, "medium-risk new-device review")
+          .replace(/\bNDT3 neural decoder\b/gi, "self-updating brain-reading software")
+          .replace(/\bNDT3\b/g, "self-updating brain-reading software")
+          .replace(/\bShannon safety limits\b/gi, "safe electric-charge limits")
+          .replace(/\bShannon\b/g, "safe electric-charge")
+          .replace(/\bacoustic mechanical index\b/gi, "safe sound-pressure")
+          .replace(/\bTD-fNIRS\b/gi, "timed light brain-oxygen sensing")
+          .replace(/\btFUS\b/g, "focused sound waves through skull bone")
+          .replace(/\bECoG\b/g, "brain-surface sheet")
+          .replace(/\bEEG\b/g, "outside-the-head brain sensor")
+          .replace(/\bCMS NTAP\b/gi, "extra Medicare hospital payment")
+          .replace(/\bNTAP\b/g, "extra Medicare hospital payment")
+          .replace(/\bMS-DRG\b/gi, "fixed Medicare surgery payment")
+          .replace(/\bCPT\b/g, "hospital billing code")
+          .replace(/\bCMOS AFE\b/gi, "low-power brain recording chip")
+          .replace(/\bCMOS\b/g, "low-power silicon")
+          .replace(/\bASIC\b/g, "custom brain chip")
+          .replace(/\bPCCP\b/g, "pre-approved software update rules")
+          .replace(/\bSBOM\b/g, "software parts list")
+          .replace(/\bhermetic\b/gi, "watertight")
+          .replace(/\bintracortical\b/gi, "inside-the-brain")
+          .replace(/\bendovascular\b/gi, "inside-a-blood-vein")
+          .replace(/\bglial\b/gi, "scar");
+      }
+
       function renderStartups() {
         var modF = document.getElementById("st-mod-filter").value;
         var q = (document.getElementById("st-search").value || "").trim().toLowerCase();
@@ -387,7 +451,7 @@
           if (modF !== "all" && s.modality !== modF) return false;
           if (!q) return true;
           var pb = s.playbook || {};
-          var hay = [s.name, s.id, s.modality_label, s.modality, s.regulatory_pathway, pb.problem_solved, pb.why_hard, pb.unique_value].join(" ").toLowerCase();
+          var hay = [s.name, s.id, PLAIN_MODALITY[s.modality] || "", s.modality_label, s.modality, s.regulatory_pathway, pb.problem_solved, pb.why_hard, pb.unique_value].join(" ").toLowerCase();
           return hay.indexOf(q) !== -1;
         });
         document.getElementById("st-showing-badge").textContent = "Showing " + list.length + " / " + allStartups.length + " Companies";
@@ -398,6 +462,7 @@
           var ip = dos.patent_summary || {};
           var whys = MODALITY_5WHYS[s.modality] || MODALITY_5WHYS.intracortical;
           var isOurs = s.cohort === "ours";
+          var plainMod = PLAIN_MODALITY[s.modality] || "Brain-computer interface";
           var whysHtml = whys.map(function (w, idx) {
             var isRoot = idx === whys.length - 1;
             return '<li><span class="w-tag' + (isRoot ? ' root' : '') + '">' + (isRoot ? 'ROOT' : 'WHY #' + (idx + 1)) + '</span><span>' + w + '</span></li>';
@@ -406,13 +471,13 @@
           return '<article class="st-card' + (isOurs ? ' is-ours' : '') + '" data-sid="' + s.id + '">'
             + '<div class="st-head">'
             + '<div><h3 class="c-title" style="margin:0;">' + s.name + '</h3>'
-            + '<div class="st-meta">' + (s.modality_label || s.modality) + ' &middot; ' + (s.regulatory_pathway || "Medical Review Track") + '</div></div>'
+            + '<div class="st-meta">' + plainMod + ' &middot; ' + plainPath(s.regulatory_pathway) + '</div></div>'
             + '<span class="st-badge' + (isOurs ? ' ours' : '') + '">' + (isOurs ? 'OUR STUDIO' : 'GLOBAL PEER') + '</span>'
             + '</div>'
-            + '<div class="st-block"><strong>Human Problem Solved</strong>' + (pb.problem_solved || "Targeted brain-interface medical need.") + '</div>'
-            + '<div class="st-block"><strong>Why It Is Hard</strong>' + (pb.why_hard || "Must balance signal clarity, long-term safety, and hospital payment.") + '</div>'
-            + '<div class="st-block"><strong>How This Company Approaches It</strong>' + (pb.unique_value || "") + (pb.target_buyer ? ' <br/><span style="color:var(--muted);font-family:var(--font-mono);font-size:11.5px;">Who pays: ' + pb.target_buyer + '</span>' : '') + '</div>'
-            + '<details class="st-details"><summary>Read 5-Whys Chain (' + (s.modality_label || s.modality) + ')' + (ip.max_white_space_0_to_100 ? ' &middot; Open Patent Space ' + ip.max_white_space_0_to_100 + '/100' : '') + '</summary>'
+            + '<div class="st-block"><strong>Human Problem Solved</strong>' + plainText(pb.problem_solved || "Targeted brain-interface medical need.") + '</div>'
+            + '<div class="st-block"><strong>Why It Is Hard</strong>' + plainText(pb.why_hard || "Must balance signal clarity, long-term safety, and hospital payment.") + '</div>'
+            + '<div class="st-block"><strong>How This Company Approaches It</strong>' + plainText(pb.unique_value || "") + (pb.target_buyer ? ' <br/><span style="color:var(--muted);font-family:var(--font-mono);font-size:11.5px;">Who pays: ' + plainText(pb.target_buyer) + '</span>' : '') + '</div>'
+            + '<details class="st-details"><summary>Read 5-Whys Chain (' + plainMod + ')' + (ip.max_white_space_0_to_100 ? ' &middot; Open Patent Space ' + ip.max_white_space_0_to_100 + '/100' : '') + '</summary>'
             + '<ul class="c-whys" style="margin-top:8px;">' + whysHtml + '</ul>'
             + '</details>'
             + '<div class="st-actions no-print">'
@@ -519,7 +584,7 @@
         var modSel = document.getElementById("st-mod-filter");
         var mods = Array.from(new Set(allStartups.map(function (s) { return s.modality; }))).sort();
         modSel.innerHTML = '<option value="all">All ' + mods.length + ' Approaches</option>' + mods.map(function (m) {
-          var lbl = (allStartups.find(function (s) { return s.modality === m; }) || {}).modality_label || m;
+          var lbl = PLAIN_MODALITY[m] || m;
           return '<option value="' + m + '">' + lbl + '</option>';
         }).join("");
         renderStartups();
