@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neural Implant CMOS ASIC &amp; AFE Silicon Floorplanner · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .si-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .si-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .si-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .si-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .si-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .si-link:hover, .si-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .si-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .si-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .si-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .si-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .si-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .si-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .si-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .preset-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.is-active, .preset-btn:hover {
+      background: #fbf7f0; color: #241c17;
+      border-color: var(--rust, #9a4a22);
+    }
+
+    .si-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr); gap: 18px; align-items: start; }
+    .ctrl-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .sl-grp label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+    .sl-grp strong { font-family: var(--font-mono); font-size: 13px; }
+    .sl-grp input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 4px; }
+    .sl-grp select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px; margin-top: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    }
+    .chk-box {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 5px;
+      background: var(--paper); border: 1.5px solid var(--rust); font-family: var(--font-label);
+      font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink);
+    }
+    .chk-box input { accent-color: var(--rust); }
+
+    .si-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .si-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+
+    @media (max-width: 920px) { .si-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="si-top sd-espresso-bar no-print" aria-label="Silicon ASIC Floorplanner navigation">
+    <a class="si-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>ASIC Floorplanner</em>
+    </a>
+    <nav class="si-nav" aria-label="Operating System Hubs">
+      <a class="si-link" href="index.html">Home</a>
+      <a class="si-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="si-link" href="BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/thermometer.svg');mask-image:url('sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Physics</a>
+      <a class="si-link active" href="BCI_ASIC_FLOORPLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');" aria-hidden="true"></span> Silicon ASIC</a>
+      <a class="si-link" href="BCI_EXECUTIVE_SCORECARD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/table.svg');mask-image:url('sd-kit/icons/table.svg');" aria-hidden="true"></span> Scorecard</a>
+      <a class="si-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="si-btn si-btn--rust" id="siExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Spec (.md)</button>
+      <button type="button" class="si-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="si-btn" id="siThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="si-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/cpu.svg');mask-image:url('sd-kit/icons/cpu.svg');" aria-hidden="true"></span> SENSE.SILICON CUSTOM CMOS DESIGN · POWER, NOISE, DIE AREA &amp; TAPE-OUT COST</p>
+      <h1 class="si-h1" style="color:var(--on-espresso);">Neural Implant CMOS ASIC &amp; Analog Front-End Floorplanner</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Before committing millions to a CMOS foundry tape-out, verify your neural chip's 4 hard silicon constraints: total power (&le; 35 mW to stay inside the 2.0 °C brain-heat cap), input-referred noise (&le; 4.0 µVrms), wireless link bandwidth (&le; 24 Mbps), and die area (&le; 25 mm²).
+      </p>
+      <div class="preset-row no-print" id="si-presets" role="group" aria-label="Silicon ASIC presets">
+        <button type="button" class="preset-btn is-active" data-chip="spikelink">SpikeLink-1024 (65 nm Intracortical)</button>
+        <button type="button" class="preset-btn" data-chip="neuroasic">NeuroASIC-256 (180 nm ECoG OEM)</button>
+        <button type="button" class="preset-btn" data-chip="venolink">VenoLink-16 (180 nm Tiny Vein Die)</button>
+        <button type="button" class="preset-btn" data-chip="fault">Fault Test: Uncompressed 2048-ch Overflow</button>
+      </div>
+    </section>
+
+    <section class="si-grid" aria-label="Interactive CMOS ASIC Floorplanner">
+      <!-- LEFT: SILICON ARCHITECTURE CONTROLS -->
+      <div class="ctrl-box">
+        <div class="sl-grp">
+          <label for="si-node">1. CMOS Foundry Process Node</label>
+          <select id="si-node">
+            <option value="180">180 nm Mixed-Signal CMOS ($0.45M MPW · Low Analog Leakage)</option>
+            <option value="65" selected>65 nm Low-Power CMOS ($1.45M MPW · Sweet Spot for 1024-ch)</option>
+            <option value="28">28 nm FD-SOI / HPC ($3.80M MPW · Dense On-Chip AI)</option>
+          </select>
+        </div>
+        <div class="sl-grp">
+          <label for="si-ch"><span>2. Recording Channels:</span><strong id="v-ch">1024 ch</strong></label>
+          <input id="si-ch" type="range" min="16" max="2048" step="16" value="1024" />
+        </div>
+        <div class="sl-grp">
+          <label for="si-fs"><span>3. Per-Channel Sampling Rate (kHz):</span><strong id="v-fs">20 kHz</strong></label>
+          <input id="si-fs" type="range" min="1" max="25" step="1" value="20" />
+        </div>
+        <div class="sl-grp">
+          <label for="si-bias"><span>4. Analog Front-End Power / Ch (µW):</span><strong id="v-bias">9.0 µW</strong></label>
+          <input id="si-bias" type="range" min="2" max="25" step="0.5" value="9.0" />
+        </div>
+        <label class="chk-box">
+          <input id="si-comp" type="checkbox" checked />
+          Enable On-Chip Spike / Feature Compression (18&times; Radio Reduction)
+        </label>
+      </div>
+
+      <!-- RIGHT: VERDICT + PROPORTIONAL 2D DIE FLOORPLAN + 4 FALSIFIER GAUGES -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="si-banner" id="si-banner" aria-live="polite">
+          <div>
+            <strong id="si-banner-title" style="font-family:var(--font-display);font-size:19px;">CMOS Silicon Tape-Out Envelope Verified</strong>
+            <div id="si-banner-sub" style="font-size:13.5px;color:var(--muted);">Fits inside 35 mW thermal budget, 4.0 µVrms noise floor, 24 Mbps radio link, and 25 mm² die area.</div>
+          </div>
+          <span id="si-banner-tag" class="sd-kf-tag public">TAPE-OUT READY</span>
+        </div>
+
+        <div style="font-family:var(--font-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;">Proportional 2D Silicon Die Floorplan (Drawn to Area Ratio)</div>
+        <svg id="svg-die-plan" viewBox="0 0 580 146" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;margin-bottom:14px;" role="img" aria-label="Proportional 2D CMOS silicon die floorplan showing AFE, ADC, DSP, AES Radio, and PMIC blocks"></svg>
+
+        <div class="sd-fg-list" id="si-gauges"></div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> First-principles CMOS scaling (NEF noise-power trade-off, 10-bit SAR ADC telemetry math, and MPW mask estimates) is an early-stage architectural sizing model—never a foundry PDK sign-off or DRC/LVS verification.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("siThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var NODES = {
+        "180": { label: "180 nm CMOS", areaPerCh: 0.028, digMwPerMbps: 0.055, mpwUsdM: 0.45, weeks: 18 },
+        "65": { label: "65 nm CMOS", areaPerCh: 0.011, digMwPerMbps: 0.022, mpwUsdM: 1.45, weeks: 24 },
+        "28": { label: "28 nm FD-SOI", areaPerCh: 0.006, digMwPerMbps: 0.012, mpwUsdM: 3.80, weeks: 30 }
+      };
+      var PRESETS = {
+        spikelink: { node: "65", ch: 1024, fs: 20, bias: 9.0, comp: true },
+        neuroasic: { node: "180", ch: 256, fs: 4, bias: 7.5, comp: true },
+        venolink: { node: "180", ch: 16, fs: 2, bias: 10.0, comp: true },
+        fault: { node: "180", ch: 2048, fs: 20, bias: 18.0, comp: false }
+      };
+
+      var elNode = document.getElementById("si-node");
+      var elCh = document.getElementById("si-ch");
+      var elFs = document.getElementById("si-fs");
+      var elBias = document.getElementById("si-bias");
+      var elComp = document.getElementById("si-comp");
+      var lastSpec = {};
+
+      function compute() {
+        var nd = NODES[elNode.value] || NODES["65"];
+        var ch = Number(elCh.value), fs = Number(elFs.value), bias = Number(elBias.value);
+        var comp = elComp.checked;
+
+        document.getElementById("v-ch").textContent = ch + " ch";
+        document.getElementById("v-fs").textContent = fs + " kHz";
+        document.getElementById("v-bias").textContent = bias.toFixed(1) + " µW";
+
+        // 1. Noise floor (uVrms) via NEF inverse-sqrt of bias power
+        var noiseUv = 9.2 / Math.sqrt(Math.max(1.0, bias));
+        var tripNoise = noiseUv > 4.0;
+
+        // 2. Raw & TX Bandwidth (Mbps at 10-bit SAR ADC)
+        var rawMbps = (ch * fs * 10) / 1000.0;
+        var txMbps = comp ? (rawMbps / 18.0) : rawMbps;
+        var tripBw = txMbps > 24.0;
+
+        // 3. Total Chip Power (mW): AFE + Digital DSP + AES-256-GCM Radio (0.45 mW/Mbps + 2.2 mW base)
+        var afeMw = (ch * bias) / 1000.0;
+        var dspMw = rawMbps * nd.digMwPerMbps + (comp ? 1.8 : 0.4);
+        var rfMw = 2.2 + txMbps * 0.45;
+        var totalMw = afeMw + dspMw + rfMw;
+        var tripPow = totalMw > 35.0;
+
+        // 4. Die Area (mm2): AFE/ADC array + DSP + RF/PMIC + pads
+        var afeArea = ch * nd.areaPerCh;
+        var dspArea = comp ? 2.4 : 0.9;
+        var rfArea = 2.8;
+        var pmicArea = 1.6;
+        var totalArea = afeArea + dspArea + rfArea + pmicArea;
+        var tripArea = totalArea > 25.0;
+
+        var rows = [
+          { label: "1. Total Chip Power (≤ 2.0 °C Envelope)", trips: "> 35 mW trips", val: totalMw, thr: 35, scale: 80, unit: " mW", trip: tripPow, fmt: totalMw.toFixed(1) + " mW" },
+          { label: "2. AFE Input-Referred Noise Floor", trips: "> 4.0 µVrms trips", val: noiseUv, thr: 4.0, scale: 8.0, unit: " µV", trip: tripNoise, fmt: noiseUv.toFixed(2) + " µVrms" },
+          { label: "3. Skin-Safe RF Telemetry Rate", trips: "> 24 Mbps trips", val: txMbps, thr: 24, scale: 60, unit: " Mbps", trip: tripBw, fmt: txMbps.toFixed(1) + " Mbps" },
+          { label: "4. Silicon Die Area (" + nd.label + ")", trips: "> 25 mm² trips", val: totalArea, thr: 25, scale: 65, unit: " mm²", trip: tripArea, fmt: totalArea.toFixed(1) + " mm² ($" + nd.mpwUsdM.toFixed(2) + "M MPW)" }
+        ];
+
+        var tripped = rows.filter(function (r) { return r.trip; });
+        var banner = document.getElementById("si-banner");
+        banner.classList.toggle("is-conflict", tripped.length > 0);
+        document.getElementById("si-banner-title").textContent = tripped.length
+          ? "Silicon Tape-Out Blocked (" + tripped.length + " / 4 Constraints Violated)"
+          : "CMOS Silicon Tape-Out Envelope Verified (" + nd.label + ")";
+        document.getElementById("si-banner-sub").textContent = tripped.length
+          ? "Blocked by: " + tripped.map(function (t) { return t.label + " (" + t.fmt + ")"; }).join(" · ")
+          : "Estimated MPW mask cost $" + nd.mpwUsdM.toFixed(2) + "M · Foundry lead time ~" + nd.weeks + " weeks · Fits hermetic package.";
+        var bTag = document.getElementById("si-banner-tag");
+        bTag.className = "sd-kf-tag " + (tripped.length ? "illustrative" : "public");
+        bTag.style.border = tripped.length ? "3px double var(--hold)" : "";
+        bTag.textContent = tripped.length ? "CONFLICT · SILICON TAPE-OUT BLOCKED" : "TAPE-OUT READY";
+
+        // Proportional 2D Die Floorplan SVG (exact sum = innerW, high contrast in Light & Dark)
+        var W = 580, pad = 14, innerW = W - pad * 2, y0 = 20, h0 = 96, gap = 4;
+        var usableW = innerW - gap * 3;
+        var afeW = Math.max(110, Math.min(usableW - 210, (afeArea / totalArea) * usableW));
+        var remW = usableW - afeW;
+        var minDsp = 72, minRf = 80, minPm = 52;
+        var freeW = Math.max(0, remW - (minDsp + minRf + minPm));
+        var subSum = dspArea + rfArea + pmicArea;
+        var dspW = minDsp + freeW * (dspArea / subSum);
+        var rfW = minRf + freeW * (rfArea / subSum);
+        var pmW = usableW - afeW - dspW - rfW;
+        var x1 = pad, x2 = x1 + afeW + gap, x3 = x2 + dspW + gap, x4 = x3 + rfW + gap;
+        document.getElementById("svg-die-plan").innerHTML =
+          '<rect x="' + (pad - 4) + '" y="' + (y0 - 4) + '" width="' + (innerW + 8) + '" height="' + (h0 + 8) + '" rx="5" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.6"/>'
+          + '<rect x="' + x1 + '" y="' + y0 + '" width="' + afeW.toFixed(1) + '" height="' + h0 + '" rx="3" fill="#241c17"/>'
+          + '<text x="' + (x1 + 10) + '" y="56" font-family="var(--font-label)" font-size="13" font-weight="700" fill="#fbf7f0">AFE + SAR ADC (' + ch + ' ch)</text>'
+          + '<text x="' + (x1 + 10) + '" y="76" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">' + afeArea.toFixed(1) + ' mm² · ' + afeMw.toFixed(1) + ' mW</text>'
+          + '<rect x="' + x2.toFixed(1) + '" y="' + y0 + '" width="' + dspW.toFixed(1) + '" height="' + h0 + '" rx="3" fill="#9a4a22"/>'
+          + '<text x="' + (x2 + 8).toFixed(1) + '" y="56" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="#fbf6ee">DSP / NFM</text>'
+          + '<text x="' + (x2 + 8).toFixed(1) + '" y="76" font-family="var(--font-mono)" font-size="10.5" fill="#f5e6d3">' + dspMw.toFixed(1) + ' mW</text>'
+          + '<rect x="' + x3.toFixed(1) + '" y="' + y0 + '" width="' + rfW.toFixed(1) + '" height="' + h0 + '" rx="3" fill="#4a3a2f"/>'
+          + '<text x="' + (x3 + 8).toFixed(1) + '" y="56" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="#fbf7f0">AES-256 RF</text>'
+          + '<text x="' + (x3 + 8).toFixed(1) + '" y="76" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">' + rfMw.toFixed(1) + ' mW</text>'
+          + '<rect x="' + x4.toFixed(1) + '" y="' + y0 + '" width="' + pmW.toFixed(1) + '" height="' + h0 + '" rx="3" fill="#e3b98f"/>'
+          + '<text x="' + (x4 + 6).toFixed(1) + '" y="56" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="#241c17">PMIC</text>'
+          + '<text x="' + (x4 + 6).toFixed(1) + '" y="76" font-family="var(--font-mono)" font-size="10" fill="#241c17">2°C WD</text>'
+          + '<text x="' + pad + '" y="136" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">Total Die: ' + totalArea.toFixed(1) + ' mm² (' + Math.sqrt(totalArea).toFixed(1) + ' × ' + Math.sqrt(totalArea).toFixed(1) + ' mm) · Process: ' + nd.label + '</text>';
+
+        var GW = 380;
+        document.getElementById("si-gauges").innerHTML = rows.map(function (r) {
+          var xOf = function (v) { return Math.round((Math.min(Math.max(v, 0), r.scale) / r.scale) * GW); };
+          var svg = '<rect x="0" y="17" width="' + GW + '" height="2" fill="var(--line-strong)"/>'
+            + '<line x1="' + xOf(r.thr) + '" x2="' + xOf(r.thr) + '" y1="3" y2="33" stroke="var(--rust)" stroke-width="2.2"/>'
+            + '<circle cx="' + xOf(r.val) + '" cy="18" r="6.5" fill="' + (r.trip ? 'var(--hold)' : 'var(--ink)') + '"/>';
+          return '<div class="sd-fg-row">'
+            + '<div class="sd-fg-name"><b>' + r.label + '</b><span class="sd-fg-trips">' + r.trips + '</span></div>'
+            + '<div><svg class="sd-fg-svg" viewBox="0 0 ' + GW + ' 36" aria-hidden="true">' + svg + '</svg>'
+            + '<div class="sd-fg-ticks"><span>0</span><span>' + r.scale + r.unit + '</span></div></div>'
+            + '<div class="sd-fg-val"><span>' + r.fmt + '</span><b class="' + (r.trip ? 'is-trip' : '') + '">' + (r.trip ? 'Blocked' : 'Holding') + '</b></div>'
+            + '</div>';
+        }).join("");
+
+        lastSpec = { node: nd.label, ch: ch, fs: fs, bias: bias, comp: comp, totalMw: totalMw, noiseUv: noiseUv, txMbps: txMbps, totalArea: totalArea, mpw: nd.mpwUsdM, verdict: bTag.textContent };
+      }
+
+      document.querySelectorAll("[data-chip]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-chip]").forEach(function (x) { x.classList.remove("is-active"); });
+          b.classList.add("is-active");
+          var p = PRESETS[b.getAttribute("data-chip")];
+          if (!p) return;
+          elNode.value = p.node; elCh.value = p.ch; elFs.value = p.fs; elBias.value = p.bias; elComp.checked = p.comp;
+          compute();
+        });
+      });
+
+      document.getElementById("siExportBtn").addEventListener("click", function () {
+        var s = lastSpec;
+        var md = [
+          "# Sense.Silicon CMOS Neural ASIC Tape-Out Specification",
+          "",
+          "- **Verdict:** " + s.verdict,
+          "- **Process Node:** " + s.node + " (Est. MPW Mask: $" + s.mpw.toFixed(2) + "M)",
+          "- **Array:** " + s.ch + " channels @ " + s.fs + " kHz (On-Chip Compression: " + (s.comp ? "ON 18x" : "OFF") + ")",
+          "- **Total Power:** " + s.totalMw.toFixed(1) + " mW (Ceiling: ≤ 35 mW)",
+          "- **AFE Input-Referred Noise:** " + s.noiseUv.toFixed(2) + " µVrms (Ceiling: ≤ 4.0 µVrms)",
+          "- **RF Telemetry Rate:** " + s.txMbps.toFixed(1) + " Mbps (Ceiling: ≤ 24 Mbps)",
+          "- **Estimated Die Area:** " + s.totalArea.toFixed(1) + " mm² (Ceiling: ≤ 25 mm²)",
+          ""
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sense-silicon-asic-spec.md";
+        a.click();
+      });
+
+      [elNode, elCh, elFs, elBias, elComp].forEach(function (el) { el.addEventListener("input", compute); el.addEventListener("change", compute); });
+      compute();
+    })();
+  </script>
+</body>
+</html>

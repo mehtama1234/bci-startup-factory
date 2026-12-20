@@ -1490,6 +1490,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if scc_errs or scp_errs or scf_reqs:
                         failures.append(f"/scorecard errors: console={scc_errs} page={scp_errs} net={scf_reqs}")
                     ctx_sc.close()
+
+                    # CMOS Neural ASIC & AFE Silicon Floorplanner (/silicon -> docs/BCI_ASIC_FLOORPLANNER.html)
+                    ctx_si = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_si = ctx_si.new_page()
+                    sic_errs, sip_errs, sif_reqs = [], [], []
+                    _attach_error_listeners(page_si, "/silicon(1440)", sic_errs, sip_errs, sif_reqs)
+                    resp_si = page_si.goto(f"{base}/silicon", wait_until="networkidle", timeout=25000)
+                    if not resp_si or resp_si.status != 200:
+                        failures.append(f"/silicon HTTP {resp_si.status if resp_si else 0}")
+                    page_si.wait_for_timeout(250)
+                    si_audit = page_si.evaluate(AUDIT_JS)
+                    if si_audit["overflowX"]:
+                        failures.append(f"/silicon 1440x900 overflow: {si_audit['scrollWidth']} > {si_audit['clientWidth']}")
+                    if si_audit["greenViolations"]:
+                        failures.append(f"/silicon green violations: {si_audit['greenViolations'][:3]}")
+                    if "READY" not in (page_si.locator("#si-banner-tag").text_content() or ""):
+                        failures.append("/silicon default SpikeLink-1024 preset did not show TAPE-OUT READY")
+                    page_si.locator('[data-chip="fault"]').click()
+                    if "CONFLICT" not in (page_si.locator("#si-banner-tag").text_content() or ""):
+                        failures.append("/silicon fault preset did not trigger SILICON TAPE-OUT CONFLICT")
+                    if sic_errs or sip_errs or sif_reqs:
+                        failures.append(f"/silicon errors: console={sic_errs} page={sip_errs} net={sif_reqs}")
+                    ctx_si.close()
                 finally:
                     browser.close()
 

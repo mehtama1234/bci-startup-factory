@@ -68,6 +68,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sub.add_parser("executive-report", help="Generate unified 15-startup portfolio readiness & integrity summary")
 
+    p_si = sub.add_parser("asic-size", help="Size a custom neural implant CMOS ASIC (power, noise, RF bandwidth & die area)")
+    p_si.add_argument("--node", default="65", choices=["180", "65", "28"])
+    p_si.add_argument("--channels", type=int, default=1024)
+    p_si.add_argument("--fs-khz", type=float, default=20.0)
+    p_si.add_argument("--bias-uw", type=float, default=9.0)
+    p_si.add_argument("--no-compress", action="store_true")
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -182,6 +189,28 @@ def main(argv: Optional[List[str]] = None) -> int:
             "funded_at_120m_usd": len(funded),
             "budget_remaining_usd_m": sim.get("remaining_budget_usd_m", 0),
             "manifest_sha256": integrity.get("manifest_sha256", ""),
+        }
+    elif args.cmd == "asic-size":
+        import math
+        nodes = {"180": (0.028, 0.055, 0.45), "65": (0.011, 0.022, 1.45), "28": (0.006, 0.012, 3.80)}
+        area_ch, dig_mw, mpw = nodes[args.node]
+        comp = not args.no_compress
+        noise_uv = round(9.2 / math.sqrt(max(1.0, args.bias_uw)), 2)
+        raw_mbps = (args.channels * args.fs_khz * 10.0) / 1000.0
+        tx_mbps = round(raw_mbps / 18.0 if comp else raw_mbps, 2)
+        total_mw = round((args.channels * args.bias_uw) / 1000.0 + raw_mbps * dig_mw + (1.8 if comp else 0.4) + 2.2 + tx_mbps * 0.45, 2)
+        total_area = round(args.channels * area_ch + (2.4 if comp else 0.9) + 2.8 + 1.6, 2)
+        ok = (total_mw <= 35.0) and (noise_uv <= 4.0) and (tx_mbps <= 24.0) and (total_area <= 25.0)
+        out = {
+            "ok": ok,
+            "verdict": "TAPE_OUT_READY" if ok else "SILICON_TAPE_OUT_BLOCKED",
+            "node_nm": int(args.node),
+            "channels": args.channels,
+            "total_power_mw": total_mw,
+            "afe_noise_uvrms": noise_uv,
+            "rf_bandwidth_mbps": tx_mbps,
+            "die_area_mm2": total_area,
+            "est_mpw_usd_m": mpw,
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")
