@@ -34,6 +34,7 @@ FLAGSHIP_PAGES = [
     "BCI_PHYSICS_SAFETY_BENCH.html",
     "BCI_DECODER_DRIFT_LAB.html",
     "BCI_CYBER_PRIVACY_AUDITOR.html",
+    "BCI_CLINICAL_OR_LIFECYCLE.html",
     "BCI_DEVELOPER_MCP_CONSOLE.html",
     "BCI_KNOWLEDGE_GRAPH.html",
     "BCI_ATLAS_WHITEPAPER.html",
@@ -102,6 +103,7 @@ def _check_cli() -> Dict[str, object]:
         ["physics-check", "--power-mw", "28", "--current-ua", "120", "--pulse-us", "160", "--diam-um", "200"],
         ["decoder-bench", "--arch", "ndt3", "--day", "365", "--drift", "35"],
         ["cyber-audit", "--profile", "spikelink"],
+        ["clinical-ops", "--or-min", "68", "--seal", "titanium", "--escrow-usd", "25000"],
     ]
     results = {}
     for args in cmds:

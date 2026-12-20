@@ -1444,6 +1444,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if cyc_errs or cyp_errs or cyf_reqs:
                         failures.append(f"/security errors: console={cyc_errs} page={cyp_errs} net={cyf_reqs}")
                     ctx_cy.close()
+
+                    # Surgical OR, 5-Year Hermetic Reliability & Explant Safety (/clinical-ops -> docs/BCI_CLINICAL_OR_LIFECYCLE.html)
+                    ctx_co = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_co = ctx_co.new_page()
+                    coc_errs, cop_errs, cof_reqs = [], [], []
+                    _attach_error_listeners(page_co, "/clinical-ops(1440)", coc_errs, cop_errs, cof_reqs)
+                    resp_co = page_co.goto(f"{base}/clinical-ops", wait_until="networkidle", timeout=25000)
+                    if not resp_co or resp_co.status != 200:
+                        failures.append(f"/clinical-ops HTTP {resp_co.status if resp_co else 0}")
+                    page_co.wait_for_timeout(250)
+                    co_audit = page_co.evaluate(AUDIT_JS)
+                    if co_audit["overflowX"]:
+                        failures.append(f"/clinical-ops 1440x900 overflow: {co_audit['scrollWidth']} > {co_audit['clientWidth']}")
+                    if co_audit["greenViolations"]:
+                        failures.append(f"/clinical-ops green violations: {co_audit['greenViolations'][:3]}")
+                    if "READY" not in (page_co.locator("#co-banner-tag").text_content() or ""):
+                        failures.append("/clinical-ops default VenoLink preset did not show IRB & OR READY")
+                    page_co.locator('[data-op="fault"]').click()
+                    if "CONFLICT" not in (page_co.locator("#co-banner-tag").text_content() or ""):
+                        failures.append("/clinical-ops fault preset did not trigger IRB / EXPLANT CONFLICT")
+                    if coc_errs or cop_errs or cof_reqs:
+                        failures.append(f"/clinical-ops errors: console={coc_errs} page={cop_errs} net={cof_reqs}")
+                    ctx_co.close()
                 finally:
                     browser.close()
 

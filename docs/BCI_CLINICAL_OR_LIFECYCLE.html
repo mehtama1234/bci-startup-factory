@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surgical OR Workflow, 5-Year Reliability &amp; Explant Safety Workbench · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .co-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .co-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .co-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .co-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .co-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .co-link:hover, .co-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .co-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .co-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .co-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .co-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .co-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .co-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .co-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .preset-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.is-active, .preset-btn:hover {
+      background: var(--cream-paper, #fbf7f0); color: var(--espresso-deep, #241c17);
+      border-color: var(--rust, #9a4a22);
+    }
+
+    .co-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr); gap: 18px; align-items: start; }
+    .ctrl-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .sl-grp label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+    .sl-grp strong { font-family: var(--font-mono); font-size: 13px; }
+    .sl-grp input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 4px; }
+    .sl-grp select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px; margin-top: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    }
+
+    .co-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .co-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+
+    @media (max-width: 920px) { .co-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="co-top sd-espresso-bar no-print" aria-label="Clinical OR and Explant Lifecycle navigation">
+    <a class="co-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/clock.svg');mask-image:url('sd-kit/icons/clock.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Clinical OR &amp; Explant</em>
+    </a>
+    <nav class="co-nav" aria-label="Operating System Hubs">
+      <a class="co-link" href="index.html">Home</a>
+      <a class="co-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="co-link" href="BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/thermometer.svg');mask-image:url('sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Physics</a>
+      <a class="co-link" href="BCI_CYBER_PRIVACY_AUDITOR.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/locked.svg');mask-image:url('sd-kit/icons/locked.svg');" aria-hidden="true"></span> 524B</a>
+      <a class="co-link active" href="BCI_CLINICAL_OR_LIFECYCLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/clock.svg');mask-image:url('sd-kit/icons/clock.svg');" aria-hidden="true"></span> Clinical OR</a>
+      <a class="co-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="co-btn co-btn--rust" id="coExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export IRB Brief (.md)</button>
+      <button type="button" class="co-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="co-btn" id="coThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="co-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/clock.svg');mask-image:url('sd-kit/icons/clock.svg');" aria-hidden="true"></span> SENSE.SILICON CLINICAL OPERATIONS · STERILE OR, 5-YEAR SEAL &amp; EXPLANT ESCROW</p>
+      <h1 class="co-h1" style="color:var(--on-espresso);">Surgical OR Workflow, 5-Year Hermetic Reliability &amp; Explant Safety Workbench</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Hospital IRBs and neurosurgery chairs reject implants that overrun standard 120-minute OR blocks, leak inside salty body fluid before Year 5, or lack a funded patient explant escrow. Stress-test all three post-market lifecycle gates below.
+      </p>
+      <div class="preset-row no-print" id="co-presets" role="group" aria-label="Surgical lifecycle presets">
+        <button type="button" class="preset-btn is-active" data-op="venolink">VenoLink Stent-16 (Cath Lab · 68 min)</button>
+        <button type="button" class="preset-btn" data-op="cortexfilm">CortexFilm (30-Day Cranial Slit · 54 min)</button>
+        <button type="button" class="preset-btn" data-op="spikelink">SpikeLink OS (Robotic Craniotomy · 108 min)</button>
+        <button type="button" class="preset-btn" data-op="neuroshield">NeuroShield RNS (Standard DBS/RNS · 96 min)</button>
+        <button type="button" class="preset-btn" data-op="fault">Fault Test: Long OR + Leaky Seal + $0 Escrow</button>
+      </div>
+    </section>
+
+    <section class="co-grid" aria-label="Interactive Clinical OR and Reliability Simulator">
+      <!-- LEFT: SURGICAL & RELIABILITY INPUTS -->
+      <div class="ctrl-box">
+        <div class="sl-grp">
+          <label for="co-prep"><span>1. Sterile Prep &amp; Anesthesia (min):</span><strong id="v-prep">22 min</strong></label>
+          <input id="co-prep" type="range" min="10" max="60" step="2" value="22" />
+        </div>
+        <div class="sl-grp">
+          <label for="co-access"><span>2. Surgical Access / Catheter Navigation (min):</span><strong id="v-access">20 min</strong></label>
+          <input id="co-access" type="range" min="8" max="75" step="2" value="20" />
+        </div>
+        <div class="sl-grp">
+          <label for="co-place"><span>3. Placement &amp; Intra-Op Impedance Check (min):</span><strong id="v-place">16 min</strong></label>
+          <input id="co-place" type="range" min="8" max="65" step="2" value="16" />
+        </div>
+        <div class="sl-grp">
+          <label for="co-close"><span>4. Closure &amp; Post-Op Telemetry Check (min):</span><strong id="v-close">10 min</strong></label>
+          <input id="co-close" type="range" min="5" max="45" step="1" value="10" />
+        </div>
+        <div class="sl-grp">
+          <label for="co-seal">5. Hermetic Packaging Barrier (37 °C CSF)</label>
+          <select id="co-seal">
+            <option value="titanium" selected>Laser-Welded Titanium + Ceramic Feedthrough (97% @ 5 yr)</option>
+            <option value="ald">ALD Alumina + Parylene-C Hybrid (92% @ 5 yr)</option>
+            <option value="polymer">Uncoated Polymer Encapsulation (68% @ 5 yr — High Leak Risk)</option>
+          </select>
+        </div>
+        <div class="sl-grp">
+          <label for="co-escrow"><span>6. Funded Patient Explant Escrow Reserve:</span><strong id="v-escrow">$25,000</strong></label>
+          <input id="co-escrow" type="range" min="0" max="50000" step="2500" value="25000" />
+        </div>
+      </div>
+
+      <!-- RIGHT: VERDICT + OR WATERFALL + 10-YEAR ARRHENIUS SURVIVAL CURVE -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="co-banner" id="co-banner" aria-live="polite">
+          <div>
+            <strong id="co-banner-title" style="font-family:var(--font-display);font-size:19px;">Hospital IRB &amp; Post-Market Lifecycle Ready</strong>
+            <div id="co-banner-sub" style="font-size:13.5px;color:var(--muted);">Fits inside 120-min OR block, holds &ge; 90% 5-year hermetic seal survival, and funds patient explant escrow.</div>
+          </div>
+          <span id="co-banner-tag" class="sd-kf-tag public">IRB &amp; OR READY</span>
+        </div>
+
+        <div style="font-family:var(--font-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;">Surgical OR / Cath-Lab Time Budget (120-Minute Standard Hospital Block)</div>
+        <svg id="svg-or-bar" viewBox="0 0 580 76" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;margin-bottom:14px;" role="img" aria-label="Horizontal stacked OR time budget against 120 minute ceiling"></svg>
+
+        <div style="font-family:var(--font-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;">Arrhenius 37 °C Hermetic Seal Survival Curve (Years 0–10 vs. 90% Year-5 Floor)</div>
+        <svg id="svg-survival" viewBox="0 0 580 175" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;" role="img" aria-label="10-year hermetic seal survival curve"></svg>
+
+        <div class="sd-kf-grid" style="margin:14px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));" id="co-kpis"></div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> OR block ceilings, Arrhenius 37 °C accelerated aging curves, and 21 CFR Part 803 MDR / patient explant escrow benchmarks are illustrative clinical-operations planning models—never audited hospital OR schedules or certified accelerated aging test reports.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("coThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var PRESETS = {
+        venolink: { prep: 22, access: 20, place: 16, close: 10, seal: "titanium", escrow: 25000 },
+        cortexfilm: { prep: 18, access: 14, place: 12, close: 10, seal: "ald", escrow: 20000 },
+        spikelink: { prep: 28, access: 34, place: 28, close: 18, seal: "titanium", escrow: 35000 },
+        neuroshield: { prep: 24, access: 28, place: 24, close: 20, seal: "titanium", escrow: 30000 },
+        fault: { prep: 44, access: 52, place: 42, close: 28, seal: "polymer", escrow: 0 }
+      };
+      var SEALS = {
+        titanium: { name: "Titanium + Ceramic Feedthrough", lambda: 0.0061 },
+        ald: { name: "ALD Alumina + Parylene-C", lambda: 0.0167 },
+        polymer: { name: "Uncoated Polymer", lambda: 0.0771 }
+      };
+
+      var elPrep = document.getElementById("co-prep");
+      var elAccess = document.getElementById("co-access");
+      var elPlace = document.getElementById("co-place");
+      var elClose = document.getElementById("co-close");
+      var elSeal = document.getElementById("co-seal");
+      var elEscrow = document.getElementById("co-escrow");
+      var lastRes = {};
+
+      function compute() {
+        var prep = Number(elPrep.value), access = Number(elAccess.value), place = Number(elPlace.value), close = Number(elClose.value);
+        var totalMin = prep + access + place + close;
+        var seal = SEALS[elSeal.value] || SEALS.titanium;
+        var escrow = Number(elEscrow.value);
+
+        document.getElementById("v-prep").textContent = prep + " min";
+        document.getElementById("v-access").textContent = access + " min";
+        document.getElementById("v-place").textContent = place + " min";
+        document.getElementById("v-close").textContent = close + " min";
+        document.getElementById("v-escrow").textContent = "$" + escrow.toLocaleString();
+
+        var surv5 = Math.exp(-seal.lambda * 5) * 100;
+        var orOver = totalMin > 120;
+        var sealFail = surv5 < 90.0;
+        var escrowFail = escrow < 15000;
+        var fails = [];
+        if (orOver) fails.push("OR time (" + totalMin + " min) exceeds 120-min hospital block");
+        if (sealFail) fails.push("5-year hermetic survival (" + surv5.toFixed(1) + "%) falls below 90% floor");
+        if (escrowFail) fails.push("Explant escrow ($" + escrow.toLocaleString() + ") is below $15k/patient IRB floor");
+
+        var conflict = fails.length > 0;
+        var banner = document.getElementById("co-banner");
+        banner.classList.toggle("is-conflict", conflict);
+        document.getElementById("co-banner-title").textContent = conflict
+          ? "Hospital IRB & Lifecycle Conflict (" + fails.length + " Gate(s) Failed)"
+          : "Hospital IRB & Post-Market Lifecycle Ready";
+        document.getElementById("co-banner-sub").textContent = conflict
+          ? fails.join(" · ")
+          : "Fits inside 120-min OR block (" + totalMin + " min), holds " + surv5.toFixed(1) + "% 5-yr survival, and funds $" + escrow.toLocaleString() + "/patient explant escrow.";
+        var tag = document.getElementById("co-banner-tag");
+        tag.className = "sd-kf-tag " + (conflict ? "illustrative" : "public");
+        tag.style.border = conflict ? "3px double var(--hold)" : "";
+        tag.textContent = conflict ? "CONFLICT · IRB / EXPLANT RISK" : "IRB & OR READY";
+
+        // OR Stacked Bar SVG
+        var maxM = Math.max(150, totalMin + 15);
+        var W = 580, pad = 12, barW = W - pad * 2;
+        var xM = function (m) { return pad + (m / maxM) * barW; };
+        var segs = [
+          { m: prep, col: "var(--ink)" },
+          { m: access, col: "var(--rust)" },
+          { m: place, col: "var(--line-strong)" },
+          { m: close, col: "var(--peach)" }
+        ];
+        var cur = 0;
+        var rects = segs.map(function (s) {
+          var x = xM(cur), w = (s.m / maxM) * barW;
+          cur += s.m;
+          return '<rect x="' + x.toFixed(1) + '" y="22" width="' + w.toFixed(1) + '" height="26" rx="2" fill="' + s.col + '"/>';
+        }).join("");
+        var capX = xM(120).toFixed(1);
+        document.getElementById("svg-or-bar").innerHTML =
+          '<rect x="' + pad + '" y="22" width="' + barW + '" height="26" rx="2" fill="var(--paper)" stroke="var(--line)"/>'
+          + rects
+          + '<line x1="' + capX + '" x2="' + capX + '" y1="8" y2="58" stroke="' + (orOver ? 'var(--hold)' : 'var(--rust)') + '" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + capX + '" y="14" text-anchor="end" dx="-4" font-family="var(--font-mono)" font-size="10.5" fill="var(--rust)">120 min OR block</text>'
+          + '<text x="' + pad + '" y="66" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">0 min</text>'
+          + '<text x="' + (W - pad) + '" y="66" text-anchor="end" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="' + (orOver ? 'var(--hold)' : 'var(--ink)') + '">' + totalMin + ' min total</text>';
+
+        // 10-Year Arrhenius Survival SVG
+        var H = 175, pL = 44, pR = 20, pT = 18, pB = 30, pW = W - pL - pR, pH = H - pT - pB;
+        var xY = function (yr) { return pL + (yr / 10) * pW; };
+        var yP = function (pct) { return pT + pH - ((Math.max(40, Math.min(100, pct)) - 40) / 60) * pH; };
+        var pts = [];
+        for (var yr = 0; yr <= 10; yr += 0.5) {
+          pts.push(xY(yr).toFixed(1) + "," + yP(Math.exp(-seal.lambda * yr) * 100).toFixed(1));
+        }
+        var floorY = yP(90).toFixed(1);
+        document.getElementById("svg-survival").innerHTML =
+          '<rect x="' + pL + '" y="' + pT + '" width="' + pW + '" height="' + pH + '" fill="var(--paper)" stroke="var(--line-strong)"/>'
+          + '<line x1="' + pL + '" x2="' + (pL + pW) + '" y1="' + floorY + '" y2="' + floorY + '" stroke="var(--rust)" stroke-width="1.6" stroke-dasharray="5 3"/>'
+          + '<text x="' + (pL + pW - 4) + '" y="' + (Number(floorY) - 4) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--rust)">90% Year-5 Floor</text>'
+          + '<polyline fill="none" stroke="' + (sealFail ? 'var(--hold)' : 'var(--ink)') + '" stroke-width="2.6" points="' + pts.join(" ") + '"/>'
+          + '<circle cx="' + xY(5).toFixed(1) + '" cy="' + yP(surv5).toFixed(1) + '" r="6" fill="' + (sealFail ? 'var(--hold)' : 'var(--rust)') + '" stroke="var(--paper)" stroke-width="2"/>'
+          + '<text x="' + pL + '" y="' + (H - 8) + '" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Yr 0</text>'
+          + '<text x="' + xY(5).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--ink)">Yr 5 (' + surv5.toFixed(1) + '%)</text>'
+          + '<text x="' + (pL + pW) + '" y="' + (H - 8) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Yr 10</text>'
+          + '<text x="38" y="' + (pT + 8) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">100%</text>'
+          + '<text x="38" y="' + (pT + pH) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">40%</text>';
+
+        document.getElementById("co-kpis").innerHTML =
+          '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + totalMin + ' min</div><span class="sd-kf-tag ' + (orOver ? 'illustrative' : 'public') + '">&le; 120 min</span></div><div class="sd-kf-title">Total OR / Cath-Lab Surgical Block</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + surv5.toFixed(1) + '%</div><span class="sd-kf-tag ' + (sealFail ? 'illustrative' : 'public') + '">Year 5</span></div><div class="sd-kf-title">37 °C Hermetic Seal Survival</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">$' + (escrow / 1000).toFixed(1) + 'k</div><span class="sd-kf-tag ' + (escrowFail ? 'illustrative' : 'public') + '">Per patient</span></div><div class="sd-kf-title">Funded Patient Explant Escrow</div></article>';
+
+        lastRes = { totalMin: totalMin, seal: seal.name, surv5: surv5, escrow: escrow, verdict: tag.textContent, fails: fails };
+      }
+
+      document.querySelectorAll("[data-op]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-op]").forEach(function (x) { x.classList.remove("is-active"); });
+          b.classList.add("is-active");
+          var p = PRESETS[b.getAttribute("data-op")];
+          if (!p) return;
+          elPrep.value = p.prep; elAccess.value = p.access; elPlace.value = p.place;
+          elClose.value = p.close; elSeal.value = p.seal; elEscrow.value = p.escrow;
+          compute();
+        });
+      });
+
+      document.getElementById("coExportBtn").addEventListener("click", function () {
+        var r = lastRes;
+        var md = [
+          "# Sense.Silicon Clinical OR, 5-Year Reliability & Explant Safety Brief",
+          "",
+          "- **IRB / Lifecycle Verdict:** " + r.verdict,
+          "- **Total Surgical OR Time:** " + r.totalMin + " min (Hospital Block Ceiling: ≤ 120 min)",
+          "- **Hermetic Barrier:** " + r.seal + " (" + r.surv5.toFixed(1) + "% Year-5 Survival @ 37 °C)",
+          "- **Funded Explant Escrow:** $" + r.escrow.toLocaleString() + " / patient (IRB Floor: ≥ $15,000)",
+          "- **21 CFR Part 803 MDR Readiness:** 5-day serious injury / 30-day malfunction reporting SOP enabled",
+          ""
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-clinical-or-explant-brief.md";
+        a.click();
+      });
+
+      [elPrep, elAccess, elPlace, elClose, elSeal, elEscrow].forEach(function (el) { el.addEventListener("input", compute); el.addEventListener("change", compute); });
+      compute();
+    })();
+  </script>
+</body>
+</html>

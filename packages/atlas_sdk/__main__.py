@@ -61,6 +61,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_cy = sub.add_parser("cyber-audit", help="Run FDA Section 524B cybersecurity & neural privacy RTA check")
     p_cy.add_argument("--profile", default="spikelink", choices=["spikelink", "neuroshield", "rapideeg", "unsecured"])
 
+    p_co = sub.add_parser("clinical-ops", help="Evaluate Surgical OR block time, 5-year hermetic seal & explant escrow")
+    p_co.add_argument("--or-min", type=int, default=68)
+    p_co.add_argument("--seal", default="titanium", choices=["titanium", "ald", "polymer"])
+    p_co.add_argument("--escrow-usd", type=int, default=25000)
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -149,6 +154,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             "telemetry_overhead_mw": 1.8 if secure else 0.0,
             "telemetry_overhead_ms": 3.2 if secure else 0.0,
             "local_only_neural_privacy": secure,
+        }
+    elif args.cmd == "clinical-ops":
+        import math
+        lambdas = {"titanium": 0.0061, "ald": 0.0167, "polymer": 0.0771}
+        surv5 = round(math.exp(-lambdas[args.seal] * 5.0) * 100.0, 2)
+        ok = (args.or_min <= 120) and (surv5 >= 90.0) and (args.escrow_usd >= 15000)
+        out = {
+            "ok": ok,
+            "verdict": "IRB_AND_OR_READY" if ok else "IRB_OR_EXPLANT_CONFLICT",
+            "or_time_minutes": args.or_min,
+            "seal": args.seal,
+            "year5_hermetic_survival_pct": surv5,
+            "explant_escrow_usd": args.escrow_usd,
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")
