@@ -701,6 +701,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, ph_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/decoder", "/atlas/decoder", "/BCI_DECODER_DRIFT_LAB.html"):
+                dc_file = FACTORY_ROOT / "docs" / "BCI_DECODER_DRIFT_LAB.html"
+                if dc_file.is_file():
+                    self._send_bytes(200, dc_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path == "/atlas/bundle.zip":
                 from scripts.export_deal_room_bundle import build_deal_room_zip_bytes
                 zip_bytes, _ = build_deal_room_zip_bytes()

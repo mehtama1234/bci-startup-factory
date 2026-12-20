@@ -1394,6 +1394,33 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if phc_errs or php_errs or phf_reqs:
                         failures.append(f"/physics errors: console={phc_errs} page={php_errs} net={phf_reqs}")
                     ctx_ph.close()
+
+                    # Neural Decoder & 365-Day Chronic Drift Lab (/decoder -> docs/BCI_DECODER_DRIFT_LAB.html)
+                    ctx_dc = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_dc = ctx_dc.new_page()
+                    dcc_errs, dcp_errs, dcf_reqs = [], [], []
+                    _attach_error_listeners(page_dc, "/decoder(1440)", dcc_errs, dcp_errs, dcf_reqs)
+                    resp_dc = page_dc.goto(f"{base}/decoder", wait_until="networkidle", timeout=25000)
+                    if not resp_dc or resp_dc.status != 200:
+                        failures.append(f"/decoder HTTP {resp_dc.status if resp_dc else 0}")
+                    page_dc.wait_for_timeout(250)
+                    dc_audit = page_dc.evaluate(AUDIT_JS)
+                    if dc_audit["overflowX"]:
+                        failures.append(f"/decoder 1440x900 overflow: {dc_audit['scrollWidth']} > {dc_audit['clientWidth']}")
+                    if dc_audit["greenViolations"]:
+                        failures.append(f"/decoder green violations: {dc_audit['greenViolations'][:3]}")
+                    if "READY" not in (page_dc.locator("#dc-banner-tag").text_content() or ""):
+                        failures.append("/decoder default NDT3 preset did not show HOME-USE READY")
+                    page_dc.locator("#dc-day").fill("365")
+                    page_dc.locator("#dc-day").dispatch_event("input")
+                    page_dc.locator("#dc-drift").fill("55")
+                    page_dc.locator("#dc-drift").dispatch_event("input")
+                    page_dc.locator("#dc-recal").uncheck()
+                    if "CONFLICT" not in (page_dc.locator("#dc-banner-tag").text_content() or ""):
+                        failures.append("/decoder disabling auto-recalibration at Day 365 did not trigger CONFLICT")
+                    if dcc_errs or dcp_errs or dcf_reqs:
+                        failures.append(f"/decoder errors: console={dcc_errs} page={dcp_errs} net={dcf_reqs}")
+                    ctx_dc.close()
                 finally:
                     browser.close()
 

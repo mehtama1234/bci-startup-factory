@@ -32,6 +32,7 @@ FLAGSHIP_PAGES = [
     "BCI_VENTURE_GRADER.html",
     "BCI_90DAY_LAUNCH_PLANNER.html",
     "BCI_PHYSICS_SAFETY_BENCH.html",
+    "BCI_DECODER_DRIFT_LAB.html",
     "BCI_DEVELOPER_MCP_CONSOLE.html",
     "BCI_KNOWLEDGE_GRAPH.html",
     "BCI_ATLAS_WHITEPAPER.html",
@@ -98,6 +99,7 @@ def _check_cli() -> Dict[str, object]:
         ["graph", "--node", "prob_paralysis_speech"],
         ["launch-plan", "spikelink-os"],
         ["physics-check", "--power-mw", "28", "--current-ua", "120", "--pulse-us", "160", "--diam-um", "200"],
+        ["decoder-bench", "--arch", "ndt3", "--day", "365", "--drift", "35"],
     ]
     results = {}
     for args in cmds:

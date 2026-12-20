@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neural Decoder Benchmark &amp; 365-Day Chronic Drift Lab · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .dc-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .dc-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .dc-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .dc-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .dc-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .dc-link:hover, .dc-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .dc-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .dc-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .dc-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .dc-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .dc-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .dc-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .dc-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .dc-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr); gap: 18px; align-items: start; }
+    .ctrl-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .fld label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px;
+    }
+    .fld select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    }
+    .fld input[type="range"] { width: 100%; accent-color: var(--rust); }
+    .chk-box {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 5px;
+      background: var(--paper); border: 1.5px solid var(--rust); font-family: var(--font-label);
+      font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink);
+    }
+    .chk-box input { accent-color: var(--rust); }
+
+    .status-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 13px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .status-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+
+    @media (max-width: 920px) { .dc-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="dc-top sd-espresso-bar no-print" aria-label="Decoder Drift Lab navigation">
+    <a class="dc-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/pulse.svg');mask-image:url('sd-kit/icons/pulse.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Decoder Lab</em>
+    </a>
+    <nav class="dc-nav" aria-label="Operating System Hubs">
+      <a class="dc-link" href="index.html">Home</a>
+      <a class="dc-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="dc-link" href="BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/thermometer.svg');mask-image:url('sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Physics</a>
+      <a class="dc-link active" href="BCI_DECODER_DRIFT_LAB.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/pulse.svg');mask-image:url('sd-kit/icons/pulse.svg');" aria-hidden="true"></span> Decoder Lab</a>
+      <a class="dc-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA</a>
+      <a class="dc-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="dc-btn dc-btn--rust" id="dcExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export PCCP (.md)</button>
+      <button type="button" class="dc-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="dc-btn" id="dcThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="dc-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/pulse.svg');mask-image:url('sd-kit/icons/pulse.svg');" aria-hidden="true"></span> SENSE.SILICON AI DECODER &amp; CHRONIC DRIFT BENCHMARK · FDA AI/ML PCCP</p>
+      <h1 class="dc-h1" style="color:var(--on-espresso);">Neural Decoder Benchmark &amp; 365-Day Chronic Signal Drift Lab</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Brain signals shift every week as electrodes settle and tissue heals. Compare 4 decoder architectures across 365 days of chronic implant drift and test whether unsupervised auto-recalibration keeps speech and cursor control above the 75% home-use floor.
+      </p>
+    </section>
+
+    <section class="dc-grid" aria-label="Interactive Decoder Drift Simulator">
+      <!-- LEFT: DECODER CONTROLS -->
+      <div class="ctrl-box">
+        <div class="fld">
+          <label for="dc-arch">Neural Decoder Architecture</label>
+          <select id="dc-arch">
+            <option value="ndt3" selected>Cross-Patient Foundation Model (NDT3 / NeuroFlow)</option>
+            <option value="hmm">Self-Supervised HMM Recalibrator (Nature BME 2025)</option>
+            <option value="rnn">Supervised GRU / RNN (Requires Daily Calibration)</option>
+            <option value="kalman">Linear Kalman Filter (Legacy Academic Baseline)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="dc-mod">Brain Sensor Layer</label>
+          <select id="dc-mod">
+            <option value="intracortical" selected>Intracortical 1024-ch Spike Array (65–80 WPM peak)</option>
+            <option value="ecog">Thin-Film Subdural ECoG Grid (50–70 WPM peak)</option>
+            <option value="vein">Endovascular Stent-16 (Cursor &amp; Click Control)</option>
+            <option value="eeg">Scalp Dry-EEG Headband (Low-Bandwidth Command)</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label for="dc-day"><span>Chronic Implant Age:</span><strong id="dc-day-v" style="font-family:var(--font-mono);">Day 180</strong></label>
+          <input id="dc-day" type="range" min="1" max="365" step="1" value="180" />
+        </div>
+        <div class="fld">
+          <label for="dc-drift"><span>Glial Scar &amp; Micro-Motion Drift Severity:</span><strong id="dc-drift-v" style="font-family:var(--font-mono);">35%</strong></label>
+          <input id="dc-drift" type="range" min="5" max="80" step="5" value="35" />
+        </div>
+        <label class="chk-box">
+          <input id="dc-recal" type="checkbox" checked />
+          Enable Unsupervised Auto-Recalibration (FDA PCCP Guarded)
+        </label>
+      </div>
+
+      <!-- RIGHT: 365-DAY ACCURACY CURVE + 4 VAKEYFIGURE CARDS -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="status-banner" id="dc-banner" aria-live="polite">
+          <div>
+            <strong id="dc-banner-title" style="font-family:var(--font-display);font-size:19px;">Home-Use Decoder Accuracy Holding</strong>
+            <div id="dc-banner-sub" style="font-size:13.5px;color:var(--muted);">Unsupervised PCCP auto-recalibration keeps accuracy above the 75% independent-use floor.</div>
+          </div>
+          <span id="dc-banner-tag" class="sd-kf-tag public">HOME-USE READY</span>
+        </div>
+
+        <svg id="svg-drift-curve" viewBox="0 0 600 220" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;" role="img" aria-label="365-day decoder accuracy line chart comparing auto-recalibrated versus uncalibrated drift"></svg>
+
+        <div class="sd-kf-grid" style="margin:14px 0 0;grid-template-columns:repeat(2,minmax(0,1fr));" id="dc-kpis"></div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> Chronic drift envelopes and speech WPM/WER ranges synthesize published BrainGate2, Stanford, UCSF, and Nature BME 2025 benchmarks into an illustrative engineering model—never audited clinical trial performance.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("dcThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var ARCHS = {
+        ndt3: { name: "NDT3 / NeuroFlow Foundation", baseAcc: 95, latMs: 34, recalRecovery: 0.88, calMin: 0.5 },
+        hmm: { name: "Self-Supervised HMM (NBME 2025)", baseAcc: 92, latMs: 28, recalRecovery: 0.82, calMin: 1.5 },
+        rnn: { name: "Supervised GRU / RNN", baseAcc: 91, latMs: 24, recalRecovery: 0.45, calMin: 14.0 },
+        kalman: { name: "Linear Kalman Filter", baseAcc: 84, latMs: 12, recalRecovery: 0.25, calMin: 22.0 }
+      };
+      var MODS = {
+        intracortical: { label: "Intracortical 1024-ch", maxWpm: 76, driftScale: 1.0 },
+        ecog: { label: "Thin-Film ECoG", maxWpm: 64, driftScale: 0.72 },
+        vein: { label: "Endovascular Stent-16", maxWpm: 28, driftScale: 0.55 },
+        eeg: { label: "Scalp Dry-EEG", maxWpm: 14, driftScale: 0.85 }
+      };
+
+      var elArch = document.getElementById("dc-arch");
+      var elMod = document.getElementById("dc-mod");
+      var elDay = document.getElementById("dc-day");
+      var elDrift = document.getElementById("dc-drift");
+      var elRecal = document.getElementById("dc-recal");
+      var lastRes = {};
+
+      function accAtDay(arch, mod, day, driftPct, recalOn) {
+        var frac = Math.sqrt(day / 365);
+        var rawDrop = driftPct * 0.78 * mod.driftScale * frac;
+        var drop = recalOn ? rawDrop * (1.0 - arch.recalRecovery) : rawDrop;
+        return Math.max(25, Math.min(98, arch.baseAcc - drop));
+      }
+
+      function render() {
+        var arch = ARCHS[elArch.value] || ARCHS.ndt3;
+        var mod = MODS[elMod.value] || MODS.intracortical;
+        var day = Number(elDay.value) || 180;
+        var drift = Number(elDrift.value) || 35;
+        var recalOn = elRecal.checked;
+
+        document.getElementById("dc-day-v").textContent = "Day " + day;
+        document.getElementById("dc-drift-v").textContent = drift + "%";
+
+        var curAcc = accAtDay(arch, mod, day, drift, recalOn);
+        var uncalAcc = accAtDay(arch, mod, day, drift, false);
+        var wer = Math.max(2, 100 - curAcc);
+        var wpm = Math.round(mod.maxWpm * (curAcc / 100));
+        var calMin = recalOn ? arch.calMin : Math.max(15, arch.calMin * 6);
+        var conflict = curAcc < 75.0;
+
+        var banner = document.getElementById("dc-banner");
+        banner.classList.toggle("is-conflict", conflict);
+        document.getElementById("dc-banner-title").textContent = conflict
+          ? "Decoder Drifted Below 75% Home-Use Floor (" + curAcc.toFixed(1) + "% on Day " + day + ")"
+          : "Home-Use Decoder Accuracy Holding (" + curAcc.toFixed(1) + "% on Day " + day + ")";
+        document.getElementById("dc-banner-sub").textContent = conflict
+          ? "Without PCCP auto-recalibration, patients require daily technician retraining to maintain reliable control."
+          : "Exceeds 75% independent home-use floor with " + calMin.toFixed(1) + " min/day calibration burden.";
+        var tag = document.getElementById("dc-banner-tag");
+        tag.className = "sd-kf-tag " + (conflict ? "illustrative" : "public");
+        tag.style.border = conflict ? "3px double var(--hold)" : "";
+        tag.textContent = conflict ? "CONFLICT · DECODER DRIFTED" : "HOME-USE READY";
+
+        // 365-Day LineChart SVG
+        var W = 600, H = 220, padL = 46, padR = 22, padT = 22, padB = 34;
+        var pW = W - padL - padR, pH = H - padT - padB;
+        var xOf = function (d) { return padL + (d / 365) * pW; };
+        var yOf = function (a) { return padT + pH - ((Math.min(100, Math.max(20, a)) - 20) / 80) * pH; };
+
+        var ptsRecal = [], ptsUncal = [];
+        for (var d = 1; d <= 365; d += 12) {
+          ptsRecal.push(xOf(d).toFixed(1) + "," + yOf(accAtDay(arch, mod, d, drift, recalOn)).toFixed(1));
+          ptsUncal.push(xOf(d).toFixed(1) + "," + yOf(accAtDay(arch, mod, d, drift, false)).toFixed(1));
+        }
+        var floorY = yOf(75).toFixed(1);
+        var curX = xOf(day).toFixed(1), curY = yOf(curAcc).toFixed(1);
+        var svg = '<rect x="' + padL + '" y="' + padT + '" width="' + pW + '" height="' + pH + '" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1"/>'
+          + '<line x1="' + padL + '" x2="' + (padL + pW) + '" y1="' + floorY + '" y2="' + floorY + '" stroke="var(--rust)" stroke-width="1.8" stroke-dasharray="5 3"/>'
+          + '<text x="' + (padL + pW - 4) + '" y="' + (Number(floorY) - 5) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--rust)">75% Home-Use Floor</text>'
+          + '<polyline fill="none" stroke="var(--line-strong)" stroke-width="1.8" stroke-dasharray="4 4" points="' + ptsUncal.join(" ") + '"/>'
+          + '<polyline fill="none" stroke="' + (conflict ? 'var(--hold)' : 'var(--ink)') + '" stroke-width="2.8" points="' + ptsRecal.join(" ") + '"/>'
+          + '<line x1="' + curX + '" x2="' + curX + '" y1="' + padT + '" y2="' + (padT + pH) + '" stroke="var(--line)" stroke-width="1.2"/>'
+          + '<circle cx="' + curX + '" cy="' + curY + '" r="6" fill="' + (conflict ? 'var(--hold)' : 'var(--rust)') + '" stroke="var(--paper)" stroke-width="2"/>'
+          + '<text x="' + padL + '" y="' + (H - 10) + '" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 1</text>'
+          + '<text x="' + xOf(180).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 180</text>'
+          + '<text x="' + (padL + pW) + '" y="' + (H - 10) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 365</text>'
+          + '<text x="38" y="' + (padT + 8) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">100%</text>'
+          + '<text x="38" y="' + (padT + pH) + '" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">20%</text>';
+        document.getElementById("svg-drift-curve").innerHTML = svg;
+
+        document.getElementById("dc-kpis").innerHTML =
+          '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + curAcc.toFixed(1) + '%</div><span class="sd-kf-tag ' + (conflict ? 'illustrative' : 'public') + '">Day ' + day + '</span></div><div class="sd-kf-title">Decoded Accuracy (vs ' + uncalAcc.toFixed(1) + '% uncalibrated)</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + wpm + ' WPM</div><span class="sd-kf-tag reading">WER ' + wer.toFixed(1) + '%</span></div><div class="sd-kf-title">Estimated Communication Speed (' + mod.label + ')</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + arch.latMs + ' ms</div><span class="sd-kf-tag public">&le; 150 ms SLA</span></div><div class="sd-kf-title">On-Device Decoder Inference Delay</div></article>'
+          + '<article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">' + calMin.toFixed(1) + ' min</div><span class="sd-kf-tag reading">Daily burden</span></div><div class="sd-kf-title">Patient Daily Calibration Time Required</div></article>';
+
+        lastRes = { arch: arch.name, mod: mod.label, day: day, drift: drift, recalOn: recalOn, curAcc: curAcc, uncalAcc: uncalAcc, wpm: wpm, wer: wer, latMs: arch.latMs, calMin: calMin, verdict: tag.textContent };
+      }
+
+      document.getElementById("dcExportBtn").addEventListener("click", function () {
+        var r = lastRes;
+        var md = [
+          "# FDA AI/ML PCCP Neural Decoder Drift Verification Brief",
+          "",
+          "- **Architecture:** " + r.arch + " on " + r.mod,
+          "- **Verdict (Day " + r.day + "):** " + r.verdict,
+          "- **Auto-Recalibration (PCCP):** " + (r.recalOn ? "ENABLED" : "DISABLED"),
+          "- **Accuracy:** " + r.curAcc.toFixed(1) + "% (Uncalibrated baseline: " + r.uncalAcc.toFixed(1) + "%)",
+          "- **Communication Speed:** " + r.wpm + " WPM (WER: " + r.wer.toFixed(1) + "%)",
+          "- **Inference Delay:** " + r.latMs + " ms | **Daily Calibration Burden:** " + r.calMin.toFixed(1) + " min/day",
+          ""
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-decoder-pccp-report.md";
+        a.click();
+      });
+
+      [elArch, elMod, elDay, elDrift, elRecal].forEach(function (el) { el.addEventListener("input", render); el.addEventListener("change", render); });
+      render();
+    })();
+  </script>
+</body>
+</html>

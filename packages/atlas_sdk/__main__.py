@@ -52,6 +52,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_ph.add_argument("--diam-um", type=float, default=200.0)
     p_ph.add_argument("--lead-cm", type=float, default=12.0)
 
+    p_dc = sub.add_parser("decoder-bench", help="Benchmark neural decoder 365-day chronic drift & FDA PCCP readiness")
+    p_dc.add_argument("--arch", default="ndt3", choices=["ndt3", "hmm", "rnn", "kalman"])
+    p_dc.add_argument("--day", type=int, default=365)
+    p_dc.add_argument("--drift", type=float, default=35.0)
+    p_dc.add_argument("--no-recal", action="store_true", help="Disable unsupervised PCCP auto-recalibration")
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -107,6 +113,27 @@ def main(argv: Optional[List[str]] = None) -> int:
             "charge_density_uc_cm2": round(d_uc_cm2, 2),
             "shannon_k": round(shannon_k, 3),
             "mri_3t_sar_w_kg": round(sar, 3),
+        }
+    elif args.cmd == "decoder-bench":
+        import math
+        archs = {
+            "ndt3": (95.0, 34, 0.88),
+            "hmm": (92.0, 28, 0.82),
+            "rnn": (91.0, 24, 0.45),
+            "kalman": (84.0, 12, 0.25),
+        }
+        base_acc, lat_ms, rec = archs[args.arch]
+        raw_drop = args.drift * 0.78 * math.sqrt(max(1, args.day) / 365.0)
+        drop = raw_drop if args.no_recal else raw_drop * (1.0 - rec)
+        acc = round(max(25.0, min(98.0, base_acc - drop)), 2)
+        out = {
+            "ok": acc >= 75.0,
+            "verdict": "HOME_USE_READY" if acc >= 75.0 else "DECODER_DRIFTED",
+            "arch": args.arch,
+            "day": args.day,
+            "accuracy_pct": acc,
+            "inference_latency_ms": lat_ms,
+            "pccp_recalibration_enabled": not args.no_recal,
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")
