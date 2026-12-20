@@ -30,6 +30,7 @@ FLAGSHIP_PAGES = [
     "BCI_PATENT_SCIENCE_RADAR.html",
     "BCI_MA_EXIT_MATCHMAKER.html",
     "BCI_VENTURE_GRADER.html",
+    "BCI_90DAY_LAUNCH_PLANNER.html",
     "BCI_DEVELOPER_MCP_CONSOLE.html",
     "BCI_KNOWLEDGE_GRAPH.html",
     "BCI_ATLAS_WHITEPAPER.html",
@@ -94,6 +95,7 @@ def _check_cli() -> Dict[str, object]:
         ["compare", "spikelink-os", "neuralink"],
         ["score", "--modality", "ecog", "--pathway", "510k", "--budget", "20"],
         ["graph", "--node", "prob_paralysis_speech"],
+        ["launch-plan", "spikelink-os"],
     ]
     results = {}
     for args in cmds:

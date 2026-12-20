@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>90-Day BCI Startup Execution &amp; Critical-Path Planner · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .lp-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .lp-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .lp-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .lp-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .lp-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .lp-link:hover, .lp-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .lp-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .lp-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .lp-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .lp-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .lp-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .lp-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .lp-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .lp-controls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 12px; }
+    .lp-select {
+      width: 100%; min-height: 42px; padding: 7px 12px; border-radius: 5px;
+      border: 1.5px solid rgba(227, 185, 143, 0.55); background: var(--field, #fbf7f0);
+      color: var(--ink, #2b2622); font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+    }
+
+    .slip-panel {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 18px;
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 16px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .slip-panel.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .slip-panel input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 5px; }
+
+    .sprint-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sprint-col {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--espresso);
+      border-radius: 5px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .sprint-col.is-w1 { border-top-color: var(--rust); }
+    .sprint-col h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 17px; }
+    .ms-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 4px;
+      background: var(--paper); border: 1px solid var(--line); cursor: pointer; font-size: 13.5px;
+    }
+    .ms-item input { margin-top: 3px; accent-color: var(--rust); flex-shrink: 0; }
+    .ms-owner { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 920px) { .lp-controls, .slip-panel, .sprint-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="lp-top sd-espresso-bar no-print" aria-label="90-Day Launch Planner navigation">
+    <a class="lp-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/calendar.svg');mask-image:url('sd-kit/icons/calendar.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>90-Day Launch</em>
+    </a>
+    <nav class="lp-nav" aria-label="Operating System Hubs">
+      <a class="lp-link" href="index.html">Home</a>
+      <a class="lp-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="lp-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA</a>
+      <a class="lp-link" href="BCI_VENTURE_GRADER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');" aria-hidden="true"></span> Grader</a>
+      <a class="lp-link active" href="BCI_90DAY_LAUNCH_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/calendar.svg');mask-image:url('sd-kit/icons/calendar.svg');" aria-hidden="true"></span> 90-Day Launch</a>
+      <a class="lp-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="lp-btn lp-btn--rust" id="lpExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Plan (.md)</button>
+      <button type="button" class="lp-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="lp-btn" id="lpThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="lp-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/calendar.svg');mask-image:url('sd-kit/icons/calendar.svg');" aria-hidden="true"></span> SENSE.SILICON FOUNDER OPERATING PLAN · DAYS 1–90 CRITICAL PATH</p>
+      <h1 class="lp-h1" style="color:var(--on-espresso);">90-Day BCI Startup Execution &amp; Slippage Stress-Test Planner</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Turn strategy into a concrete 90-day founder execution schedule. Pick any of our 15 startups, stress-test foundry or IRB schedule slippage against seed runway, check off completed milestones, and export a clean operating brief.
+      </p>
+      <div class="lp-controls no-print">
+        <select id="lp-startup-select" class="lp-select" aria-label="Select NeuroForge startup"></select>
+        <div id="lp-meta-line" style="font-family:var(--font-mono);font-size:12.5px;color:var(--peach);"></div>
+      </div>
+    </section>
+
+    <!-- CRITICAL-PATH GANTT & SLIPPAGE STRESS-TEST -->
+    <section class="sd-board-panel" id="lp-gantt-panel" aria-label="90-Day Critical Path Gantt and Slippage Stress Test">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/clock.svg');mask-image:url('sd-kit/icons/clock.svg');"></span></span>
+          <div>
+            <h2 class="lp-h2">1. Parallel Execution Swimlanes &amp; Foundry/IRB Slippage Stress-Test</h2>
+            <p class="sd-board-sub">Slide vendor/IRB delay weeks to see the real impact on burn rate and runway before your FDA Pre-Sub gate.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading" id="lp-progress-badge">0 / 12 Done</span>
+      </div>
+
+      <div class="slip-panel" id="lp-slip-panel" aria-live="polite">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-label);font-size:13px;font-weight:700;">
+            <label for="lp-slip">Simulated Foundry / GLP CRO / IRB Slippage:</label>
+            <strong id="lp-slip-v" style="font-family:var(--font-mono);">+0 weeks</strong>
+          </div>
+          <input id="lp-slip" type="range" min="0" max="24" step="2" value="0" />
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+            <span>0 wks (on plan)</span><span>+12 wks (foundry slip)</span><span>+24 wks (severe)</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:13.5px;">
+            <div><strong>Extra Burn from Slippage:</strong> <span id="lp-extra-burn" style="font-family:var(--font-mono);font-weight:700;">$0.0M</span></div>
+            <div><strong>Adjusted Months to Revenue:</strong> <span id="lp-adj-months" style="font-family:var(--font-mono);font-weight:700;">18 mo</span></div>
+          </div>
+          <span id="lp-slip-verdict" class="sd-kf-tag public">RUNWAY HEALTHY</span>
+        </div>
+      </div>
+
+      <svg id="svg-gantt" viewBox="0 0 980 210" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;" role="img" aria-label="90-day parallel execution Gantt chart across 4 workstreams"></svg>
+    </section>
+
+    <!-- 3-SPRINT INTERACTIVE CHECKLIST -->
+    <section class="sd-board-panel" aria-label="Days 1 to 90 Interactive Milestone Checklist">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/check.svg');mask-image:url('sd-kit/icons/check.svg');"></span></span>
+          <div>
+            <h2 class="lp-h2">2. Days 1–30, 31–60 &amp; 61–90 Interactive Execution Checklist</h2>
+            <p class="sd-board-sub">Check off milestones as your founding engineering, quality, and clinical leads complete them.</p>
+          </div>
+        </div>
+      </div>
+      <div class="sprint-grid" id="lp-sprint-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("lpThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var SPRINTS = [
+        {
+          title: "Days 1–30 · Physics & QMS Lock", w1: true,
+          items: [
+            { id: "m1", label: "Freeze ISO 14708-3 thermal & Shannon charge budget", owner: "Hardware Lead" },
+            { id: "m2", label: "Initialize 21 CFR 820 / QMSR Design History File (DHF)", owner: "Regulatory Lead" },
+            { id: "m3", label: "Sign NDA & reserve MPW / cleanroom foundry slot", owner: "Operations Lead" },
+            { id: "m4", label: "Complete patent claim design-around memo with IP counsel", owner: "CEO / IP Counsel" }
+          ]
+        },
+        {
+          title: "Days 31–60 · Bench Proof & CROs", w1: false,
+          items: [
+            { id: "m5", label: "Run IEC 60601-1 electrical & RF/SAR benchtop verification", owner: "Systems Engineer" },
+            { id: "m6", label: "Kick off ISO 10993 biocompatibility & hermetic leak tests", owner: "Biomaterials Lead" },
+            { id: "m7", label: "Generate FDA 524B Cybersecurity SBOM & 21 CFR 11 audit log", owner: "Firmware / AI Lead" },
+            { id: "m8", label: "Lock academic neurosurgery PI & draft hospital IRB protocol", owner: "Clinical Director" }
+          ]
+        },
+        {
+          title: "Days 61–90 · FDA Pre-Sub & Billing", w1: false,
+          items: [
+            { id: "m9", label: "Submit FDA CDRH Q-Submission (Pre-Sub) briefing package", owner: "Regulatory Lead" },
+            { id: "m10", label: "Validate hospital CFO unit economics & CMS CPT/DRG rail", owner: "Commercial Lead" },
+            { id: "m11", label: "Package signed 14-document investor & FDA data room (.zip)", owner: "Founder / CEO" },
+            { id: "m12", label: "Conduct Go / No-Go gate review for IDE / 510(k) filing", owner: "Board & Advisory" }
+          ]
+        }
+      ];
+
+      var doneState = { m1: true, m2: true };
+      var startups = [], profById = {};
+      var selEl = document.getElementById("lp-startup-select");
+      var slipEl = document.getElementById("lp-slip");
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function renderAll() {
+        var sid = selEl.value;
+        var s = startups.find(function (x) { return x.id === sid; }) || startups[0];
+        if (!s) return;
+        var prof = profById[s.id] || { seed_to_first_revenue_usd_m: 12, estimated_months_to_first_dollar: 18 };
+        var slipWks = Number(slipEl.value) || 0;
+        var slipMo = Math.round(slipWks / 4.3);
+        var burnPerMo = Math.max(0.25, Number(prof.seed_to_first_revenue_usd_m || 12) / Math.max(6, Number(prof.estimated_months_to_first_dollar || 18)));
+        var extraBurn = Number((burnPerMo * slipMo).toFixed(1));
+        var adjMo = Number(prof.estimated_months_to_first_dollar || 18) + slipMo;
+        var conflict = slipWks >= 14;
+
+        document.getElementById("lp-meta-line").textContent =
+          "Path: " + s.regulatory_pathway + " · Seed Budget: $" + prof.seed_to_first_revenue_usd_m + "M · Baseline: ~" + prof.estimated_months_to_first_dollar + " mo";
+        document.getElementById("lp-slip-v").textContent = "+" + slipWks + " weeks";
+        document.getElementById("lp-extra-burn").textContent = "+$" + extraBurn.toFixed(1) + "M";
+        document.getElementById("lp-adj-months").textContent = adjMo + " mo";
+
+        var sp = document.getElementById("lp-slip-panel");
+        sp.classList.toggle("is-conflict", conflict);
+        var vEl = document.getElementById("lp-slip-verdict");
+        vEl.className = "sd-kf-tag " + (conflict ? "illustrative" : "public");
+        vEl.style.border = conflict ? "3px double var(--hold)" : "";
+        vEl.textContent = conflict ? "CONFLICT · RUNWAY EXHAUSTED BEFORE GATE" : "RUNWAY HEALTHY";
+
+        // Gantt SVG (4 Swimlanes across Days 1-90 + Slippage Extension)
+        var lanes = [
+          { name: "1. Physics & Safety Bench", start: 0, dur: 45, fill: "var(--rust)" },
+          { name: "2. FDA Q-Sub & QMS DHF", start: 10, dur: 70, fill: "var(--ink)" },
+          { name: "3. Foundry & CRO Slots", start: 15, dur: 55 + slipWks * 1.6, fill: conflict ? "var(--hold)" : "var(--line-strong)" },
+          { name: "4. Hospital IRB & CMS Rail", start: 35, dur: 55 + slipWks * 1.1, fill: "var(--peach)" }
+        ];
+        var W = 980, padL = 215, padR = 30, trackW = W - padL - padR, maxDays = 130;
+        var xOf = function (d) { return padL + (Math.min(maxDays, d) / maxDays) * trackW; };
+        var grid = [0, 30, 60, 90, 120].map(function (d) {
+          var x = xOf(d).toFixed(1);
+          return '<line x1="' + x + '" x2="' + x + '" y1="28" y2="188" stroke="var(--line)" stroke-dasharray="3 3"/>'
+            + '<text x="' + x + '" y="20" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">Day ' + d + '</text>';
+        }).join("");
+        var bars = lanes.map(function (ln, idx) {
+          var y = 40 + idx * 38;
+          var x = xOf(ln.start), w = Math.max(12, xOf(ln.start + ln.dur) - x);
+          return '<text x="' + (padL - 10) + '" y="' + (y + 16) + '" text-anchor="end" font-family="var(--font-label)" font-size="12.5" font-weight="700" fill="var(--ink)">' + ln.name + '</text>'
+            + '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="22" rx="3" fill="' + ln.fill + '"/>';
+        }).join("");
+        document.getElementById("svg-gantt").innerHTML = grid + bars;
+
+        var doneCount = Object.keys(doneState).filter(function (k) { return !!doneState[k]; }).length;
+        document.getElementById("lp-progress-badge").textContent = doneCount + " / 12 Done";
+
+        document.getElementById("lp-sprint-grid").innerHTML = SPRINTS.map(function (spObj) {
+          return '<div class="sprint-col' + (spObj.w1 ? ' is-w1' : '') + '"><h3>' + esc(spObj.title) + '</h3>'
+            + spObj.items.map(function (it) {
+              return '<label class="ms-item"><input type="checkbox" data-ms-id="' + it.id + '"' + (doneState[it.id] ? ' checked' : '') + ' />'
+                + '<span><strong>' + esc(it.label) + '</strong><span class="ms-owner">' + esc(it.owner) + '</span></span></label>';
+            }).join("") + '</div>';
+        }).join("");
+        document.querySelectorAll("[data-ms-id]").forEach(function (cb) {
+          cb.addEventListener("change", function () { doneState[cb.getAttribute("data-ms-id")] = cb.checked; renderAll(); });
+        });
+      }
+
+      document.getElementById("lpExportBtn").addEventListener("click", function () {
+        var sid = selEl.value;
+        var s = startups.find(function (x) { return x.id === sid; }) || { name: sid, regulatory_pathway: "" };
+        var lines = ["# 90-Day BCI Execution Plan: " + s.name, "", "**Pathway:** " + s.regulatory_pathway, "**Slippage Stress Test:** +" + slipEl.value + " weeks (" + document.getElementById("lp-slip-verdict").textContent + ")", ""];
+        SPRINTS.forEach(function (spObj) {
+          lines.push("## " + spObj.title);
+          spObj.items.forEach(function (it) {
+            lines.push("- [" + (doneState[it.id] ? "x" : " ") + "] " + it.label + " (" + it.owner + ")");
+          });
+          lines.push("");
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-90day-plan-" + sid + ".md";
+        a.click();
+      });
+
+      selEl.addEventListener("change", renderAll);
+      slipEl.addEventListener("input", renderAll);
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([fetchJson("startups.json"), fetchJson("capital_ma.json")]).then(function (res) {
+        startups = (res[0].startups || []).filter(function (s) { return s.cohort === "ours"; });
+        (res[1].startup_capital_profiles || []).forEach(function (p) { profById[p.startup_id] = p; });
+        selEl.innerHTML = startups.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — ' + esc(s.modality_label) + '</option>';
+        }).join("");
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

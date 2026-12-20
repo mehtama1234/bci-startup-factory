@@ -1347,6 +1347,30 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if gc_errs or gp_errs or gf_reqs:
                         failures.append(f"/grader errors: console={gc_errs} page={gp_errs} net={gf_reqs}")
                     ctx_g.close()
+
+                    # 90-Day BCI Startup Launch Planner (/launch -> docs/BCI_90DAY_LAUNCH_PLANNER.html)
+                    ctx_l = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_l = ctx_l.new_page()
+                    lc_errs, lp_errs, lf_reqs = [], [], []
+                    _attach_error_listeners(page_l, "/launch(1440)", lc_errs, lp_errs, lf_reqs)
+                    resp_l = page_l.goto(f"{base}/launch", wait_until="networkidle", timeout=25000)
+                    if not resp_l or resp_l.status != 200:
+                        failures.append(f"/launch HTTP {resp_l.status if resp_l else 0}")
+                    page_l.wait_for_timeout(300)
+                    lp_audit = page_l.evaluate(AUDIT_JS)
+                    if lp_audit["overflowX"]:
+                        failures.append(f"/launch 1440x900 overflow: {lp_audit['scrollWidth']} > {lp_audit['clientWidth']}")
+                    if lp_audit["greenViolations"]:
+                        failures.append(f"/launch green violations: {lp_audit['greenViolations'][:3]}")
+                    if page_l.locator("#svg-gantt rect").count() < 4:
+                        failures.append("/launch Gantt SVG did not render all 4 swimlane bars")
+                    page_l.locator("#lp-slip").fill("16")
+                    page_l.locator("#lp-slip").dispatch_event("input")
+                    if "CONFLICT" not in (page_l.locator("#lp-slip-verdict").text_content() or ""):
+                        failures.append("/launch slippage slider did not trigger CONFLICT at +16 weeks")
+                    if lc_errs or lp_errs or lf_reqs:
+                        failures.append(f"/launch errors: console={lc_errs} page={lp_errs} net={lf_reqs}")
+                    ctx_l.close()
                 finally:
                     browser.close()
 

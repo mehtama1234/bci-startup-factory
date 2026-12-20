@@ -42,6 +42,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_exp = sub.add_parser("export-bundle", help="Export portable offline Sense.Silicon Deal-Room .zip bundle")
     p_exp.add_argument("--out", default="exports/sense_silicon_bci_deal_room.zip", help="Output .zip path")
 
+    p_lp = sub.add_parser("launch-plan", help="Generate a structured 90-day execution plan for a NeuroForge startup")
+    p_lp.add_argument("startup_id", help="Startup slug (e.g. spikelink-os, cortexfilm-studio)")
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -68,6 +71,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(raw_zip)
         out = {"ok": True, "output_path": str(out_path), "zip_bytes": len(raw_zip), "packaged_files": manifest["file_count"]}
+    elif args.cmd == "launch-plan":
+        dossier = client.get_dossier(args.startup_id)
+        if not dossier:
+            parser.error(f"Unknown startup_id: {args.startup_id}")
+            return 2
+        bottlenecks = client.supply_chain_bottlenecks(startup_id=args.startup_id)
+        out = {
+            "startup_id": args.startup_id,
+            "regulatory_summary": dossier.get("regulatory_summary", {}),
+            "critical_path_bottlenecks": bottlenecks.get("supply_chain_nodes", []),
+            "target_trial_sites": bottlenecks.get("clinical_trial_sites", []),
+            "sprints": ["Days 1-30: Physics & QMS Lock", "Days 31-60: Bench Proof & CROs", "Days 61-90: FDA Pre-Sub & Billing"],
+        }
     else:
         parser.error(f"Unknown command: {args.cmd}")
         return 2

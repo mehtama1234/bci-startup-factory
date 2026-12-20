@@ -18,6 +18,7 @@
     { group: "Flagship Workbenches", title: "Patent Design-Around & Science Radar", sub: "2x2 Patent Quadrant (27 families) & 30 verified papers", href: prefix + "BCI_PATENT_SCIENCE_RADAR.html", badge: "IP" },
     { group: "Flagship Workbenches", title: "M&A Exit & Strategic Acquirer Matchmaker", sub: "6 verified medtech buyers, 9 public/private comps & exit multiple modeler", href: prefix + "BCI_MA_EXIT_MATCHMAKER.html", badge: "EXITS" },
     { group: "Flagship Workbenches", title: "7-Layer BCI Startup Readiness Grader", sub: "Pitch your own BCI startup & get instant thermal, FDA, CMS & capital grades", href: prefix + "BCI_VENTURE_GRADER.html", badge: "GRADER" },
+    { group: "Flagship Workbenches", title: "90-Day BCI Startup Launch Planner", sub: "Days 1-90 execution Gantt, foundry/IRB slippage stress-test & founder checklist", href: prefix + "BCI_90DAY_LAUNCH_PLANNER.html", badge: "LAUNCH" },
     { group: "Flagship Workbenches", title: "Live MCP Playground, Python SDK & SHA-256", sub: "Run 9 live JSON-RPC 2.0 MCP tools & inspect dataset checksums", href: prefix + "BCI_DEVELOPER_MCP_CONSOLE.html", badge: "MCP" },
     { group: "Flagship Workbenches", title: "4-Column Plain-English Knowledge Graph", sub: "62 nodes linking Problems, Solutions, Research SOTA & Patents", href: prefix + "BCI_KNOWLEDGE_GRAPH.html", badge: "GRAPH" },
     { group: "Publications & Directories", title: "15-Chapter Plain-English White Paper", sub: "Interactive 2.0 C thermal failure simulator & patient funnel", href: prefix + "BCI_ATLAS_WHITEPAPER.html", badge: "PAPER" },
