@@ -1538,6 +1538,31 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if pmc_errs or pmp_errs or pmf_reqs:
                         failures.append(f"/reimbursement errors: console={pmc_errs} page={pmp_errs} net={pmf_reqs}")
                     ctx_pm.close()
+
+                    # First-Principles Course, SOTA White Paper & Conference Keynote Deck (/course, /first-principles-paper, /conference-deck)
+                    for fp_route, fp_label, fp_check in [
+                        ("/course", "/course(1440)", lambda pg: pg.locator(".cr-mod").count() >= 8 and pg.locator(".art-figure img").count() == 3),
+                        ("/first-principles-paper", "/first-principles-paper(1440)", lambda pg: pg.locator(".wp-fig img").count() == 3),
+                        ("/conference-deck", "/conference-deck(1440)", lambda pg: pg.locator(".slide").count() >= 16),
+                    ]:
+                        ctx_fp = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                        page_fp = ctx_fp.new_page()
+                        fpc_errs, fpp_errs, fpf_reqs = [], [], []
+                        _attach_error_listeners(page_fp, fp_label, fpc_errs, fpp_errs, fpf_reqs)
+                        resp_fp = page_fp.goto(f"{base}{fp_route}", wait_until="networkidle", timeout=25000)
+                        if not resp_fp or resp_fp.status != 200:
+                            failures.append(f"{fp_route} HTTP {resp_fp.status if resp_fp else 0}")
+                        page_fp.wait_for_timeout(250)
+                        fp_audit = page_fp.evaluate(AUDIT_JS)
+                        if fp_audit["overflowX"]:
+                            failures.append(f"{fp_route} 1440x900 overflow: {fp_audit['scrollWidth']} > {fp_audit['clientWidth']}")
+                        if fp_audit["greenViolations"]:
+                            failures.append(f"{fp_route} green violations: {fp_audit['greenViolations'][:3]}")
+                        if not fp_check(page_fp):
+                            failures.append(f"{fp_route} structural/illustration assertion failed")
+                        if fpc_errs or fpp_errs or fpf_reqs:
+                            failures.append(f"{fp_route} errors: console={fpc_errs} page={fpp_errs} net={fpf_reqs}")
+                        ctx_fp.close()
                 finally:
                     browser.close()
 

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · Conference Keynote Deck (16 Slides · First Principles &amp; SOTA)</title>
+  <link rel="stylesheet" href="../sd-kit/tokens.css" />
+  <link rel="stylesheet" href="../sd-kit/fonts.css" />
+  <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+    .dk-top {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .dk-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap;
+    }
+    .dk-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .dk-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .dk-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .dk-link:hover, .dk-link.active { color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach); }
+    .dk-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 10px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .dk-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .dk-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .dk-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .dk-stage-wrap { max-width: 1140px; margin: 0 auto; padding: 24px 18px 80px; display: flex; flex-direction: column; gap: 22px; }
+    .slide {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 5px solid var(--espresso);
+      border-radius: 8px; padding: 32px 36px; min-height: 540px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      box-shadow: 0 8px 24px rgba(36, 28, 23, 0.06);
+    }
+    .slide.is-cover {
+      background: #241c17; color: #fbf7f0; border-top-color: #9a4a22; border-color: #3a2e26;
+    }
+    .slide.is-cover .sl-kicker { color: #e3b98f; }
+    .slide.is-cover .sl-h1 { color: #fbf7f0; }
+    .slide.is-cover .sl-sub { color: #e5d9c5; }
+    .slide.is-cover .sl-foot { color: #e3b98f; border-top-color: rgba(227, 185, 143, 0.25); }
+
+    .sl-kicker { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); margin: 0 0 6px; }
+    .sl-h1 { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; margin: 0 0 10px; color: var(--ink); }
+    .sl-h2 { font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 34px); line-height: 1.16; margin: 0 0 10px; color: var(--ink); }
+    .sl-sub { font-size: 17px; color: var(--muted); max-width: 72ch; margin: 0; }
+
+    .sl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: center; }
+    .sl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .sl-card { background: var(--sand); border: 1px solid var(--line-strong); border-radius: 6px; padding: 15px 16px; }
+    .sl-card strong { display: block; font-family: var(--font-label); font-size: 13.5px; color: var(--rust); margin-bottom: 5px; }
+    .sl-card p { margin: 0; font-size: 14.5px; }
+
+    .sl-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .sl-why li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; background: var(--sand); padding: 9px 12px; border-radius: 5px; border: 1px solid var(--line); font-size: 14.5px; }
+    .sl-why .tag { background: #241c17; color: #fbf7f0; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 3px; }
+    .sl-why .tag.root { background: #9a4a22; }
+
+    .sl-img { width: 100%; max-height: 390px; object-fit: contain; background: #f5efe4; border-radius: 6px; border: 1.5px solid var(--line-strong); display: block; }
+    .sl-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .sl-notes { display: none; background: var(--sand); border: 1.5px dashed var(--rust); border-radius: 6px; padding: 12px 14px; font-size: 13.5px; color: var(--ink); }
+    body.show-notes .sl-notes { display: block; }
+
+    /* STAGE MODE (1 SLIDE AT A TIME) */
+    body.stage-mode .dk-stage-wrap { padding-bottom: 92px; }
+    body.stage-mode .slide { display: none; min-height: calc(100vh - 155px); }
+    body.stage-mode .slide.is-current { display: flex; }
+    .stage-bar {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: #241c17; color: #fbf7f0; border-top: 2px solid #9a4a22;
+      padding: 10px 156px 10px 22px; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    body.stage-mode .stage-bar { display: flex; }
+    .stage-prog { flex: 1; height: 6px; background: #3a2e26; border-radius: 999px; overflow: hidden; }
+    .stage-prog > div { height: 100%; background: #9a4a22; transition: width 0.2s ease; }
+
+    .sl-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .sl-table th { text-align: left; padding: 8px 10px; background: var(--sand); font-family: var(--font-label); font-size: 11px; text-transform: uppercase; border-bottom: 1.5px solid var(--line-strong); }
+    .sl-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+
+    @media (max-width: 820px) { .sl-two, .sl-three { grid-template-columns: 1fr; } .slide { padding: 20px; min-height: auto; } }
+    @media print {
+      .no-print, .stage-bar { display: none !important; }
+      body.stage-mode .slide { display: flex !important; min-height: 0; }
+      .slide { page-break-after: always; break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="stage-mode">
+  <header class="dk-top sd-espresso-bar no-print" aria-label="Conference Keynote Deck navigation">
+    <a class="dk-brand" href="../index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/play.svg');mask-image:url('../sd-kit/icons/play.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Conference Keynote</em>
+    </a>
+    <nav class="dk-nav" aria-label="Deck, Course, and Paper links">
+      <a class="dk-link" href="../index.html">Home</a>
+      <a class="dk-link" href="../BCI_FIRST_PRINCIPLES_COURSE.html">Master Course</a>
+      <a class="dk-link" href="../BCI_FIRST_PRINCIPLES_WHITEPAPER.html">SOTA White Paper</a>
+      <a class="dk-link active" href="conference-big-picture-deck.html">Conference Deck (17)</a>
+      <a class="dk-link" href="index.html">All 20 Decks</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="dk-btn dk-btn--rust" id="btnMode">Scroll Handout</button>
+      <button type="button" class="dk-btn" id="btnNotes">Speaker Notes (N)</button>
+      <button type="button" class="dk-btn" onclick="window.print()">Print PDF</button>
+      <button type="button" class="dk-btn" id="dkThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="dk-stage-wrap" id="deck-root"></main>
+
+  <footer class="stage-bar no-print" aria-label="Keynote Stage Controls">
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="dk-btn" id="btnPrev">&larr; Prev</button>
+      <button type="button" class="dk-btn dk-btn--rust" id="btnNext">Next &rarr;</button>
+    </div>
+    <div class="stage-prog" aria-hidden="true"><div id="progFill" style="width:6.25%;"></div></div>
+    <span id="slideCounter" style="font-family:var(--font-mono);font-size:12px;color:#e3b98f;min-width:110px;text-align:right;">Slide 1 / 17</span>
+  </footer>
+
+  <script src="../sd-kit/sense-cmdk.js"></script>
+  <script>
+    (function () {
+      var SLIDES = [
+        {
+          cover: true, kicker: "CONFERENCE KEYNOTE · SENSE.SILICON RESEARCH · 2026 EDITION",
+          title: "Inside the Brain-Computer Interface Field",
+          sub: "First principles, deep 5-Whys, state-of-the-art human trials, and the eight hard laws that decide what actually ships to patients.",
+          body: '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;">'
+            + '<div style="background:rgba(251,247,240,0.08);border:1px solid rgba(227,185,143,0.35);border-radius:6px;padding:14px;"><strong style="color:#e3b98f;font-family:var(--font-mono);font-size:11px;">1. PHYSICS &amp; BIOLOGY</strong><div style="margin-top:4px;font-size:14px;">Why skulls blur signals, rigid needles scar, and chips hit a 2.0 &deg;C wall.</div></div>'
+            + '<div style="background:rgba(251,247,240,0.08);border:1px solid rgba(227,185,143,0.35);border-radius:6px;padding:14px;"><strong style="color:#e3b98f;font-family:var(--font-mono);font-size:11px;">2. SILICON &amp; AI</strong><div style="margin-top:4px;font-size:14px;">18&times; on-chip compression, 150 ms loops, and self-calibrating decoders.</div></div>'
+            + '<div style="background:rgba(251,247,240,0.08);border:1px solid rgba(227,185,143,0.35);border-radius:6px;padding:14px;"><strong style="color:#e3b98f;font-family:var(--font-mono);font-size:11px;">3. HOSPITALS &amp; CASH</strong><div style="margin-top:4px;font-size:14px;">Sub-120-min OR blocks, Medicare NTAP payment, and the 3-Wave Cash Ladder.</div></div>'
+            + '</div>',
+          notes: "Open calmly: Strip away sci-fi hype. Today we will understand the entire BCI field from first principles in everyday English—asking 'Why?' five times until we hit bedrock physics, biology, and hospital economics."
+        },
+        {
+          kicker: "01 · THE BIG PICTURE", title: "Why 2026–2030 Is the Real Inflection Point",
+          body: '<p class="sl-sub" style="margin-bottom:14px;">Brain interfaces waited 50 years in university labs until three separate engineering curves finally crossed at the exact same time.</p>'
+            + '<div class="sl-three">'
+            + '<div class="sl-card"><strong>1. Soft Micro-Materials</strong><p>4–10 micron flexible threads and 7-micron surface films bend with the pulsing brain instead of slicing it.</p></div>'
+            + '<div class="sl-card"><strong>2. Cool 65 nm Neural Chips</strong><p>Custom low-power silicon amplifies 1,024 channels and compresses spikes on-chip inside a safe ~23 mW envelope.</p></div>'
+            + '<div class="sl-card"><strong>3. Self-Adapting Decoders</strong><p>Pre-trained foundation models decode 60–78 words/min speech and recalibrate silently as signals drift.</p></div>'
+            + '</div>',
+          notes: "Point out the public-market and clinical proof: 22+ active ClinicalTrials.gov studies, Precision's 30-day 510(k) clearance, Ceribell's NASDAQ IPO and $2,171/case CMS NTAP add-on."
+        },
+        {
+          kicker: "02 · ARCHITECTURE CUTAWAY", title: "The Five Real Places to Listen to a Human Brain",
+          body: '<img class="sl-img" src="../sd-kit/illustrations/course_01_skull_barrier.jpg" alt="2.5D head cutaway showing 5 BCI depth layers" />'
+            + '<p style="margin:8px 0 0;font-size:14.5px;color:var(--muted);"><strong>Every millimeter deeper trades surgical risk for signal sharpness:</strong> (1) Scalp headband &rarr; (2) Through-skull ultrasound &rarr; (3) Blood-vein stent &rarr; (4) Surface thin film &rarr; (5) Deep tissue threads.</p>',
+          notes: "Walk the audience from outside to inside using the 2.5D cutaway. Emphasize that no single layer wins every disease—the right layer depends on the patient's urgency."
+        },
+        {
+          kicker: "03 · DEEP 5-WHYS · PHYSICS", title: "Why a Headband Cannot Read Single-Neuron Speech",
+          body: '<ul class="sl-why">'
+            + '<li><span class="tag">WHY #1</span><span>Why does outside-the-scalp EEG sound muffled compared to an implant?</span></li>'
+            + '<li><span class="tag">WHY #2</span><span>Because skull bone resists electrical current roughly 80&times; more than brain fluid.</span></li>'
+            + '<li><span class="tag">WHY #3</span><span>Why does resistance blur detail instead of just making it quieter?</span></li>'
+            + '<li><span class="tag">WHY #4</span><span>Electricity spreads sideways across wet skin and bone like light through frosted glass.</span></li>'
+            + '<li><span class="tag root">ROOT LAW</span><span>Single-cell spikes fade within ~0.1 mm. Sharp speech or finger decoding requires getting inside the skull.</span></li>'
+            + '</ul>',
+          notes: "Use the frosted bathroom glass analogy—every non-scientist in the conference room instantly grasps why bone ruins spatial resolution."
+        },
+        {
+          kicker: "04 · DEEP 5-WHYS · BIOLOGY", title: "Why Going Inside Causes Scars & Signal Drift",
+          body: '<div class="sl-two">'
+            + '<ul class="sl-why">'
+            + '<li><span class="tag">WHY #1</span><span>Why do stiff silicon needles lose signal within 6–18 months?</span></li>'
+            + '<li><span class="tag">WHY #2</span><span>Immune cells wrap the tips in an insulating glial scar.</span></li>'
+            + '<li><span class="tag">WHY #3</span><span>Every heartbeat shifts soft brain tissue while stiff needles stay still—rubbing 100,000&times;/day.</span></li>'
+            + '<li><span class="tag root">ROOT LAW</span><span>Match brain softness with hair-thin flexible threads or non-piercing surface films.</span></li>'
+            + '</ul>'
+            + '<div class="sl-card"><strong>365-Day Usable Signal Retention</strong>'
+            + '<svg viewBox="0 0 360 150" style="width:100%;height:auto;margin-top:8px;">'
+            + '<line x1="30" y1="125" x2="340" y2="125" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<path d="M30,26 C120,30 220,38 336,48" fill="none" stroke="#241c17" stroke-width="3"/><text x="148" y="32" font-family="var(--font-mono)" font-size="10" fill="var(--ink)">Flexible Film (~80%)</text>'
+            + '<path d="M30,26 C110,64 200,94 336,114" fill="none" stroke="#9a4a22" stroke-width="2.5" stroke-dasharray="5 4"/><text x="150" y="106" font-family="var(--font-mono)" font-size="10" fill="var(--rust)">Rigid Shanks (Scar)</text>'
+            + '</svg></div></div>',
+          notes: "Remind the audience: brain tissue has the stiffness of warm pudding, while silicon is 100 million times stiffer. That mechanical mismatch is the real villain."
+        },
+        {
+          kicker: "05 · 2.5D SILICON ARCHITECTURE", title: "Inside the Coin Implant & The 2.0 °C Heat Wall",
+          body: '<img class="sl-img" src="../sd-kit/illustrations/course_02_chip_heat_wall.jpg" alt="2.5D exploded coin-sized titanium implant and thermal contours" />'
+            + '<p style="margin:8px 0 0;font-size:14.5px;color:var(--muted);"><strong>ISO 14708-3 Hard Ceiling:</strong> An implanted surface cannot warm brain tissue by more than <strong>2.0 &deg;C</strong>—capping total chip + radio power near <strong>35 mW</strong> (less than 1% of a smartphone).</p>',
+          notes: "Highlight the 4 stacked pieces in the illustration: laser-welded titanium lid, copper wireless coil, 65 nm CMOS die, and flexible micro-threads."
+        },
+        {
+          kicker: "06 · DEEP 5-WHYS · SILICON", title: "Why Wireless Raw Data Overheats the Skull",
+          body: '<p class="sl-sub" style="margin-bottom:12px;">Streaming uncompressed raw waveforms from 1,024 channels takes ~205 Mbps and burns ~94 mW in the radio alone—violating the 2.0 &deg;C safety ceiling.</p>'
+            + '<svg viewBox="0 0 600 148" style="width:100%;height:auto;background:var(--sand);border:1px solid var(--line-strong);border-radius:6px;">'
+            + '<text x="16" y="38" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">Uncompressed Radio</text><text x="16" y="53" font-family="var(--font-mono)" font-size="10" fill="var(--hold)">118 mW (FAILS HEAT)</text>'
+            + '<rect x="180" y="22" width="388" height="30" rx="3" fill="#8b2e1f"/><text x="192" y="41" font-family="var(--font-mono)" font-size="11" fill="#fbf7f0">RF Radio Burns 94 mW (&gt; 3.5 &deg;C Brain Rise)</text>'
+            + '<text x="16" y="96" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">18&times; On-Chip Spike DSP</text><text x="16" y="111" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">22.8 mW (SAFE)</text>'
+            + '<rect x="180" y="80" width="84" height="30" rx="3" fill="#241c17"/><text x="188" y="99" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">AFE 9mW</text>'
+            + '<rect x="268" y="80" width="56" height="30" rx="3" fill="#9a4a22"/><text x="275" y="99" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">DSP</text>'
+            + '<rect x="328" y="80" width="60" height="30" rx="3" fill="#4a3a2f"/><text x="335" y="99" font-family="var(--font-mono)" font-size="10" fill="#e3b98f">RF 7mW</text>'
+            + '<line x1="404" y1="12" x2="404" y2="128" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="348" y="140" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">35 mW Ceiling (&le; 2.0 &deg;C)</text>'
+            + '</svg>',
+          notes: "This is why custom neural ASICs matter so much—you cannot solve this with off-the-shelf Bluetooth chips."
+        },
+        {
+          kicker: "07 · DEEP 5-WHYS · STIMULATION", title: "Why Writing Back Requires Zero Net DC Charge",
+          body: '<div class="sl-two">'
+            + '<div class="sl-card"><strong>The Electrochemistry Wall</strong><p>Injecting unbalanced electrical charge splits water into gas bubbles, shifts local tissue pH, and corrodes platinum/iridium tips into toxic metal salts. Every pulse must return exact opposite charge (+Q = -Q) inside Shannon k &le; 1.5.</p></div>'
+            + '<div class="sl-card"><strong>Charge-Balanced Biphasic Pulse</strong>'
+            + '<svg viewBox="0 0 340 120" style="width:100%;height:auto;margin-top:8px;">'
+            + '<line x1="16" y1="60" x2="324" y2="60" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<path d="M20,60 L80,60 L80,100 L145,100 L145,60 L170,60 L170,20 L235,20 L235,60 L320,60" fill="none" stroke="#241c17" stroke-width="2.8"/>'
+            + '<text x="84" y="114" font-family="var(--font-mono)" font-size="10" fill="var(--rust)">-Q Pulse</text>'
+            + '<text x="172" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--ink)">+Q Recovery (Net 0.00 &mu;C)</text>'
+            + '</svg></div></div>',
+          notes: "Closed-loop systems like NeuroPace RNS prove bi-directional stimulation works commercially when charge balance and artifact blanking are engineered cleanly."
+        },
+        {
+          kicker: "08 · DEEP 5-WHYS · DECODER AI", title: "Why Brain AI Breaks Over Months (And the 150 ms Loop)",
+          body: '<p class="sl-sub" style="margin-bottom:12px;">Micro-motion shifts which neurons sit next to each electrode over weeks. Home patients will not run daily calibration chores—so decoders must self-recalibrate inside a 150 ms human feel budget.</p>'
+            + '<svg viewBox="0 0 600 122" style="width:100%;height:auto;background:var(--sand);border:1px solid var(--line-strong);border-radius:6px;">'
+            + '<rect x="20" y="24" width="54" height="36" rx="3" fill="#241c17"/><text x="28" y="46" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">12ms</text><text x="20" y="76" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">Bin</text>'
+            + '<rect x="78" y="24" width="68" height="36" rx="3" fill="#4a3a2f"/><text x="90" y="46" font-family="var(--font-mono)" font-size="10" fill="#e3b98f">18ms</text><text x="78" y="76" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">RF Link</text>'
+            + '<rect x="150" y="24" width="164" height="36" rx="3" fill="#9a4a22"/><text x="184" y="46" font-family="var(--font-mono)" font-size="11" fill="#fbf7f0">46ms Edge AI</text><text x="150" y="76" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">Self-Adapting Decoder</text>'
+            + '<rect x="318" y="24" width="76" height="36" rx="3" fill="#e3b98f"/><text x="334" y="46" font-family="var(--font-mono)" font-size="10" fill="#241c17">22ms</text><text x="318" y="76" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">Display</text>'
+            + '<line x1="490" y1="12" x2="490" y2="88" stroke="#8b2e1f" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="372" y="108" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--hold)">150 ms Human Lag Ceiling (98 ms Total &middot; SAFE)</text>'
+            + '</svg>',
+          notes: "Highlight FDA's Predetermined Change Control Plan (PCCP)—without it, updating your adaptive AI model legally triggers a new regulatory filing."
+        },
+        {
+          kicker: "09 · DEEP 5-WHYS · RELIABILITY & SECURITY", title: "Surviving 37 °C Saltwater, 3T MRI & FDA 524B",
+          body: '<div class="sl-three">'
+            + '<div class="sl-card"><strong>Hermetic Titanium Armor</strong><p>Warm salty body fluid diffuses through polymer glue in months. Laser-welded titanium + ceramic feedthroughs hit 97% 5-year survival.</p></div>'
+            + '<div class="sl-card"><strong>3T MRI Antenna Protection</strong><p>Unshielded leads act like microwave antennas inside hospital MRI scanners. RF chokes keep tip heating safely bounded.</p></div>'
+            + '<div class="sl-card"><strong>FDA 524B Zero-Trust</strong><p>Signed firmware, SBOM, and local-only AES-256-GCM encryption are mandatory—missing them causes instant FDA Refuse-to-Accept.</p></div>'
+            + '</div>',
+          notes: "Remind engineers that hospital reliability and cybersecurity are not 'later' features—they are day-one FDA admission tickets."
+        },
+        {
+          kicker: "10 · 2.5D END-TO-END JOURNEY", title: "Five Rooms Every Surviving BCI Must Cross",
+          body: '<img class="sl-img" src="../sd-kit/illustrations/course_03_hospital_to_home.jpg" alt="2.5D isometric 5-stage journey from cleanroom to home patient" />'
+            + '<p style="margin:8px 0 0;font-size:14.5px;color:var(--muted);"><strong>Lab to Living Room:</strong> (1) Cleanroom Wafer &rarr; (2) Sub-120-Min Surgical OR &rarr; (3) Adaptive AI Lab &rarr; (4) FDA &amp; CMS Payer Gate &rarr; (5) Calm Home Independence.</p>',
+          notes: "Pause on Room 5. The entire point of 65 nm silicon, titanium seals, and CMS billing codes is giving a person calm, independent daily life at home."
+        },
+        {
+          kicker: "11 · DEEP 5-WHYS · HOSPITAL ECONOMICS", title: "Why FDA-Approved Devices Still Fail in Hospitals",
+          body: '<ul class="sl-why">'
+            + '<li><span class="tag">WHY #1</span><span>Why do hospital CFOs reject FDA-approved brain implants even when surgeons want them?</span></li>'
+            + '<li><span class="tag">WHY #2</span><span>Because Medicare pays a fixed bundle (MS-DRG) per surgery—say $42,000.</span></li>'
+            + '<li><span class="tag">WHY #3</span><span>If your implant costs $65,000 plus $22,500 in OR time, the hospital loses $45,000 per patient.</span></li>'
+            + '<li><span class="tag root">ROOT LAW</span><span>Win Medicare NTAP / TPT add-on payments + keep OR time under 120 minutes so hospitals earn positive margin on Day 1.</span></li>'
+            + '</ul>',
+          notes: "Cite Ceribell's verified $2,171/case CMS NTAP add-on effective Oct 1, 2026 as the gold-standard proof of how add-on payments unlock hospital adoption."
+        },
+        {
+          kicker: "12 · SOTA LANDSCAPE", title: "Who Is Leading Across All Five Brain Layers Today",
+          body: '<table class="sl-table"><thead><tr><th>Brain Layer</th><th>Active Leaders</th><th>Verified Clinical / Commercial Milestone</th></tr></thead><tbody>'
+            + '<tr><td><strong>1. Scalp EEG</strong></td><td>Ceribell, Kernel</td><td>NASDAQ IPO (CBLL), CPT 95700 + $2,171/case CMS NTAP</td></tr>'
+            + '<tr><td><strong>2. Ultrasound</strong></td><td>Insightec, Nudge</td><td>FDA-cleared focused ultrasound + non-invasive deep neuromod</td></tr>'
+            + '<tr><td><strong>3. Vein Stent</strong></td><td>Synchron</td><td>COMMAND IDE trial (NCT05035823), zero open-skull craniotomy</td></tr>'
+            + '<tr><td><strong>4. Surface ECoG</strong></td><td>Precision, Inbrain</td><td>Precision 30-day FDA 510(k) (K242618), CPT 95829 surgical wedge</td></tr>'
+            + '<tr><td><strong>5. Intracortical</strong></td><td>Neuralink, Paradromics, Blackrock</td><td>Human PRIME &amp; speech trials (60–78 WPM speech decoding)</td></tr>'
+            + '</tbody></table>',
+          notes: "Every row here is anchored in verified public filings—ClinicalTrials.gov, FDA 510(k)/IDE databases, and CMS fee schedules."
+        },
+        {
+          kicker: "13 · PATENT WHITE SPACE", title: "Where the Real Uncrowded Opportunities Sit",
+          body: '<div class="sl-two">'
+            + '<div class="sl-card"><strong>Crowded (Avoid Me-Too Battles)</strong><p>Generic rigid electrode arrays, raw scalp EEG headbands without clinical billing codes, and unverified cloud-only brain decoding demos.</p></div>'
+            + '<div class="sl-card" style="border-top:3px solid var(--rust);"><strong>Open White Space (High Impact)</strong><p>Ultra-low-power 65 nm neural ASICs with 18&times; on-chip compression, unsupervised drift-proof decoders (FDA PCCP), hermetic micro-packaging, and acute 510(k) OR mapping wedges.</p></div>'
+            + '</div>',
+          notes: "Advise founders and investors: sell picks, shovels, and fast-revenue clinical wedges that compound into chronic Class III leadership."
+        },
+        {
+          kicker: "14 · VENTURE ARCHITECTURE", title: "The 3-Wave Cash Ladder (Funding 7-Year Implants Safely)",
+          body: '<div class="sl-three">'
+            + '<div class="sl-card" style="background:#241c17;color:#fbf7f0;"><strong style="color:#e3b98f;">WAVE 1 · 14–24 MO</strong><p style="color:#f3ede2;">Acute ICU EEG, 30-day ECoG mapping &amp; OEM neural chips. Existing CPT codes generate real hospital cash fast.</p></div>'
+            + '<div class="sl-card" style="background:#9a4a22;color:#fbf7f0;"><strong style="color:#f5e6d3;">WAVE 2 · 30–54 MO</strong><p style="color:#fbf7f0;">Focused ultrasound &amp; closed-loop outpatient neuromodulation via FDA De Novo pathways.</p></div>'
+            + '<div class="sl-card" style="background:#4a3a2f;color:#fbf7f0;"><strong style="color:#e3b98f;">WAVE 3 · 58–84 MO</strong><p style="color:#f3ede2;">Chronic Class III speech, motor &amp; vein implants built on the same proven silicon—prime $1B–$5B M&amp;A targets.</p></div>'
+            + '</div>',
+          notes: "Strategic buyers—Medtronic, Abbott, Boston Scientific, Stryker—acquire de-risked clinical platforms with proven reimbursement."
+        },
+        {
+          kicker: "15 · SUMMARY CHECKLIST", title: "Eight Bedrock Laws on One Screen",
+          body: '<div class="sl-two">'
+            + '<div class="sl-card"><strong>Physics, Biology &amp; Silicon</strong><p>1. Skull blurs signals (80&times; resistance)<br/>2. Soft brain needs flexible films/threads<br/>3. 2.0 &deg;C heat wall demands 18&times; on-chip DSP<br/>4. Stimulation needs 0.00 &mu;C net DC charge</p></div>'
+            + '<div class="sl-card"><strong>AI, Reliability &amp; Hospital Cash</strong><p>5. Background self-recalibration inside 150 ms<br/>6. Titanium/ceramic seals + FDA 524B security<br/>7. Sub-120-min OR block + explant escrow<br/>8. Positive hospital margin via CMS NTAP/CPT</p></div>'
+            + '</div>',
+          notes: "Let the audience photograph this slide—it is the complete diligence scorecard for evaluating any BCI startup in 60 seconds."
+        },
+        {
+          cover: true, kicker: "16 · CLOSING & Q&A",
+          title: "Build from First Principles. Ship to Real Patients.",
+          sub: "Explore the full interactive 8-Module Master Course, Companion SOTA White Paper, and 19 live Sense.Silicon engineering & payer workbenches.",
+          body: '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;" class="no-print">'
+            + '<a class="dk-btn dk-btn--rust" style="text-decoration:none;padding:8px 14px;" href="../BCI_FIRST_PRINCIPLES_COURSE.html">Open 8-Module Master Course &rarr;</a>'
+            + '<a class="dk-btn" style="text-decoration:none;padding:8px 14px;" href="../BCI_FIRST_PRINCIPLES_WHITEPAPER.html">Read Companion SOTA White Paper &rarr;</a>'
+            + '<a class="dk-btn" style="text-decoration:none;padding:8px 14px;" href="../index.html">Explore Full Sense.Silicon Platform &rarr;</a>'
+            + '</div>',
+          notes: "Thank the audience and invite questions on any of the 8 laws—you can jump directly into the live Silicon, Physics, Decoder, or CMS Payer workbenches during Q&A."
+        }
+      ];
+
+      var root = document.getElementById("deck-root");
+      root.innerHTML = SLIDES.map(function (s, idx) {
+        return '<section class="slide' + (s.cover ? ' is-cover' : '') + (idx === 0 ? ' is-current' : '') + '" data-idx="' + idx + '">'
+          + '<div>'
+          + '<p class="sl-kicker">' + s.kicker + '</p>'
+          + (s.cover ? '<h1 class="sl-h1">' + s.title + '</h1>' : '<h2 class="sl-h2">' + s.title + '</h2>')
+          + (s.sub && s.cover ? '<p class="sl-sub">' + s.sub + '</p>' : '')
+          + '<div style="margin-top:14px;">' + s.body + '</div>'
+          + '</div>'
+          + '<div>'
+          + '<div class="sl-notes"><strong>Speaker Notes:</strong> ' + s.notes + '</div>'
+          + '<div class="sl-foot"><span>Sense.Silicon &middot; First-Principles BCI Keynote</span><span>' + (idx + 1) + ' / ' + SLIDES.length + '</span></div>'
+          + '</div>'
+          + '</section>';
+      }).join("");
+
+      var cur = 0;
+      var slideEls = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      function show(i) {
+        cur = Math.max(0, Math.min(SLIDES.length - 1, i));
+        slideEls.forEach(function (el, idx) { el.classList.toggle("is-current", idx === cur); });
+        document.getElementById("slideCounter").textContent = "Slide " + (cur + 1) + " / " + SLIDES.length;
+        document.getElementById("progFill").style.width = (((cur + 1) / SLIDES.length) * 100).toFixed(2) + "%";
+      }
+
+      document.getElementById("btnPrev").addEventListener("click", function () { show(cur - 1); });
+      document.getElementById("btnNext").addEventListener("click", function () { show(cur + 1); });
+      document.getElementById("btnMode").addEventListener("click", function () {
+        var stage = document.body.classList.toggle("stage-mode");
+        document.getElementById("btnMode").textContent = stage ? "Scroll Handout" : "Stage Mode";
+      });
+      document.getElementById("btnNotes").addEventListener("click", function () {
+        document.body.classList.toggle("show-notes");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        if (e.key === "ArrowRight" || e.key === " ") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur + 1); } }
+        else if (e.key === "ArrowLeft") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur - 1); } }
+        else if (e.key === "n" || e.key === "N") { document.body.classList.toggle("show-notes"); }
+      });
+
+      var tBtn = document.getElementById("dkThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+    })();
+  </script>
+</body>
+</html>

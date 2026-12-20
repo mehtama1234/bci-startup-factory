@@ -737,6 +737,24 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, pm_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/course", "/atlas/course", "/BCI_FIRST_PRINCIPLES_COURSE.html"):
+                cr_file = FACTORY_ROOT / "docs" / "BCI_FIRST_PRINCIPLES_COURSE.html"
+                if cr_file.is_file():
+                    self._send_bytes(200, cr_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path in ("/first-principles-paper", "/atlas/first-principles-paper", "/BCI_FIRST_PRINCIPLES_WHITEPAPER.html"):
+                fp_file = FACTORY_ROOT / "docs" / "BCI_FIRST_PRINCIPLES_WHITEPAPER.html"
+                if fp_file.is_file():
+                    self._send_bytes(200, fp_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path in ("/conference-deck", "/atlas/conference-deck"):
+                cd_file = FACTORY_ROOT / "docs" / "decks" / "conference-big-picture-deck.html"
+                if cd_file.is_file():
+                    self._send_bytes(200, cd_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path == "/atlas/bundle.zip":
                 from scripts.export_deal_room_bundle import build_deal_room_zip_bytes
                 zip_bytes, _ = build_deal_room_zip_bytes()

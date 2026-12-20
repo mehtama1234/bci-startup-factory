@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · First-Principles BCI Master Course (8 Modules &amp; 5-Whys)</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.62; }
+    .cr-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .cr-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap;
+    }
+    .cr-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .cr-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .cr-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .cr-link:hover, .cr-link.active { color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach); }
+    .cr-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cr-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .cr-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .cr-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .cr-shell { max-width: 1220px; margin: 0 auto; padding: 22px 18px 72px; display: flex; flex-direction: column; gap: 22px; }
+    .cr-h1 { margin: 6px 0 10px; font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); line-height: 1.12; }
+    .cr-h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 23px; line-height: 1.22; }
+    .cr-h3 { margin: 0 0 6px; font-family: var(--font-label); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rust); }
+
+    .cr-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .cr-toc {
+      position: sticky; top: 64px; background: var(--sand); border: 1.5px solid var(--line-strong);
+      border-top: 4px solid var(--espresso); border-radius: 6px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cr-toc-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .cr-toc-btn {
+      display: flex; align-items: flex-start; gap: 8px; text-align: left; width: 100%;
+      padding: 8px 9px; border-radius: 5px; border: 1px solid transparent; background: transparent;
+      color: var(--ink); font-family: var(--font-label); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cr-toc-btn:hover { background: var(--paper); border-color: var(--line-strong); }
+    .cr-toc-btn.is-active { background: #241c17; color: #fbf7f0; border-color: var(--rust); }
+    .cr-toc-num {
+      flex: 0 0 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong);
+    }
+    .cr-toc-btn.is-active .cr-toc-num { background: #9a4a22; color: #fbf7f0; border-color: #9a4a22; }
+
+    .cr-mod {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 8px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .cr-mod-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .cr-pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .cr-hero-cta {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 5px;
+      text-decoration: none; font-family: var(--font-label); font-size: 13px; font-weight: 700;
+      border: 1px solid rgba(227, 185, 143, 0.5); background: rgba(251, 247, 240, 0.08); color: #fbf7f0;
+    }
+    .cr-hero-cta:hover { background: #fbf7f0; color: #241c17; }
+    .cr-hero-cta--primary { background: #9a4a22; border-color: #9a4a22; color: #fbf7f0; }
+    .cr-hero-cta--primary:hover { background: #fbf7f0; color: #241c17; }
+
+    .fp-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .fp-card {
+      background: var(--sand); border: 1px solid var(--line-strong); border-radius: 6px; padding: 13px 14px;
+    }
+    .fp-card h4 { margin: 0 0 6px; font-family: var(--font-label); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rust); }
+    .fp-card p { margin: 0; font-size: 14px; color: var(--ink); }
+
+    .whys-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--rust);
+      border-radius: 6px; padding: 16px 18px;
+    }
+    .whys-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+    .whys-list li { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14.5px; }
+    .why-badge {
+      display: inline-block; text-align: center; padding: 2px 7px; border-radius: 4px;
+      background: #241c17; color: #fbf7f0; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    }
+    .why-badge.root { background: #9a4a22; }
+
+    .art-figure {
+      margin: 0; background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; overflow: hidden;
+    }
+    .art-figure img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #f5efe4; border-bottom: 1px solid var(--line); }
+    .art-figure figcaption { padding: 10px 14px; font-size: 13px; color: var(--muted); font-family: var(--font-label); }
+    .art-figure figcaption strong { color: var(--ink); }
+
+    .svg-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+
+    .sota-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+    .sota-table th { text-align: left; padding: 9px 11px; background: var(--sand); font-family: var(--font-label); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.5px solid var(--line-strong); }
+    .sota-table td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .sota-table tr:last-child td { border-bottom: none; }
+
+    .quiz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .quiz-card { background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .quiz-q { font-family: var(--font-label); font-size: 14px; font-weight: 700; color: var(--ink); }
+    .quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+    .quiz-opt {
+      text-align: left; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--line-strong);
+      background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 13.5px; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--rust); }
+    .quiz-opt.is-right { background: #241c17; color: #fbf7f0; border-color: #241c17; font-weight: 700; }
+    .quiz-opt.is-wrong { background: var(--hold-wash); border: 2px solid var(--hold); color: var(--ink); }
+    .quiz-fb { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+
+    @media (max-width: 960px) {
+      .cr-layout { grid-template-columns: 1fr; }
+      .cr-toc { position: static; }
+      .fp-trio, .quiz-grid { grid-template-columns: 1fr; }
+    }
+    @media print { .no-print { display: none !important; } .cr-layout { grid-template-columns: 1fr; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="cr-top sd-espresso-bar no-print" aria-label="First-Principles BCI Master Course navigation">
+    <a class="cr-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>First-Principles Course</em>
+    </a>
+    <nav class="cr-nav" aria-label="Course, Paper, and Deck navigation">
+      <a class="cr-link" href="index.html">Home</a>
+      <a class="cr-link active" href="BCI_FIRST_PRINCIPLES_COURSE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> Master Course</a>
+      <a class="cr-link" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SOTA White Paper</a>
+      <a class="cr-link" href="decks/conference-big-picture-deck.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/play.svg');mask-image:url('sd-kit/icons/play.svg');" aria-hidden="true"></span> Conference Deck</a>
+      <a class="cr-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="cr-btn cr-btn--rust" id="crExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Study Guide (.md)</button>
+      <button type="button" class="cr-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="cr-btn" id="crThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="cr-shell">
+    <!-- ESPRESSO HERO -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> SENSE.SILICON COMPLETE CURRICULUM · 8 MODULES · DEEP 5-WHYS · ZERO JARGON</p>
+      <h1 class="cr-h1" style="color:var(--on-espresso);">Brain-Computer Interfaces from First Principles</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:78ch;">
+        An end-to-end, everyday-language course on how brain interfaces actually work, why each layer is hard, what breaks in real human bodies, and how teams turn lab physics into hospital products. Every module asks <strong>five plain "Why?" questions</strong> until we hit bedrock physics, biology, or money—paired with bespoke 2.5D illustrations, custom charts, and current human-trial reality.
+      </p>
+      <div class="cr-pill-row no-print">
+        <a class="cr-hero-cta cr-hero-cta--primary" href="decks/conference-big-picture-deck.html">Present 16-Slide Conference Deck &rarr;</a>
+        <a class="cr-hero-cta" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html">Read Companion SOTA White Paper &rarr;</a>
+        <a class="cr-hero-cta" href="#mastery-check">Jump to 8-Question Mastery Check &rarr;</a>
+      </div>
+    </section>
+
+    <!-- KPI SUMMARY ROW -->
+    <section class="sd-kf-grid" aria-label="Course Overview Metrics">
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">8</div><span class="sd-kf-tag public">Modules</span></div>
+        <div class="sd-kf-title">End-to-end curriculum from skull physics to Medicare payment</div>
+        <div class="sd-kf-notes"><div><strong>Covers:</strong> Sensing, scars, chips, stimulation, AI drift, seals, FDA, and business</div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">40</div><span class="sd-kf-tag reading">5-Whys steps</span></div>
+        <div class="sd-kf-title">Deep causal chains asking "Why?" five times per topic</div>
+        <div class="sd-kf-notes"><div><strong>Goal:</strong> Understand root constraints in plain everyday words, zero buzzwords</div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val">3 + 6</div><span class="sd-kf-tag public">Visuals</span></div>
+        <div class="sd-kf-title">3 bespoke 2.5D architectural artworks + 6 custom data charts</div>
+        <div class="sd-kf-notes"><div><strong>Palette:</strong> Coffee Espresso, Warm Cream, and Burnt Rust—ready for conference slides</div></div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="cr-score-kpi">0 / 8</div><span class="sd-kf-tag reading">Self-check</span></div>
+        <div class="sd-kf-title">First-Principles Mastery Score (interactive quiz below)</div>
+        <div class="sd-kf-notes"><div><strong>Verifies:</strong> You can explain every hard BCI limit from memory</div></div>
+      </article>
+    </section>
+
+    <div class="cr-layout">
+      <!-- LEFT STICKY MODULE RAIL -->
+      <aside class="cr-toc no-print" aria-label="Course Modules">
+        <div class="cr-toc-title">8-Module Syllabus</div>
+        <div id="cr-toc-list"></div>
+        <hr style="border:none;border-top:1px solid var(--line);margin:6px 0;" />
+        <a class="cr-toc-btn" href="#mastery-check" style="text-decoration:none;"><span class="cr-toc-num">Q</span><span>8-Question Mastery Check</span></a>
+        <a class="cr-toc-btn" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html" style="text-decoration:none;"><span class="cr-toc-num">W</span><span>Companion White Paper</span></a>
+        <a class="cr-toc-btn" href="decks/conference-big-picture-deck.html" style="text-decoration:none;"><span class="cr-toc-num">D</span><span>16-Slide Conference Deck</span></a>
+      </aside>
+
+      <!-- RIGHT MODULE STREAM -->
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div id="cr-modules-root" style="display:flex;flex-direction:column;gap:22px;"></div>
+
+        <!-- INTERACTIVE MASTERY CHECK -->
+        <section class="cr-mod" id="mastery-check" aria-label="First-Principles Mastery Check">
+          <div class="cr-mod-head">
+            <div>
+              <p class="cr-h3" style="margin:0;">End-of-Course Verification</p>
+              <h2 class="cr-h2" style="margin:2px 0 0;">8-Question First-Principles Mastery Check</h2>
+              <p style="margin:4px 0 0;font-size:14px;color:var(--muted);">Test whether you can reason from first principles without memorizing jargon. Click an answer on each card for instant explanation.</p>
+            </div>
+            <span class="sd-kf-tag public" id="quiz-progress-badge">0 / 8 Answered</span>
+          </div>
+          <div class="quiz-grid" id="quiz-root"></div>
+        </section>
+
+        <!-- TRUTH IN EVIDENCE -->
+        <section class="sd-board-panel" style="border-left:4px solid var(--rust);margin:0;">
+          <h2 class="cr-h2">Truth-in-Evidence Notice</h2>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+            Physical ceilings cited in this course—such as the 2.0 °C brain-surface temperature limit (ISO 14708-3), Shannon safe-charge boundaries, 150 ms human motor-perception loop, and published human trial milestones (ClinicalTrials.gov, FDA 510(k)/IDE public records, CMS billing rails)—are grounded in <code>verified_primary_public</code> engineering standards and literature. Simplified visual curves are <code>in_silico_educational_models</code> drawn to teach core physical relationships clearly.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="sd-kit/sense-cmdk.js"></script>
+  <script>
+    (function () {
+      var MODULES = [
+        {
+          id: "mod-1", num: 1, short: "The Skull Barrier & Signal Physics",
+          title: "Why Reading a Living Brain Is So Hard",
+          kicker: "PHYSICS OF SENSING · DISTANCE, BONE BLUR & MICROVOLT NOISE",
+          whyWorks: "Brain cells talk to each other using tiny bursts of electricity, about 50 to 100 millionths of a volt. A metal contact placed close enough picks up those voltage ripples like a microphone near a speaker.",
+          whyProblem: "Human thoughts happen inside a sealed bone box filled with salty fluid. By the time a brain cell's tiny spark reaches the outside of your scalp, the skull has smeared it across millions of neighboring cells.",
+          whyHard: "You face a brutal tradeoff: stay outside the skull for zero surgery and hear only a muffled crowd roar, or go inside the skull to hear single voices and accept surgical risk.",
+          whys: [
+            "Why can't a headband read individual words or precise finger movements cleanly?",
+            "Because the skull bone is a strong electrical insulator—roughly 80 times harder for electricity to cross than brain fluid.",
+            "Why does bone resistance ruin signal detail instead of just making it quieter?",
+            "Because electricity follows the path of least resistance, spreading sideways across the wet skin and skull like light passing through frosted bathroom glass.",
+            "Root Physics: Electrical voltage drops sharply with distance, and high-frequency spikes vanish first. To read fast, sharp single-cell spikes, a sensor must sit within roughly 0.1 millimeters of the neuron."
+          ],
+          art: { src: "sd-kit/illustrations/course_01_skull_barrier.jpg", alt: "2.5D architectural cutaway of a human head showing 5 brain-interface depth layers from scalp headband to deep neurons", caption: "<strong>Figure 1 (2.5D Architectural Cutaway):</strong> The 5 real-world places to listen to a brain—(1) outside scalp headband, (2) through skull bone, (3) inside a blood vein, (4) thin film on the brain surface, and (5) hair-thin threads inside brain tissue." },
+          svgTitle: "CUSTOM CHART 1 · SIGNAL CLARITY VS. SURGICAL DEPTH (5 REAL MODALITIES)",
+          svgHtml: '<svg viewBox="0 0 600 185" role="img" aria-label="Signal spatial clarity versus surgical depth across 5 BCI modalities">'
+            + '<line x1="60" y1="148" x2="570" y2="148" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<line x1="60" y1="20" x2="60" y2="148" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<text x="12" y="88" font-family="var(--font-mono)" font-size="10" fill="var(--muted)" transform="rotate(-90 16 88)">SIGNAL CLARITY</text>'
+            + '<text x="240" y="176" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">SURGICAL DEPTH INTO THE HEAD &rarr;</text>'
+            + '<path d="M95,134 C190,126 290,96 410,64 C470,48 515,36 535,30" fill="none" stroke="#9a4a22" stroke-width="2.5"/>'
+            + '<circle cx="95" cy="134" r="6" fill="#241c17"/><text x="72" y="122" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">1. Scalp EEG</text><text x="72" y="162" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">~20 mm blur</text>'
+            + '<circle cx="205" cy="118" r="6" fill="#4a3a2f"/><text x="172" y="104" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">2. Ultrasound</text><text x="176" y="162" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">~2 mm focus</text>'
+            + '<circle cx="315" cy="92" r="6" fill="#6b594c"/><text x="278" y="78" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">3. Vein Stent</text><text x="284" y="162" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">No skull cut</text>'
+            + '<circle cx="425" cy="60" r="6" fill="#9a4a22"/><text x="385" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">4. Surface ECoG</text><text x="392" y="162" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">~0.5 mm grid</text>'
+            + '<circle cx="535" cy="30" r="7" fill="#241c17" stroke="#9a4a22" stroke-width="2"/><text x="456" y="22" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">5. Intracortical</text><text x="498" y="162" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">Single neuron</text>'
+            + '</svg>',
+          sota: [
+            ["Scalp EEG (Ceribell, g.tec)", "0 surgery, works in 5 minutes", "Cannot decode fast fluent speech or dexterous hand control"],
+            ["Vein Stent (Synchron)", "Cath-lab delivery, no open skull", "16 contacts—great for clicks & switches, not high-speed typing"],
+            ["Surface ECoG (Precision, Inbrain)", "Does not pierce brain tissue", "Balances high channel count (1024+) with lower tissue trauma"],
+            ["Intracortical (Neuralink, Paradromics, Blackrock)", "Highest speed (60–80+ words/min speech, cursor)", "Requires brain insertion; faces chronic scar & thread stability"]
+          ]
+        },
+        {
+          id: "mod-2", num: 2, short: "Brain Scars & Mechanical Mismatch",
+          title: "Why Going Inside Causes Scars & Signal Drift",
+          kicker: "BIOLOGY OF IMPLANTS · SOFT TISSUE, HEARTBEAT MOTION & MICROGLIA",
+          whyWorks: "Ultra-thin flexible polymer threads (thinner than a human hair) bend with the brain instead of slicing it, letting implants keep recording for years.",
+          whyProblem: "Your brain is as soft as warm pudding and pulses slightly with every heartbeat and breath. Traditional stiff silicon needles act like a metal fork stuck in Jell-O.",
+          whyHard: "The brain's immune cells treat any stiff foreign object as a splinter and wrap it in an insulating blanket of scar tissue, pushing living neurons out of earshot.",
+          whys: [
+            "Why do many rigid brain implants lose half their crisp neuron signals within 6 to 18 months?",
+            "Because the tissue immediately around the electrode tips turns into a thin sheath of glial scar cells.",
+            "Why does the brain build a scar around a sterile, medical-grade metal needle?",
+            "Because every time the heart beats, the brain shifts by tens of micrometers while the skull-anchored needle stays rigid—creating tiny microscopic rubbing injuries 100,000 times a day.",
+            "Root Biology: Softness mismatch (stiff silicon is ~100 million times stiffer than brain tissue) triggers chronic inflammation. Modern SOTA shrinks threads to 4–10 micrometers wide or rests flexible films on top of the surface without piercing."
+          ],
+          svgTitle: "CUSTOM CHART 2 · WHY FLEXIBLE THREADS OUTLAST RIGID NEEDLES OVER 365 DAYS",
+          svgHtml: '<svg viewBox="0 0 600 175" role="img" aria-label="Signal retention over 365 days comparing flexible threads versus rigid silicon needles">'
+            + '<line x1="64" y1="142" x2="568" y2="142" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<line x1="64" y1="20" x2="64" y2="142" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<text x="12" y="96" font-family="var(--font-mono)" font-size="10" fill="var(--muted)" transform="rotate(-90 16 96)">USABLE SIGNAL %</text>'
+            + '<text x="64" y="160" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 1</text>'
+            + '<text x="230" y="160" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 120</text>'
+            + '<text x="400" y="160" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 240</text>'
+            + '<text x="530" y="160" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Day 365</text>'
+            + '<path d="M64,34 C160,38 300,48 560,58" fill="none" stroke="#241c17" stroke-width="2.8"/>'
+            + '<text x="355" y="42" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--ink)">Flexible Thin-Film / Micro-Threads (~80% retained)</text>'
+            + '<path d="M64,34 C150,74 260,104 560,126" fill="none" stroke="#9a4a22" stroke-width="2.5" stroke-dasharray="6 4"/>'
+            + '<text x="320" y="114" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--rust)">Rigid Silicon Shanks (Glial Scar Attenuation)</text>'
+            + '</svg>',
+          sota: [
+            ["Utah Array (Rigid Silicon)", "20+ years of human clinical history", "Pedestal through skin + chronic scar fade over years"],
+            ["Polymer Micro-Threads (Neuralink)", "Hair-thin flexible polyimide reduces rubbing", "Thread retraction observed in early human case; fixed via deeper placement"],
+            ["Subdural Thin-Film (Precision)", "7-micron film conforms like wet tissue paper", "Avoids piercing cortex completely; FDA 510(k) cleared for 30-day use"]
+          ]
+        },
+        {
+          id: "mod-3", num: 3, short: "The 2.0 °C Brain Heat & Chip Wall",
+          title: "Why Brain Chips Cannot Run Hot",
+          kicker: "SILICON PHYSICS · ISO 14708-3 THERMAL CAP, NOISE & WIRELESS COMPRESSION",
+          whyWorks: "Custom low-power silicon chips (ASICs) amplify tiny microvolt signals using less than 10 millionths of a watt per channel and compress spikes on-chip so the radio stays cool.",
+          whyProblem: "Every watt of electricity a computer chip uses turns directly into heat. Your smartphone chip runs at 5,000+ milliwatts and gets warm in your pocket; a brain implant must stay under ~35 milliwatts.",
+          whyHard: "If you cut chip power too aggressively, electronic hiss (thermal noise) drowns out the neurons. If you transmit raw data from 1,024 channels wirelessly, the radio alone overheats the skull.",
+          whys: [
+            "Why can't we just put a fast phone processor and Wi-Fi chip inside the skull to stream 10,000 channels?",
+            "Because medical safety law (ISO 14708-3) forbids any implant surface from warming surrounding brain tissue by more than 2.0 °C.",
+            "Why is 2.0 °C such a strict biological wall?",
+            "Because brain proteins and blood-brain barrier cells begin to stress and die when held just a couple degrees above normal body temperature (37 °C) for hours.",
+            "Root Silicon Physics: To stay under ~35 mW total power while keeping amplifier hiss below 4 microvolts, the implant MUST compress raw waveforms into tiny spike events on-chip (18× radio reduction) before sending them through skin."
+          ],
+          art: { src: "sd-kit/illustrations/course_02_chip_heat_wall.jpg", alt: "2.5D exploded architectural illustration of a coin-sized titanium brain implant with CMOS silicon die, copper coil, threads, and burnt-rust thermal contours", caption: "<strong>Figure 2 (2.5D Exploded Implant Cutaway):</strong> Inside a cranial coin implant—brushed titanium lid, copper wireless power coil, low-power CMOS silicon die, downward micro-threads, and the 2.0 °C thermal envelope in surrounding skull bone." },
+          svgTitle: "CUSTOM CHART 3 · WHY ON-CHIP COMPRESSION SAVES THE THERMAL BUDGET (1024 CHANNELS)",
+          svgHtml: '<svg viewBox="0 0 600 155" role="img" aria-label="Power comparison of uncompressed wireless streaming versus on-chip spike compression">'
+            + '<text x="16" y="38" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">Uncompressed Raw Radio</text>'
+            + '<text x="16" y="53" font-family="var(--font-mono)" font-size="10" fill="var(--hold)">205 Mbps &middot; 118 mW (OVERHEATS!)</text>'
+            + '<rect x="196" y="22" width="368" height="30" rx="3" fill="#8b2e1f"/>'
+            + '<text x="206" y="41" font-family="var(--font-mono)" font-size="11" fill="#fbf7f0">RF Radio Alone Burns 94 mW (&gt; 3.5 &deg;C Rise)</text>'
+            + '<text x="16" y="96" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">On-Chip 18&times; Compression</text>'
+            + '<text x="16" y="111" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">11.4 Mbps &middot; 22.8 mW (SAFE)</text>'
+            + '<rect x="196" y="80" width="76" height="30" rx="3" fill="#241c17"/><text x="203" y="99" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">AFE 9mW</text>'
+            + '<rect x="275" y="80" width="52" height="30" rx="3" fill="#9a4a22"/><text x="281" y="99" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">DSP</text>'
+            + '<rect x="330" y="80" width="56" height="30" rx="3" fill="#4a3a2f"/><text x="336" y="99" font-family="var(--font-mono)" font-size="10" fill="#e3b98f">RF 7mW</text>'
+            + '<line x1="398" y1="12" x2="398" y2="128" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="348" y="144" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">35 mW Hard Ceiling (&le; 2.0 &deg;C)</text>'
+            + '</svg>',
+          sota: [
+            ["65 nm Low-Power CMOS", "Sweet spot (~$1.45M MPW mask, low analog leakage)", "Balances tiny 1024-ch AFE area with on-chip DSP compression"],
+            ["180 nm Mixed-Signal CMOS", "Lowest mask cost (~$0.45M), great for 16–256 ch", "Die gets too large for 1024+ channels inside a cranial coin"],
+            ["Hardware Thermal Watchdog", "Independent analog cutoff if die rises > 1.8 °C", "Mandatory FDA safety interlock—never rely on software alone"]
+          ]
+        },
+        {
+          id: "mod-4", num: 4, short: "Writing Back to the Brain (Stimulation)",
+          title: "Why Talking Back to the Brain Is Even Harder",
+          kicker: "BI-DIRECTIONAL PHYSICS · CHARGE BALANCE, SHANNON LIMIT & ARTIFACT BLANKING",
+          whyWorks: "Gentle, tiny, perfectly balanced electrical pulses can restore a sense of touch in a prosthetic hand, stop a Parkinson's tremor, or quiet an epileptic seizure.",
+          whyProblem: "Reading the brain is passive listening; writing to the brain injects real electrical charge into living salty tissue. Too much charge turns water into toxic bubbles and dissolves the metal contact.",
+          whyHard: "A stimulation pulse is 10,000 times louder than a neuron's whisper. Trying to listen and stimulate at the exact same time is like trying to hear a pin drop while firing a cannon next to the microphone.",
+          whys: [
+            "Why can't we just push more electrical current through a tiny electrode to make a sensation feel stronger?",
+            "Because packing too much charge onto a tiny metal tip pushes the voltage past the 'water window', triggering irreversible chemical reactions.",
+            "Why do those chemical reactions ruin both the brain and the implant?",
+            "Because they split water into gas, shift local pH (making tissue acidic), and corrode the platinum or iridium electrode into metal salts.",
+            "Root Electrochemistry: Every stimulation pulse MUST be strictly charge-balanced (pushing equal charge out and back in within microseconds) and stay strictly below the Shannon damage boundary (k <= 1.5)."
+          ],
+          svgTitle: "CUSTOM CHART 4 · CHARGE-BALANCED BIPHASIC PULSE (WHY ZERO NET DC MATTERS)",
+          svgHtml: '<svg viewBox="0 0 600 140" role="img" aria-label="Biphasic charge-balanced stimulation waveform diagram">'
+            + '<line x1="40" y1="70" x2="560" y2="70" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<path d="M50,70 L130,70 L130,118 L210,118 L210,70 L240,70 L240,22 L320,22 L320,70 L540,70" fill="none" stroke="#241c17" stroke-width="2.8"/>'
+            + '<rect x="132" y="72" width="76" height="44" fill="#9a4a22" opacity="0.22"/>'
+            + '<rect x="242" y="24" width="76" height="44" fill="#241c17" opacity="0.16"/>'
+            + '<text x="128" y="134" font-family="var(--font-mono)" font-size="10.5" fill="var(--rust)">1. Cathodic Pulse (-Q)</text>'
+            + '<text x="236" y="16" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink)">2. Exact Recovery (+Q)</text>'
+            + '<text x="352" y="54" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">Net Charge = 0.00 &mu;C</text>'
+            + '<text x="352" y="92" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">Zero DC corrosion &middot; Safe within Shannon k &le; 1.5</text>'
+            + '</svg>',
+          sota: [
+            ["Deep Brain Stimulation (Medtronic, Boston Sci)", "200,000+ patients implanted globally; proven 10-yr safety", "Large macro-contacts; low spatial resolution compared to micro-arrays"],
+            ["Closed-Loop Epilepsy (NeuroPace RNS)", "Listens for seizure onset, delivers targeted quiet pulse", "Proves bi-directional closed-loop BCI works commercially under Medicare"],
+            ["Micro-Stimulation Touch (Blackrock / Academic)", "Restores fingertip touch sensations in paralyzed users", "Requires strict charge-recovery chips and microsecond amplifier blanking"]
+          ]
+        },
+        {
+          id: "mod-5", num: 5, short: "Why Brain AI Breaks Over Months",
+          title: "Neural Decoders, 150 ms Latency & 365-Day Drift",
+          kicker: "DECODER AI · NON-STATIONARY SIGNALS, SELF-RECALIBRATION & PERCEPTION SPEED",
+          whyWorks: "Modern neural decoders (foundation transformers and hidden-Markov speech models) translate patterns across hundreds of channels into smooth cursor motion and 60+ words-per-minute speech.",
+          whyProblem: "Unlike speech-to-text on a microphone, your brain's electrical map shifts subtly every day as electrodes move by microns and cells change firing habits.",
+          whyHard: "A patient cannot spend 30 minutes every morning retraining their brain implant with a PhD technician. And if the decoder takes longer than 150 milliseconds to respond, the cursor feels sluggish and broken.",
+          whys: [
+            "Why does a brain AI model that gets 95% accuracy on Monday drop to 65% accuracy three weeks later?",
+            "Because the exact neurons sitting next to each electrode shift by a few microns over weeks, scrambling which wire hears which cell.",
+            "Why can't we just ask the patient to run a calibration routine before breakfast every day?",
+            "Because real home users abandon medical devices that demand daily technical chores—a speech or cursor tool has to work the second you wake up.",
+            "Root AI Requirement: Production decoders must run unsupervised background self-recalibration (using natural typing/cursor intent) inside a strict 150 ms end-to-end loop—and ship with an FDA Predetermined Change Control Plan (PCCP) so updates are legally allowed."
+          ],
+          svgTitle: "CUSTOM CHART 5 · THE 150 MILLISECOND HUMAN FEEL BUDGET (END-TO-END LATENCY)",
+          svgHtml: '<svg viewBox="0 0 600 132" role="img" aria-label="150 millisecond end to end BCI latency waterfall">'
+            + '<rect x="20" y="28" width="52" height="38" rx="3" fill="#241c17"/><text x="26" y="51" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">12ms</text><text x="20" y="82" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">Spike Bin</text>'
+            + '<rect x="76" y="28" width="66" height="38" rx="3" fill="#4a3a2f"/><text x="86" y="51" font-family="var(--font-mono)" font-size="10" fill="#e3b98f">18ms</text><text x="76" y="82" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">RF Link</text>'
+            + '<rect x="146" y="28" width="160" height="38" rx="3" fill="#9a4a22"/><text x="192" y="51" font-family="var(--font-mono)" font-size="11" fill="#fbf7f0">46ms Decoder</text><text x="146" y="82" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">Edge Transformer / HMM</text>'
+            + '<rect x="310" y="28" width="76" height="38" rx="3" fill="#e3b98f"/><text x="326" y="51" font-family="var(--font-mono)" font-size="10" fill="#241c17">22ms</text><text x="310" y="82" font-family="var(--font-label)" font-size="10.5" fill="var(--ink)">OS Display</text>'
+            + '<line x1="486" y1="14" x2="486" y2="96" stroke="#8b2e1f" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="412" y="114" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--hold)">150 ms Human Lag Ceiling (Total: 98 ms &middot; SAFE)</text>'
+            + '</svg>',
+          sota: [
+            ["Neural Data Transformers (NDT3)", "Pre-trained across many sessions & users", "Fastest adaptation to chronic drift; needs edge GPU/NPU optimization"],
+            ["Speech HMM + Language Model", "62–78 words/min in clinical trials (Stanford / UCSF)", "Near conversational speed for locked-in ALS patients"],
+            ["Kalman Filter (Classic)", "Ultra-low latency (< 5 ms), tiny compute", "Drifts fastest over months without frequent manual recalibration"]
+          ]
+        },
+        {
+          id: "mod-6", num: 6, short: "Hermetic Seals, MRI & Cybersecurity",
+          title: "Why Most Implants Die Inside the Human Body",
+          kicker: "RELIABILITY & SECURITY · 37 °C SALT WATER, 3T MRI ANTENNAS & FDA 524B",
+          whyWorks: "Laser-welded titanium cans with ceramic feedthroughs keep warm salty body fluid away from silicon for 10+ years, while encrypted short-range links keep patient thoughts strictly local.",
+          whyProblem: "The human body is a warm 37 °C saltwater bath that relentlessly attacks plastics and glue. Meanwhile, an unshielded wire inside an MRI magnet acts like a microwave antenna and burns brain tissue.",
+          whyHard: "Every gram of titanium armor adds thickness under the scalp, and every security encryption layer costs precious battery milliwatts—yet failing FDA Section 524B cybersecurity means an automatic Refuse-to-Accept rejection.",
+          whys: [
+            "Why do promising university implants that work great in lab dishes fail within months inside a living animal?",
+            "Because warm salty water vapor slowly seeps through ordinary polymer coatings and shorts out microscopic silicon wires.",
+            "Why can't we just use thick waterproof epoxy like underwater cables?",
+            "Because microscopic water molecules still diffuse through epoxy over months, and any cracked seal exposes toxic copper or solder to living tissue.",
+            "Root Reliability Law: Long-term human implants require helium-leak-tested titanium or multi-layer ceramic hermetic seals, MRI RF-choke protection, and local-only AES-256-GCM encryption so neural data never leaks to a cloud server."
+          ],
+          svgTitle: "CUSTOM CHART 6 · 10-YEAR IMPLANT SURVIVAL AT 37 °C (TITANIUM VS. POLYMER SEAL)",
+          svgHtml: '<svg viewBox="0 0 600 168" role="img" aria-label="10-year hermetic seal survival curve comparing titanium, ALD ceramic, and polymer coatings">'
+            + '<line x1="60" y1="136" x2="564" y2="136" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<line x1="60" y1="18" x2="60" y2="136" stroke="var(--line-strong)" stroke-width="1.5"/>'
+            + '<line x1="60" y1="32" x2="564" y2="32" stroke="#9a4a22" stroke-width="1.2" stroke-dasharray="4 3"/>'
+            + '<text x="410" y="27" font-family="var(--font-mono)" font-size="9.5" fill="var(--rust)">90% 5-Yr Clinical Bar</text>'
+            + '<path d="M60,22 L312,26 L564,31" fill="none" stroke="#241c17" stroke-width="2.8"/><text x="350" y="47" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--ink)">Laser-Welded Titanium (97% @ Yr 5)</text>'
+            + '<path d="M60,22 C200,36 380,58 564,82" fill="none" stroke="#9a4a22" stroke-width="2.2"/><text x="370" y="76" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--rust)">ALD Ceramic (92% @ Yr 5)</text>'
+            + '<path d="M60,22 C180,68 320,104 564,128" fill="none" stroke="#8b2e1f" stroke-width="2" stroke-dasharray="5 4"/><text x="278" y="122" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--hold)">Polymer-Only Seal (68% @ Yr 5 &middot; FAILS)</text>'
+            + '<text x="60" y="154" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Year 0</text><text x="300" y="154" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Year 5</text><text x="530" y="154" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Year 10</text>'
+            + '</svg>',
+          sota: [
+            ["Hermetic Titanium + Sapphire/Ceramic", "Decades of pacemaker & cochlear implant proof", "Gold standard for Class III chronic brain implants"],
+            ["FDA Section 524B Cybersecurity", "SBOM, signed firmware, zero-trust BLE/UWB link", "Mandatory since 2023—missing it triggers instant FDA Refuse-to-Accept"],
+            ["Explant Safety & Escrow", "Pre-funded removal reserve + smooth non-barbed leads", "Required by ethics boards (IRBs) so patients are never stranded"]
+          ]
+        },
+        {
+          id: "mod-7", num: 7, short: "FDA, OR Time & Medicare Payment",
+          title: "Why Great Science Still Fails in Real Hospitals",
+          kicker: "CLINICAL & COMMERCIAL REALITY · 72-MONTH TRIALS, 120-MIN OR BLOCKS & CMS NTAP",
+          whyWorks: "Winning BCI companies pair a fast 510(k) acute wedge (billing existing Medicare CPT codes in 18 months) with a long-term Class III PMA implant funded by real hospital revenue.",
+          whyProblem: "A brilliant implant dies on the shelf if surgery takes 4 hours (wrecking a surgeon's schedule) or if Medicare pays the hospital $42,000 while the implant plus operating room costs $87,000.",
+          whyHard: "Full Class III PMA approval takes 5 to 7 years and $100M+ before your first commercial dollar—and even after FDA says yes, getting a brand-new Medicare billing code can take another 3 to 5 years.",
+          whys: [
+            "Why have dozens of FDA-approved medical devices gone bankrupt within 3 years of launch?",
+            "Because hospitals refused to put them on the purchasing list even when doctors loved them.",
+            "Why did hospital CFOs veto a life-changing FDA-approved brain device?",
+            "Because US hospitals receive a fixed bundle payment (MS-DRG) per surgery—if your implant costs more than the bundle covers, the hospital loses thousands of dollars on every single patient.",
+            "Root Commercial Law: A BCI startup must design for (1) under 120 minutes of OR time, (2) a CMS NTAP or TPT add-on payment so the hospital makes positive margin on Day 1, and (3) a clear 5-year QALY health-economic proof for private insurers."
+          ],
+          art: { src: "sd-kit/illustrations/course_03_hospital_to_home.jpg", alt: "2.5D isometric architectural diorama showing the 5 end-to-end stages from cleanroom wafer to hospital OR, decoder lab, FDA review, and calm home patient desk", caption: "<strong>Figure 3 (2.5D Lab-to-Home Architectural Diorama):</strong> Every surviving BCI must pass all 5 rooms in sequence—Cleanroom Silicon, Sub-120-Min Surgical OR, Self-Calibrating AI Lab, FDA &amp; CMS Payer Gate, and Everyday Home Use." },
+          sota: [
+            ["510(k) Acute Wedge (Ceribell, Precision 30-day)", "14–22 months to FDA clearance; bills existing CPT codes", "Generates early hospital cash & real human safety data"],
+            ["CMS NTAP Add-On (Ceribell $2,171/case Oct 2026)", "Pays up to 65% of excess breakthrough device cost", "Directly turns negative hospital margin into positive CFO approval"],
+            ["Class III PMA Implant (Neuralink, Synchron)", "5–7+ years from IDE to commercial PMA", "Highest long-term patient impact and strategic M&A value ($1B–$5B+)"]
+          ]
+        },
+        {
+          id: "mod-8", num: 8, short: "The Big Picture & How Ventures Win",
+          title: "Where the BCI Field Stands Today & The 3-Wave Playbook",
+          kicker: "BIG PICTURE SOTA · 5 MODALITIES, PATENT WHITE SPACE & STRATEGIC M&A",
+          whyWorks: "The field has crossed from science fiction into real human trials: 22+ active ClinicalTrials.gov studies, 60+ word/min speech decoding, and public-market proof (Ceribell NASDAQ: CBLL).",
+          whyProblem: "Founders and investors often lump every brain company into one bucket, overfunding crowded electrode hardware while ignoring the uncrowded bottlenecks (low-power ASICs, self-calibrating decoders, sterile packaging, and hospital billing).",
+          whyHard: "Building everything from scratch takes $200M+. Winning teams reuse shared silicon, firmware, safety gates, and regulatory dossiers across a 3-wave cash ladder.",
+          whys: [
+            "Why is 2026–2030 the real inflection point for brain-computer interfaces after 50 years of university demos?",
+            "Because three separate curves finally crossed at once: ultra-thin flexible electrodes, low-power 65 nm neural ASICs, and self-calibrating foundation AI decoders.",
+            "Why will multiple winners—not just one company—emerge across the 5 brain layers?",
+            "Because an ICU seizure patient needs a 5-minute scalp headband, a stroke patient may choose a vein stent, and a locked-in ALS patient needs a high-channel speech implant.",
+            "Root Strategy: Match the brain depth to the exact patient urgency, build in open patent white space (on-chip compression, adaptive decoders, hermetic micro-packaging), and prove positive hospital margin before scaling."
+          ],
+          sota: [
+            ["Wave 1 (Months 14–24): Acute & OEM Cash", "ICU EEG, 30-day ECoG mapping, OEM Neural ASICs", "Fast 510(k) revenue, existing CPT codes, low capital burn"],
+            ["Wave 2 (Months 30–54): Non-Invasive & Closed-Loop", "Focused ultrasound, home sleep/stroke rehab, neuromod", "De Novo pathways, large outpatient & home markets"],
+            ["Wave 3 (Months 58–84): Chronic Class III Implants", "Speech restoration, endovascular stents, vision/motor", "Highest clinical moat; prime targets for Medtronic, Abbott, Boston Sci"]
+          ]
+        }
+      ];
+
+      var QUIZ = [
+        { q: "1. Why can't an outside-the-scalp EEG headband read single-neuron speech cleanly?", opts: ["The scalp hair blocks Wi-Fi waves", "Skull bone resists electricity ~80× more than fluid and smears signals sideways", "Neurons do not use electricity"], ans: 1, exp: "The skull acts like frosted glass—smearing tiny microvolt spikes across millions of cells." },
+        { q: "2. Why do rigid silicon needles lose signal quality over 6–18 months inside the brain?", opts: ["Heartbeat motion causes stiff needles to rub soft brain tissue, triggering an insulating glial scar", "The brain dissolves silicon in 24 hours", "Neurons migrate out of the skull"], ans: 0, exp: "Brain tissue is as soft as warm pudding; stiffness mismatch causes microscopic daily rubbing and scarring." },
+        { q: "3. What is the ISO 14708-3 hard safety limit for heat on a brain implant surface?", opts: ["10.0 °C rise", "5.0 °C rise", "2.0 °C rise (~35 mW chip power envelope)"], ans: 2, exp: "Holding brain tissue more than 2.0 °C above 37 °C stresses cells and violates ISO 14708-3." },
+        { q: "4. Why must a 1,024-channel wireless implant compress neural data on-chip?", opts: ["Streaming uncompressed raw waveforms burns ~94+ mW in the radio alone and overheats the skull", "Bluetooth refuses numbers larger than 100", "Compression increases battery size"], ans: 0, exp: "On-chip 18× spike/feature compression drops radio power from ~94 mW down to ~7 mW." },
+        { q: "5. Why must every electrical stimulation pulse be strictly charge-balanced?", opts: ["To save cloud storage fees", "Unbalanced DC charge splits water, shifts pH, and corrodes metal into toxic salts", "To make the pulse louder"], ans: 1, exp: "Equal opposite recovery pulses keep net DC charge at 0.00 µC and protect tissue and electrodes." },
+        { q: "6. Why do neural decoders fail in home use without unsupervised self-recalibration?", opts: ["Micro-motion shifts which neurons sit near each electrode over weeks, scrambling the static map", "Home Wi-Fi is slower than hospital Wi-Fi", "Patients forget how to think"], ans: 0, exp: "Chronic signal drift requires automatic background adaptation inside the 150 ms loop." },
+        { q: "7. Why do polymer-only coatings fail faster than laser-welded titanium at 37 °C?", opts: ["Polymers are heavier than titanium", "Warm salty water vapor diffuses through polymer seals over months and shorts silicon traces", "Titanium conducts Wi-Fi better"], ans: 1, exp: "Helium-leak-tested titanium or multi-layer ceramic barriers are needed for 5–10 year survival." },
+        { q: "8. Why can an FDA-approved brain implant still fail commercially in US hospitals?", opts: ["If the hospital loses money per surgery under fixed Medicare DRG bundles without NTAP/CPT add-ons", "Hospitals do not accept FDA approval", "Surgeons never use new tools"], ans: 0, exp: "Hospital CFOs veto devices with negative per-case margin—making CMS NTAP/TPT and sub-120-min OR time mandatory." }
+      ];
+
+      // Render TOC & Modules
+      var tocEl = document.getElementById("cr-toc-list");
+      var rootEl = document.getElementById("cr-modules-root");
+      tocEl.innerHTML = MODULES.map(function (m, i) {
+        return '<button type="button" class="cr-toc-btn' + (i === 0 ? ' is-active' : '') + '" data-jump="' + m.id + '">'
+          + '<span class="cr-toc-num">' + m.num + '</span><span>' + m.short + '</span></button>';
+      }).join("");
+
+      rootEl.innerHTML = MODULES.map(function (m) {
+        var artHtml = m.art ? '<figure class="art-figure"><img src="' + m.art.src + '" alt="' + m.art.alt + '" loading="lazy" /><figcaption>' + m.art.caption + '</figcaption></figure>' : '';
+        var svgHtml = m.svgHtml ? '<div class="svg-box"><p class="sd-band-kicker" style="color:var(--muted);margin:0 0 8px;">' + m.svgTitle + '</p>' + m.svgHtml + '</div>' : '';
+        var whysHtml = m.whys.map(function (w, idx) {
+          var isRoot = idx === m.whys.length - 1;
+          return '<li><span class="why-badge' + (isRoot ? ' root' : '') + '">' + (isRoot ? 'ROOT LAW' : 'WHY #' + (idx + 1)) + '</span><span>' + w + '</span></li>';
+        }).join("");
+        var sotaRows = m.sota.map(function (r) {
+          return '<tr><td style="font-weight:700;">' + r[0] + '</td><td>' + r[1] + '</td><td style="color:var(--muted);">' + r[2] + '</td></tr>';
+        }).join("");
+
+        return '<article class="cr-mod" id="' + m.id + '">'
+          + '<div class="cr-mod-head"><div><p class="cr-h3" style="margin:0;">MODULE ' + m.num + ' OF 8 &middot; ' + m.kicker + '</p><h2 class="cr-h2" style="margin:2px 0 0;">' + m.title + '</h2></div><span class="sd-kf-tag public">First Principles</span></div>'
+          + '<div class="fp-trio">'
+          + '<div class="fp-card"><h4>Why It Works</h4><p>' + m.whyWorks + '</p></div>'
+          + '<div class="fp-card"><h4>Why It Is a Problem</h4><p>' + m.whyProblem + '</p></div>'
+          + '<div class="fp-card"><h4>Why It Is Hard</h4><p>' + m.whyHard + '</p></div>'
+          + '</div>'
+          + '<div class="whys-box"><p class="cr-h3" style="margin:0;">Deep 5-Whys Root-Cause Chain (Plain Everyday Words)</p><ul class="whys-list">' + whysHtml + '</ul></div>'
+          + artHtml
+          + svgHtml
+          + '<div><p class="cr-h3" style="margin:0 0 8px;">State of the Art (SOTA) Reality Check</p><table class="sota-table"><thead><tr><th>Approach / Leader</th><th>What Works Today</th><th>What Still Breaks or Limits Scale</th></tr></thead><tbody>' + sotaRows + '</tbody></table></div>'
+          + '</article>';
+      }).join("");
+
+      document.querySelectorAll("[data-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-jump]").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          var target = document.getElementById(btn.getAttribute("data-jump"));
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Render Interactive Quiz
+      var answers = {};
+      var quizRoot = document.getElementById("quiz-root");
+      quizRoot.innerHTML = QUIZ.map(function (item, qi) {
+        return '<div class="quiz-card" data-qi="' + qi + '">'
+          + '<div class="quiz-q">' + item.q + '</div>'
+          + '<div class="quiz-opts">' + item.opts.map(function (o, oi) {
+            return '<button type="button" class="quiz-opt" data-qi="' + qi + '" data-oi="' + oi + '">' + o + '</button>';
+          }).join("") + '</div>'
+          + '<div class="quiz-fb" id="qfb-' + qi + '"></div>'
+          + '</div>';
+      }).join("");
+
+      function updateScore() {
+        var answered = Object.keys(answers).length;
+        var right = Object.keys(answers).filter(function (k) { return answers[k]; }).length;
+        document.getElementById("cr-score-kpi").textContent = right + " / " + QUIZ.length;
+        document.getElementById("quiz-progress-badge").textContent = answered + " / " + QUIZ.length + " Answered (" + right + " Correct)";
+      }
+
+      quizRoot.addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".quiz-opt");
+        if (!btn) return;
+        var qi = Number(btn.getAttribute("data-qi"));
+        var oi = Number(btn.getAttribute("data-oi"));
+        var item = QUIZ[qi];
+        var card = btn.closest(".quiz-card");
+        card.querySelectorAll(".quiz-opt").forEach(function (b) { b.classList.remove("is-right", "is-wrong"); });
+        var isRight = oi === item.ans;
+        btn.classList.add(isRight ? "is-right" : "is-wrong");
+        if (!isRight) card.querySelectorAll(".quiz-opt")[item.ans].classList.add("is-right");
+        answers[qi] = isRight;
+        document.getElementById("qfb-" + qi).textContent = (isRight ? "Correct: " : "Not quite: ") + item.exp;
+        updateScore();
+      });
+
+      // Export Markdown Study Guide
+      document.getElementById("crExportBtn").addEventListener("click", function () {
+        var lines = ["# Sense.Silicon First-Principles BCI Master Course Study Guide", "", "8 Modules · 40 Deep 5-Whys · Plain Everyday Language", ""];
+        MODULES.forEach(function (m) {
+          lines.push("## Module " + m.num + ": " + m.title);
+          lines.push("- **Why It Works:** " + m.whyWorks);
+          lines.push("- **Why It Is a Problem:** " + m.whyProblem);
+          lines.push("- **Why It Is Hard:** " + m.whyHard);
+          lines.push("### 5-Whys Chain");
+          m.whys.forEach(function (w, i) { lines.push((i + 1) + ". " + w); });
+          lines.push("");
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sense-silicon-first-principles-course.md"; a.click();
+      });
+
+      // Warm Dark / Paper Light toggle
+      var tBtn = document.getElementById("crThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+    })();
+  </script>
+</body>
+</html>

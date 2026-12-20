@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · First-Principles SOTA White Paper on Brain-Computer Interfaces</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+    .wp-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .wp-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap;
+    }
+    .wp-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .wp-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .wp-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .wp-link:hover, .wp-link.active { color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach); }
+    .wp-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .wp-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .wp-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .wp-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .wp-page { max-width: 960px; margin: 0 auto; padding: 26px 20px 80px; display: flex; flex-direction: column; gap: 24px; }
+    .wp-h1 { margin: 8px 0 12px; font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 44px); line-height: 1.12; }
+    .wp-h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 25px; line-height: 1.22; border-bottom: 1.5px solid var(--line-strong); padding-bottom: 6px; }
+    .wp-h3 { margin: 16px 0 6px; font-family: var(--font-label); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rust); }
+
+    .wp-sec {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-radius: 6px;
+      padding: 24px 28px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .wp-sec p { margin: 0; }
+    .wp-callout {
+      background: var(--sand); border: 1px solid var(--line-strong); border-left: 4px solid var(--rust);
+      border-radius: 5px; padding: 14px 16px; font-size: 15px;
+    }
+    .wp-fig { margin: 6px 0; background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+    .wp-fig img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #f5efe4; border-bottom: 1px solid var(--line); }
+    .wp-fig figcaption { padding: 10px 14px; font-size: 13.5px; color: var(--muted); font-family: var(--font-label); }
+    .wp-fig figcaption strong { color: var(--ink); }
+
+    .wp-table-wrap { overflow-x: auto; border: 1.5px solid var(--line-strong); border-radius: 6px; }
+    .wp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--paper); }
+    .wp-table th { text-align: left; padding: 10px 11px; background: var(--sand); font-family: var(--font-label); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.5px solid var(--line-strong); }
+    .wp-table td { padding: 10px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .wp-table tr:last-child td { border-bottom: none; }
+
+    .law-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .law-card { background: var(--sand); border: 1px solid var(--line-strong); border-top: 3px solid var(--espresso); border-radius: 5px; padding: 14px; }
+    .law-card strong { display: block; font-family: var(--font-label); font-size: 13.5px; color: var(--rust); margin-bottom: 4px; }
+    .law-card p { margin: 0; font-size: 14px; }
+
+    @media (max-width: 760px) { .law-grid { grid-template-columns: 1fr; } .wp-sec { padding: 18px; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; } .wp-sec, .wp-fig { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="wp-top sd-espresso-bar no-print" aria-label="First-Principles SOTA White Paper navigation">
+    <a class="wp-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>SOTA White Paper</em>
+    </a>
+    <nav class="wp-nav" aria-label="Course, Paper, and Deck navigation">
+      <a class="wp-link" href="index.html">Home</a>
+      <a class="wp-link" href="BCI_FIRST_PRINCIPLES_COURSE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/reading.svg');mask-image:url('sd-kit/icons/reading.svg');" aria-hidden="true"></span> Master Course</a>
+      <a class="wp-link active" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SOTA White Paper</a>
+      <a class="wp-link" href="decks/conference-big-picture-deck.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/play.svg');mask-image:url('sd-kit/icons/play.svg');" aria-hidden="true"></span> Conference Deck</a>
+      <a class="wp-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="wp-btn wp-btn--rust" id="wpExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Paper (.md)</button>
+      <button type="button" class="wp-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print PDF</button>
+      <button type="button" class="wp-btn" id="wpThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="wp-page">
+    <!-- MONOGRAPH TITLE COVER -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/document.svg');mask-image:url('sd-kit/icons/document.svg');" aria-hidden="true"></span> SENSE.SILICON MONOGRAPH · FIRST-PRINCIPLES SOTA ANALYSIS · PLAIN-ENGLISH EDITION</p>
+      <h1 class="wp-h1" style="color:var(--on-espresso);">Brain-Computer Interfaces from First Principles: Physics, Biology, Silicon, AI &amp; Hospital Economics</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        A plain-English technical and commercial white paper explaining what actually works in human brain interfaces today, why every layer is hard when you ask "Why?" five times, and how disciplined engineering teams cross the chasm from university benchtop to Medicare-paid clinical product.
+      </p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-family:var(--font-mono);font-size:12px;color:var(--peach);">
+        <span>EDITION: 2026 CONFERENCE &amp; BOARD RELEASE</span>
+        <span>&middot;</span>
+        <span>COMPANION TO: 8-MODULE COURSE &amp; 16-SLIDE KEYNOTE</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ABSTRACT -->
+    <article class="wp-sec" id="sec-abstract">
+      <h2 class="wp-h2">1. Executive Summary: The Big Picture in Everyday Words</h2>
+      <p>
+        For fifty years, brain-computer interfaces (BCIs) lived in university labs because three physical walls blocked everyday home use: stiff metal needles scarred soft brain tissue, wireless electronics ran too hot for the skull, and decoding software broke within weeks whenever microscopic brain motion shifted which wire listened to which cell.
+      </p>
+      <p>
+        Between 2024 and 2026, those three curves finally crossed. Flexible hair-thin polymer threads and 7-micron surface films dramatically cut tissue scarring. Custom 65 nm neural silicon chips now amplify 1,024 brain channels and compress spikes on-chip inside a cool ~23 mW envelope (safely below the 2.0 °C brain-heat ceiling). And pre-trained neural foundation decoders now translate attempted speech at 60 to 78 words per minute while self-recalibrating in the background.
+      </p>
+      <div class="wp-callout">
+        <strong>Core Thesis:</strong> The hardest bottleneck in BCI is no longer proving that a brain signal can move a cursor in a lab. The real bottleneck is <strong>simultaneously satisfying eight unforgiving physical, biological, regulatory, and hospital-payment laws</strong> inside one sealed device that a surgeon can implant in under 120 minutes and a hospital CFO can bill at a positive margin.
+      </div>
+    </article>
+
+    <!-- SECTION 2: 5 MODALITIES -->
+    <article class="wp-sec" id="sec-modalities">
+      <h2 class="wp-h2">2. The Five Real Brain Layers (Why Depth Dictates Everything)</h2>
+      <p>
+        Every brain interface company starts with one irreversible architectural choice: <strong>how close to the neurons do you put the sensor?</strong> Moving closer improves signal clarity by orders of magnitude, but every millimeter deeper increases surgical complexity, scar biology, FDA clinical-trial duration, and capital needed before first revenue.
+      </p>
+      <figure class="wp-fig">
+        <img src="sd-kit/illustrations/course_01_skull_barrier.jpg" alt="2.5D architectural cutaway of human head showing all 5 BCI depth layers" />
+        <figcaption><strong>Figure 1:</strong> The 5 clinical depth layers—outside scalp headband, through-skull ultrasound, blood-vein stent, brain-surface thin film, and deep tissue micro-threads.</figcaption>
+      </figure>
+      <div class="wp-table-wrap">
+        <table class="wp-table">
+          <thead>
+            <tr>
+              <th>Brain Depth Layer</th>
+              <th>Plain-English Signal Clarity</th>
+              <th>Surgery Needed</th>
+              <th>FDA &amp; Time to Cash</th>
+              <th>Active SOTA Leaders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Outside Scalp (EEG / Optical)</strong></td>
+              <td>Low (~20 mm blur through bone); great for seizures &amp; sleep</td>
+              <td>None (5-min headband)</td>
+              <td>510(k) &middot; 14–22 mo &middot; CPT 95700 + NTAP</td>
+              <td>Ceribell (NASDAQ: CBLL), Kernel, g.tec</td>
+            </tr>
+            <tr>
+              <td><strong>2. Through Skull (Ultrasound)</strong></td>
+              <td>Medium (~2 mm focus); reaches deep brain structures</td>
+              <td>None (acoustic helmet)</td>
+              <td>De Novo &middot; 34–48 mo &middot; CPT 0398T</td>
+              <td>Insightec, Nudge, Forest Neurotech</td>
+            </tr>
+            <tr>
+              <td><strong>3. Inside Blood Vein (Stent)</strong></td>
+              <td>Medium (16–32 contacts); reliable digital switch &amp; cursor</td>
+              <td>Cath lab vein catheter (no skull cut)</td>
+              <td>IDE &rarr; PMA &middot; 58–74 mo &middot; MS-DRG + TPT</td>
+              <td>Synchron (NCT05035823)</td>
+            </tr>
+            <tr>
+              <td><strong>4. Brain Surface (Thin-Film ECoG)</strong></td>
+              <td>High (1024+ contacts); smooth speech &amp; motor mapping</td>
+              <td>Thin slit / craniotomy (zero tissue piercing)</td>
+              <td>30-day 510(k) wedge (18 mo) &rarr; Chronic PMA</td>
+              <td>Precision Neuroscience (K242618), Inbrain</td>
+            </tr>
+            <tr>
+              <td><strong>5. Inside Tissue (Intracortical)</strong></td>
+              <td>Highest (single-neuron spikes); 60–80+ WPM speech</td>
+              <td>Robotic micro-thread insertion</td>
+              <td>IDE &rarr; PMA &middot; 68–96 mo &middot; MS-DRG 023 + NTAP</td>
+              <td>Neuralink, Paradromics, Blackrock</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- SECTION 3: 8 BEDROCK LAWS -->
+    <article class="wp-sec" id="sec-laws">
+      <h2 class="wp-h2">3. Eight Bedrock Laws Uncovered by Deep 5-Whys Analysis</h2>
+      <p>
+        When you strip away marketing slides and ask "Why?" five times on every engineering failure in BCI history, eight concrete physical and commercial laws emerge:
+      </p>
+      <div class="law-grid">
+        <div class="law-card"><strong>Law 1 · Skull Blur (Physics)</strong><p>Skull bone resists electricity ~80&times; more than brain fluid, smearing microvolt signals sideways like frosted glass.</p></div>
+        <div class="law-card"><strong>Law 2 · Soft-Brain Rubbing (Biology)</strong><p>Brain tissue pulses with every heartbeat. Stiff silicon needles rub soft tissue 100,000 times a day and trigger insulating glial scars.</p></div>
+        <div class="law-card"><strong>Law 3 · 2.0 &deg;C Heat Wall (Silicon)</strong><p>ISO 14708-3 caps implant surface heating at 2.0 &deg;C (~35 mW total). High-channel wireless chips MUST compress spikes on-chip (18&times;).</p></div>
+        <div class="law-card"><strong>Law 4 · Zero Net DC Charge (Stimulation)</strong><p>Every stimulation pulse must be strictly charge-balanced within Shannon k &le; 1.5 so water does not split and corrode metal tips.</p></div>
+        <div class="law-card"><strong>Law 5 · 150 ms &amp; 365-Day Drift (AI)</strong><p>Micro-motion shifts neuron maps over weeks; production decoders need background self-recalibration inside a 150 ms human perception loop.</p></div>
+        <div class="law-card"><strong>Law 6 · 37 &deg;C Saltwater &amp; 524B (Reliability)</strong><p>Polymers leak warm salt vapor over months. Five-year implants require laser-welded titanium/ceramic seals and FDA 524B zero-trust encryption.</p></div>
+        <div class="law-card"><strong>Law 7 · 120-Min OR &amp; Explant Escrow (Clinical)</strong><p>Hospital surgeons reject 4-hour setups, and ethics boards (IRBs) demand pre-funded removal reserves so patients are never stranded.</p></div>
+        <div class="law-card"><strong>Law 8 · Hospital Positive Margin (CMS Payer)</strong><p>FDA clearance alone creates zero sales. Hospitals buy only when Medicare DRG + NTAP/TPT add-ons pay more than device ASP + OR cost.</p></div>
+      </div>
+      <figure class="wp-fig">
+        <img src="sd-kit/illustrations/course_02_chip_heat_wall.jpg" alt="2.5D exploded architectural illustration of coin-sized titanium brain implant and thermal contours" />
+        <figcaption><strong>Figure 2:</strong> Coin-sized hermetic titanium housing, copper wireless power coil, 65 nm CMOS silicon die with on-chip compression, and safe 2.0 °C thermal contours.</figcaption>
+      </figure>
+    </article>
+
+    <!-- SECTION 4: COMMERCIAL & 3-WAVE STRATEGY -->
+    <article class="wp-sec" id="sec-strategy">
+      <h2 class="wp-h2">4. From Lab to Living Room: The 3-Wave Venture Strategy</h2>
+      <p>
+        Most failed BCI startups tried to raise $150M+ for a single 7-year Class III brain implant with zero intermediate revenue. Disciplined venture studios invert that risk using a <strong>3-Wave Cash Ladder</strong> built on a shared silicon, firmware, and safety-verification core:
+      </p>
+      <figure class="wp-fig">
+        <img src="sd-kit/illustrations/course_03_hospital_to_home.jpg" alt="2.5D isometric architectural diorama of the 5 stages from cleanroom wafer to hospital OR, decoder lab, FDA review, and calm home desk" />
+        <figcaption><strong>Figure 3:</strong> The full end-to-end commercial chain—Cleanroom Wafer &rarr; Sub-120-Min OR &rarr; Adaptive Decoder &rarr; FDA &amp; CMS Payer Gate &rarr; Calm Home Use.</figcaption>
+      </figure>
+      <svg viewBox="0 0 680 142" role="img" aria-label="3-Wave BCI Cash Ladder timeline from 14 months to 84 months" style="width:100%;height:auto;background:var(--sand);border:1px solid var(--line-strong);border-radius:6px;padding:8px;">
+        <rect x="14" y="20" width="196" height="72" rx="4" fill="#241c17"/>
+        <text x="26" y="42" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">WAVE 1 &middot; MONTHS 14–24</text>
+        <text x="26" y="61" font-family="var(--font-label)" font-size="13" font-weight="700" fill="#fbf7f0">Acute 510(k) &amp; OEM Chips</text>
+        <text x="26" y="79" font-family="var(--font-mono)" font-size="10" fill="#f3ede2">Existing CPT &middot; Fast Hospital Cash</text>
+
+        <rect x="234" y="20" width="206" height="72" rx="4" fill="#9a4a22"/>
+        <text x="246" y="42" font-family="var(--font-mono)" font-size="10.5" fill="#f5e6d3">WAVE 2 &middot; MONTHS 30–54</text>
+        <text x="246" y="61" font-family="var(--font-label)" font-size="13" font-weight="700" fill="#fbf7f0">Non-Invasive &amp; Closed-Loop</text>
+        <text x="246" y="79" font-family="var(--font-mono)" font-size="10" fill="#fbf7f0">De Novo &middot; Outpatient &amp; Home Scale</text>
+
+        <rect x="464" y="20" width="202" height="72" rx="4" fill="#4a3a2f"/>
+        <text x="476" y="42" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">WAVE 3 &middot; MONTHS 58–84</text>
+        <text x="476" y="61" font-family="var(--font-label)" font-size="13" font-weight="700" fill="#fbf7f0">Chronic Class III Implants</text>
+        <text x="476" y="79" font-family="var(--font-mono)" font-size="10" fill="#f3ede2">PMA + NTAP &middot; $1B–$5B Strategic M&amp;A</text>
+
+        <text x="14" y="118" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">Shared Core Across All 3 Waves: 65 nm Neural ASIC &middot; FDA 524B Zero-Trust Firmware &middot; ISO 14708-3 Safety Gate &middot; Self-Calibrating Decoder</text>
+      </svg>
+    </article>
+
+    <!-- SECTION 5: PROVENANCE -->
+    <article class="wp-sec" style="border-left:4px solid var(--rust);">
+      <h2 class="wp-h2">5. Truth-in-Evidence &amp; Companion Resources</h2>
+      <p style="font-size:14.5px;color:var(--muted);">
+        All FDA clearances, ClinicalTrials.gov identifiers, ISO 14708-3 thermal caps, and CMS CPT/NTAP billing mechanisms referenced in this paper reflect <code>verified_primary_public</code> records. Commercial cash-ladder timelines and exit multiple ranges represent <code>illustrative_commercial_models</code> for strategic planning.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;" class="no-print">
+        <a class="wp-btn wp-btn--rust" style="text-decoration:none;padding:7px 13px;" href="BCI_FIRST_PRINCIPLES_COURSE.html">Take the 8-Module Interactive Course &rarr;</a>
+        <a class="wp-btn" style="text-decoration:none;padding:7px 13px;" href="decks/conference-big-picture-deck.html">Open 16-Slide Conference Keynote Deck &rarr;</a>
+        <a class="wp-btn" style="text-decoration:none;padding:7px 13px;" href="BCI_REIMBURSEMENT_PAYER.html">Open CMS Payer Lab &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <script src="sd-kit/sense-cmdk.js"></script>
+  <script>
+    (function () {
+      document.getElementById("wpExportBtn").addEventListener("click", function () {
+        var md = [
+          "# Brain-Computer Interfaces from First Principles (SOTA White Paper)",
+          "",
+          "## Executive Thesis",
+          "The hardest bottleneck in BCI is no longer proving a brain signal can move a cursor in a lab—it is satisfying 8 physical, biological, silicon, AI, regulatory, and hospital-payment laws simultaneously inside one sealed product.",
+          "",
+          "## The 8 Bedrock Laws (From Deep 5-Whys Analysis)",
+          "1. Skull Blur: Skull bone resists electricity ~80x more than fluid, smearing microvolt spikes sideways.",
+          "2. Soft-Brain Rubbing: Stiff needles rub pulsing brain tissue 100,000 times/day and trigger glial scars.",
+          "3. 2.0 C Heat Wall: ISO 14708-3 caps implant heating at 2.0 C (~35 mW), requiring 18x on-chip compression.",
+          "4. Zero Net DC Charge: Stimulation pulses must be strictly charge-balanced within Shannon k <= 1.5.",
+          "5. 150 ms & 365-Day Drift: Decoders need background self-recalibration inside a 150 ms loop + FDA PCCP.",
+          "6. 37 C Saltwater & 524B: 5-year survival demands laser-welded titanium/ceramic seals + FDA 524B encryption.",
+          "7. 120-Min OR & Explant Escrow: Surgeons require sub-120-min blocks and IRBs require removal reserves.",
+          "8. Hospital Positive Margin: Hospitals only buy when Medicare DRG + NTAP/TPT exceeds device ASP + OR cost.",
+          ""
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sense-silicon-first-principles-whitepaper.md"; a.click();
+      });
+
+      var tBtn = document.getElementById("wpThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+    })();
+  </script>
+</body>
+</html>
