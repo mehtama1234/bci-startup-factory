@@ -47,6 +47,7 @@ def _shared_head(title: str, sd_prefix: str, extra_css: str = "") -> str:
   <link rel="stylesheet" href="{sd_prefix}sd-kit/fonts.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="{sd_prefix}sd-kit/bci-sense-board.css" />
+  <script src="{sd_prefix}sd-kit/sense-cmdk.js" defer></script>
   <script>
     (function () {{
       try {{

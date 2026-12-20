@@ -1139,6 +1139,16 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     page_h.wait_for_timeout(150)
                     if "SpikeLink OS" not in (page_h.locator("#ns-search-results").text_content() or ""):
                         failures.append("/home live 38-startup search did not match SpikeLink OS")
+                    # Universal ⌘K Command Palette check (sense-cmdk.js)
+                    page_h.locator("#sense-cmdk-fab").click()
+                    page_h.wait_for_timeout(200)
+                    if not page_h.locator("#sense-cmdk-modal.is-open").is_visible():
+                        failures.append("/home universal ⌘K palette did not open")
+                    page_h.locator("#sense-cmdk-input").fill("SpikeLink")
+                    page_h.wait_for_timeout(150)
+                    if "SpikeLink OS" not in (page_h.locator("#sense-cmdk-list").text_content() or ""):
+                        failures.append("/home universal ⌘K search did not match SpikeLink OS")
+                    page_h.keyboard.press("Escape")
                     if hc_errs or hp_errs or hf_reqs:
                         failures.append(f"/home errors: console={hc_errs} page={hp_errs} net={hf_reqs}")
                     ctx_h.close()

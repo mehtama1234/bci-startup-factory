@@ -72,6 +72,7 @@ def build_static_site() -> int:
   <link rel="stylesheet" href="../sd-kit/fonts.css" />
   <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
+  <script src="../sd-kit/sense-cmdk.js" defer></script>
   <script>
     (function () {{
       try {{
