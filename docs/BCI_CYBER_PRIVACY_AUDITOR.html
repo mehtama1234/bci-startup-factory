@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FDA 524B Cybersecurity &amp; Neural Privacy Threat-Model Workbench · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .cy-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .cy-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .cy-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .cy-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .cy-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .cy-link:hover, .cy-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .cy-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cy-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .cy-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .cy-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .cy-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .cy-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .cy-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .preset-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.is-active, .preset-btn:hover {
+      background: var(--cream-paper, #fbf7f0); color: var(--espresso-deep, #241c17);
+      border-color: var(--rust, #9a4a22);
+    }
+
+    .cy-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .cy-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+
+    .cy-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+    .ctrl-list { display: grid; gap: 8px; }
+    .ctrl-row {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 4px;
+      background: var(--sand); border: 1px solid var(--line); cursor: pointer; font-size: 13.5px;
+    }
+    .ctrl-row.is-rta { border-left: 3px solid var(--rust); }
+    .ctrl-row input { margin-top: 3px; accent-color: var(--rust); flex-shrink: 0; }
+    .ctrl-meta { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    .link-detail {
+      margin-top: 10px; padding: 12px 14px; background: var(--sand); border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--rust); border-radius: 5px; font-size: 13.5px;
+    }
+
+    @media (max-width: 920px) { .cy-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="cy-top sd-espresso-bar no-print" aria-label="Cybersecurity and Neural Privacy navigation">
+    <a class="cy-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/locked.svg');mask-image:url('sd-kit/icons/locked.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>524B Security</em>
+    </a>
+    <nav class="cy-nav" aria-label="Operating System Hubs">
+      <a class="cy-link" href="index.html">Home</a>
+      <a class="cy-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="cy-link" href="BCI_PHYSICS_SAFETY_BENCH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/thermometer.svg');mask-image:url('sd-kit/icons/thermometer.svg');" aria-hidden="true"></span> Physics</a>
+      <a class="cy-link" href="BCI_DECODER_DRIFT_LAB.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/pulse.svg');mask-image:url('sd-kit/icons/pulse.svg');" aria-hidden="true"></span> Decoder</a>
+      <a class="cy-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA</a>
+      <a class="cy-link active" href="BCI_CYBER_PRIVACY_AUDITOR.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/locked.svg');mask-image:url('sd-kit/icons/locked.svg');" aria-hidden="true"></span> 524B Security</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="cy-btn cy-btn--rust" id="cyExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export 524B Brief (.md)</button>
+      <button type="button" class="cy-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="cy-btn" id="cyThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="cy-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/locked.svg');mask-image:url('sd-kit/icons/locked.svg');" aria-hidden="true"></span> SENSE.SILICON ZERO-TRUST TELEMETRY · FD&amp;C ACT SECTION 524B &amp; NEURAL PRIVACY</p>
+      <h1 class="cy-h1" style="color:var(--on-espresso);">FDA Section 524B Cybersecurity &amp; Neural Privacy Threat-Model Workbench</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Under FD&amp;C Act Section 524B, missing cybersecurity controls trigger an immediate FDA Refuse-to-Accept (RTA) rejection. Inspect the 4-link BCI attack surface from brain silicon to hospital cloud, toggle mandatory zero-trust defenses, and verify that hardware encryption fits inside your 2.0 °C thermal and 150 ms latency budgets.
+      </p>
+      <div class="preset-row no-print" id="cy-presets" role="group" aria-label="Security architecture presets">
+        <button type="button" class="preset-btn is-active" data-sec="spikelink">SpikeLink OS (Zero-Trust Implant)</button>
+        <button type="button" class="preset-btn" data-sec="neuroshield">NeuroShield RNS (Closed-Loop Stim)</button>
+        <button type="button" class="preset-btn" data-sec="rapideeg">RapidEEG ICU (Hospital Wi-Fi)</button>
+        <button type="button" class="preset-btn" data-sec="unsecured">Fault Test: Unsecured Prototype</button>
+      </div>
+    </section>
+
+    <!-- 4-LINK ATTACK SURFACE DIAGRAM -->
+    <section class="sd-board-panel" aria-label="Interactive 4-Link BCI Attack Surface">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/wifi.svg');mask-image:url('sd-kit/icons/wifi.svg');"></span></span>
+          <div>
+            <h2 class="cy-h2">1. End-to-End BCI Attack Surface (Click Any Link to Inspect Threats)</h2>
+            <p class="sd-board-sub">Hardware AES-256-GCM and signed boot add only +1.8 mW power and +3.2 ms delay—staying safely inside brain-heat and cursor-latency budgets.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public">+1.8 mW · +3.2 ms Overhead</span>
+      </div>
+      <svg id="svg-attack-surface" viewBox="0 0 980 142" style="width:100%;height:auto;display:block;background:var(--sand);border:1px solid var(--line);border-radius:5px;" role="img" aria-label="4-node BCI telemetry chain from Implant ASIC through Wireless Link and Pocket Hub to Hospital EHR"></svg>
+      <div class="link-detail" id="cy-link-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- FDA 524B RTA GATE & NEURAL PRIVACY CONTROLS -->
+    <section class="sd-board-panel" id="cy-gate-panel" aria-label="FDA 524B Refuse-to-Accept Gate">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');"></span></span>
+          <div>
+            <h2 class="cy-h2">2. FDA Section 524B Refuse-to-Accept (RTA) &amp; Neural Privacy Controls</h2>
+            <p class="sd-board-sub">Rust-edged controls are mandatory FDA 524B statutory gates. Unchecking any mandatory control triggers a Refuse-to-Accept conflict alert.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag reading" id="cy-score-badge">8 / 8 Controls Active</span>
+      </div>
+
+      <div class="cy-banner" id="cy-banner" aria-live="polite">
+        <div>
+          <strong id="cy-banner-title" style="font-family:var(--font-display);font-size:18px;">FDA Section 524B Cyber Submission Ready</strong>
+          <div id="cy-banner-sub" style="font-size:13.5px;color:var(--muted);">All statutory SBOM, cryptographic telemetry, signed OTA, and neural-privacy controls are enforced.</div>
+        </div>
+        <span id="cy-banner-tag" class="sd-kf-tag public">524B COMPLIANT</span>
+      </div>
+
+      <div class="cy-grid">
+        <div class="ctrl-list" id="cy-controls-left"></div>
+        <div class="ctrl-list" id="cy-controls-right"></div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> Statutory gates reflect FD&amp;C Act Section 524B and FDA Premarket Cybersecurity Guidance (2023/2025) plus U.S. state neural-data privacy principles for engineering orientation—never formal legal or penetration-testing certification.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("cyThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var NODES = [
+        { id: "asic", x: 30, title: "1. Implant ASIC", sub: "Hardware Root of Trust", threat: "Unauthorized pulse injection or firmware tampering inside the skull.", fix: "Read-only hardware Shannon & thermal watchdog + ECDSA-P256 signed boot ROM (+0.4 mW)." },
+        { id: "rf", x: 270, title: "2. Skin-Safe Radio", sub: "MICS / BLE 5.3 Link", threat: "Over-the-air eavesdropping of inner-speech neural packets or replay attacks.", fix: "Hardware AES-256-GCM authenticated encryption with rotating session nonces (+1.4 mW, +1.8 ms)." },
+        { id: "hub", x: 510, title: "3. Pocket Decoder", sub: "On-Device Edge AI", threat: "Cloud leakage of raw brainwave thoughts or stolen mobile device access.", fix: "Local-only neural decoding (zero raw brainwaves sent to cloud) + biometric patient lock (+1.4 ms)." },
+        { id: "ehr", x: 750, title: "4. Hospital Cloud", sub: "21 CFR 11 & EHR", threat: "Hospital ransomware pivoting into patient programmer or clinician portal.", fix: "Zero-trust mTLS, read-only telemetry mirror, CycloneDX SBOM & SHA-256 tamper-evident audit log." }
+      ];
+      var activeNode = NODES[1];
+
+      var CONTROLS = [
+        { id: "c1", label: "Hardware AES-256-GCM Encrypted Telemetry (Zero Cleartext RF)", code: "FDA 524B MANDATORY", rta: true, mw: 1.4, ms: 1.8 },
+        { id: "c2", label: "Cryptographically Signed Boot & Rollback-Safe OTA Firmware", code: "FDA 524B MANDATORY", rta: true, mw: 0.2, ms: 0.0 },
+        { id: "c3", label: "Hardware-Enforced Stimulation & Thermal Watchdog Interlock", code: "PHYSICAL SAFETY GATE", rta: true, mw: 0.2, ms: 0.0 },
+        { id: "c4", label: "Machine-Readable Software Bill of Materials (SBOM / 0-CVE)", code: "FDA 524B STATUTORY", rta: true, mw: 0.0, ms: 0.0 },
+        { id: "c5", label: "On-Device Local Speech Decoding (Zero Raw Brainwaves in Cloud)", code: "NEURAL PRIVACY SHIELD", rta: true, mw: 0.0, ms: 1.4 },
+        { id: "c6", label: "Coordinated Vulnerability Disclosure (CVD) & 30-Day Patch SLA", code: "FDA 524B STATUTORY", rta: true, mw: 0.0, ms: 0.0 },
+        { id: "c7", label: "21 CFR Part 11 SHA-256 Tamper-Evident Clinical Audit Trail", code: "DATA INTEGRITY", rta: false, mw: 0.0, ms: 0.0 },
+        { id: "c8", label: "Physical Magnetic Patient Kill-Switch (Instant Stimulation Cutoff)", code: "PATIENT AGENCY", rta: false, mw: 0.0, ms: 0.0 }
+      ];
+
+      var state = {};
+      CONTROLS.forEach(function (c) { state[c.id] = true; });
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function renderSurface() {
+        var arrows = [230, 470, 710].map(function (ax) {
+          return '<line x1="' + ax + '" y1="71" x2="' + (ax + 34) + '" y2="71" stroke="var(--rust)" stroke-width="2.2"/>'
+            + '<polygon points="' + (ax + 38) + ',71 ' + (ax + 29) + ',66 ' + (ax + 29) + ',76" fill="var(--rust)"/>';
+        }).join("");
+        var boxes = NODES.map(function (n) {
+          var sel = n.id === activeNode.id;
+          return '<g data-cy-node="' + n.id + '" style="cursor:pointer;">'
+            + '<rect x="' + n.x + '" y="24" width="200" height="94" rx="6" fill="' + (sel ? 'var(--espresso)' : 'var(--paper)') + '" stroke="' + (sel ? 'var(--rust)' : 'var(--line-strong)') + '" stroke-width="' + (sel ? '2.5' : '1.5') + '"/>'
+            + '<text x="' + (n.x + 14) + '" y="56" font-family="var(--font-display)" font-size="16" font-weight="600" fill="' + (sel ? 'var(--on-espresso)' : 'var(--ink)') + '">' + esc(n.title) + '</text>'
+            + '<text x="' + (n.x + 14) + '" y="80" font-family="var(--font-mono)" font-size="11.5" fill="' + (sel ? 'var(--peach)' : 'var(--muted)') + '">' + esc(n.sub) + '</text>'
+            + '<text x="' + (n.x + 14) + '" y="102" font-family="var(--font-label)" font-size="11" font-weight="700" fill="' + (sel ? 'var(--on-espresso-muted)' : 'var(--rust-dark)') + '">Click to inspect &rarr;</text>'
+            + '</g>';
+        }).join("");
+        var svg = document.getElementById("svg-attack-surface");
+        svg.innerHTML = arrows + boxes;
+        svg.querySelectorAll("[data-cy-node]").forEach(function (g) {
+          g.addEventListener("click", function () {
+            activeNode = NODES.find(function (x) { return x.id === g.getAttribute("data-cy-node"); }) || NODES[0];
+            renderSurface();
+          });
+        });
+        document.getElementById("cy-link-detail").innerHTML =
+          '<strong>' + esc(activeNode.title) + ' (' + esc(activeNode.sub) + ')</strong><br/>'
+          + '<strong>Primary Threat:</strong> ' + esc(activeNode.threat) + '<br/>'
+          + '<strong>Sense.Silicon Zero-Trust Mitigation:</strong> ' + esc(activeNode.fix);
+      }
+
+      function renderControls() {
+        var active = 0, missingRta = [];
+        CONTROLS.forEach(function (c) {
+          if (state[c.id]) active += 1;
+          else if (c.rta) missingRta.push(c.label);
+        });
+        document.getElementById("cy-score-badge").textContent = active + " / " + CONTROLS.length + " Controls Active";
+        var conflict = missingRta.length > 0;
+        var banner = document.getElementById("cy-banner");
+        banner.classList.toggle("is-conflict", conflict);
+        document.getElementById("cy-banner-title").textContent = conflict
+          ? "FDA 524B Refuse-to-Accept Risk · " + missingRta.length + " Mandatory Control(s) Missing"
+          : "FDA Section 524B Cyber Submission Ready (" + active + " / " + CONTROLS.length + " Active)";
+        document.getElementById("cy-banner-sub").textContent = conflict
+          ? "Missing statutory gate: " + missingRta[0]
+          : "All statutory SBOM, cryptographic telemetry, signed OTA, and neural-privacy controls are enforced.";
+        var tag = document.getElementById("cy-banner-tag");
+        tag.className = "sd-kf-tag " + (conflict ? "illustrative" : "public");
+        tag.style.border = conflict ? "3px double var(--hold)" : "";
+        tag.textContent = conflict ? "CONFLICT · FDA 524B REFUSE-TO-ACCEPT" : "524B COMPLIANT";
+
+        function rowHtml(c) {
+          return '<label class="ctrl-row' + (c.rta ? ' is-rta' : '') + '">'
+            + '<input type="checkbox" data-cy-id="' + c.id + '"' + (state[c.id] ? ' checked' : '') + ' />'
+            + '<span><strong>' + esc(c.label) + '</strong><span class="ctrl-meta">' + esc(c.code) + '</span></span></label>';
+        }
+        document.getElementById("cy-controls-left").innerHTML = CONTROLS.slice(0, 4).map(rowHtml).join("");
+        document.getElementById("cy-controls-right").innerHTML = CONTROLS.slice(4).map(rowHtml).join("");
+        document.querySelectorAll("[data-cy-id]").forEach(function (cb) {
+          cb.addEventListener("change", function () { state[cb.getAttribute("data-cy-id")] = cb.checked; renderControls(); });
+        });
+      }
+
+      document.querySelectorAll("[data-sec]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll("[data-sec]").forEach(function (x) { x.classList.remove("is-active"); });
+          b.classList.add("is-active");
+          var k = b.getAttribute("data-sec");
+          if (k === "unsecured") {
+            CONTROLS.forEach(function (c) { state[c.id] = (c.id === "c7" || c.id === "c8"); });
+          } else {
+            CONTROLS.forEach(function (c) { state[c.id] = true; });
+          }
+          renderControls();
+        });
+      });
+
+      document.getElementById("cyExportBtn").addEventListener("click", function () {
+        var lines = ["# Sense.Silicon FDA Section 524B Cybersecurity & Neural Privacy Brief", "", "**Verdict:** " + document.getElementById("cy-banner-tag").textContent, ""];
+        CONTROLS.forEach(function (c) {
+          lines.push("- [" + (state[c.id] ? "x" : " ") + "] " + c.label + " (" + c.code + ")");
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-fda-524b-cyber-brief.md";
+        a.click();
+      });
+
+      renderSurface();
+      renderControls();
+    })();
+  </script>
+</body>
+</html>

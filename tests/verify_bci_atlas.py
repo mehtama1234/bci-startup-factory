@@ -1421,6 +1421,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if dcc_errs or dcp_errs or dcf_reqs:
                         failures.append(f"/decoder errors: console={dcc_errs} page={dcp_errs} net={dcf_reqs}")
                     ctx_dc.close()
+
+                    # FDA 524B Cybersecurity & Neural Privacy Workbench (/security -> docs/BCI_CYBER_PRIVACY_AUDITOR.html)
+                    ctx_cy = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_cy = ctx_cy.new_page()
+                    cyc_errs, cyp_errs, cyf_reqs = [], [], []
+                    _attach_error_listeners(page_cy, "/security(1440)", cyc_errs, cyp_errs, cyf_reqs)
+                    resp_cy = page_cy.goto(f"{base}/security", wait_until="networkidle", timeout=25000)
+                    if not resp_cy or resp_cy.status != 200:
+                        failures.append(f"/security HTTP {resp_cy.status if resp_cy else 0}")
+                    page_cy.wait_for_timeout(250)
+                    cy_audit = page_cy.evaluate(AUDIT_JS)
+                    if cy_audit["overflowX"]:
+                        failures.append(f"/security 1440x900 overflow: {cy_audit['scrollWidth']} > {cy_audit['clientWidth']}")
+                    if cy_audit["greenViolations"]:
+                        failures.append(f"/security green violations: {cy_audit['greenViolations'][:3]}")
+                    if "COMPLIANT" not in (page_cy.locator("#cy-banner-tag").text_content() or ""):
+                        failures.append("/security default SpikeLink preset did not show 524B COMPLIANT")
+                    page_cy.locator('[data-sec="unsecured"]').click()
+                    if "CONFLICT" not in (page_cy.locator("#cy-banner-tag").text_content() or ""):
+                        failures.append("/security unsecured fault preset did not trigger FDA 524B CONFLICT")
+                    if cyc_errs or cyp_errs or cyf_reqs:
+                        failures.append(f"/security errors: console={cyc_errs} page={cyp_errs} net={cyf_reqs}")
+                    ctx_cy.close()
                 finally:
                     browser.close()
 
