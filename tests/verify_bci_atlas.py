@@ -1467,6 +1467,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if coc_errs or cop_errs or cof_reqs:
                         failures.append(f"/clinical-ops errors: console={coc_errs} page={cop_errs} net={cof_reqs}")
                     ctx_co.close()
+
+                    # 15-Startup Executive Readiness Scorecard (/scorecard -> docs/BCI_EXECUTIVE_SCORECARD.html)
+                    ctx_sc = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_sc = ctx_sc.new_page()
+                    scc_errs, scp_errs, scf_reqs = [], [], []
+                    _attach_error_listeners(page_sc, "/scorecard(1440)", scc_errs, scp_errs, scf_reqs)
+                    resp_sc = page_sc.goto(f"{base}/scorecard", wait_until="networkidle", timeout=25000)
+                    if not resp_sc or resp_sc.status != 200:
+                        failures.append(f"/scorecard HTTP {resp_sc.status if resp_sc else 0}")
+                    page_sc.wait_for_timeout(300)
+                    sc_audit = page_sc.evaluate(AUDIT_JS)
+                    if sc_audit["overflowX"]:
+                        failures.append(f"/scorecard 1440x900 overflow: {sc_audit['scrollWidth']} > {sc_audit['clientWidth']}")
+                    if sc_audit["greenViolations"]:
+                        failures.append(f"/scorecard green violations: {sc_audit['greenViolations'][:3]}")
+                    if page_sc.locator("#sc-tbody tr").count() != 15:
+                        failures.append(f"/scorecard expected 15 startup rows, got {page_sc.locator('#sc-tbody tr').count()}")
+                    page_sc.locator('[data-wave="wave_1_fast_cash"]').click()
+                    if page_sc.locator("#sc-tbody tr").count() < 4:
+                        failures.append("/scorecard Wave 1 filter returned < 4 rows")
+                    if scc_errs or scp_errs or scf_reqs:
+                        failures.append(f"/scorecard errors: console={scc_errs} page={scp_errs} net={scf_reqs}")
+                    ctx_sc.close()
                 finally:
                     browser.close()
 

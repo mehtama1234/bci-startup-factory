@@ -66,6 +66,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_co.add_argument("--seal", default="titanium", choices=["titanium", "ald", "polymer"])
     p_co.add_argument("--escrow-usd", type=int, default=25000)
 
+    sub.add_parser("executive-report", help="Generate unified 15-startup portfolio readiness & integrity summary")
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -167,6 +169,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             "seal": args.seal,
             "year5_hermetic_survival_pct": surv5,
             "explant_escrow_usd": args.escrow_usd,
+        }
+    elif args.cmd == "executive-report":
+        integrity = client.verify_integrity()
+        sim = client.simulate_portfolio(budget_usd_m=120.0)
+        funded = sim.get("funded_startups") or sim.get("funded") or []
+        out = {
+            "ok": bool(integrity.get("ok")),
+            "studio_startups": 15,
+            "verified_datasets": integrity.get("verified_files", 0),
+            "verified_static_memos": integrity.get("verified_static_memos", 0),
+            "funded_at_120m_usd": len(funded),
+            "budget_remaining_usd_m": sim.get("remaining_budget_usd_m", 0),
+            "manifest_sha256": integrity.get("manifest_sha256", ""),
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")

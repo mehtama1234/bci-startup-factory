@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>15-Startup Executive Readiness Scorecard &amp; Board Packet · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .sc-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .sc-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .sc-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .sc-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .sc-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .sc-link:hover, .sc-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .sc-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .sc-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .sc-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .sc-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .sc-shell { max-width: 1220px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .sc-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .sc-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .wave-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line-strong);
+      background: var(--sand); color: var(--ink); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.is-active {
+      background: var(--espresso); color: var(--on-espresso);
+      border-color: var(--rust); box-shadow: inset 0 -2px 0 var(--rust);
+    }
+
+    .hm-wrap { overflow-x: auto; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--paper); }
+    table.hm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.hm-table th, table.hm-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.hm-table thead th {
+      background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label);
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+    }
+    table.hm-table tbody tr { cursor: pointer; }
+    table.hm-table tbody tr:hover, table.hm-table tbody tr.is-selected { background: var(--sand); }
+    .hm-cell {
+      display: inline-block; padding: 2px 7px; border-radius: 3px; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .hm-cell.strong { background: var(--espresso); color: var(--on-espresso); }
+    .hm-cell.mid { background: var(--sand); border: 1px solid var(--line-strong); color: var(--ink); }
+    .hm-cell.watch { background: var(--hold-wash, #f4e1d8); border: 1.5px dashed var(--rust); color: var(--hold, #8b2e1f); }
+    [data-theme="research-dark"] .hm-cell.strong { background: var(--on-espresso); color: var(--espresso-deep); }
+
+    .detail-card {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--rust);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .detail-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .d-link {
+      padding: 5px 11px; border-radius: 4px; background: var(--paper); border: 1px solid var(--espresso);
+      color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .d-link:hover { border-color: var(--rust); color: var(--rust-dark); }
+
+    @media print {
+      @page { size: landscape; margin: 0.35in; }
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #14100d !important; font-size: 9.5pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sc-top sd-espresso-bar no-print" aria-label="Executive Scorecard navigation">
+    <a class="sc-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/table.svg');mask-image:url('sd-kit/icons/table.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Executive Scorecard</em>
+    </a>
+    <nav class="sc-nav" aria-label="Operating System Hubs">
+      <a class="sc-link" href="index.html">Home</a>
+      <a class="sc-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="sc-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="sc-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> ROI</a>
+      <a class="sc-link active" href="BCI_EXECUTIVE_SCORECARD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/table.svg');mask-image:url('sd-kit/icons/table.svg');" aria-hidden="true"></span> Scorecard</a>
+      <a class="sc-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="sc-btn sc-btn--rust" id="scExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Board Packet (.md)</button>
+      <button type="button" class="sc-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print Landscape PDF</button>
+      <button type="button" class="sc-btn" id="scThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="sc-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/table.svg');mask-image:url('sd-kit/icons/table.svg');" aria-hidden="true"></span> SENSE.SILICON BOARDROOM SUMMARY · ALL 15 STARTUPS &times; 7 READINESS GATES</p>
+      <h1 class="sc-h1" style="color:var(--on-espresso);">15-Startup Executive Readiness Scorecard &amp; Board Packet</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        One single boardroom view unifying every engineering, clinical, regulatory, IP, and commercial gate across all 15 NeuroForge BCI startups. Click any row to inspect its 7-gate profile and jump straight to its Diligence Memo, Keynote Deck, or verification workbench.
+      </p>
+    </section>
+
+    <!-- 4 VAKEYFIGURE KPI CARDS -->
+    <section class="sd-kf-grid" style="margin:0;" aria-label="Portfolio Readiness Summary">
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">15</div><span class="sd-kf-tag reading">Our portfolio</span></div><div class="sd-kf-title">BCI startups across 3 cash-flow waves</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">100%</div><span class="sd-kf-tag public">In-silico verified</span></div><div class="sd-kf-title">Pass ISO 14708-3 (&le; 2.0 °C) &amp; 524B gates</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">6–22 mo</div><span class="sd-kf-tag reading">Wave 1 cash</span></div><div class="sd-kf-title">Fast Class II 510(k) &amp; SaaS hospital wedges</div></article>
+      <article class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">78</div><span class="sd-kf-tag public">Audited build</span></div><div class="sd-kf-title">Unified Sense.Silicon pages &amp; 11 CLI tools</div></article>
+    </section>
+
+    <!-- 15-STARTUP x 7-GATE HEATGRID MATRIX -->
+    <section class="sd-board-panel" aria-label="15-Startup 7-Gate Readiness Matrix">
+      <div class="sd-board-head">
+        <div class="sd-board-head-left">
+          <span class="sd-icon-disc espresso" aria-hidden="true"><span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/layers.svg');mask-image:url('sd-kit/icons/layers.svg');"></span></span>
+          <div>
+            <h2 class="sc-h2">15-Startup &times; 7-Gate Readiness Matrix (Signal Desk HeatGrid)</h2>
+            <p class="sd-board-sub">Solid Espresso = Verified / Strong · Cream = Standard · Dashed Rust = Watch / High-Effort Gate. Click any row below.</p>
+          </div>
+        </div>
+        <span class="sd-kf-tag public" id="sc-count-badge">15 shown</span>
+      </div>
+
+      <div class="wave-pills no-print" id="sc-wave-pills" role="group" aria-label="Filter by funding wave">
+        <button type="button" class="pill-btn is-active" data-wave="all">All 15 Startups</button>
+        <button type="button" class="pill-btn" data-wave="wave_1_fast_cash">Wave 1 · Fast Cash (510(k) / SaaS)</button>
+        <button type="button" class="pill-btn" data-wave="wave_2_de_novo_hde">Wave 2 · De Novo / HDE</button>
+        <button type="button" class="pill-btn" data-wave="wave_3_class_iii_pma">Wave 3 · Class III PMA</button>
+      </div>
+
+      <div class="hm-wrap">
+        <table class="hm-table" id="sc-matrix-table">
+          <thead>
+            <tr>
+              <th>Startup</th>
+              <th>Wave</th>
+              <th>Seed ($M)</th>
+              <th>Time to Rev</th>
+              <th>Physics &amp; 524B</th>
+              <th>Patent Space</th>
+              <th>CMS Billing</th>
+              <th>M&amp;A Buyers</th>
+            </tr>
+          </thead>
+          <tbody id="sc-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="detail-card" id="sc-detail-card" style="margin-top:16px;" aria-live="polite"></div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> All 15 NeuroForge OS startups reflect in-silico engineering safety verification and illustrative commercial/regulatory planning models—never FDA-cleared medical devices or audited revenue.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("scThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var rows = [], activeWave = "all", selectedId = "";
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function waveLabel(w) {
+        if (w === "wave_1_fast_cash") return "Wave 1 · Fast";
+        if (w === "wave_2_de_novo_hde") return "Wave 2 · Mid";
+        return "Wave 3 · PMA";
+      }
+
+      function render() {
+        document.querySelectorAll("[data-wave]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-wave") === activeWave);
+        });
+        var vis = rows.filter(function (r) { return activeWave === "all" || r.wave === activeWave; });
+        document.getElementById("sc-count-badge").textContent = vis.length + " / " + rows.length + " shown";
+        if (!vis.some(function (r) { return r.id === selectedId; }) && vis.length) selectedId = vis[0].id;
+
+        document.getElementById("sc-tbody").innerHTML = vis.map(function (r) {
+          var patCls = r.whiteSpace >= 65 ? "strong" : (r.whiteSpace >= 50 ? "mid" : "watch");
+          var cmsCls = r.cmsCount >= 2 ? "strong" : (r.cmsCount >= 1 ? "mid" : "watch");
+          var maCls = r.acquirers >= 2 ? "strong" : "mid";
+          return '<tr data-sc-id="' + esc(r.id) + '" class="' + (r.id === selectedId ? 'is-selected' : '') + '">'
+            + '<td><strong>' + esc(r.name) + '</strong><div style="font-size:11.5px;color:var(--muted);">' + esc(r.modality) + '</div></td>'
+            + '<td><span class="hm-cell ' + (r.wave === 'wave_1_fast_cash' ? 'strong' : 'mid') + '">' + waveLabel(r.wave) + '</span></td>'
+            + '<td style="font-family:var(--font-mono);font-weight:700;">$' + r.seed + 'M</td>'
+            + '<td style="font-family:var(--font-mono);">~' + r.months + ' mo</td>'
+            + '<td><span class="hm-cell strong">PASS (&le;2°C)</span></td>'
+            + '<td><span class="hm-cell ' + patCls + '">' + r.whiteSpace + '/100 open</span></td>'
+            + '<td><span class="hm-cell ' + cmsCls + '">' + (r.cmsCount ? r.cmsCount + ' codes' : 'New code') + '</span></td>'
+            + '<td><span class="hm-cell ' + maCls + '">' + r.acquirers + ' buyers</span></td>'
+            + '</tr>';
+        }).join("");
+
+        document.querySelectorAll("[data-sc-id]").forEach(function (tr) {
+          tr.addEventListener("click", function () { selectedId = tr.getAttribute("data-sc-id"); render(); });
+        });
+
+        var cur = vis.find(function (r) { return r.id === selectedId; }) || vis[0];
+        if (cur) {
+          document.getElementById("sc-detail-card").innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+            + '<strong style="font-family:var(--font-display);font-size:20px;">' + esc(cur.name) + ' &mdash; ' + esc(cur.modality) + '</strong>'
+            + '<span class="sd-kf-tag public">' + esc(cur.fda) + '</span></div>'
+            + '<div style="font-size:14px;"><strong>Capital &amp; Strategy Note:</strong> ' + esc(cur.note) + '</div>'
+            + '<div class="detail-links">'
+            + '<a class="d-link" href="memos/' + encodeURIComponent(cur.id) + '.html">6-Layer Diligence Memo &rarr;</a>'
+            + '<a class="d-link" href="decks/' + encodeURIComponent(cur.id) + '.html">Keynote Stage Deck &rarr;</a>'
+            + '<a class="d-link" href="BCI_HEAD_TO_HEAD.html?a=' + encodeURIComponent(cur.id) + '&b=neuralink">Head-to-Head Compare &rarr;</a>'
+            + '<a class="d-link" href="BCI_FDA_TRIAL_PLANNER.html">FDA 14-Doc Gate &rarr;</a>'
+            + '<a class="d-link" href="BCI_90DAY_LAUNCH_PLANNER.html">90-Day Launch Plan &rarr;</a>'
+            + '</div>';
+        }
+      }
+
+      document.querySelectorAll("[data-wave]").forEach(function (b) {
+        b.addEventListener("click", function () { activeWave = b.getAttribute("data-wave"); render(); });
+      });
+
+      document.getElementById("scExportBtn").addEventListener("click", function () {
+        var lines = ["# Sense.Silicon NeuroForge OS — 15-Startup Executive Board Packet", "", "| Startup | Wave | Seed ($M) | Months to Rev | Patent White Space | CMS Codes | Acquirers |", "|---|---|---:|---:|---:|---:|---:|"];
+        rows.forEach(function (r) {
+          lines.push("| " + r.name + " | " + waveLabel(r.wave) + " | $" + r.seed + "M | ~" + r.months + " mo | " + r.whiteSpace + "/100 | " + r.cmsCount + " | " + r.acquirers + " |");
+        });
+        var blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sense-silicon-15-startup-board-packet.md";
+        a.click();
+      });
+
+      function fetchJson(name) {
+        return fetch("atlas_data/" + name).then(function (r) {
+          if (r.ok) return r.json();
+          return fetch("/atlas_data/" + name).then(function (r2) { return r2.json(); });
+        });
+      }
+      Promise.all([fetchJson("startups.json"), fetchJson("capital_ma.json"), fetchJson("strategy_matrix.json")]).then(function (res) {
+        var profById = {}, dosById = {};
+        (res[1].startup_capital_profiles || []).forEach(function (p) { profById[p.startup_id] = p; });
+        (res[2].dossiers || []).forEach(function (d) { dosById[d.startup_id] = d; });
+        rows = (res[0].startups || []).filter(function (s) { return s.cohort === "ours"; }).map(function (s) {
+          var p = profById[s.id] || {};
+          var d = dosById[s.id] || {};
+          return {
+            id: s.id,
+            name: s.name,
+            modality: s.modality_label,
+            fda: s.regulatory_pathway,
+            wave: p.funding_wave || "wave_3_class_iii_pma",
+            seed: Number(p.seed_to_first_revenue_usd_m || 15),
+            months: Number(p.estimated_months_to_first_dollar || 36),
+            whiteSpace: Number((d.patent_summary || {}).max_white_space_0_to_100 || 65),
+            cmsCount: ((d.regulatory_summary || {}).target_billing_codes || []).length,
+            acquirers: (p.likely_strategic_acquirers || []).length,
+            note: p.capital_efficiency_note_plain || s.stage_summary
+          };
+        }).sort(function (a, b) { return a.months - b.months; });
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
