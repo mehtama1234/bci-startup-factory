@@ -2,7 +2,7 @@
 
 - **Factory Proof Verdict**: `ALL_5_NEW_VENTURES_BUILT_AND_VERIFIED_E2E`
 - **Factory Proof SHA-256**: `6ca433d1a877f6db5951e7467ab712a77577e839748a479de26bb8453ec59772`
-- **Gates Verified Per Startup**: `10/10` (Healthz, PBKDF2 Auth, X-API-Key, Domain CSV Pass & Fail-Closed, 21 CFR Part 11 Receipt Verify, Branded PDF 1.4, SHA-256 ZIP Manifest, Auto-MCP `POST /mcp`, HMAC Webhook, Key Revocation & `deploy --check`)
+- **Gates Verified Per Startup**: `10/10` (Healthz, PBKDF2 Auth, X-API-Key, Domain CSV Pass & Fail-Closed, US medical safety rules Part 11 Receipt Verify, Branded PDF 1.4, SHA-256 ZIP Manifest, Auto-MCP `POST /mcp`, HMAC Webhook, Key Revocation & `deploy --check`)
 
 ## Pain-Point Thesis & Generated SaaS Portfolio (`#41`–`#45`)
 
@@ -15,7 +15,7 @@
 - **Generated Directory**: `ventures_generated/neurocaregiver-ops/` (`app.py`, `index.html`, `Dockerfile`, `render.yaml`, `openapi.json`, `sdk/client.{py,mjs,d.ts}`)
 
 ### #42 · NeuroInsurance & Parametric Liability Desk (`neuroinsure-risk`)
-- **Unsolved Industry Pain Point**: Clinical-trial product-liability underwriters lack actuarial tables for novel neural implants (endovascular, FUS, DBS), causing $300k-$1.2M/yr punitive premiums or coverage denials that stall IDE launches.
+- **Unsolved Industry Pain Point**: Clinical-trial product-liability underwriters lack actuarial tables for novel neural implants (blood-vein, FUS, DBS), causing $300k-$1.2M/yr punitive premiums or coverage denials that stall human safety trial launches.
 - **Target Buyer**: MedTech Liability Underwriters, Lloyd's Syndicates, Series A/B BCI CFOs
 - **Pricing**: `$999/mo` Pro · `$3499/mo` Enterprise (`finance` template, `90.0%` fail-closed floor)
 - **Auto-Generated MCP Tool**: `neuroinsure_risk_api_audit_upload`
@@ -31,7 +31,7 @@
 - **Generated Directory**: `ventures_generated/neurodata-coop/` (`app.py`, `index.html`, `Dockerfile`, `render.yaml`, `openapi.json`, `sdk/client.{py,mjs,d.ts}`)
 
 ### #44 · NeuroSterile Explant & Reverse-Logistics OS (`neuroexplant-chain`)
-- **Unsolved Industry Pain Point**: FDA 21 CFR 803 MDR and ISO 13485 require strict biohazard chain-of-custody and <=30-day root-cause failure analysis (RCFA) on explanted neural devices; manual spreadsheet tracking frequently triggers FDA Form 483 observations.
+- **Unsolved Industry Pain Point**: FDA US medical safety rules 803 MDR and ISO 13485 require strict biohazard chain-of-custody and <=30-day root-cause failure analysis (RCFA) on explanted neural devices; manual spreadsheet tracking frequently triggers FDA Form 483 observations.
 - **Target Buyer**: Implantable BCI QA/RA Directors, Clinical Trial Logistics & Explant Labs
 - **Pricing**: `$699/mo` Pro · `$2499/mo` Enterprise (`compliance` template, `95.0%` fail-closed floor)
 - **Auto-Generated MCP Tool**: `neuroexplant_chain_api_audit_upload`

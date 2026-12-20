@@ -22,7 +22,7 @@ python -m signalforge dev ./apps_custom/finaudit-desk/app.py --port 8400
 
 | Module | What It Gives You Out-of-the-Box |
 |---|---|
-| `signalforge.core` | Salted PBKDF2-HMAC-SHA256 Sign-Up/Sign-In, HS256 JWT, RBAC, Scoped SHA-256 `X-API-Key` + Revocation, Tenant-Isolated SQLite WAL + PostgreSQL RLS SQL, 21 CFR Part 11 SHA-256 Audit Ledger + Integrity Verify, Stripe Checkout + HMAC Webhooks, Outbound Signed Webhooks |
+| `signalforge.core` | Salted PBKDF2-HMAC-SHA256 Sign-Up/Sign-In, HS256 JWT, RBAC, Scoped SHA-256 `X-API-Key` + Revocation, Tenant-Isolated SQLite WAL + PostgreSQL RLS SQL, US medical safety rules Part 11 SHA-256 Audit Ledger + Integrity Verify, Stripe Checkout + HMAC Webhooks, Outbound Signed Webhooks |
 | `signalforge.evidence` | Pure-Python PDF 1.4 branded report generator, tamper-evident SHA-256 ZIP dossier packager (`report.pdf`, `audit_result.json`, `EXECUTIVE_SUMMARY.md`, `MANIFEST_SHA256.json`), CSV row parser |
 | `signalforge.runtime` | Declarative `SaaSApp` builder (`@app.route(...)`), automatic `/healthz`, `/metrics`, `/openapi.json`, `/docs`, `/portal`, `/ui/signal-desk.{css,js}`, `/api/export.pdf`, `/api/export.zip` |
 | `signalforge.ui` | Zero-build Signal Desk CSS (`signal-desk.css`), JS component helpers (`signal-desk.js`), and the Enterprise Developer Console (`portal.html`) |

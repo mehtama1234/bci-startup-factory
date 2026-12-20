@@ -5,7 +5,7 @@ description: Instructions for AI coding and scientific agents using NeuroForge O
 
 # NeuroForge OS — AI Agent Operating Manual
 
-When building, auditing, or simulating a Brain-Computer Interface (BCI) startup or neurotech protocol with **NeuroForge OS**, you **MUST NEVER SKIP** the fail-closed biophysical safety, signal anti-leakage, or PCCP decoder governance gates.
+When building, auditing, or simulating a Brain-Computer Interface (BCI) startup or neurotech protocol with **NeuroForge OS**, you **MUST NEVER SKIP** the fail-closed biophysical safety, signal anti-leakage, or pre-approved software update rules decoder governance gates.
 
 ## 1. Connect to the 17 BCI MCP Tools (30 Seconds)
 Print your ready-to-paste JSON-RPC 2.0 MCP config:
@@ -15,16 +15,16 @@ python cli/bci_mcp_stdio.py --print-config
 
 ## 2. Mandatory Safety-First Tool Order
 1. **Biophysical Pre-Flight Gate (Pick Modality Tool):**
-   - Intracortical / cortical stimulation: `bci_check_shannon_stim` ($k \le 1.85$) + `bci_check_bioheat_iso14708` ($\Delta T \le 2.0^\circ\text{C}$).
-   - Non-invasive focused ultrasound (tFUS): `bci_check_tfus_acoustics` ($\text{MI} \le 1.9$, $I_{\text{SPTA}} \le 720\text{ mW/cm}^2$).
-   - Non-invasive optical (TD-fNIRS): `bci_check_td_fnirs_dtof` (ANSI Z136.1 skin MPE $\le 200\text{ mW/cm}^2$).
+   - Inside-the-brain / cortical stimulation: `bci_check_shannon_stim` ($k \le 1.85$) + `bci_check_bioheat_iso14708` ($\Delta T \le 2.0^\circ\text{C}$).
+   - Non-invasive focused ultrasound (focused sound waves through skull bone): `bci_check_tfus_acoustics` ($\text{MI} \le 1.9$, $I_{\text{SPTA}} \le 720\text{ mW/cm}^2$).
+   - Non-invasive optical (timed light brain-oxygen sensing): `bci_check_td_fnirs_dtof` (ANSI Z136.1 skin MPE $\le 200\text{ mW/cm}^2$).
    - Sonogenetic / biohybrid molecular BCI: `bci_check_biohybrid_dna` (blocks disguised IUPAC bases `Y/R/N` & unstable $\Delta\Delta G$).
-   - Subretinal photovoltaic: `bci_check_retinal_pv` (ocular MPE + Shannon $k$).
-   - Thin-film subdural ECoG: `bci_check_ecog_surface` (conformability + high-gamma Nyquist pitch).
-   - Implantable AFE silicon: `bci_check_cmos_afe` (coupled to Pennes bioheat).
+   - Subretinal photovoltaic: `bci_check_retinal_pv` (ocular MPE + safe electric-charge $k$).
+   - Thin-film subdural brain-surface thin sheet: `bci_check_ecog_surface` (conformability + high-gamma Nyquist pitch).
+   - Implantable listening amplifier silicon: `bci_check_cmos_afe` (coupled to Pennes bioheat).
 2. **Signal QC & Zero-Leakage Audit:**
    - Call `bci_signal_qc_and_manifest` and `bci_audit_split_leakage` (subject/session/chronological disjoint) before claiming any decoding accuracy.
-3. **Adaptive Decoder PCCP Governance:**
+3. **Adaptive Decoder pre-approved software update rules Governance:**
    - Call `bci_evaluate_pccp_decoder`; if `abstain_live_actuation` is `true`, halt live actuation and route to clinician HITL review.
 4. **Regulatory DHF, Q-Sub/SAP, Benchmarks & Unit Economics:**
    - Call `bci_compute_icc_reliability`, `bci_generate_qsub_sap`, `bci_model_unit_economics`, and `bci_dhf_and_signed_receipt` to mint an offline-verifiable `.zip` receipt.

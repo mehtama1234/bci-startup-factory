@@ -1,6 +1,6 @@
 ---
 id: concept.bci_fnirs_icc_reliability
-title: NeuroForge TD-fNIRS ICC(2,1) Reliability
+title: NeuroForge timed light brain-oxygen sensing ICC(2,1) Reliability
 domain: bci
 owner: neuroforge-lead@bci.local
 ossie_model: ossie/bci_fnirs_qc.yaml
@@ -19,6 +19,6 @@ execution_boundary: read_only
 action_boundary: read_only
 ---
 
-# NeuroForge TD-fNIRS ICC(2,1) Reliability (OKF Institutional Policy)
+# NeuroForge timed light brain-oxygen sensing ICC(2,1) Reliability (OKF Institutional Policy)
 
-Pins NeuroForge OS TD-fNIRS DTOF optical physics QC and ICC(2,1) reliability thresholds so investor deal-room claims cannot drift from NeuroFlow-FM evaluation code.
+Pins NeuroForge OS timed light brain-oxygen sensing DTOF optical physics QC and ICC(2,1) reliability thresholds so investor deal-room claims cannot drift from NeuroFlow-FM evaluation code.

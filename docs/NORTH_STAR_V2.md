@@ -6,10 +6,10 @@ NeuroForge OS v1.0 proved that an entire Brain-Computer Interface (BCI) venture 
 
 ### The v2.0 Bottleneck: Coupled Cross-Domain Cascades
 In real BCI companies, failures rarely happen inside one silo. Increasing electrode channel count from 256 to 4,096 simultaneously cascades across:
-1. **Silicon Bioheat (ISO 14708-3 $\Delta T \le 2.0^\circ\text{C}$)**
+1. **Silicon Bioheat (international implant heat-safety law (max +2 °C) $\Delta T \le 2.0^\circ\text{C}$)**
 2. **MEMS Wafer Yield & Unit COGS (Murphy yield vs. die area)**
 3. **Wireless Telemetry Bandwidth & FCC Head SAR**
-4. **36-Month Clinical Digital Twin Survival & FDA IDE Statistical Power**
+4. **36-Month Clinical Digital Twin Survival & government human safety trial Statistical Power**
 5. **Hospital Value Analysis Committee (VAC) Margin & Series A Valuation**
 
 ### North Star v2.0 Pillars

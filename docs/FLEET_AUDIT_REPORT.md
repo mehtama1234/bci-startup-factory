@@ -3,7 +3,7 @@
 > Generated automatically by `scripts/run_full_fleet_audit.py` on `2026-12-13T07:15:22.218920+00:00`.
 > **Truth-in-Evidence Notice:** All metrics below are deterministic *in-silico* verifications executed against the live codebase — not physical lab data or FDA clearances.
 
-| Startup | Modality | Physics Gate | Wolpaw ITR | ICC(2,1) | DHF % | FDA 524B | Gross Margin | FIH Saved | EFS Pivotal Go | Signed Data Room |
+| Startup | Modality | Physics Gate | Wolpaw ITR | ICC(2,1) | DHF % | US medical cybersecurity law | Gross Margin | FIH Saved | EFS Pivotal Go | Signed Data Room |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **BarrierSonix BBB** | `bbb_fus` | PASS | 459.65 b/m | 0.9804 | 0.0% | READY | 81.4% | 11 mos | GO | `14/14` verified |
 | **BioMerge Lab** | `biohybrid` | PASS | 73.04 b/m | 0.9781 | 21.4% | READY | 84.6% | 12 mos | GO | `14/14` verified |

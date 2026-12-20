@@ -5,21 +5,21 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | # | Product | Port | Primary API | Pricing Tiers | Core Market |
 | :-: | :--- | :-: | :--- | :--- | :--- |
 | Hub | **NeuroForge Holdings Fleet Hub** | `8300` | `GET /api/fleet/catalog` · `POST /api/fleet/simulate-arr` | `$7,999` / `$24,999` mo | 20-Startup Holding-Co Command Center & ARR Simulator |
-| 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | FDA 524B Cyber RTA, ISO 10993 & eSTAR RegOps |
+| 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | US medical cybersecurity law Cyber RTA, ISO 10993 & eSTAR RegOps |
 | 2 | **SignalQC Cloud** | `8302` | `POST /api/qc/analyze` | `$399` / `$1,499` mo | Clinical EEG/EDF QC, BIDS/NWB Drift & CNS Pharma CDx |
-| 3 | **NeuroVAC & Diligence Desk** | `8303` | `POST /api/diligence/evaluate` | `$599` / `$2,499` mo | Medtech VC FIH Risk, Hospital MS-DRG/NTAP ROI & Runway |
-| 4 | **VenoLink Clinical Suite** | `8304` | `POST /api/venolink/verify` | `$999` / `$3,999` mo | Flagship Endovascular Stent-16 Portal & Pre-IDE Kit |
+| 3 | **NeuroVAC & Diligence Desk** | `8303` | `POST /api/diligence/evaluate` | `$599` / `$2,499` mo | Medtech VC FIH Risk, Hospital fixed Medicare surgery payment/extra Medicare hospital payment ROI & Runway |
+| 4 | **VenoLink Clinical Suite** | `8304` | `POST /api/venolink/verify` | `$999` / `$3,999` mo | Flagship Blood-vein Stent-16 Portal & Pre-human safety trial Kit |
 | 5 | **NeuroTrial Ops** | `8305` | `POST /api/trial/orchestrate` | `$799` / `$2,999` mo | Multi-Center Enrollment, CT.gov PRS & FDA 522 RWE |
 | 6 | **NeuroSafety Bench** | `8306` | `POST /api/safety/verify` | `$699` / `$2,499` mo | MRI RF Heating, 10-Yr Lead Fatigue & Wireless Thermal |
-| 7 | **NeuroDecoder Cloud** | `8307` | `POST /api/decoder/benchmark` (+ `/history`, `/export-card`) | `$899` / `$3,499` mo | Real-Time Decoder, Continual PCCP, Speech WER & NFM Zero-Shot |
+| 7 | **NeuroDecoder Cloud** | `8307` | `POST /api/decoder/benchmark` (+ `/history`, `/export-card`) | `$899` / `$3,499` mo | Real-Time Decoder, Continual pre-approved software update rules, Speech WER & NFM Zero-Shot |
 | 8 | **NeuroFab Yield & Supply Ops** | `8308` | `POST /api/fab/release` | `$999` / `$3,499` mo | Cleanroom Wafer Yield, Neuromorphic ASIC & BOM Resilience |
-| 9 | **NeuroReimburse & Payer OS** | `8309` | `POST /api/reimburse/model` | `$799` / `$2,999` mo | CMS CPT/NTAP/TCET Coding & Global 4-Region Access |
+| 9 | **NeuroReimburse & Payer OS** | `8309` | `POST /api/reimburse/model` | `$799` / `$2,999` mo | CMS existing hospital billing code/extra Medicare hospital payment/TCET Coding & Global 4-Region Access |
 | 10 | **NeuroEthics & Neurorights Shield** | `8310` | `POST /api/ethics/audit` | `$599` / `$2,199` mo | EU AI Act Annex III, Neurorights Privacy & Explant Escrow |
-| 11 | **NeuroSurgical Robotics & Cadaver Sim** | `8311` | `POST /api/surgical/rehearse` | `$1,199` / `$3,999` mo | Stereotactic Insertion, Vessel Avoidance & Pre-IDE Cadaver Sim |
+| 11 | **NeuroSurgical Robotics & Cadaver Sim** | `8311` | `POST /api/surgical/rehearse` | `$1,199` / `$3,999` mo | Stereotactic Insertion, Vessel Avoidance & Pre-human safety trial Cadaver Sim |
 | 12 | **NeuroStim Closed-Loop Therapy OS** | `8312` | `POST /api/stim/audit` | `$899` / `$3,299` mo | Adaptive Psychiatric DBS, Chronic Pain & Pediatric RNS |
 | 13 | **NeuroVision & Sensory Restoration** | `8313` | `POST /api/sensory/verify` | `$899` / `$2,999` mo | V1 Cortical Vision, S1 Tactile ICMS & Auditory/Tinnitus BCI |
 | 14 | **NeuroRehab & Mobility OS** | `8314` | `POST /api/rehab/evaluate` | `$799` / `$2,799` mo | Stroke BCI-FES, Brain-Spine EES Gait & Wheelchair Safety |
-| 15 | **NeuroSonic & Non-Invasive Frontier** | `8315` | `POST /api/noninvasive/verify` | `$799` / `$2,699` mo | Phased-Array tFUS, Quantum OPM MEG & SWS Memory |
+| 15 | **NeuroSonic & Non-Invasive Frontier** | `8315` | `POST /api/noninvasive/verify` | `$799` / `$2,699` mo | Phased-Array focused sound waves through skull bone, Quantum OPM MEG & SWS Memory |
 | 16 | **NeuroWear sEMG, Optrode & Wetware** | `8316` | `POST /api/frontier/verify` | `$699` / `$2,499` mo | Wrist sEMG Wearables, SiN Optrode Photonics & Organoid MEA |
 | 17 | **NeuroBio Autonomic OS** | `8317` | `POST /api/autonomic/verify` | `$799` / `$2,899` mo | Bioelectronic Medicine, VNS Cuff & IEC 60601 EMC |
 | 18 | **NeuroICU & Home Care Desk** | `8318` | `POST /api/care/audit` | `$699` / `$2,599` mo | Rapid Bedside ICU EEG, Cognitive Load & Home Tele-BCI |
@@ -42,7 +42,7 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 35 | **NeuroHD-tDCS FEM & OR Cloud** | `8335` | `POST /api/hdtcs/verify` | `$799` / `$2,699` mo | HD-tCS E-Field Targeting & OR Human Factors |
 | 36 | **NeuroTwin Digital Twin & Arena** | `8336` | `POST /api/twin/simulate` | `$799` / `$2,799` mo | Longitudinal Virtual-Patient Cohort & Modality Arena |
 | 37 | **NeuroSpike Sorting & Edge AI** | `8337` | `POST /api/edge/compile` | `$899` / `$2,999` mo | HD-Probe Spike Sorting & 22nm FDSOI NFM Compiler |
-| 38 | **NeuroRedTeam Security Desk** | `8338` | `POST /api/redteam/run` | `$999` / `$3,499` mo | 8-Attack Adversarial BCI Gauntlet & 524B Threat Desk |
+| 38 | **NeuroRedTeam Security Desk** | `8338` | `POST /api/redteam/run` | `$999` / `$3,499` mo | 8-Attack Adversarial BCI Gauntlet & US medical cybersecurity law Threat Desk |
 | 39 | **NeuroFederate Privacy & Equity** | `8339` | `POST /api/federate/run` | `$799` / `$2,899` mo | Zero-Raw-Data DP-FedAvg & FDA DEPICT Equity Cloud |
 | 40 | **NeuroBoardroom Pitch & Runway** | `8340` | `POST /api/boardroom/memo` | `$699` / `$2,499` mo | Series A/B Runway, Non-Dilutive Grants & IC Memos |
 
