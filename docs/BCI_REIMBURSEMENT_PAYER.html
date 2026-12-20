@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · CMS Reimbursement, NTAP &amp; Commercial Payer Coverage Workbench</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+    .pm-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .pm-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap;
+    }
+    .pm-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .pm-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .pm-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px;
+      text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+    }
+    .pm-link:hover, .pm-link.active {
+      color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach);
+    }
+    .pm-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pm-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .pm-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .pm-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .pm-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .pm-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .pm-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .preset-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(227, 185, 143, 0.45);
+      background: rgba(251, 247, 240, 0.08); color: var(--on-espresso);
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.is-active, .preset-btn:hover {
+      background: #fbf7f0; color: #241c17; border-color: var(--rust, #9a4a22);
+    }
+
+    .pm-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr); gap: 18px; align-items: start; }
+    .ctrl-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .sl-grp label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+    .sl-grp strong { font-family: var(--font-mono); font-size: 13px; }
+    .sl-grp input[type="range"] { width: 100%; accent-color: var(--rust); margin-top: 4px; }
+    .sl-grp select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px; margin-top: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    }
+
+    .pm-banner {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pm-banner.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+
+    .code-table-wrap { overflow-x: auto; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--paper); }
+    .code-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .code-table th {
+      text-align: left; padding: 10px 12px; background: var(--sand); color: var(--ink);
+      font-family: var(--font-label); font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+      border-bottom: 1.5px solid var(--line-strong);
+    }
+    .code-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+    .code-table tr:last-child td { border-bottom: none; }
+    .code-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 4px; background: #241c17; color: #fbf7f0;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .search-input {
+      min-height: 36px; padding: 6px 11px; border-radius: 4px; border: 1.5px solid var(--control-border);
+      background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 13.5px; width: 260px; max-width: 100%;
+    }
+
+    @media (max-width: 920px) { .pm-grid { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="pm-top sd-espresso-bar no-print" aria-label="CMS Reimbursement and Payer navigation">
+    <a class="pm-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>CMS Payer Lab</em>
+    </a>
+    <nav class="pm-nav" aria-label="Operating System Hubs">
+      <a class="pm-link" href="index.html">Home</a>
+      <a class="pm-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="pm-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/chart.svg');mask-image:url('sd-kit/icons/chart.svg');" aria-hidden="true"></span> Hospital ROI</a>
+      <a class="pm-link" href="BCI_FDA_TRIAL_PLANNER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/shield-check.svg');mask-image:url('sd-kit/icons/shield-check.svg');" aria-hidden="true"></span> FDA Trials</a>
+      <a class="pm-link active" href="BCI_REIMBURSEMENT_PAYER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> CMS Payer</a>
+      <a class="pm-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="pm-btn pm-btn--rust" id="pmExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Dossier (.md)</button>
+      <button type="button" class="pm-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="pm-btn" id="pmThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="pm-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> SENSE.SILICON PAYER ACCESS · MEDICARE DRG, NTAP, TPT &amp; COMMERCIAL COVERAGE</p>
+      <h1 class="pm-h1" style="color:var(--on-espresso);">CMS Reimbursement, NTAP &amp; Commercial Payer Coverage Workbench</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:76ch;">
+        FDA approval only lets you sell a brain implant; Medicare (CMS) and private insurers decide whether hospitals get paid back. Stress-test all 4 payer gates: hospital net margin per case (&ge; $0), cost per QALY (&le; $150k), time to national billing code (&le; 36 months), and commercial prior-authorization denial risk (&le; 30%).
+      </p>
+      <div class="preset-row no-print" id="pm-presets" role="group" aria-label="Reimbursement strategy presets">
+        <button type="button" class="preset-btn is-active" data-plan="spikelink">SpikeLink-1024 (Inpatient PMA + CMS NTAP)</button>
+        <button type="button" class="preset-btn" data-plan="venolink">VenoLink-16 (Outpatient HOPPS + TPT)</button>
+        <button type="button" class="preset-btn" data-plan="cortexfilm">CortexFilm-ECoG (Acute CPT 95829 Bridge)</button>
+        <button type="button" class="preset-btn" data-plan="fault">Fault Test: Uncoded $65k Implant (No NTAP)</button>
+      </div>
+    </section>
+
+    <section class="pm-grid" aria-label="Interactive CMS and Payer Simulator">
+      <!-- LEFT: REIMBURSEMENT CONTROLS -->
+      <div class="ctrl-box">
+        <div class="sl-grp">
+          <label for="pm-setting">1. Clinical Care Setting</label>
+          <select id="pm-setting">
+            <option value="inpatient" selected>Inpatient Hospital (MS-DRG 023 / 024 Craniotomy)</option>
+            <option value="outpatient">Outpatient / Cath Lab (HOPPS APC + ASC)</option>
+            <option value="acute">Acute Intra-Operative Mapping (Existing CPT 95829)</option>
+          </select>
+        </div>
+        <div class="sl-grp">
+          <label for="pm-addon">2. CMS Payment / Add-On Pathway</label>
+          <select id="pm-addon">
+            <option value="ntap" selected>CMS NTAP Add-On (65% of excess device cost)</option>
+            <option value="tpt">HOPPS Transitional Pass-Through (TPT Full Cost)</option>
+            <option value="existing">Existing Category I CPT / Established DRG</option>
+            <option value="none">None (Uncoded · Absorbed Inside Fixed DRG)</option>
+          </select>
+        </div>
+        <div class="sl-grp">
+          <label for="pm-asp"><span>3. Device Invoice Price (ASP):</span><strong id="v-asp">$36,000</strong></label>
+          <input id="pm-asp" type="range" min="4000" max="75000" step="1000" value="36000" />
+        </div>
+        <div class="sl-grp">
+          <label for="pm-ev">4. Clinical &amp; Health-Economic Evidence</label>
+          <select id="pm-ev">
+            <option value="rct" selected>Pivotal RCT + 5-Year QALY Cost-Utility Model</option>
+            <option value="registry">Single-Arm IDE Registry (60-Patient Durability)</option>
+            <option value="predicate">510(k) Predicate Only (No Outcome Economics)</option>
+          </select>
+        </div>
+        <div class="sl-grp">
+          <label for="pm-comm"><span>5. Commercial PPO Payer Share:</span><strong id="v-comm">40%</strong></label>
+          <input id="pm-comm" type="range" min="15" max="75" step="5" value="40" />
+        </div>
+      </div>
+
+      <!-- RIGHT: VERDICT + CASE ECONOMICS WATERFALL + 4 FALSIFIER GAUGES -->
+      <div class="sd-board-panel" style="margin:0;">
+        <div class="pm-banner" id="pm-banner" aria-live="polite">
+          <div>
+            <strong id="pm-banner-title" style="font-family:var(--font-display);font-size:19px;">CMS &amp; Commercial Payer Coverage Viable</strong>
+            <div id="pm-banner-sub" style="font-size:13px;color:var(--muted);margin-top:2px;">Hospital earns positive contribution margin and commercial payers have an evidence-backed prior-auth path.</div>
+          </div>
+          <span class="sd-kf-tag public" id="pm-banner-tag">COVERED · CFO READY</span>
+        </div>
+
+        <p class="sd-band-kicker" style="color:var(--muted);margin:0 0 6px;">HOSPITAL PER-CASE COST VS. BLENDED REIMBURSEMENT WATERFALL</p>
+        <svg id="svg-waterfall" viewBox="0 0 580 156" role="img" aria-label="Hospital cost versus CMS and commercial reimbursement waterfall" style="width:100%;height:auto;display:block;margin-bottom:14px;background:var(--sand);border-radius:6px;border:1px solid var(--line);"></svg>
+
+        <div class="sd-fg-list" id="pm-gauges"></div>
+      </div>
+    </section>
+
+    <!-- VERIFIED CMS CODEBOOK TABLE -->
+    <section class="sd-board-panel" aria-label="Verified CMS Billing Codebook">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <h2 class="pm-h2">Verified CMS Billing Codebook (CPT · MS-DRG · NTAP · TPT)</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">Live verified public codes from <code>atlas_data/regulatory_reimbursement.json</code> showing how active BCI leaders bill hospitals today.</p>
+        </div>
+        <input id="pm-search" class="search-input no-print" type="search" placeholder="Filter codes, startups, or settings..." aria-label="Filter verified CMS billing codes" />
+      </div>
+      <div class="code-table-wrap">
+        <table class="code-table">
+          <thead>
+            <tr>
+              <th>CMS Code</th>
+              <th>System</th>
+              <th>Plain-English Scope</th>
+              <th>Hospital Economics</th>
+              <th>Active / Mapped Ventures</th>
+            </tr>
+          </thead>
+          <tbody id="pm-code-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sd-board-panel" style="border-left:4px solid var(--rust);">
+      <h2 class="pm-h2">Truth-in-Evidence Notice</h2>
+      <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+        All 9 CPT, MS-DRG, NTAP, and TPT codes in the codebook table above carry <code>verified_primary_public</code> provenance from CMS.gov. The per-case hospital margin, blended commercial multiplier (1.42&times; Medicare), ICER QALY estimate, and prior-authorization denial curve are an <code>illustrative_commercial_model</code> for early payer-strategy stress-testing—always confirm final MS-DRG weights and MAC Local Coverage Determinations (LCDs) with a health-economics reimbursement specialist.
+      </p>
+    </section>
+  </main>
+
+  <script src="sd-kit/sense-cmdk.js"></script>
+  <script>
+    (function () {
+      var PRESETS = {
+        spikelink:  { setting: "inpatient",  addon: "ntap",     asp: 36000, ev: "rct",       comm: 40 },
+        venolink:   { setting: "outpatient", addon: "tpt",      asp: 28000, ev: "rct",       comm: 45 },
+        cortexfilm: { setting: "acute",      addon: "existing", asp: 7000,  ev: "predicate", comm: 50 },
+        fault:      { setting: "inpatient",  addon: "none",     asp: 65000, ev: "predicate", comm: 25 }
+      };
+
+      var SETTINGS = {
+        inpatient:  { label: "Inpatient MS-DRG 023/024", orCost: 22500, baseCms: 42000, qalyGain: 1.45 },
+        outpatient: { label: "Outpatient HOPPS / Cath Lab", orCost: 11500, baseCms: 21500, qalyGain: 1.25 },
+        acute:      { label: "Acute Intra-Op ECoG Mapping", orCost: 4200,  baseCms: 11800, qalyGain: 0.45 }
+      };
+
+      var FALLBACK_CODES = [
+        { code: "CPT 95700", system: "CMS CPT", plain_description: "Continuous 8+ channel EEG setup and monitoring.", hospital_economics_plain: "Immediate billing across US hospitals without waiting for a new code.", active_users: ["Ceribell"], maps_to_our_startups: ["rapideeg-icu"] },
+        { code: "CMS NTAP", system: "CMS Inpatient Add-On", plain_description: "New Technology Add-on Payment pays up to 65% of excess device cost on top of fixed DRG.", hospital_economics_plain: "Protects hospital ICU and OR margins for breakthrough devices.", active_users: ["Ceribell"], maps_to_our_startups: ["spikelink-os", "venolink-stent"] },
+        { code: "CPT 95829", system: "CMS CPT (Intra-Op)", plain_description: "Electrocorticogram (ECoG) recorded directly from exposed brain surface during surgery.", hospital_economics_plain: "Immediate surgical revenue bridge for cortical sheet startups.", active_users: ["Precision Neuroscience"], maps_to_our_startups: ["cortexfilm-studio"] }
+      ];
+
+      var elSet = document.getElementById("pm-setting");
+      var elAdd = document.getElementById("pm-addon");
+      var elAsp = document.getElementById("pm-asp");
+      var elEv  = document.getElementById("pm-ev");
+      var elCom = document.getElementById("pm-comm");
+      var elSearch = document.getElementById("pm-search");
+      var allCodes = FALLBACK_CODES.slice();
+      var lastSpec = {};
+
+      function fmtUsd(n) {
+        var neg = n < 0;
+        return (neg ? "-$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
+      }
+
+      function compute() {
+        var st = SETTINGS[elSet.value] || SETTINGS.inpatient;
+        var addon = elAdd.value;
+        var asp = Number(elAsp.value);
+        var ev = elEv.value;
+        var commPct = Number(elCom.value);
+
+        document.getElementById("v-asp").textContent = fmtUsd(asp);
+        document.getElementById("v-comm").textContent = commPct + "%";
+
+        var totalCost = asp + st.orCost;
+        var cmsAddon = 0;
+        if (addon === "ntap") {
+          cmsAddon = Math.min(asp * 0.65, 28000);
+        } else if (addon === "tpt") {
+          cmsAddon = asp * 0.85;
+        } else if (addon === "existing") {
+          cmsAddon = elSet.value === "acute" ? 2800 : 6000;
+        }
+
+        var medicarePay = st.baseCms + cmsAddon;
+        var commMult = ev === "rct" ? 1.42 : (ev === "registry" ? 1.24 : 1.05);
+        var commercialPay = medicarePay * commMult;
+        var blendedPay = medicarePay * (1 - commPct / 100) + commercialPay * (commPct / 100);
+        var netMargin = blendedPay - totalCost;
+
+        var icerQaly = (asp + st.orCost * 0.35) / st.qalyGain;
+        if (ev === "predicate" && elSet.value !== "acute") icerQaly *= 1.45;
+
+        var monthsToCode = addon === "existing" ? 6 : (addon === "ntap" || addon === "tpt" ? (ev === "rct" ? 18 : 26) : 54);
+        var denialRisk = 12;
+        if (ev === "registry") denialRisk += 10;
+        if (ev === "predicate") denialRisk += (elSet.value === "acute" ? 4 : 34);
+        if (addon === "none") denialRisk += 28;
+        if (asp > 50000) denialRisk += 10;
+        denialRisk = Math.min(92, denialRisk);
+
+        var rows = [
+          { label: "1. Hospital Net Margin per Case", trips: "< $0 trips CFO veto", val: netMargin, thr: 0, scale: 30000, trip: netMargin < 0, fmt: fmtUsd(netMargin) + " / case", invert: true },
+          { label: "2. Payer Cost-Utility (ICER / QALY)", trips: "> $150k / QALY trips", val: icerQaly, thr: 150000, scale: 240000, trip: icerQaly > 150000, fmt: "$" + Math.round(icerQaly / 1000) + "k / QALY" },
+          { label: "3. Time to National Billing Code", trips: "> 36 months trips", val: monthsToCode, thr: 36, scale: 66, trip: monthsToCode > 36, fmt: monthsToCode + " months" },
+          { label: "4. Commercial Prior-Auth Denial Risk", trips: "> 30% trips sales stall", val: denialRisk, thr: 30, scale: 95, trip: denialRisk > 30, fmt: denialRisk + "% denied" }
+        ];
+
+        var tripped = rows.filter(function (r) { return r.trip; });
+        var banner = document.getElementById("pm-banner");
+        banner.classList.toggle("is-conflict", tripped.length > 0);
+        document.getElementById("pm-banner-title").textContent = tripped.length
+          ? "Reimbursement Blocked (" + tripped.length + " / 4 Payer Gates Violated)"
+          : "CMS & Commercial Payer Coverage Viable (" + st.label + ")";
+        document.getElementById("pm-banner-sub").textContent = tripped.length
+          ? "Blocked by: " + tripped.map(function (t) { return t.label + " (" + t.fmt + ")"; }).join(" · ")
+          : "Blended hospital payment " + fmtUsd(blendedPay) + " vs. " + fmtUsd(totalCost) + " total case cost (" + fmtUsd(netMargin) + " net margin).";
+        var bTag = document.getElementById("pm-banner-tag");
+        bTag.className = "sd-kf-tag " + (tripped.length ? "illustrative" : "public");
+        bTag.style.border = tripped.length ? "3px double var(--hold)" : "";
+        bTag.textContent = tripped.length ? "CONFLICT · REIMBURSEMENT BLOCKED" : "COVERED · CFO READY";
+
+        // Hospital Case Economics Waterfall SVG
+        var maxV = Math.max(totalCost, blendedPay, 30000) * 1.12;
+        var barX = 148, maxW = 398;
+        var wAsp = (asp / maxV) * maxW;
+        var wOr  = (st.orCost / maxV) * maxW;
+        var wBase = (st.baseCms / maxV) * maxW;
+        var wAdd  = (cmsAddon / maxV) * maxW;
+        var commLift = Math.max(0, blendedPay - medicarePay);
+        var wLift = (commLift / maxV) * maxW;
+
+        document.getElementById("svg-waterfall").innerHTML =
+          '<text x="14" y="42" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">Hospital Case Cost</text>'
+          + '<text x="14" y="57" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">' + fmtUsd(totalCost) + ' total</text>'
+          + '<rect x="' + barX + '" y="24" width="' + Math.max(4, wAsp).toFixed(1) + '" height="34" rx="3" fill="#241c17"/>'
+          + (wAsp > 68 ? '<text x="' + (barX + 8) + '" y="45" font-family="var(--font-mono)" font-size="10.5" fill="#fbf7f0">ASP ' + fmtUsd(asp) + '</text>' : '')
+          + '<rect x="' + (barX + wAsp + 2).toFixed(1) + '" y="24" width="' + Math.max(4, wOr).toFixed(1) + '" height="34" rx="3" fill="#4a3a2f"/>'
+          + (wOr > 58 ? '<text x="' + (barX + wAsp + 8).toFixed(1) + '" y="45" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">OR ' + fmtUsd(st.orCost) + '</text>' : '')
+          + '<text x="14" y="96" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--ink)">Blended Payment</text>'
+          + '<text x="14" y="111" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">' + fmtUsd(blendedPay) + ' paid</text>'
+          + '<rect x="' + barX + '" y="78" width="' + Math.max(4, wBase).toFixed(1) + '" height="34" rx="3" fill="#9a4a22"/>'
+          + (wBase > 74 ? '<text x="' + (barX + 8) + '" y="99" font-family="var(--font-mono)" font-size="10.5" fill="#fbf7f0">CMS ' + fmtUsd(st.baseCms) + '</text>' : '')
+          + (wAdd > 2 ? '<rect x="' + (barX + wBase + 2).toFixed(1) + '" y="78" width="' + wAdd.toFixed(1) + '" height="34" rx="3" fill="#e3b98f"/>' : '')
+          + (wAdd > 66 ? '<text x="' + (barX + wBase + 8).toFixed(1) + '" y="99" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">Add-On ' + fmtUsd(cmsAddon) + '</text>' : '')
+          + (wLift > 2 ? '<rect x="' + (barX + wBase + wAdd + 4).toFixed(1) + '" y="78" width="' + wLift.toFixed(1) + '" height="34" rx="3" fill="#6b594c"/>' : '')
+          + '<line x1="' + (barX + wAsp + wOr + 2).toFixed(1) + '" y1="16" x2="' + (barX + wAsp + wOr + 2).toFixed(1) + '" y2="122" stroke="var(--rust)" stroke-width="1.5" stroke-dasharray="4 3"/>'
+          + '<text x="14" y="142" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="' + (netMargin < 0 ? 'var(--hold)' : 'var(--ink)') + '">Net Margin: ' + fmtUsd(netMargin) + '/case · Medicare ' + fmtUsd(medicarePay) + ' · Commercial ' + commMult.toFixed(2) + '× (' + commPct + '%)</text>';
+
+        // 4 Signal Desk Falsifier Gauges
+        var GW = 380;
+        document.getElementById("pm-gauges").innerHTML = rows.map(function (r) {
+          var normVal, normThr, minLbl, maxLbl;
+          if (r.invert) {
+            var clamped = Math.max(-30000, Math.min(30000, r.val));
+            normVal = Math.round(((clamped + 30000) / 60000) * GW);
+            normThr = Math.round(GW / 2);
+            minLbl = "-$30k"; maxLbl = "+$30k";
+          } else {
+            normVal = Math.round((Math.min(Math.max(r.val, 0), r.scale) / r.scale) * GW);
+            normThr = Math.round((r.thr / r.scale) * GW);
+            minLbl = "0"; maxLbl = r.scale >= 1000 ? ("$" + Math.round(r.scale / 1000) + "k") : String(r.scale);
+          }
+          var svg = '<rect x="0" y="17" width="' + GW + '" height="2" fill="var(--line-strong)"/>'
+            + '<line x1="' + normThr + '" x2="' + normThr + '" y1="3" y2="33" stroke="var(--rust)" stroke-width="2.2"/>'
+            + (r.trip
+              ? '<polygon points="' + normVal + ',9 ' + (normVal + 7) + ',23 ' + (normVal - 7) + ',23" fill="var(--hold)"/>'
+              : '<circle cx="' + normVal + '" cy="18" r="6.5" fill="var(--ink)"/>');
+          return '<div class="sd-fg-row">'
+            + '<div class="sd-fg-name"><b>' + r.label + '</b><span class="sd-fg-trips">' + r.trips + '</span></div>'
+            + '<div><svg class="sd-fg-svg" viewBox="0 0 ' + GW + ' 36" aria-hidden="true">' + svg + '</svg>'
+            + '<div class="sd-fg-ticks"><span>' + minLbl + '</span><span>' + maxLbl + '</span></div></div>'
+            + '<div class="sd-fg-val"><span>' + r.fmt + '</span><b class="' + (r.trip ? 'is-trip' : '') + '">' + (r.trip ? 'Blocked' : 'Holding') + '</b></div>'
+            + '</div>';
+        }).join("");
+
+        lastSpec = {
+          setting: st.label, addon: addon, asp: asp, orCost: st.orCost, totalCost: totalCost,
+          medicarePay: Math.round(medicarePay), blendedPay: Math.round(blendedPay), netMargin: Math.round(netMargin),
+          icerQaly: Math.round(icerQaly), monthsToCode: monthsToCode, denialRisk: denialRisk,
+          verdict: tripped.length ? "CONFLICT_BLOCKED" : "COVERED_CFO_READY",
+          tripped: tripped.map(function (t) { return t.label; })
+        };
+      }
+
+      function renderCodes() {
+        var q = (elSearch.value || "").trim().toLowerCase();
+        var filtered = allCodes.filter(function (c) {
+          if (!q) return true;
+          var hay = [c.code, c.system, c.plain_description, c.hospital_economics_plain, (c.active_users || []).join(" "), (c.maps_to_our_startups || []).join(" ")].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+        document.getElementById("pm-code-rows").innerHTML = filtered.map(function (c) {
+          var users = (c.active_users || []).concat(c.maps_to_our_startups || []).slice(0, 4).join(", ") || "Industry-wide";
+          return '<tr>'
+            + '<td><span class="code-pill">' + c.code + '</span></td>'
+            + '<td style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">' + (c.system || "CMS") + '</td>'
+            + '<td>' + (c.plain_description || "") + '</td>'
+            + '<td>' + (c.hospital_economics_plain || "") + '</td>'
+            + '<td style="font-family:var(--font-mono);font-size:12px;">' + users + '</td>'
+            + '</tr>';
+        }).join("") || '<tr><td colspan="5" style="color:var(--muted);">No matching CMS codes found.</td></tr>';
+      }
+
+      document.querySelectorAll("#pm-presets .preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#pm-presets .preset-btn").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          var p = PRESETS[btn.getAttribute("data-plan")];
+          if (!p) return;
+          elSet.value = p.setting; elAdd.value = p.addon; elAsp.value = p.asp; elEv.value = p.ev; elCom.value = p.comm;
+          compute();
+        });
+      });
+
+      [elSet, elAdd, elAsp, elEv, elCom].forEach(function (el) { el.addEventListener("input", compute); el.addEventListener("change", compute); });
+      elSearch.addEventListener("input", renderCodes);
+
+      document.getElementById("pmExportBtn").addEventListener("click", function () {
+        var md = [
+          "# Sense.Silicon CMS Reimbursement & Payer Coverage Dossier",
+          "",
+          "- **Verdict:** `" + lastSpec.verdict + "`",
+          "- **Care Setting:** " + lastSpec.setting,
+          "- **CMS Pathway:** `" + lastSpec.addon + "`",
+          "- **Device ASP / Total Hospital Cost:** " + fmtUsd(lastSpec.asp) + " / " + fmtUsd(lastSpec.totalCost),
+          "- **Blended Reimbursement / Hospital Net Margin:** " + fmtUsd(lastSpec.blendedPay) + " / " + fmtUsd(lastSpec.netMargin),
+          "- **ICER Cost / QALY:** $" + Math.round(lastSpec.icerQaly / 1000) + "k / QALY (Cap: <= $150k)",
+          "- **Time to National Code:** " + lastSpec.monthsToCode + " months (Cap: <= 36 mo)",
+          "- **Commercial Prior-Auth Denial Risk:** " + lastSpec.denialRisk + "% (Cap: <= 30%)",
+          "- **Tripped Gates:** " + (lastSpec.tripped.length ? lastSpec.tripped.join(", ") : "None"),
+          "",
+          "_Evidence Boundary: CMS codes verified_primary_public; hospital margin & ICER model illustrative_commercial_model._"
+        ].join("\n");
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sense-silicon-payer-dossier.md"; a.click();
+      });
+
+      var tBtn = document.getElementById("pmThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+
+      compute();
+      renderCodes();
+      fetch("atlas_data/regulatory_reimbursement.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && Array.isArray(d.reimbursement_codes) && d.reimbursement_codes.length) {
+          allCodes = d.reimbursement_codes;
+          renderCodes();
+        }
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

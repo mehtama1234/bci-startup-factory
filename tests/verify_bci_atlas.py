@@ -1513,6 +1513,31 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if sic_errs or sip_errs or sif_reqs:
                         failures.append(f"/silicon errors: console={sic_errs} page={sip_errs} net={sif_reqs}")
                     ctx_si.close()
+
+                    # CMS Reimbursement, NTAP & Commercial Payer Coverage Workbench (/reimbursement -> docs/BCI_REIMBURSEMENT_PAYER.html)
+                    ctx_pm = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_pm = ctx_pm.new_page()
+                    pmc_errs, pmp_errs, pmf_reqs = [], [], []
+                    _attach_error_listeners(page_pm, "/reimbursement(1440)", pmc_errs, pmp_errs, pmf_reqs)
+                    resp_pm = page_pm.goto(f"{base}/reimbursement", wait_until="networkidle", timeout=25000)
+                    if not resp_pm or resp_pm.status != 200:
+                        failures.append(f"/reimbursement HTTP {resp_pm.status if resp_pm else 0}")
+                    page_pm.wait_for_timeout(250)
+                    pm_audit = page_pm.evaluate(AUDIT_JS)
+                    if pm_audit["overflowX"]:
+                        failures.append(f"/reimbursement 1440x900 overflow: {pm_audit['scrollWidth']} > {pm_audit['clientWidth']}")
+                    if pm_audit["greenViolations"]:
+                        failures.append(f"/reimbursement green violations: {pm_audit['greenViolations'][:3]}")
+                    if "COVERED" not in (page_pm.locator("#pm-banner-tag").text_content() or ""):
+                        failures.append("/reimbursement default SpikeLink NTAP preset did not show COVERED")
+                    if page_pm.locator("#pm-code-rows tr").count() < 9:
+                        failures.append(f"/reimbursement loaded fewer than 9 verified CMS codes ({page_pm.locator('#pm-code-rows tr').count()})")
+                    page_pm.locator('[data-plan="fault"]').click()
+                    if "CONFLICT" not in (page_pm.locator("#pm-banner-tag").text_content() or ""):
+                        failures.append("/reimbursement fault preset did not trigger REIMBURSEMENT CONFLICT")
+                    if pmc_errs or pmp_errs or pmf_reqs:
+                        failures.append(f"/reimbursement errors: console={pmc_errs} page={pmp_errs} net={pmf_reqs}")
+                    ctx_pm.close()
                 finally:
                     browser.close()
 

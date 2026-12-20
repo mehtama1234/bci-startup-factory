@@ -37,6 +37,7 @@ FLAGSHIP_PAGES = [
     "BCI_CLINICAL_OR_LIFECYCLE.html",
     "BCI_EXECUTIVE_SCORECARD.html",
     "BCI_ASIC_FLOORPLANNER.html",
+    "BCI_REIMBURSEMENT_PAYER.html",
     "BCI_DEVELOPER_MCP_CONSOLE.html",
     "BCI_KNOWLEDGE_GRAPH.html",
     "BCI_ATLAS_WHITEPAPER.html",
@@ -108,6 +109,7 @@ def _check_cli() -> Dict[str, object]:
         ["clinical-ops", "--or-min", "68", "--seal", "titanium", "--escrow-usd", "25000"],
         ["executive-report"],
         ["asic-size", "--node", "65", "--channels", "1024", "--fs-khz", "20", "--bias-uw", "9.0"],
+        ["payer-check", "--setting", "inpatient", "--addon", "ntap", "--asp", "36000", "--evidence", "rct"],
     ]
     results = {}
     for args in cmds:

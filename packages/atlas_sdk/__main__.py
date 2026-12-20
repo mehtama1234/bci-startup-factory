@@ -75,6 +75,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_si.add_argument("--bias-uw", type=float, default=9.0)
     p_si.add_argument("--no-compress", action="store_true")
 
+    p_pay = sub.add_parser("payer-check", help="Evaluate CMS DRG/NTAP/TPT reimbursement, hospital margin, ICER QALY & prior-auth risk")
+    p_pay.add_argument("--setting", choices=["inpatient", "outpatient", "acute"], default="inpatient")
+    p_pay.add_argument("--addon", choices=["ntap", "tpt", "existing", "none"], default="ntap")
+    p_pay.add_argument("--asp", type=float, default=36000.0)
+    p_pay.add_argument("--evidence", choices=["rct", "registry", "predicate"], default="rct")
+    p_pay.add_argument("--commercial-pct", type=float, default=40.0)
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -211,6 +218,45 @@ def main(argv: Optional[List[str]] = None) -> int:
             "rf_bandwidth_mbps": tx_mbps,
             "die_area_mm2": total_area,
             "est_mpw_usd_m": mpw,
+        }
+    elif args.cmd == "payer-check":
+        settings = {
+            "inpatient": (22500.0, 42000.0, 1.45),
+            "outpatient": (11500.0, 21500.0, 1.25),
+            "acute": (4200.0, 11800.0, 0.45),
+        }
+        or_cost, base_cms, qaly_gain = settings[args.setting]
+        total_cost = args.asp + or_cost
+        if args.addon == "ntap":
+            cms_addon = min(args.asp * 0.65, 28000.0)
+        elif args.addon == "tpt":
+            cms_addon = args.asp * 0.85
+        elif args.addon == "existing":
+            cms_addon = 2800.0 if args.setting == "acute" else 6000.0
+        else:
+            cms_addon = 0.0
+        medicare_pay = base_cms + cms_addon
+        comm_mult = 1.42 if args.evidence == "rct" else (1.24 if args.evidence == "registry" else 1.05)
+        blended_pay = medicare_pay * (1.0 - args.commercial_pct / 100.0) + (medicare_pay * comm_mult) * (args.commercial_pct / 100.0)
+        net_margin = round(blended_pay - total_cost, 2)
+        icer_qaly = (args.asp + or_cost * 0.35) / qaly_gain
+        if args.evidence == "predicate" and args.setting != "acute":
+            icer_qaly *= 1.45
+        months_to_code = 6 if args.addon == "existing" else ((18 if args.evidence == "rct" else 26) if args.addon in ("ntap", "tpt") else 54)
+        denial_risk = 12 + (10 if args.evidence == "registry" else (4 if args.setting == "acute" else 34) if args.evidence == "predicate" else 0) + (28 if args.addon == "none" else 0) + (10 if args.asp > 50000 else 0)
+        denial_risk = min(92, denial_risk)
+        ok = (net_margin >= 0) and (icer_qaly <= 150000.0) and (months_to_code <= 36) and (denial_risk <= 30)
+        out = {
+            "ok": ok,
+            "verdict": "COVERED_CFO_READY" if ok else "REIMBURSEMENT_BLOCKED",
+            "setting": args.setting,
+            "addon": args.addon,
+            "device_asp_usd": round(args.asp, 2),
+            "blended_payment_usd": round(blended_pay, 2),
+            "hospital_net_margin_usd": net_margin,
+            "icer_cost_per_qaly_usd": round(icer_qaly, 0),
+            "months_to_national_code": months_to_code,
+            "commercial_prior_auth_denial_pct": denial_risk,
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")
