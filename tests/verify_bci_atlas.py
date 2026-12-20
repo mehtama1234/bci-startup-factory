@@ -1319,9 +1319,34 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     else:
                         with _zf.ZipFile(_io.BytesIO(_zraw), "r") as zobj:
                             znames = set(zobj.namelist())
-                            for req_f in ("index.html", "BCI_MA_EXIT_MATCHMAKER.html", "BUNDLE_MANIFEST.json"):
+                            for req_f in ("index.html", "BCI_MA_EXIT_MATCHMAKER.html", "BCI_VENTURE_GRADER.html", "BUNDLE_MANIFEST.json"):
                                 if req_f not in znames:
                                     failures.append(f"/atlas/bundle.zip missing {req_f}")
+
+                    # 7-Layer BCI Venture Grader (/grader -> docs/BCI_VENTURE_GRADER.html)
+                    ctx_g = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_g = ctx_g.new_page()
+                    gc_errs, gp_errs, gf_reqs = [], [], []
+                    _attach_error_listeners(page_g, "/grader(1440)", gc_errs, gp_errs, gf_reqs)
+                    resp_g = page_g.goto(f"{base}/grader", wait_until="networkidle", timeout=25000)
+                    if not resp_g or resp_g.status != 200:
+                        failures.append(f"/grader HTTP {resp_g.status if resp_g else 0}")
+                    page_g.wait_for_timeout(250)
+                    gr_audit = page_g.evaluate(AUDIT_JS)
+                    if gr_audit["overflowX"]:
+                        failures.append(f"/grader 1440x900 overflow: {gr_audit['scrollWidth']} > {gr_audit['clientWidth']}")
+                    if gr_audit["greenViolations"]:
+                        failures.append(f"/grader green violations: {gr_audit['greenViolations'][:3]}")
+                    # Trigger hard-blocker CONFLICT state (Intracortical + 510(k) + 78 mW)
+                    page_g.locator("#g-mod").select_option("intracortical")
+                    page_g.locator("#g-fda").select_option("510k")
+                    page_g.locator("#g-power").fill("78")
+                    page_g.locator("#g-power").dispatch_event("input")
+                    if "CONFLICT" not in (page_g.locator("#gr-verdict-tag").text_content() or ""):
+                        failures.append("/grader did not trigger CONFLICT on Intracortical + 510(k) + 78 mW")
+                    if gc_errs or gp_errs or gf_reqs:
+                        failures.append(f"/grader errors: console={gc_errs} page={gp_errs} net={gf_reqs}")
+                    ctx_g.close()
                 finally:
                     browser.close()
 

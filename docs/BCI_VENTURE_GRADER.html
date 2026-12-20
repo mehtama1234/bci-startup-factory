@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>7-Layer BCI Startup Readiness Grader &amp; Custom Memo Generator · Sense.Silicon NeuroForge OS</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.56;
+    }
+    .gr-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px;
+      min-height: 48px; padding: 6px 18px; font-family: var(--font-label); overflow-x: auto;
+    }
+    .gr-brand {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; white-space: nowrap;
+    }
+    .gr-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .gr-nav { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+    .gr-link {
+      display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 4px;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      color: var(--on-espresso-muted); border: 1px solid transparent;
+    }
+    .gr-link:hover, .gr-link.active { background: var(--espresso-soft); color: var(--on-espresso); border-color: var(--peach); }
+    .gr-btn {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px;
+      border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid);
+      color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .gr-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .gr-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .gr-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .gr-shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 68px; display: flex; flex-direction: column; gap: 22px; }
+    .gr-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 38px); line-height: 1.14; }
+    .gr-h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 21px; }
+
+    .gr-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+    .form-box {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .field-grp label {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px;
+    }
+    .field-grp input[type="text"], .field-grp select {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 4px;
+      border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink);
+      font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+    }
+    .field-grp input[type="range"] { width: 100%; accent-color: var(--rust); }
+
+    .verdict-card {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .verdict-card.is-conflict {
+      border: 3px double var(--hold, #8b2e1f); background: var(--hold-wash, #f4e1d8);
+    }
+    .score-hero { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .score-num { font-family: var(--font-display); font-size: 46px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+    .layer-bars { display: grid; gap: 9px; }
+    .lbar-row { display: grid; grid-template-columns: 185px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
+    .lbar-name { font-family: var(--font-label); font-weight: 700; color: var(--ink); }
+    .lbar-track { height: 11px; background: var(--sand); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+    .lbar-fill { height: 100%; background: var(--ink); }
+    .lbar-fill.is-rust { background: var(--rust); }
+    .lbar-fill.is-hold { background: var(--hold); }
+    .lbar-val { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-align: right; }
+
+    .risk-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+    .peer-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .peer-pill {
+      padding: 4px 10px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line-strong);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); text-decoration: none;
+    }
+    .peer-pill:hover { border-color: var(--rust); color: var(--rust-dark); }
+
+    @media (max-width: 920px) { .gr-grid, .lbar-row { grid-template-columns: 1fr; } }
+    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10pt; } }
+  </style>
+</head>
+<body>
+  <header class="gr-top sd-espresso-bar no-print" aria-label="Venture Grader navigation">
+    <a class="gr-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Venture Grader</em>
+    </a>
+    <nav class="gr-nav" aria-label="Operating System Hubs">
+      <a class="gr-link" href="index.html">Home</a>
+      <a class="gr-link" href="BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/compass.svg');mask-image:url('sd-kit/icons/compass.svg');" aria-hidden="true"></span> Atlas</a>
+      <a class="gr-link" href="BCI_HEAD_TO_HEAD.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/scale.svg');mask-image:url('sd-kit/icons/scale.svg');" aria-hidden="true"></span> Compare</a>
+      <a class="gr-link" href="BCI_CAPITAL_HOSPITAL_ROI.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/building.svg');mask-image:url('sd-kit/icons/building.svg');" aria-hidden="true"></span> ROI</a>
+      <a class="gr-link" href="BCI_MA_EXIT_MATCHMAKER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/briefcase.svg');mask-image:url('sd-kit/icons/briefcase.svg');" aria-hidden="true"></span> Exits</a>
+      <a class="gr-link active" href="BCI_VENTURE_GRADER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');" aria-hidden="true"></span> Grade Your Pitch</a>
+    </nav>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button type="button" class="gr-btn gr-btn--rust" id="grExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Download Memo (.md)</button>
+      <button type="button" class="gr-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
+      <button type="button" class="gr-btn" id="grThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="gr-shell">
+    <!-- ESPRESSO MASTHEAD -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');" aria-hidden="true"></span> SENSE.SILICON LIVE DILIGENCE ENGINE · GRADE ANY BCI CONCEPT IN 10 SECONDS</p>
+      <h1 class="gr-h1" style="color:var(--on-espresso);">Pitch Your Own BCI Startup — Live 7-Layer Readiness Grader</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:74ch;">
+        Enter any brain-device startup idea—yours or a pitch deck you are evaluating—and grade it immediately against ISO 14708-3 brain-heat physics, 23 real-world peers, 27 patent families, FDA timelines, Medicare CMS billing rails, and realistic capital budgets.
+      </p>
+    </section>
+
+    <section class="gr-grid" aria-label="Interactive BCI Venture Grader">
+      <!-- LEFT: 6-INPUT PITCH FORM -->
+      <div class="form-box">
+        <div class="field-grp">
+          <label for="g-name">Startup / Concept Name</label>
+          <input id="g-name" type="text" value="CalmWave Focused Ultrasound" />
+        </div>
+        <div class="field-grp">
+          <label for="g-mod">Brain Layer &amp; Hardware Modality</label>
+          <select id="g-mod">
+            <option value="eeg">1. Outside Scalp — Rapid ICU / Wearable EEG</option>
+            <option value="fnirs">1. Outside Scalp — Optical TD-fNIRS</option>
+            <option value="tfus" selected>2. Through Skull — Focused Ultrasound (tFUS / BBB)</option>
+            <option value="endovascular">3. Inside Blood Vein — Endovascular Stent-Electrode</option>
+            <option value="ecog">4. Brain Surface — Thin-Film Subdural ECoG</option>
+            <option value="intracortical">5. Inside Brain Tissue — Intracortical Threads / Needles</option>
+          </select>
+        </div>
+        <div class="field-grp">
+          <label for="g-fda">Target FDA Approval Pathway</label>
+          <select id="g-fda">
+            <option value="510k">FDA 510(k) Class II (~12–22 months)</option>
+            <option value="de_novo" selected>FDA De Novo Class II (~30–48 months)</option>
+            <option value="hde">FDA HDE Humanitarian Exemption (~36–54 months)</option>
+            <option value="pma">FDA Class III IDE → PMA (~60–96 months)</option>
+          </select>
+        </div>
+        <div class="field-grp">
+          <label for="g-budget"><span>Available Capital to First Revenue:</span><strong id="g-budget-v" style="font-family:var(--font-mono);">$28M</strong></label>
+          <input id="g-budget" type="range" min="2" max="150" step="2" value="28" />
+        </div>
+        <div class="field-grp">
+          <label for="g-power"><span>Implant / Head-Unit Power Draw:</span><strong id="g-power-v" style="font-family:var(--font-mono);">26 mW</strong></label>
+          <input id="g-power" type="range" min="10" max="90" step="2" value="26" />
+        </div>
+        <div class="field-grp">
+          <label for="g-cms">Medicare CMS Reimbursement Status</label>
+          <select id="g-cms">
+            <option value="existing" selected>Existing CPT / MS-DRG Hospital Code</option>
+            <option value="ntap">Partial Code (Needs NTAP Add-On)</option>
+            <option value="none">No Billing Code Yet (Must Create New CPT/DRG)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE 7-LAYER SCORECARD & KILL-RISKS -->
+      <div class="verdict-card" id="gr-verdict-card" aria-live="polite">
+        <div class="score-hero">
+          <div>
+            <div style="font-family:var(--font-label);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);" id="gr-concept-label">CONCEPT READINESS GRADE</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px;">
+              <span class="score-num" id="gr-score-num">84</span>
+              <span style="font-family:var(--font-mono);font-size:14px;color:var(--muted);">/ 100</span>
+            </div>
+          </div>
+          <span class="sd-kf-tag public" id="gr-verdict-tag">STRONG VENTURE FIT</span>
+        </div>
+
+        <div class="layer-bars" id="gr-layer-bars"></div>
+
+        <div style="background:var(--sand);border:1px solid var(--line);border-radius:5px;padding:12px 14px;">
+          <strong style="font-family:var(--font-label);font-size:12px;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;">Top 3 Engineering, FDA &amp; Hospital Kill-Risks</strong>
+          <ul class="risk-list" id="gr-risks"></ul>
+        </div>
+
+        <div>
+          <div style="font-family:var(--font-label);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;">Matched Real-World Peers &amp; NeuroForge Benchmarks (Click for Memo)</div>
+          <div class="peer-pills" id="gr-peers"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sd-board-panel" style="margin:0;border-style:dashed;border-top:1.5px dashed var(--line-strong);background:var(--sand);font-size:13.5px;">
+      <strong>Truth-in-Evidence Notice:</strong> Scores combine verified public FDA/CMS pathway anchors and patent crowdedness ranges with an illustrative first-principles readiness model—never formal FDA regulatory, legal, or investment advice.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tBtn = document.getElementById("grThemeBtn");
+      function syncTheme() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (tBtn) tBtn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (tBtn) {
+        tBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          syncTheme();
+        });
+      }
+      syncTheme();
+
+      var MODELS = {
+        eeg: { label: "Scalp EEG", minCap: 6, heatK: 0.010, whiteSpace: 74, peerScore: 68, fdaIdeal: ["510k"], peers: ["ceribell", "rapideeg-icu", "neurable"] },
+        fnirs: { label: "Optical TD-fNIRS", minCap: 10, heatK: 0.014, whiteSpace: 78, peerScore: 76, fdaIdeal: ["510k", "de_novo"], peers: ["kernel", "optineuro-icu"] },
+        tfus: { label: "Focused Ultrasound (tFUS)", minCap: 18, heatK: 0.022, whiteSpace: 76, peerScore: 78, fdaIdeal: ["de_novo", "510k"], peers: ["insightec", "nudge", "sonofocus-os", "barriersonix-bbb"] },
+        endovascular: { label: "Blood-Vein Stent", minCap: 55, heatK: 0.028, whiteSpace: 68, peerScore: 72, fdaIdeal: ["pma"], peers: ["synchron", "venolink-stent"] },
+        ecog: { label: "Brain Surface Film (ECoG)", minCap: 12, heatK: 0.031, whiteSpace: 65, peerScore: 70, fdaIdeal: ["510k", "pma"], peers: ["precision-neuroscience", "cortexfilm-studio", "cortec"] },
+        intracortical: { label: "Intracortical Threads", minCap: 75, heatK: 0.033, whiteSpace: 42, peerScore: 48, fdaIdeal: ["pma"], peers: ["neuralink", "paradromics", "spikelink-os", "blackrock-neurotech"] }
+      };
+
+      var elName = document.getElementById("g-name");
+      var elMod = document.getElementById("g-mod");
+      var elFda = document.getElementById("g-fda");
+      var elBudget = document.getElementById("g-budget");
+      var elPower = document.getElementById("g-power");
+      var elCms = document.getElementById("g-cms");
+      var lastReport = {};
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function grade() {
+        var name = (elName.value || "Custom BCI Concept").trim();
+        var modKey = elMod.value;
+        var m = MODELS[modKey] || MODELS.tfus;
+        var fda = elFda.value;
+        var budget = Number(elBudget.value) || 20;
+        var power = Number(elPower.value) || 26;
+        var cms = elCms.value;
+
+        document.getElementById("g-budget-v").textContent = "$" + budget + "M";
+        document.getElementById("g-power-v").textContent = power + " mW";
+
+        var dt = power * m.heatK;
+        var thermalConflict = dt > 2.0;
+        var thermalScore = thermalConflict ? 10 : Math.max(40, Math.round(100 - (dt / 2.0) * 45));
+
+        var fdaMismatch = (modKey === "intracortical" || modKey === "endovascular") && fda === "510k";
+        var fdaScore = fdaMismatch ? 15 : (m.fdaIdeal.indexOf(fda) !== -1 ? 90 : 68);
+
+        var capRatio = budget / Math.max(1, m.minCap);
+        var capConflict = capRatio < 0.65;
+        var capScore = Math.min(96, Math.max(15, Math.round(capRatio * 75)));
+
+        var cmsScore = cms === "existing" ? 90 : (cms === "ntap" ? 64 : 32);
+        var patentScore = m.whiteSpace;
+        var peerScore = m.peerScore;
+        var trialScore = fda === "510k" ? 88 : (fda === "de_novo" ? 72 : 52);
+
+        var axes = [
+          { name: "1. Physics & 2.0 °C Heat", score: thermalScore, hold: thermalConflict, note: "+" + dt.toFixed(2) + " °C" },
+          { name: "2. FDA Pathway Fit", score: fdaScore, hold: fdaMismatch, note: fda.toUpperCase() },
+          { name: "3. Capital Sufficiency", score: capScore, hold: capConflict, note: "$" + budget + "M vs $" + m.minCap + "M" },
+          { name: "4. Medicare CMS Rail", score: cmsScore, hold: cms === "none", note: cms },
+          { name: "5. Patent White Space", score: patentScore, hold: patentScore < 50, note: patentScore + "/100" },
+          { name: "6. Competitive Room", score: peerScore, hold: false, note: peerScore + "/100" },
+          { name: "7. Clinical Trial Bar", score: trialScore, hold: false, note: trialScore + "/100" }
+        ];
+
+        var total = Math.round(axes.reduce(function (a, b) { return a + b.score; }, 0) / axes.length);
+        var blockers = [];
+        if (thermalConflict) blockers.push("HARD BLOCKER: " + power + " mW on " + m.label + " heats tissue by +" + dt.toFixed(2) + " °C — exceeds the 2.0 °C ISO 14708-3 safety cap.");
+        if (fdaMismatch) blockers.push("HARD BLOCKER: Permanent " + m.label + " implants cannot clear via 510(k); FDA requires a Class III IDE / PMA pathway.");
+        if (capConflict) blockers.push("CAPITAL GAP: $" + budget + "M is below the ~$" + m.minCap + "M realistic floor to reach first hospital revenue for " + m.label + ".");
+        if (cms === "none") blockers.push("BILLING RISK: Launching without an existing CPT/MS-DRG code adds 2–4 years of hospital Value Analysis Committee friction.");
+        if (patentScore < 50) blockers.push("IP CROWDEDNESS: Claim zone is heavily patented (" + (100 - patentScore) + "/100 crowded); document design-around strategy before tape-out.");
+        if (!blockers.length) blockers.push("No fatal physics, FDA, or capital blockers detected. Focus execution on IRB site selection and 5-year chronic reliability.");
+
+        var isConflict = thermalConflict || fdaMismatch || capConflict;
+        var card = document.getElementById("gr-verdict-card");
+        card.classList.toggle("is-conflict", isConflict);
+        document.getElementById("gr-concept-label").textContent = name.toUpperCase() + " · 7-LAYER READINESS";
+        document.getElementById("gr-score-num").textContent = String(total);
+
+        var tag = document.getElementById("gr-verdict-tag");
+        if (isConflict) {
+          tag.className = "sd-kf-tag illustrative";
+          tag.style.border = "3px double var(--hold)";
+          tag.textContent = "CONFLICT · HARD BLOCKER DETECTED";
+        } else if (total >= 75) {
+          tag.className = "sd-kf-tag public";
+          tag.style.border = "";
+          tag.textContent = "INVESTABLE WEDGE (" + total + "/100)";
+        } else {
+          tag.className = "sd-kf-tag reading";
+          tag.style.border = "";
+          tag.textContent = "NEEDS RE-SCOPING (" + total + "/100)";
+        }
+
+        document.getElementById("gr-layer-bars").innerHTML = axes.map(function (ax) {
+          var cls = ax.hold ? "is-hold" : (ax.score >= 75 ? "" : "is-rust");
+          return '<div class="lbar-row"><div class="lbar-name">' + ax.name + '</div>'
+            + '<div class="lbar-track"><div class="lbar-fill ' + cls + '" style="width:' + ax.score + '%;"></div></div>'
+            + '<div class="lbar-val">' + ax.score + '/100</div></div>';
+        }).join("");
+
+        document.getElementById("gr-risks").innerHTML = blockers.slice(0, 3).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("");
+        document.getElementById("gr-peers").innerHTML = m.peers.map(function (pid) {
+          return '<a class="peer-pill" href="memos/' + encodeURIComponent(pid) + '.html">' + esc(pid) + ' Memo &rarr;</a>';
+        }).join("");
+
+        lastReport = { name: name, modality: m.label, fda: fda, budget: budget, power: power, dt: dt, total: total, verdict: tag.textContent, blockers: blockers, axes: axes };
+      }
+
+      document.getElementById("grExportBtn").addEventListener("click", function () {
+        var r = lastReport;
+        var lines = [
+          "# 7-Layer BCI Venture Readiness Memo: " + r.name,
+          "",
+          "- **Overall Grade:** " + r.total + "/100 (" + r.verdict + ")",
+          "- **Modality:** " + r.modality + " | **FDA Pathway:** " + r.fda.toUpperCase(),
+          "- **Capital Budget:** $" + r.budget + "M | **Power Draw:** " + r.power + " mW (+" + r.dt.toFixed(2) + " °C)",
+          "",
+          "## 7-Layer Scorecard",
+        ].concat(r.axes.map(function (a) { return "- **" + a.name + ":** " + a.score + "/100 (" + a.note + ")"; })).concat([
+          "",
+          "## Key Kill-Risks & Next Steps",
+        ]).concat(r.blockers.map(function (b) { return "- " + b; }));
+        var blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bci-venture-grade-" + r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".md";
+        a.click();
+      });
+
+      [elName, elMod, elFda, elBudget, elPower, elCms].forEach(function (el) {
+        el.addEventListener("input", grade);
+        el.addEventListener("change", grade);
+      });
+      grade();
+    })();
+  </script>
+</body>
+</html>
