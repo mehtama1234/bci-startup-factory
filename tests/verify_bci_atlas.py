@@ -1371,6 +1371,29 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     if lc_errs or lp_errs or lf_reqs:
                         failures.append(f"/launch errors: console={lc_errs} page={lp_errs} net={lf_reqs}")
                     ctx_l.close()
+
+                    # 4-Law BCI Hardware Physics & Safety Benchtop (/physics -> docs/BCI_PHYSICS_SAFETY_BENCH.html)
+                    ctx_ph = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_ph = ctx_ph.new_page()
+                    phc_errs, php_errs, phf_reqs = [], [], []
+                    _attach_error_listeners(page_ph, "/physics(1440)", phc_errs, php_errs, phf_reqs)
+                    resp_ph = page_ph.goto(f"{base}/physics", wait_until="networkidle", timeout=25000)
+                    if not resp_ph or resp_ph.status != 200:
+                        failures.append(f"/physics HTTP {resp_ph.status if resp_ph else 0}")
+                    page_ph.wait_for_timeout(250)
+                    ph_audit = page_ph.evaluate(AUDIT_JS)
+                    if ph_audit["overflowX"]:
+                        failures.append(f"/physics 1440x900 overflow: {ph_audit['scrollWidth']} > {ph_audit['clientWidth']}")
+                    if ph_audit["greenViolations"]:
+                        failures.append(f"/physics green violations: {ph_audit['greenViolations'][:3]}")
+                    if "HOLDING" not in (page_ph.locator("#ph-banner-tag").text_content() or ""):
+                        failures.append("/physics default SpikeLink preset did not show ALL 4 LAWS HOLDING")
+                    page_ph.locator('[data-hw="overload"]').click()
+                    if "CONFLICT" not in (page_ph.locator("#ph-banner-tag").text_content() or ""):
+                        failures.append("/physics overload fault preset did not trigger CONFLICT interlock")
+                    if phc_errs or php_errs or phf_reqs:
+                        failures.append(f"/physics errors: console={phc_errs} page={php_errs} net={phf_reqs}")
+                    ctx_ph.close()
                 finally:
                     browser.close()
 

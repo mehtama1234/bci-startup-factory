@@ -45,6 +45,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_lp = sub.add_parser("launch-plan", help="Generate a structured 90-day execution plan for a NeuroForge startup")
     p_lp.add_argument("startup_id", help="Startup slug (e.g. spikelink-os, cortexfilm-studio)")
 
+    p_ph = sub.add_parser("physics-check", help="Evaluate 4-Law BCI hardware physics safety (ISO 14708-3, Shannon, 3T MRI SAR)")
+    p_ph.add_argument("--power-mw", type=float, default=28.0)
+    p_ph.add_argument("--current-ua", type=float, default=120.0)
+    p_ph.add_argument("--pulse-us", type=float, default=160.0)
+    p_ph.add_argument("--diam-um", type=float, default=200.0)
+    p_ph.add_argument("--lead-cm", type=float, default=12.0)
+
     args = parser.parse_args(argv)
     client = BCIAtlasClient()
 
@@ -83,6 +90,23 @@ def main(argv: Optional[List[str]] = None) -> int:
             "critical_path_bottlenecks": bottlenecks.get("supply_chain_nodes", []),
             "target_trial_sites": bottlenecks.get("clinical_trial_sites", []),
             "sprints": ["Days 1-30: Physics & QMS Lock", "Days 31-60: Bench Proof & CROs", "Days 61-90: FDA Pre-Sub & Billing"],
+        }
+    elif args.cmd == "physics-check":
+        import math
+        dt = args.power_mw * 0.033
+        q_uc = args.current_ua * args.pulse_us * 1e-6
+        area_cm2 = math.pi * ((args.diam_um * 1e-4) / 2.0) ** 2
+        d_uc_cm2 = q_uc / max(1e-9, area_cm2)
+        shannon_k = math.log10(max(1e-6, d_uc_cm2)) + math.log10(max(1e-6, q_uc))
+        sar = 0.4 + ((args.lead_cm / 18.0) ** 2.1) * 1.45
+        all_pass = (dt <= 2.0) and (shannon_k <= 1.85) and (d_uc_cm2 <= 30.0) and (sar <= 3.2)
+        out = {
+            "ok": all_pass,
+            "verdict": "ALL_LAWS_HOLDING" if all_pass else "HARDWARE_INTERLOCK_TRIPPED",
+            "thermal_dt_c": round(dt, 3),
+            "charge_density_uc_cm2": round(d_uc_cm2, 2),
+            "shannon_k": round(shannon_k, 3),
+            "mri_3t_sar_w_kg": round(sar, 3),
         }
     else:
         parser.error(f"Unknown command: {args.cmd}")
