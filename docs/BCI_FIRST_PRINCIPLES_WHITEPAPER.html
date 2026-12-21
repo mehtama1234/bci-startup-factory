@@ -79,6 +79,14 @@
       text-decoration: none; padding: 4px 9px; border-radius: 999px; background: var(--sand); border: 1px solid var(--line);
     }
     .wp-toc-rail a:hover { border-color: var(--rust); color: var(--rust); }
+    .wp-h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wp-copy-sec {
+      padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line-strong);
+      background: var(--sand); color: var(--muted); font-family: var(--font-mono);
+      font-size: 10.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .wp-copy-sec:hover { border-color: var(--rust); color: var(--rust); }
+    @media print { @page { margin: 0.65in; } .wp-copy-sec { display: none !important; } }
 
     @media (max-width: 760px) { .law-grid { grid-template-columns: 1fr; } .wp-sec { padding: 18px; } }
     @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; } .wp-sec, .wp-fig { break-inside: avoid; } }
@@ -124,7 +132,9 @@
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-family:var(--font-mono);font-size:12px;color:var(--peach);">
         <span>EDITION: 2026 CONFERENCE &amp; BOARD RELEASE</span>
         <span>&middot;</span>
-        <span>COMPANION TO: 8-MODULE COURSE &amp; 16-SLIDE KEYNOTE</span>
+        <span>12 MIN READ &middot; 8 BEDROCK LAWS &middot; 38 COMPANIES</span>
+        <span>&middot;</span>
+        <span>COMPANION TO: 8-MODULE COURSE &amp; 18-SLIDE KEYNOTE</span>
       </div>
     </section>
 
@@ -331,6 +341,21 @@
         var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         prog.style.width = Math.min(100, Math.max(0, (window.scrollY / max) * 100)).toFixed(1) + "%";
       }, { passive: true });
+
+      document.querySelectorAll("article.wp-sec[id] > h2.wp-h2").forEach(function (h2) {
+        var id = h2.parentElement.id;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "wp-copy-sec no-print";
+        b.textContent = "Copy Link";
+        b.addEventListener("click", function () {
+          var url = window.location.origin + window.location.pathname + "#" + id;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function () {});
+          b.textContent = "Copied!";
+          setTimeout(function () { b.textContent = "Copy Link"; }, 1800);
+        });
+        h2.appendChild(b);
+      });
     })();
   </script>
   <script src="sd-kit/sense-cloud.js" defer></script>

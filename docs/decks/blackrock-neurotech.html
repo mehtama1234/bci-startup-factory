@@ -73,6 +73,8 @@
     body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; }
     body.stage-mode .slide { display: none; min-height: 520px; }
     body.stage-mode .slide.is-active { display: flex; }
+    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1220px; }
+    body.grid-mode .slide { display: flex !important; min-height: 240px; cursor: pointer; }
     .stage-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -105,6 +107,8 @@
       <a href="../index.html">Home</a>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="pub-btn" id="btnGrid">Grid (G)</button>
+      <button type="button" class="pub-btn" id="btnFull">Fullscreen (F)</button>
       <button type="button" class="pub-btn" id="btnMode">Scroll Handout</button>
       <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
@@ -235,6 +239,7 @@
       <button type="button" class="pub-btn" id="btnNext">Next &rarr;</button>
     </div>
     <div class="stage-progress"><div class="stage-progress__fill" id="progFill" style="width:12.5%;"></div></div>
+    <span style="opacity:0.75;font-size:11px;">&larr; &rarr; Navigate &middot; G Grid &middot; F Fullscreen</span>
     <span id="slideCounter">Slide 1 / 8</span>
   </div>
 
@@ -251,13 +256,36 @@
       document.getElementById("btnPrev").addEventListener("click", function () { show(cur - 1); });
       document.getElementById("btnNext").addEventListener("click", function () { show(cur + 1); });
       document.getElementById("btnMode").addEventListener("click", function () {
+        document.body.classList.remove("grid-mode");
         var st = document.body.classList.toggle("stage-mode");
         document.getElementById("btnMode").textContent = st ? "Scroll Handout" : "Stage Mode";
+      });
+      function toggleGrid() {
+        var on = document.body.classList.toggle("grid-mode");
+        if (on) document.body.classList.remove("stage-mode");
+        else document.body.classList.add("stage-mode");
+      }
+      function toggleFull() {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+        else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      }
+      document.getElementById("btnGrid").addEventListener("click", toggleGrid);
+      document.getElementById("btnFull").addEventListener("click", toggleFull);
+      slides.forEach(function (el, idx) {
+        el.addEventListener("click", function () {
+          if (document.body.classList.contains("grid-mode")) {
+            document.body.classList.remove("grid-mode");
+            document.body.classList.add("stage-mode");
+            show(idx);
+          }
+        });
       });
       document.addEventListener("keydown", function (e) {
         if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
         if (e.key === "ArrowRight" || e.key === " ") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur + 1); } }
         else if (e.key === "ArrowLeft") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur - 1); } }
+        else if (e.key === "g" || e.key === "G") { toggleGrid(); }
+        else if (e.key === "f" || e.key === "F") { toggleFull(); }
       });
       var tBtn = document.getElementById("pubThemeBtn");
       tBtn.addEventListener("click", function () {

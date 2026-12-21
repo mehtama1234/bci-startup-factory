@@ -282,6 +282,29 @@
     }
   };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAccountPill);
-  else mountAccountPill();
+  // Cross-tab Paper Light / Warm Dark sync + live enterprise footer status
+  function initGlobalUx() {
+    mountAccountPill();
+    window.addEventListener("storage", function (e) {
+      if (e.key === "sd_theme" && (e.newValue === "research-dark" || e.newValue === "research-light")) {
+        document.documentElement.setAttribute("data-theme", e.newValue);
+      }
+    });
+    var footStatus = document.getElementById("sd-footer-status");
+    if (footStatus) {
+      api("/api/v1/health", { method: "GET" }).then(function (r) {
+        if (r.status === 200 && r.data && r.data.ok) {
+          footStatus.textContent = "● All Systems Operational (" + r.data.saved_runs + " runs · " + r.data.users + " orgs)";
+          footStatus.style.color = "#e3b98f";
+        } else {
+          footStatus.textContent = "● Static Deal-Room Mode";
+        }
+      }).catch(function () {
+        footStatus.textContent = "● Static Deal-Room Mode";
+      });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initGlobalUx);
+  else initGlobalUx();
 })();
