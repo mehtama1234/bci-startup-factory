@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense.Silicon · Community Hub, Team Workspaces &amp; Saved Runs</title>
+  <meta name="description" content="Create a team workspace, browse saved chip and hospital-payment runs, and submit or upvote brain-device updates from the community." />
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.58; }
+    .cm-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 18px; border-bottom: 1.5px solid var(--espresso-mid);
+    }
+    .cm-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--on-espresso); font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .cm-brand em { font-style: italic; font-weight: 500; color: var(--peach); }
+    .cm-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    .cm-link { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 4px; text-decoration: none; color: var(--on-espresso-muted); font-family: var(--font-label); font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+    .cm-link:hover, .cm-link.active { color: var(--on-espresso); background: var(--espresso-mid); border-color: var(--peach); }
+    .cm-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 5px 11px; border-radius: 4px; border: 1px solid #6b594c; background: var(--espresso-mid); color: var(--on-espresso); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .cm-btn:hover { background: var(--espresso-soft); border-color: var(--peach); }
+    .cm-btn--rust { background: #9a4a22 !important; border-color: #9a4a22 !important; color: #fbf6ee !important; }
+    .cm-btn--rust:hover { background: #6e3214 !important; border-color: #6e3214 !important; }
+
+    .cm-shell { max-width: 1220px; margin: 0 auto; padding: 22px 18px 76px; display: flex; flex-direction: column; gap: 22px; }
+    .cm-h1 { margin: 6px 0 8px; font-family: var(--font-display); font-size: clamp(27px, 3vw, 40px); line-height: 1.12; }
+    .cm-h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 22px; }
+    .cm-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+    .cm-form { display: flex; flex-direction: column; gap: 10px; }
+    .cm-form label { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-label); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .cm-form input, .cm-form select, .cm-form textarea {
+      width: 100%; padding: 8px 10px; border-radius: 4px; border: 1.5px solid var(--control-border);
+      background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 14px;
+    }
+    .cm-item {
+      background: var(--sand); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--espresso);
+      border-radius: 6px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    }
+    .cm-item.verified { border-left-color: #9a4a22; }
+    .cm-upvote {
+      flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 54px; padding: 6px 8px; border-radius: 5px; border: 1.5px solid var(--line-strong);
+      background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cm-upvote:hover { background: #241c17; color: #fbf7f0; border-color: #9a4a22; }
+    .cm-pill { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #241c17; color: #fbf7f0; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+    .cm-pill.rust { background: #9a4a22; }
+    .cm-status { font-family: var(--font-mono); font-size: 12px; color: var(--rust); min-height: 18px; }
+    @media (max-width: 920px) { .cm-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="cm-top sd-espresso-bar no-print" aria-label="Community and Team Workspace navigation">
+    <a class="cm-brand" href="index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('sd-kit/icons/team.svg');mask-image:url('sd-kit/icons/team.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Community &amp; Workspaces</em>
+    </a>
+    <nav class="cm-nav" aria-label="Primary Links">
+      <a class="cm-link" href="index.html">Home</a>
+      <a class="cm-link" href="BCI_PLATFORM_SOLUTION.html">Our Platform</a>
+      <a class="cm-link active" href="BCI_COMMUNITY_HUB.html">Community</a>
+      <a class="cm-link" href="BCI_PRICING_PILOT.html">Pricing &amp; Pilots</a>
+      <a class="cm-link" href="decks/platform-fundraising-deck.html">Fundraising Deck</a>
+    </nav>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="cm-user-badge" style="font-family:var(--font-mono);font-size:11.5px;color:var(--peach);">Guest Session</span>
+      <button type="button" class="cm-btn" id="cmThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="cm-shell">
+    <!-- ESPRESSO HERO -->
+    <section class="sd-espresso-band" style="border-top:4px solid var(--rust);">
+      <p class="sd-band-kicker"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/team.svg');mask-image:url('sd-kit/icons/team.svg');" aria-hidden="true"></span> LIVE BACKEND · TEAM ACCOUNTS · SHARED RUNS · COMMUNITY BENCHMARKS</p>
+      <h1 class="cm-h1" style="color:var(--on-espresso);">Community Hub, Team Workspaces &amp; Shared Engineering Runs</h1>
+      <p style="margin:0;color:var(--on-espresso-muted);max-width:78ch;">
+        Sign in to save chip designs and hospital-payment models to your team workspace, open permanent share links created by engineers and hospital leaders, or submit a new brain-device company, human trial update, or hardware blueprint directly to the live database.
+      </p>
+    </section>
+
+    <!-- LIVE HEALTH METRICS -->
+    <section class="sd-kf-grid" aria-label="Live Backend Status">
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="kpi-db-status">LIVE</div><span class="sd-kf-tag public">SQLite Backend</span></div>
+        <div class="sd-kf-title">Persistent backend API connection status</div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="kpi-users">0</div><span class="sd-kf-tag reading">Workspaces</span></div>
+        <div class="sd-kf-title">Registered team accounts &amp; workspaces</div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="kpi-runs">0</div><span class="sd-kf-tag public">Shared Runs</span></div>
+        <div class="sd-kf-title">Saved &amp; shareable chip and hospital-pay runs</div>
+      </article>
+      <article class="sd-kf-card">
+        <div class="sd-kf-top"><div class="sd-kf-val" id="kpi-subs">3</div><span class="sd-kf-tag reading">Community</span></div>
+        <div class="sd-kf-title">Verified community benchmarks &amp; updates</div>
+      </article>
+    </section>
+
+    <!-- ROW 1: TEAM AUTH + SAVED RUNS LEDGER -->
+    <section class="cm-grid" aria-label="Team Workspace Account and Saved Runs">
+      <div class="sd-board-panel" style="margin:0;">
+        <h2 class="cm-h2">1. Team Workspace Sign-Up / Sign-In</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Create an account to tag saved chip and hospital-pay runs with your team name.</p>
+        <div id="auth-signed-in" style="display:none;background:var(--sand);border:1.5px solid var(--rust);border-radius:6px;padding:14px;">
+          <strong id="auth-user-name" style="font-family:var(--font-display);font-size:18px;display:block;"></strong>
+          <div id="auth-user-meta" style="font-family:var(--font-mono);font-size:12px;color:var(--muted);margin:4px 0 12px;"></div>
+          <button type="button" class="cm-btn cm-btn--rust" id="btn-logout">Sign Out</button>
+        </div>
+        <form id="auth-form" class="cm-form">
+          <label>Work Email<input id="au-email" type="email" required placeholder="founder@neuroteam.com" /></label>
+          <label>Password (6+ characters)<input id="au-pw" type="password" required minlength="6" placeholder="••••••••" /></label>
+          <label>Your Name (for new accounts)<input id="au-name" type="text" placeholder="Dr. Maya Patel" /></label>
+          <label>Organization / Team<input id="au-org" type="text" placeholder="Stanford Neuro Lab / MedTech VC" /></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="cm-btn cm-btn--rust" id="btn-register">Create Team Account</button>
+            <button type="button" class="cm-btn" id="btn-login">Sign In</button>
+          </div>
+          <div class="cm-status" id="auth-status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="sd-board-panel" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h2 class="cm-h2" style="margin:0;">2. Saved &amp; Shareable Workbench Runs</h2>
+            <p style="margin:2px 0 0;font-size:13.5px;color:var(--muted);">Click any saved run to reopen the exact chip or hospital-payment settings.</p>
+          </div>
+          <a class="cm-btn cm-btn--rust" style="text-decoration:none;" href="BCI_ASIC_FLOORPLANNER.html">New Chip Run &rarr;</a>
+        </div>
+        <div id="runs-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- ROW 2: COMMUNITY SUBMIT + UPVOTE BOARD -->
+    <section class="cm-grid" aria-label="Community Submissions and Benchmarks">
+      <div class="sd-board-panel" style="margin:0;">
+        <h2 class="cm-h2">3. Submit a Company, Trial, or Blueprint</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Share a verified human trial update, new brain-device company, or safe chip blueprint in plain English.</p>
+        <form id="sub-form" class="cm-form">
+          <label>Category
+            <select id="sub-kind">
+              <option value="startup">New Brain-Device Company</option>
+              <option value="clinical_trial">Human Clinical Trial Update</option>
+              <option value="hospital_payment">Hospital Insurance / Payment Update</option>
+              <option value="hardware_blueprint">Hardware / Safety Blueprint</option>
+            </select>
+          </label>
+          <label>Headline (Plain English)<input id="sub-title" type="text" required placeholder="Example: New 64-Channel Flexible Sheet Trial Starts in Boston" /></label>
+          <label>Brain Approach<input id="sub-mod" type="text" required placeholder="Example: Brain-surface thin sheet" /></label>
+          <label>Plain-English Summary<textarea id="sub-sum" rows="3" required placeholder="What does it do, why is it hard, and what was verified?"></textarea></label>
+          <label>Public Source Link (optional)<input id="sub-url" type="url" placeholder="https://clinicaltrials.gov/..." /></label>
+          <button type="submit" class="cm-btn cm-btn--rust" id="btn-submit-comm">Publish to Community Board</button>
+          <div class="cm-status" id="sub-status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="sd-board-panel" style="margin:0;">
+        <h2 class="cm-h2">4. Community Benchmark Board (Live Upvotes)</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Upvote the most useful verified clinical, payment, and hardware benchmarks.</p>
+        <div id="comm-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sd-kit/sense-cmdk.js"></script>
+  <script src="sd-kit/sense-cloud.js"></script>
+  <script>
+    (function () {
+      var TOOL_LINKS = {
+        silicon: "BCI_ASIC_FLOORPLANNER.html",
+        reimbursement: "BCI_REIMBURSEMENT_PAYER.html"
+      };
+
+      function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+      async function refreshHealth() {
+        try {
+          var r = await window.SenseCloud.api("/api/v1/health", { method: "GET" });
+          if (r.status === 200 && r.data && r.data.ok) {
+            document.getElementById("kpi-db-status").textContent = "LIVE";
+            document.getElementById("kpi-users").textContent = String(r.data.users);
+            document.getElementById("kpi-runs").textContent = String(r.data.saved_runs);
+            document.getElementById("kpi-subs").textContent = String(r.data.community_submissions);
+            return;
+          }
+        } catch (_) {}
+        document.getElementById("kpi-db-status").textContent = "STATIC";
+      }
+
+      async function refreshMe() {
+        try {
+          var r = await window.SenseCloud.api("/api/v1/auth/me", { method: "GET" });
+          var u = r.data && r.data.user;
+          if (u) {
+            document.getElementById("cm-user-badge").textContent = u.name + " · " + u.org_name;
+            document.getElementById("auth-form").style.display = "none";
+            document.getElementById("auth-signed-in").style.display = "block";
+            document.getElementById("auth-user-name").textContent = u.name + " (" + u.org_name + ")";
+            document.getElementById("auth-user-meta").textContent = u.email + " · Role: " + u.role;
+            return;
+          }
+        } catch (_) {}
+        document.getElementById("cm-user-badge").textContent = "Guest Session";
+        document.getElementById("auth-form").style.display = "flex";
+        document.getElementById("auth-signed-in").style.display = "none";
+      }
+
+      async function refreshRuns() {
+        var el = document.getElementById("runs-list");
+        try {
+          var r = await window.SenseCloud.api("/api/v1/runs", { method: "GET" });
+          var runs = (r.data && r.data.runs) || [];
+          if (!runs.length) {
+            el.innerHTML = '<div style="padding:14px;background:var(--sand);border-radius:6px;font-size:13.5px;color:var(--muted);">No saved runs yet. Open the <a href="BCI_ASIC_FLOORPLANNER.html">Chip Planner</a> or <a href="BCI_REIMBURSEMENT_PAYER.html">Hospital Payment Planner</a> and click <strong>Save &amp; Share Run</strong>.</div>';
+            return;
+          }
+          el.innerHTML = runs.map(function (run) {
+            var href = (TOOL_LINKS[run.tool_id] || "BCI_ASIC_FLOORPLANNER.html") + "?run=" + encodeURIComponent(run.id);
+            return '<div class="cm-item">'
+              + '<div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span class="cm-pill">' + esc(run.tool_id.toUpperCase()) + '</span>'
+              + (run.verdict ? '<span class="cm-pill rust">' + esc(run.verdict) + '</span>' : '') + '</div>'
+              + '<strong style="font-family:var(--font-display);font-size:16px;">' + esc(run.title) + '</strong>'
+              + '<div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:2px;">Team: ' + esc(run.org_name) + ' &middot; ID: ' + esc(run.id) + '</div></div>'
+              + '<a class="cm-btn cm-btn--rust" style="text-decoration:none;" href="' + href + '">Open Run &rarr;</a>'
+              + '</div>';
+          }).join("");
+        } catch (_) {
+          el.innerHTML = '<div style="padding:14px;background:var(--sand);border-radius:6px;font-size:13.5px;color:var(--muted);">Start the local gateway (<code>python run_neuroforge.py</code>) to view shared backend runs.</div>';
+        }
+      }
+
+      async function refreshCommunity() {
+        var el = document.getElementById("comm-list");
+        try {
+          var r = await window.SenseCloud.api("/api/v1/community", { method: "GET" });
+          var items = (r.data && r.data.items) || [];
+          el.innerHTML = items.map(function (it) {
+            return '<div class="cm-item' + (it.status === "verified" ? ' verified' : '') + '">'
+              + '<div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span class="cm-pill">' + esc(it.kind.replace(/_/g, " ").toUpperCase()) + '</span>'
+              + '<span class="cm-pill rust">' + esc(it.modality) + '</span></div>'
+              + '<strong style="font-family:var(--font-display);font-size:16.5px;">' + esc(it.title) + '</strong>'
+              + '<p style="margin:4px 0 6px;font-size:13.8px;">' + esc(it.summary) + '</p>'
+              + '<div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">By ' + esc(it.author_name) + ' (' + esc(it.author_org) + ')'
+              + (it.source_url ? ' &middot; <a href="' + esc(it.source_url) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div></div>'
+              + '<button type="button" class="cm-upvote" data-up="' + esc(it.id) + '" aria-label="Upvote submission">&uarr;<span>' + it.upvotes + '</span></button>'
+              + '</div>';
+          }).join("");
+        } catch (_) {
+          el.innerHTML = '<div style="padding:14px;background:var(--sand);border-radius:6px;font-size:13.5px;color:var(--muted);">Start the live gateway to load and upvote community benchmarks.</div>';
+        }
+      }
+
+      document.getElementById("btn-register").addEventListener("click", async function () {
+        var st = document.getElementById("auth-status");
+        var r = await window.SenseCloud.api("/api/v1/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("au-email").value,
+            password: document.getElementById("au-pw").value,
+            name: document.getElementById("au-name").value,
+            org_name: document.getElementById("au-org").value
+          })
+        });
+        if (r.data && r.data.ok) {
+          window.SenseCloud.setToken(r.data.token);
+          st.textContent = "Account created and signed in.";
+          refreshMe(); refreshHealth();
+        } else {
+          st.textContent = (r.data && r.data.error) || "Could not create account.";
+        }
+      });
+
+      document.getElementById("btn-login").addEventListener("click", async function () {
+        var st = document.getElementById("auth-status");
+        var r = await window.SenseCloud.api("/api/v1/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("au-email").value,
+            password: document.getElementById("au-pw").value
+          })
+        });
+        if (r.data && r.data.ok) {
+          window.SenseCloud.setToken(r.data.token);
+          st.textContent = "Signed in.";
+          refreshMe();
+        } else {
+          st.textContent = (r.data && r.data.error) || "Sign in failed.";
+        }
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", async function () {
+        await window.SenseCloud.api("/api/v1/auth/logout", { method: "POST", body: "{}" });
+        window.SenseCloud.setToken("");
+        refreshMe();
+      });
+
+      document.getElementById("sub-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var st = document.getElementById("sub-status");
+        var r = await window.SenseCloud.api("/api/v1/community", {
+          method: "POST",
+          body: JSON.stringify({
+            kind: document.getElementById("sub-kind").value,
+            title: document.getElementById("sub-title").value,
+            modality: document.getElementById("sub-mod").value,
+            summary: document.getElementById("sub-sum").value,
+            source_url: document.getElementById("sub-url").value
+          })
+        });
+        if (r.data && r.data.ok) {
+          st.textContent = "Published to Community Board (" + r.data.id + ").";
+          document.getElementById("sub-form").reset();
+          refreshCommunity(); refreshHealth();
+        } else {
+          st.textContent = (r.data && r.data.error) || "Could not publish.";
+        }
+      });
+
+      document.getElementById("comm-list").addEventListener("click", async function (e) {
+        var btn = e.target.closest("[data-up]");
+        if (!btn) return;
+        var sid = btn.getAttribute("data-up");
+        var r = await window.SenseCloud.api("/api/v1/community/" + encodeURIComponent(sid) + "/upvote", { method: "POST", body: "{}" });
+        if (r.data && r.data.ok) {
+          var sp = btn.querySelector("span");
+          if (sp) sp.textContent = String(r.data.upvotes);
+        }
+      });
+
+      var tBtn = document.getElementById("cmThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (dark) { document.documentElement.setAttribute("data-theme", "research-light"); tBtn.textContent = "Warm dark"; }
+        else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
+      });
+
+      refreshHealth();
+      refreshMe();
+      refreshRuns();
+      refreshCommunity();
+    })();
+  </script>
+</body>
+</html>

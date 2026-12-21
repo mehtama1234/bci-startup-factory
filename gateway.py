@@ -586,6 +586,96 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
+            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /health)
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots")):
+                from packages import bci_platform_store as _pstore
+                tok = (self.headers.get("X-Session-Token") or "").strip()
+                if not tok:
+                    ck = self.headers.get("Cookie") or ""
+                    for seg in ck.split(";"):
+                        if seg.strip().startswith("sense_token="):
+                            tok = seg.strip()[len("sense_token="):]
+                            break
+
+                if method == "GET" and path == "/api/v1/health":
+                    self._send_json(200, _pstore.health_summary())
+                    return
+                if method == "POST" and path == "/api/v1/auth/register":
+                    res = _pstore.register_user(
+                        body_dict.get("email", ""),
+                        body_dict.get("password", ""),
+                        body_dict.get("name", ""),
+                        body_dict.get("org_name", ""),
+                        body_dict.get("role", "engineer"),
+                    )
+                    self._send_json(200 if res.get("ok") else 400, res)
+                    return
+                if method == "POST" and path == "/api/v1/auth/login":
+                    res = _pstore.login_user(body_dict.get("email", ""), body_dict.get("password", ""))
+                    self._send_json(200 if res.get("ok") else 401, res)
+                    return
+                if method == "POST" and path == "/api/v1/auth/logout":
+                    self._send_json(200, _pstore.logout_session(tok))
+                    return
+                if method == "GET" and path == "/api/v1/auth/me":
+                    u = _pstore.get_session_user(tok)
+                    self._send_json(200, {"ok": bool(u), "user": u})
+                    return
+                if method == "GET" and path == "/api/v1/runs":
+                    self._send_json(200, {"ok": True, "runs": _pstore.list_runs(limit=40)})
+                    return
+                if method == "POST" and path == "/api/v1/runs":
+                    u = _pstore.get_session_user(tok)
+                    res = _pstore.save_run(
+                        tool_id=body_dict.get("tool_id", "workbench"),
+                        title=body_dict.get("title", "Saved Run"),
+                        payload=body_dict.get("payload") or {},
+                        verdict=body_dict.get("verdict", ""),
+                        user=u,
+                        is_public=bool(body_dict.get("is_public", True)),
+                    )
+                    self._send_json(200, res)
+                    return
+                if method == "GET" and path.startswith("/api/v1/runs/"):
+                    rid = path[len("/api/v1/runs/"):].strip("/")
+                    run_obj = _pstore.get_run(rid)
+                    if run_obj:
+                        self._send_json(200, {"ok": True, "run": run_obj})
+                    else:
+                        self._send_json(404, {"ok": False, "error": "Run not found"})
+                    return
+                if method == "GET" and path == "/api/v1/community":
+                    self._send_json(200, {"ok": True, "items": _pstore.list_community(limit=60)})
+                    return
+                if method == "POST" and path == "/api/v1/community":
+                    u = _pstore.get_session_user(tok)
+                    res = _pstore.create_community_submission(
+                        kind=body_dict.get("kind", "startup"),
+                        title=body_dict.get("title", ""),
+                        modality=body_dict.get("modality", ""),
+                        summary=body_dict.get("summary", ""),
+                        author_name=body_dict.get("author_name") or (u["name"] if u else "Community Member"),
+                        author_org=body_dict.get("author_org") or (u["org_name"] if u else "Independent"),
+                        source_url=body_dict.get("source_url", ""),
+                    )
+                    self._send_json(200 if res.get("ok") else 400, res)
+                    return
+                if method == "POST" and path.startswith("/api/v1/community/") and path.endswith("/upvote"):
+                    sid = path[len("/api/v1/community/"):-len("/upvote")].strip("/")
+                    res = _pstore.upvote_community(sid)
+                    self._send_json(200 if res.get("ok") else 404, res)
+                    return
+                if method == "POST" and path == "/api/v1/pilots":
+                    res = _pstore.create_pilot_lead(
+                        body_dict.get("name", ""),
+                        body_dict.get("email", ""),
+                        body_dict.get("org_name", ""),
+                        body_dict.get("plan_tier", "pro_team"),
+                        body_dict.get("use_case", ""),
+                    )
+                    self._send_json(200 if res.get("ok") else 400, res)
+                    return
+
             # NeuroForge OS v4.0 Modular /api/v1/* Production Router (JWT, RBAC, Tenant Isolation, Metering)
             if path.startswith("/api/v1/"):
                 req_id = make_request_id(self.headers.get("X-Request-Id", ""))
@@ -767,6 +857,24 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, pl_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/community", "/atlas/community", "/BCI_COMMUNITY_HUB.html"):
+                cm_file = FACTORY_ROOT / "docs" / "BCI_COMMUNITY_HUB.html"
+                if cm_file.is_file():
+                    self._send_bytes(200, cm_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path in ("/pricing", "/atlas/pricing", "/BCI_PRICING_PILOT.html"):
+                pr_file = FACTORY_ROOT / "docs" / "BCI_PRICING_PILOT.html"
+                if pr_file.is_file():
+                    self._send_bytes(200, pr_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path in ("/fundraising-deck", "/atlas/fundraising-deck"):
+                fd_file = FACTORY_ROOT / "docs" / "decks" / "platform-fundraising-deck.html"
+                if fd_file.is_file():
+                    self._send_bytes(200, fd_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path == "/atlas/bundle.zip":
                 from scripts.export_deal_room_bundle import build_deal_room_zip_bytes
                 zip_bytes, _ = build_deal_room_zip_bytes()
@@ -785,7 +893,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     sd_root = (FACTORY_ROOT / "docs" / "sd-kit").resolve()
                     target = (sd_root / rel_sd).resolve()
                     if str(target).startswith(str(sd_root)) and target.is_file():
-                        ext_map = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml"}
+                        ext_map = {".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
                         self._send_bytes(200, target.read_bytes(), ext_map.get(target.suffix.lower(), "application/octet-stream"))
                         return
                 self._send_json(404, {"error": "not_found", "path": path})

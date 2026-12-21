@@ -118,7 +118,8 @@
       <a class="si-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
     </nav>
     <div style="display:flex;gap:5px;align-items:center;">
-      <button type="button" class="si-btn si-btn--rust" id="siExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Spec (.md)</button>
+      <button type="button" class="si-btn si-btn--rust" id="siSaveBtn">Save &amp; Share Run</button>
+      <button type="button" class="si-btn" id="siExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Spec (.md)</button>
       <button type="button" class="si-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
       <button type="button" class="si-btn" id="siThemeBtn">Warm dark</button>
     </div>
@@ -191,6 +192,7 @@
     </div>
   </main>
 
+  <script src="sd-kit/sense-cloud.js"></script>
   <script>
     (function () {
       "use strict";
@@ -361,6 +363,23 @@
 
       [elNode, elCh, elFs, elBias, elComp].forEach(function (el) { el.addEventListener("input", compute); el.addEventListener("change", compute); });
       compute();
+      if (window.SenseCloud) {
+        window.SenseCloud.bindWorkbench({
+          toolId: "silicon",
+          buttonId: "siSaveBtn",
+          getTitle: function () { return "Chip Plan: " + elCh.value + " ch @ " + elNode.value + " nm"; },
+          getVerdict: function () { return (document.getElementById("si-banner-tag").textContent || "").trim(); },
+          getPayload: function () { return { node: elNode.value, ch: Number(elCh.value), fs: Number(elFs.value), bias: Number(elBias.value), comp: !!elComp.checked }; },
+          applyPayload: function (p) {
+            if (p.node) elNode.value = String(p.node);
+            if (p.ch) elCh.value = String(p.ch);
+            if (p.fs) elFs.value = String(p.fs);
+            if (p.bias) elBias.value = String(p.bias);
+            if (typeof p.comp === "boolean") elComp.checked = p.comp;
+            compute();
+          }
+        });
+      }
     })();
   </script>
 </body>

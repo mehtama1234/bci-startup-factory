@@ -118,7 +118,8 @@
       <a class="pm-link" href="BCI_DEVELOPER_MCP_CONSOLE.html"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/terminal.svg');mask-image:url('sd-kit/icons/terminal.svg');" aria-hidden="true"></span> MCP</a>
     </nav>
     <div style="display:flex;gap:5px;align-items:center;">
-      <button type="button" class="pm-btn pm-btn--rust" id="pmExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Dossier (.md)</button>
+      <button type="button" class="pm-btn pm-btn--rust" id="pmSaveBtn">Save &amp; Share Run</button>
+      <button type="button" class="pm-btn" id="pmExportBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/download.svg');mask-image:url('sd-kit/icons/download.svg');" aria-hidden="true"></span> Export Dossier (.md)</button>
       <button type="button" class="pm-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/print.svg');mask-image:url('sd-kit/icons/print.svg');" aria-hidden="true"></span> Print</button>
       <button type="button" class="pm-btn" id="pmThemeBtn">Warm dark</button>
     </div>
@@ -229,6 +230,7 @@
   </main>
 
   <script src="sd-kit/sense-cmdk.js"></script>
+  <script src="sd-kit/sense-cloud.js"></script>
   <script>
     (function () {
       var PRESETS = {
@@ -447,6 +449,23 @@
 
       compute();
       renderCodes();
+      if (window.SenseCloud) {
+        window.SenseCloud.bindWorkbench({
+          toolId: "reimbursement",
+          buttonId: "pmSaveBtn",
+          getTitle: function () { return "Hospital Pay: " + elSet.value + " ($" + elAsp.value + ")"; },
+          getVerdict: function () { return (document.getElementById("pm-banner-tag").textContent || "").trim(); },
+          getPayload: function () { return { setting: elSet.value, addon: elAdd.value, asp: Number(elAsp.value), ev: elEv.value, comm: Number(elCom.value) }; },
+          applyPayload: function (p) {
+            if (p.setting) elSet.value = p.setting;
+            if (p.addon) elAdd.value = p.addon;
+            if (p.asp) elAsp.value = String(p.asp);
+            if (p.ev) elEv.value = p.ev;
+            if (p.comm) elCom.value = String(p.comm);
+            compute();
+          }
+        });
+      }
       fetch("atlas_data/regulatory_reimbursement.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (d && Array.isArray(d.reimbursement_codes) && d.reimbursement_codes.length) {
           allCodes = d.reimbursement_codes;

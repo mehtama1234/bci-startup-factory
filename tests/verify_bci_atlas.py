@@ -1546,6 +1546,9 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                         ("/conference-deck", "/conference-deck(1440)", lambda pg: pg.locator(".slide").count() >= 16),
                         ("/encyclopedia", "/encyclopedia(1440)", lambda pg: pg.locator(".c-card").count() == 18 and pg.locator(".st-card").count() == 38),
                         ("/platform", "/platform(1440)", lambda pg: pg.locator(".pl-svg-wrap svg").count() == 2 and pg.locator(".pl-card").count() >= 6),
+                        ("/community", "/community(1440)", lambda pg: pg.locator("#comm-list .cm-item").count() >= 3),
+                        ("/pricing", "/pricing(1440)", lambda pg: pg.locator(".tier-card").count() == 3),
+                        ("/fundraising-deck", "/fundraising-deck(1440)", lambda pg: pg.locator(".slide").count() == 10),
                     ]:
                         ctx_fp = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
                         page_fp = ctx_fp.new_page()
