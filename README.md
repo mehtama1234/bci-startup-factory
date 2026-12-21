@@ -17,7 +17,7 @@ Starting a company that builds devices to read or help the human brain normally 
 - **[All 18 Core Rules & All 38 Companies from Zero](docs/BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html)** (`/encyclopedia`) — Start with the 6 basic facts, then explore all 18 physical/hospital rules and all 38 brain-interface companies (15 studio + 23 global peers) with 5-Whys chains.
 - **[8-Module First-Principles Master Course](docs/BCI_FIRST_PRINCIPLES_COURSE.html)** (`/course`) — 40 direct "Why?" steps, 3 custom 2.5D architectural illustrations, 6 charts, and an interactive 8-question mastery check.
 - **[First-Principles White Paper](docs/BCI_FIRST_PRINCIPLES_WHITEPAPER.html)** (`/first-principles-paper`) & **[15-Chapter Flagship White Paper](docs/BCI_ATLAS_WHITEPAPER.html)** (`/atlas/whitepaper`).
-- **[17-Slide Conference Big-Picture Keynote Deck](docs/decks/conference-big-picture-deck.html)** (`/conference-deck`) & **[All 20 Presentation-Ready Decks](docs/decks/index.html)** (`/atlas/decks`).
+- **[18-Slide Conference Big-Picture Keynote Deck](docs/decks/conference-big-picture-deck.html)** (`/conference-deck`) & **[All 20 Presentation-Ready Decks](docs/decks/index.html)** (`/atlas/decks`).
 
 ---
 
