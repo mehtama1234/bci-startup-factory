@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Plain-English 8-slide briefing deck on SetPoint Medical (Bioelectronic Vagus Nerve Neuroimmune Implant) covering patient problem, engineering difficulty, unique edge, hospital economics, and verified evidence." />
+  <title>SetPoint Medical — 8-Slide Plain-English Peer Briefing Deck</title>
+  <link rel="stylesheet" href="../sd-kit/tokens.css" />
+  <link rel="stylesheet" href="../sd-kit/fonts.css" />
+  <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
+  <script src="../sd-kit/sense-cmdk.js" defer></script>
+  <script src="../sd-kit/sense-cloud.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+    }
+    .pub-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-bottom: 1px solid var(--band-line); font-family: var(--font-label);
+    }
+    .pub-top a { color: var(--peach); text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: 12px; }
+    .pub-top a:hover { text-decoration: underline; }
+    .pub-btn {
+      min-height: 34px; padding: 5px 11px; border-radius: 4px;
+      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pub-btn:hover { background: var(--paper); color: var(--ink); }
+    .pub-badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--sand); color: var(--ink);
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; margin: 0 6px 4px 0;
+    }
+    .pub-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
+    .pub-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .pub-box {
+      background: var(--sand); border: 1px solid var(--line);
+      border-radius: var(--radius-inner); padding: 14px 16px;
+    }
+    .pub-box h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; }
+    .pub-box p, .pub-box ul { margin: 0; font-size: 14.5px; }
+    .pub-box ul { padding-left: 18px; }
+    .deck-shell { max-width: 1080px; margin: 0 auto; padding: 22px 18px 80px; display: flex; flex-direction: column; gap: 20px; }
+    .slide {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: var(--radius); padding: 26px 30px; min-height: 440px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .slide--cover {
+      border-top: 5px solid var(--rust); background: var(--espresso); color: var(--on-espresso);
+      border-color: #241c17;
+    }
+    .slide--cover .slide-kicker { color: var(--peach); }
+    .slide--cover .slide-h { color: var(--on-espresso); }
+    .slide--cover p { color: var(--on-espresso-muted); }
+    .slide--cover .pub-box { background: rgba(251,247,240,0.08); border-color: rgba(227,185,143,0.35); color: var(--on-espresso); }
+    .slide--cover .pub-box h3 { color: var(--peach); }
+    .slide--cover .slide-foot { border-top-color: rgba(227,185,143,0.28); color: var(--on-espresso-muted); }
+    body.stage-mode .deck-shell { min-height: calc(100vh - 110px); justify-content: center; }
+    body.stage-mode .slide { display: none; min-height: 520px; }
+    body.stage-mode .slide.is-active { display: flex; }
+    .stage-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12px;
+    }
+    .stage-progress { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
+    .stage-progress__fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
+    .slide-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); letter-spacing: 0.05em; }
+    .slide-h { margin: 0 0 10px; font-family: var(--font-display); font-size: 30px; line-height: 1.18; }
+    .slide-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-top: 10px; border-top: 1px solid var(--line);
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+    }
+    @media (max-width: 820px) { .pub-grid-2 { grid-template-columns: 1fr; } }
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      .no-print, .stage-bar { display: none !important; }
+      body.stage-mode .slide { display: flex !important; page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body class="stage-mode">
+  <header class="pub-top no-print">
+    <div>
+      <a href="index.html">&larr; All 44 Decks</a>
+      <a href="../memos/setpoint-medical.html">Full Diligence Memo</a>
+      <a href="../BCI_HEAD_TO_HEAD.html">Head-to-Head Comparator</a>
+      <a href="../index.html">Home</a>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="pub-btn" id="btnMode">Scroll Handout</button>
+      <button type="button" class="pub-btn" onclick="window.print()">Print PDF</button>
+      <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="deck-shell" id="deck-shell">
+    <section class="slide slide--cover is-active">
+      <div>
+        <p class="slide-kicker">PEER INTELLIGENCE BRIEFING · VERIFIED PUBLIC RECORD · ZERO BACKGROUND ASSUMED</p>
+        <h1 class="slide-h" style="font-size:38px;">SetPoint Medical</h1>
+        <p style="font-size:17px;max-width:68ch;">Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.</p>
+        <div style="margin-top:14px;">
+          <span class="pub-badge pub-badge--rust">Bioelectronic Vagus Nerve Neuroimmune Implant</span>
+          <span class="pub-badge">FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)</span>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Sense.Silicon · 38-Company BCI Deal Room</span><span>Slide 1 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">02 · PATIENT PROBLEM (PLAIN ENGLISH)</p>
+        <h2 class="slide-h">What Human Problem SetPoint Medical Solves</h2>
+        <div class="pub-box">
+          <h3>The Daily Reality</h3>
+          <p>Adults with rheumatoid arthritis who fail expensive biologic or targeted drugs face ongoing joint damage and systemic immune suppression risks.</p>
+        </div>
+        <div class="pub-box" style="margin-top:12px;">
+          <h3>Why Patients and Doctors Care</h3>
+          <p>Offers rheumatologists and payers a non-immunosuppressive implantable alternative after biologic drug failure.</p>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 2 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">03 · WHY THIS IS HARD (FIRST PRINCIPLES)</p>
+        <h2 class="slide-h">The Core Physics, Biology &amp; Clinical Bottleneck</h2>
+        <div class="pub-box" style="border-left:4px solid var(--rust);">
+          <h3>Hardest Technical Wall</h3>
+          <p>Activating the vagus nerve&#x27;s anti-inflammatory reflex with a tiny wireless cuff without causing heart-rate or voice side effects took multi-year sham-controlled trials.</p>
+        </div>
+        <div class="pub-grid-2" style="margin-top:12px;">
+          <div class="pub-box"><h3>Surgical Depth Score</h3><p><strong>48 / 100</strong> invasiveness rating</p></div>
+          <div class="pub-box"><h3>Signal Clarity Score</h3><p><strong>38 / 100</strong> signal bandwidth rating</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 3 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">04 · TECHNICAL APPROACH &amp; UNIQUE EDGE</p>
+        <h2 class="slide-h">How SetPoint Medical Stands Out</h2>
+        <div class="pub-box">
+          <h3>Unique Value Proposition</h3>
+          <p>First FDA PMA-approved neuroimmune modulation implant (SetPoint System) activating natural anti-inflammatory pathways with brief daily vagus pulses.</p>
+        </div>
+        <div class="pub-box" style="margin-top:12px;">
+          <h3>Depth vs. Clarity Rationale</h3>
+          <p>Small wireless implant placed on the cervical vagus nerve in the neck, delivering preset 1-minute daily pulses without cranial surgery.</p>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 4 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">05 · HOSPITAL BUYER &amp; REVENUE MODEL</p>
+        <h2 class="slide-h">Who Pays &amp; How Money Flows</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box"><h3>Primary Buyer</h3><p>Rheumatology Specialists, Neurosurgeons/ENTs &amp; Commercial Payers</p></div>
+          <div class="pub-box"><h3>Business &amp; Payment Model</h3><p>Commercializing FDA PMA-approved SetPoint implantable system and wireless charger kit for adult rheumatoid arthritis patients.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 5 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">06 · DISTRIBUTION &amp; CLINICAL ADOPTION</p>
+        <h2 class="slide-h">How SetPoint Medical Reaches Hospitals and Patients</h2>
+        <div class="pub-box">
+          <h3>Verified Distribution Channels</h3>
+          <ul><li>U.S. rheumatology clinics partnering with neck-implant surgical teams</li><li>Specialty medical payers covering post-biologic rheumatoid arthritis</li></ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 6 / 8</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <p class="slide-kicker">07 · REGULATORY PATH &amp; VERIFIED EVIDENCE</p>
+        <h2 class="slide-h">FDA Path &amp; Truth-in-Evidence Provenance</h2>
+        <div class="pub-box">
+          <h3>Regulatory Pathway</h3>
+          <p><strong>FDA PMA P240039 Approved (Moderately to Severely Active Rheumatoid Arthritis)</strong> — Achieved FDA PMA approval (P240039) for the SetPoint System after the randomized sham-controlled RESET-RA IDE trial (NCT04539964) met primary endpoints.</p>
+        </div>
+        <div class="pub-box" style="margin-top:12px;">
+          <h3>Source &amp; Evidence Boundaries</h3>
+          <ul><li><strong>verified_primary_public</strong> — https://clinicaltrials.gov/study/NCT04539964: RESET-RA randomized double-blind sham-controlled IDE pivotal trial (NCT04539964) supporting FDA PMA P240039 approval.</li><li><strong>verified_primary_public</strong> — https://setpointmedical.com: Official SetPoint Medical disclosure confirming FDA PMA P240039 approval for adult rheumatoid arthritis.</li></ul>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SetPoint Medical · Peer Briefing</span><span>Slide 7 / 8</span></div>
+    </section>
+
+    <section class="slide slide--cover">
+      <div>
+        <p class="slide-kicker">08 · LIVE DILIGENCE NEXT STEPS</p>
+        <h2 class="slide-h">Compare SetPoint Medical Live in Sense.Silicon</h2>
+        <p style="font-size:16px;max-width:66ch;">Benchmark SetPoint Medical side-by-side against any of the other 37 brain-device companies, test its chip heat envelope, or model hospital Medicare margin in real time.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;" class="no-print">
+          <a class="pub-btn" style="background:var(--rust);border-color:var(--rust);color:#fbf7f0;text-decoration:none;" href="../memos/setpoint-medical.html">Read Full Diligence Memo &rarr;</a>
+          <a class="pub-btn" style="text-decoration:none;" href="../BCI_HEAD_TO_HEAD.html">Compare Head-to-Head &rarr;</a>
+          <a class="pub-btn" style="text-decoration:none;" href="../BCI_ASIC_FLOORPLANNER.html">Test Chip Heat &rarr;</a>
+          <a class="pub-btn" style="text-decoration:none;" href="../BCI_REIMBURSEMENT_PAYER.html">Model Hospital Pay &rarr;</a>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Sense.Silicon · Peer Briefing</span><span>Slide 8 / 8</span></div>
+    </section>
+  </main>
+
+  <div class="stage-bar no-print">
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="pub-btn" id="btnPrev">&larr; Prev</button>
+      <button type="button" class="pub-btn" id="btnNext">Next &rarr;</button>
+    </div>
+    <div class="stage-progress"><div class="stage-progress__fill" id="progFill" style="width:12.5%;"></div></div>
+    <span id="slideCounter">Slide 1 / 8</span>
+  </div>
+
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var cur = 0;
+      function show(i) {
+        cur = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach(function (el, idx) { el.classList.toggle("is-active", idx === cur); });
+        document.getElementById("slideCounter").textContent = "Slide " + (cur + 1) + " / " + slides.length;
+        document.getElementById("progFill").style.width = (((cur + 1) / slides.length) * 100).toFixed(1) + "%";
+      }
+      document.getElementById("btnPrev").addEventListener("click", function () { show(cur - 1); });
+      document.getElementById("btnNext").addEventListener("click", function () { show(cur + 1); });
+      document.getElementById("btnMode").addEventListener("click", function () {
+        var st = document.body.classList.toggle("stage-mode");
+        document.getElementById("btnMode").textContent = st ? "Scroll Handout" : "Stage Mode";
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        if (e.key === "ArrowRight" || e.key === " ") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur + 1); } }
+        else if (e.key === "ArrowLeft") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur - 1); } }
+      });
+      var tBtn = document.getElementById("pubThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        document.documentElement.setAttribute("data-theme", dark ? "research-light" : "research-dark");
+        tBtn.textContent = dark ? "Warm dark" : "Paper light";
+      });
+    })();
+  </script>
+</body>
+</html>

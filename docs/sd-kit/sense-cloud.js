@@ -68,7 +68,22 @@
   // Inject persistent Workspace Account Pill into header (unless on /community which has its own)
   async function mountAccountPill() {
     if (document.getElementById("cm-user-badge") || document.getElementById("sense-account-pill")) return;
-    var bar = document.querySelector("header.sd-espresso-bar > div:last-child");
+    var bar = document.querySelector("header.sd-espresso-bar > div:last-child")
+      || document.querySelector("header.dk-top > div:last-child")
+      || document.querySelector("header.pub-top > div:last-child");
+    if (!bar) {
+      var pubHdr = document.querySelector("header.pub-top");
+      if (pubHdr) {
+        var wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap;";
+        var lastChild = pubHdr.lastElementChild;
+        if (lastChild && lastChild.tagName === "BUTTON") {
+          pubHdr.insertBefore(wrap, lastChild);
+          wrap.appendChild(lastChild);
+          bar = wrap;
+        }
+      }
+    }
     if (!bar) return;
     var pill = document.createElement("a");
     pill.id = "sense-account-pill";
