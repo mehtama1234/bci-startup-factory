@@ -1,15 +1,18 @@
-"""Zero-dependency SQLite persistence & auth store for Sense.Silicon / NeuroForge OS.
+"""Zero-dependency SQLite persistence, org-isolation, audit-log, Stripe & email store for Sense.Silicon.
 
-Provides production-ready multi-user persistence using Python 3.12 stdlib sqlite3:
-- User accounts & organization workspaces (PBKDF2-HMAC-SHA256 password hashing + session tokens)
-- Saved & shareable workbench runs (Chip Planner, Medicare Payer, Physics Bench, Pitch Grader, etc.)
-- Community submissions & upvotes (new BCI startups, clinical trial updates, shared blueprints)
-- Enterprise & Design-Partner pilot leads (/pricing)
+Provides production-ready multi-user persistence using Python 3.12 stdlib only:
+- User accounts & organization workspaces (PBKDF2-HMAC-SHA256 + session tokens)
+- Public & Private-to-Organization saved workbench runs with strict org isolation
+- Immutable enterprise audit logs (JSON & CSV export scoped to user's organization)
+- Community submissions & live upvotes
+- Design-partner pilot leads + live Stripe Checkout & Resend email adapters (env-gated)
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import hmac
+import io
 import json
 import os
 import pathlib
@@ -17,7 +20,10 @@ import secrets
 import sqlite3
 import threading
 import time
-from typing import Any, Dict, List, Optional
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, List, Optional, Tuple
 
 FACTORY_ROOT = pathlib.Path(__file__).resolve().parents[1]
 _DB_LOCK = threading.Lock()
@@ -25,10 +31,7 @@ _DB_LOCK = threading.Lock()
 
 def _db_path() -> pathlib.Path:
     override = os.environ.get("SENSE_SILICON_DB_PATH", "").strip()
-    if override:
-        p = pathlib.Path(override)
-    else:
-        p = FACTORY_ROOT / "data" / "sense_silicon_prod.db"
+    p = pathlib.Path(override) if override else (FACTORY_ROOT / "data" / "sense_silicon_prod.db")
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -97,6 +100,15 @@ def init_db() -> None:
                     use_case TEXT NOT NULL,
                     created_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS audit_logs (
+                    id TEXT PRIMARY KEY,
+                    actor_email TEXT NOT NULL,
+                    org_name TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    target_id TEXT NOT NULL DEFAULT '',
+                    detail_json TEXT NOT NULL DEFAULT '{}',
+                    created_at REAL NOT NULL
+                );
                 """
             )
             cur = conn.execute("SELECT COUNT(*) FROM community_submissions")
@@ -156,6 +168,21 @@ def init_db() -> None:
             conn.close()
 
 
+def _log_audit(conn: sqlite3.Connection, actor_email: str, org_name: str, action: str, target_id: str = "", detail: Optional[Dict[str, Any]] = None) -> None:
+    conn.execute(
+        "INSERT INTO audit_logs (id, actor_email, org_name, action, target_id, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (
+            "aud_" + secrets.token_hex(6),
+            actor_email or "guest@community",
+            org_name or "Public Community",
+            action,
+            target_id,
+            json.dumps(detail or {}, ensure_ascii=False),
+            time.time(),
+        ),
+    )
+
+
 def _hash_pw(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000).hex()
 
@@ -191,6 +218,7 @@ def register_user(email: str, password: str, name: str, org_name: str, role: str
                 "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
                 (token, uid, now, now + 86400 * 14),
             )
+            _log_audit(conn, email_n, org_n, "auth.register", uid, {"role": role_n})
             conn.commit()
         finally:
             conn.close()
@@ -220,6 +248,7 @@ def login_user(email: str, password: str) -> Dict[str, Any]:
                 "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
                 (token, row["id"], now, now + 86400 * 14),
             )
+            _log_audit(conn, row["email"], row["org_name"], "auth.login", row["id"])
             conn.commit()
             return {
                 "ok": True,
@@ -283,6 +312,8 @@ def save_run(
     rid = "run_" + secrets.token_hex(5)
     owner = user["email"] if user else "guest@community"
     org = user["org_name"] if user else "Public Community"
+    # Only authenticated users can create Private-to-Org runs
+    eff_public = True if (not user) else bool(is_public)
     now = time.time()
     with _DB_LOCK:
         conn = _connect()
@@ -298,12 +329,13 @@ def save_run(
                     (title or "Saved Simulation").strip()[:160],
                     owner,
                     org,
-                    1 if is_public else 0,
+                    1 if eff_public else 0,
                     (verdict or "").strip()[:80],
                     json.dumps(payload or {}, ensure_ascii=False),
                     now,
                 ),
             )
+            _log_audit(conn, owner, org, "run.save", rid, {"tool_id": tool_id, "is_public": eff_public, "verdict": verdict})
             conn.commit()
         finally:
             conn.close()
@@ -313,30 +345,51 @@ def save_run(
         "tool_id": tool_id,
         "title": title,
         "org_name": org,
+        "is_public": eff_public,
         "verdict": verdict,
         "created_at": now,
     }
 
 
-def list_runs(tool_id: Optional[str] = None, limit: int = 30) -> List[Dict[str, Any]]:
+def list_runs(
+    tool_id: Optional[str] = None,
+    limit: int = 30,
+    user: Optional[Dict[str, Any]] = None,
+    scope: str = "all",
+) -> List[Dict[str, Any]]:
     init_db()
     lim = max(1, min(100, int(limit)))
     with _DB_LOCK:
         conn = _connect()
         try:
-            if tool_id:
-                rows = conn.execute(
-                    "SELECT id, tool_id, title, owner_email, org_name, verdict, payload_json, created_at FROM saved_runs WHERE is_public = 1 AND tool_id = ? ORDER BY created_at DESC LIMIT ?",
-                    (tool_id.strip(), lim),
-                ).fetchall()
+            clauses: List[str] = []
+            params: List[Any] = []
+            if scope == "org" and user:
+                clauses.append("org_name = ?")
+                params.append(user["org_name"])
+            elif scope == "private" and user:
+                clauses.append("is_public = 0 AND org_name = ?")
+                params.append(user["org_name"])
+            elif user:
+                clauses.append("(is_public = 1 OR org_name = ?)")
+                params.append(user["org_name"])
             else:
-                rows = conn.execute(
-                    "SELECT id, tool_id, title, owner_email, org_name, verdict, payload_json, created_at FROM saved_runs WHERE is_public = 1 ORDER BY created_at DESC LIMIT ?",
-                    (lim,),
-                ).fetchall()
+                clauses.append("is_public = 1")
+
+            if tool_id:
+                clauses.append("tool_id = ?")
+                params.append(tool_id.strip())
+
+            where_sql = " AND ".join(clauses)
+            params.append(lim)
+            rows = conn.execute(
+                f"SELECT id, tool_id, title, owner_email, org_name, is_public, verdict, payload_json, created_at FROM saved_runs WHERE {where_sql} ORDER BY created_at DESC LIMIT ?",
+                params,
+            ).fetchall()
             out = []
             for r in rows:
                 item = dict(r)
+                item["is_public"] = bool(item["is_public"])
                 item["payload"] = json.loads(item.pop("payload_json"))
                 out.append(item)
             return out
@@ -344,22 +397,53 @@ def list_runs(tool_id: Optional[str] = None, limit: int = 30) -> List[Dict[str, 
             conn.close()
 
 
-def get_run(run_id: str) -> Optional[Dict[str, Any]]:
+def get_run(run_id: str, user: Optional[Dict[str, Any]] = None) -> Tuple[int, Optional[Dict[str, Any]]]:
+    """Returns (http_status, run_dict_or_None) enforcing strict org isolation on private runs."""
     init_db()
     with _DB_LOCK:
         conn = _connect()
         try:
             r = conn.execute(
-                "SELECT id, tool_id, title, owner_email, org_name, verdict, payload_json, created_at FROM saved_runs WHERE id = ?",
+                "SELECT id, tool_id, title, owner_email, org_name, is_public, verdict, payload_json, created_at FROM saved_runs WHERE id = ?",
                 (run_id.strip(),),
             ).fetchone()
             if not r:
-                return None
+                return 404, None
+            if not bool(r["is_public"]):
+                if not user or user.get("org_name") != r["org_name"]:
+                    return 403, None
             item = dict(r)
+            item["is_public"] = bool(item["is_public"])
             item["payload"] = json.loads(item.pop("payload_json"))
-            return item
+            return 200, item
         finally:
             conn.close()
+
+
+def export_audit_logs(user: Optional[Dict[str, Any]], limit: int = 200) -> Tuple[int, List[Dict[str, Any]]]:
+    if not user:
+        return 401, []
+    init_db()
+    lim = max(1, min(500, int(limit)))
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, actor_email, org_name, action, target_id, detail_json, created_at FROM audit_logs WHERE org_name = ? ORDER BY created_at DESC LIMIT ?",
+                (user["org_name"], lim),
+            ).fetchall()
+            return 200, [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+
+def audit_logs_to_csv(rows: List[Dict[str, Any]]) -> str:
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=["id", "created_at", "org_name", "actor_email", "action", "target_id", "detail_json"])
+    writer.writeheader()
+    for r in rows:
+        writer.writerow(r)
+    return buf.getvalue()
 
 
 def list_community(kind: Optional[str] = None, limit: int = 50) -> List[Dict[str, Any]]:
@@ -419,6 +503,7 @@ def create_community_submission(
                     now,
                 ),
             )
+            _log_audit(conn, author_name, author_org, "community.create", sid, {"kind": kind_n})
             conn.commit()
         finally:
             conn.close()
@@ -430,10 +515,7 @@ def upvote_community(sub_id: str) -> Dict[str, Any]:
     with _DB_LOCK:
         conn = _connect()
         try:
-            cur = conn.execute(
-                "UPDATE community_submissions SET upvotes = upvotes + 1 WHERE id = ?",
-                (sub_id.strip(),),
-            )
+            cur = conn.execute("UPDATE community_submissions SET upvotes = upvotes + 1 WHERE id = ?", (sub_id.strip(),))
             conn.commit()
             if cur.rowcount == 0:
                 return {"ok": False, "error": "Submission not found."}
@@ -443,12 +525,72 @@ def upvote_community(sub_id: str) -> Dict[str, Any]:
             conn.close()
 
 
+def send_transactional_email(to_email: str, subject: str, html_body: str) -> Dict[str, Any]:
+    """Production Resend email adapter (stdlib urllib). Gracefully no-ops if RESEND_API_KEY is unset."""
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    sender = os.environ.get("SENSE_EMAIL_FROM", "Sense.Silicon <noreply@sensesilicon.com>").strip()
+    if not api_key:
+        return {"ok": False, "mode": "unconfigured", "note": "Set RESEND_API_KEY in env for live email delivery."}
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps({"from": sender, "to": [to_email], "subject": subject, "html": html_body}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return {"ok": True, "mode": "resend_live", "status": resp.status}
+    except Exception as exc:
+        return {"ok": False, "mode": "resend_error", "error": str(exc)}
+
+
+def create_stripe_checkout_session(plan_tier: str, user_email: str, base_url: str) -> Dict[str, Any]:
+    """Production Stripe Checkout adapter (stdlib urllib). Env-gated via STRIPE_SECRET_KEY."""
+    secret = os.environ.get("STRIPE_SECRET_KEY", "").strip()
+    price_map = {
+        "pro_team": os.environ.get("STRIPE_PRICE_PRO_TEAM", "").strip(),
+        "enterprise_deal_room": os.environ.get("STRIPE_PRICE_ENTERPRISE", "").strip(),
+    }
+    price_id = price_map.get(plan_tier, "")
+    if not secret or not price_id:
+        return {
+            "ok": False,
+            "mode": "unconfigured",
+            "fallback": "pilot_form",
+            "message": "Live card checkout activates automatically once STRIPE_SECRET_KEY and STRIPE_PRICE_* are set in your cloud env. Use the Design-Partner Pilot form below to reserve your workspace now.",
+        }
+    form = urllib.parse.urlencode(
+        {
+            "mode": "subscription",
+            "line_items[0][price]": price_id,
+            "line_items[0][quantity]": "1",
+            "customer_email": user_email or "",
+            "success_url": f"{base_url.rstrip('/')}/community?billing=success",
+            "cancel_url": f"{base_url.rstrip('/')}/pricing?billing=cancel",
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.stripe.com/v1/checkout/sessions",
+        data=form,
+        headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return {"ok": True, "mode": "stripe_live", "checkout_url": data.get("url", ""), "session_id": data.get("id", "")}
+    except Exception as exc:
+        return {"ok": False, "mode": "stripe_error", "error": str(exc)}
+
+
 def create_pilot_lead(name: str, email: str, org_name: str, plan_tier: str, use_case: str) -> Dict[str, Any]:
     init_db()
     if not (email or "").strip() or "@" not in email:
         return {"ok": False, "error": "Please enter a valid email address."}
     lid = "plt_" + secrets.token_hex(5)
     now = time.time()
+    email_clean = email.strip().lower()[:140]
+    org_clean = (org_name or "Organization").strip()[:140]
     with _DB_LOCK:
         conn = _connect()
         try:
@@ -457,16 +599,24 @@ def create_pilot_lead(name: str, email: str, org_name: str, plan_tier: str, use_
                 (
                     lid,
                     (name or "Design Partner").strip()[:100],
-                    email.strip().lower()[:140],
-                    (org_name or "Organization").strip()[:140],
+                    email_clean,
+                    org_clean,
                     (plan_tier or "pro_team").strip()[:40],
                     (use_case or "").strip()[:800],
                     now,
                 ),
             )
+            _log_audit(conn, email_clean, org_clean, "pilot.create", lid, {"plan_tier": plan_tier})
             conn.commit()
         finally:
             conn.close()
+    notify_to = os.environ.get("PILOT_NOTIFY_EMAIL", "").strip()
+    if notify_to:
+        send_transactional_email(
+            notify_to,
+            f"New Sense.Silicon Pilot Request: {org_clean} ({plan_tier})",
+            f"<p><strong>{name}</strong> ({email_clean}, {org_clean}) requested <strong>{plan_tier}</strong>: {use_case}</p>",
+        )
     return {"ok": True, "id": lid, "plan_tier": plan_tier}
 
 
@@ -478,10 +628,13 @@ def health_summary() -> Dict[str, Any]:
             return {
                 "ok": True,
                 "db_ready": True,
+                "stripe_configured": bool(os.environ.get("STRIPE_SECRET_KEY", "").strip()),
+                "email_configured": bool(os.environ.get("RESEND_API_KEY", "").strip()),
                 "users": int(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]),
                 "saved_runs": int(conn.execute("SELECT COUNT(*) FROM saved_runs").fetchone()[0]),
                 "community_submissions": int(conn.execute("SELECT COUNT(*) FROM community_submissions").fetchone()[0]),
                 "pilot_leads": int(conn.execute("SELECT COUNT(*) FROM pilot_leads").fetchone()[0]),
+                "audit_events": int(conn.execute("SELECT COUNT(*) FROM audit_logs").fetchone()[0]),
             }
         finally:
             conn.close()

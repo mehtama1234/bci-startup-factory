@@ -166,8 +166,22 @@ python run_neuroforge.py</div>
   <script>
     (function () {
       document.querySelectorAll("[data-pick-tier]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.getElementById("pl-tier").value = btn.getAttribute("data-pick-tier");
+        btn.addEventListener("click", async function () {
+          var tier = btn.getAttribute("data-pick-tier");
+          document.getElementById("pl-tier").value = tier;
+          try {
+            var r = await window.SenseCloud.api("/api/v1/billing/checkout", {
+              method: "POST",
+              body: JSON.stringify({ plan_tier: tier })
+            });
+            if (r.data && r.data.ok && r.data.checkout_url) {
+              window.location.href = r.data.checkout_url;
+              return;
+            }
+            if (r.data && r.data.message) {
+              document.getElementById("pilot-status").textContent = r.data.message;
+            }
+          } catch (_) {}
           document.getElementById("pilot-section").scrollIntoView({ behavior: "smooth" });
           document.getElementById("pl-name").focus();
         });

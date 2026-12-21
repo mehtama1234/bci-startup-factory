@@ -586,8 +586,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
-            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots")):
+            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /health)
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -622,7 +622,9 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_json(200, {"ok": bool(u), "user": u})
                     return
                 if method == "GET" and path == "/api/v1/runs":
-                    self._send_json(200, {"ok": True, "runs": _pstore.list_runs(limit=40)})
+                    u = _pstore.get_session_user(tok)
+                    scope = (query.get("scope", ["all"])[0] or "all").strip()
+                    self._send_json(200, {"ok": True, "runs": _pstore.list_runs(limit=40, user=u, scope=scope)})
                     return
                 if method == "POST" and path == "/api/v1/runs":
                     u = _pstore.get_session_user(tok)
@@ -638,11 +640,38 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     return
                 if method == "GET" and path.startswith("/api/v1/runs/"):
                     rid = path[len("/api/v1/runs/"):].strip("/")
-                    run_obj = _pstore.get_run(rid)
-                    if run_obj:
+                    u = _pstore.get_session_user(tok)
+                    st_code, run_obj = _pstore.get_run(rid, user=u)
+                    if st_code == 200 and run_obj:
                         self._send_json(200, {"ok": True, "run": run_obj})
+                    elif st_code == 403:
+                        self._send_json(403, {"ok": False, "error": "This run is private to another organization."})
                     else:
                         self._send_json(404, {"ok": False, "error": "Run not found"})
+                    return
+                if method == "GET" and path == "/api/v1/audit/export":
+                    u = _pstore.get_session_user(tok)
+                    st_code, rows = _pstore.export_audit_logs(u, limit=200)
+                    if st_code != 200:
+                        self._send_json(st_code, {"ok": False, "error": "Sign in to export your organization audit log."})
+                        return
+                    fmt = (query.get("format", ["json"])[0] or "json").lower()
+                    if fmt == "csv":
+                        csv_data = _pstore.audit_logs_to_csv(rows).encode("utf-8")
+                        self._send_bytes(200, csv_data, "text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="sense-silicon-audit-log.csv"'})
+                    else:
+                        self._send_json(200, {"ok": True, "org_name": u["org_name"], "events": rows})
+                    return
+                if method == "POST" and path == "/api/v1/billing/checkout":
+                    u = _pstore.get_session_user(tok)
+                    host = self.headers.get("Host") or "127.0.0.1:8200"
+                    scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+                    res = _pstore.create_stripe_checkout_session(
+                        plan_tier=body_dict.get("plan_tier", "pro_team"),
+                        user_email=body_dict.get("email") or (u["email"] if u else ""),
+                        base_url=f"{scheme}://{host}",
+                    )
+                    self._send_json(200, res)
                     return
                 if method == "GET" and path == "/api/v1/community":
                     self._send_json(200, {"ok": True, "items": _pstore.list_community(limit=60)})
