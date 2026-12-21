@@ -1541,8 +1541,8 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
 
                     # First-Principles Course, SOTA White Paper & Conference Keynote Deck (/course, /first-principles-paper, /conference-deck)
                     for fp_route, fp_label, fp_check in [
-                        ("/course", "/course(1440)", lambda pg: pg.locator(".cr-mod").count() >= 8 and pg.locator(".art-figure img").count() == 3),
-                        ("/first-principles-paper", "/first-principles-paper(1440)", lambda pg: pg.locator(".wp-fig img").count() == 3),
+                        ("/course", "/course(1440)", lambda pg: pg.locator(".cr-mod").count() >= 8 and pg.locator(".art-figure img").count() >= 6),
+                        ("/first-principles-paper", "/first-principles-paper(1440)", lambda pg: pg.locator(".wp-fig img").count() >= 4),
                         ("/conference-deck", "/conference-deck(1440)", lambda pg: pg.locator(".slide").count() >= 16),
                         ("/encyclopedia", "/encyclopedia(1440)", lambda pg: pg.locator(".c-card").count() == 18 and pg.locator(".st-card").count() == 38),
                         ("/platform", "/platform(1440)", lambda pg: pg.locator(".pl-svg-wrap svg").count() == 2 and pg.locator(".pl-card").count() >= 6),
