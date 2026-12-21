@@ -1,6 +1,7 @@
-/* Sense.Silicon Frontend-to-Backend Persistence SDK (sense-cloud.js)
-   Connects interactive workbenches to live /api/v1/runs & /api/v1/auth endpoints,
-   with Public / Private-to-Org isolation, automatic ?run=<id> hydration, and offline fallback. */
+/* Sense.Silicon Frontend-to-Backend Persistence & Workspace UX SDK (sense-cloud.js)
+   - Persistent Live Workspace & Account Pill across all connected pages
+   - Visual Coffee & Cream "Save & Share Run" Modal (Public Link vs. Private to My Org)
+   - Automatic ?run=<id> hydration & honest offline fallback */
 (function () {
   "use strict";
 
@@ -60,34 +61,124 @@
     });
   }
 
-  async function saveWorkbenchRun(cfg, isPublic) {
-    var payload = cfg.getPayload ? cfg.getPayload() : captureFormState();
-    var title = cfg.getTitle ? cfg.getTitle() : (cfg.toolTitle || cfg.toolId) + " Run";
-    var verdict = cfg.getVerdict ? cfg.getVerdict() : "";
+  var currentUser = null;
+  var isSubdir = /\/(decks|memos)\//.test(window.location.pathname);
+  var prefix = isSubdir ? "../" : "";
+
+  // Inject persistent Workspace Account Pill into header (unless on /community which has its own)
+  async function mountAccountPill() {
+    if (document.getElementById("cm-user-badge") || document.getElementById("sense-account-pill")) return;
+    var bar = document.querySelector("header.sd-espresso-bar > div:last-child");
+    if (!bar) return;
+    var pill = document.createElement("a");
+    pill.id = "sense-account-pill";
+    pill.href = prefix + "BCI_COMMUNITY_HUB.html";
+    pill.className = "no-print";
+    pill.style.cssText = "display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 9px;border-radius:4px;border:1px solid rgba(227,185,143,0.45);background:rgba(251,247,240,0.08);color:#e3b98f;text-decoration:none;font-family:var(--font-mono,monospace);font-size:11px;font-weight:600;white-space:nowrap;";
+    pill.textContent = "Team Workspace";
+    bar.insertBefore(pill, bar.firstChild);
+
     try {
-      var r = await api("/api/v1/runs", {
-        method: "POST",
-        body: JSON.stringify({ tool_id: cfg.toolId, title: title, verdict: verdict, payload: payload, is_public: isPublic !== false })
-      });
-      if (r.status === 200 && r.data && r.data.ok && r.data.id) {
-        var url = window.location.origin + window.location.pathname + "?run=" + encodeURIComponent(r.data.id);
-        try { window.history.replaceState({}, "", "?run=" + encodeURIComponent(r.data.id)); } catch (_) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).catch(function () {});
-        }
-        var visLabel = r.data.is_public ? "Public Share Link" : "Private to " + r.data.org_name;
-        showToast("Saved (" + r.data.id + " · " + visLabel + ") — URL copied!");
-        return r.data;
+      var r = await api("/api/v1/auth/me", { method: "GET" });
+      if (r.status === 200 && r.data && r.data.user) {
+        currentUser = r.data.user;
+        pill.textContent = "● " + currentUser.name + " · " + currentUser.org_name;
+        pill.style.borderColor = "#9a4a22";
+        pill.style.color = "#fbf7f0";
       }
     } catch (_) {}
-    try {
-      var lid = "local_" + Date.now().toString(36);
-      localStorage.setItem("sense_run_" + lid, JSON.stringify({ id: lid, tool_id: cfg.toolId, title: title, verdict: verdict, payload: payload }));
-      showToast("Saved locally in browser (" + lid + ") · Start gateway for team share links.");
-    } catch (_) {
-      showToast("Could not save run.");
+  }
+
+  // Visual Coffee & Cream Save & Share Modal
+  function ensureSaveModal() {
+    var bg = document.getElementById("sense-save-modal");
+    if (bg) return bg;
+    var st = document.createElement("style");
+    st.textContent = [
+      ".ssave-bg{position:fixed;inset:0;z-index:1050;background:rgba(20,16,13,0.68);display:none;align-items:center;justify-content:center;padding:18px;}",
+      ".ssave-bg.is-open{display:flex;}",
+      ".ssave-box{width:min(480px,100%);background:var(--paper,#fbf7f0);color:var(--ink,#241c17);border:2px solid #9a4a22;border-top:5px solid #241c17;border-radius:8px;padding:20px 22px;box-shadow:0 24px 60px rgba(20,16,13,0.45);display:flex;flex-direction:column;gap:12px;}",
+      ".ssave-box input[type=text]{width:100%;padding:8px 10px;border-radius:4px;border:1.5px solid var(--control-border,#8f7d69);background:var(--field,#fff);color:var(--ink,#241c17);font-size:14px;}",
+      ".ssave-vis{display:grid;grid-template-columns:1fr 1fr;gap:8px;}",
+      ".ssave-opt{padding:9px 10px;border-radius:5px;border:1.5px solid var(--line-strong,#8f7d69);background:var(--sand,#ece4d5);cursor:pointer;font-size:12.5px;display:flex;flex-direction:column;gap:2px;}",
+      ".ssave-opt.is-picked{border-color:#9a4a22;background:#241c17;color:#fbf7f0;}",
+      ".ssave-btn{padding:8px 14px;border-radius:4px;border:1px solid #241c17;background:#241c17;color:#fbf7f0;font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;cursor:pointer;}",
+      ".ssave-btn--rust{background:#9a4a22;border-color:#9a4a22;}"
+    ].join("");
+    document.head.appendChild(st);
+
+    bg = document.createElement("div");
+    bg.id = "sense-save-modal";
+    bg.className = "ssave-bg no-print";
+    bg.innerHTML = '<div class="ssave-box" role="dialog" aria-modal="true" aria-label="Save and Share Workbench Run">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+      + '<strong style="font-family:var(--font-display,Georgia,serif);font-size:20px;">Save &amp; Share Run</strong>'
+      + '<button type="button" id="ssave-close" style="padding:4px 9px;border-radius:4px;border:1px solid var(--line-strong);background:var(--sand);color:var(--ink);font-family:var(--font-mono);font-size:11.5px;cursor:pointer;">Close</button>'
+      + '</div>'
+      + '<label style="font-family:var(--font-label);font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:4px;">Run Name<input id="ssave-title" type="text" placeholder="Example: 1024-ch 65nm Safe Envelope" /></label>'
+      + '<div><div style="font-family:var(--font-label);font-size:12.5px;font-weight:700;margin-bottom:5px;">Who Can Open This Link?</div>'
+      + '<div class="ssave-vis">'
+      + '<button type="button" class="ssave-opt is-picked" id="ssave-opt-pub" data-vis="public"><strong>Public Share Link</strong><span>Anyone with the URL can view</span></button>'
+      + '<button type="button" class="ssave-opt" id="ssave-opt-priv" data-vis="private"><strong>Private to My Org</strong><span>Locked to your signed-in team</span></button>'
+      + '</div></div>'
+      + '<div id="ssave-priv-note" style="display:none;font-size:12px;color:var(--rust);font-family:var(--font-mono);">Sign in on <a href="' + prefix + 'BCI_COMMUNITY_HUB.html">Community &amp; Workspaces</a> first to lock runs to your organization.</div>'
+      + '<div id="ssave-result" style="display:none;background:var(--sand);border:1.5px solid #9a4a22;border-radius:5px;padding:10px;font-size:12.5px;"></div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;">'
+      + '<button type="button" class="ssave-btn ssave-btn--rust" id="ssave-confirm">Save to Workspace</button>'
+      + '</div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener("click", function (e) { if (e.target === bg || (e.target && e.target.id === "ssave-close")) bg.classList.remove("is-open"); });
+    return bg;
+  }
+
+  function openSaveModal(cfg) {
+    var bg = ensureSaveModal();
+    var titleEl = document.getElementById("ssave-title");
+    var optPub = document.getElementById("ssave-opt-pub");
+    var optPriv = document.getElementById("ssave-opt-priv");
+    var noteEl = document.getElementById("ssave-priv-note");
+    var resEl = document.getElementById("ssave-result");
+    var confirmBtn = document.getElementById("ssave-confirm");
+
+    titleEl.value = cfg.getTitle ? cfg.getTitle() : (cfg.toolTitle || cfg.toolId) + " Run";
+    resEl.style.display = "none";
+    var isPublic = true;
+    function syncVis() {
+      optPub.classList.toggle("is-picked", isPublic);
+      optPriv.classList.toggle("is-picked", !isPublic);
+      noteEl.style.display = (!isPublic && !getToken()) ? "block" : "none";
     }
-    return null;
+    optPub.onclick = function () { isPublic = true; syncVis(); };
+    optPriv.onclick = function () { isPublic = false; syncVis(); };
+    syncVis();
+
+    confirmBtn.onclick = async function () {
+      var payload = cfg.getPayload ? cfg.getPayload() : captureFormState();
+      var title = titleEl.value.trim() || (cfg.toolTitle || cfg.toolId) + " Run";
+      var verdict = cfg.getVerdict ? cfg.getVerdict() : "";
+      try {
+        var r = await api("/api/v1/runs", {
+          method: "POST",
+          body: JSON.stringify({ tool_id: cfg.toolId, title: title, verdict: verdict, payload: payload, is_public: isPublic })
+        });
+        if (r.status === 200 && r.data && r.data.ok && r.data.id) {
+          var url = window.location.origin + window.location.pathname + "?run=" + encodeURIComponent(r.data.id);
+          try { window.history.replaceState({}, "", "?run=" + encodeURIComponent(r.data.id)); } catch (_) {}
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function () {});
+          resEl.style.display = "block";
+          resEl.innerHTML = '<strong>Saved (' + r.data.id + ') · ' + (r.data.is_public ? 'Public Link Copied' : 'Private to ' + r.data.org_name) + '</strong><br/>'
+            + '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;"><a href="' + prefix + 'BCI_COMMUNITY_HUB.html" style="color:var(--rust);font-weight:700;">Open in Team Workspace &rarr;</a></div>';
+          return;
+        }
+      } catch (_) {}
+      var lid = "local_" + Date.now().toString(36);
+      try { localStorage.setItem("sense_run_" + lid, JSON.stringify({ id: lid, tool_id: cfg.toolId, title: title, verdict: verdict, payload: payload })); } catch (_) {}
+      resEl.style.display = "block";
+      resEl.innerHTML = '<strong>Saved locally in browser (' + lid + ')</strong><br/>Start <code>python run_neuroforge.py</code> for live team share links.';
+    };
+
+    bg.classList.add("is-open");
+    setTimeout(function () { titleEl.focus(); }, 20);
   }
 
   async function hydrateFromQuery(cfg) {
@@ -113,12 +204,7 @@
     showToast: showToast,
     bindWorkbench: function (cfg) {
       var btn = cfg.buttonId ? document.getElementById(cfg.buttonId) : null;
-      if (btn) {
-        btn.addEventListener("click", function (ev) {
-          var makePrivate = ev.shiftKey && !!getToken();
-          saveWorkbenchRun(cfg, !makePrivate);
-        });
-      }
+      if (btn) btn.addEventListener("click", function () { openSaveModal(cfg); });
       hydrateFromQuery(cfg);
     },
     autoMountWorkbench: function (toolId, toolTitle) {
@@ -129,15 +215,14 @@
         btn.type = "button";
         btn.id = "sense-auto-save-btn";
         btn.textContent = "Save & Share Run";
-        btn.title = "Click to save & copy share link (Shift+Click to save Private to your signed-in organization)";
         btn.style.cssText = "display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:4px;border:1px solid #9a4a22;background:#9a4a22;color:#fbf6ee;font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;";
         bar.insertBefore(btn, bar.firstChild);
-        btn.addEventListener("click", function (ev) {
-          var makePrivate = ev.shiftKey && !!getToken();
-          saveWorkbenchRun(cfg, !makePrivate);
-        });
+        btn.addEventListener("click", function () { openSaveModal(cfg); });
       }
       hydrateFromQuery(cfg);
     }
   };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAccountPill);
+  else mountAccountPill();
 })();
