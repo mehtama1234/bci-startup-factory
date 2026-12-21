@@ -86,6 +86,19 @@ REPLACEMENTS: List[Tuple[str, str]] = [
     (r"\bbiphasic\b", "zero-balance two-way"),
     (r"\battenuation\b", "signal weakening"),
     (r"\bimpedance\b", "electrical resistance"),
+    # Compressed insider shorthand -> complete everyday phrases
+    (r"\bRefuse-to-Accept\b", "automatic government rejection"),
+    (r"\bRTA\b", "automatic government rejection"),
+    (r"\bQ-Sub\b", "early FDA feedback meeting"),
+    (r"\bPre-Sub\b", "early FDA feedback meeting"),
+    (r"\bDHF\b", "design safety record folder"),
+    (r"\bGLP\b", "certified lab safety"),
+    (r"\bCRO\b", "clinical trial contractor"),
+    (r"\bEFS\b", "early human safety study"),
+    (r"\bVAC\b", "hospital purchasing committee"),
+    (r"\bSOUP\b", "third-party software"),
+    (r"\bchip die area\b", "physical chip size"),
+    (r"\bdie area\b", "physical chip size"),
     # Remove any leftover clichés
     (r"\bparadigm shift\b", "major practical change"),
     (r"\bcutting-edge\b", "current"),
@@ -136,7 +149,13 @@ def scrub_markdown(raw: str) -> str:
 def main() -> int:
     html_targets = (
         sorted((ROOT / "docs" / "decks").glob("*.html"))
+        + sorted((ROOT / "docs" / "memos").glob("*.html"))
         + sorted((ROOT / "docs").glob("*WHITEPAPER*.html"))
+        + sorted(
+            p
+            for p in (ROOT / "docs").glob("BCI_*.html")
+            if p.name not in ("BCI_PLAIN_GLOSSARY.html", "BCI_DEVELOPER_MCP_CONSOLE.html")
+        )
     )
     md_targets = sorted(
         p

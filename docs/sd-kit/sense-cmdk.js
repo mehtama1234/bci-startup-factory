@@ -200,4 +200,55 @@
     else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); renderList(); }
     else if (e.key === "Enter" && filtered[activeIdx]) { e.preventDefault(); runItem(filtered[activeIdx]); }
   });
+
+  // Universal "New Here? 6 Plain Facts" Zero-Background Reader Drawer (available on every page)
+  var pStyle = document.createElement("style");
+  pStyle.textContent = [
+    ".scmd-primer-fab{position:fixed;right:152px;bottom:18px;z-index:90;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:#fbf7f0;color:#241c17;border:1.5px solid #9a4a22;font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(20,16,13,0.22);}",
+    ".scmd-primer-fab:hover{background:#241c17;color:#fbf7f0;}",
+    ".scmd-primer-bg{position:fixed;inset:0;z-index:1001;background:rgba(20,16,13,0.68);display:none;align-items:center;justify-content:center;padding:18px;}",
+    ".scmd-primer-bg.is-open{display:flex;}",
+    ".scmd-primer-box{width:min(760px,100%);max-height:86vh;overflow-y:auto;background:var(--paper,#fbf7f0);color:var(--ink,#241c17);border:2px solid #9a4a22;border-top:5px solid #241c17;border-radius:8px;padding:20px 22px;box-shadow:0 24px 60px rgba(20,16,13,0.45);}",
+    ".scmd-primer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 14px;}",
+    ".scmd-primer-card{background:var(--sand,#ece4d5);border:1px solid var(--line-strong,#c4b49d);border-left:3px solid #9a4a22;border-radius:5px;padding:10px 12px;font-size:13.5px;line-height:1.45;}",
+    ".scmd-primer-card strong{display:block;font-family:var(--font-label,sans-serif);font-size:13px;margin-bottom:3px;color:var(--ink,#241c17);}",
+    "@media(max-width:680px){.scmd-primer-grid{grid-template-columns:1fr;}.scmd-primer-fab{right:18px;bottom:58px;}}",
+    "@media print{.scmd-primer-fab,.scmd-primer-bg{display:none!important;}}"
+  ].join("");
+  document.head.appendChild(pStyle);
+
+  var pFab = document.createElement("button");
+  pFab.type = "button";
+  pFab.className = "scmd-primer-fab no-print";
+  pFab.id = "sense-primer-fab";
+  pFab.textContent = "New Here? 6 Plain Facts";
+  pFab.setAttribute("aria-label", "Open zero-background 6 plain facts guide");
+
+  var pBg = document.createElement("div");
+  pBg.className = "scmd-primer-bg no-print";
+  pBg.id = "sense-primer-modal";
+  pBg.innerHTML = '<div class="scmd-primer-box" role="dialog" aria-modal="true" aria-label="6 Plain Facts About Brain Devices">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">'
+    + '<strong style="font-family:var(--font-display,Georgia,serif);font-size:21px;">New to Brain Devices? The Only 6 Facts You Need</strong>'
+    + '<button type="button" id="sense-primer-close" style="padding:4px 10px;border-radius:4px;border:1px solid var(--line-strong);background:var(--sand);color:var(--ink);font-family:var(--font-mono);font-size:12px;cursor:pointer;">Close</button>'
+    + '</div>'
+    + '<p style="margin:0;font-size:14px;color:var(--muted);">No medical, biology, electronics, or finance background needed. Every page on this site builds on these 6 simple facts:</p>'
+    + '<div class="scmd-primer-grid">'
+    + '<div class="scmd-primer-card"><strong>1. Brain signals are very weak electricity</strong>Brain cells send tiny electric pulses about 20,000 times weaker than a single AA battery.</div>'
+    + '<div class="scmd-primer-card"><strong>2. Skull bone spreads those signals sideways</strong>Bone resists electricity ~80&times; more than fluid, so outside headbands only read a mixed average of millions of cells.</div>'
+    + '<div class="scmd-primer-card"><strong>3. Brain cells cannot handle more than +2 &deg;C of heat</strong>Normal body temperature is 37 &deg;C (98.6 &deg;F). A chip inside the head must use over 100&times; less power than a smartphone.</div>'
+    + '<div class="scmd-primer-card"><strong>4. Stiff wires rub soft pulsing brain tissue</strong>The brain moves slightly with every heartbeat; soft hair-thin threads or surface sheets avoid daily rubbing and scars.</div>'
+    + '<div class="scmd-primer-card"><strong>5. Government safety checks match patient risk</strong>Outside-the-head tools clear safety review in 1–2 years; permanent brain implants require 5–7 years of human trials.</div>'
+    + '<div class="scmd-primer-card"><strong>6. Hospitals only buy what insurance pays back</strong>Government insurance usually pays a fixed amount per surgery—if a new implant costs more, the hospital loses money.</div>'
+    + '</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:8px;">'
+    + '<a href="' + prefix + 'BCI_PLATFORM_SOLUTION.html" style="padding:7px 12px;border-radius:4px;background:#9a4a22;color:#fbf7f0;text-decoration:none;font-family:var(--font-label);font-size:13px;font-weight:700;">What Our Platform Does &rarr;</a>'
+    + '<a href="' + prefix + 'BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html" style="padding:7px 12px;border-radius:4px;background:#241c17;color:#fbf7f0;text-decoration:none;font-family:var(--font-label);font-size:13px;font-weight:700;">All 18 Rules &amp; 38 Companies &rarr;</a>'
+    + '<a href="' + prefix + 'BCI_FIRST_PRINCIPLES_COURSE.html" style="padding:7px 12px;border-radius:4px;border:1px solid var(--line-strong);background:var(--sand);color:var(--ink);text-decoration:none;font-family:var(--font-label);font-size:13px;font-weight:700;">Take the 8-Module Course &rarr;</a>'
+    + '</div></div>';
+
+  document.body.appendChild(pFab);
+  document.body.appendChild(pBg);
+  pFab.addEventListener("click", function () { pBg.classList.add("is-open"); });
+  pBg.addEventListener("click", function (e) { if (e.target === pBg || (e.target && e.target.id === "sense-primer-close")) pBg.classList.remove("is-open"); });
 })();

@@ -5,7 +5,7 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | # | Product | Port | Primary API | Pricing Tiers | Core Market |
 | :-: | :--- | :-: | :--- | :--- | :--- |
 | Hub | **NeuroForge Holdings Fleet Hub** | `8300` | `GET /api/fleet/catalog` · `POST /api/fleet/simulate-arr` | `$7,999` / `$24,999` mo | 20-Startup Holding-Co Command Center & ARR Simulator |
-| 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | US medical cybersecurity law Cyber RTA, ISO 10993 & eSTAR RegOps |
+| 1 | **NeuroReg Copilot** | `8301` | `POST /api/audit/bundle` | `$499` / `$1,999` mo | US medical cybersecurity law Cyber automatic government rejection, ISO 10993 & eSTAR RegOps |
 | 2 | **SignalQC Cloud** | `8302` | `POST /api/qc/analyze` | `$399` / `$1,499` mo | Clinical EEG/EDF QC, BIDS/NWB Drift & CNS Pharma CDx |
 | 3 | **NeuroVAC & Diligence Desk** | `8303` | `POST /api/diligence/evaluate` | `$599` / `$2,499` mo | Medtech VC FIH Risk, Hospital fixed Medicare surgery payment/extra Medicare hospital payment ROI & Runway |
 | 4 | **VenoLink Clinical Suite** | `8304` | `POST /api/venolink/verify` | `$999` / `$3,999` mo | Flagship Blood-vein Stent-16 Portal & Pre-human safety trial Kit |
@@ -33,7 +33,7 @@ Twenty zero-PyPI-dependency, multi-tenant, Stripe-ready neurotech SaaS products 
 | 26 | **NeuroXR Spatial AAC & VR Rehab** | `8326` | `POST /api/xr/verify` | `$699` / `$2,399` mo | IEEE 1789 AR-BCI, DMEPOS AAC & VR/FES Clinic Fleet |
 | 27 | **NeuroECAP Spinal & Sacral OS** | `8327` | `POST /api/ecap/verify` | `$899` / `$3,199` mo | Closed-Loop ECAP SCS & Sacral S3 Neuromodulation |
 | 28 | **NeuroMicro Microrobots & DBS OS** | `8328` | `POST /api/micro/verify` | `$1,199` / `$3,999` mo | CNS Magnetic Microrobots & Directional DBS Steering |
-| 29 | **NeuroScale GLP & Co-Design Studio** | `8329` | `POST /api/scale/codesign` | `$899` / `$2,999` mo | Large-Animal-to-Human Scaling & 5-Domain Co-Design |
+| 29 | **NeuroScale certified lab safety & Co-Design Studio** | `8329` | `POST /api/scale/codesign` | `$899` / `$2,999` mo | Large-Animal-to-Human Scaling & 5-Domain Co-Design |
 | 30 | **NeuroExit, Patent & EU MDR Desk** | `8330` | `POST /api/exit/audit` | `$999` / `$3,499` mo | USPTO Provisional Claims, EU MDR GSPR & M&A Readiness |
 | 31 | **NeuroBaro & Cardio-Autonomic OS** | `8331` | `POST /api/baro/verify` | `$899` / `$3,199` mo | Carotid Baroreflex & Vagus Cardio-Autonomic Pacing |
 | 32 | **NeuroCochlear & Cranial REN** | `8332` | `POST /api/cochlear/verify` | `$799` / `$2,799` mo | Cochlear Insertion Force & Cranial eTNS/REN |
