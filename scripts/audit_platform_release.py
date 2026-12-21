@@ -137,6 +137,18 @@ def main() -> int:
     link_report = _check_links_and_style(pages)
     cli_report = _check_cli()
 
+    bespoke_art = sorted(p.name for p in (DOCS_DIR / "sd-kit" / "illustrations").glob("*.jpg"))
+    missing_primer = [
+        str(p.relative_to(DOCS_DIR)).replace("\\", "/")
+        for p in pages
+        if "sense-cmdk.js" not in p.read_text(encoding="utf-8", errors="ignore")
+    ]
+    missing_meta = [
+        name
+        for name in FLAGSHIP_PAGES
+        if 'name="description"' not in (DOCS_DIR / name).read_text(encoding="utf-8", errors="ignore")
+    ]
+
     errors: List[str] = []
     if link_report["broken_links"]:
         errors.append(f"Broken links ({len(link_report['broken_links'])}): {link_report['broken_links'][:10]}")
@@ -144,6 +156,12 @@ def main() -> int:
         errors.append(f"Missing bci-sense-board.css: {link_report['missing_sense_css'][:10]}")
     if link_report["cliche_hits"]:
         errors.append(f"Banned clichés found: {link_report['cliche_hits'][:10]}")
+    if len(bespoke_art) < 7:
+        errors.append(f"Expected >= 7 bespoke 2.5D illustrations, found {len(bespoke_art)}")
+    if missing_primer:
+        errors.append(f"Pages missing universal zero-bg primer / Cmd+K ({len(missing_primer)}): {missing_primer[:8]}")
+    if missing_meta:
+        errors.append(f"Flagship pages missing meta description ({len(missing_meta)}): {missing_meta[:8]}")
 
     assert not errors, "Platform release audit FAILED:\n  - " + "\n  - ".join(errors)
 
@@ -151,8 +169,11 @@ def main() -> int:
         "status": "PASS",
         "flagship_hubs": len(FLAGSHIP_PAGES),
         "total_primary_pages_audited": link_report["pages_audited"],
+        "bespoke_2_5d_illustrations": len(bespoke_art),
         "broken_links": 0,
         "missing_sense_css": 0,
+        "missing_zero_bg_primer": 0,
+        "missing_meta_description": 0,
         "cliche_hits": 0,
         "cli_smoke_tests": cli_report,
     }
@@ -161,7 +182,7 @@ def main() -> int:
         encoding="utf-8",
     )
     print(json.dumps(cert, indent=2))
-    print(f"[PASS] Audited {link_report['pages_audited']} Sense.Silicon pages + 5 CLI commands: 0 broken links, 0 clichés, 100% CSS parity.")
+    print(f"[PASS] Audited {link_report['pages_audited']} Sense.Silicon pages + {len(cli_report)} CLI commands + {len(bespoke_art)} bespoke 2.5D artworks: 0 broken links, 0 clichés, 100% zero-bg primer & CSS parity.")
     return 0
 
 
