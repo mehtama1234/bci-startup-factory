@@ -1,21 +1,25 @@
 services:
   - type: web
-    name: neuroforge-bci-startup-factory
+    name: sense-silicon-bci-os
     runtime: docker
     plan: starter
-    healthCheckPath: /health
-    envVars:
-      - key: PORT
-        value: 8200
-      - key: SF_DATA_DIR
-        value: /data/neuroforge
-      - key: NEUROFORGE_AUTH_SECRET
-        generateValue: true
-      - key: NEUROFORGE_RATE_LIMIT_RPM
-        value: 600
-      - key: NEUROFORGE_CORS_ORIGINS
-        value: "*"
+    healthCheckPath: /api/v1/health
     disk:
-      name: neuroforge-data
-      mountPath: /data/neuroforge
-      sizeGB: 5
+      name: sense-silicon-sqlite
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NEUROFORGE_PLATFORM_DB
+        value: /data/bci_platform.db
+      - key: NEUROFORGE_RATE_LIMIT_RPM
+        value: "600"
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_PRO_TEAM
+        sync: false
+      - key: STRIPE_PRICE_ENTERPRISE
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: PILOT_NOTIFY_EMAIL
+        sync: false

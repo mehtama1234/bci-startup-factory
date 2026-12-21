@@ -620,6 +620,92 @@ def create_pilot_lead(name: str, email: str, org_name: str, plan_tier: str, use_
     return {"ok": True, "id": lid, "plan_tier": plan_tier}
 
 
+def list_org_members(user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in required."}
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, email, name, org_name, role, created_at FROM users WHERE org_name = ? ORDER BY created_at ASC",
+                (user["org_name"],),
+            ).fetchall()
+            return {"ok": True, "org_name": user["org_name"], "members": [dict(r) for r in rows]}
+        finally:
+            conn.close()
+
+
+def invite_org_member(user: Optional[Dict[str, Any]], invite_email: str, role: str = "engineer") -> Dict[str, Any]:
+    if not user:
+        return {"ok": False, "status": 401, "error": "Sign in required."}
+    em = (invite_email or "").strip().lower()
+    if not em or "@" not in em:
+        return {"ok": False, "status": 400, "error": "Please enter a valid teammate email."}
+    rl = (role or "engineer").strip()[:32]
+    init_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            _log_audit(conn, user["email"], user["org_name"], "org.invite", em, {"role": rl})
+            conn.commit()
+        finally:
+            conn.close()
+    mail_res = send_transactional_email(
+        em,
+        f"You're invited to {user['org_name']} on Sense.Silicon",
+        f"<p><strong>{user['name']}</strong> invited you to join <strong>{user['org_name']}</strong> as <code>{rl}</code> on Sense.Silicon.</p>",
+    )
+    return {"ok": True, "invited_email": em, "org_name": user["org_name"], "role": rl, "email_delivery": mail_res.get("mode", "unconfigured")}
+
+
+def bootstrap_demo_workspace() -> Dict[str, Any]:
+    """Idempotently create and sign into a realistic pre-populated investor/team Demo Workspace."""
+    init_db()
+    demo_email = "demo@apexneuro.io"
+    demo_pw = "SenseDemo2026!"
+    demo_org = "Apex Neuro Ventures"
+    auth = login_user(demo_email, demo_pw)
+    if not auth.get("ok"):
+        auth = register_user(demo_email, demo_pw, "Dr. Maya Patel", demo_org, "admin")
+    user = auth.get("user")
+    if not user:
+        return {"ok": False, "error": "Could not bootstrap demo workspace."}
+
+    existing = list_runs(limit=20, user=user, scope="org")
+    if len(existing) < 3:
+        save_run(
+            tool_id="silicon",
+            title="SpikeLink-1024 Safe 65 nm Implant Envelope",
+            verdict="HOLDING · 22.8 mW (<= 2.0 C)",
+            payload={"in-node": "65", "in-ch": "1024", "in-fs": "20", "in-bias": "9.0", "in-comp": True},
+            user=user,
+            is_public=True,
+        )
+        save_run(
+            tool_id="reimbursement",
+            title="Wave-1 Acute Hospital NTAP Margin Model",
+            verdict="POSITIVE MARGIN · +$4,820 / case",
+            payload={"in-set": "inpatient", "in-addon": "ntap", "in-asp": "36000", "in-ev": "rct"},
+            user=user,
+            is_public=True,
+        )
+        save_run(
+            tool_id="physics",
+            title="IC Private Diligence: 4-Law Thermal & 3T MRI Check",
+            verdict="SAFE · 1.42 C rise · 0.00 uC net",
+            payload={"in-mw": "28", "in-ua": "120", "in-us": "160", "in-diam": "200"},
+            user=user,
+            is_public=False,
+        )
+    return {
+        "ok": True,
+        "token": auth["token"],
+        "user": user,
+        "runs_seeded": max(3, len(existing)),
+    }
+
+
 def health_summary() -> Dict[str, Any]:
     init_db()
     with _DB_LOCK:

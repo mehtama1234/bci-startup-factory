@@ -1,24 +1,23 @@
-# Hardened Production Container for NeuroForge OS (Zero PyPI Runtime Dependencies)
-FROM python:3.12-slim
+FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8200 \
-    SF_DATA_DIR=/data/neuroforge \
-    NEUROFORGE_RATE_LIMIT_RPM=600 \
-    NEUROFORGE_CORS_ORIGINS=*
-
-RUN useradd --create-home --shell /bin/bash neuroforge \
-    && mkdir -p /app /data/neuroforge \
-    && chown -R neuroforge:neuroforge /app /data
+    PORT=8080 \
+    NEUROFORGE_PLATFORM_DB=/data/bci_platform.db
 
 WORKDIR /app
-COPY --chown=neuroforge:neuroforge . /app
 
-USER neuroforge
-EXPOSE 8200
+COPY . /app
+
+RUN mkdir -p /data && \
+    useradd --create-home --shell /bin/bash appuser && \
+    chown -R appuser:appuser /app /data
+
+USER appuser
+
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8200\")}/health', timeout=3)" || exit 1
+  CMD python -c "import urllib.request, os; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8080\")}/api/v1/health', timeout=4)"
 
-CMD ["python", "gateway.py"]
+CMD ["python", "run_neuroforge.py"]

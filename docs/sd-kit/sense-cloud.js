@@ -181,6 +181,49 @@
     setTimeout(function () { titleEl.focus(); }, 20);
   }
 
+  function mountSharedRunBanner(run, cfg) {
+    var existing = document.getElementById("sense-shared-run-banner");
+    if (existing) existing.remove();
+    var bar = document.createElement("div");
+    bar.id = "sense-shared-run-banner";
+    bar.className = "no-print";
+    bar.style.cssText = "background:#fbf7f0;color:#241c17;border-bottom:2px solid #9a4a22;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;box-shadow:0 4px 12px rgba(20,16,13,0.08);";
+    var visBadge = run.is_public === false
+      ? '<span style="background:#241c17;color:#e3b98f;padding:2px 7px;border-radius:3px;font-family:var(--font-mono,monospace);font-size:10.5px;font-weight:700;">PRIVATE ORG</span>'
+      : '<span style="background:#ece4d5;color:#241c17;border:1px solid #8f7d69;padding:2px 7px;border-radius:3px;font-family:var(--font-mono,monospace);font-size:10.5px;font-weight:700;">PUBLIC SNAPSHOT</span>';
+    bar.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+      + visBadge
+      + '<strong>Viewing Saved Run: ' + String(run.title || run.id).replace(/[&<>"]/g, "") + '</strong>'
+      + '<span style="color:#5c4d41;font-family:var(--font-mono,monospace);font-size:11.5px;">by ' + String(run.org_name || "Community").replace(/[&<>"]/g, "") + ' &middot; ID: ' + String(run.id).replace(/[&<>"]/g, "") + '</span>'
+      + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<button type="button" id="sense-fork-run-btn" style="padding:5px 11px;border-radius:4px;border:1px solid #9a4a22;background:#9a4a22;color:#fbf7f0;font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:700;cursor:pointer;">Fork to My Workspace</button>'
+      + '<button type="button" id="sense-copy-run-btn" style="padding:5px 11px;border-radius:4px;border:1px solid #241c17;background:#ece4d5;color:#241c17;font-family:var(--font-mono,monospace);font-size:11.5px;font-weight:700;cursor:pointer;">Copy Link</button>'
+      + '</div>';
+    var hdr = document.querySelector("header.sd-espresso-bar") || document.querySelector("header");
+    if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+    else document.body.insertBefore(bar, document.body.firstChild);
+
+    var forkBtn = document.getElementById("sense-fork-run-btn");
+    if (forkBtn) {
+      forkBtn.addEventListener("click", function () {
+        var forkCfg = Object.assign({}, cfg, {
+          getTitle: function () { return "Fork of " + (run.title || run.id); }
+        });
+        openSaveModal(forkCfg);
+      });
+    }
+    var copyBtn = document.getElementById("sense-copy-run-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).catch(function () {});
+        }
+        showToast("Shareable run link copied to clipboard.");
+      });
+    }
+  }
+
   async function hydrateFromQuery(cfg) {
     var params = new URLSearchParams(window.location.search);
     var rid = params.get("run");
@@ -190,6 +233,7 @@
       if (r.status === 200 && r.data && r.data.ok && r.data.run && r.data.run.payload) {
         if (cfg.applyPayload) cfg.applyPayload(r.data.run.payload);
         else applyFormState(r.data.run.payload);
+        mountSharedRunBanner(r.data.run, cfg);
         showToast("Loaded shared run: " + r.data.run.title + " (" + rid + ")");
       } else if (r.status === 403) {
         showToast("Private run: sign in with the owning organization on /community to view.");

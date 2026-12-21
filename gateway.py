@@ -529,8 +529,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
         def _write_cors_headers(self) -> None:
             self.send_header("Access-Control-Allow-Origin", cors_origin)
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key, X-Tenant-Id, X-Actor, X-Role")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key, X-Session-Token, X-Tenant-Id, X-Actor, X-Role")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 
         def _send_json(self, status: int, data: Any, extra_headers: Dict[str, str] | None = None) -> None:
             if status >= 400:
@@ -586,8 +590,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
-            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/")):
+            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /health)
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -620,6 +624,20 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 if method == "GET" and path == "/api/v1/auth/me":
                     u = _pstore.get_session_user(tok)
                     self._send_json(200, {"ok": bool(u), "user": u})
+                    return
+                if method == "POST" and path == "/api/v1/demo/bootstrap":
+                    res = _pstore.bootstrap_demo_workspace()
+                    self._send_json(200 if res.get("ok") else 500, res)
+                    return
+                if method == "GET" and path == "/api/v1/org/members":
+                    u = _pstore.get_session_user(tok)
+                    res = _pstore.list_org_members(u)
+                    self._send_json(200 if res.get("ok") else res.get("status", 401), res)
+                    return
+                if method == "POST" and path == "/api/v1/org/invite":
+                    u = _pstore.get_session_user(tok)
+                    res = _pstore.invite_org_member(u, body_dict.get("email", ""), body_dict.get("role", "engineer"))
+                    self._send_json(200 if res.get("ok") else res.get("status", 400), res)
                     return
                 if method == "GET" and path == "/api/v1/runs":
                     u = _pstore.get_session_user(tok)
