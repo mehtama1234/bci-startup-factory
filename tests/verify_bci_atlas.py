@@ -1132,9 +1132,11 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                     page_h.locator('[data-wb-layer="cortex"]').click()
                     page_h.locator("#wb-power").fill("76")
                     page_h.locator("#wb-power").dispatch_event("input")
-                    # The landing page says this in plain words ("Over limit"); older builds said "CONFLICT".
+                    # The landing page marks the over-limit state with data-state="over" and plain words;
+                    # older builds printed "CONFLICT".
                     wb_txt = page_h.locator("#wb-output").text_content() or ""
-                    if "Over limit" not in wb_txt and "CONFLICT" not in wb_txt:
+                    wb_state = page_h.locator("#wb-output").get_attribute("data-state") or ""
+                    if wb_state != "over" and "CONFLICT" not in wb_txt:
                         failures.append("/home heat check did not show the 2.0 C over-limit state at 76 mW")
                     # Live 38-startup search check
                     page_h.locator("#ns-search").fill("SpikeLink")

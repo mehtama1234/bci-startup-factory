@@ -67,10 +67,10 @@ def depths():
 
     S.callout((0, D * .6, za + .2), -70, 0, "A", "Scalp", "no surgery", side="left")
     S.callout((0, D * .6, zk + .45), -70, 0, "B", "Skull", "sound through bone", side="left")
-    S.callout((0, 3.4, zv + .5), -70, 0, "C", "Blood vein", "through a vessel", side="left")
+    S.callout((0, 3.4, zv + .5), -70, 0, "C", "Blood vein", "a sensor inside it", side="left")
     S.callout((1.6, 5.2, zs + .3), -90, 0, "D", "Brain surface", "a thin sheet", state="focus", side="left")
     S.callout((0, D * .6, zt + .8), -70, 0, "E", "Brain tissue", "hair-thin wires", side="left")
-    S.callout((W + 6.0, 2.5, z0 + 1.5), 40, 30, "F", "Our 15 ideas in people", "not tested", state="notrun", side="below")
+    S.callout((W + 6.0, 2.5, z0 + 1.5), 40, 30, "F", "Not a place: our 15 ideas", "not tested in people", state="notrun", side="below")
     return S
 
 
