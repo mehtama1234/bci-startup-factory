@@ -102,14 +102,14 @@
     powerVal.textContent = mw + " milliwatts";
     var lo = dt * 0.6, hi = dt * 1.4;
     var cross = lo <= 2 && hi > 2;
-    var verdict = cross ? (over ? "Estimate: probably over the 2 °C line" : "Estimate: probably under the 2 °C line") : over ? "Estimate: over the 2 °C line" : "Estimate: under the 2 °C line";
-    var strict = lo > 1 ? " All of the range is over the stricter 1 °C line some brain studies use." : hi > 1 ? " It could go over the stricter 1 °C line some brain studies use." : " It stays under the stricter 1 °C line some brain studies use too.";
+    var verdict = cross ? (over ? "Estimate: the middle is over the 2 °C limit" : "Estimate: the middle is under the 2 °C limit") : over ? "Estimate: over the 2 °C limit" : "Estimate: under the 2 °C limit";
+    var strict = lo > 1 ? " All of the range is over the stricter 1 °C limit some brain studies use." : hi > 1 ? " It could go over the stricter 1 °C limit some brain studies use." : " It stays under the stricter 1 °C limit some brain studies use too.";
     out.setAttribute("data-state", over ? "over" : "ok");
     out.innerHTML = '<p class="lp-out__k">Our rough estimate: ' + esc(active.name).toLowerCase() + " at " + mw + " milliwatts</p>"
       + '<div class="lp-out__head"><span class="lp-out__dt">' + lo.toFixed(1) + " to " + hi.toFixed(1) + "\u00a0°C warmer</span>"
       + '<span class="hk-flag lp-verdict">' + verdict + "</span></div>"
       + '<p class="lp-out__say">This is our own rough rule, not a test. The middle of the range is about ' + dt.toFixed(1) + "\u00a0°C."
-        + (cross ? (over ? " The low end of the range is under the line." : " The high end of the range is over the line.") : over ? " A real device would need less power." : "") + strict
+        + (cross ? (over ? " The low end of the range is under the limit." : " The high end of the range is over the limit.") : over ? " A real device would need less power." : "") + strict
         + (active.id === "scalp" ? " Scalp devices are not put inside the body, so the line is only for comparison." : active.id === "skull" ? " Sound warms tissue in another way, so this row is only a loose guide." : "")
         + " Only tests on a real device can show if it is safe.</p>"
       + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(1) + " °C for every 10 milliwatts. How far off it could be is also our guess: up to 40 percent either way. The rule is ours, not from a published study. It leaves out the device's size and how long it is switched on."

@@ -23,7 +23,7 @@ LABELS = tuple(x.strip() for x in (ROOT / "house" / "bci-labels.txt").read_text(
 TOOLS = [
     ("learn", "BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html", "The basics in one list", "Six plain facts, the main laws devices must follow, and all 23 companies and 15 ideas."),
     ("learn", "BCI_FIRST_PRINCIPLES_COURSE.html", "Brain devices from scratch", "An eight-part course with drawings and short quizzes. No background needed."),
-    ("learn", "BCI_ATLAS_WHITEPAPER.html", "The full written report", "Every place in the head, every test in people and the hospital costs, to read or print."),
+    ("learn", "BCI_ATLAS_WHITEPAPER.html", "The full written report", "Every place in the head, every test in people we track and the hospital costs, to read or print."),
     ("learn", "BCI_FIRST_PRINCIPLES_WHITEPAPER.html", "What limits brain devices: a report", "Heat, how clearly a device reads the brain, surgery and money."),
     ("learn", "decks/conference-big-picture-deck.html", "The conference talk", "A slide show for a room, with notes for the speaker."),
     ("learn", "BCI_PLATFORM_SOLUTION.html", "The four-step tour", "What each part of the site is for, in four short steps."),
@@ -45,7 +45,7 @@ TOOLS = [
     ("dealroom", "BCI_MA_EXIT_MATCHMAKER.html", "Who might want each idea", "Our guess at which large device makers might want each idea. A planning example, not an offer."),
     ("dealroom", "BCI_90DAY_LAUNCH_PLANNER.html", "A new company's first three months", "A plan for the first three months, with the delays most likely to push it back."),
     ("enterprise", "BCI_COMMUNITY_HUB.html", "Team workspaces", "Save your results, share them by link and see what your team changed."),
-    ("enterprise", "BCI_PRICING_PILOT.html", "Prices and free trial", "Plans, a free trial of this site, and how much money we are asking investors for."),
+    ("enterprise", "BCI_PRICING_PILOT.html", "Prices and free trial", "Prices, a free trial of this site, and how much money we are asking investors for."),
     ("enterprise", "BCI_DEVELOPER_MCP_CONSOLE.html", "Use our data in your own programs", "For programmers: connect your own software to our data, and check nobody changed it."),
 ]
 GROUP = {"learn": "Learn", "labs": "Try it", "dealroom": "Companies and money", "enterprise": "For teams"}

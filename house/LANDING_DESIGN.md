@@ -69,11 +69,21 @@ and (for the journalist) the data files. They had no notes and had not seen earl
 | 5 | 7 | 7.5 | 7 | Heat result framed as "our rough sum", not a pass; unsourced time and payment rows removed; peer line no longer implies approval |
 | 6 | 7 | 8 | 7 | Trial count no longer says "all run by companies" (four are university or hospital trials); patents "not legal advice"; heat shown as a range; counts strip gets its Public record label |
 | 7 | 7 | 7.5 | 7.5 | Verdict follows the range ("Over limit at the middle figure" when the range crosses the line); heading "How warm might it get?"; default first steps in the start panel; verdict badge no longer overflows |
+| 8 | 8 | 8 | 8 | Trial wording fixed (some trials are run by universities); counts strip labelled Public record; header tour button removed |
+| 9 | 8 | 8 | 7 | Founder link keeps "Knowledge Graph" as a sub-label; peer statuses checked against the data |
+| 10 | 8 | 8 | 8 | Vein row wording; side buttons removed |
+| 11 | 8 | 8.5 | 8 | Heat result shows one range; one word for the threshold; FDA spelled out in the box |
+| 12 | 8 | 8 | 8 | Meta description stops counting our ideas as companies; blood-flow note no longer contradicts itself; "allowed for sale" for FDA status |
+| 13 | 8 | 8 | 7.5 | Headline shows the range, not a one-decimal figure; caption says some devices sit outside the five places |
+| 14 | 7 | 8 | 8 | Ghost box F removed from the drawing (four rounds read it as a sixth place); the gap stays in the hatched count cell; verdict says "either side" when the range crosses |
+| 15 | 7 | 8 | 8 | One start point: the tour button under the intro; side card is the role picker only; our ideas no longer listed beside real companies' FDA status |
+| 16 | 7 | 8 | 8 | "Tests in people we track, tied to the 23 real companies"; "the middle is over/under the 2 °C limit"; spine example removed |
 
-**Result: the bar was not met.** After seven rounds the scores sat at 7 to 8, under the 9 the method asks for. The page is
-not called done by this method. What readers still raised in round 7: too many first steps; the site's purpose (studio,
-product or explainer) is unclear; idea names ending in "OS" or "Studio" read as products; the heat check text is long;
-"MRI", "EEG" and "ICU" go unexplained in a few rows.
+**Result after 16 rounds: the bar was not met.** Scores settled at 7 to 8 (engineer / plain-language / journalist; every
+reader was a fresh AI agent, not a person). Late findings mostly flip earlier fixes ("line" then "limit", "sealed" then
+"closed") or ask for structural changes: one first step instead of five, the heat check in the main column, a page that is
+only a guide. Those clash with the elements the tests and the brief require on the home page (role picker, search, heat
+check, tool grid, saved-work pill). Further gains need an owner decision on that structure, not more wording passes.
 
 ## Privacy and claims review
 

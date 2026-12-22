@@ -224,4 +224,4 @@ Rust marks only the one thing in focus. `docs/ux-kit/` holds the gateway chrome 
 - Guards: `python3 -I house/guards/<name>_guard.py docs/index.html` for h1, words, token, type, terms (`--terms`), one_label (`--labels`);
   browser guards take the served URL (run the gateway, then `http://127.0.0.1:<port>/home`) with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 - Design record and reader scores: `house/LANDING_DESIGN.md`.
-- The heat check says "Over limit" (the atlas test accepts that or the older "CONFLICT").
+- The heat check marks the over state with `data-state="over"` on `#wb-output`; the atlas test checks that (or the older "CONFLICT" text).
