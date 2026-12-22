@@ -33,7 +33,7 @@ def case_flow():
     S.line((3.0, .9, z0 + .4), (5.0, .9, z0 + .4), "ln", key=2.6)
     S.line((2.8, 3.8, z0 + .4), (5.0, 3.8, z0 + .4), "ln", key=2.7)
 
-    # C: the implant check, four preset limits drawn as four slots
+    # C: the implant check, four limits drawn as four slots (two typed in, two preset)
     S.sub("implant check")
     S.shadow(5.0, 0, 3.0, 1.8, .7, .7)
     S.box(5.0, 0, z0, 3.0, 1.8, 1.0, key=3)
@@ -67,7 +67,7 @@ def case_flow():
 
     S.callout((1.0, .9, z0 + .6), -50, 40, "A", "Removed implant", "one test number and one date count", side="left")
     S.callout((.4, 3.8, z0 + 2.2), -40, -40, "B", "Field problem", "how bad, how likely, how many", side="left")
-    S.callout((6.5, 0, z0 + 1.0), 30, -70, "C", "Implant check", "four preset limits", side="above")
+    S.callout((6.5, 0, z0 + 1.0), 30, -70, "C", "Implant check", "four limits; you type two", side="above")
     S.callout((7.5, 4.7, z0 + 1.1), 50, 60, "D", "Our guess at the recall class", "the FDA makes the real call", side="below")
     S.callout((11.1, 2.3, z0 + 1.0), 60, -60, "E", "One answer", "clear, or hold", state="focus", side="above")
     S.callout((14.9, 3.2, z0 + .7), 30, 50, "F", "Saved record", "with a receipt code", side="below", phone=False)
@@ -77,7 +77,7 @@ def case_flow():
 
 TITLE = ("How one case flows through NeuroForensics CAPA: a removed implant and a field problem, an implant check, "
          "a guess at the recall class, one answer, a saved record, and a regulator report the tool does not send")
-CAPTION = "A to F follow one case. E is in colour because both checks must pass. G is a gap: your team files any report."
+CAPTION = "A to F follow one case. E is in colour because it is the one answer; it says clear only if both checks pass. G is a gap: your team files any report."
 
 if __name__ == "__main__":
     print(case_flow().figure(TITLE, "Teaching picture", 1, CAPTION))

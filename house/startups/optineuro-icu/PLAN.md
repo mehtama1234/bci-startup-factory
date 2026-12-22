@@ -7,7 +7,7 @@ Every figure below carries one evidence label:
 
 - **Public record**: from a public source, such as the public US list of tests in people.
 - **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: an example number for planning, not a sale, a price list or a measured result.
+- **Teaching picture**: an example number or drawing for teaching, not a sale, a price list or a measured result.
 
 Facts come only from our data files (`docs/atlas_data/*.json`), the idea's memo (`docs/memos/optineuro-icu.html`) and
 its slide show (`docs/decks/optineuro-icu.html`). Anything else is marked "not known yet".
@@ -19,7 +19,7 @@ brain blood oxygen at the bedside, without surgery.
 
 The method is time-domain functional near-infrared spectroscopy (TD-fNIRS). In plain words: it times each pulse of
 near-infrared light, the kind just past red that the eye cannot see. Light that comes back late has travelled deeper,
-so it carries news from the brain rather than the scalp.
+so it is more likely to carry news from the brain than from the scalp.
 
 ## 2. Who it is for, and the problem
 
@@ -31,9 +31,10 @@ when something is wrong.
 **Buyers.** Neuro intensive care directors and hospital value analysis committees. A value analysis committee is the
 hospital group that decides which products the hospital buys.
 
-**The problem.** These patients can suffer silent drops in brain blood flow. Our data says today's options need a hole
+**The problem.** These patients can suffer silent drops in brain blood flow. Our data says some of today's options need a hole
 drilled in the skull for a probe, or a trip to a scanner. Moving an unstable patient to a scanner carries its own risk.
 Brain oxygen monitors that use light already exist, and our notes name them as the nearest kind of device (section 6).
+No single device has been chosen or checked.
 Whether this cap would do better than them is not known yet.
 
 **Why it is hard.** Near-infrared light scatters heavily in hair and bone. To separate brain blood flow from scalp blood
@@ -51,10 +52,11 @@ flow, the system must time light in picoseconds. A picosecond is a millionth of 
 
 **Software.**
 
-- A signal quality check that hides any reading it cannot trust, rather than showing a wrong number.
+- A signal quality check that shows a striped gap with the words "No reading" in place of any reading it cannot trust.
 - A brain oxygen trend for each side of the head, over hours.
 - An alert when the trend drops.
-- An automatic report for the hospital that estimates cost savings. The method behind this report is not known yet.
+- Later, not in the first version: an automatic report for the hospital that estimates cost savings. It stays out
+  until its method has been checked (section 5).
 
 **How it is used.** A nurse places the cap at the bedside. The monitor checks contact and light safety. The care team
 then watches the trend during the stay. The cap is thrown away when the stay ends.
@@ -79,7 +81,10 @@ Numbers marked "placeholder" are choices for the first paper prototype. The real
 Three rules hold for every screen:
 
 1. **One action per screen.** The action is a single large button with a verb on it, such as "Start the light".
-   There is one stated exception: the Skin check asks a yes-or-no question, so it has two buttons, spaced far apart.
+   There are two stated exceptions. The Skin check asks a yes-or-no question, so it has two buttons, spaced far apart.
+   The Watching screen holds three buttons: "Mark an event", "Pause for scan or move" and "End of stay".
+   Steps 2 to 4 and the End of stay screen also carry "Wrong patient? Stop the light and unlink this cap" (see 4.6).
+   The doctor's Alert detail has one button, "Acknowledge"; it then opens a short note for the action taken.
 2. **Check the patient, not the screen.** Every alert says to look at the patient first. The cap adds to usual checks;
    it never replaces them.
 3. **Never show a guess.** A reading the system cannot trust shows as a striped gap with the words "No reading". It
@@ -90,11 +95,24 @@ the line reads: "Striped gaps mean no reading we can trust."
 
 **How the cap knows its patient.** At Step 1 the cap is linked to one patient. A "used" cap is one already linked to a
 different patient, or one whose stay was ended with "Save, then remove and throw away the cap". The same patient can
-wear the same cap again after a scan or a skin check.
+wear the same cap again after a scan or a skin check. A cap linked to the wrong patient by mistake can be unlinked
+(see 4.6, "Wrong patient confirmed").
 
 **What the y-axis shows.** Not known yet. For the prototype, the line shows change from the patient's own starting
 level, as a percentage. A drop is written as "Down 15% from the starting level, for 12 minutes". The starting level is
 the first 30 minutes of good reading (placeholder). There is no absolute oxygen number on screen.
+
+**While the starting level is being set.** The Watching screen shows the line in grey, with no percentages. A banner
+reads "Setting the starting level: no alerts yet, 18 minutes left". The banner counts down from 30 minutes; this example
+shows 18 left. No brain oxygen drop alert can fire in this time. Safety alerts
+still work, such as "Light paused: the cap lifted from the skin." Usual bedside checks carry on. Gaps do not count
+toward the 30 minutes, so the countdown waits during a gap.
+
+**After a break.** After a pause, a skin-check removal or "Patient is back", the starting level stays the same. It does
+not reset when the same cap is refitted, so a real drop during the break is not hidden. Drop alerts stay on. Whether
+refitting the cap shifts the reading is not known yet. A bench test would refit one cap on a head-like model 20 times
+and compare the readings (placeholder count). A new cap on the
+same patient starts a new starting level, with the banner above.
 
 ### 4.1 Bedside nurse
 
@@ -114,6 +132,8 @@ mode: no light, no patient record". A nurse can finish it in one sitting. How lo
 - **Step 1, wristband scan.** The monitor would have a wristband reader (planned). If the wristband does not match the
   record, the screen says "Wristband does not match this patient. Check the wristband, then scan again." Nothing starts.
   If there is no wristband or no link, the nurse types the patient number (see 4.6).
+- **Wrong patient confirmed by mistake.** Steps 2 to 4 and the End of stay screen carry a second, smaller button:
+  "Wrong patient? Stop the light and unlink this cap". What happens next is in the 4.6 table.
 - **Step 3, the rule for "Weak".** Any "No contact" blocks Step 4. One weak sensor may go on: the button then reads
   "Go on with sensor 3 weak", and that sensor's part shows a striped gap. Two or more weak sensors: only "Check again".
 - **Each sensor's number** is printed large on the cap itself, so at 3 a.m. a nurse can find sensor 3 without counting.
@@ -123,7 +143,7 @@ mode: no light, no patient record". A nurse can finish it in one sitting. How lo
 | Step | Screen | What it shows | The one action |
 | --- | --- | --- | --- |
 | 1 | Shift check | Contact for each sensor, hours of good reading, and any gaps with their reasons | Tap your badge, then press "Checked" |
-| 2 | Skin check reminder | "Lift the cap edge and check the skin, including the back of the head." Shown at a set interval | Press "Skin is fine", or "Skin problem: remove cap" (the stated exception) |
+| 2 | Skin check reminder | "Lift the cap edge and check the skin, including the back of the head." Shown at a set interval | Press "Skin is fine", or "Skin problem: remove cap" (a stated exception) |
 | 3 | Watching | As above | Mark events as they happen |
 
 The skin check matters because a sedated patient cannot say the cap hurts. The back of the head is where the patient
@@ -145,6 +165,7 @@ nurse at the bed.
 - **If the drop is still there**, the alert sounds again after 15 minutes (placeholder; the unit would set this).
 - **If no one presses it** within 5 minutes (placeholder; the unit sets this), the alert passes to the doctor. The bedside
   screen then says "No one answered this alert. Sent to the doctor at 03:20." The sound keeps playing at the bed.
+  How the alert reaches a doctor away from the desk (pager, hospital alarm system) is not known yet.
 
 **Handover between people.**
 
@@ -191,6 +212,7 @@ The patient never has to do anything. Most will be too ill to take part in choic
 - The bedside card has a line for the nurse or family to read aloud: "This cap uses light to watch your brain. It should
   not hurt. Tell us if it does."
 - If the cap lifts, the light stops by itself. The screen says "Light paused: the cap lifted from the skin."
+- The light never restarts by itself. The two low notes repeat until it does (see 4.6).
 - The nurse refits the same cap through "Patient is back". Whether an awake patient will keep the cap on is not known yet.
 
 The leaflet must say the cap is one tool among many, not a promise of a better outcome. Families do not see the trend
@@ -224,12 +246,15 @@ How the monitor links to patient records is not known yet.
 | Weak contact | "Sensor 3 is not touching the skin. Move hair aside and press gently." | That part shows a striped gap |
 | Several weak sensors | "Sensors 2, 3 and 6 are weak. Check the cap fits, then press Check again." | Those parts show gaps; a side with no trusted sensor shows "No reading" |
 | Light cannot start | "Light cannot start: sensor 5 has no contact." | Light stays off |
-| Cap lifted | "Light paused: the cap lifted from the skin." | Light stays off until contact returns |
+| Cap lifted | "Light paused: the cap lifted from the skin." | Light stays off. It never restarts by itself; only "Patient is back" starts it again |
 | Cable unplugged from the cap | "Cable unplugged from the cap. Plug it back in, then press Check again." | Light off; gap labelled "Cable unplugged" |
 | Reading not trusted | "No reading: signal not clear" | Striped gap; never a zero or a guess |
 | Brain oxygen drop | "Left side brain oxygen has dropped. Check the patient first, then the cap." | Usual neuro checks; alert goes to the doctor if not acknowledged |
 | Alert not acknowledged | "No one answered this alert. Sent to the doctor at 03:20." | Sound keeps playing at the bed; alert tops the Ward view |
 | Patient not found | "Patient not found. Type the patient number, or ask the ward clerk." | Nothing starts until the patient is confirmed |
+| Typed number also not found | "Number not found. Check it against the wristband. If it is right, ask the ward clerk for a temporary patient number." | Nothing starts. The ward clerk gives the temporary number hospitals use for unregistered patients; the nurse types it |
+| No record link at start | "Patient record link is down. Type the patient number from the wristband twice to confirm it." | Monitoring can start. Readings stay on this monitor and are matched to the record when the link returns |
+| Wrong patient confirmed | After "Wrong patient? Stop the light and unlink this cap": "Cap unlinked. Readings so far were not saved to any record." | Light stops. Readings so far go to neither patient's record; they stay on the monitor for a safety review (how long is not known yet). If "Cap is on" was never pressed, the same cap can be linked to the right patient. Once a cap has been on a head, it cannot be relinked: "Throw this cap away and fit a new one." |
 | Wristband does not match | "Wristband does not match this patient. Check the wristband, then scan again." | Nothing starts |
 | Used cap | "This cap belongs to another patient or a finished stay. Fit a new cap." | Light will not start |
 | Patient record link down | "Patient record link is down. Readings stay on this monitor for now." | Watching carries on; saving to the record waits |
@@ -238,13 +263,15 @@ How the monitor links to patient records is not known yet.
 
 The drop wording is a draft. What counts as a drop, and how large, is not known yet.
 
+How the alert reaches a doctor away from the desk (pager, hospital alarm system) is not known yet.
+
 **Each sound, and what it means (draft).** These sounds would follow the medical alarm standard (IEC 60601-1-8, the
 rules for alarm sounds on medical equipment). The bedside card lists the same three.
 
 | Sound | When | Words on screen | Stops when |
 | --- | --- | --- | --- |
 | Alert: a three-note rising tone, repeating | Brain oxygen drop | "Left side brain oxygen has dropped..." | A nurse presses "I have checked the patient" |
-| Light paused: two low notes, once | Cap lifted, cable unplugged, or Pause pressed | "Light paused: ..." | Plays once only |
+| Light paused: two low notes | Cap lifted, cable unplugged, or Pause pressed | "Light paused: ..." | Plays once after Pause. Repeats every 5 minutes (placeholder) after a lifted cap or cable, until the light restarts |
 | Skin check due: one soft note, every 5 minutes (placeholder) | The skin check interval has passed | "Lift the cap edge and check the skin..." | A nurse answers the Skin check |
 
 **Alert volume.** The unit sets it at the monitor or the central desk, not the nurse at the bed. The speaker faces
@@ -314,7 +341,8 @@ None of these tests needs the real cap or a patient. All can run before the firs
 
 ## 6. Path to approval, in plain words
 
-Our data aims at the US regulator (FDA) as a moderate-risk device, called Class II. Two routes are possible:
+We expect, but have not confirmed, that the US regulator (FDA) would treat it as a moderate-risk device, called Class
+II. Two routes are possible:
 
 - **510(k):** show the US regulator (FDA) that the device is as safe and works as well as one already allowed for sale.
   Our notes point to brain oxygen monitors that use light as the nearest kind of device. No single device has been
@@ -345,7 +373,9 @@ this as the main barrier to getting paid.
 - Laser safety limits from the US laser standard are built into the model. **Our calculation.**
 - A real company, Kernel, sells timed-light headsets for research, not for diagnosis. **Public record.**
 - A real company, Ceribell, makes a quick intensive care brainwave (EEG) system. It is allowed for sale by the US
-  regulator (FDA) through several 510(k) clearances. **Public record.**
+  regulator (FDA) through several 510(k) clearances: K241589, K251936 and K261101 in the FDA's public 510(k) database
+  (https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241589).
+  **Public record.**
 - Ceribell's multi-centre intensive care study, NCT03534258 on the public US list of tests in people, is marked
   completed. It tests a brainwave device, not a light cap, and is not our study. **Public record.**
 - Our data links three research items, one paper and two conference sessions, and all are lab work only. **Public
@@ -374,8 +404,9 @@ this as the main barrier to getting paid.
 
 **A real figure that is not ours:**
 
-- Ceribell's extra Medicare payment for new technology is up to $2,171 per case, from 1 October 2026. **Public
-  record.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
+- Ceribell's extra Medicare payment for new technology is up to $2,171 per case, from 1 October 2026. Source: the
+  Medicare agency's (CMS, Centers for Medicare & Medicaid Services) public page on new technology add-on payments for
+  hospital stays. **Public record.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
 
 ## 8. Top risks, and a cheap first test for each
 

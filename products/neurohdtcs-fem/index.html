@@ -19,7 +19,7 @@
     html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; } .skip:focus { left:8px; top:8px; background:var(--paper); color:var(--ink); padding:12px; min-height:44px; z-index:50; }
+    .skip { position:absolute; left:-9999px; } .skip:focus { display:inline-block; left:8px; top:8px; background:var(--paper); color:var(--ink); padding:12px; min-height:44px; z-index:50; }
     .bar { background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 16px; flex-wrap:wrap; }
     .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
     .bar .tools { display:flex; gap:6px; }
@@ -89,7 +89,7 @@
 <main id="main">
   <section aria-labelledby="title">
     <span class="tag">Prototype · not for clinical use</span>
-    <h1 id="title">Check two numbers in an HD-tDCS plan against fixed safety rules (prototype)</h1>
+    <h1 id="title">Check two numbers in an HD-tDCS plan against fixed rules (prototype)</h1>
     <p class="lead">For research teams who plan HD-tDCS sessions. HD-tDCS means high-definition transcranial direct current stimulation: weak current through many small scalp electrodes.</p>
     <p class="muted">You enter a target field strength and the extra operating-room minutes. The tool compares them with fixed rules. It does not look at the electrode layout.</p>
   </section>
@@ -106,9 +106,9 @@
       <p class="hint">A passing example is filled in. You can press Run check straight away.</p>
       <form id="form" novalidate>
         <div class="field">
-          <label for="sys">1. Montage name (label only)</label>
+          <label for="sys">1. Plan name (label only)</label>
           <p class="hint" id="sysHint">A label for your records only. It does not change the result. Up to 80 characters.</p>
-          <input type="text" id="sys" name="system_name" value="Example-Montage-32" maxlength="80" aria-describedby="sysHint sysErr" required />
+          <input type="text" id="sys" name="system_name" value="Example-Plan-32" maxlength="80" aria-describedby="sysHint sysErr" required />
           <p class="err" id="sysErr" role="alert"></p>
         </div>
         <div class="field">
@@ -119,7 +119,7 @@
         </div>
         <div class="field">
           <label for="orm">3. Added operating-room time (minutes)</label>
-          <p class="hint" id="ormHint">HD-tDCS is mostly used outside surgery. Some research studies set it up in an operating room, for example during brain surgery. Enter the extra minutes this adds. The rule allows up to 45. You may enter 0 to 600.</p>
+          <p class="hint" id="ormHint">HD-tDCS is mostly used outside surgery. Some research studies set it up in an operating room, for example during brain surgery. Enter the extra minutes this adds. The rule allows up to 45. You may enter 0 to 600. If your sessions are not in an operating room, enter 0.</p>
           <input type="number" id="orm" name="added_or_minutes" value="34" min="0" max="600" step="1" inputmode="numeric" aria-describedby="ormHint ormErr" required />
           <p class="err" id="ormErr" role="alert"></p>
         </div>
@@ -127,7 +127,7 @@
           <button type="submit" class="btn btn-primary" id="runBtn">4. Run check</button>
           <button type="button" class="btn" id="resetBtn">Reset and re-run example</button>
         </div>
-        <p class="hint save-note">Each check is saved on the demo server with a fingerprint. Do not enter patient names.</p>
+        <p class="hint save-note">Each check is saved on the demo server with a record code. The team running the demo server can see saved checks. There is no set time limit for keeping them yet. You cannot view or delete saved checks yet. Do not enter patient names.</p>
       </form>
     </section>
 
@@ -146,7 +146,7 @@
       <thead><tr><th scope="col">Check</th><th scope="col">Rule</th></tr></thead>
       <tbody>
         <tr><td>Field strength at target</td><td>0.25 to 2.0 V/m</td></tr>
-        <tr><td>Focus (your target field ÷ a fixed 0.14 V/m elsewhere)</td><td>at least 2.0 times, so you need 0.28 V/m or more</td></tr>
+        <tr><td>Focus (your target field ÷ a fixed example value of 0.14 V/m for the surrounding brain)</td><td>at least 2.0 times, so you need 0.28 V/m or more</td></tr>
         <tr><td>Added operating-room time</td><td>45 minutes or less</td></tr>
         <tr><td>Current through one electrode</td><td>2.0 mA or less (mA means milliamps). Not checked yet: fixed example value 1.6 mA.</td></tr>
         <tr><td>Total current</td><td>4.0 mA or less. Not checked yet: fixed example value 3.4 mA.</td></tr>
@@ -162,25 +162,25 @@
     <h2 id="plansTitle">Possible pricing (not for sale)</h2>
     <p class="muted">Example prices, not live. Sign-up and payment are not built yet.</p>
     <div class="plans">
-      <div class="plan"><h3>Modeling Pro</h3><p class="price">$799 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 10 seats, field and operating-room time checks, run fingerprints. MRI-based head model: not built yet.</p></div>
-      <div class="plan"><h3>Academic &amp; Clinical</h3><p class="price">$2,699 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 40 seats, several sites, signed record of runs. Regulatory export is an idea, not built.</p></div>
+      <div class="plan"><h3>Modeling Pro</h3><p class="price">$799 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Works now: field strength and operating-room time checks, with a record code for each check. Planned: up to 10 user accounts. MRI-based head model: not built yet.</p></div>
+      <div class="plan"><h3>Academic &amp; Clinical</h3><p class="price">$2,699 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 40 user accounts, several sites, signed record of runs. Regulatory export is an idea, not built.</p></div>
     </div>
   </section>
 
-  <div class="notice"><strong>Important:</strong> This is an untested prototype. It runs simple rule checks on two numbers you enter. It does not run an MRI-based head model. It is not cleared or approved by the FDA or any regulator. Do not use it to plan stimulation on people. <span class="muted">(This is the studio's Truth-in-Evidence Charter: we only claim what the prototype does.)</span></div>
+  <div class="notice"><strong>Important:</strong> This is an untested prototype. It runs simple rule checks on two numbers you enter. It does not run an MRI-based head model. It is not cleared or approved by the FDA or any regulator. Do not use it to plan stimulation on people. <span class="muted">We only describe what the prototype actually does. (We call this rule our Truth-in-Evidence Charter.)</span></div>
 </main>
 
 <script>
 (function () {
   var tok = "";
   var $ = function (id) { return document.getElementById(id); };
-  var DEFAULTS = { sys: "Example-Montage-32", ef: "0.48", orm: "34" };
+  var DEFAULTS = { sys: "Example-Plan-32", ef: "0.48", orm: "34" };
 
   // Only these rules can fail from user input. The other rules use fixed example values.
   var PLAIN = {
-    SUBTHRESHOLD_EFIELD: "The field at the target is below 0.25 V/m. It is likely too weak to have an effect. Raise the target field to 0.28 V/m or more.",
-    EXCESSIVE_EFIELD: "The field at the target is above 2.0 V/m. That is past the safety ceiling. Lower the target field to 2.0 V/m or less.",
-    POOR_FOCALITY: "The target gets less than twice the field of nearby areas. In this prototype, raise the target field to 0.28 V/m or more.",
+    SUBTHRESHOLD_EFIELD: "The field at the target is below 0.25 V/m. That is below this prototype's lower limit. Raise the target field to 0.28 V/m or more.",
+    EXCESSIVE_EFIELD: "The field at the target is above 2.0 V/m. That is above this prototype's upper limit. Lower the target field to 2.0 V/m or less.",
+    POOR_FOCALITY: "The target gets less than twice a fixed example value of 0.14 V/m for the surrounding brain. In this prototype, raise the target field to 0.28 V/m or more.",
     OR_TIME_OVERRUN: "The setup adds more than 45 minutes of operating-room time. Lower the added minutes to 45 or fewer."
   };
   function code(v) { return String(v).split(":")[0]; }
@@ -196,7 +196,7 @@
     function clear(input, errEl) { input.removeAttribute("aria-invalid"); $(errEl).textContent = ""; }
     var sys = $("sys"), ef = $("ef"), orm = $("orm");
     clear(sys, "sysErr"); clear(ef, "efErr"); clear(orm, "ormErr");
-    if (!sys.value.trim()) fail(sys, "sysErr", "Please give the plan a label, for example Example-Montage-32.");
+    if (!sys.value.trim()) fail(sys, "sysErr", "Please give the plan a label, for example Example-Plan-32.");
     var e = parseFloat(ef.value);
     if (ef.value.trim() === "" || isNaN(e)) fail(ef, "efErr", "Please enter a number, for example 0.48.");
     else if (e < 0 || e > 5) fail(ef, "efErr", "Please enter a number from 0 to 5.");
@@ -222,46 +222,48 @@
     return "Read the problems below and change that number first.";
   }
 
-  function render(d) {
+  function render(d, isExample) {
     var f = d.hdtcs_fem || {}, o = d.or_workflow || {};
     var ready = !!d.modeling_ready;
     var probs = (f.violations || []).concat(o.violations || []);
     var n = probs.length;
-    var live = '<div class="verdict' + (ready ? '' : ' blocked') + '">' +
-      '<span class="word">' + (ready ? '&#10003; Passes both checks' : 'Does not pass: ' + n + ' rule' + (n === 1 ? '' : 's') + ' failed') + '</span>' +
+    var live = (isExample ? '<p class="status example-note"><strong>This result is for the filled-in example, not your plan.</strong> Change the numbers and press Run check.</p>' : '') +
+      '<div class="verdict' + (ready ? '' : ' blocked') + '">' +
+      '<span class="word">' + (ready ? '&#10003; Passes the 3 rules that use your input' : 'Does not pass: ' + n + ' rule' + (n === 1 ? '' : 's') + ' failed') + '</span>' +
       '<p>' + (ready
         ? 'The plan labelled <strong>' + esc(f.system_name) + '</strong> stays inside the rules that use your input.'
         : esc(firstFix(probs.map(code))) + ' Then run the check again.') + '</p></div>' +
       '<div class="meaning"><strong>What this result means</strong><p>' + (ready
         ? 'Your planned field strength and added time are inside this prototype\'s limits. This does not show the plan is safe for a person.'
         : 'At least one of your two numbers is outside this prototype\'s limits. Passing would still not show a plan is safe for a person.') + '</p>' +
-      (ready ? '' : '<p><button type="button" class="btn" id="tryPass">Try the passing example (0.48 V/m, 34 min)</button></p>') + '</div>';
+      (ready ? '' : '<p><button type="button" class="btn" id="tryPass">Try the passing example (0.48 V/m, 34 min)</button></p><p class="hint">This replaces your numbers with the example. To go back, type your own numbers again.</p>') + '</div>';
     setLive(live);
 
     var html = '<div class="checks">';
     html += '<div class="check"><h3>Field strength and focus: ' + (f.passed ? 'Passes &#10003;' : 'Fails') + '</h3><dl>' +
       '<dt>Target field (your input)</dt><dd>' + esc(f.target_efield_v_m) + ' V/m</dd>' +
-      '<dt>Focus ratio (your field ÷ fixed 0.14)</dt><dd>' + esc(f.focality_ratio) + ' times</dd></dl>' +
+      '<dt>Focus ratio (your field ÷ a fixed example value of 0.14 V/m for the surrounding brain)</dt><dd>' + esc(f.focality_ratio) + ' times</dd></dl>' +
       (f.violations && f.violations.length ? '<ul class="problems">' + f.violations.map(function (v) { return '<li>' + esc(plain(v)) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
     html += '<div class="check"><h3>Operating-room time: ' + (o.passed ? 'Passes &#10003;' : 'Fails') + '</h3><dl>' +
       '<dt>Added time (your input)</dt><dd>' + esc(o.added_or_minutes) + ' of ' + esc(o.max_or_minutes) + ' min</dd>' +
-      '<dt>Example added cost</dt><dd>$' + Number(o.added_or_cost_usd || 0).toLocaleString("en-US") + '</dd></dl>' +
+      '<dt>Example added cost (at $125 per minute, not a real figure)</dt><dd>$' + Number(o.added_or_cost_usd || 0).toLocaleString("en-US") + '</dd></dl>' +
       (o.violations && o.violations.length ? '<ul class="problems">' + o.violations.map(function (v) { return '<li>' + esc(plain(v)) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
     html += '</div>';
     html += '<div class="fixed"><h3>Not checked yet: fixed example values</h3><p class="hint">These are typed into the prototype. They do not come from your input and cannot fail.</p><dl>' +
       '<dt>Highest electrode</dt><dd>' + esc(f.max_single_electrode_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
       '<dt>Total current</dt><dd>' + esc(f.total_injected_current_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
       '<dt>Electrode test</dt><dd>' + esc(o.intraop_impedance_check_minutes) + ' min <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Sterile-area crossings</dt><dd>' + esc(o.sterile_field_crossings) + ' <span class="tagline">(fixed example, not from your input)</span></dd>' +
       '<dt>Learning cases</dt><dd>' + esc(o.surgeon_cases_to_proficiency) + ' <span class="tagline">(fixed example, not from your input)</span></dd></dl></div>';
     html += '<p class="hint">The 45-minute limit uses a rule written for an implant placed through a blood vessel ("endovascular"), not for HD-tDCS. The added cost uses an example rate of $125 per minute. It is not a measured figure.</p>';
-    html += '<p class="hint">Run fingerprint (SHA-256, a code that changes if the saved record is altered):<br><code>' + esc(d.receipt_sha256 || "not returned") + '</code></p>';
+    html += '<p class="hint">Record code: keep this to show which saved check you mean.<br><code>' + esc(d.receipt_sha256 || "not returned") + '</code></p>';
     $("result").innerHTML = html;
-    $("tech").innerHTML = '<details><summary>Technical details (for developers)</summary><p class="hint">The raw server reply. It uses internal codes and wording that are not meant for end users.</p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    $("tech").innerHTML = '<details><summary>Technical details (for developers)</summary><p class="hint">The record code is a SHA-256 hash (secure hash algorithm). It changes if the saved record is altered.</p><p class="hint">The raw server reply. It uses internal codes and wording that are not meant for end users.</p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     var tp = $("tryPass");
-    if (tp) tp.addEventListener("click", function () { fillDefaults(false); run(); });
+    if (tp) tp.addEventListener("click", function () { fillDefaults(true); run(true); });
   }
 
-  async function run() {
+  async function run(isExample) {
     if (!validate()) return;
     var btn = $("runBtn");
     btn.disabled = true; btn.textContent = "Checking…";
@@ -274,11 +276,11 @@
       if (r.status === 401) { tok = ""; throw new Error("auth"); }
       var d = await r.json();
       if (!r.ok || !d.ok) throw new Error("server");
-      render(d);
+      render(d, isExample === true);
     } catch (e) {
       setLive('<p class="status">' + (e.message === "auth"
         ? 'Your demo session expired. Press Run check again to start a new one.'
-        : 'The check did not run. The demo server may be off or unreachable. Make sure it is running, then press Run check again.') + '</p>');
+        : 'The check did not run because the demo server did not answer. Wait a minute and press Run check again. If it still fails, the demo is down. Your numbers are still in the form.') + '</p>');
     } finally {
       btn.disabled = false; btn.textContent = "4. Run check";
     }
@@ -291,7 +293,7 @@
   }
 
   $("form").addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
-  $("resetBtn").addEventListener("click", function () { fillDefaults(true); run(); });
+  $("resetBtn").addEventListener("click", function () { fillDefaults(true); run(true); });
 
   function setTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
@@ -303,7 +305,7 @@
   $("themeBtn").addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
   $("printBtn").addEventListener("click", function () { window.print(); });
 
-  run();
+  run(true);
 })();
 </script>
 </body>

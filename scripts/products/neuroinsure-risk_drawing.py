@@ -60,13 +60,13 @@ def test_log_path():
     S.callout((10.2, 2.1, z0 + 1.2), 40, -65, "C", "90% line", "pass or flag", state="focus", side="above")
     S.callout((13.7, 3.2, z0 + .7), -20, 75, "D", "Saved result", "run number and tamper check", side="below", phone=False)
     S.callout((17.3, 2.4, z0 + .3), 20, -90, "E", "Report", "PDF and ZIP", side="above")
-    S.callout((20.2, 3.2, z0 + .7), 40, 40, "F", "Price and actuary", "not built; a gap", state="notrun", side="right")
+    S.callout((20.2, 3.2, z0 + .7), 40, 40, "F", "Pricing", "not built; an actuary must still review", state="notrun", side="right")
     return S
 
 
 TITLE = ("The path one implant test log takes in NeuroInsure Risk Desk: a table of test results, a row count, "
          "a 90% pass line, a saved result, a report, and an unbuilt pricing step")
-CAPTION = "A to F follow one test log. C is in colour because the 90% check is the core step. F is a gap."
+CAPTION = "A to F follow one test log. C is in colour because the 90% check is the core step. F, pricing, is not built."
 
 if __name__ == "__main__":
     print(test_log_path().figure(TITLE, "Teaching picture", 1, CAPTION))

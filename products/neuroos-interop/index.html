@@ -85,6 +85,7 @@
 <main>
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Check if your brain-computer interface bridge is fast enough for phones and computers</h1>
+    <p class="lead">A bridge is the software that turns decoded brain signals into mouse or switch input.</p>
     <p class="lead">For software teams that link a brain-computer interface (BCI) to iOS, macOS, Windows or headsets. This is an early prototype: it compares your numbers to fixed limits. It does not test real devices. Not for patients or clinicians: this is a developer tool.</p>
   </section>
 
@@ -96,7 +97,7 @@
         <li>Enter the two timing numbers you measured.</li>
         <li>Press <strong>Run check</strong> and read the result.</li>
       </ol>
-      <p class="muted">The form is filled with an example, so you can press Run check straight away. Runs are stored in a shared demo workspace, so do not enter private data.</p>
+      <p class="muted">The form is filled with an example, so you can press Run check straight away. Each run is stored on a demo server the NeuroOS Interop team can see, but you cannot look up past runs yet. Your runs are linked to this browser only. Another browser or a cleared browser starts fresh. Do not enter private data.</p>
 
       <form id="form" novalidate>
         <fieldset>
@@ -112,7 +113,7 @@
           <legend>Step 2. Your numbers</legend>
           <div class="field">
             <label for="jit">Clock jitter, in milliseconds</label>
-            <span class="hint" id="jit-h">How much the timestamps on your brain signal drift between devices. Measured with Lab Streaming Layer (LSL), a common tool for syncing lab data. Limit: 1.0 ms or less. Enter 0 to 50.</span>
+            <span class="hint" id="jit-h">How much the timing of your brain-signal timestamps wobbles between devices. If you do not have this number, ask the engineer who measured your system. Usually measured with Lab Streaming Layer (LSL), a common tool for syncing lab data. Limit: 1.0 ms or less. Enter 0 to 50.</span>
             <input id="jit" type="text" inputmode="decimal" autocomplete="off" value="0.35" aria-describedby="jit-h jit-e" />
             <div class="err" id="jit-e" aria-live="polite"></div>
           </div>
@@ -122,10 +123,10 @@
             <input id="lat" type="text" inputmode="decimal" autocomplete="off" value="8.2" aria-describedby="lat-h lat-e" />
             <div class="err" id="lat-e" aria-live="polite"></div>
           </div>
-          <p class="hint">These limits are the studio's working assumptions, not taken from a published standard.</p>
+          <p class="hint">These limits are the NeuroOS Interop team's working assumptions, not taken from a published standard.</p>
           <div class="field">
             <label for="os">Number of operating systems supported (optional)</label>
-            <span class="hint" id="os-h">For example iOS, macOS, Windows and one headset makes 4. Whole number, 1 to 20. Saved with the run only; it does not change the result. Leave it empty if you like.</span>
+            <span class="hint" id="os-h">For example iOS, macOS, Windows and one headset makes 4. Whole number, 1 to 20. It helps us see which setups pilot teams use. It does not change the result. If you leave it empty, 4 is saved.</span>
             <input id="os" type="text" inputmode="numeric" autocomplete="off" value="4" aria-describedby="os-h os-e" />
             <div class="err" id="os-e" aria-live="polite"></div>
           </div>
@@ -157,7 +158,7 @@
       <div class="card" style="margin:0;">
         <h3>Team (planned)</h3>
         <p class="price">$599 a month</p>
-        <p class="muted">Example price, not live. Up to 10 people. The timing check above, with a saved history of runs.</p>
+        <p class="muted">Example price, not live. Up to 10 people. The timing check above. Saved history of runs: planned, not built yet.</p>
       </div>
       <div class="card" style="margin:0;">
         <h3>Platform (planned)</h3>
@@ -171,6 +172,7 @@
   <!-- Truth-in-Evidence Charter: the limits below are what this prototype does not do. -->
   <section class="boundary" aria-labelledby="lim-h">
     <h2 id="lim-h">What this prototype does not do</h2>
+    <p>We list plainly what this prototype does not test. Our Truth-in-Evidence Charter means we only claim what the prototype has shown.</p>
     <ul>
       <li>It does not connect to your device or measure anything. It only compares the numbers you type to fixed limits.</li>
       <li>It is not a certification. Selling an input device usually needs real tests, such as Apple MFi (Made for iPhone) or Bluetooth HID approval.</li>
@@ -241,13 +243,14 @@
   function yes(b) { return b ? "Passes" : "Fails"; }
 
   function render(d, v) {
-    var a = d.neural_os_interop || {}, c = a.interop_checks || {};
-    var jitOk = c.lsl_clock_jitter_ms <= 1.0, latOk = c.hid_bridge_latency_ms <= 15.0;
+    var a = d.neural_os_interop || {};
+    var viol = Array.isArray(a.violations) ? a.violations.join(" ") : "";
+    var jitOk = viol.indexOf("LSL_JITTER_HIGH") === -1, latOk = viol.indexOf("HID_LATENCY_HIGH") === -1;
     var over = (jitOk ? 0 : 1) + (latOk ? 0 : 1);
     var head, body, cls;
     if (over === 0) {
       cls = "partly";
-      head = "&#10003; Partly checked";
+      head = "Timing looks OK; safety not checked";
       body = "Your 2 timing numbers are inside the limits. 2 safety checks were not tested.";
     } else {
       cls = "hold";
@@ -258,26 +261,27 @@
     html += '<p class="muted swipe">The table is wide. Swipe sideways to see all of it.</p>';
     html += '<div class="table-wrap" role="region" aria-label="Results table" tabindex="0"><table><caption class="muted" style="text-align:left;">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</caption>' +
       '<thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
-      '<tr><td>Clock jitter</td><td>' + esc(c.lsl_clock_jitter_ms) + ' ms</td><td>1.0 ms or less</td><td class="res">' + yes(jitOk) + '</td></tr>' +
-      '<tr><td>Input delay</td><td>' + esc(c.hid_bridge_latency_ms) + ' ms</td><td>15 ms or less</td><td class="res">' + yes(latOk) + '</td></tr>' +
-      '<tr><td>Apps see only decoded intent, never raw brain signal</td><td colspan="2">Not asked yet. Assumed yes.</td><td class="res">Not tested</td></tr>' +
-      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">Not asked yet. Assumed yes.</td><td class="res">Not tested</td></tr>' +
+      '<tr><td>Clock jitter</td><td>' + esc(v.jit) + ' ms</td><td>1.0 ms or less</td><td class="res">' + yes(jitOk) + '</td></tr>' +
+      '<tr><td>Input delay</td><td>' + esc(v.lat) + ' ms</td><td>15 ms or less</td><td class="res">' + yes(latOk) + '</td></tr>' +
+      '<tr><td>Apps see only decoded intent, never raw brain signal</td><td colspan="2">Not asked yet. Counted as yes for now; check it yourself.</td><td class="res">Not tested</td></tr>' +
+      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">Not asked yet. Counted as yes for now; check it yourself.</td><td class="res">Not tested</td></tr>' +
       '</tbody></table></div>';
-    html += '<p class="muted">The limits are the studio\'s working assumptions, not taken from a published standard.</p>';
+    html += '<p class="muted">The limits are the NeuroOS Interop team\'s working assumptions, not taken from a published standard.</p>';
     html += "<h3>What to do next</h3><ul>";
     if (!jitOk) html += "<li>Clock jitter is too high. Check that all devices share one clock source, then measure again.</li>";
     if (!latOk) html += "<li>Input delay is too high. Look for buffering or extra processing between the decoder and the system input, then measure again.</li>";
     if (over === 0) html += "<li>Confirm these numbers on real devices. This prototype only compares the numbers you typed.</li>";
     html += "<li>Check the two safety items yourself. This prototype does not test them yet.</li>";
-    html += "<li>Saved run history is not built yet. Copy the run ID if you want to note it yourself.</li></ul>";
+    html += "<li>Quote the run ID below if you report a problem with this run.</li></ul>";
     var rid = d.project_id || "", rc = String(d.receipt_sha256 || "").slice(0, 12);
     html += '<div class="runline"><p class="muted" style="margin:0;">Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
       (rid ? '<button type="button" class="btn" id="copy-rid">Copy run ID</button><span id="copy-msg" class="muted" role="status"></span>' : '') + '</div>';
-    if (rc) html += '<p class="muted">Receipt code: <code>' + esc(rc) + '</code> (first 12 characters)</p>';
-    html += '<p class="muted">Runs are stored in a shared demo workspace on this server, under an ID kept for this browser only. Do not enter private data.</p>';
+    html += '<p class="muted">Each run is stored on a demo server the NeuroOS Interop team can see, but you cannot look up past runs yet. Your runs are linked to this browser only. Another browser or a cleared browser starts fresh. Do not enter private data.</p>';
     html += '<details><summary>Show the full technical answer (JSON)</summary>' +
-      '<p class="muted">The receipt code is a fingerprint (SHA-256, a standard checksum) of this result, so you can tell if it was changed later.</p>' +
+      (rc ? '<p class="muted">Receipt code: <code>' + esc(rc) + '</code> (first 12 characters)</p>' : '') +
+      '<p class="muted">The receipt code is a fingerprint (SHA-256, a standard checksum) of this result. A way to check it later is not built yet.</p>' +
       '<p class="muted">Field names such as interop_certified are internal labels, not a certification. ieee_p2731_compliant is assumed, not checked.</p>' +
+      '<p class="muted">passed and verdict also count the 2 untested safety checks and the IEEE P2731 check as yes. They are not a real pass.</p>' +
       '<pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     resultEl.innerHTML = html;
     $("res-summary").textContent = head.replace(/&[a-z#0-9]+;\s*/g, "") + ". " + body;
@@ -324,10 +328,11 @@
       var r = await send();
       if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
       var d = await r.json().catch(function () { return null; });
-      if (!r.ok || !d || !d.ok) { showError("The server said no (code " + r.status + "). Wait a moment and try again."); return; }
+      if (r.status >= 400 && r.status < 500) { showError("The server did not accept these numbers (code " + r.status + "). Check the fields and run again."); return; }
+      if (!r.ok || !d || !d.ok) { showError("The server had a problem (code " + r.status + "). Wait a moment and try again."); return; }
       render(d, v);
     } catch (e) {
-      showError(e && e.message === "sign-in" ? "The demo sign-in failed. Reload the page and try again." : "The server could not be reached. Check that the app is running, then try again.");
+      showError(e && e.message === "sign-in" ? "The demo could not start a session. Reload the page and try again." : "The server could not be reached. Check your internet connection and try again in a minute.");
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
     }

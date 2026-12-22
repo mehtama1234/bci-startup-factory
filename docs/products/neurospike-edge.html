@@ -48,7 +48,7 @@
           <h1 id="se-h" class="hk-board__head">NeuroSpike Edge: <em>will your brain-signal AI fit on an implant chip?</em></h1>
         </div>
       </div>
-      <p class="hk-lede">A quick fit check for teams who build brain probes and implant chip software. Enter a probe, pick a chip, and get a pass or fail on each limit. Today most inputs are fixed, so most setups get the same answer.</p>
+      <p class="hk-lede">A rough early fit check for teams who build brain probes and implant chip software. Enter a probe, pick a chip, and get a pass or fail on each limit. Today most inputs are fixed, so most setups get the same answer.</p>
       <p>Not for hospitals or patients. It is a design tool for chip and probe engineers.</p>
       <p>A software prototype by NeuroForge OS, the small team behind this site. Not tested with real users; not approved by any regulator.</p>
       <p>No pilots yet, and no sign-up list yet. This page will say when a pilot opens.</p>
@@ -64,10 +64,10 @@
     <dl class="hk-counts" aria-labelledby="lim-h">
       <div><dt>Chip limits checked</dt><dd><b class="hk-fig">4</b><span>memory, speed, power and warming, accuracy loss</span></dd></div>
       <div><dt>Answer time limit</dt><dd><b class="hk-fig">20 ms</b><span>thousandths of a second for each answer</span></dd></div>
-      <div><dt>Warming limit</dt><dd><b class="hk-fig">2 °C</b><span>tissue near the chip may warm by less</span></dd></div>
+      <div><dt>Warming limit</dt><dd><b class="hk-fig">2 °C</b><span>nearby tissue must warm by less than this; estimated, not measured</span></dd></div>
       <div data-state="notrun"><dt>Tested on a real chip</dt><dd><b class="hk-fig">Not yet</b><span>no chip, recording or user test</span></dd></div>
     </dl>
-    <p>These limits are set by us and written into the prototype's code. They are not test results. No chip designer or doctor has reviewed them.</p>
+    <p>These limits are set by us and written into the prototype's code. They are not test results. No chip designer or doctor has reviewed them. We chose 20 ms as a rough target; we have not checked it against any real device. We picked 2 °C ourselves. Some implant guidance may use a tighter limit, such as 1 °C; we have not checked which applies. Warming is estimated, not measured. The prototype multiplies its power estimate by a fixed, made-up warming factor for each chip.</p>
 
     <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
       <div class="hk-panel__head">
@@ -84,16 +84,16 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Describe your setup</b><span>A probe name, the number of recording channels, an AI model, and a target chip. A channel is one recording site. The chip check ignores the channel count for now.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It runs a spike sorting check and a chip budget check</b><span>One checks spike sorting quality. The other checks the shrunk model against the chip's memory, speed, power and accuracy limits.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and keep the result</b><span>Each limit shows pass or fail. The result is saved with a fingerprint code, so any later change can be spotted.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It runs a spike sorting check and a chip budget check</b><span>One shows spike sorting scores; today these are fixed sample values, not from your probe. The other checks the shrunk model against the chip's memory, speed, power and accuracy limits.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and keep the result</b><span>Each limit shows pass or fail. The result is saved with a fingerprint code. If the saved result is edited, the code no longer matches. Not yet checked by anyone outside the team.</span></div></li>
       </ol>
       <details class="hk-fold"><summary><span>The limits and words the prototype uses</span></summary><div class="hk-fold__body"><ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">S</span><div><b>Spike sorting</b><span>Groups electrical spikes by the brain cell that fired them. The check looks at mix-ups, steadiness and probe drift.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">M</span><div><b>Memory</b><span>The model must fit in the chip's on-chip memory. The implant chip has 4 MB (megabytes).</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">P</span><div><b>Power and warming</b><span>The implant chip may use 12 mW (milliwatts). Nearby tissue must warm by less than 2 °C.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">M</span><div><b>Memory</b><span>The model must fit in the chip's on-chip memory. The prototype assumes an implant chip with 4 MB (megabytes).</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">P</span><div><b>Power and warming</b><span>The prototype assumes the implant chip may use up to 12 mW (milliwatts). It estimates warming from its power estimate and a fixed, made-up factor; nothing is measured. Nearby tissue must warm by less than 2 °C. We picked 2 °C ourselves; some implant guidance may use a tighter limit, such as 1 °C.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">A</span><div><b>Accuracy loss</b><span>Shrinking a model costs a little accuracy. The check allows a drop of up to 3 percentage points.</span></div></li>
       </ol>
-      <p>Three chips are offered: an implant chip, a wearable AI chip, and a bedside computer.</p></div></details>
+      <p>Three target devices are offered: an implant chip, a wearable AI chip, and a bedside computer. All three are made-up profiles, not real products. The 4 MB and 12 mW figures are for the implant chip only. The other two have their own made-up memory, power and warming limits.</p></div></details>
     </section>
 
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
@@ -102,7 +102,7 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The checks run in software</b><span>The prototype does simple estimates and saves each result. It never runs on a real chip.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Many inputs are fixed</b><span>Spike sorting scores are fixed sample values. Every AI model is treated as the same size, so the choice changes nothing yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Many inputs are fixed</b><span>Spike sorting scores are fixed sample values. Every AI model is treated as the same size, so the choice changes nothing yet. Accuracy loss, speed and power come from that fixed size, so they are rough placeholders.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the estimates close to real chips?</b><span>Not known yet. It does not replace detailed chip power analysis or lab tests on a finished chip.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Real recordings</b><span>Not known yet. Uploading your own recordings is not built.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Will chip teams use it?</b><span>Not known yet. No probe or chip team has tried it.</span></div></li>
@@ -115,10 +115,10 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">Built</span><div><b>One check screen</b><span>Four inputs in, a pass or fail on each limit out, with an example filled in.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">Built</span><div><b>Saved results</b><span>Each check is kept with a fingerprint code, so any later change can be spotted.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">Built</span><div><b>Saved results</b><span>Each check is kept with a fingerprint code. If the saved result is edited, the code no longer matches. Not yet checked outside the team.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Your own recordings, your own model size, choosing the number format, side-by-side chips, sign-up and payment.</span></div></li>
       </ol>
-      <p><span class="hk-pill">Teaching picture</span> Possible prices: $899 or $2,999 a month. Each is an example price, not live. Not on sale; nothing to buy today.</p>
+      <p>Example prices only, not tested with any buyer: $899 or $2,999 a month. Each is an example price, not live. Not on sale; nothing to buy today.</p>
     </section>
   </div>
 

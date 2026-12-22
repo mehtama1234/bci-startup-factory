@@ -78,7 +78,7 @@ def _parse_vessels_csv(csv_text: str) -> Dict[str, Any]:
     }
 
 
-PLACEHOLDER_NOTE = "Planning list placeholder. Not built yet. These values are fixed, not assessed, and are not part of the result."
+PLACEHOLDER_NOTE = "Study planning checklist placeholder. Planned but not built yet. These values are fixed, not assessed, and nothing in this result depends on them."
 
 
 def _placeholder_e2e(startup_name: str) -> Dict[str, Any]:
@@ -136,7 +136,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     passed = bool(run["passed"])
     vessel = res.get("vessel_sizing") or {}
     if vessel:
-        verdict = "Fits the planned stent limits on screen" if passed else "Hold: does not fit the planned stent limits"
+        verdict = "Fits the planned stent limits (computer check only)" if passed else "Hold: does not fit the planned stent limits"
     else:
         verdict = "Models within limits (no vein data)" if passed else "Hold: a model check is outside its limit"
     fat = res.get("fatigue") or {}
@@ -145,22 +145,22 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
     kpis = [
         ("Case label", case_label),
-        ("Account", f"{run['actor']}"),
+        ("Account", "Demo session (no account)" if str(run['actor']).startswith("demo@") else f"{run['actor']}"),
         ("Vein size and shape (from your table)", (f"{vessel.get('segment_count', 0)} segments, narrowest {vessel.get('min_lumen_diameter_mm', 0)} mm, {vessel.get('max_stenosis_pct', 0):g}% narrowed") if vessel else "No vein data in this run"),
         ("Vein check result", ("Within limits" if vessel.get("passed") else "Hold") if vessel else "Not run"),
         ("10-year wire wear (model only)", "Within limit" if fat.get("passed") else "Hold"),
         ("3 tesla MRI heating (model only)", "Within limit" if mri.get("passed") else "Hold"),
-        ("Planning list", "Not built yet, left out of the result"),
+        ("Study planning checklist", "Not built yet. Nothing here uses it."),
     ]
     findings: List[str] = []
     if not vessel:
         findings.append("This run used the wear and heating models only. It has no vein measurements.")
     elif not vessel.get("passed", True):
-        findings.append(f"Hold: the vein is outside the planned stent limits. Narrowest {vessel.get('min_lumen_diameter_mm')} mm (needs 2.4 to 6.0), most narrowing {vessel.get('max_stenosis_pct')}% (limit 35), sharpest bend {vessel.get('max_tortuosity_deg')} degrees (limit 65).")
+        findings.append(f"Hold: the vein is outside the planned stent limits. Narrowest {vessel.get('min_lumen_diameter_mm')} mm (needs 2.4 or more), widest {vessel.get('max_lumen_diameter_mm')} mm (limit 6.0), most narrowing {vessel.get('max_stenosis_pct')}% (limit 35), sharpest bend {vessel.get('max_tortuosity_deg')} degrees (limit 65).")
     for v in (fat.get("violations") or []) + (mri.get("violations") or []):
         findings.append(_plain_finding(v))
-    if passed:
-        findings.append("Fits the planned stent limits on screen. These are computer-only checks, not measured on any device or patient.")
+    if passed and vessel:
+        findings.append("Fits the planned stent limits (computer check only). These are computer-only checks, not measured on any device or patient.")
     findings.append("Next step: a specialist radiologist must confirm the measurements on the real scan." if vessel else "Next step: real bench tests would be needed. Run a vein check to add vein data.")
 
     pdf = build_branded_pdf(

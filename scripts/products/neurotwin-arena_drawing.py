@@ -54,7 +54,7 @@ def twin_path():
     S.line((16.3, 1.6, z0 + .3), (19.2, 1.6, z0 + .3), "dash", key=9)
     S.ghost(19.2, .4, z0, 2.4, 2.2, 1.4, key=10)
 
-    S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Three settings", "implant, patients, months", side="left")
+    S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Three settings", "device, patients, months", side="left")
     S.callout((6.4, 3.0, z0 + .9), -30, 70, "B", "Made-up patients", "5 to 200 of them", side="below")
     S.callout((10.4, 2.0, z0 + 1.1), -20, -80, "C", "Month-by-month model", "scarring and signal fade", state="focus", side="above")
     S.callout((14.0, 2.0, z0 + 1.6), -70, 80, "D", "Result", "problem-free share, signal kept", side="below")

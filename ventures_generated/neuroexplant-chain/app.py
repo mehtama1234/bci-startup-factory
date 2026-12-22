@@ -16,7 +16,7 @@ app = SaaSApp(
     charter_note="Prototype, not an official record. It only reads the status column: any failed step puts the log on hold. Dates are not checked. It does not file FDA reports.",
     pricing_tiers=[
         {"id": "neuroexplant-chain_pro", "name": "Pro", "price_usd_mo": 699, "seats": 10, "features": ["Unlimited CSV Uploads", "PDF 1.4 & SHA-256 ZIP Dossiers", "Scoped API Keys, MCP & Webhooks"]},
-        {"id": "neuroexplant-chain_enterprise", "name": "Enterprise", "price_usd_mo": 2499, "seats": 50, "features": ["PostgreSQL RLS", "Full change log (planned, not a Part 11 compliant record)", "Dedicated SLA"]},
+        {"id": "neuroexplant-chain_enterprise", "name": "Enterprise", "price_usd_mo": 2499, "seats": 50, "features": ["PostgreSQL RLS", "Full change log (planned, not an official signed record under FDA electronic-records rules, 21 CFR Part 11)", "Dedicated SLA"]},
     ],
     ui_html_path=APP_DIR / "index.html",
 )
@@ -35,7 +35,7 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
     pass_rate = round(100.0 * (len(rows) - len(failed_rows)) / len(rows), 2)
     # Safety rule for a biohazard chain of custody: any failed step puts the log on hold.
     passed = len(failed_rows) == 0
-    verdict = "Passes" if passed else "On hold"
+    verdict = "No failed steps found" if passed else "On hold"
     findings = [f"Result: {verdict}. {len(failed_rows)} of {len(rows)} steps failed. Any failed step puts the log on hold."]
     for i, r in enumerate(rows):
         if (r.get("status") or "pass").lower() in fail_words:

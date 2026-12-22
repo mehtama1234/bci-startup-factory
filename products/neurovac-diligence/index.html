@@ -124,10 +124,11 @@
   <span class="tag">Prototype · example models · not advice</span>
   <h1>NeuroVAC Diligence Desk</h1>
   <p class="lead">A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.</p>
-  <p class="sub">It reads a cap table (who owns what) or a short data-room summary. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
+  <p class="sub">It reads a cap table (who owns what) or a short summary of the startup's cash. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
 
   <section class="card" aria-labelledby="task-h">
     <h2 id="task-h">Check a startup in three steps</h2>
+    <p class="boundary" id="demoWarn"><strong>Do not enter a real startup's private numbers until you have signed up.</strong> In the demo, other visitors can see your check. Signing up (in 'Your workspace', below the result) gives you a private workspace.</p>
     <p class="hint">An example cap table is already filled in. Press <strong>Run the check</strong> to see a result now.</p>
     <ol class="steps">
       <li class="step">
@@ -136,21 +137,22 @@
         <fieldset>
           <legend class="sr-only">What you have</legend>
           <label class="choice"><input type="radio" name="mode" value="csv" checked />
-            <span>A cap table (who owns shares)<small>A spreadsheet (CSV file) of shareholders, share class, shares and money invested.</small></span></label>
+            <span>A cap table (who owns shares)<small>A spreadsheet file (CSV) with one row per shareholder. To make one in Excel or Google Sheets, choose File, then Save as / Download, then CSV.</small></span></label>
           <label class="choice"><input type="radio" name="mode" value="json" />
-            <span>Just the cash numbers<small>Type in cash, monthly spending and grants. You can also open a data-room summary (JSON file).</small></span></label>
+            <span>Just the cash numbers<small>Type in cash, monthly spending and grants.</small></span></label>
         </fieldset>
       </li>
       <li class="step">
         <h3><span class="step-num" aria-hidden="true">2</span>Add the startup's numbers</h3>
+        <p class="hint" id="exampleBoxes">These boxes start with example numbers. Replace each one with the startup's own figure.</p>
         <label class="field" for="drFile">Open a file from your computer <span class="unit">(optional, .csv or .json)</span></label>
         <input id="drFile" type="file" accept=".json,.csv,text/csv,application/json" aria-describedby="file-err file-note" />
         <p class="err" id="file-err"></p>
         <p class="note" id="file-note"></p>
 
         <div id="csvBox">
-          <label class="field" for="dataText">Cap table <span class="unit">(CSV text: one row per shareholder)</span></label>
-          <p class="hint" id="dataHint">Columns needed: <code>shareholder, class, shares, investment_usd</code>. Founders or "Common" shares count as founder ownership.</p>
+          <label class="field" for="dataText">Cap table, with the columns shareholder, class, shares, investment_usd <span class="unit">(one row per shareholder)</span></label>
+          <p class="hint" id="dataHint">The first row must be exactly: <code>shareholder,class,shares,investment_usd</code>. Use plain numbers with no commas or $ signs. Founders or "Common" shares count as founder ownership.</p>
           <textarea id="dataText" spellcheck="false" aria-describedby="dataHint data-err"></textarea>
           <p class="err" id="data-err"></p>
         </div>
@@ -174,7 +176,7 @@
                 <option value="tfus">Focused ultrasound, no surgery</option>
                 <option value="rapid_icu_eeg">Hospital EEG cap (no implant)</option>
               </select>
-              <p class="note" id="modality-note">Used only in the first-human-study simulation. It does not change the overall result.</p>
+              <p class="note" id="modality-note">Used only in the estimate of cash needed to reach a first study in people. It does not change the overall result.</p>
             </div>
             <div>
               <label class="field" for="cash">Cash in the bank <span class="unit">($ millions, 0.5 to 500)</span></label>
@@ -212,11 +214,12 @@
     <h2 id="res-h">Result</h2>
     <div id="resultBody"><p class="hint">No result yet. Run the check above. It takes a few seconds.</p></div>
     <h3 style="margin-top:16px;">Download the report</h3>
-    <p class="hint" id="dlScope">Reports cover the most recent check in this workspace. In the shared demo workspace this may be another visitor's check. Sign up to be sure.</p>
+    <p class="hint" id="dlScope">In the demo, download straight after you run your check, because another visitor's check can replace it. Give your startup its own name, or sign up so every report is yours alone.</p>
+    <p class="hint" id="dlFor" hidden></p>
     <p class="dl-reason" id="dlReason">Run the check first to unlock downloads.</p>
     <button type="button" class="btn" id="pdfBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.pdf', 'neurovac_memo.pdf')">Download PDF memo</button>
-    <button type="button" class="btn" id="zipBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_dossier.zip')">Download ZIP bundle</button>
-    <p class="hint">The ZIP holds the PDF, the raw numbers and a fingerprint (SHA-256 hash). You can note the fingerprint down now and compare it later to spot changes.</p>
+    <button type="button" class="btn" id="zipBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_dossier.zip')">Download full report pack</button>
+    <p class="hint">The full report pack is one compressed folder (a ZIP file). It holds the PDF memo, the raw numbers and a check code. The check code changes if any number changes. To be sure the pack is yours, open EXECUTIVE_SUMMARY.md inside it. Its "Source Run Receipt SHA-256" line should match the check code under 'How this was worked out' on this page.</p>
     <p class="status" id="dlStatus" role="status" aria-live="polite"></p>
   </section>
 
@@ -239,6 +242,7 @@
       </div>
       <button type="button" class="btn" onclick="registerUser()">Sign up</button>
       <button type="button" class="btn" onclick="loginUser()">Sign in</button>
+      <p class="hint">Password reset is not built yet. Keep your password safe.</p>
       <p class="status" id="acctMsg" role="status" aria-live="polite"></p>
     </details>
   </section>
@@ -248,20 +252,21 @@
     <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
       <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> (example price, not live) · 3 seats</p>
-        <ul><li>Cap table and data-room checks</li><li>PDF memo and ZIP bundle</li></ul></div>
+        <ul><li>Cap table and cash checks</li><li>PDF memo and full report pack</li></ul></div>
       <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> (example price, not live) · 20 seats</p>
         <ul><li>Hospital cost and payment check (fixed example values)</li><li>Many deals in one place (planned)</li><li>Comparison with other startups (not built yet)</li></ul></div>
     </div>
   </section>
 
   <section class="boundary" aria-label="Limits of this prototype">
-    <strong>Limits (our Truth-in-Evidence Charter: the honesty rules we follow).</strong> This is an untested studio prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration).
+    <strong>Limits of this prototype.</strong> Our Truth-in-Evidence Charter is a short set of honesty rules. What it asks of this page is set out here. This is an untested early prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration).
   </section>
 </main>
 
 <script>
   let tok = "";
   let hasRun = false;
+  let lastName = "";
   const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
   const $ = (id) => document.getElementById(id);
 
@@ -280,7 +285,7 @@
     password_too_short_min_8: "The password needs at least 8 characters.",
     email_already_registered: "That email already has an account. Try Sign in.",
     invalid_credentials: "Email or password is wrong. Check both and try again.",
-    unauthorized: "Your session ended. Reload the page to start a new demo workspace.",
+    unauthorized: "Your session ended. Reload the page, then sign in again. Until you sign in, checks go into the shared demo.",
     no_diligence_runs_to_export: "There is no check to report on yet. Run the check first.",
     provide_dataroom_json_or_cap_table_csv: "Add a cap table or a data-room summary first.",
     invalid_json: "The request could not be read. Reload the page and try again."
@@ -356,7 +361,8 @@
 
   const MODALITY_PLAIN = {endovascular: "through a blood vessel", intracortical: "needles into the brain", ecog: "thin sheet on the brain surface", wireless_me: "tiny wireless implants", tfus: "focused ultrasound", rapid_icu_eeg: "hospital EEG cap"};
   const fmtM = (v) => "$" + Number(v).toLocaleString(undefined, {maximumFractionDigits: 1}) + "M";
-  const fmtUsd = (v) => "$" + Math.round(Number(v)).toLocaleString();
+  const fmtUsd = (v) => { const n = Math.round(Number(v)); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString(); };
+  const fmtGain = (v) => Number(v) < 0 ? fmtUsd(v) + " (hospital loses money)" : fmtUsd(v);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const pill = (ok) => ok ? '<span class="pill">✓ Passes</span>' : '<span class="pill hold">Hold</span>';
 
@@ -369,19 +375,32 @@
       ["APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal."],
       ["MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after costs. Next: test a higher price or ask about costs."],
       ["GRANT_LEVERAGE_LOW", "Grants are under 20% of cash plus grants. Next: ask about public grant plans."],
-      ["RUNWAY_SHORT", "Cash may run out before the next FDA step, with less than 3 months to spare. Next: ask about the next raise."],
-      ["FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next round (example assumption, not from your cap table)."],
+      ["RUNWAY_SHORT", "Cash may run out before FDA permission to start a first study in people, with less than 3 months to spare. Next: ask about the next raise."],
+      ["FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next funding round. This is a fixed guess, not taken from your cap table."],
       ["BURN_MULTIPLE_HIGH", "Spending is high for the progress made (example assumption)."]
     ];
     for (const [k, txt] of map) if (s.indexOf(k) === 0) return txt;
     return s;
   }
 
+  const EXAMPLE_NUMS = {cash: Number(EXAMPLE_FIELDS.cash), grants: Number(EXAMPLE_FIELDS.grants), burn: Number(EXAMPLE_FIELDS.burn), asp: Number(EXAMPLE_FIELDS.asp)};
+  function joinList(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+  function usesPhrase(items) {
+    const mine = items.filter((i) => !i[1]).map((i) => i[0]);
+    const kept = items.filter((i) => i[1]).map((i) => i[0]);
+    if (!kept.length) return "Uses your " + joinList(mine) + ".";
+    const tail = kept.length > 1 ? " (still the example values)." : " (still the example value).";
+    if (!mine.length) return "Uses the " + joinList(kept) + " typed in step 2" + tail;
+    return "Uses your " + joinList(mine) + ", and the " + joinList(kept) + " typed in step 2" + tail;
+  }
   function renderResult(d) {
+    const used = d.__used || {};
+    const ex = {};
+    Object.keys(EXAMPLE_NUMS).forEach((k) => { ex[k] = used[k] === undefined || Number(used[k]) === EXAMPLE_NUMS[k]; });
     const up = d.upload_analysis || {}, mc = d.monte_carlo || {}, coe = d.hospital_coe || {}, vc = d.venture_runway || {};
     const ec = coe.economics || {}, cm = vc.capital_model || {};
     const issues = [];
-    if (up.format === "CAP_TABLE_CSV" && !up.passed) issues.push("Founders and common holders own " + up.founder_common_pct + "%, below the 20% floor. Next: ask how founders stay motivated.");
+    if (up.format === "CAP_TABLE_CSV" && !up.passed) issues.push("Founders and ordinary (common) shareholders own " + up.founder_common_pct + "%, below the 20% floor. Next: ask how founders stay motivated.");
     if (up.format === "DATAROOM_JSON" && !up.passed) issues.push("Cash and grants last about " + up.implied_runway_months + " months, below the 18-month floor. Next: ask about the next raise or cutting spending.");
     (coe.violations || []).concat(vc.violations || []).forEach((v) => issues.push(plainIssue(v)));
 
@@ -389,43 +408,48 @@
     if (up.format === "CAP_TABLE_CSV") {
       const rows = (up.top_holders || []).map((h) => "<tr><td>" + esc(h.shareholder) + "</td><td>" + esc(h["class"]) + "</td><td>" + h.ownership_pct + "%</td></tr>").join("");
       fileCard = '<div class="rcard"><h3>Who owns the company ' + pill(up.passed) + '</h3>' +
-        '<p>Founders and common shares hold <strong>' + up.founder_common_pct + '%</strong>. We look for at least 20%, so founders keep a real stake.</p>' +
+        '<p>Founders and ordinary (common) shareholders own <strong>' + up.founder_common_pct + '%</strong>. We look for at least 20%, so founders keep a real stake.</p>' +
+        '<p>This 20% check uses your cap table as it is today. The runway card uses a different, fixed guess: founders keep at least 40% after the next funding round.</p>' +
         '<dl><dt>Shareholders</dt><dd>' + up.shareholder_count + '</dd><dt>Total shares</dt><dd>' + Number(up.total_shares).toLocaleString() + '</dd><dt>Money invested</dt><dd>' + fmtUsd(up.total_invested_usd) + '</dd></dl>' +
         '<table class="holders"><caption class="sr-only">Largest holders</caption><thead><tr><th scope="col">Holder</th><th scope="col">Class</th><th scope="col">Owns</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     } else if (up.format === "DATAROOM_JSON") {
-      fileCard = '<div class="rcard"><h3>Your cash numbers ' + pill(up.passed) + '</h3>' +
+      fileCard = '<div class="rcard"><h3>Cash numbers ' + pill(up.passed) + '</h3>' +
         '<p>At ' + fmtM(up.monthly_burn_usd_m) + ' spent a month, cash plus grants last about <strong>' + up.implied_runway_months + ' months</strong>. We look for at least 18.</p>' +
         '<dl><dt>Cash</dt><dd>' + fmtM(up.available_cash_usd_m) + '</dd><dt>Grants</dt><dd>' + fmtM(up.non_dilutive_grants_usd_m) + '</dd><dt>Device price</dt><dd>' + fmtUsd(up.device_asp_usd) + '</dd></dl></div>';
     }
 
     const mcm = mc.months_to_fih || {}, mcc = mc.cash_to_fih_usd_m || {};
     const mcCard = '<div class="rcard"><h3>Cash to first human study <span class="pill">For context only, not in result</span></h3>' +
-      '<p>We ran ' + (mc.trials || 500) + ' simulated futures for a device ' + esc(MODALITY_PLAIN[mc.modality] || mc.modality || "") + '. In <strong>' + mc.prob_reach_fih_within_runway_pct + '%</strong> of them, ' + fmtM(mc.available_cash_usd_m) + ' lasts until the first study in people.</p>' +
+      '<p>We tried ' + (mc.trials || 500) + ' possible ways the coming years could go for a device ' + esc(MODALITY_PLAIN[mc.modality] || mc.modality || "") + '. In <strong>' + mc.prob_reach_fih_within_runway_pct + '%</strong> of them, ' + fmtM(mc.available_cash_usd_m) + ' lasts until the first study in people.</p>' +
       '<dl><dt>Typical time</dt><dd>' + mcm.p50 + ' months</dd><dt>Typical cost</dt><dd>' + fmtM(mcc.p50) + '</dd><dt>Bad case (1 in 10)</dt><dd>' + fmtM(mcc.p90) + '</dd><dt>Extra cash to cover bad case</dt><dd>' + fmtM(mc.recommended_buffer_gap_usd_m) + '</dd></dl>' +
       '<p>' + (mc.passed ? "Cash covers even the bad case." : "Cash does not cover the bad case. Next: ask how they would raise the gap.") + ' This simulation is not part of the overall result.</p></div>';
 
     const coeCard = '<div class="rcard"><h3>Hospital money check ' + pill(coe.passed) + '</h3>' +
-      '<p>Would a hospital earn or lose money on each implant? Hospital buying committees (VACs, value analysis committees) look at this first.</p>' +
-      '<dl><dt>Hospital gain per case</dt><dd>' + fmtUsd(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even</dt><dd>' + ec.coe_breakeven_cases_per_yr + '</dd><dt>Startup keeps of price</dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd></dl>' +
-      '<p>Uses your device price. Hospital payment and costs are fixed example values.</p></div>';
+      '<p>Would a hospital earn or lose money on each implant? Hospital buying committees look at this first.</p>' +
+      '<dl><dt>Hospital gain per case</dt><dd>' + fmtGain(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even</dt><dd>' + ec.coe_breakeven_cases_per_yr + '</dd><dt>Share of the price the startup keeps after making the device</dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd></dl>' +
+      '<p>' + (ex.asp ? 'Uses the device price typed in step 2 (still the example value).' : 'Uses your device price.') + ' Hospital payment and costs are fixed example values.</p></div>';
 
     const isCsv = up.format === "CAP_TABLE_CSV";
-    const vcCard = '<div class="rcard"><h3>Runway to next FDA step ' + pill(vc.passed) + '</h3>' +
+    const vcCard = '<div class="rcard"><h3>Runway to FDA permission to test in people ' + pill(vc.passed) + '</h3>' +
       '<p>Runway means the months until the money runs out. We also check how much came from grants.</p>' +
-      '<dl><dt>Months of runway</dt><dd>' + cm.runway_months + '</dd><dt>Spare months after the next FDA step (example: month 20)</dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants</dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
+      '<dl><dt>Months of runway</dt><dd>' + cm.runway_months + '</dd><dt>Months to spare after the FDA go-ahead (assumed at month 20)</dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants</dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
       '<p>' + (isCsv
-        ? 'Uses your cash and grants. Monthly spending ($0.95M) is a fixed example, because a cap table does not show it.'
-        : 'Uses your cash, grants and monthly spending.') +
-      ' The FDA step timing and founder share after the next round are fixed example values.</p></div>';
+        ? usesPhrase([["cash", ex.cash], ["grants", ex.grants]]) + ' Monthly spending ($0.95M) is a fixed example, because a cap table does not show it.'
+        : usesPhrase([["cash", ex.cash], ["grants", ex.grants], ["monthly spending", ex.burn]])) +
+      ' The FDA timing and the founder share after the next funding round are fixed example values.</p></div>';
+    const exampleNote = isCsv
+      ? "The hospital check used example hospital payment and costs, not this startup's. The runway check used an example monthly spend of $0.95M, not this startup's. To check runway with real spending, choose 'Just the cash numbers' in step 1."
+      : "The hospital check used example hospital payment and costs, not this startup's. Parts of the runway check also use fixed example values.";
 
     const good = !!d.investable;
     $("res-h").textContent = "Result for " + (d.__name || up.startup_name || "this startup");
     $("resultBody").innerHTML =
       '<div class="verdict' + (good ? "" : " is-hold") + '" tabindex="-1" id="verdict"><strong class="big">' + (good ? "✓ Worth a closer look" : "Hold: issues to ask about") + '</strong>' +
       (good ? "No problems were found in the file, hospital or runway checks. These use example models, so this is not an investment recommendation. Next: start full legal, financial and clinical review." : "One or more checks did not pass. Next: ask the startup about the points below before going further.") +
+      '<p><strong>Example values used:</strong> ' + esc(exampleNote) + '</p>' +
       (issues.length ? '<ul class="issues">' + issues.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "") + "</div>" +
       '<div class="results-grid">' + fileCard + coeCard + vcCard + mcCard + "</div>" +
-      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Fingerprint (SHA-256): <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "") + '</code></p><pre id="out"></pre></details>';
+      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Check code: <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "") + '</code></p><pre id="out"></pre></details>';
     $("out").textContent = JSON.stringify(d, null, 2);
   }
 
@@ -458,9 +482,12 @@
       if (status === 400 && csv) { $("data-err").textContent = plainError(data.error); $("dataText").setAttribute("aria-invalid", "true"); }
       return;
     }
-    hasRun = true; setDownloads(true);
+    hasRun = true; lastName = name; setDownloads(true);
+    $("dlFor").hidden = false;
+    $("dlFor").textContent = "Your latest check: " + name + " (Check ID " + (data.project_id || "not given") + ").";
     $("runStatus").className = "status"; $("runStatus").textContent = "Done. The result for " + name + " is below.";
     data.__name = name;
+    data.__used = {cash: Number($("cash").value), grants: Number($("grants").value), burn: Number($("burn").value), asp: Number($("asp").value)};
     renderResult(data);
     $("verdict").focus({preventScroll: true});
     $("results").scrollIntoView({behavior: "smooth", block: "start"});
@@ -468,7 +495,7 @@
 
   async function getDemoToken() {
     const {data} = await api("/api/auth/token", {method: "POST", body: {tenant_id: "vac_demo", actor: "demo@neurovac.example", role: "founder"}});
-    if (data.token) { tok = data.token; $("auth-status").textContent = "You are in a shared demo workspace. Others may see demo checks. Sign up to keep your own."; }
+    if (data.token) { tok = data.token; $("auth-status").textContent = "You are in a shared demo workspace. Other visitors can see checks run here. Sign up to get a private workspace that only you can see."; }
     else $("auth-status").textContent = "Could not start a demo workspace. Reload the page to try again.";
   }
 
@@ -484,7 +511,10 @@
     if (!checkAcct()) return;
     const {status, data} = await api(path, {method: "POST", body: {email: $("email").value.trim(), password: $("pwd").value}});
     if (data.token) {
-      tok = data.token; hasRun = false; setDownloads(false);
+      tok = data.token; hasRun = false; lastName = ""; setDownloads(false); $("dlFor").hidden = true;
+      $("res-h").textContent = "Result";
+      $("resultBody").innerHTML = '<p class="hint">No result yet in your workspace. Run the check above to save one here.</p>';
+      $("demoWarn").textContent = "You are signed in. Checks you run now stay in your own workspace.";
       $("dlScope").textContent = "Reports cover your most recent check in your own workspace.";
       $("auth-status").textContent = verb + " as " + data.user.email + ". Your checks are now kept in your own workspace.";
       $("acctMsg").className = "status"; $("acctMsg").textContent = "Done. Run a check to fill your workspace.";
@@ -498,6 +528,9 @@
 
   function setDownloads(on) {
     $("pdfBtn").disabled = !on; $("zipBtn").disabled = !on; $("dlReason").hidden = on;
+    const forName = on && lastName ? " for " + lastName : "";
+    $("pdfBtn").textContent = "Download PDF memo" + forName;
+    $("zipBtn").textContent = "Download full report pack" + forName;
   }
 
   async function downloadFile(path, filename) {
@@ -509,6 +542,18 @@
     if (!r.ok) {
       let code = ""; try { code = (await r.json()).error; } catch (_) {}
       $("dlStatus").className = "status is-error"; $("dlStatus").textContent = plainError(code); return;
+    }
+    const cd = r.headers.get("Content-Disposition") || "";
+    const m = cd.match(/filename="([^"]+)"/);
+    if (m && lastName) {
+      const got = m[1].replace(/^neurovac_/, "").replace(/_(ic_memo\.pdf|dossier\.zip)$/, "");
+      const want = lastName.toLowerCase().replace(/ /g, "_");
+      if (got !== want) {
+        $("dlStatus").className = "status is-error";
+        $("dlStatus").textContent = "Download stopped. The latest check here is for \"" + got.replace(/_/g, " ") + "\", not " + lastName + ". Another visitor ran a check after you. Press Run the check again, then download straight away.";
+        return;
+      }
+      filename = m[1];
     }
     const blob = await r.blob();
     const url = URL.createObjectURL(blob);
@@ -541,7 +586,7 @@
     if (want === "csv") {
       $("dataText").value = text;
       if (canName) { $("startupName").value = f.name.replace(/\.[^.]+$/, ""); $("name-note").textContent = "Name taken from your file name. Change it if needed."; }
-      $("file-note").textContent = "Cap table loaded into the box below.";
+      $("file-note").textContent = "Cap table loaded into the box below. Now replace the example cash, grants and device price.";
     } else {
       const map = {cash: ["available_cash_usd_m", "cash_usd_m"], burn: ["monthly_burn_usd_m"], grants: ["non_dilutive_grants_usd_m", "grants_usd_m"], asp: ["device_asp_usd"]};
       let filled = 0;

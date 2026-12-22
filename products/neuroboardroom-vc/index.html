@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroBoardroom (prototype) · Cash runway and investor memo check for BCI startups</title>
+  <title>NeuroBoardroom (prototype) · Cash runway check for BCI startups (with a sample investor memo)</title>
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
@@ -51,6 +51,9 @@
     .live { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin: 0 0 10px; }
     .live:empty { display: none; }
     input[aria-invalid="true"] { border: 3px double var(--ink); }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-weight: 700; cursor: pointer; }
+    .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); flex: none; }
+    input[type="number"]:disabled { opacity: 0.6; }
     .err { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin: 6px 0 0; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -93,7 +96,7 @@
 <main id="main">
   <section aria-labelledby="title">
     <span class="tag">Prototype · not tested with real companies</span>
-    <h1 id="title">Cash runway and investor memo check for BCI startups</h1>
+    <h1 id="title">Cash runway check for BCI startups (with a sample investor memo)</h1>
     <p class="lede">For founders and board members of brain-computer interface (BCI) startups. A BCI is a device that reads brain signals.</p>
     <p class="muted">This is an untested studio prototype. It is not financial, legal, tax or investment advice.</p>
   </section>
@@ -118,6 +121,8 @@
       <strong>How this prototype works:</strong> your six numbers drive the four funding checks.
       The investor memo part always describes the same made-up stent device, not your company.
       Nothing you type is checked against real data.
+      When you press any of the three buttons above, the six numbers in the boxes are saved on our demo server. They cannot be deleted yet.
+      Do not type numbers you are not allowed to share.
     </div>
   </section>
 
@@ -127,8 +132,8 @@
     <div id="resBody"><p class="status">No results yet. Press <strong>Check these numbers</strong> above.</p></div>
   </section>
 
-  <p class="boundary"><strong>Truth-in-Evidence Charter (our honesty rules):</strong> all results come from a computer model. They are not measured results.
-  No regulator, such as the US Food and Drug Administration (FDA), has reviewed or approved anything here.</p>
+  <p class="boundary"><strong>Our honesty rules:</strong> Funding results are simple sums on the numbers you typed. Memo results come from a computer model of a made-up device. Nothing here is measured.
+  No regulator, such as the US Food and Drug Administration (FDA), has reviewed or approved anything here. These rules come from our Truth-in-Evidence Charter. The charter is not published yet.</p>
 
   <section class="card" aria-labelledby="plansTitle">
     <h2 id="plansTitle">Paid plans (planned)</h2>
@@ -158,18 +163,18 @@
   var EXAMPLE = "VenoLink Stent-16";
 
   var FIELDS = [
-    { key: "equity_raised_usd_m", label: "Investor money raised", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
-      hint: "Money from investors in exchange for shares. 0 to 1,000." },
-    { key: "non_dilutive_grants_usd_m", label: "Grants", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
-      hint: "Money that costs no shares, such as government research grants. 0 to 1,000." },
+    { key: "equity_raised_usd_m", label: "Investor money you still have in the bank", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
+      hint: "Cash from investors that you have not spent yet. 0 to 1,000." },
+    { key: "non_dilutive_grants_usd_m", label: "Grant money you still have", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
+      hint: "Grant cash you have not spent yet. Grants cost no shares, such as government research grants. 0 to 1,000." },
     { key: "monthly_net_burn_usd_m", label: "Monthly spend after income", unit: "$ million", min: 0.05, max: 100, step: "0.01", int: false,
       hint: "Cash going out each month minus cash coming in. 0.05 to 100." },
     { key: "months_to_next_fda_milestone", label: "Months to next FDA step", unit: "months", min: 1, max: 60, step: "1", int: true,
       hint: "Whole months until your next planned step with the US regulator (FDA). 1 to 60." },
     { key: "founder_ownership_post_series_a_pct", label: "Founder ownership after Series A", unit: "%", min: 0, max: 100, step: "0.1", int: false,
-      hint: "Share the founders keep after the first big investor round. 0 to 100." },
+      hint: "Share the founders keep after the first big investor round. If you have not raised it yet, use your best estimate. 0 to 100." },
     { key: "burn_multiple", label: "Burn multiple", unit: "times", min: 0, max: 10, step: "0.01", int: false,
-      hint: "Dollars burned for each dollar of new yearly revenue (or agreed progress measure). 0 to 10." }
+      hint: "How many dollars you spend for each new dollar of yearly sales. No sales yet? Tick the box below instead. 0 to 10." }
   ];
   var SAFE = { equity_raised_usd_m: 22, non_dilutive_grants_usd_m: 7.5, monthly_net_burn_usd_m: 0.95,
     months_to_next_fda_milestone: 20, founder_ownership_post_series_a_pct: 46.5, burn_multiple: 1.25 };
@@ -183,11 +188,21 @@
       '<p class="hint" id="h_' + f.key + '">' + esc(f.hint) + '</p>' +
       '<div class="unitwrap"><input type="number" inputmode="decimal" id="f_' + f.key + '" name="' + f.key + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" required aria-describedby="h_' + f.key + ' e_' + f.key + '" />' +
       '<span class="unit" aria-hidden="true">' + esc(f.unit) + '</span></div>' +
+      (f.key === "burn_multiple" ? '<label class="check" for="noSales"><input type="checkbox" id="noSales" /> We have no sales yet</label>' : '') +
       '<p class="err" id="e_' + f.key + '" hidden></p></div>';
   }).join("");
 
+  function noSales() { return $("noSales").checked; }
+  function syncNoSales() {
+    var el = $("f_burn_multiple");
+    el.disabled = noSales();
+    if (noSales()) clearErr("burn_multiple");
+  }
+  $("noSales").addEventListener("change", syncNoSales);
+
   function fill(vals) {
     FIELDS.forEach(function (f) { $("f_" + f.key).value = vals[f.key]; clearErr(f.key); });
+    $("noSales").checked = false; syncNoSales();
   }
   function clearErr(key) { $("e_" + key).hidden = true; $("e_" + key).textContent = ""; $("f_" + key).setAttribute("aria-invalid", "false"); }
 
@@ -195,6 +210,7 @@
     var out = {}, first = null;
     FIELDS.forEach(function (f) {
       var el = $("f_" + f.key), raw = el.value.trim(), msg = "";
+      if (f.key === "burn_multiple" && noSales()) { out[f.key] = 0; return; }
       var n = Number(raw);
       if (raw === "" || el.validity.badInput) msg = "Please type a number for " + f.label.toLowerCase() + ".";
       else if (!isFinite(n)) msg = "Please type a number.";
@@ -239,46 +255,69 @@
   var RULES = {
     GRANT_LEVERAGE_LOW: "Grants are under 20% of total money. Look for more grant funding.",
     RUNWAY_SHORT: "Cash may run out too close to the next FDA step. Cut monthly spend or raise more.",
+    RUNWAY_UNDER_18: "Runway is under 18 months. Cut monthly spend or raise more.",
+    BUFFER_UNDER_3: "Less than 3 months spare after the next FDA step. Cut monthly spend or raise more.",
     FOUNDER_DILUTION_SEVERE: "Founders would own under 40% after the Series A round. Review round size and price.",
     BURN_MULTIPLE_HIGH: "Spending is high for the progress made. Review the budget."
   };
 
   function fmt(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
 
-  function render(d, inputs, kind) {
+  function render(d, inputs, kind, nosales) {
     var rw = d.venture_runway || {}, cm = rw.capital_model || {}, memo = d.ic_memo || {}, hi = memo.executive_highlights || {};
     var viol = rw.violations || [];
     var flags = viol.map(function (v) { return String(v).split(":")[0]; });
     var uniq = flags.filter(function (f, i) { return flags.indexOf(f) === i; });
-    var ok = !!rw.passed;
+    if (nosales) uniq = uniq.filter(function (f) { return f !== "BURN_MULTIPLE_HIGH"; });
+    var ok = uniq.length === 0;
+    var total = nosales ? 3 : 4;
     var verdict;
     if (ok && kind === "example") verdict = "Example result: on the made-up numbers, all four checks pass. This is not about your company.";
+    else if (ok && nosales) verdict = "Done. 3 of 3 checks that apply pass on the numbers you typed. The burn multiple check does not apply with no sales. This is a rough model, not advice.";
     else if (ok) verdict = "Done. All four checks pass on the numbers you typed. This is a rough model, not advice.";
-    else verdict = "Needs attention. " + uniq.length + " of 4 checks did not pass on " + (kind === "custom" ? "the numbers you typed." : "these made-up example numbers.");
+    else verdict = "Needs attention. " + uniq.length + " of " + total + (nosales ? " checks that apply" : " checks") + " did not pass on " + (kind === "custom" ? "the numbers you typed." : "these made-up example numbers.");
+
+    // Work out which runway reason caused the warning.
+    var rmo = Number(cm.runway_months), buf = Number(cm.milestone_buffer_months);
+    var runwayReasons = [];
+    if (uniq.indexOf("RUNWAY_SHORT") >= 0) {
+      if (isFinite(rmo) && rmo < 18) runwayReasons.push("RUNWAY_UNDER_18");
+      if (isFinite(buf) && buf < 3) runwayReasons.push("BUFFER_UNDER_3");
+      if (!runwayReasons.length) runwayReasons.push("RUNWAY_SHORT");
+    }
+    var cardFlags = uniq.filter(function (f) { return f !== "RUNWAY_SHORT"; }).concat(runwayReasons);
 
     function metric(flag, label, value, meaning) {
-      var f = flags.indexOf(flag) >= 0;
+      // If the runway reason cannot be told apart, both runway cards show the general message.
+      if ((flag === "RUNWAY_UNDER_18" || flag === "BUFFER_UNDER_3") && cardFlags.indexOf("RUNWAY_SHORT") >= 0) flag = "RUNWAY_SHORT";
+      var f = !!flag && cardFlags.indexOf(flag) >= 0;
+      var msg = RULES[flag];
       return '<div class="metric' + (f ? ' flag' : '') + '"><div class="k">' + label + (f ? ' - warning' : '') + '</div><div class="v">' + value + '</div><p class="m">' + meaning + '</p>' +
-        (f ? '<p class="m"><strong>Warning:</strong> ' + esc(RULES[flag]) + '</p>' : '') + '</div>';
+        (f ? '<p class="m"><strong>Warning:</strong> ' + esc(msg) + '</p>' : '') + '</div>';
     }
     var comps = (hi.closest_60_galaxy_comparables || []).filter(function (c) { return c !== EXAMPLE && c !== memo.startup_name; });
     var html = '';
     html += '<p class="verdict">' + esc(verdict) + '</p>';
-    html += '<p>Saved to a demo log for this browser only. Viewing saved records is not built yet.</p>';
+    html += '<p>Your numbers are saved on our demo server, linked to this browser. You cannot view or delete saved records yet.</p>';
     html += '<div class="metrics">';
-    html += metric("RUNWAY_SHORT", "Runway", esc(cm.runway_months) + " months", "How long the money lasts at the current monthly spend. Aim for at least 18.");
-    html += metric("RUNWAY_SHORT", "Spare time after next FDA step", esc(cm.milestone_buffer_months) + " months", "Months of cash left after the next planned FDA step. Aim for at least 3.");
+    html += metric("RUNWAY_UNDER_18", "Runway", esc(cm.runway_months) + " months", "How long the money you still have lasts at the current monthly spend. Aim for at least 18.");
+    if (isFinite(buf) && buf < 0) html += metric("BUFFER_UNDER_3", "Spare time after next FDA step", "None", "Cash runs out about " + esc(fmt(-buf)) + " months before the next FDA step. Aim for at least 3 months spare.");
+    else html += metric("BUFFER_UNDER_3", "Spare time after next FDA step", esc(cm.milestone_buffer_months) + " months", "Months of cash left after the next planned FDA step. Aim for at least 3.");
     html += metric("GRANT_LEVERAGE_LOW", "Share from grants", esc(cm.non_dilutive_share_pct) + "%", "Money from grants that cost no shares. Aim for at least 20%.");
     html += metric("FOUNDER_DILUTION_SEVERE", "Founder ownership after Series A", esc(cm.founder_ownership_post_series_a_pct) + "%", "Series A is the first big investor round. Aim to keep at least 40%.");
-    html += metric("BURN_MULTIPLE_HIGH", "Burn multiple", esc(cm.burn_multiple) + "&times;", "Dollars burned for each dollar of new yearly revenue (or agreed progress measure). Lower is better; aim for 1.6 or less.");
-    html += metric("", "Total money", "$" + esc(cm.total_capital_usd_m) + " million", "Investor money plus grants, in US dollars.");
+    if (nosales) html += metric("", "Burn multiple", "Does not apply", "You have no sales yet, so this check is left out.");
+    else html += metric("BURN_MULTIPLE_HIGH", "Burn multiple", esc(cm.burn_multiple) + "&times;", "How many dollars you spend for each new dollar of yearly sales. Lower is better; aim for 1.6 or less.");
+    html += metric("", "Total money", "$" + esc(cm.total_capital_usd_m) + " million", "Investor and grant money you still have, in US dollars.");
     html += '</div>';
 
     html += '<h3>What this means</h3>';
+    var reasons = uniq.filter(function (f) { return f !== "RUNWAY_SHORT"; }).concat(runwayReasons);
     if (uniq.length) {
-      html += '<ul>' + uniq.map(function (f) { return '<li>' + esc(RULES[f] || f) + '</li>'; }).join("") + '</ul>';
+      html += '<ul>' + reasons.map(function (f) { return '<li>' + esc(RULES[f] || f) + '</li>'; }).join("") + '</ul>';
     } else if (kind === "example") {
       html += '<p>All four funding rules pass on the example numbers. This says nothing about your real company.</p>';
+    } else if (nosales) {
+      html += '<p>All 3 funding rules that apply pass on your numbers. The burn multiple rule does not apply until you have sales. The rules are simple rules of thumb, so check them with your board.</p>';
     } else {
       html += '<p>All four funding rules pass on your numbers. The rules are simple rules of thumb, so check them with your board.</p>';
     }
@@ -286,9 +325,9 @@
     html += '<h3>Investor memo summary (made-up example stent device)</h3>';
     html += '<p class="muted">This part does not use your numbers. It always describes the same made-up device, a stent placed in a blood vessel.</p><ul>';
     if (hi.primary_bottleneck) html += '<li><strong>Main hard problem for the example stent device:</strong> the vessel must heal around the implant within about 6 months and stay mostly open.</li>';
-    if (comps.length) html += '<li><strong>Similar real companies (example):</strong> ' + esc(comps.join(", ")) + '</li>';
-    if (hi.projected_gross_margin_pct != null) html += '<li><strong>Modelled gross margin:</strong> ' + esc(hi.projected_gross_margin_pct) + '%, from a made-up price of $34,000 per device. This is the share of the price left after making the device. It is a guess, not a forecast.</li>';
-    html += '<li><strong>Memo checklist:</strong> ' + (memo.ic_diligence_ready ? 'all model checks passed' : 'some model checks did not pass') + '. These are computer checks only, not reviews by any regulator or investor.</li>';
+    if (comps.length) html += '<li><strong>These names are not about your company:</strong> real companies that a computer match links to the made-up example device. A person has not checked this match. Names: ' + esc(comps.join(", ")) + '</li>';
+    if (hi.projected_gross_margin_pct != null) html += '<li><strong>Estimated profit share per device (a guess):</strong> ' + esc(hi.projected_gross_margin_pct) + '%, from a made-up price of $34,000 per device. This is the share of the price left after making the device. It is a guess, not a forecast.</li>';
+    html += '<li><strong>Example device checklist:</strong> made-up engineering, cost and paperwork checks on the example device ' + (memo.ic_diligence_ready ? 'all passed' : 'did not all pass') + '. These are computer checks only, not reviews by any regulator or investor.</li>';
     html += '</ul>';
     if (hi.primary_bottleneck) html += '<details><summary>Technical detail (model wording)</summary><p>' + esc(hi.primary_bottleneck) + '</p></details>';
 
@@ -298,7 +337,8 @@
       '<li>Check any funding plan with your accountant, lawyer or board before you act on it.</li></ol>';
 
     html += '<details><summary>Numbers used</summary><table><tbody>' + FIELDS.map(function (f) {
-      return '<tr><th scope="row">' + esc(f.label) + '</th><td>' + esc(fmt(inputs[f.key])) + ' ' + esc(f.unit) + '</td></tr>';
+      var val = (f.key === "burn_multiple" && nosales) ? "Does not apply (no sales yet)" : fmt(inputs[f.key]) + " " + f.unit;
+      return '<tr><th scope="row">' + esc(f.label) + '</th><td>' + esc(val) + '</td></tr>';
     }).join("") + '</tbody></table></details>';
 
     html += '<details><summary>Record details and full data</summary>' +
@@ -314,7 +354,8 @@
     if (ev && ev.preventDefault) ev.preventDefault();
     var inputs = validate();
     if (!inputs) return;
-    var kind = sameAs(inputs, SAFE) || sameAs(inputs, RISKY) ? "example" : "custom";
+    var nosales = noSales();
+    var kind = !nosales && (sameAs(inputs, SAFE) || sameAs(inputs, RISKY)) ? "example" : "custom";
     var btn = $("runBtn");
     btn.disabled = true; btn.textContent = "Working…";
     $("results").setAttribute("aria-busy", "true");
@@ -331,12 +372,12 @@
       if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok || !j.ok) throw new Error("server");
-      render(j, inputs, kind);
+      render(j, inputs, kind, nosales);
       $("resTitle").focus();
     } catch (e) {
       $("liveStatus").textContent = "No results. Something went wrong.";
       setStatus(e && e.message === "sign-in"
-        ? "We could not start a demo session. Check that the server is running, then try again."
+        ? "We could not start a demo session. Wait a minute, then press Try again."
         : "Something went wrong and no results were made. Check your connection, then try again.", true);
     } finally {
       btn.disabled = false; btn.textContent = "Check these numbers";

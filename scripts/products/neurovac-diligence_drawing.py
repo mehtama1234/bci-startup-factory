@@ -41,7 +41,7 @@ def check_path():
     # E: cash runway and grants check
     S.box(7.0, 3.2, z0, 1.2, 1.2, .7, key=9)
 
-    # F: the verdict, investable or hold, and the report: a PDF memo and a ZIP bundle with a tamper check
+    # F: the verdict, investable or hold, and the report: a PDF memo and a ZIP bundle with a fingerprint
     S.sub("report")
     S.line((8.4, 2.1, z0 + .3), (11.4, 2.1, z0 + .3), "dash", key=10)
     S.shadow(11.4, .8, 3.0, 2.6, .7, .7)
@@ -59,7 +59,7 @@ def check_path():
     S.callout((7.6, .6, z0 + 1.0), -60, -90, "C", "500 simulated runs", "shown, not counted", side="above", phone=False)
     S.callout((7.6, 2.2, z0 + .9), 60, -120, "D", "Hospital payment check", "fixed example costs", side="above", phone=False)
     S.callout((7.6, 3.8, z0 + .7), 90, 70, "E", "Runway check", "grants from you, rest fixed", side="below", phone=False)
-    S.callout((13.8, 2.4, z0 + .9), 60, -60, "F", "Verdict and memo", "PDF and ZIP with a tamper check", side="right")
+    S.callout((13.8, 2.4, z0 + .9), 60, -60, "F", "Verdict and memo", "PDF and ZIP with a fingerprint", side="right")
     S.callout((17.8, 2.1, z0 + 1.2), 40, 70, "G", "Compare with other startups", "not built yet; a gap", state="notrun", side="below")
     return S
 

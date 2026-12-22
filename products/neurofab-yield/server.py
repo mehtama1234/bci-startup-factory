@@ -97,7 +97,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     if wmap:
         # Only the good-die check uses the user's file; the other checks are example values.
         passed = bool(wmap.get("passed"))
-    verdict = "READY_FOR_QA_REVIEW (prototype estimate, not a release)" if passed else "HOLD (prototype estimate)"
+    verdict = "Passes the example good-die limit: send to QA for review (prototype estimate, not a release)" if passed else "HOLD (prototype estimate)"
     wafer = res.get("wafer_yield") or {}
     asic = res.get("neuromorphic_asic") or {}
     supply = res.get("supply_resilience") or {}
@@ -105,11 +105,11 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
     kpis = [
         ("Wafer Lot / Device", lot_id),
-        ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
         ("Good dies (from your file)", f"{wmap.get('passed_dies', 0)}/{wmap.get('total_dies', 0)} dies ({wmap.get('wafer_die_yield_pct', 0)}% yield)" if wmap else "Example yield model (no file)"),
-        ("Cleanroom air (example values)", "PASS" if wafer.get("passed") else "HOLD"),
-        ("Chip power (example values)", "PASS" if asic.get("passed") else "HOLD"),
-        ("Parts supply (example values)", "PASS" if supply.get("passed") else "HOLD"),
+        # These checks do not use the user's file, so the PDF says "Example only", as the page does.
+        ("Cleanroom air (not from your file)", "Example only"),
+        ("Chip power (not from your file)", "Example only"),
+        ("Parts supply (not from your file)", "Example only"),
     ]
     findings: List[str] = []
     if wmap and not wmap.get("passed", True):

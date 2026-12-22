@@ -164,28 +164,34 @@
   <section class="card" id="step3" aria-labelledby="h-step3" tabindex="-1">
     <h2 id="h-step3"><span class="num" aria-hidden="true">3</span>Read the result</h2>
     <div id="result" aria-live="polite">
-      <div class="state">No result yet. Press <strong>Run the check</strong> in step 2. The example log gives a result straight away.</div>
+      <div class="state">No result yet. Press <strong>Run the check</strong> in step 2. Try it with the example log that is already filled in.</div>
     </div>
   </section>
 
   <section class="card" id="step4" aria-labelledby="h-step4">
     <h2 id="h-step4"><span class="num" aria-hidden="true">4</span>Download a report</h2>
     <p>Both files describe the most recent check in your workspace. Run a check first.</p>
+    <p class="hint">The report does not mark stand-in values. If step 3 says a stand-in value was used, the report may still say the log meets the limits.</p>
+    <p class="hint">The PDF uses some technical terms, such as Fitts throughput (a cursor speed score). Some of its figures come from fixed example inputs, such as the speaking speed of 72 words a minute.</p>
     <button type="button" class="btn" id="btnPdf">Download PDF report</button>
     <button type="button" class="btn" id="btnZip">Download ZIP bundle</button>
     <p id="dlStatus" class="hint" role="status" aria-live="polite"></p>
-    <p class="hint">The ZIP holds the PDF, the raw numbers, and a fingerprint list. A fingerprint (not a signature) is a SHA-256 hash: a code that changes if any byte changes. It shows a file was not altered. It does not prove who made it. Neither file is an FDA document.</p>
+    <p class="hint">The ZIP holds the PDF, the raw numbers, and a fingerprint list. A fingerprint (not a signature) is a SHA-256 hash: a code that changes if any byte changes. If you keep this code, you can later check that the file still matches it. It does not prove who made the file. Neither file is an FDA document.</p>
   </section>
 
   <section class="card" aria-labelledby="h-history">
     <h2 id="h-history">Recent checks in this workspace</h2>
     <p class="hint" id="historyNote">Without an account, this browser gets its own demo workspace. Other visitors do not see these checks.</p>
     <div id="history"><p class="muted">Your checks will appear here.</p></div>
+    <p class="hint">This list does not mark checks that used a stand-in value. Such a check can show as meeting the limits.</p>
+    <p class="hint">Checks are saved on the prototype server. We have not set a time limit for keeping them yet. You cannot delete checks yet.</p>
   </section>
 
   <section class="card" aria-labelledby="h-account">
     <h2 id="h-account">Account <span class="muted" style="font-size:16px;">(optional)</span></h2>
-    <p>Right now you use a demo workspace tied to this browser. It has no password, so do not paste patient data. Create an account to keep your checks behind a password.</p>
+    <p>Right now you use a demo workspace tied to this browser. Do not paste patient data here, with or without an account. This is a prototype.</p>
+    <p>Checks you ran before signing in stay in the demo workspace and do not move to your account.</p>
+    <p>You stay signed in only until you reload or close this page. Then sign in again to see your saved checks.</p>
     <form id="authForm" novalidate>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@lab.org" aria-describedby="authErr" />
@@ -198,30 +204,28 @@
     </form>
     <button type="button" class="btn" id="btnSignOut" hidden>Sign out</button>
     <p id="authStatus" class="hint" role="status" aria-live="polite">Using the demo workspace for this browser.</p>
+    <p class="hint">Password reset is not built yet. If you forget your password, you will need a new account.</p>
   </section>
 
   <section class="card" aria-labelledby="h-plans">
-    <h2 id="h-plans">Planned plans</h2>
+    <h2 id="h-plans">Prices (planned, not for sale)</h2>
     <p>Payments are not built yet. You cannot buy anything here. Prices are examples only.</p>
     <div class="cols">
       <div class="plan"><h3 style="margin-top:0;">Pro (planned)</h3><p>$899 a month, for up to 10 people. <em>Example price, not live.</em></p><p class="hint">Unlimited checks and report downloads.</p></div>
-      <div class="plan"><h3 style="margin-top:0;">Enterprise (planned)</h3><p>$3,499 a month, for up to 50 people. <em>Example price, not live.</em></p><p class="hint">A private database and release checks for your team.</p></div>
+      <div class="plan"><h3 style="margin-top:0;">Enterprise (planned)</h3><p>$3,499 a month, for up to 50 people. <em>Example price, not live.</em></p><p class="hint">Planned, not built yet: a private database and release checks for your team.</p></div>
     </div>
   </section>
 
   <div class="boundary">
-    <strong>Truth-in-Evidence Charter:</strong> NeuroDecoder Cloud is a prototype. It runs software-only (<em>in-silico</em>) checks. It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need locked clinical studies and FDA review.
+    <strong>What this prototype is and is not</strong> (our Truth-in-Evidence Charter): NeuroDecoder Cloud is a prototype. It runs software-only (<em>in-silico</em>) checks. It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.
   </div>
 </main>
 
 <script>
 (function () {
   "use strict";
-  // Works both standalone (/) and when mounted under /p/<slug>/.
-  var BASE = (function () {
-    var m = window.location.pathname.match(/^\/p\/[^/]+/);
-    return m ? m[0] : "";
-  })();
+  // API calls use literal fetch("/api/...") paths. When the page is mounted
+  // under /p/<slug>/, the fleet server rewrites that string; no computed base.
   var tok = "";
   var demoTok = "";
   var lastRunOk = false;
@@ -235,7 +239,7 @@
   var ERRORS = {
     provide_eval_csv: "The trial log is empty. Put the example back or load a CSV file.",
     decoder_eval_csv_has_no_rows: "The log has column names but no trials. Add at least one trial line.",
-    unauthorized: "Your session ran out. Reload the page and try again.",
+    unauthorized: "Your session ran out. Reload the page and try again. If you were signed in, sign in again after reloading. Your account checks are still saved.",
     invalid_credentials: "That email and password do not match an account. Check them, or create an account.",
     email_already_registered: "An account with this email already exists. Press Sign in instead.",
     invalid_email: "Please enter a full email address, like you@lab.org.",
@@ -295,7 +299,7 @@
     var missing = ["latency_ms", "bitrate_bps", "wer_pct"].filter(function (c) { return head.indexOf(c) < 0; });
     if (missing.length) out.warnings.push("Missing column" + (missing.length > 1 ? "s" : "") + ": " + missing.join(", ") + ". The server will use a stand-in value, so that part of the result is not about your data.");
     if (!hitCol) out.warnings.push("Missing column: target_hit. The hit rate will count as 0%, so the check will not pass.");
-    var outOfRange = [], empties = [], emptyCount = 0;
+    var outOfRange = [], empties = [], emptyCount = 0, filled = {};
     var checkCols = Object.keys(RANGES).concat(hitCol ? [hitCol] : []);
     for (var i = 1; i < lines.length; i++) {
       var cells = lines[i].split(",");
@@ -309,6 +313,7 @@
           if (empties.length < 3) empties.push("Line " + (i + 1) + ": " + key + " is empty. " + (key === hitCol ? "This trial is left out of the hit rate." : "This trial is left out of that average."));
           continue;
         }
+        filled[key] = (filled[key] || 0) + 1;
         if (key === hitCol) continue;
         var v = Number(raw);
         if (!isFinite(v)) { out.error = "Line " + (i + 1) + ": \"" + raw + "\" in " + key + " is not a number. Use digits only, like 18.5."; return out; }
@@ -320,6 +325,8 @@
     if (outOfRange.length) out.warnings.push("Some values look unusual: " + outOfRange.join("; ") + ". The check will still run.");
     if (lines.length - 1 < 10) out.warnings.push("Only " + (lines.length - 1) + " trial" + (lines.length === 2 ? "" : "s") + ". With fewer than 10 trials the slow-case latency figure is not reliable.");
     out.trials = lines.length - 1;
+    // Columns with no values at all: the server puts in a fixed stand-in number for these.
+    out.standIn = ["latency_ms", "bitrate_bps", "wer_pct"].filter(function (c) { return !filled[c]; });
     out.missing = missing.concat(hitCol ? [] : ["target_hit"]);
     return out;
   }
@@ -332,45 +339,83 @@
     return v;
   }
 
-  function mark(ok) { return ok ? "\u2713 Meets limit" : "\u2717 Misses limit"; }
+  function mark(ok, standIn) { return standIn ? "Stand-in value, not from your file" : (ok ? "\u2713 Meets limit" : "\u2717 Misses limit"); }
 
-  function renderResult(d) {
+  // Plain sentences for the simulator's reason codes. null means another line already says it.
+  var VIOLATIONS = {
+    HIGH_WER: null,
+    HIGH_PER: "Too many speech sounds were decoded wrong. More training speech may help.",
+    SLOW_SPEECH_RATE: "The simulated speaking speed was below 55 words a minute.",
+    STREAMING_LAG: "The simulated speech came out too slowly to keep up with a conversation.",
+    INNER_SPEECH_PRIVACY_LEAK: "The simulated decoder picked up silent thoughts too often.",
+    CATASTROPHIC_FORGETTING: "The decoder forgot too much of what it learned before an update.",
+    ADAPTATION_REGRESSION: "The decoder got worse after it updated.",
+    PCCP_DRIFT_BREACH: "The decoder changed more than its planned update range allows.",
+    NO_AUTO_ROLLBACK: "There is no automatic way to undo a bad update.",
+    ZERO_SHOT_LOW: "On day one, the model was not accurate enough for a new person.",
+    FEW_SHOT_LOW: "After 5 minutes of tuning, the model was still not accurate enough for a new person.",
+    LATENT_ALIGNMENT_WEAK: "The model did not match brain signal patterns across people closely enough.",
+    PRETRAIN_LEAKAGE_DETECTED: "Test data from the new person was also used to train the model.",
+    EDGE_LATENCY_HIGH: "The model ran too slowly on a small local device.",
+    EDGE_VRAM_HIGH: "The model needs more memory than a small local device has."
+  };
+
+  function renderResult(d, sent) {
     var ev = d.eval_upload || {};
-    var ready = !!d.decoder_ready;
+    var stand = (sent && sent.standIn) || [];
+    var latStand = stand.indexOf("latency_ms") >= 0, werStand = stand.indexOf("wer_pct") >= 0, bitStand = stand.indexOf("bitrate_bps") >= 0;
+    var anyStand = latStand || werStand;
     var latOk = ev.p95_latency_ms <= LIMITS.p95, hitOk = ev.target_hit_rate_pct >= LIMITS.hit, werOk = ev.mean_wer_pct <= LIMITS.wer;
     var fileOk = latOk && hitOk && werOk;
+    var ready = !!d.decoder_ready && !anyStand;
     // [plain name, technical name, what it does, result, uses fixed example inputs?]
     var sims = [
-      ["Cursor control simulation", "Closed-loop Fitts cursor sim", "Simulates moving a cursor to targets, using your latency.", d.closed_loop_cursor, false],
+      ["Cursor control simulation", "Closed-loop Fitts cursor sim", "Simulates moving a cursor to targets, using your delay. Other inputs are fixed examples.", d.closed_loop_cursor, false],
       ["Learning-over-time check", "Continual-learning retention", "Checks the decoder does not forget old skills when it updates. Fixed example inputs.", d.continual_learning, true],
-      ["Speech decoding check", "Speech phoneme WER gate", "Uses your word error rate. Its own limit is 15%, stricter than the file limit.", d.speech_phoneme, false],
+      ["Speech decoding check", "Speech phoneme WER gate", "Uses your word error rate. Its own limit is 15%, stricter than the file limit. Other inputs are fixed examples, such as a speaking speed of 72 words a minute.", d.speech_phoneme, false],
       ["New-user transfer check", "NFM zero-shot transfer", "Checks a pre-trained model works on a new person on day one. Fixed example inputs.", d.nfm_zero_shot, true]
     ];
     var speechFailed = d.speech_phoneme && !d.speech_phoneme.passed;
-    var fixes = [];
-    if (!latOk) fixes.push("Cut the slow-case delay below " + LIMITS.p95 + " ms. Look at signal processing time and network hops.");
-    if (!hitOk) fixes.push("Raise the target hit rate to " + LIMITS.hit + "% or more. Recalibrate or retrain on recent sessions.");
-    if (!werOk) fixes.push("Bring word error rate to " + LIMITS.wer + "% or lower. A larger language model or more training speech may help.");
-    else if (speechFailed) fixes.push("Bring word error rate to " + LIMITS.speech + "% or lower to pass the speech check. A larger language model or more training speech may help.");
+    var fixes = [], seen = {};
+    function addFix(text) { if (!seen[text]) { seen[text] = 1; fixes.push(esc(text)); } }
+    if (latStand) addFix("Add your delay numbers in a latency_ms column, then run the check again.");
+    else if (!latOk) addFix("Make the slowest trials faster, under " + LIMITS.p95 + " ms. Ask your engineer where the delay comes from.");
+    if (!hitOk) addFix("Raise the target hit rate to " + LIMITS.hit + "% or more. Tune the decoder again using recent sessions.");
+    if (werStand) addFix("Add your word error rates in a wer_pct column, then run the check again.");
+    else if (!werOk) addFix("Bring word error rate to " + LIMITS.wer + "% or lower. More recorded speech for training, or a better word-prediction tool, may help.");
+    else if (speechFailed) addFix("Bring word error rate to " + LIMITS.speech + "% or lower to pass the speech check. More recorded speech for training, or a better word-prediction tool, may help.");
+    if (d.closed_loop_cursor && !d.closed_loop_cursor.passed && latOk && !latStand) addFix("Cursor control simulation: at your delay, the simulated cursor hit targets too rarely or too slowly.");
     sims.forEach(function (s) {
-      if (s[3] && !s[3].passed) (s[3].violations || []).forEach(function (v) { fixes.push(s[0] + ": " + v); });
+      if (!s[3] || s[3].passed) return;
+      (s[3].violations || []).forEach(function (v) {
+        var code = String(v).split(":")[0].trim();
+        var plain = VIOLATIONS.hasOwnProperty(code) ? VIOLATIONS[code] : s[0] + " did not pass. Press Show technical terms to see the reason.";
+        if (plain === null) return;
+        if (code === "EDGE_LATENCY_HIGH" && (!latOk || latStand)) return;
+        plain = s[0] + ": " + plain;
+        if (seen[plain]) return;
+        seen[plain] = 1;
+        fixes.push(term(plain, s[1] + ": " + v));
+      });
     });
 
     var msg;
-    if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every prototype limit. Next, download the report in step 4 and share it with your team.";
+    var standNames = (latStand ? ["delay (latency_ms)"] : []).concat(werStand ? ["word error rate (wer_pct)"] : []);
+    if (anyStand) msg = "Your file has no values for " + standNames.join(" or ") + ". The server put in a stand-in number, so this result cannot say your trials meet the limits.";
+    else if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every prototype limit. Next, download the report in step 4 and share it with your team.";
     else if (fileOk && speechFailed) msg = "Your file meets every limit, but the simulator's speech check did not pass (its limit is " + LIMITS.speech + "%). See below.";
     else if (fileOk) msg = "Your file meets every limit, but a simulator check did not pass. See below.";
     else msg = "Your " + esc(ev.trial_count) + " trials miss at least one limit. See what to fix below, change the log, and run the check again.";
 
     var h = "";
-    h += '<div class="verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Done: meets all prototype limits" : "\u2717 Hold: does not meet all prototype limits") + "</strong>";
+    h += '<div class="verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Done: meets all prototype limits" : (anyStand ? "\u2717 Not complete: part of this result is a stand-in value" : "\u2717 Not yet: misses at least one prototype limit")) + "</strong>";
     h += "<p style=\"margin:6px 0 0;\">" + msg + "</p></div>";
 
     h += '<h3>From your file</h3><div class="table-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">Your result</th><th scope="col">Prototype limit</th><th scope="col">Status</th></tr></thead><tbody>';
-    h += "<tr><td>" + term("Slow-case delay (95th percentile: 95 of 100 trials were this fast or faster)", "p95 latency (ms)") + "</td><td>" + esc(ev.p95_latency_ms) + " ms</td><td>40 ms or less</td><td class=\"status\">" + mark(latOk) + "</td></tr>";
+    h += "<tr><td>" + term("Slow-case delay (95th percentile: 95 of 100 trials were this fast or faster)", "p95 latency (ms)") + "</td><td>" + esc(ev.p95_latency_ms) + " ms</td><td>40 ms or less</td><td class=\"status\" style=\"white-space:normal\">" + mark(latOk, latStand) + "</td></tr>";
     h += "<tr><td>" + term("Target hit rate", "target_hit rate (%)") + "</td><td>" + esc(ev.target_hit_rate_pct) + "%</td><td>85% or more</td><td class=\"status\">" + mark(hitOk) + "</td></tr>";
-    h += "<tr><td>" + term("Average word error rate", "Mean WER (%)") + "</td><td>" + esc(ev.mean_wer_pct) + "%</td><td>20% or less</td><td class=\"status\">" + mark(werOk) + "</td></tr>";
-    h += "<tr><td>" + term("Average bitrate", "Mean bitrate (bps)") + "</td><td>" + esc(ev.mean_bitrate_bps) + " bits per second</td><td>No limit</td><td>For information</td></tr>";
+    h += "<tr><td>" + term("Average word error rate", "Mean WER (%)") + "</td><td>" + esc(ev.mean_wer_pct) + "%</td><td>20% or less</td><td class=\"status\" style=\"white-space:normal\">" + mark(werOk, werStand) + "</td></tr>";
+    h += "<tr><td>" + term("Average bitrate", "Mean bitrate (bps)") + "</td><td>" + esc(ev.mean_bitrate_bps) + " bits per second</td><td>No limit</td><td style=\"white-space:normal\">" + (bitStand ? "Stand-in value, not from your file" : "For information") + "</td></tr>";
     h += "</tbody></table></div>";
     h += '<p class="hint">These limits were picked by us for this prototype. They are not from the FDA or any standard.</p>';
 
@@ -380,14 +425,15 @@
       var st;
       if (!s[3]) st = "Not run";
       else if (s[4]) st = s[3].passed ? "Example only (not about your data)" : "\u2717 Did not pass (example inputs)";
+      else if ((s[3] === d.closed_loop_cursor && latStand) || (s[3] === d.speech_phoneme && werStand)) st = "Used a stand-in value, not your data";
       else st = s[3].passed ? "\u2713 Pass" : "\u2717 Did not pass";
       h += "<tr><td>" + term(s[0], s[1]) + "</td><td>" + s[2] + "</td><td class=\"status\" style=\"white-space:normal\">" + st + "</td></tr>";
     });
     h += "</tbody></table></div>";
 
     h += "<h3>What to do next</h3>";
-    h += fixes.length ? "<ul>" + fixes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "<p>Nothing to fix. Download the report in step 4.</p>";
-    h += '<p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> This code lets you show later that the saved result was not changed. It is not a signature.</p>";
+    h += fixes.length ? "<ul>" + fixes.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" : "<p>Nothing to fix. Download the report in step 4.</p>";
+    h += '<p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> If you keep this code, you can later check that the saved result still matches it. It does not prove who made the file.</p>";
     h += "<details><summary>Show the raw server answer (JSON)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = h;
   }
@@ -429,7 +475,7 @@
           return;
         }
         lastRunOk = true;
-        renderResult(d);
+        renderResult(d, v);
         $("runStatus").textContent = "Done. Your result is in step 3.";
         $("step3").focus({ preventScroll: true });
         $("step3").scrollIntoView({ behavior: "smooth", block: "start" });

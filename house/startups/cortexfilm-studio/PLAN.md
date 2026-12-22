@@ -27,9 +27,9 @@ and do not follow its folds. So they can miss the fine borders of speech and mov
   - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. *Our calculation.*
   - Gap between contact points: 0.4 mm. Our calculation suggests it may be close enough to read fast brain signals tied to speech and movement. *Our calculation.*
 - **Cable:** a flat cable from the film's edge to a cart beside the operating table.
-- **Software:** mapping software on a workstation (a computer on the cart) that draws a live map of activity under the film.
+- **Software:** mapping software on a workstation (a computer on the cart) that aims to draw a live map of activity under the film. Whether recording alone, without small currents, can show speech and movement areas is not known yet.
 - **How it is used:** the surgeon lays the film on the open brain, the team maps, and the film is lifted off before
-  closing. It stays in the body only during the operation.
+  closing. It is meant to stay in the body only during the operation.
 - Whether the film can also send small currents to test brain areas: not known yet.
 
 ## 4. Product UX
@@ -61,12 +61,14 @@ The signal specialist owns the cart.
 
 A case cannot start without this sign-off. A specialist without it who opens Start case sees:
 "Practice not signed off for [name]. Run practice mode first." Only practice mode is offered.
+The same rule covers "Hand over". If the incoming person has not signed off, the screen says:
+"Practice not signed off for [name]. They cannot take over. The case stays with [current specialist]." "I have taken over" is greyed out.
 
 **Each case (the daily use).**
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Start case | Case name, and a box to scan the film pack | Scan the pack's barcode |
+| 1. Start case | Case name, and a box to scan the film pack, or to type its batch number by hand | Scan the pack's barcode |
 | 2. Pack check | Batch number and use-by date, in large text | Accept the pack |
 | 3. Cart check | Cable, power and recording, each marked "ready" or "not ready" | Run the check |
 | 4. Film check | Each contact point as touching (solid) or not touching (hatched), with a count | Press "Film ready" |
@@ -76,13 +78,22 @@ A case cannot start without this sign-off. A specialist without it who opens Sta
 | 8. Film out | A box: "Film lifted and counted out by the scrub nurse" | Tick it with the nurse |
 | 9. Report | Marks, photo, time log; marked "draft" until signed | The specialist signs; then the surgeon signs |
 
+**Step 1, when the pack will not scan.** The screen says: "Pack not read. Type the batch number from the label."
+A typed number goes through the same checks as a scanned one. If the pack is the wrong product, the screen says:
+"This is not a film pack for this system. Do not use it." The case cannot start with that pack.
+
+**Step 3, when an item is not ready.** The screen says, for example: "Cart not ready: power. Fix it, then run the check again."
+Two buttons show: "Run the check again" and "Stop and map the usual way". "Next" stays greyed out until all three items are ready.
+The film case is blocked, but surgery is never held up.
+
 **Step 4, when too few contacts touch.** "Film ready" is greyed out and cannot be pressed. The screen shows the
 "too few contacts" message from 4.7, with two buttons: "Re-lay the film" and "Stop and map the usual way". The minimum
 number of contacts is open question 7. The prototype shows "Minimum: not set yet" in its place.
 
 **Step 6, naming and changing a mark.**
 
-- **Name:** the specialist picks one name from a fixed list: "Speech", "Movement", "Feeling" or "Keep clear".
+- **Name:** every mark gets one area name from a fixed list: "Speech", "Movement" or "Feeling".
+- **Keep clear flag:** the specialist can add one flag, "Keep clear", when the surgeon must avoid the area. It shows after the name, as in "Speech: keep clear".
   An optional typed note of up to 40 letters can be added, such as "naming pictures". No other names are allowed, so the wall view stays short.
 - **Edit:** select a mark, press "Edit", and change its name, note or outline. The mark gets a new time.
 - **Clear:** select a mark and press "Clear". The screen asks "Clear Mark A? Yes / No". A cleared mark leaves the map
@@ -96,7 +107,8 @@ specialist reads the whole list aloud again, not only the changed mark. "Surgeon
 **Stop and map the usual way (on every screen).** A button, "Stop and map the usual way", sits in the same corner of
 every case screen. After one confirm, the screen says: "Case stopped. Map the usual way. Your marks so far are saved as a draft."
 The map is hidden so nobody reads it by mistake. The report records "Stopped at 10:51. Mapped the usual way.", with a
-reason picked from a short list. The film-out tick and both signatures are still needed.
+reason picked from a short list. The film-out tick and both signatures are still needed. The draft list of reasons, not tested with users:
+"Cart not ready", "Too few contacts touch", "Signal not clear", "Film moved", "Surgeon's choice" and "Other", with a short typed note.
 
 **Signing.** The specialist signs first, then the surgeon. The surgeon signs after surgery, out of the sterile gown.
 The report leaves "draft" only when both have signed and "Film out" is ticked.
@@ -134,8 +146,9 @@ The scrub nurse is the nurse who keeps the sterile kit and counts every item in 
 
 - "During your operation, the team may lay a thin plastic film on the surface of your brain."
 - "It records the brain's own signals. It helps the team find the areas for speech and movement."
-- "It is taken out before your operation ends. Nothing is left inside you."
+- "The team plans to take it all out before your operation ends. The scrub nurse checks it comes out whole, as with a swab."
 - "What can go wrong for you: not known yet. This film has not been tested in people."
+- "Ask your surgeon any question before you decide."
 - "A photo of your brain's surface, taken during the operation, is kept in your medical record."
 - "If the film stops working, the team maps the usual way and your operation goes on."
 - "You can say no. If you do, the team maps the usual way and your operation goes ahead."
@@ -180,6 +193,9 @@ These are planned screens, our design proposal, not built.
 | The software restarts | "The program restarted. Your 3 marks are saved. Nothing after 10:42 was kept." | Carry on from the saved marks |
 | The pack is past its use-by date | "This film is past its use-by date. Do not use it. Open a new pack." | A new pack; the case cannot start with the old one |
 | Film not counted out | "Film not counted out. Check with the scrub nurse before you sign." | The report stays a draft until the box is ticked |
+| The cart is not ready | "Cart not ready: power. Fix it, then run the check again." The item that failed is named. | Run the check again, or stop and map the usual way; surgery is not held up |
+| The pack will not scan | "Pack not read. Type the batch number from the label." | Type the batch number by hand |
+| The pack is the wrong product | "This is not a film pack for this system. Do not use it." | A correct pack; the case cannot start with this one |
 | The team stops using the film | "Case stopped. Map the usual way. Your marks so far are saved as a draft." | The hospital's usual mapping method |
 
 Times and counts above are examples. Every message names what happened, what still works, and one next step.
@@ -226,7 +242,7 @@ Times and counts above are examples. Every message names what happened, what sti
 | Specialists read hatched "No signal here" as missing, not as zero | Show 5 specialists still screens and ask what each dot means |
 | The error messages in 4.7 lead to the right next step | Show the 9 messages on cards to 5 specialists; ask what they would do next |
 | Specialists notice when the film has moved | Shift a printed photo under a paper map; see if 5 specialists press "Film moved" |
-| The four mark names are enough | Ask 5 specialists to name the areas in 3 recorded example cases using only the list |
+| The three mark names (plus the Keep clear flag) are enough | Ask 5 specialists to name the areas in 3 recorded example cases using only the list |
 | The buttons work with gloved hands | 5 specialists in surgical gloves tap through a tablet mock-up; count missed taps |
 | Every action works by keyboard alone | Run the whole practice case with no mouse or touch; note any step that gets stuck |
 | The surgeon can read the wall view from the table | Print it full size; 5 surgeons read it from three metres in a mock theatre |
@@ -246,8 +262,8 @@ Times and counts above are examples. Every message names what happened, what sti
 
 1. **Surgery-only film: a 510(k) review.** The US regulator (FDA) checks that a device matches one already allowed for
    sale. The data lists this step as Class II, the middle-risk group. This is our plan, not a result.
-2. **Nearest match:** Precision Neuroscience's Layer 7-T temporary film is allowed for sale by the US regulator (FDA)
-   for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category). *Public record.*
+2. **Nearest match:** Precision Neuroscience's Layer 7-T temporary film is allowed for sale by the US regulator (FDA),
+   for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category). *Public record.*
 3. **Evidence the review needs:** bench tests for bending, current leaks and corrosion in warm salt water. Proof the
    materials do not harm tissue. Sterility, electrical safety, software checks, and usability tests with surgical teams.
    An early advice meeting with the US regulator (FDA) would come first.
@@ -263,18 +279,19 @@ Times and counts above are examples. Every message names what happened, what sti
 **Known**
 
 - A similar temporary film is already allowed for sale by the US regulator (FDA): K242618. *Public record.*
-- Published studies show surface films can read speech signals. For example, a 2025 study in one trial volunteer streamed
-  brain signals into a voice. *Public record.*
+- Published studies show surface electrodes (grids) can read speech signals. For example, a 2025 study in one trial volunteer streamed
+  brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Public record.*
 - Hospitals already get paid for brain mapping during surgery, under payment codes 95829 and 95961. *Public record.*
-- Our plan to use those codes is an assumption, not checked with insurers. *Teaching picture.*
 
 **Not known yet**
 
+- Whether insurers accept those codes for our film. Our plan to use them is an assumption, not checked with insurers.
 - Whether our film survives handling in surgery (no film has been made).
 - Signal quality in a real brain (no test in people).
 - Whether surgeons find it faster or clearer (no surgical team has tried it).
 - What a film costs to make (no factory quote).
 - Whether the film can also send small currents to test brain areas.
+- Whether recording alone, without small currents, can show speech and movement areas.
 - Who would make the cart, or whether it would work with existing monitoring carts.
 
 ## 8. Top risks and the cheapest first test
@@ -286,7 +303,7 @@ Times and counts above are examples. Every message names what happened, what sti
 | Surgical teams do not change habits | Interviews, then a mock operation with a model brain and the cart |
 | Crowded patents on contacts and materials; rough crowding score 86 out of 100 (*Our calculation*) | A paid patent search before the design is fixed |
 | Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |
-| Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside (*Public record*) | Follow such studies each quarter |
+| Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside. Source: Yuan and colleagues, IEEE Transactions on Biomedical Engineering (IEEE is an engineers' body), DOI (lasting web address) 10.1109/TBME.2025.3612200 (*Public record*) | Follow such studies each quarter |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 

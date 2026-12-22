@@ -65,7 +65,7 @@ def check_path():
     S.callout((.3, 3.0, z0 + .3), -60, 20, "B", "Light probe", "light loss and warming", side="left")
     S.callout((.2, 5.5, z0 + .2), -30, 70, "C", "Organoid chip", "oxygen and days alive", side="left")
     S.callout((7.9, 2.6, z0 + 1.6), -10, -80, "D", "Fixed limit checks", "14 rules; 6 use your numbers", state="focus", side="above")
-    S.callout((7.9, 5.6, z0 + .9), 10, 70, "E", "Edit fixed rules", "8 of the 14; not built yet", state="notrun", side="below")
+    S.callout((7.9, 5.6, z0 + .9), 10, 70, "E", "Editing the 8 fixed rules", "not built, a gap", state="notrun", side="below")
     S.callout((12.9, 2.6, z0 + 1.8), 40, -60, "F", "Result per design", "meets all limits or misses one", side="above", phone=False)
     S.callout((16.7, 2.6, z0 + 1.0), 40, 50, "G", "Saved run", "with a fingerprint code", side="right")
     return S

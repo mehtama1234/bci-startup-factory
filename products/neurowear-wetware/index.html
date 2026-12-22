@@ -125,12 +125,12 @@
           <p class="fs-note">sEMG means surface electromyography: reading muscle signals through the skin at the wrist.</p>
           <div class="two">
             <div class="field">
-              <label for="acc">Gesture accuracy (%) <span class="hint">0 to 100. Limit: 94 or more.</span></label>
+              <label for="acc">Gesture accuracy (%) <span class="hint">0 to 100. Higher is better. Limit: 94 or more.</span></label>
               <input id="acc" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="96.4" aria-describedby="acc-err" />
               <div class="err" id="acc-err" aria-live="polite"></div>
             </div>
             <div class="field">
-              <label for="lat">Delay from wrist gesture to the device responding (ms) <span class="hint">Milliseconds, 0 to 1000. Limit: 30 or less.</span></label>
+              <label for="lat">Delay from wrist gesture to the device responding (ms) <span class="hint">Milliseconds, 0 to 1000. Lower is better. Limit: 30 or less.</span></label>
               <input id="lat" type="number" inputmode="decimal" step="0.1" min="0" max="1000" value="18" aria-describedby="lat-err" />
               <div class="err" id="lat-err" aria-live="polite"></div>
             </div>
@@ -142,12 +142,12 @@
           <p class="fs-note">An optrode is an implanted probe that carries light into brain tissue through a thin glass-like channel.</p>
           <div class="two">
             <div class="field">
-              <label for="loss">Light loss (dB per cm) <span class="hint">Decibels lost per centimetre, 0 to 50. Limit: 3.5 or less.</span></label>
+              <label for="loss">Light loss (dB per cm) <span class="hint">How much light fades along each centimetre of the probe. dB means decibels. 0 to 50. Lower is better. Limit: 3.5 or less.</span></label>
               <input id="loss" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="1.8" aria-describedby="loss-err" />
               <div class="err" id="loss-err" aria-live="polite"></div>
             </div>
             <div class="field">
-              <label for="heat">Tissue warming (°C) <span class="hint">Peak rise in degrees Celsius, 0 to 10. Limit: 1.5 or less.</span></label>
+              <label for="heat">Tissue warming (°C) <span class="hint">Peak rise in degrees Celsius, 0 to 10. Lower is better. Limit: 1.5 or less.</span></label>
               <input id="heat" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.82" aria-describedby="heat-err" />
               <div class="err" id="heat-err" aria-live="polite"></div>
             </div>
@@ -159,12 +159,12 @@
           <p class="fs-note">An organoid is a small lab-grown cluster of brain cells. The MEA (microelectrode array) is the chip that records it.</p>
           <div class="two">
             <div class="field">
-              <label for="po2">Oxygen in the feed (mmHg) <span class="hint">Oxygen pressure, 0 to 200. Limit: 40 or more.</span></label>
+              <label for="po2">Oxygen in the feed (mmHg) <span class="hint">How much oxygen reaches the cells. mmHg means millimetres of mercury, a pressure unit. 0 to 200. Higher is better. Limit: 40 or more.</span></label>
               <input id="po2" type="number" inputmode="decimal" step="0.1" min="0" max="200" value="54" aria-describedby="po2-err" />
               <div class="err" id="po2-err" aria-live="polite"></div>
             </div>
             <div class="field">
-              <label for="days">Days of healthy firing <span class="hint">Whole days, 0 to 3650. Limit: 30 or more.</span></label>
+              <label for="days">Days of healthy firing <span class="hint">Whole days, 0 to 3650. Higher is better. Limit: 30 or more.</span></label>
               <input id="days" type="number" inputmode="numeric" step="1" min="0" max="3650" value="60" aria-describedby="days-err" />
               <div class="err" id="days-err" aria-live="polite"></div>
             </div>
@@ -207,7 +207,7 @@
     </section>
 
     <div class="boundary">
-      <strong>What this is not.</strong> The limits are the team's own rules of thumb, typed into code. They are not taken from a standard. They are not cleared or approved by any regulator. Real use still needs bench tests, lab assays and ethics board review. Whether these limits suit your design is not known yet.
+      <strong>What this is not.</strong> The limits are the team's own rules of thumb, typed into code. They are not taken from a standard. They are not cleared or approved by any regulator. Real use still needs bench tests, lab assays and ethics board review. Whether these limits suit your design is not known yet. This page does not claim any approval, any real users, or any measured results. The team follows a rule: claim nothing it cannot show. Its written name for this rule is the Truth-in-Evidence Charter.
     </div>
   </main>
 
@@ -283,7 +283,7 @@
     }
 
     function showError() {
-      setBody('<p class="status is-error"><strong>The check did not finish.</strong> Your numbers are kept. Press Try again. If it fails twice, tell the pilot contact named below the form.</p><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div>');
+      setBody('<p class="status is-error"><strong>The check did not finish.</strong> Your numbers are kept. Press Try again. If it fails twice, tell the person who sent you this link.</p><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div>');
       $("retry").addEventListener("click", run);
       $("retry").focus();
     }
@@ -383,12 +383,12 @@
       var incl = [];
       if (parts.indexOf("organoid_wetware") >= 0) incl.push("ethics consent");
       if (parts.indexOf("semg_wrist") >= 0) incl.push("skin safety");
-      var fixedSentence = fixed.length + " other checks used fixed example values that assume you pass" + (incl.length ? ", including " + incl.join(" and ") : "") + ". Check those yourself.";
+      var fixedSentence = fixed.length + " other checks used fixed example values that assume you pass" + (incl.length ? ", including " + incl.join(" and ") : "") + ". These are not checked here. Confirm them in your own bench tests and ethics review.";
       var h = '<div class="verdict' + (ready ? "" : " hold") + '"><h3 id="verdict-h" tabindex="-1">';
       if (ready) h += "&#10003; Meets limits: your " + nNums + " numbers are inside the limits";
       else h += "Needs work: " + fails + " of " + shown.length + (shown.length === 1 ? " part misses" : " parts miss") + " a limit";
       h += '</h3>';
-      if (ready) h += '<p>The ' + nNums + ' numbers you entered are inside the limits. ' + esc(fixedSentence) + '</p>';
+      if (ready) h += '<p><strong>This does not mean the design is safe.</strong> The ' + nNums + ' numbers you entered are inside the limits. ' + esc(fixedSentence) + '</p>';
       else h += '<p>Fix the items marked below, change the numbers, and run the check again. ' + esc(fixedSentence) + '</p>';
       h += '<p style="margin-top:8px;"><strong>Fixed example values (not checked against your design):</strong></p><ul class="assumed">';
       fixed.forEach(function (x) { h += '<li>' + esc(x[0]) + ': ' + esc(x[1]) + '</li>'; });
@@ -399,8 +399,8 @@
       h += '<div class="receipt"><dl><dt>Run number</dt><dd>' + esc(data.project_id || "not given") + '</dd>';
       h += '<dt>Receipt code</dt><dd><code id="receipt">' + esc(data.receipt_sha256 || "not given") + '</code>';
       h += '<button type="button" class="btn btn-small" id="copy">Copy receipt code</button> <span id="copy-msg" role="status"></span></dd></dl>';
-      h += '<p class="muted">The receipt code is a fingerprint (SHA-256 hash) of this result. If the result changes later, the code will not match. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. The team running the pilot can also see them.</p></div>';
-      h += '<details><summary>Technical data for engineers (codes not reviewed)</summary><p>Some codes below name standards or safety caps. No standards testing was done.</p><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+      h += '<p class="muted">The receipt code is a fingerprint of this result. If the result changes later, the code will not match. If you report a problem or ask about this run, send both the run number and the receipt code to the person who sent you this link. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. The team running the pilot can also see them.</p></div>';
+      h += '<details><summary>Technical data for engineers (raw output, not checked by a person)</summary><p>The receipt code is a SHA-256 hash (a fixed-length fingerprint) of the result below.</p><p>Words like \'clinical\' or \'standard\' in the codes below are leftover labels. These limits are the team\'s own rules of thumb. No standards or clinical testing was done.</p>' + (shown.length < PARTS.length ? '<p>This data also includes the designs you did not pick, checked with example values. Ignore those.</p>' : '') + '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
       setBody(h);
       $("copy").addEventListener("click", function () {
         var txt = $("receipt").textContent;

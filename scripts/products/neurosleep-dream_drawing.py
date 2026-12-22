@@ -1,6 +1,6 @@
 """NeuroSleep signature drawing: how one test-number check flows through the prototype.
 Typed numbers go into two rule checks (sleep apnea stimulator and dream-sleep detector). Both must pass for one verdict,
-which is saved with a code that changes if the saved result is edited. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict.
+which is saved with a code meant to show edits. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict.
 Real sleep study recordings are never connected, so they are drawn as a ghost (a gap, not a part)."""
 import sys
 from pathlib import Path
@@ -64,7 +64,7 @@ def check_flow():
     S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Breathing check", "four fixed limits", side="above")
     S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Dream sleep check", "four fixed limits", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "passes only if both pass", state="focus", side="above")
-    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "with a code that shows edits", side="right")
+    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "with a code meant to show edits", side="right")
     S.callout((.2, 5.8, z0 + .5), -20, 50, "F", "Real sleep studies", "not connected", state="notrun", side="below")
     return S
 

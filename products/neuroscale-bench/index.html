@@ -117,14 +117,14 @@
   <a class="brand" href="/">NeuroScale <em>Bench</em></a>
   <div class="tools">
     <button type="button" class="chip" id="themeBtn">Warm dark</button>
-    <button type="button" class="chip" id="printBtn">Print result</button>
+    <button type="button" class="chip" id="printBtn" hidden>Print result</button>
   </div>
 </header>
 
 <main id="main" class="wrap">
   <div class="hero">
     <span class="tag sans">Prototype · results come from simple formulas, not lab data</span>
-    <h1>Check if an animal-study brain implant design is ready to plan a first human study</h1>
+    <h1>A first rough check of an animal-study brain implant design, before planning a first human study</h1>
     <p class="lead">For engineers who test brain implants in sheep, pigs or monkeys. Enter your study and implant, and get a plain checklist of what passes and what to fix.</p>
     <p class="muted">The form is already filled with a working example. Press “Run the check” to see its result, then change any value and run it again.</p>
   </div>
@@ -137,7 +137,7 @@
       <fieldset>
         <legend><span class="step" aria-hidden="true">1</span>Your animal study</legend>
         <div class="field">
-          <label for="sp">Animal used (saved only; does not change the result yet)</label>
+          <label for="sp">Animal used (does not change the result yet)</label>
           <select id="sp">
             <option value="ovine_sheep" selected>Sheep</option>
             <option value="porcine_pig">Pig</option>
@@ -197,6 +197,7 @@
           <button type="button" class="btn" id="failBtn">Try an example with problems</button>
           <button type="button" class="btn" id="resetBtn">Reset to the working example</button>
         </div>
+        <p class="hint" style="margin:0;">Each run is saved on our server (NeuroForge OS, the team that makes this tool). It uses a shared demo account that other pilot users also use. Do not enter confidential design values.</p>
       </fieldset>
     </form>
 
@@ -209,7 +210,7 @@
   </div>
 
   <div class="boundary">
-    <strong>Prototype limits.</strong> This tool uses simple formulas, not lab or animal data. It is not cleared or approved by the FDA (US Food and Drug Administration). You still need real animal tissue reports and an FDA IDE (Investigational Device Exemption, the permit to start a human trial).
+    <strong>Prototype limits.</strong> This tool uses simple formulas, not lab or animal data. It is not cleared or approved by the FDA (US Food and Drug Administration). You still need real animal tissue reports and an FDA IDE (Investigational Device Exemption, the permit to start a human trial). Each run is saved on our server under a shared demo account that other pilot users also use.
   </div>
 
   <section aria-labelledby="howTitle">
@@ -217,7 +218,7 @@
     <p class="muted">Two parts. Each uses fixed rules of thumb, so treat results as a first sketch.</p>
     <ul>
       <li><strong>Animal to human match.</strong> Is the study long enough? This prototype uses 90 days or more as a rule of thumb. Skull and brain fluid sizes are fixed typical values, the same for every animal, so today only study length can fail here.</li>
-      <li><strong>Five design checks.</strong> Heat in tissue (rise of 2.0 °C or less), share of chips that come out working, called chip factory yield (55% or more; uses a fixed example chip size of 48 mm², not your inputs), wireless data rate (4.0 Mbps, megabits per second, or less), simulated trial safety (85% or more without serious side effects at 12 months; uses a fixed example trial group of 36 people, and only Implant type changes it), and gross margin (65% or more of the price left after making the device).</li>
+      <li><strong>Five design checks.</strong> Heat in tissue (rise of 2.0 °C or less), share of chips that come out working, called chip factory yield (55% or more; uses a fixed example chip size of 48 mm², not your inputs), wireless data rate (4.0 Mbps, megabits per second, or less), estimated trial safety from a simple formula, not trial data (85% or more without serious side effects at 12 months; uses a fixed example trial group of 36 people, and only Implant type changes it), and gross margin (65% or more of the price left after making the device).</li>
     </ul>
   </section>
 
@@ -265,7 +266,7 @@
     </div>
    </details>
   </section>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p class="muted">Truth-in-Evidence Charter (our honesty rule): we mark what is built, what is only planned, and what is unknown.</p>
 </main>
 
 <script>
@@ -340,7 +341,7 @@
     } catch (e) {
       $("resBody").innerHTML = '<div class="status"><strong>The check could not run.</strong><p style="margin:6px 0;">' +
         (String(e.message).indexOf("sign-in") === 0 ? "The demo sign-in failed." : "The server did not answer as expected.") +
-        ' Check that the app is still running, then try again.</p><button type="button" class="btn" id="retryBtn">Try again</button></div>';
+        ' Wait a minute and press Try again. If it still fails, note the time and tell us on your pilot call.</p><button type="button" class="btn" id="retryBtn">Try again</button></div>';
       $("retryBtn").addEventListener("click", function () { tok = ""; run(false); });
     } finally {
       btn.disabled = false; btn.textContent = "Run the check";
@@ -354,7 +355,7 @@
     ["bioheat", "Heat in brain tissue", "", function (x) { return num(x.delta_t_c, 3) + " °C rise"; }, "2.0 °C or less", false],
     ["mems_yield", "Share of chips that come out working", "(chip factory yield)", function (x) { return num(x.yield_pct, 1) + "% good chips, at a chip size of 48 mm²"; }, "55% or more", true],
     ["wireless_link", "Wireless data rate", "", function (x) { return num(x.compressed_mbps, 3) + " Mbps (megabits per second, how much data the radio sends)"; }, "4.0 Mbps or less", false],
-    ["clinical_ide", "Simulated trial safety", "", function (x) { return num(x.sae_free_12m_pct, 1) + "% without serious side effects at 12 months, for a trial group of 36 people"; }, "85% or more", true],
+    ["clinical_ide", "Estimated trial safety", "(simple formula, not trial data)", function (x) { return "Formula estimate: " + num(x.sae_free_12m_pct, 1) + "% without serious side effects at 12 months, for an example group of 36 people"; }, "85% or more", true],
     ["economics", "Money left from the price after making the device", "(gross margin)", function (x) { return num(x.gross_margin_pct, 1) + "% (costs $" + num(x.unit_cogs_usd, 0) + " to make)"; }, "65% or more", false]
   ];
 
@@ -363,8 +364,8 @@
     if (key === "bioheat") return "Chip power (mW) in Step 2: lower it from " + pw + ". Or raise Data compression in Step 2 from " + cr + ", so the radio sends less and runs cooler.";
     if (key === "mems_yield") return "Chip factory yield: no box in the form changes this yet. It uses a fixed example chip size of 48 mm².";
     if (key === "wireless_link") return "Data compression in Step 2: raise it from " + cr + ". Or Recording channels in Step 2: lower it from " + ch + ".";
-    if (key === "clinical_ide") return "Simulated trial safety: only Implant type in Step 2 changes this row. The trial group is fixed at 36 people here.";
-    if (key === "economics") return "Planned price per implant in Step 2: raise it from " + asp + ". The cost to make each implant cannot be changed here yet.";
+    if (key === "clinical_ide") return "Estimated trial safety (simple formula, not trial data): only Implant type in Step 2 changes this row. The trial group is fixed at 36 people here.";
+    if (key === "economics") return "Planned price per implant in Step 2: raise it from " + asp + ". The cost to make each implant uses Recording channels in Step 2 (fewer channels cost less) and the fixed example chip size. Other boxes in the form do not change the cost.";
     return "";
   }
 
@@ -395,11 +396,11 @@
     var h = [];
 
     h.push('<div class="verdict' + (ready ? "" : " bad") + '"><strong>' +
-      (ready ? "\u2713 Passes all 6 rule-of-thumb checks in this prototype. This is not approval and not proof of safety."
+      (ready ? "\u2713 Passes all 6 rule-of-thumb checks in this prototype. Two of them (chip factory yield and estimated trial safety) use fixed example values, not your design. This is not approval and not proof of safety."
              : "\u2715 Not ready yet: " + nProblems + " problem" + (nProblems === 1 ? "" : "s") + " found.") +
       '</strong><p style="margin:6px 0 0;">' +
-      (ready ? "Next: compare these numbers with your own bench and animal data. This prototype cannot confirm them."
-             : "What to change, box by box:") + "</p>" +
+      (ready ? "Next: compare these numbers with your own bench and animal data. This prototype cannot confirm them. Print this result and bring it to your pilot call, pass or fail."
+             : "What to change, box by box (print this list for your pilot call):") + "</p>" +
       (ready ? "" : '<ol class="actions-list" style="margin:6px 0 0;padding-left:22px;">' + actions.map(function (a) { return "<li>" + a + "</li>"; }).join("") + "</ol><p style=\"margin:6px 0 0;\">Then press “Run the check” again.</p>") +
       "</div>");
 
@@ -426,8 +427,9 @@
       if (p.compression_ratio !== inp.compression_ratio) changes.push(["cr", "Data compression", num(inp.compression_ratio) + " → " + num(p.compression_ratio) + " times", p.compression_ratio]);
       if (p.asp_usd !== inp.asp_usd) changes.push(["asp", "Planned price", "$" + num(inp.asp_usd, 0) + " → $" + num(p.asp_usd, 0), p.asp_usd]);
       h.push("<h3>Suggested fix for the design checks</h3>");
-      h.push("<p style=\"margin:0 0 6px;\">" + (rep.repair_clears_all_gates ? "These changes would clear all five design checks." : "These changes help, but some design checks would still fail.") +
-        (transOk ? "" : " They do not fix Part 1. Change the study length yourself.") + "</p>");
+      h.push("<p style=\"margin:0 0 6px;\">" + (rep.repair_clears_all_gates ? "In this prototype's simple formulas, these changes would clear all five design checks. Check them against your own data before you use them." : "In this prototype's simple formulas, these changes help, but some design checks would still fail. Check them against your own data before you use them.") +
+        (transOk ? "" : " They do not fix Part 1. Change the study length yourself.") +
+        " The suggestion may change values for checks that already pass, too. The suggestion never changes Recording channels, Implant type or study length." + "</p>");
       if (changes.length) h.push("<ul>" + changes.map(function (x) { return "<li>" + x[1] + ": " + esc(x[2]) + "</li>"; }).join("") + "</ul>");
       if (changes.length) {
         h.push('<button type="button" class="btn no-print" id="applyBtn">Put the suggested values in the form and check again</button>');
@@ -437,11 +439,12 @@
 
     h.push('<div class="actions no-print" style="margin-top:14px;"><button type="button" class="btn" id="printRes">Print or save this result</button></div>');
     h.push('<p class="muted" style="margin:14px 0 0;font-size:14px;">This run has an ID for your notes: ' + esc(d.project_id || "not given") +
-      ' (a run history page is not built yet). Record fingerprint (SHA-256, a code that changes if the record is edited): <span style="word-break:break-all;">' + esc(String(d.receipt_sha256 || "not given").slice(0, 16)) + "…</span></p>");
+      ' (a run history page is not built yet). Check code: <span style="word-break:break-all;">' + esc(String(d.receipt_sha256 || "not given").slice(0, 16)) + "…</span>. It lets our team find this exact run if you ask about it on your pilot call.</p>");
     h.push('<details class="raw"><summary>Show the raw data (for developers)</summary><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>");
 
     $("resBody").innerHTML = h.join("");
     hasResult = true;
+    $("printBtn").hidden = false;
     $("printRes").addEventListener("click", function () { window.print(); });
     var ab = $("applyBtn");
     if (ab) ab.addEventListener("click", function () {

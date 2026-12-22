@@ -87,7 +87,7 @@
 <main>
   <span class="tag">Prototype · simulated data only</span>
   <h1>Practice a shared brain-data study without moving anyone's raw data</h1>
-  <p class="lead">For study coordinators and regulatory specialists on research teams that record brain signals at several hospitals. This prototype simulates how a shared model could train across sites while each site keeps its raw data.</p>
+  <p class="lead">For study coordinators and regulatory specialists on research teams that record brain signals at several hospitals. This prototype simulates how a shared computer model could train across sites while each site keeps its raw data. The model is a program that learns to read brain signals.</p>
   <p class="muted">The method is called federated learning: each site trains on its own data and only shares model updates. Nothing here uses real patients or real hospitals.</p>
 
   <section class="card" id="run" aria-labelledby="run-h">
@@ -109,7 +109,7 @@
             <option value="eeg">Scalp cap (EEG)</option>
             <option value="td-fnirs">Light-based head sensor (fNIRS)</option>
           </select>
-          <p class="hint" id="modality-hint">This changes the simulated accuracy range.</p>
+          <p class="hint" id="modality-hint">Implanted sensors and the surface sheet give the same simulated numbers. The scalp cap and the light-based sensor give lower ones.</p>
         </div>
         <div>
           <label for="sites">Number of sites</label>
@@ -126,7 +126,7 @@
           <p class="hint" id="plan-hint">Both plans are fixed examples. Pick the second one to see what a failed check looks like. Writing your own plan is not built yet.</p>
         </div>
       </div>
-      <p class="hint">Fixed in this prototype: 8 training rounds and a privacy budget of 2. The privacy budget sets how much the shared updates are blurred to protect patients. Changing these is not built yet.</p>
+      <p class="hint">Fixed in this prototype: 8 training rounds and a privacy budget of 2. The privacy budget sets how much the shared updates are blurred to protect patients. 2 is a middle setting: lower numbers mean more privacy. Changing these is not built yet.</p>
       <div class="actions">
         <button type="submit" class="btn btn-primary" id="run-btn">Run practice study</button>
         <button type="button" class="btn" id="reset-btn">Reset example</button>
@@ -147,10 +147,10 @@
     <p>Sign-up and payment are not built yet. You do not need either for this pilot.</p>
     <div class="plans">
       <div class="stat"><h3>Consortium Pro</h3><div class="price">$799 / month</div><p>Example price, not live. Planned for up to 10 users.</p></div>
-      <div class="stat"><h3>Hospital Network</h3><div class="price">$2,899 / month</div><p>Example price, not live. Planned for up to 50 users.</p></div>
+      <div class="stat"><h3>Hospital Network Enterprise</h3><div class="price">$2,899 / month</div><p>Example price, not live. Planned for up to 50 users.</p></div>
     </div>
   </section>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p>This page tries to say plainly what is built, what is only planned, and what is not known yet. Internal name for this rule: Truth-in-Evidence Charter.</p>
 </main>
 <script>
 (function () {
@@ -215,11 +215,11 @@
     if (planId === "few-women") p.fem = 22;
     var gapApplies = !!GAP_MODS[modality];
     var problems = [];
-    if (!(p.fem >= T.femMin && p.fem <= T.femMax)) problems.push("Women make up " + p.fem + "% of the plan. The example target is " + T.femMin + "% to " + T.femMax + "%. Add recruiting sites or outreach that reach more women.");
+    if (!(p.fem >= T.femMin && p.fem <= T.femMax)) problems.push("Women make up " + p.fem + "% of the plan. The example target is " + T.femMin + "% to " + T.femMax + "%. A real plan would need outreach that reaches more women.");
     if (p.ur < T.urMin) problems.push("Under-represented groups make up " + p.ur + "%. The example target is at least " + T.urMin + "%.");
     if (gapApplies && p.gap > T.gapMax) problems.push("The signal gap across skin tones is " + p.gap + " dB. The example target is at most " + T.gapMax + " dB.");
     if (!p.home) problems.push("The plan has no home visits for people who cannot travel.");
-    if (planId === "balanced" && dv.passed === false && !problems.length) problems.push("The engine flagged a problem with the example plan. Open the technical details to see it.");
+    if (planId === "balanced" && dv.passed === false && !problems.length) problems.push("The prototype flagged a problem with the example plan. Open the technical details to see it.");
     return { plan: p, gapApplies: gapApplies, problems: problems, passed: problems.length === 0 };
   }
 
@@ -269,22 +269,23 @@
     var ready = !!d.consortium_ready && pc.passed;
     var h = "";
     h += '<div class="verdict"><strong>';
-    if (ready) h += "&#10003; Done: raw data stayed at each site and the example enrolment plan passed.";
+    if (ready) h += "&#10003; Done (simulation): raw data stayed at each site by design, and the example enrolment plan passed.";
     else if (!pc.passed) h += "Not ready: the example enrolment plan did not pass.";
     else h += "Not ready: at least one check did not pass.";
     h += "</strong>";
     h += "<p>" + (ready
       ? "In this simulation, " + esc(f.num_sites) + " sites trained one shared model without moving raw brain data."
-      : "Read check 3 below to see what failed and what to change.") + "</p>";
+      : "Read check 3 below to see what failed.") + "</p>";
+    if (!pc.passed) h += "<p>You cannot change this example plan in the prototype. It is built to fail so you can see what a failed check looks like.</p>";
     h += '<p class="oneliner">Simulation only. No real patients, hospitals or regulator review.</p>';
-    h += '<p class="oneliner">This shows the idea works in a simulation. Before a real study your team needs data-sharing agreements and ethics approval. Talk to your research office.</p></div>';
-    if (Number(f.num_sites) !== askedSites) h += '<p class="hint">You asked for ' + askedSites + " sites. The engine used " + esc(f.num_sites) + ".</p>";
+    h += '<p class="oneliner">This shows how the idea would look. The numbers are built into the simulation, not learned from real data. Before a real study your team needs data-sharing agreements and ethics approval. Talk to your research office.</p></div>';
+    if (Number(f.num_sites) !== askedSites) h += '<p class="hint">You asked for ' + askedSites + " sites. The prototype used " + esc(f.num_sites) + ".</p>";
 
     h += "<h3>1. Did sharing help?</h3>";
     h += '<div class="stats">';
     h += '<div class="stat"><div class="num">' + pct(f.final_federated_accuracy) + "</div><p>Shared model accuracy (simulated). How often the model correctly guesses the intended movement from the brain signal, out of 100 tries.</p></div>";
     h += '<div class="stat"><div class="num">' + pct(f.final_isolated_local_accuracy) + "</div><p>One site working alone (simulated), for comparison.</p></div>";
-    h += '<div class="stat"><div class="num">' + (gain >= 0 ? "+" : "") + gain.toFixed(1) + "</div><p>Percentage points better than one hospital alone. More sites usually means a bigger gain.</p></div>";
+    h += '<div class="stat"><div class="num">' + (gain >= 0 ? "+" : "") + gain.toFixed(1) + " points</div><p>Percentage points better than one hospital alone. In this simulation, more sites always give a bigger gain, because the simulation is built that way.</p></div>";
     h += "</div>";
     h += "<p>Recording type: " + esc(MOD_NAMES[f.modality] || f.modality) + ". " + esc(f.rounds_completed) + " training rounds.</p>";
 
@@ -308,15 +309,15 @@
 
     h += "<h3>2. Did raw data stay at each site?</h3>";
     h += "<p>" + (rawOk ? "&#10003; Yes, 0 bytes moved. By design, this simulation never moves raw data, so this is always 0. It is not a test of a real system." : "No. The simulation reports that some raw data left a site.") + "</p>";
-    h += "<p>Privacy budget (called epsilon): <strong>" + esc(f.dp_epsilon_budget) + "</strong>. Each site adds random noise to its updates. A lower budget means more noise and stronger privacy, but often lower accuracy.</p>";
+    h += "<p>Privacy budget (called epsilon): <strong>" + esc(f.dp_epsilon_budget) + "</strong>." + (Number(f.dp_epsilon_budget) === 2 ? " 2 is a middle setting." : "") + " Each site adds random noise to its updates. A lower budget means more noise and stronger privacy, but often lower accuracy.</p>";
 
     h += "<h3>3. Does the example enrolment plan include enough kinds of people?</h3>";
     h += "<p>" + (pc.passed ? "&#10003; Yes, the example plan passed." : "No, the example plan did not pass.") + " Plan checked: <strong>" + esc(PLAN_NAMES[planId]) + "</strong>. The targets below are example targets used in this prototype. They are not FDA numbers.</p>";
     h += '<ul class="plain">';
-    h += "<li>Women in the trial: " + esc(pc.plan.fem) + "% (example target: " + T.femMin + "% to " + T.femMax + "%).</li>";
+    h += "<li>Women in the plan: " + esc(pc.plan.fem) + "% (example target: " + T.femMin + "% to " + T.femMax + "%).</li>";
     h += "<li>Under-represented groups: " + esc(pc.plan.ur) + "% (example target: at least " + T.urMin + "%).</li>";
     if (pc.gapApplies) h += "<li>Signal gap between lightest and darkest skin: " + esc(pc.plan.gap) + " dB (example target: at most " + T.gapMax + " dB). dB means decibels: the difference in signal strength. Smaller is fairer.</li>";
-    else h += "<li>Signal gap across skin tones: does not apply to implanted sensors.</li>";
+    else h += "<li>Signal gap across skin tones: does not apply to sensors placed on or inside the brain.</li>";
     h += "<li>Home visits for people who cannot travel: " + (pc.plan.home ? "yes" : "no") + ".</li>";
     h += "</ul>";
     if (pc.problems.length) h += "<p><strong>Problems found:</strong></p><ul class=\"plain\">" + pc.problems.map(function (v) { return "<li>" + esc(v) + "</li>"; }).join("") + "</ul>";
@@ -330,10 +331,10 @@
     h += "</tbody></table></div>";
 
     h += "<h3>What to do next</h3>";
-    h += '<ul class="plain"><li>Try 2 sites, then 6. The table above will compare the gain with your previous run.</li><li>Try a different recording type.</li><li>Pick the other example enrolment plan to see a pass and a fail.</li></ul>';
+    h += '<ul class="plain"><li>Try 2 sites, then 6. After your next run, a table above will compare it with this one.</li><li>Try the scalp cap to see the lower simulated numbers.</li><li>Pick the other example enrolment plan to see a pass and a fail.</li></ul>';
 
     h += "<details><summary>Show technical details</summary>";
-    h += "<p>Run record code: a code that proves this result was not changed later. You only need it if someone asks for proof.<br><code>" + esc(d.receipt_sha256) + "</code></p>";
+    h += "<p>Run record code: a code we can use to check that this result has not been changed since it was saved. You only need it if someone asks for proof.<br><code>" + esc(d.receipt_sha256) + "</code></p>";
     h += "<pre>" + esc(JSON.stringify(sanitize(d, pc, planId), null, 2)) + "</pre></details>";
     resultEl.innerHTML = h;
     resultEl.hidden = false;

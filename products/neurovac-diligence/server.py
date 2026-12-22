@@ -98,8 +98,8 @@ _PLAIN_ISSUES = [
     ("APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal."),
     ("MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after costs. Next: test a higher price or ask about costs."),
     ("GRANT_LEVERAGE_LOW", "Grants are under 20% of cash plus grants. Next: ask about public grant plans."),
-    ("RUNWAY_SHORT", "Cash may run out before the next FDA step, with less than 3 months to spare. Next: ask about the next raise."),
-    ("FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next round (example assumption, not from the cap table)."),
+    ("RUNWAY_SHORT", "Cash may run out before FDA permission to start a first study in people, with less than 3 months to spare. Next: ask about the next raise."),
+    ("FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next funding round. This is a fixed guess, not taken from the cap table."),
     ("BURN_MULTIPLE_HIGH", "Spending is high for the progress made (example assumption)."),
 ]
 
@@ -132,8 +132,8 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         ("Workspace / person", f"{run['tenant_id']} / {run['actor']}"),
         (file_label, _ok(upload.get("passed", True))),
         ("Hospital money check (example values)", _ok(coe.get("passed"))),
-        ("Runway to next FDA step", _ok(vc.get("passed"))),
-        ("Simulated futures (context only)", str(mc.get("trials", 500))),
+        ("Runway to FDA permission to test in people", _ok(vc.get("passed"))),
+        ("Possible futures tried (context only)", str(mc.get("trials", 500))),
     ]
     findings: List[str] = []
     if fmt == "CAP_TABLE_CSV":

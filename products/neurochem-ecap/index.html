@@ -127,11 +127,12 @@
   <header class="hero">
     <span class="kicker">Prototype · not a medical device · not reviewed by any regulator</span>
     <h1>Check a dopamine sensor and a light-based gene therapy design against simple safety limits</h1>
-    <p class="lede">For early brain-implant research teams. Enter four numbers and get a plain pass or hold for each check, in under a minute.</p>
+    <p class="lede">For early brain-implant research teams. Enter four numbers and get a plain pass or hold for each check.</p>
+    <p class="muted">Hold means stop and review before going further. A value exactly at the limit counts as a pass.</p>
     <p class="muted">This is an untested studio prototype. The limits are built-in rules of thumb, not validated or official limits.</p>
     <ol class="steps-intro" aria-label="How it works">
       <li><b>1. Enter your numbers</b>An example is already filled in.</li>
-      <li><b>2. Run the check</b>The server compares them with ten limits.</li>
+      <li><b>2. Run the check</b>The server checks your 4 numbers, plus 6 fixed example values, against ten limits.</li>
       <li><b>3. Read the result</b>See which checks pass and what to do next.</li>
     </ol>
   </header>
@@ -140,7 +141,7 @@
     <section class="card" aria-labelledby="form-h">
       <h2 id="form-h"><span class="step-num" aria-hidden="true">1</span>Enter your design numbers</h2>
       <p class="muted" style="margin-top:0;">Start with the example, or load one that fails on purpose.</p>
-      <p class="data-note"><strong>Do not enter patient or confidential data.</strong> Each result is stored on the demo server with your demo account name.</p>
+      <p class="data-note"><strong>Do not enter patient or confidential data.</strong> Each result is saved on the demo server under the program name you type. Who can see saved results and how long they are kept: not decided yet.</p>
       <div class="btn-row">
         <button type="button" class="btn" id="ex-pass">Fill passing example</button>
         <button type="button" class="btn" id="ex-fail">Fill failing example</button>
@@ -148,7 +149,7 @@
       <form id="check-form" novalidate>
         <div class="field">
           <label for="prog">Program name</label>
-          <span class="hint" id="prog-h">Any short name, 1 to 60 characters. It labels this result. Past results cannot be viewed yet (not built yet).</span>
+          <span class="hint" id="prog-h">Any short name, 1 to 60 characters. It labels this result. You cannot view past results yet.</span>
           <div class="input-row"><input id="prog" type="text" maxlength="60" value="DopaOpto-v2" aria-describedby="prog-h prog-e" autocomplete="off" /></div>
           <span class="err" id="prog-e" aria-live="polite"></span>
         </div>
@@ -181,7 +182,7 @@
           </div>
           <div class="field">
             <label for="irr">Light strength on tissue</label>
-            <span class="hint" id="irr-h">Light power per square millimetre (mW/mm², milliwatts per square millimetre). Allowed 0 to 100. Limit: 10 or lower.</span>
+            <span class="hint" id="irr-h">Light power per square millimetre (mW/mm², milliwatts per square millimetre). Allowed 0 to 100. Limit: 10 mW/mm² or lower.</span>
             <div class="input-row"><input id="irr" type="number" inputmode="decimal" step="0.2" min="0" max="100" value="4.2" aria-describedby="irr-h irr-e" /><span class="unit">mW/mm²</span></div>
             <span class="err" id="irr-e" aria-live="polite"></span>
           </div>
@@ -192,8 +193,8 @@
           <ul class="fixed-list">
             <li>Tells dopamine apart from similar chemicals: 16.5 times (limit: at least 10 times)</li>
             <li>Peak scan voltage: 1.25 V (limit: 1.30 V or lower)</li>
-            <li>Virus dose per brain half: 2.5e12 copies (limit: 1.0e13 or lower)</li>
-            <li>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter)</li>
+            <li>Virus dose per brain half: 2.5 trillion copies (limit: 10 trillion or lower)</li>
+            <li>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter). 1:5 means a patient is left out if antibodies still show up after their blood sample is diluted 5 times. Stricter means a smaller second number, which leaves out more people.</li>
             <li>Tissue heating from the light: 0.75 °C (limit: 1.5 °C or lower)</li>
             <li>Plan to reduce immune-calming drugs: written (limit: plan written)</li>
           </ul>
@@ -225,14 +226,15 @@
       <div class="plan">
         <h3>Larger program</h3>
         <p class="price">$3,499 a month <span class="tag-fixed">(example price, not live)</span></p>
-        <p>Up to 40 people and several programs. Planned exports for review packs are not built yet.</p>
+        <p>Up to 40 people and several programs.</p>
         <span class="notbuilt">Sign-up not built yet</span>
       </div>
     </div>
   </section>
 
   <aside class="notice" aria-labelledby="charter-h">
-    <h2 id="charter-h" style="font-size:19px;">Truth-in-Evidence Charter: what this prototype does not show</h2>
+    <h2 id="charter-h" style="font-size:19px;">What this prototype does not show</h2>
+    <p>We call this list our Truth-in-Evidence Charter. It is our promise to claim only what the evidence shows.</p>
     <ul>
       <li>It only compares numbers with simple limits on a computer. No lab or animal data is used.</li>
       <li>A "pass" does not mean a design is safe. Lab tests, animal studies and regulator review are still needed.</li>
@@ -324,9 +326,13 @@
     showStatus("Getting the checker ready…");
     getToken().then(ready).catch(function () {
       detailEl.innerHTML = "";
-      resultEl.innerHTML = '<div class="status"><strong>Could not reach the server.</strong> Check that the app is running, then try again.<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn" id="retry-btn">Try again</button></div></div>';
-      $("retry-btn").addEventListener("click", connect);
+      showRetry("", connect);
     });
+  }
+  function showRetry(extra, onRetry) {
+    detailEl.innerHTML = "";
+    resultEl.innerHTML = '<div class="status"><strong>The checker is not responding.</strong> Wait a minute, then press Try again.' + extra + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn" id="retry-btn">Try again</button></div></div>';
+    $("retry-btn").addEventListener("click", onRetry);
   }
 
   // ---- results ----
@@ -337,7 +343,7 @@
     { code: "BIOFOULING_DRIFT_HIGH", group: "fscv", key: "sensitivity_retention_90d_pct", name: "Signal kept after 90 days", dir: "Higher is better", limit: "at least 65 %", fmt: function (v) { return v + " %"; },
       why: "Below about two-thirds of the starting signal, readings drift too much to trust over months.",
       fix: "The sensor loses too much signal as tissue coats it. Try a coating that resists build-up, then re-test." },
-    { code: "LOD_INSUFFICIENT", group: "fscv", key: "limit_of_detection_nm", name: "Smallest dopamine level detected", dir: "Lower is better", limit: "25 nM or lower", fmt: function (v) { return v + " nM"; },
+    { code: "LOD_INSUFFICIENT", group: "fscv", key: "limit_of_detection_nm", name: "Smallest dopamine level it can detect", dir: "Lower is better", limit: "25 nM or lower", fmt: function (v) { return v + " nM"; },
       why: "Natural dopamine bursts are small. A sensor that cannot see about 25 nM may miss them.",
       fix: "The sensor cannot see small dopamine changes. Improve electrode sensitivity or reduce noise." },
     { code: "SELECTIVITY_LOW", group: "fscv", key: "interferent_selectivity_ratio", fixed: true, name: "Tells dopamine apart from similar chemicals", dir: "Higher is better", limit: "at least 10 times", fmt: function (v) { return v + " times"; },
@@ -346,13 +352,13 @@
     { code: "ELECTRODE_ETCH_RISK", group: "fscv", key: "anodic_switching_potential_v", fixed: true, name: "Peak scan voltage (can wear the electrode)", dir: "Lower is better", limit: "1.30 V or lower", fmt: function (v) { return v + " V"; },
       why: "Higher peak voltage slowly eats away carbon electrodes.",
       fix: "The voltage may slowly eat away the carbon electrode. Lower the peak scan voltage." + FIXED_NOTE },
-    { code: "AAV_DOSE_EXCESSIVE", group: "gene", key: "vector_dose_vg_per_hemisphere", fixed: true, name: "Virus dose per brain half", dir: "Lower is better", limit: "1.0e13 or lower", fmt: function (v) { return Number(v).toExponential(1) + " copies"; },
+    { code: "AAV_DOSE_EXCESSIVE", group: "gene", key: "vector_dose_vg_per_hemisphere", fixed: true, name: "Virus dose per brain half", dir: "Lower is better", limit: "10 trillion or lower", fmt: function (v) { var n = Number(v); return (n >= 1e12 ? +(n / 1e12).toFixed(1) + " trillion" : n >= 1e9 ? +(n / 1e9).toFixed(1) + " billion" : n.toLocaleString("en-US")) + " copies"; },
       why: "Very high virus doses can harm brain cells, so the prototype sets a ceiling.",
       fix: "The virus dose is above the toxicity ceiling. Lower the dose or use a virus that infects cells better." + FIXED_NOTE },
-    { code: "OFF_TARGET_BIODIST_HIGH", group: "gene", key: "off_target_biodistribution_pct", name: "Gene found outside the target", dir: "Lower is better", limit: "1 % or lower", fmt: function (v) { return v + " %"; },
+    { code: "OFF_TARGET_BIODIST_HIGH", group: "gene", key: "off_target_biodistribution_pct", name: "Gene showing up outside the target", dir: "Lower is better", limit: "1 % or lower", fmt: function (v) { return v + " %"; },
       why: "Gene in the wrong tissue can cause side effects. The prototype allows only a small share.",
-      fix: "Too much of the gene reaches the wrong tissue. Consider a more targeted virus or a cell-specific promoter." },
-    { code: "NAB_EXCLUSION_LAX", group: "gene", key: "nab_exclusion_titer", fixed: true, name: "Antibody screening cutoff for patients", dir: "Stricter is better", limit: "1:5 or stricter", fmt: function (v) { return v; },
+      fix: "Too much of the gene reaches the wrong tissue. Try a virus type that reaches the target cells better, or a genetic switch that turns the gene on only in those cells." },
+    { code: "NAB_EXCLUSION_LAX", group: "gene", key: "nab_exclusion_titer", fixed: true, name: "Antibody screening cutoff for patients", dir: "Stricter (smaller second number) is better", limit: "1:5 or stricter", fmt: function (v) { return v; },
       why: "People already immune to the virus may react to it or block the gene.",
       fix: "Patients with immunity to the virus may not be screened out. Use a stricter cutoff." + FIXED_NOTE },
     { code: "PHOTOTOXICITY_RISK", group: "gene", key: "optical_irradiance_mw_mm2", name: "Light strength on tissue", dir: "Lower is better", limit: "10 mW/mm² or lower", fmt: function (v) { return v + " mW/mm²"; },
@@ -375,12 +381,12 @@
     var h = "";
     h += '<div class="verdict' + (ok ? "" : " is-hold") + '">';
     if (ok) {
-      h += '<h3 class="big" id="verdict-h" tabindex="-1">✓ All 10 checks within this prototype\u2019s rough limits (not a safety approval)</h3>';
-      h += "<p>Your numbers fit this prototype's rules of thumb. This does not prove the design is safe.</p>";
+      h += '<h3 class="big" id="verdict-h" tabindex="-1">✓ Pass: your 4 numbers are within this prototype\u2019s rough limits</h3>';
+      h += '<p>The other 6 checks used fixed example values. This is not a safety approval.</p>';
       h += "<p><strong>What to do next:</strong> plan the real lab and animal tests. Use this result only as an early sanity check.</p>";
     } else {
-      h += '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: ' + failed.length + " of 10 checks over the limit. Do not move forward yet.</h3>";
-      h += "<p>The rows marked “Over limit” need attention before this design moves on.</p>";
+      h += '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: ' + failed.length + " of 10 checks are over this prototype\u2019s rough limits</h3>";
+      h += "<p>Hold means stop and review before going further. Look at the rows marked “Hold” with your own experts.</p>";
       h += "<p><strong>What to do next:</strong> read the tip under each failed check, change the design, and run the check again.</p>";
     }
     h += "</div>";
@@ -395,13 +401,14 @@
           (bad ? '<span class="hint"><strong>What to do:</strong> ' + esc(c.fix) + "</span>" : "") +
           '<span class="why"><strong>Why this limit?</strong> ' + esc(c.why) + "</span>" +
           '</td><td data-label="Your value">' + esc(v === undefined ? "not returned" : c.fmt(v)) +
-          '</td><td data-label="Limit">' + esc(c.limit) + '</td><td data-label="Result" class="res">' + (bad ? "✕ Over limit" : "✓ Within") + "</td></tr>";
+          '</td><td data-label="Limit">' + esc(c.limit) + '</td><td data-label="Result" class="res">' + (bad ? "✕ Hold" : "✓ Pass") + "</td></tr>";
       });
       d += "</tbody></table>";
     });
     d += '<p class="hint">The limits are the prototype\u2019s built-in rules of thumb. Their sources are not documented yet, so check them with your own experts.</p>';
-    d += '<p class="hint">Saved on the demo server as program <strong>' + esc(fscv.sensor_name ? String(fscv.sensor_name).replace(/-FSCV$/, "") : "") + "</strong>. Past results cannot be viewed yet (not built yet). Fingerprint (SHA-256 hash, shows if the record is later changed): <code style=\"word-break:break-all;\">" + esc(j.receipt_sha256 || "not returned") + "</code></p>";
+    d += '<p class="hint">Saved on the demo server as program <strong>' + esc(fscv.sensor_name ? String(fscv.sensor_name).replace(/-FSCV$/, "") : "") + "</strong>. You cannot view past results yet. Who can see saved results and how long they are kept: not decided yet.</p>";
     d += "<details><summary>Show raw server response (for developers)</summary>" +
+      '<p class="hint">Record code (a SHA-256 hash, a fixed-length code made from the result). You can keep it to compare later. Checking it is not built yet: <code style="word-break:break-all;">' + esc(j.receipt_sha256 || "not returned") + "</code></p>" +
       '<p class="hint">Labels in here, such as "CBER/CDRH" or "SAFETY_PASS", are internal code names. They are not regulator decisions and do not mean the design is safe.</p>' +
       "<pre>" + esc(JSON.stringify(j, null, 2)) + "</pre></details>";
     resultEl.innerHTML = h;
@@ -445,7 +452,7 @@
       });
     }).catch(function () {
       btn.disabled = false; btn.textContent = "Run safety check";
-      showStatus("<strong>Could not reach the server.</strong> Your numbers are still in the form. Check the app is running, then press Run safety check again.");
+      showRetry(" Your numbers are still in the form.", function () { runCheck(vals); });
     });
   }
 
@@ -453,7 +460,7 @@
     e.preventDefault();
     var vals = validate();
     if (!vals) { showStatus("<strong>Some numbers need fixing.</strong> See the messages under the fields."); return; }
-    if (!tok) { getToken().then(function () { runCheck(vals); }).catch(function () { showStatus("<strong>Could not reach the server.</strong> Check the app is running, then try again."); }); return; }
+    if (!tok) { getToken().then(function () { runCheck(vals); }).catch(function () { showRetry(" Your numbers are still in the form.", function () { $("check-form").requestSubmit(); }); }); return; }
     runCheck(vals);
   });
 

@@ -27,7 +27,7 @@ Each electrical pulse must also be balanced, so no charge builds up in the tissu
 
 | Who | What they need |
 |---|---|
-| Patients | People with advanced AMD or retinitis pigmentosa who can no longer read letters. They want to read and move around more easily. |
+| Patients | People with advanced AMD or retinitis pigmentosa who can no longer read letters. They want to read and move around more easily. The first version is only for reading while sitting down. It is not for walking around. |
 | Clinicians | Retina surgeons who place the chip. Low-vision therapists who tune the glasses and train patients. |
 | Buyers | University eye surgery centres and low-vision clinics. They need the hospital payment to cover the kit and the training. |
 | Test monitors | People who run and check tests in people. They need signed, locked electronic records. |
@@ -57,7 +57,7 @@ Every time and number below is our planning guess, not measured.
 - The glasses have three physical buttons with different shapes, so a patient can tell them apart by touch.
 - Every clinic screen has one main action, works with a screen reader, and never shows meaning by colour alone.
 - The patient never has to judge safety. The safety check does that, and it always wins over any setting.
-- If anything stops, the glasses go quiet. The patient keeps the side vision they use today.
+- If anything stops, the glasses go quiet. Our design goal is that the patient keeps the side vision they use today.
 - The glasses are for reading while sitting down. They are not for walking around.
 - Patient words stay plain. The voice says "reading setting", never "mode". Rules and record words stay out of the patient's journey.
 
@@ -78,7 +78,8 @@ Each handover is one screen with one button, such as "Send to therapist". The pe
 
 **First use, at the clinic, with the therapist in the room.**
 
-1. **Put on the glasses.** A chime plays. A voice says "Hello. I am your glasses. Press the round button to start."
+1. **Put on the glasses.** A chime plays. The therapist guides the patient's finger to the round button.
+   A voice says "Hello. I am your glasses. This is the round button. Press it to start."
 2. **Press the round button.** A voice says "Checking the chip." It takes a few seconds. The exact time is not known yet.
 3. **Chip found.** A voice says "Your chip is getting light. Your therapist will now set it up with you."
 4. **Practice the three buttons.** The voice names each one as it is pressed: "Round: start or stop." "Square: reading setting." "Ridged: help."
@@ -93,7 +94,11 @@ If the chip is not found at step 2, see "Chip not found" in the table below.
 1. **Morning.** Take the glasses off the charger and put them on. A voice reads the battery, such as "Battery full."
 2. **Press the round button to start.** A voice says "Starting. Reading setting." One short buzz.
 3. **Read.** Look at the page. Press the square button to switch setting. A voice says "Large print setting" or "Reading setting".
-4. **Brighter or dimmer.** Hold the square button. Each step says "Brighter" or "Dimmer", with a buzz. At the edge of the range it says "This is the brightest your therapist set" or "This is the dimmest your therapist set".
+4. **Brighter or dimmer.** Hold the square button down. A press shorter than 1 second switches setting. A hold of 1 second or more changes brightness.
+   While held, it goes one step brighter each second, saying "Brighter" with a buzz. Let go to keep that level.
+   At the top it says "This is the brightest your therapist set". The next steps then go down, saying "Dimmer".
+   At the bottom it says "This is the dimmest your therapist set", and the steps go up again.
+   The 1-second hold and 1-second step are our planning guesses, not measured.
 5. **Stop when you choose.** Press the round button. A voice says "Stopped. Press round to start again." One short buzz.
 6. **Help.** Press the ridged button. A voice reads the last message again, then the clinic number, then the eye emergency words.
 7. **Night.** Put the glasses in the charger cradle. It is shaped so they only sit one way. A voice says "Charging. See you tomorrow."
@@ -110,7 +115,8 @@ Whether each clinic can staff a night line is not known yet. The glasses never j
 
 1. **Pair the earpiece.** The therapist pairs it at the first tuning visit, with the carer there. A voice says "Earpiece paired. You will hear what I say."
 2. **Daily help.** The carer may put the glasses on the patient, press round to start, and seat them in the charger at night.
-3. **When the carer hears "Please call your clinic".** Take the glasses off and put them on the charger. Press ridged to hear the clinic number, then call it. For eye pain or sudden sight change, use the emergency eye number instead.
+3. **When the carer hears "Please call your clinic".** Two messages end this way: "Something is not working", and a signal loss that keeps happening.
+   Take the glasses off and put them on the charger. Press ridged to hear the clinic number, then call it. For eye pain or sudden sight change, use the emergency eye number instead.
 
 **Between visits: the patient phones the clinic.**
 
@@ -119,24 +125,30 @@ Whether each clinic can staff a night line is not known yet. The glasses never j
 3. The therapist books a visit or sends spare glasses. Our planning goal is within 2 working days.
 4. At the visit, the therapist screen shows the last error as soon as the glasses connect.
 
-While waiting, the patient uses their own sight as they do today. The device adds vision; losing it takes nothing away.
+While waiting, the patient uses their own sight as they do today. Stopping the glasses is designed to leave today's sight as it is.
+The operation itself, though, carries a risk to the sight the patient still has.
 
 **What the patient hears when something goes wrong, and the safe fallback.**
 
 | Problem | Exact words spoken | What happens next |
 |---|---|---|
-| Chip not found (first use) | "I cannot find your chip yet. Please keep still. Your therapist will help." | The therapist screen says "Chip not found. Check the glasses sit straight, then press Try again." After 3 tries: "Still no chip signal. Note it in the record and tell the surgeon." |
-| Glasses cannot reach the chip | "Signal lost. Look straight ahead. I am trying again. If you cannot, press round to stop." | Retries for about 10 seconds, then says "Stopped. Press round to try again. Call your clinic if this keeps happening." |
-| Battery low | "Battery low. About 15 minutes left. Put me on the charger soon." | At empty: "Battery empty. Stopping now. Your own sight is not affected." The glasses stop sending light. |
+| Chip not found (first use) | "I cannot find your chip yet. Please keep still. Your therapist will help." | The therapist screen says "Chip not found. Check the glasses sit straight, then press Try again." After 3 tries the screen says "Still no chip signal. Note it in the record and tell the surgeon." The patient then hears "Your chip is not answering today. This is not an emergency. Your clinic will book a check with your surgeon." The therapist presses "Book surgeon review". The patient goes home without using the glasses. |
+| Glasses cannot reach the chip | "Signal lost. Look straight ahead. I am trying again. If you cannot look straight ahead, press round to stop." | Retries for about 10 seconds, then says "Stopped. Press round to try again. If this keeps happening, please call your clinic." |
+| Battery low | "Battery low. About 15 minutes left. Put me on the charger soon." | At empty: "Battery empty. Stopping now. Stopping the glasses does not stop your own sight working." The glasses stop sending light. |
 | Light too strong for safety | "I turned the light down to keep your eye safe." | Power drops at once. The event is logged for the therapist. |
-| Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. Then: "I have cooled down. Press round to start." |
-| Something unknown | "Something is not working. Stopping now. Your own sight is not affected. Please call your clinic." | Light stops. The clinic sees the error when the glasses next connect at the clinic. |
+| Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. If the patient presses round before then, they hear "Still cooling down. About N minutes left." N is the minutes left. The light stays off. After cooling: "I have cooled down. Press round to start." |
+| Something unknown | "Something is not working. Stopping now. Stopping the glasses does not stop your own sight working. Please call your clinic." | Light stops. The clinic sees the error when the glasses next connect at the clinic. |
 
 The 15-minute, 10-second and 5-minute values are our planning guesses, not measured. In every case the glasses fail quiet: no light, so no stimulation.
+The spoken words about your own sight state a design goal. The surgery itself can harm the sight the patient still has.
 
 ### Retina surgeon (and theatre nurse)
 
 1. **Patient fit screen.** Shows eye scans, the checklist and any reasons to stop. Action: mark "suitable" or "not suitable".
+   - If "suitable": the patient moves to the surgery list, and the next screen is the surgery day check.
+   - If "not suitable": the surgeon picks a reason from a short list. The record shows "Not suitable", the reason, the date and the surgeon's name.
+     The surgeon tells the patient in person. The referring eye doctor gets a letter with the reason. No chip is booked.
+     The next screen is the patient list. The record can be reopened if the patient's eyes change.
 2. **Surgery day check.** The nurse scans the chip box and the patient wristband. Action: "Confirm match".
 3. **After surgery.** A short form for where the chip sits and any problems. Action: "Sign and send to therapist".
 
@@ -225,8 +237,8 @@ A chip in the eye is in the highest-risk group of devices. The US regulator (FDA
 1. **Early meeting with the US regulator (FDA).** Show our plan and safety models. Ask what proof they want.
 2. **Bench and animal tests.** Prove the chip is sealed, safe to leave in the body, and stays cool.
 3. **A small test in people.** This needs permission from the US regulator (FDA) first.
-4. **Humanitarian Device Exemption.** A US route for devices that help small groups of patients. It needs proof of safety and likely benefit.
-5. **Premarket approval later.** The full US route for high-risk devices. It needs stronger proof that the device works.
+4. **Humanitarian Device Exemption.** A US route for devices that help small groups of patients. It needs proof of safety and likely benefit. It is only for conditions that affect few people in the US each year. Advanced AMD is common, so whether our patient group would qualify is not known yet.
+5. **Premarket approval later.** The other route, or a later one: the full US route for high-risk devices. Either route can lead to approval on its own; both are not needed. It needs stronger proof that the device works.
 6. **Europe.** A CE Mark is the sale mark in Europe. Our notes name it as a possible route.
 
 **Evidence it needs.** Seal and body-safety tests, heat tests, long-term ageing tests, and pulse balance tests.
@@ -236,8 +248,9 @@ Then results from tests in people, with signed records. The exact list is not kn
 Our notes name two such payment types: a payment group for device-heavy procedures, and a temporary extra payment for new devices.
 Whether either would cover our kit is not known yet.
 
-**Nearest real example.** Science Corp's PRIMA chip is the closest real device. It has a CE Mark in Europe.
-In the US, the regulator (FDA) gave it Breakthrough and Humanitarian Use Device designations, not approval. **Public record**
+**Nearest real example.** Science Corp's PRIMA chip is the closest real device. Science Corp's own website reports that it has a CE Mark in Europe.
+The website also lists two US regulator (FDA) designations, Breakthrough and Humanitarian Use Device, not approval. We checked it on 18 December 2026. **Public record**
+The dates of these designations are not in our records.
 Breakthrough means the FDA may review it faster. Humanitarian Use Device means it is meant for a rare condition.
 
 ## 7. Known vs not known yet
@@ -268,13 +281,14 @@ Breakthrough means the FDA may review it faster. Humanitarian Use Device means i
 
 **Places we might approach (none has agreed to anything):** university eye centres such as Bascom Palmer and Wills Eye,
 patient registries such as the Foundation Fighting Blindness, and specialty insurers. Stanford Health Care is named in our notes as a possible test site.
-Large device makers that might one day buy such a company, as a guess: Abbott and Boston Scientific. **Our calculation**
+Large device makers that might one day buy such a company: Abbott and Boston Scientific. This is our guess, not a calculation. Neither company has been contacted.
 
 ## 8. Top risks and how we would test each cheaply first
 
 | Risk | Cheapest first test |
 |---|---|
 | The retina overheats from the glasses' light | Run our computer model; ask an outside eye safety expert to check it |
+| Surgery harms remaining vision | Study published side effects of similar chip surgery with retina surgeons |
 | Pulses leave charge behind and harm tissue | Run our pulse balance model; check it against published limits |
 | Body fluid gets into the chip over the years | Soak sample seals in warm salt water and watch for leaks |
 | A rival already holds the key patents | A patent search, focused on seals, wireless power and chip circuits |

@@ -63,14 +63,14 @@ def check_path():
     S.callout((4.6, 2.1, z0 + 1.2), -20, -70, "B", "Reader", "counts the libraries", side="above", phone=False)
     S.callout((8.1, 2.1, z0 + 1.0), -10, 70, "C", "Flaw scan", "six known flaws", state="focus", side="below")
     S.callout((13.8, 1.5, z0 + .8), 70, 60, "D", "Four checks", "pass, or hold for a person", side="below", phone=False)
-    S.callout((12.5, 2.7, z0 + .8), 50, -55, "E", "Patch plan check", "shows pass; nothing checked", state="notrun", side="above")
+    S.callout((12.5, 2.7, z0 + .8), 50, -55, "E", "Patch plan check", "placeholder; always shows pass", state="notrun", side="above")
     S.callout((19.0, 2.4, z0 + .9), 40, -30, "F", "Report", "PDF and fingerprinted ZIP", side="right")
     return S
 
 
 TITLE = ("One parts list through NeuroReg Copilot: the file is read, each library is matched against known flaws, "
-         "four checks give pass or hold, and a report is made. The patch plan check is not built")
-CAPTION = "A to F follow one parts list. C, the flaw scan, is the main step. E, the patch plan check, is not built."
+         "four checks give pass or hold, and a report is made. The patch plan check is a placeholder that always shows pass")
+CAPTION = "A to F follow one parts list. C, the flaw scan, is the main step. E, the patch plan check, is a placeholder: it always shows pass and reads nothing."
 
 if __name__ == "__main__":
     print(check_path().figure(TITLE, "Teaching picture", 1, CAPTION))

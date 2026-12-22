@@ -16,7 +16,7 @@ that mention it, `docs/memos/barriersonix-bbb.html` and `docs/decks/barriersonix
 
 ## 1. What it is, in one line
 
-A sound cap and a pack of tiny gas bubbles that open the brain's blood barrier for a few hours. A cancer drug can then
+A sound cap and a pack of tiny gas bubbles that open the brain's blood barrier for about 12 hours (**Our calculation**; never measured in a person). A cancer drug can then
 reach a brain tumor. A listener in the cap hears the bubbles and turns the sound down before it becomes unsafe.
 
 ## 2. Who it is for, and the problem
@@ -31,7 +31,7 @@ clinics, where the patient goes home the same day.
 that run brain tumor tests together are a third route (all from our planning notes).
 
 **The problem.** Our planning notes say about 98% of brain cancer and Alzheimer's drugs cannot cross the barrier in
-high enough amounts (**Teaching picture**). The public source is not known yet.
+high enough amounts. This is an unsourced claim from our planning notes; not known yet. We need a public source, or we drop it.
 
 **Why it is hard.** Sound and bubbles must stay in a narrow zone. Too weak, and the barrier stays shut. Too strong,
 and small bleeds in the brain can happen.
@@ -51,8 +51,8 @@ and small bleeds in the brain can happen.
 **Software (planned, not built).**
 
 - Control software that turns the sound down at once, or stops it, when the echo shows bubbles near bursting.
-- Our model keeps a sound-strength score, the mechanical index, between 0.30 and 0.80 (**Our calculation**). The
-  mechanical index measures how hard the sound pushes on the bubbles.
+- Our model is designed to keep a sound-strength score, the mechanical index, between 0.30 and 0.80 (**Our
+  calculation**). This has never been tested. The mechanical index measures how hard the sound pushes on the bubbles.
 - Our model estimates the barrier closes again about 12 hours after treatment (**Our calculation**; never measured in
   a person).
 - Treatment logs for the clinic, the drug maker and the test in people.
@@ -75,8 +75,9 @@ timing below is planned and untested.
   stop ball.
 - Safety beats speed. The system turns sound down by itself; a person never has to race it.
 - Plain words on screen. No codes, no numbers the user must decode alone. The patient never sees nurse words such as
-  "the line".
-- Status shown three ways: a word, a shape and a colour. Never colour alone.
+  "the line". In nurse words, "the line" is the sound level our safe limits say must not be crossed.
+- Status shown three ways: a word, a shape and a colour. Never colour alone. The status set to build: Ready (circle),
+  Running (triangle), Turned down (down arrow), Paused (two bars), Stopped (square).
 - Each handover between people is a screen, a card or an object, not only a spoken message.
 
 ### Who uses it
@@ -110,7 +111,7 @@ timing below is planned and untested.
 1. **Welcome.** The tablet shows the patient's first name and the four steps ahead: drip, cap, sound, rest. The
    patient tells the nurse when they are ready. Action: the nurse taps **Patient ready** on the console.
 2. **Cap fitting.** The tablet shows a ring that fills in when the cap touches well. The nurse asks if it is
-   comfortable. Action: the nurse taps **Cap comfortable** on the console.
+   comfortable. Action: the nurse ticks **Cap comfortable** on the check list.
 3. **Treatment.** The tablet shows time left in large numbers, and "You can stop at any time." Action: the patient
    squeezes the stop ball, only if they want to.
 4. **Rest and drug.** The tablet shows "Sound finished. Your drug is going in now." Action: none; rest.
@@ -146,16 +147,18 @@ patient can be treated until it is passed.
 1. **Today's list.** Shows booked patients with a signed plan. Action: open the next patient.
 2. **Patient ready.** Shows the patient's name and photo, and asks "Has the patient said they are ready?" Action:
    tap **Patient ready**.
-3. **Check.** Shows a four-item list: drip in place, cap touching, cap comfortable, bubble kit scanned. Action: start
-   the bubbles. The start button stays grey until all four are ticked.
-4. **Confirm the target.** Placeholder until cap aiming is decided. Shows the doctor's marked spot beside the cap's
+3. **Confirm the target.** Placeholder until cap aiming is decided. Shows the doctor's marked spot beside the cap's
    planned aim, and "Does the cap match the plan?" Action: tap **Target matches**.
+4. **Check.** Shows a five-item list: no scalp wounds, drip in place, cap touching, cap comfortable, bubble kit
+   scanned. Action: start the bubbles. The start button stays grey until all five are ticked and the target matches.
 5. **Live.** Shows the echo as a trace inside a marked safe band, and time left. Action: Stop, if needed.
 6. **Give the drug.** Shows a countdown for the drug window, [window] long. Action: mark the drug as given.
 7. **Hand back.** Shows a short note for the doctor and prints the going home card. Action: close the visit.
 
 **Restart, after the patient stops.** Shows "Patient pressed stop. Sound is off. Ask if they want to go on."
-Action: **Restart** or **End visit**. Restart needs the check list again.
+Action: **Restart** or **End visit**. Restart needs the check list again. End visit goes to **Hand back**, and the
+visit is logged as stopped by the patient. Whether the drug is still given: not known yet. Whether a restart needs a second kit or a
+second bubble dose is not known yet.
 
 ### The handovers
 
@@ -186,19 +189,21 @@ Action: **Restart** or **End visit**. Restart needs the check list again.
 
 The exact words on screen are our proposal. The safe fallback is what the system does without being asked.
 "[window]" means the drug window length, which is not known yet.
+"[minutes left]" means the time left in the drug window.
 
 | What happens | Nurse console says | Patient tablet says | Safe fallback |
 |---|---|---|---|
-| Bubbles near bursting | "Sound lowered. The echo was near the line." | "The machine made a small change. All is fine. You can stop at any time." | Sound turns down by itself. Treatment goes on if the echo settles. |
-| Echo near the line three times | "Treatment stopped for safety. Page the doctor." with a **Page the doctor** button | "The sound has stopped. Your nurse is right here and is calling your doctor." | Sound stops for this visit. The log is flagged. |
+| Bubbles near bursting | "Sound lowered. The echo was near the line." | "The machine made a small change. This is expected. Your nurse is watching. You can stop at any time." | Sound turns down by itself. Treatment goes on if the echo settles. |
+| Echo near the line three times | "Treatment stopped for safety. Page the doctor." with a **Page the doctor** button | "The sound has stopped. Your nurse is right here and is calling your doctor." | Sound stops for this visit. The log is flagged. Next screen: **Visit stopped**, showing the reason. Action: **Close the visit**. Whether the drug is still given after a safety stop: not known yet. |
 | No echo heard | "No bubbles heard. Check the drip and the cap." | "Paused for a quick check. Your nurse is right here." | Sound stops. It cannot restart until the check list is done again. |
 | Cap not touching well | "The cap is not touching well. Please refit it." | "Your nurse is adjusting the cap." | Treatment will not start, or pauses. |
 | Patient moves or the cap slips | "The cap has moved. Sound paused. Refit and confirm the target." | "Paused. Please keep still while your nurse adjusts the cap." | Sound pauses. The nurse refits and uses the confirm the target screen (placeholder). |
 | Kit expired or already used | "This kit cannot be used. It expired on [date]." or "This kit was used before." | Nothing changes. | The start button stays grey. |
 | Patient squeezes stop | "Patient pressed stop. Sound is off. Ask if they want to go on." **Restart** / **End visit** | "Stopped. Your nurse is right here." | Sound stops at once. Only the nurse can restart, after asking the patient. |
-| Drug window running out | "Give the drug in the next [window], or skip this visit." | "Your drug is about to go in." | Nothing gets louder. If time runs out, the visit is logged as no drug given. |
+| Drug window running out | "Give the drug in the next [minutes left], or skip this visit." | "Your drug is about to go in." | Nothing gets louder. If time runs out, the next row applies. |
+| Drug window ran out | "The drug window has closed. No drug was given this visit." with a **Close the visit** button | "Today's visit is ending. Your nurse is right here." | No sound starts again. The visit is logged as no drug given. Next screen: **Visit ended**, showing the reason. Action: **Close the visit**. |
 | Console freezes or loses power | Screen blank. The light on the cap turns off. The paper card reads "If the screen goes blank, sound has stopped." | Tablet blank. The nurse tells the patient sound has stopped. | Proposed, pending open question 9: the cap cuts sound by itself if it loses the console. |
-| Bad headache after going home | Not shown. | Card: "Bad headache, being sick, or new weakness? Call this number now. If no one answers, or you cannot speak or move one side, call 911 [local emergency number]." | The number reaches the cancer team on call. Who answers at night is open question 8. |
+| Bad headache after going home | Not shown. | Card: "If you cannot speak, or cannot move one side, call 911 [local emergency number] now. For a bad headache, being sick or new weakness, call this number now. If no one answers, call 911 [local emergency number]." | The number reaches the cancer team on call. Who answers at night is open question 8. |
 
 ### Access, for the real users
 
@@ -210,7 +215,7 @@ The exact words on screen are our proposal. The safe fallback is what the system
   stop practice at every visit.
 - **Low vision.** Patient screens use very large text and strong contrast. The nurse also reads each step aloud. The
   consent comes on paper and can be read aloud.
-- **Hair, wounds and scars.** The cap fitting step asks about scalp wounds before gel goes on.
+- **Hair, wounds and scars.** "No scalp wounds" is the first tick on the nurse's check list, before gel goes on.
 - **Nurses with gloves on.** Big touch areas that work with gloves, plus a real Stop button on the console.
 - **A busy clinic.** The live screen reads from 2 metres away. Status is a word and a shape, not just a colour.
 - **Carers and languages.** Leaflet and going home card come in more than one language. A carer gets a copy.
@@ -261,7 +266,7 @@ The exact words on screen are our proposal. The safe fallback is what the system
 ## 6. Path to approval, in plain words
 
 Nothing has been filed with any regulator. Our notes place the idea in Class III, the highest risk group at the US
-regulator (FDA). It would also count as a drug and a device used together, so drug rules apply too.
+regulator (FDA). It could also count as a drug and a device used together, depending on how it is labelled.
 
 1. **Bench and animal tests.** Measure sound strength in skull models. Check safety in large animals in a certified
    lab. Our notes say these labs are few, with long waits.
@@ -291,8 +296,8 @@ meantime.
 
 **Real companies, for comparison only (Public record).**
 
-- Insightec: allowed for sale by the US regulator (FDA) for essential tremor and Parkinson's. Barrier opening is still
-  being tested.
+- Insightec: allowed for sale by the US regulator (FDA) for essential tremor, and for tremor and some movement symptoms of
+  Parkinson's. Barrier opening is still being tested.
 - Carthera: has a faster-review status from the US regulator (FDA), which is not approval. Still being tested; not
   allowed for sale.
 
@@ -301,7 +306,7 @@ meantime.
 **Known.**
 
 - The barrier can be opened for a while in people with sound and bubbles, shown by others (**Public record**).
-- Large tests by Carthera and Insightec are under way (**Public record**).
+- A large test by Carthera, and a further test by Insightec, are under way (**Public record**).
 
 **Our design target, not a result.**
 
@@ -333,7 +338,7 @@ our example, $68 million is spent and 68 months pass before any income. There ar
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
-- **Months 0 to 3.** Write the safe line. Talk to cancer doctors and drug makers.
+- **Months 0 to 3.** Write down the safe sound limits the software must keep to. Talk to cancer doctors and drug makers.
 - **Months 3 to 6.** Build a bench cap with an echo listener. Test it on skull models in water.
 - **Months 6 to 9.** Build the screens. Try them with clinicians on a mock-up, with no patients.
 - **Months 9 to 12.** Book an animal safety lab. Ask for an early meeting with the US regulator (FDA).

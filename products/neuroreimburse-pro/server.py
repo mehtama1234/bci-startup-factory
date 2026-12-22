@@ -89,6 +89,9 @@ def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
     }
 
 
+OVER_35_TEXT = "It is also above 35%, a second example limit this prototype uses to flag that insurers may not pay for the device at all."
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     """Plain-English one-page summary. Uses the same wording as the on-screen result."""
     res = run["result"]
@@ -98,10 +101,20 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     # The multi-country trial check runs on fixed example values, so it does not decide the result.
     passed = bool(claims_qc.get("passed", True)) and bool(payer.get("passed", True))
     if claims_qc:
-        verdict = "Done: denial rate within the 25% example limit" if passed else "Hold: needs work before sharing"
+        # Same heading text as the on-screen result, in the same order of reasons.
+        if passed:
+            verdict = "Done: denials at or under the 25% example limit, and the hospital money check passed"
+        elif not claims_qc.get("passed", True):
+            verdict = "Hold: denial rate above the 25% example limit" if float(claims_qc.get("total_paid_usd") or 0) > 0 else "Hold: insurers paid nothing"
+        else:
+            verdict = "Hold: the hospital money check found a problem"
     else:
         verdict = "Done: no problems found by the simple rules" if passed else "Hold: needs work before sharing"
 
+    # The money row looks only at money issues. High denials (PRIOR_AUTH_BOTTLENECK) are reported with the claims.
+    money_issue = any(
+        str(v).split(":")[0] in ("UNDERWATER_DRG", "REIMBURSEMENT_VALLEY_OF_DEATH") for v in (payer.get("violations") or [])
+    )
     kpis = [
         ("Report title", device),
     ]
@@ -114,30 +127,35 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
             ("Paid as share of billed", f"{claims_qc.get('net_realization_pct', 0.0)}%"),
         ]
     kpis += [
-        ("Hospital money check", "No problems found" if payer.get("passed") else "Needs work"),
+        ("Hospital money check", "Needs work" if money_issue else "No problems found"),
         ("Assumed, not checked", "FDA Breakthrough status, permanent CPT code"),
     ]
 
     issue_text = {
         "REIMBURSEMENT_VALLEY_OF_DEATH": "There is no permanent procedure code and no Medicare fast-track coverage. Insurers may have no clear way to pay.",
-        "UNDERWATER_DRG": "The hospital keeps less than $5,000 after buying the device. Hospitals may avoid using it.",
+        "UNDERWATER_DRG": "The hospital keeps less than $5,000 after buying the device. The $5,000 is an example threshold chosen for this prototype. Hospitals may avoid using it.",
     }
     findings: List[str] = []
     denial_over_limit = bool(claims_qc) and not claims_qc.get("passed", True)
     if denial_over_limit:
         if float(claims_qc.get("total_paid_usd") or 0) > 0:
+            over35 = any(str(v).split(":")[0] == "PRIOR_AUTH_BOTTLENECK" for v in (payer.get("violations") or []))
             findings.append(f"{claims_qc.get('denial_rate_pct')}% of claims were denied. That is above the 25% example limit.")
+            if over35:
+                findings.append(OVER_35_TEXT)
         else:
             findings.append("Insurers paid nothing on these claims.")
     for v in payer.get("violations") or []:
         code = str(v).split(":")[0]
         if code == "PRIOR_AUTH_BOTTLENECK":
             if not denial_over_limit:
-                findings.append("More than 35% of claims were denied.")
+                findings.append("More than 35% of claims were denied. " + OVER_35_TEXT)
             continue
         findings.append(issue_text.get(code, str(v)))
     if not findings:
         findings.append("No problems found by the simple rules in this prototype.")
+    if claims_qc:
+        findings.append("Any claim with a blank or missing status was counted as approved. If your file had some, the denial rate may be too low.")
     findings.append("Ask a certified medical coder to confirm the codes before any real use.")
 
     pdf = build_branded_pdf(

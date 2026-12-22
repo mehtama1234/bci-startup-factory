@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroVBC Outcomes (prototype): check milestone records against a contract pass rate</title>
+  <title>NeuroVBC Outcomes (prototype): check milestone records against an 85% pass rate</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
   <style>
     :root, [data-theme="research-light"] {
@@ -87,7 +87,7 @@
     .sf-appbar__brand { min-height: 44px; display: inline-flex; align-items: center; }
     footer { font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 24px; padding-top: 14px; }
     .sf-chip-btn { min-height: 44px; font-size: 14px; }
-    .sf-appbar__nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+    .sf-appbar__nav a { min-height: 44px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; font-size: 14px; }
     @media (max-width: 760px) {
       .vb-grid2 { grid-template-columns: 1fr; }
       h1 { font-size: 27px; }
@@ -105,20 +105,22 @@
 
 <main class="vb-wrap" id="main">
   <p class="vb-eyebrow">NeuroVBC Outcomes &middot; <span class="vb-tag">Prototype</span></p>
-  <h1>Check if a batch of rehab milestone records meets your contract's pass rate</h1>
-  <p class="vb-lead">For neurotech teams with an outcomes-based payer contract. Paste a list of patient milestone checks and see in seconds whether enough of them passed.</p>
+  <h1>Check if a batch of rehab milestone records meets an 85% pass rate</h1>
+  <p class="vb-lead">For neurotech teams with an outcomes-based payer contract. Paste a list of patient milestone checks and see in seconds whether at least 85% of them passed.</p>
+  <p>The rate is fixed at 85%. If your contract uses a different rate, this result does not apply to it.</p>
   <div class="vb-note">
     <strong>What this is:</strong> an untested studio prototype. In a value-based contract (VBC), the payer pays only when patients reach agreed goals. This tool only counts rows in your file. It does not judge clinical outcomes or settle any payment. <strong>Do not upload real patient data.</strong>
   </div>
 
   <section class="vb-card" aria-labelledby="taskTitle">
     <h2 id="taskTitle">Check a batch in 3 steps</h2>
+    <p class="vb-note" style="margin-top:0;"><strong>Pilot users:</strong> before your first check, open "Use your own test account" in the Workspace box below and sign in. If you reload or reopen this page, sign in again before checking.</p>
     <p class="vb-hint">An example batch is already filled in. Press "Check records" to see a result now.</p>
     <ol class="vb-steps">
       <li>
         <div class="vb-step-head"><span class="vb-num" aria-hidden="true">1</span><h3>Add your milestone records</h3></div>
         <label for="csvText">Records as CSV text (comma-separated values)</label>
-        <p class="vb-hint" id="csvHelp">First line is the column names. You need a column called <code>status</code>. A row counts as failed if its status is fail, error, rejected or denied. Any other status counts as passed. <strong>A blank status also counts as passed</strong>, so fill in every status. Up to 10 MB.</p>
+        <p class="vb-hint" id="csvHelp">A CSV is a spreadsheet saved as text. In Excel, use File &gt; Save As &gt; CSV. In Google Sheets, use File &gt; Download &gt; CSV. First line is the column names. You need a column called <code>status</code>. A row counts as failed if its status is fail, error, rejected or denied. Any other status counts as passed. <strong>Words like "failed", "missed", "pending" or a blank status also count as passed</strong>, so use only pass or fail. Up to 10 MB.</p>
         <textarea id="csvText" aria-describedby="csvHelp csvError" spellcheck="false"></textarea>
         <p class="vb-error" id="csvError" role="alert"></p>
         <p class="vb-hint" id="csvLive" aria-live="polite"></p>
@@ -146,11 +148,11 @@
         </div>
         <div class="vb-row">
           <button type="button" class="vb-btn" id="dlPdf" disabled>Download prototype report (PDF)</button>
-          <button type="button" class="vb-btn" id="dlZip" disabled><span data-plain="Download evidence bundle (ZIP)" data-tech="Download ZIP bundle (report, data, SHA-256 hash)">Download evidence bundle (ZIP)</span></button>
+          <button type="button" class="vb-btn" id="dlZip" disabled><span data-plain="Download report and data (ZIP)" data-tech="Download ZIP bundle (report, data, SHA-256 hash)">Download report and data (ZIP)</span></button>
         </div>
         <p class="vb-status" id="dlStatus" role="status" aria-live="polite"></p>
         <p class="vb-hint" id="dlHint">Downloads unlock after a check. They hold the latest result in this workspace.</p>
-        <p class="vb-hint">In the demo, this may be another visitor's latest check. Compare the Run ID in the report with the one above. Use your own test account to avoid this.</p>
+        <p class="vb-hint" id="demoHint">In the shared demo, a download may hold another visitor's latest check. Compare the Run ID in the report with the one above. Sign in with your own test account to avoid this.</p>
         <details>
           <summary>Show the raw server reply</summary>
           <pre id="out">Nothing yet.</pre>
@@ -164,7 +166,7 @@
       <h2 id="acctTitle">Workspace</h2>
       <p>You start in a shared demo workspace, so you can try it without signing up. Anyone using the demo may see results there.</p>
       <details>
-        <summary>Optional: use your own test account</summary>
+        <summary>Use your own test account</summary>
         <p class="vb-hint">Sign up or sign in to keep your results apart from the demo. Use a test email and a password you do not use anywhere else.</p>
         <div id="authHost"></div>
       </details>
@@ -182,11 +184,12 @@
 
   <section class="vb-note" aria-labelledby="limitsTitle">
     <h2 id="limitsTitle" style="font-size:19px;">What this prototype does not do</h2>
+    <p>These are the limits of this prototype. They follow our Truth-in-Evidence Charter, a promise to state only what this tool really does.</p>
     <ul class="vb-list">
       <li>It does not check whether a patient really improved. A clinician must confirm each outcome.</li>
       <li>It does not settle payments. The payer and provider still do that under their contract.</li>
       <li>It has not been tested with real contracts or payers. Its value is not known yet.</li>
-      <li>The result fingerprint shows a saved result was not changed. It is not a legal signature or a compliance record.</li>
+      <li>The result fingerprint lets you check whether a saved result was changed later. It is not a legal signature or a compliance record.</li>
     </ul>
   </section>
 
@@ -198,6 +201,7 @@
 <script src="/ui/signal-desk.js"></script>
 <script>
   let tok = "";
+  let signedIn = false, signInLost = false;
   let techMode = false;
   const $ = (id) => document.getElementById(id);
   const FAIL_WORDS = ["fail", "error", "rejected", "denied"];
@@ -289,14 +293,15 @@
     if (si < 0) return { error: "No column called status in the first line. Add one, for example: patient_ref,status" };
     if (rows.length < 2) return { error: ERR_TEXT.empty_csv };
     const idCol = head.indexOf("patient_ref") >= 0 ? head.indexOf("patient_ref") : (head.indexOf("id") >= 0 ? head.indexOf("id") : 0);
-    const failed = [], blank = [];
+    const failed = [], blank = [], odd = [];
     rows.slice(1).forEach((c, i) => {
       const st = (c[si] || "").trim().toLowerCase();
       const label = (c[idCol] || "").trim() || ("row " + (i + 2));
       if (!st) blank.push(label);
       else if (FAIL_WORDS.includes(st)) failed.push(label + " (" + st + ")");
+      else if (st !== "pass" && st !== "passed") odd.push(label + " (" + st + ")");
     });
-    return { failed, blank, count: rows.length - 1 };
+    return { failed, blank, odd, count: rows.length - 1 };
   }
 
   function updateLive() {
@@ -307,9 +312,19 @@
     if (p.pv.error) { $("csvLive").textContent = ""; $("needLine").textContent = ""; return; }
     const n = p.pv.count;
     $("needLine").textContent = "With " + n + " row" + (n === 1 ? "" : "s") + ", at least " + minPass(n) + " must pass.";
-    $("csvLive").textContent = p.pv.blank.length
-      ? "Heads up: " + p.pv.blank.join(", ") + " " + (p.pv.blank.length === 1 ? "has" : "have") + " no status and will count as passed."
-      : "";
+    $("csvLive").textContent = oddWarning(p.pv, "will count");
+  }
+
+  /* Lists rows whose status is not pass/passed and not a fail word. The server counts these as passed. */
+  function oddWarning(pv, verb) {
+    const parts = [];
+    if (pv.blank.length) parts.push(pv.blank.join(", ") + " " + (pv.blank.length === 1 ? "has" : "have") + " no status");
+    if (pv.odd.length) parts.push(pv.odd.join(", ") + " " + (pv.odd.length === 1 ? "has" : "have") + " a status not on the list");
+    if (!parts.length) return "";
+    const n = pv.blank.length + pv.odd.length;
+    const hasFailed = pv.odd.some((x) => /\(failed\)$/.test(x));
+    return "Heads up: " + parts.join("; ") + ". " + (n === 1 ? "It " : "These ") + verb + " as passed." +
+      (hasFailed ? ' Note: "failed" is not on the list, so it counts as passed. Change it to fail.' : " Change each one to pass or fail.");
   }
 
   async function getDemoToken() {
@@ -326,6 +341,7 @@
     clearErr();
     const p = prepare();
     if (p.pv.error) { showErr(p.pv.error); $("checkStatus").textContent = "Fix the records in step 1, then try again."; return; }
+    if (signInLost) { askSignInAgain(); return; }
     if (!tok && !(await getDemoToken())) return;
     const btn = $("checkBtn");
     btn.disabled = true; btn.textContent = "Checking\u2026";
@@ -342,7 +358,10 @@
       return;
     }
     const code = (r.data && r.data.error) || "";
-    if (r.status === 401 || r.status === 403) {
+    if ((r.status === 401 || r.status === 403) && signedIn) {
+      loseSignIn();
+      askSignInAgain();
+    } else if (r.status === 401 || r.status === 403) {
       tok = "";
       $("checkStatus").textContent = "Your session ran out. Press \"Check records\" again to reconnect.";
     } else if (ERR_TEXT[code]) {
@@ -360,17 +379,18 @@
     const need = Math.max(0, Math.ceil((floor / 100) * a.row_count) - (a.row_count - a.failed_rows));
     const agrees = pv.count === a.row_count && pv.failed.length === a.failed_rows;
     let html = '<div class="vb-verdict' + (ok ? "" : " is-hold") + '">';
-    html += '<p class="vb-verdict-title">' + (ok ? "&#10003; Meets the " + floor + "% floor" : "Below the " + floor + "% floor: on hold") + "</p>";
+    html += '<p class="vb-verdict-title">' + (ok ? "&#10003; Meets the " + floor + "% pass rate" : "Below the " + floor + "% pass rate") + "</p>";
     html += "<p>" + (ok
-      ? "Enough rows passed for this batch to count toward a milestone payment, if a clinician confirms the outcomes."
-      : "Not enough rows passed. A payer would likely not pay this milestone yet. About " + need + " more row" + (need === 1 ? "" : "s") + " would need to pass.") + "</p>";
+      ? "At least " + floor + "% of rows have a passing status. Whether this counts toward payment depends on your contract and on a clinician confirming each outcome."
+      : "Fewer than " + floor + "% of rows have a passing status. About " + need + " more row" + (need === 1 ? "" : "s") + " would need to pass.") + "</p>";
     html += '<dl class="vb-stats">' +
       '<div class="vb-stat"><dt>Rows checked</dt><dd>' + a.row_count + "</dd></div>" +
       '<div class="vb-stat"><dt>Rows failed</dt><dd>' + a.failed_rows + "</dd></div>" +
       '<div class="vb-stat"><dt>Pass rate</dt><dd>' + pct + "%</dd></div></dl>";
     if (agrees) {
       if (pv.failed.length) html += "<p><strong>Failed rows:</strong> " + esc(pv.failed.join(", ")) + "</p>";
-      if (pv.blank.length) html += "<p><strong>Check these:</strong> " + esc(pv.blank.join(", ")) + (pv.blank.length === 1 ? " has" : " have") + " no status, so " + (pv.blank.length === 1 ? "it" : "they") + " counted as passed.</p>";
+      const warn = oddWarning(pv, "counted");
+      if (warn) html += "<p><strong>Check these:</strong> " + esc(warn.replace(/^Heads up: /, "")) + "</p>";
     } else {
       html += "<p>The row list could not be matched to the server count, so it is not shown. Check your file for stray quote marks.</p>";
     }
@@ -386,20 +406,33 @@
     $("dlHint").textContent = "Downloads hold the latest result in this workspace. They are prototype reports, not signed or compliance records.";
   }
 
-  async function download(path, filename, btn) {
+  const SIGNIN_LOST = "Your sign-in ran out. Sign in again to keep your checks apart from the demo.";
+  function loseSignIn() {
+    tok = ""; signedIn = false; signInLost = true;
+    const msg = $("authMsg"); if (msg) msg.textContent = SIGNIN_LOST;
+    const pill = document.querySelector("#authHost [data-sf-status]"); if (pill) pill.textContent = "Signed out";
+    $("dlPdf").disabled = true; $("dlZip").disabled = true;
+  }
+  function askSignInAgain() {
+    $("checkStatus").textContent = SIGNIN_LOST + " Use the Workspace box below.";
+    const box = $("authHost").closest("details"); if (box) box.open = true;
+  }
+  function authHeaders() { return tok ? { Authorization: "Bearer " + tok } : {}; }
+  async function download(doFetch, filename, btn) {
     const other = btn === $("dlPdf") ? $("dlZip") : $("dlPdf");
     btn.disabled = true; other.disabled = true;
     $("dlStatus").textContent = "Preparing download\u2026";
     let resp = null;
     try {
-      resp = await fetch(SignalDesk.resolveBase() + path, { headers: tok ? { Authorization: "Bearer " + tok } : {} });
+      resp = await doFetch();
     } catch (_) { resp = null; }
     btn.disabled = false; other.disabled = false;
     if (!resp) { $("dlStatus").textContent = "Download failed: could not reach the server. Check your connection, then retry."; return; }
     if (!resp.ok) {
       let code = "";
       try { code = ((await resp.json()) || {}).error || ""; } catch (_) {}
-      if (resp.status === 401 || resp.status === 403) { tok = ""; $("dlStatus").textContent = "Download failed: your session ran out. Press \"Check records\" again, then retry."; }
+      if ((resp.status === 401 || resp.status === 403) && (signedIn || signInLost)) { loseSignIn(); $("dlStatus").textContent = "Download failed: your sign-in ran out. Sign in again in the Workspace box, then check and retry."; }
+      else if (resp.status === 401 || resp.status === 403) { tok = ""; $("dlStatus").textContent = "Download failed: your session ran out. Press \"Check records\" again, then retry."; }
       else if (code === "no_runs_to_export") $("dlStatus").textContent = "Download failed: there is no saved check in this workspace yet. Press \"Check records\", then retry.";
       else $("dlStatus").textContent = "Download failed (" + (code || ("code " + resp.status)) + "). Press \"Check records\" again, then retry.";
       return;
@@ -414,8 +447,8 @@
   }
 
   $("checkBtn").onclick = runCheck;
-  $("dlPdf").onclick = () => download("/api/export.pdf", "neurovbc-outcomes_prototype_report.pdf", $("dlPdf"));
-  $("dlZip").onclick = () => download("/api/export.zip", "neurovbc-outcomes_prototype_bundle.zip", $("dlZip"));
+  $("dlPdf").onclick = () => download(() => fetch("/api/export.pdf", { headers: authHeaders() }), "neurovbc-outcomes_prototype_report.pdf", $("dlPdf"));
+  $("dlZip").onclick = () => download(() => fetch("/api/export.zip", { headers: authHeaders() }), "neurovbc-outcomes_prototype_bundle.zip", $("dlZip"));
 
   const AUTH_ERR = { email_already_registered: "That email already has an account. Press Sign In instead.", invalid_credentials: "Email or password is wrong. Try again.", rate_limit_exceeded: "Too many tries. Wait a minute, then try again." };
   SignalDesk.mountAuthBar("#authHost", { defaultEmail: "", defaultPassword: "", onAuth: (t, u, raw) => {
@@ -426,7 +459,8 @@
       msg.textContent = AUTH_ERR[code] || ("Could not sign in. Check the email and use a password of at least 8 characters. (" + (code || "no reply") + ")");
       return;
     }
-    tok = t;
+    tok = t; signedIn = true; signInLost = false;
+    $("demoHint").hidden = true;
     msg.textContent = "You are signed in as " + (u && u.email ? u.email : "your account") + ". Your checks are now kept apart from the demo.";
     $("checkStatus").textContent = "Signed in. Press \"Check records\".";
     $("dlPdf").disabled = true; $("dlZip").disabled = true; $("dlStatus").textContent = "";

@@ -46,7 +46,7 @@ PRICING = [
 ]
 
 CHARTER = (
-    "Prototype screening sums only, no lab work. Not cleared or approved by the FDA or anyone else. "
+    "Prototype screening estimates only, no lab work. Not cleared or approved by the FDA or anyone else. "
     "Testing at a lab accredited to test medical devices (ISO/IEC 17025) is still needed."
 )
 
@@ -129,17 +129,19 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         findings.append(_plain(v))
     if bench and not bench.get("passed", True) and not findings:
         findings.append(
-            f"A bench reading went over the upload limit (wire tip +{bench.get('peak_rf_tip_delta_t_c')} C, "
+            f"A bench log reading went over its limit (wire tip +{bench.get('peak_rf_tip_delta_t_c')} C, "
             f"skin {bench.get('peak_skin_surface_temp_c')} C, wire flex {bench.get('peak_cyclic_strain_pct')} %; flex limit 0.35 %)."
         )
     if not findings:
-        findings.append("All four readings were within the screening limits used by this prototype.")
+        findings.append("No reading went over the screening limits used by this prototype.")
+        if bench:
+            findings.append("A column missing from a bench log counts as zero (or 37 C for skin), so its row was not really checked. Make sure all four columns were in the log.")
     findings.append("Magnet pull, seal leaks, bend radius and charger speed use fixed example values, not your data.")
     findings.append("Not cleared or approved by the FDA or anyone else. This is not a lab test.")
 
     pdf = build_branded_pdf(
         title="NeuroSafety Bench: Screening summary (prototype, not a lab test)",
-        subtitle="Screening sums for MRI wire tip warming, wire wear and wireless charger heat",
+        subtitle="Quick estimates for MRI wire tip warming, wire wear and wireless charger heat",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,

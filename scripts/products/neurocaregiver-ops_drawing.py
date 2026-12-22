@@ -1,6 +1,6 @@
 """NeuroCaregiver Ops signature drawing: how one week of a family caregiver's home device tasks is checked.
 A pasted task log (one row per task, with a status column) goes into a counter that picks out tasks marked
-fail, error, rejected or denied. The share that went fine is compared with an 85% line to give one verdict,
+fail, missed, skipped, blank and other not-done statuses. The share that went fine is compared with an 85% line to give one verdict,
 which is saved with a fingerprint code and can be downloaded as a PDF or ZIP file.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict against the 85% line.
 Device app logs, a caregiver strain survey and alerts to the study social worker are planned, not built,
@@ -62,7 +62,7 @@ def week_check():
     S.line((15.8, 2.3, z0 + .4), (17.2, 2.3, z0 + .4), "dash", key=7.9)
 
     S.callout((.4, 2.0, z0 + 2.4), -40, -20, "A", "Task log", "one row per task", side="left")
-    S.callout((6.5, 1.1, z0 + 1.0), 30, -70, "B", "Problem count", "fail, error, rejected, denied", side="above")
+    S.callout((6.5, 1.1, z0 + 1.0), 30, -70, "B", "Not-done count", "fail, missed, skipped, blank, more", side="above")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "C", "Week verdict", "85% fine means on track", state="focus", side="above")
     S.callout((14.7, 2.3, z0 + .7), 30, 60, "D", "Saved result", "PDF or ZIP, fingerprint code", side="below")
     S.callout((.2, 5.8, z0 + .5), -20, 50, "E", "Device app logs", "not connected; a gap", state="notrun", side="below")
@@ -71,9 +71,9 @@ def week_check():
     return S
 
 
-TITLE = ("How NeuroCaregiver Ops checks one week of home device tasks: a task log, a problem count, a verdict "
+TITLE = ("How NeuroCaregiver Ops checks one week of home device tasks: a task log, a count of tasks not done, a verdict "
          "against an 85% line, a saved result, and three gaps: device app logs, a strain survey and a social worker alert")
 CAPTION = "A to D follow one week's check. C is in colour because it gives the one verdict. E, F and G are gaps."
 
 if __name__ == "__main__":
-    print(week_check().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(week_check().figure(TITLE, "Our calculation", 1, CAPTION))

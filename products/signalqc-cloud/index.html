@@ -96,6 +96,7 @@
       .bar, .no-print { display:none !important; }
       html, body { background:#fff !important; color:#000 !important; }
     }
+    #sampleLink { display:inline-block; min-height:44px; line-height:44px; }
   </style>
 </head>
 <body>
@@ -109,9 +110,9 @@
 </header>
 
 <main id="main">
-  <p class="kicker">Studio prototype · not a medical device</p>
-  <h1>Check an EEG recording for bad channels in under a minute.</h1>
-  <p class="lead">For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat, overloaded or noisy.</p>
+  <p class="kicker">Early prototype · not a medical device</p>
+  <h1>Check an EEG recording for bad channels.</h1>
+  <p class="lead">For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).</p>
   <p class="proto"><strong>Prototype.</strong> This tool has not been tested with real labs. It is not cleared or approved by the FDA (the US medical device regulator). Do not use it for patient care. A trained reviewer should still check every recording.</p>
 
   <section class="card" aria-labelledby="taskTitle">
@@ -131,7 +132,7 @@
         <div id="fileBox" hidden>
           <label class="field" for="recFile">Recording file</label>
           <input id="recFile" type="file" accept=".csv,.tsv,.edf" aria-describedby="fileHelp fileErr" />
-          <p class="hint" id="fileHelp">CSV or TSV: first row holds channel names. A first column named time, t, timestamp, time_s or sample is skipped. Values should be in microvolts (µV, millionths of a volt). You need at least two rows of numbers. The sampling rate is not needed for CSV, and mains hum is not checked for CSV. EDF is a standard file format for brain and sleep recordings.</p>
+          <p class="hint" id="fileHelp">CSV or TSV: first row holds channel names. A first column named time, t, timestamp, time_s or sample is skipped. Values should be in microvolts (µV, millionths of a volt). You need at least two rows of numbers. The sampling rate is not needed for CSV, and mains hum is not checked for CSV. EDF is a standard file format for brain and sleep recordings. For EDF, only the first 4 data blocks (often about the first 4 seconds) are checked. We assume EDF values are stored in µV. Files saved in mV or V will give wrong results. EDF+ annotation channels (notes, not signal) are not skipped yet and may show as problem channels.</p>
           <p class="hint">Example of a valid CSV: first line <code>time_s,Fp1,Fp2</code>, then lines like <code>0.000,12.3,-8.1</code>.</p>
           <p class="hint"><a id="sampleLink" href="#" download="signalqc_sample_8ch_eeg.csv">Download the sample CSV file</a> to see the full format.</p>
           <p class="err" id="fileErr" role="alert"></p>
@@ -160,7 +161,7 @@
       <div class="num" aria-hidden="true">4</div>
       <div>
         <h3>Download a report (optional)</h3>
-        <p class="hint">Saves the latest check made in this browser tab. Each tab gets its own demo workspace, so you never get someone else's check. The PDF is a one-page summary. The ZIP holds the PDF, the raw result and a fingerprint (a SHA-256 hash) that changes if anyone edits the result.</p>
+        <p class="hint">Saves the latest check made in this browser tab. Each tab gets its own private demo workspace, so you never get someone else's check. The PDF is a one-page summary. The ZIP holds the PDF, the full result as a data file, and a code for each file that changes if the file is edited (SHA-256). If you keep a copy of it, you can later spot whether a file has changed. It is not a signature and cannot by itself prove who made the report.</p>
         <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
         <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
         <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
@@ -175,8 +176,8 @@
       <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
       <li><strong>No numbers found</strong> (CSV only) means the column had no readable numbers. It counts as flat.</li>
       <li><strong>Overloaded</strong> means a value went above 5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
-      <li><strong>Mains hum</strong> (EDF files only) means strong 50 Hz or 60 Hz noise from power lines. Both are checked, so labs on either mains supply get a warning. Check grounding and cables.</li>
-      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems.</li>
+      <li><strong>Mains hum</strong> (EDF files only) means 50 Hz or 60 Hz noise from power lines makes up more than about 45% of the channel's signal. Both are checked, but only when the sampling rate is high enough: above 120 Hz for 60 Hz hum, above 100 Hz for 50 Hz hum. Check grounding and cables.</li>
+      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems. EDF files must also have a standard EDF header (version 0).</li>
     </ul>
     <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
   </section>
@@ -194,20 +195,20 @@
         <p class="err" id="authErr" role="alert"></p>
         <button type="submit" class="btn" data-mode="login">Sign in</button>
         <button type="submit" class="btn" data-mode="register">Create account</button>
-        <p class="status" id="authStatus" role="status" aria-live="polite">You are using the shared demo. Sign in to keep your checks private.</p>
+        <p class="status" id="authStatus" role="status" aria-live="polite">You are using a private demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later. You will need to sign in again each time you open the page. There is no list of past checks yet.</p>
       </form>
     </details>
   </section>
 
   <section class="card" aria-labelledby="planTitle">
-    <h2 id="planTitle">Planned plans</h2>
+    <h2 id="planTitle">Planned prices</h2>
     <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
       <div class="plan"><h3>Lab</h3><p><strong>$799 a month</strong> (example price, not live)</p><p>Up to 10 people. File checks and PDF or ZIP reports.</p></div>
       <div class="plan"><h3>Clinical trial</h3><p><strong>$2,999 a month</strong> (example price, not live)</p><p>Up to 50 people. Planned: checks across many sites and an audit trail. Not built yet.</p></div>
     </div>
   </section>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p>We mark plainly what is built, what is only planned, and what is not known yet (our Truth-in-Evidence Charter).</p>
 </main>
 
 <script>
@@ -328,7 +329,11 @@
     } else if (ok) {
       html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Done: the recording looks usable</strong>' +
         "<p>" + usable + "% of " + q.channel_count + " channels have no problems found.</p>" + probLine +
-        "<p>Next: carry on with your analysis, or download a report in step 4.</p></div>";
+        "<p>Next: have a trained reviewer look at the recording, then download a report in step 4 if you want one.</p></div>";
+    } else if (q.format === "EDF_FULL_16BIT_ADC" && String(q.edf_version) !== "0" && Number(usable) >= 85) {
+      html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: the EDF header is not standard</strong>' +
+        "<p>" + usable + "% of " + q.channel_count + " channels have no problems found. But the file's header does not say EDF version 0, so it may not be a standard EDF file.</p>" + probLine +
+        "<p>Next: export the file again as standard EDF from your recording software, then check it again.</p></div>";
     } else {
       html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: too many problem channels</strong>' +
         "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85%.</p>" + probLine +
@@ -338,7 +343,12 @@
       var n = Number(c.non_numeric_skipped);
       return "<li>" + n + (n === 1 ? " value" : " values") + " in column " + esc(c.channel) + (n === 1 ? " was not a number and was" : " were not numbers and were") + " skipped.</li>";
     });
+    if (!headerOnly && q.format === "CSV_MULTICHANNEL_EEG" && shortRows > 0) {
+      skippedNotes.push("<li>" + shortRows + (shortRows === 1 ? " row was" : " rows were") + " skipped because " + (shortRows === 1 ? "it had" : "they had") + " missing columns.</li>");
+    }
     if (skippedNotes.length) html += '<ul class="hint">' + skippedNotes.join("") + "</ul>";
+    if (q.format === "CSV_MULTICHANNEL_EEG") html += '<p class="hint">Mains hum was not checked, because this is a CSV file. Only flat and overloaded channels were checked.</p>';
+    else if (!headerOnly && chs.length) html += '<p class="hint">Only the first 4 data blocks (often about the first 4 seconds) of this EDF file were checked.</p>';
     if (chs.length) {
       html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
       html += '<div class="tablewrap"><table><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px;">' +
@@ -357,17 +367,44 @@
       html += "</tbody></table></div>";
     }
     html += "<details><summary>Not built yet: drift and biomarker checks</summary>" +
-      '<p class="hint">The server also has a data drift check and a biomarker reliability check. Both use fixed example numbers, not your file. Real versions are planned.</p>' +
+      '<p class="hint">Two more checks are planned. A drift check would show if your recordings change over time, for example between sessions or sites. A biomarker check would show if a brain-signal measure gives steady results. Today the server only returns fixed example numbers for these, not results from your file.</p>' +
       "<p>Drift check: Not run on your file.<br>Biomarker check: Not run on your file.</p></details>";
     html += "<details><summary>Raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     resultBox.innerHTML = html;
   }
+
+  // Count data rows the server skips because they have fewer columns than the header row.
+  function countShortRows(text) {
+    var rows = [], row = [], cell = "", q = false, i, ch;
+    text = String(text || "").trim();
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (!(row.length === 1 && row[0] === "")) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (!(row.length === 1 && row[0] === "")) rows.push(row);
+    if (rows.length < 2) return 0;
+    var need = rows[0].length;
+    return rows.slice(1).filter(function (r) { return r.length < need; }).length;
+  }
+  var shortRows = 0;
 
   async function runCheck() {
     $("fileErr").textContent = "";
     var payload;
     try { payload = await buildPayload(); }
     catch (e) { $("fileErr").textContent = e.message; runStatus.textContent = "Not run. Fix the problem above and try again."; return; }
+    shortRows = payload.csv_text ? countShortRows(payload.csv_text) : 0;
     runBtn.disabled = true;
     runStatus.textContent = "Checking " + payload.filename + "…";
     try {
@@ -379,7 +416,9 @@
         return;
       }
       renderResult(res.data);
-      runStatus.textContent = "Done. Checked " + payload.filename + ". The result is in step 3.";
+      runStatus.textContent = (res.data.recording_qc && res.data.recording_qc.format === "EDF_BINARY_HEADER")
+        ? "Could not check " + payload.filename + ": only the header was read. See step 3."
+        : "Done. Checked " + payload.filename + ". The result is in step 3.";
       $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
       $("dlStatus").textContent = "Ready. Downloads will hold your latest check from this browser tab.";
       var v = $("verdict"); if (v) v.focus({preventScroll: false});
@@ -432,12 +471,12 @@
       var res = await api("POST", lastMode === "register" ? "/api/auth/register" : "/api/auth/login", {email: email, password: pwd});
       if (res.data.token) {
         tok = res.data.token;
-        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your checks are now kept in your own workspace.";
+        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your next check will be saved to this account.";
         $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
         $("dlStatus").textContent = "Run a check in your new workspace to turn on downloads.";
       } else {
         err.textContent = plainError(res.data.error);
-        $("authStatus").textContent = "Still using the demo. Sign in to keep your checks private.";
+        $("authStatus").textContent = "Still using a private demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later.";
       }
     } catch (e) {
       err.textContent = "Could not reach the prototype server. Try again.";

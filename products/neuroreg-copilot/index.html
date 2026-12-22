@@ -122,10 +122,11 @@
 
 <main class="wrap" id="top">
   <section class="hero" aria-labelledby="page-title">
-    <p class="kicker">Studio prototype · not FDA advice</p>
+    <p class="kicker">Early prototype · not FDA advice</p>
     <h1 id="page-title">Check a brain implant's <span data-plain="software parts list" data-tech="SBOM (software bill of materials)">software parts list</span> for known security flaws</h1>
     <p class="lede"><strong>For regulatory and quality staff at brain-implant companies.</strong></p>
-    <p class="lede">It helps you get ready to show the FDA (the US Food and Drug Administration) that your device software has no known security flaws.</p>
+    <p class="lede">The FDA (the US Food and Drug Administration) asks connected-device makers to list every software part. They must also show how they handle known security flaws. This prototype lets you practice one part of that check.</p>
+    <p class="proto"><strong>This prototype only compares your libraries against a short, made-up list of 6 example flaws, so it cannot tell you whether your software has real known flaws.</strong></p>
     <p class="proto">This is an untested prototype. It gives a quick first pass, not a pass or fail you can submit.</p>
   </section>
 
@@ -138,15 +139,16 @@
           <fieldset>
             <legend class="step-title">Choose a parts list</legend>
             <p class="hint">A parts list names every software library inside the device firmware. Accepted formats: <span data-plain="CycloneDX or SPDX JSON files" data-tech="CycloneDX 1.5 or SPDX 2.x JSON">CycloneDX or SPDX JSON files</span>, the two common standard layouts.</p>
+            <p class="hint">Don't have this file? Ask your firmware or software team for the SBOM (software bill of materials) export.</p>
             <label class="choice"><input type="radio" name="src" value="sample-ok" checked /><span>Example: up-to-date firmware<small>Three libraries, all recent versions.</small></span></label>
             <label class="choice"><input type="radio" name="src" value="sample-bad" /><span>Example: firmware with an old library<small>Uses an old mbedTLS (an encryption library). The flaw it shows comes from made-up example data.</small></span></label>
-            <label class="choice"><input type="radio" name="src" value="file" /><span>Upload my own file<small>A .json file, up to 2 MB.</small></span></label>
+            <label class="choice"><input type="radio" name="src" value="file" /><span>Upload my own file<small>A .json file, up to 2 MB. We keep the device name, file name and results on our server. Do not upload anything secret.</small></span></label>
             <div class="sub-panel" id="filePanel" hidden>
               <label class="field" for="sbomFile">Parts list file (.json)</label>
               <input id="sbomFile" type="file" accept=".json,application/json" aria-describedby="fileErr" />
               <p class="err" id="fileErr" role="alert"></p>
             </div>
-            <label class="choice"><input type="radio" name="src" value="paste" /><span>Paste JSON text<small>Copy the contents of your parts list file into a box.</small></span></label>
+            <label class="choice"><input type="radio" name="src" value="paste" /><span>Paste JSON text<small>Copy the contents of your parts list file into a box. We keep the device name and results on our server. Do not paste anything secret.</small></span></label>
             <div class="sub-panel" id="pastePanel" hidden>
               <label class="field" for="sbomText">Parts list JSON</label>
               <textarea id="sbomText" spellcheck="false" aria-describedby="pasteHint pasteErr" placeholder='{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"mbedTLS","version":"3.6.0"}]}'></textarea>
@@ -181,7 +183,7 @@
 
   <section class="card" aria-labelledby="dl-title">
     <h2 id="dl-title">Download the result</h2>
-    <p>Saves your most recent check in this browser's own demo space. The PDF is a short summary. The ZIP holds the PDF, the full data and a <span data-plain="fingerprint" data-tech="SHA-256 hash">fingerprint</span> that changes if anyone edits the files.</p>
+    <p>The downloads cover your most recent check. The PDF is a short summary. The ZIP holds the PDF, the full data and a <span data-plain="fingerprint" data-tech="SHA-256 hash">fingerprint</span> that helps show later edits. If the files change, the fingerprint will no longer match.</p>
     <button type="button" class="btn" id="pdfBtn" disabled onclick="downloadFile('/api/audit/export.pdf', 'neuroreg_report.pdf')">Download PDF summary</button>
     <button type="button" class="btn" id="zipBtn" disabled onclick="downloadFile('/api/audit/export.zip', 'neuroreg_dossier.zip')">Download ZIP bundle</button>
     <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
@@ -190,7 +192,7 @@
   <section class="card" aria-labelledby="acct-title">
     <h2 id="acct-title">Your account (optional)</h2>
     <p>This browser gets its own private demo space, so you can try the check without signing up. Other visitors cannot see your checks.</p>
-    <p>An account lets you reach your checks from another browser. It keeps your email, a scrambled copy of your password, and your checks. There is no set time limit for keeping them yet, so do not upload anything secret.</p>
+    <p>An account keeps your checks under your email on our server. This page does not list past checks yet. You must sign in again after reloading the page. The account keeps your email, a scrambled copy of your password, and your checks. There is no set time limit for keeping them yet, so do not upload anything secret.</p>
     <details id="acctDetails">
       <summary>Sign up or sign in</summary>
       <form id="acctForm" novalidate>
@@ -221,9 +223,8 @@
     </div>
   </section>
 
-  <!-- Studio name for this notice, kept for automated checks: Truth-in-Evidence Charter -->
   <aside class="sd-boundary" aria-label="Limits of this prototype">
-    <strong>Limits of this prototype:</strong> This prototype does a computer-only first pass. It does not replace lab tests, a qualified regulatory expert or a formal FDA submission. FDA clearance is not claimed or implied.
+    <strong>Limits of this prototype:</strong> This prototype does a computer-only first pass. It does not replace lab tests, a qualified regulatory expert or a formal FDA submission. FDA clearance is not claimed or implied. These limits follow our Truth-in-Evidence Charter, our rules for honest claims.
   </aside>
 </main>
 
@@ -355,11 +356,12 @@
     const s = d.sbom_analysis || {};
     const flaws = s.detected_firmware_cves || [];
     const serious = Number(s.critical_unpatched_cves || 0);
+    const fileSerious = Math.max(0, serious - flaws.length);
     const count = Number(s.component_count || 0);
     const sections = s.estar_524b_sections || [];
     const anyHold = sections.some(sec => sec.status === "HOLD");
     const noParts = count === 0;
-    const ok = !!d.all_passed && !anyHold && !noParts;
+    const ok = !anyHold && !noParts && serious === 0;
     const tech = document.body.getAttribute("data-jargon") === "tech";
     const t = (plain, technical) => '<span data-plain="' + esc(plain) + '" data-tech="' + esc(technical) + '">' + esc(tech ? technical : plain) + '</span>';
     let fmtVer = String(s.spec_version || "");
@@ -368,28 +370,33 @@
     let h = "";
     h += '<div class="verdict' + (ok ? "" : " is-hold") + '">';
     if (ok) {
-      h += '<p class="verdict-title">&#10003; No known serious flaws found</p>';
+      h += '<p class="verdict-title">No match in the example flaw list</p>';
       h += '<p>The prototype found nothing it knows about in <strong>' + esc(s.device_name) + '</strong>. This does not prove the software is safe. It only means no match in its short example list.</p>';
     } else if (noParts) {
       h += '<p class="verdict-title">! No libraries found</p>';
       h += '<p>We could not find any libraries in this file. Check it lists them under "components" or "packages", then run the check again.</p>';
+    } else if (fileSerious > 0) {
+      h += '<p class="verdict-title">! Action needed: ' + fileSerious + ' serious flaw' + (fileSerious === 1 ? "" : "s") + ' found in your file</p>';
+      h += '<p>The FDA expects you to explain how each serious known flaw is handled. Fix the flaws, update the parts list, then run the check again.</p>';
+      if (flaws.length) h += '<p>The prototype also found ' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in its example flaw list. That list is made-up data, so check those before acting.</p>';
     } else {
-      h += '<p class="verdict-title">! Action needed: ' + serious + ' serious flaw' + (serious === 1 ? "" : "s") + ' found</p>';
-      h += '<p>The FDA could refuse to review a submission with serious unfixed flaws. Fix them, update the parts list, then run the check again.</p>';
+      h += '<p class="verdict-title">! ' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in the example flaw list (made-up data, check before acting)</p>';
+      h += '<p>' + (flaws.length === 1 ? 'This match comes' : 'These matches come') + ' from the prototype\'s short example list, not from your file. Some entries are made up, so a match may not be a real flaw in your version.</p>';
     }
     h += '<p class="muted">Read ' + esc(fmt) + ' ' + esc(fmtVer) + ' file · ' + esc(count) + ' librar' + (count === 1 ? "y" : "ies") + ' listed.</p>';
     h += '</div>';
 
     if (flaws.length) {
-      h += '<h3>Flaws found and how to fix them</h3>';
+      h += '<h3>Matches in the example list and suggested fixes</h3>';
       h += '<p class="hint"><strong>Made-up example data.</strong> The prototype compares versions against a short demo list. Some entries do not match the public records. Check each flaw ID yourself before acting.</p>';
       h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Library</th><th scope="col">Flaw</th><th scope="col">Risk level <span class="muted" style="font-weight:400;">(serious = critical or high)</span></th><th scope="col">What to do</th></tr></thead><tbody>';
       flaws.forEach(f => {
         h += '<tr><td data-label="Library">' + esc(f.component) + ' ' + esc(f.version) + '</td><td data-label="Flaw">' + esc(f.cve_id) + '</td><td data-label="Risk level">' + esc(f.severity) + '</td><td data-label="What to do">' + esc(f.remediation) + '</td></tr>';
       });
       h += '</tbody></table></div><p class="hint">A flaw ID such as ' + esc(flaws[0].cve_id) + ' is a public record number you can search online.</p>';
-    } else if (serious > 0) {
-      h += '<p>The serious flaws (critical or high risk) come from the "vulnerabilities" section of your own file. Mark each one fixed or not affecting the device once you have dealt with it.</p>';
+    }
+    if (fileSerious > 0) {
+      h += '<p>The serious flaws (critical or high risk) come from the "vulnerabilities" section of your own file.</p><p>Ask whoever makes your parts list to mark each one as fixed or not affecting your device. Only do this once it is truly fixed, or confirmed not to affect your device.</p>';
     }
 
     h += '<h3>What was checked</h3><p class="hint">Based on ' + t("FDA cybersecurity rules for connected devices", "FD&C Act Section 524B") + '.</p>';
@@ -399,20 +406,25 @@
       let tag;
       if (info.kind === "notchecked") tag = '<span class="tag tag-assumed">Not checked</span>';
       else if (info.kind === "fingerprint") tag = '<span class="tag">Done (fingerprint of this report only)</span>';
-      else if (sec.status === "PASS") tag = '<span class="tag">&#10003; Passed</span>';
+      else if (sec.status === "PASS" && sec.section === "524B-S1") tag = '<span class="tag">Libraries found</span>';
+      else if (sec.status === "PASS") tag = '<span class="tag">No match in example list</span>';
       else tag = '<span class="tag tag-hold">! Needs action</span>';
       h += '<tr><td data-label="Check">' + t(info.plain, sec.section + ": " + info.tech) + '</td><td data-label="Result">' + tag + '</td><td data-label="What it means">' + esc(info.note) + '</td></tr>';
     });
     h += '</tbody></table></div>';
 
     h += '<h3>About body-safety tests</h3><p>The report also mentions ' + t("body-safety tests", "ISO 10993 biocompatibility") + '. Here the prototype uses built-in example lab numbers, not your data. The downloads mark this part "Not checked".</p>';
+    if (d.iso10993 && d.iso10993.passed === false && !noParts) h += '<p class="hint">The built-in example body-safety numbers did not pass this time. They are example data, not your device, so they do not change the parts-list result above.</p>';
 
     h += '<h3>What to do next</h3><ul class="plain">';
     if (noParts) h += '<li>Export the parts list again from your build tool, or try one of the examples.</li>';
-    else if (!ok) h += '<li>Update each library in the table above, then run the check again.</li>';
+    else if (!ok) {
+      if (fileSerious > 0) h += '<li>Deal with each serious flaw listed in your own file, then run the check again.</li>';
+      if (flaws.length) h += '<li>Look up each flaw ID in a public record. If it is real for your version, update that library and run the check again.</li>';
+    }
     h += '<li>Download the PDF or ZIP below to share with your team.</li>';
     h += '<li>Ask a regulatory expert to review the full submission. This check covers only a small part of it.</li></ul>';
-    h += '<p class="muted">Record ID: <code style="word-break:break-all;">' + esc(d.receipt_sha256) + '</code></p>';
+    h += '<p class="muted">Record ID (quote this if you ask about this check): <code style="word-break:break-all;">' + esc(d.receipt_sha256) + '</code></p>';
     $("resultBody").innerHTML = h;
   }
 

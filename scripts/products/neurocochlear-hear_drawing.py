@@ -54,7 +54,7 @@ def check_flow():
         y = 1.2 + k * .5
         S.line((14.0, y, z0 + .21), (14.0 + (1.8 if k % 2 == 0 else 1.2), y, z0 + .21), "ln", key=7.5)
 
-    # G: the saved record, with a code that changes if anyone alters it later
+    # G: the saved record, with a code to keep and compare later
     S.sub("saved record")
     S.tube([(16.2, 2.1, z0 + .2), (17.6, 2.1, z0 + .2)], .1, key=8)
     S.cyl("z", (18.6, 2.1), .9, z0, z0 + 1.6, key=9, rings=((.5, "ln-fill"),))
@@ -69,7 +69,7 @@ def check_flow():
     S.callout((9.7, 1.0, z0 + 1.7), 20, -90, "D", "Limit check", "seven limits we set", state="focus", side="right")
     S.callout((14.9, 3.4, z0 + .2), 10, 60, "E", "Result", "pass, or problems in plain words", side="below", phone=False)
     S.callout((13.3, -.4, z0 + 1.0), 40, -50, "F", "Real test data", "not connected; a gap", state="notrun", side="right")
-    S.callout((18.6, 1.2, z0 + 1.6), 40, -50, "G", "Saved record", "with a code that shows changes", side="right", phone=False)
+    S.callout((18.6, 1.2, z0 + 1.6), 40, -50, "G", "Saved record", "with a code to keep and compare", side="right", phone=False)
     return S
 
 

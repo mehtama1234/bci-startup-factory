@@ -64,14 +64,14 @@ def check_flow():
     S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Blood pressure check", "four fixed limits", side="above")
     S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Vagus nerve check", "four fixed limits", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass, or hold", state="focus", side="above")
-    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "with a code that shows edits", side="right")
+    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "a code that changes if edited; not checked yet", side="right")
     S.callout((.2, 5.8, z0 + .5), -20, 50, "F", "Real device data", "not connected; a gap", state="notrun", side="below")
     return S
 
 
 TITLE = ("How one settings check flows through NeuroBaro Cardio: typed settings, a blood pressure check, a vagus nerve check, "
          "one verdict, a saved record, and real device data that is not connected")
-CAPTION = "A simplified drawing, not a screenshot. A to E follow one check. D is in colour because both checks must pass. F is a gap."
+CAPTION = "A simplified drawing, not a screenshot. A to E follow one check. D is in colour because it is the single verdict, which needs both checks to pass. F is a gap."
 
 if __name__ == "__main__":
     print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))

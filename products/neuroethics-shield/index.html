@@ -119,10 +119,10 @@
 </header>
 
 <div class="wrap" id="top">
-  <span class="eyebrow">Prototype · studio idea · not legal advice</span>
+  <span class="eyebrow">Prototype · our own idea · not legal advice</span>
   <h1>Neuroethics Shield</h1>
   <p class="lead">Checks a brain-implant company's patient data and patient-care policy against a short list of privacy and safety rules. It is for privacy and ethics leads.</p>
-  <p class="sub">This is an untested prototype. The limits it uses are studio guesses based on neural-data privacy laws and the EU AI Act (the European Union law on risky AI). A lawyer must still review your policy.</p>
+  <p class="sub">This is an untested prototype. The limits it uses are our own guesses, based on neural-data privacy laws and the EU AI Act (the European Union law on risky AI). A lawyer must still review your policy.</p>
 
   <ol class="steps" aria-label="How it works">
     <li><b>1</b>Fill in your policy, or keep the example.</li>
@@ -144,6 +144,7 @@
 
         <fieldset>
           <legend>Patient data promises</legend>
+          <p class="help" style="margin:0 0 6px;">Tick each promise your written policy makes. Leave it unticked if the policy does not say it.</p>
           <label class="check"><input id="f-nosale" type="checkbox" checked /> <span>We never sell or hand over raw brain-signal data to other companies.</span></label>
           <label class="check"><input id="f-consent" type="checkbox" checked /> <span>Patients give clear, written yes-consent before we collect brain-signal data.</span></label>
         </fieldset>
@@ -182,6 +183,7 @@
           <button type="button" class="sd-btn" id="failBtn">Load a failing example</button>
           <button type="button" class="sd-btn" id="resetBtn">Reset to the passing example</button>
         </div>
+        <p class="help" style="margin:6px 0 0;">The two example buttons replace everything you typed in the form.</p>
         <p class="run-status" id="runStatus"></p>
       </form>
 
@@ -204,7 +206,7 @@
 
     <section class="card" aria-labelledby="res-h">
       <h2 id="res-h" tabindex="-1">Steps 3 and 4. Result and report</h2>
-      <p class="status" id="status" role="status" aria-live="polite">Getting ready… (this is a practice copy for this browser tab)</p>
+      <p class="status" id="status" role="status" aria-live="polite">Getting ready…</p>
       <div id="result">
         <p class="hint" id="emptyMsg">No result yet. Press <strong>Check this policy</strong> to see which rules pass. It takes about a second.</p>
       </div>
@@ -216,12 +218,13 @@
         <button type="button" class="sd-btn" id="zipBtn" disabled onclick="downloadFile('/api/ethics/export.zip', 'neuroethics_dossier.zip')">Download ZIP pack</button>
       </div>
       <p class="hint" style="margin-top:8px;">The ZIP pack holds the PDF, the raw result and a SHA-256 code (a short digital fingerprint). You can use it to spot changes, if you keep a copy of it.</p>
+      <p class="hint">The raw file contains internal labels, such as "COMPLIANT", that assume the unchecked topics pass. It also uses a looser stop-time limit. Ignore those labels and rely on the PDF.</p>
     </section>
   </main>
 
   <section class="card" aria-labelledby="acct-h">
     <h2 id="acct-h">Your account (optional)</h2>
-    <p class="hint">Without an account, your checks sit in a practice copy for this browser tab only. Make an account to keep your checks under your email. You stay signed in only until you reload the page.</p>
+    <p class="hint">Without an account, your checks are kept only for this browser tab. Close the tab and they are gone. An account saves new checks under your email. Signing in clears the result on screen. Only your latest check can be downloaded; there is no list of past checks yet. You stay signed in only until you reload the page.</p>
     <details>
       <summary>Sign up or sign in</summary>
       <div class="layout" style="gap:0 18px;">
@@ -246,7 +249,7 @@
   </section>
 
   <section class="card" aria-labelledby="plan-h">
-    <h2 id="plan-h">Planned plans</h2>
+    <h2 id="plan-h">Planned pricing</h2>
     <p class="hint">These are example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
       <div class="plan">
@@ -262,12 +265,11 @@
     </div>
   </section>
 
-  <div class="sd-boundary" role="note"><h2 style="font-size:19px;margin:0 0 4px;">What this tool can and cannot do</h2><p style="margin:0 0 4px;"><em>Our Truth-in-Evidence Charter, in plain words:</em></p> Neuroethics Shield runs a fixed checklist on the numbers you type. Its limits are studio guesses, not taken from the text of any law. It is not legal advice and has not been tested with real companies. A lawyer, your data protection officer (DPO) and an ethics board (IRB) must still review your policy.</div>
+  <div class="sd-boundary" role="note"><h2 style="font-size:19px;margin:0 0 4px;">What this tool can and cannot do</h2><p style="margin:0 0 4px;"><em>Our Truth-in-Evidence Charter, in plain words:</em></p> Neuroethics Shield runs a fixed checklist on the numbers you type. Its limits are our own guesses, not taken from the text of any law. It is not legal advice and has not been tested with real companies. A lawyer, your data protection officer (DPO) and an ethics board (an IRB, or Institutional Review Board) must still review your policy.</div>
 </div>
 
 <script>
-  // Works at "/" and behind the fleet gateway at "/p/neuroethics-shield/".
-  const BASE = window.location.pathname.startsWith("/p/") ? ((window.location.pathname.match(/^\/p\/[^\/]+/) || [""])[0]) : "";
+  // Works at "/" and behind the fleet gateway at "/p/neuroethics-shield/": the gateway rewrites each literal fetch("/api/ call to add its prefix.
   let tok = "";
   let techMode = false;
   let hasResult = false;
@@ -277,7 +279,7 @@
   const SAMPLE_FAIL = { product_name: "QuickLink Demo Implant", neural_data_sale_prohibited: false, explicit_biometric_consent: true, human_override_kill_switch_ms: 300, patient_data_deletion_sla_hours: 120, implanted_patients: 60, escrow_reserve_usd: 1500000 };
 
   const ERRORS = {
-    unauthorized: "Your session has ended. Reload the page to start a new demo session.",
+    unauthorized: "Your session has ended. Reload the page to start again. The form will go back to the example, so note your numbers first.",
     provide_policy_json: "No policy was sent. Fill in the form or choose a file.",
     invalid_json: "The request could not be read. Reload the page and try again.",
     invalid_credentials: "That email and password do not match. Check them, or sign up.",
@@ -310,7 +312,8 @@
       if (String(code).indexOf("policy_json_must_be_object") >= 0) return "The policy file must hold one { } object. Download the example file to see the layout.";
       return "The policy file could not be read. Make sure it is valid JSON. Download the example file to see the layout.";
     }
-    return "The server said: " + code + ". Try again, or reload the page.";
+    if (window.console) console.warn("Server error code:", code);
+    return "Something went wrong on our side. Try again, or reload the page.";
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function money(n) { return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 }); }
@@ -343,7 +346,7 @@
       const res = await api("POST", "/api/auth/token", { tenant_id: demoTenant(), actor: "demo visitor", role: "founder" });
       if (!res.ok || !res.data.token) throw new Error(res.data.error || "no_token");
       tok = res.data.token;
-      setStatus("Ready. This is a practice copy for this browser tab only.");
+      setStatus("Ready. Without an account, your checks are kept only for this browser tab. Close the tab and they are gone.");
     } catch (e) {
       setStatus("Could not reach the server. Check your connection, then reload the page.");
     }
@@ -427,13 +430,13 @@
   }
 
   // ---------- results ----------
-  // Only rows this prototype can really check. Legal-code mode names the law that inspired each studio limit.
+  // Only rows this prototype can really check. Legal-code mode names the law that inspired each of our limits.
   const OTHER_RULES = [
-    { key: "CO_HB24_1058_CA_SB1223_FAIL", plain: "Patients must give clear yes-consent for brain data.", code: "Studio limit, inspired by Colorado HB24-1058 / California SB 1223", fix: "Add a written opt-in consent step before any brain data is collected." },
-    { key: "NEURORIGHTS_BROKERAGE_BAN", plain: "Raw brain data must not be sold or brokered.", code: "Studio limit, inspired by neurorights bans on selling brain data", fix: "Remove any sale or sharing of raw brain data from your terms." },
-    { key: "MENTAL_PRIVACY_RETENTION_RISK", plain: "Raw brain signals should stay on the device by default.", code: "Studio limit, inspired by mental privacy principles", fix: "Keep raw signals on the device unless the patient agrees otherwise." },
-    { key: "COGNITIVE_LIBERTY_FAIL", plain: "The device must not secretly guess moods or intentions.", code: "Studio limit, inspired by cognitive liberty principles", fix: "Block emotion or intent guessing unless the patient agrees." },
-    { key: "EU_AI_ACT_ANNEX_III_FAIL", plain: "Technical documents for high-risk AI are complete.", code: "Studio limit, inspired by EU AI Act Annex III", fix: "Finish the technical documentation pack." }
+    { key: "CO_HB24_1058_CA_SB1223_FAIL", plain: "Patients must give clear yes-consent for brain data.", code: "Our own limit, inspired by Colorado HB24-1058 / California SB 1223", fix: "Add a written opt-in consent step before any brain data is collected." },
+    { key: "NEURORIGHTS_BROKERAGE_BAN", plain: "Raw brain data must not be sold or brokered.", code: "Our own limit, inspired by neurorights bans on selling brain data", fix: "Remove any sale or sharing of raw brain data from your terms." },
+    { key: "MENTAL_PRIVACY_RETENTION_RISK", plain: "Raw brain signals should stay on the device by default.", code: "Our own limit, inspired by mental privacy principles", fix: "Keep raw signals on the device unless the patient agrees otherwise." },
+    { key: "COGNITIVE_LIBERTY_FAIL", plain: "The device must not secretly guess moods or intentions.", code: "Our own limit, inspired by cognitive liberty principles", fix: "Block emotion or intent guessing unless the patient agrees." },
+    { key: "EU_AI_ACT_ANNEX_III_FAIL", plain: "Technical documents for high-risk AI are complete.", code: "Our own limit, inspired by EU AI Act Annex III", fix: "Finish the technical documentation pack." }
   ];
   function labelHTML(plain, code) {
     return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(code) + '">' + esc(techMode ? code : plain) + "</span>";
@@ -452,31 +455,31 @@
       if (!ok) { nFail++; if (fix) fixes.push(fix); }
     }
 
-    add(!!pol.neural_data_sale_prohibited, "Policy says raw brain data is never sold.", "Studio limit, inspired by neurorights bans on selling brain data",
+    add(!!pol.neural_data_sale_prohibited, "Policy says raw brain data is never sold.", "Our own limit, inspired by neurorights bans on selling brain data",
       pol.neural_data_sale_prohibited ? "" : "Your policy does not promise this.", "Add a clear promise that raw brain data is never sold or brokered.");
-    add(!!pol.explicit_biometric_consent, "Policy asks for clear yes-consent.", "Studio limit, inspired by Colorado HB24-1058 / California SB 1223",
+    add(!!pol.explicit_biometric_consent, "Policy asks for clear yes-consent.", "Our own limit, inspired by Colorado HB24-1058 / California SB 1223",
       pol.explicit_biometric_consent ? "" : "Your policy does not promise this.", "Add a written opt-in consent step for brain data.");
     const kill = Number(pol.human_override_kill_switch_ms);
-    add(kill <= 100 && !has("EU_AI_ACT_ART14"), "Stop time: 100 ms or less (this tool also has a looser 250 ms floor).",
-      "Studio limit (100 ms; floor 250 ms), inspired by EU AI Act Article 14 (human oversight)",
-      "Your value: " + pol.human_override_kill_switch_ms + " milliseconds." + (kill > 250 ? " This is also over the 250 ms floor." : ""),
+    add(kill <= 100 && !has("EU_AI_ACT_ART14"), "Stop time: 100 milliseconds (ms) or less.",
+      "Our own limit (100 ms), inspired by EU AI Act Article 14 (human oversight)",
+      "Your value: " + pol.human_override_kill_switch_ms + " milliseconds.",
       "Bring the stop time down to 100 milliseconds or less.");
-    add(!has("DATA_ERASURE_SLA_FAIL"), "Patient data is deleted within 72 hours of a request.", "Studio limit (72 hours), not taken from any law text",
+    add(!has("DATA_ERASURE_SLA_FAIL"), "Patient data is deleted within 72 hours of a request.", "Our own limit (72 hours), not taken from any law text",
       "Your value: " + pol.patient_data_deletion_sla_hours + " hours.", "Shorten your deletion promise to 72 hours or less.");
     OTHER_RULES.forEach((r) => { if (has(r.key)) add(false, r.plain, r.code, "", r.fix); });
     const exFailed = (ex.violations || []).some((v) => String(v).indexOf("UNDERFUNDED") === 0);
-    add(!exFailed, "Enough money is set aside to remove every implant.", "Studio assumption: $48,000 per patient, coverage 1.0 times or more",
+    add(!exFailed, "Enough money is set aside to remove every implant.", "Our own assumption: $48,000 per patient, coverage 1.0 times or more",
       "Set aside " + money(ex.escrow_reserve_usd) + ". Needed " + money(ex.required_escrow_usd) + " (" + ex.implanted_patients + " patients × $48,000, a tool assumption).",
-      "Add " + money(Math.max(0, ex.required_escrow_usd - ex.escrow_reserve_usd)) + " to the removal fund, or show the real surgery cost.");
+      "Add " + money(Math.max(0, ex.required_escrow_usd - ex.escrow_reserve_usd)) + " to the removal fund. If your real surgery cost differs from $48,000, tell your reviewer.");
 
     const total = items.length;
     const pass = !!d.governance_compliant && nFail === 0;
     const name = esc(pol.product_name || "This policy");
     let html = '<div class="verdict' + (pass ? "" : " is-hold") + '">';
     html += pass
-      ? "<h3>&#10003; Passes the " + total + " checks this prototype can run</h3><p style=\"margin:0;\">" + name + " meets every rule this tool checks. This is not legal approval.</p>"
+      ? "<h3>&#10003; Passes " + total + " checks · 6 topics not checked</h3><p style=\"margin:0;\">" + name + " meets every rule this tool checks. This is not legal approval.</p>"
       : "<h3>&#10005; Needs work: " + Math.max(nFail, 1) + " of " + total + " checks failed</h3><p style=\"margin:0;\">" + name + " does not meet every rule yet. See the list and the fixes below.</p>";
-    html += '<p class="unchecked"><strong>Not checked yet, assumed fine:</strong> on-device storage, mood-guessing block, technical documents, firmware escrow, safe switch-off and support years. Those inputs are not built yet.</p>';
+    html += '<p class="unchecked"><strong>Not checked, so not known:</strong> on-device storage, mood-guessing block and technical documents. Also not checked: a saved copy of the device software if the company closes, safe shutdown when the device is retired, and support years. Those inputs are not built yet.</p>';
     html += "</div>";
     html += '<ul class="checklist" aria-label="Checks">' + items.join("") + "</ul>";
     html += '<div class="next"><strong>What to do next</strong><ol>';
@@ -487,7 +490,7 @@
       html += "<li>Change the values in the form and press Check this policy again.</li>";
     }
     html += "</ol></div>";
-    html += '<details><summary>SHA-256 code and raw data (for developers)</summary><p class="hint">SHA-256 code (use it to spot changes, if you keep a copy): <span class="receipt">' + esc(d.receipt_sha256 || "none") + "</span></p><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    html += '<details><summary>SHA-256 code and raw data (for developers)</summary><p class="hint">SHA-256 code (use it to spot changes, if you keep a copy): <span class="receipt">' + esc(d.receipt_sha256 || "none") + "</span></p><p class=\"hint\">The raw data contains internal labels, such as \"COMPLIANT\", that assume the unchecked topics pass. It also uses a looser stop-time limit (250 ms, not 100 ms). Ignore those labels and rely on the checks above and the PDF.</p><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     hasResult = true;
     $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
@@ -495,7 +498,6 @@
   }
 
   async function downloadFile(path, filename) {
-    const base = window.location.pathname.startsWith("/p/") ? BASE : "";
     setStatus("Preparing the download…");
     try {
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { "Authorization": "Bearer " + tok } });

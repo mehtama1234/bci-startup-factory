@@ -1,4 +1,4 @@
-"""NeuroFab Yield signature drawing: the path a wafer's chip test results take, from a table to a hold-or-review answer.
+"""NeuroFab Yield signature drawing: the path a wafer's chip test results take, from a table to a hold or ready-for-QA-review answer.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the check against the 70% yield floor.
 Real cleanroom measurements and a QA sign-off are not part of the tool, so they are drawn as a ghost (a gap, not a part)."""
 import sys
@@ -61,7 +61,7 @@ def wafer_path():
 
     S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Wafer test results", "one row per chip", side="left")
     S.callout((6.6, 3.4, z0 + 1.0), -30, 70, "B", "Server reads it", "resistance, leakage, pass", side="below")
-    S.callout((10.1, 2.0, z0 + 1.0), -20, -80, "C", "Yield floor", "hold or send on", state="focus", side="above")
+    S.callout((10.1, 2.0, z0 + 1.0), -20, -80, "C", "Yield floor", "hold, or ready for QA review", state="focus", side="above")
     S.callout((13.2, 2.0, z0 + 1.0), -10, 80, "D", "Simulated checks", "always example numbers", side="below", phone=False)
     S.callout((17.3, 2.0, z0 + 1.8), 40, -60, "E", "Report", "PDF and ZIP", side="above")
     S.callout((20.6, 2.0, z0 + 1.4), 40, 70, "F", "QA sign-off", "outside the tool; a gap", state="notrun", side="right")
@@ -70,7 +70,7 @@ def wafer_path():
 
 TITLE = ("The path a wafer's test results take in NeuroFab Yield: a wafer, a server, a check against the yield floor, "
          "simulated checks, a report and a quality sign-off the tool does not do")
-CAPTION = "A to F follow one wafer. C is in colour because the yield floor is the core step. F is a gap."
+CAPTION = "A to F follow one wafer. C is in colour because the yield floor is the core step. D does not change the result. F is a gap."
 
 if __name__ == "__main__":
     print(wafer_path().figure(TITLE, "Teaching picture", 1, CAPTION))

@@ -5,7 +5,8 @@ computer models. It has not been tested in people. No regulator has allowed it f
 customers, no sales and no signed partners. Every figure below carries one evidence label:
 
 - **Public record** — from a public source.
-- **Our calculation** — our own engineering model, never measured in a person.
+- **Our calculation** — our own engineering model or planning file. Not checked by anyone outside us, and never
+  measured in a person.
 - **Teaching picture** — an example figure for teaching, not real money.
 
 ## 1. One line
@@ -13,10 +14,13 @@ customers, no sales and no signed partners. Every figure below carries one evide
 A living patch of engineered cells, laid on the brain surface, meant to grow a gentle link to brain tissue. A small
 reader on the scalp would read its signal by sound.
 
+There is no trial to join and no way to get this patch. The first thing we would build is lab record software.
+Working software is planned for months 3 to 6. No price has been set.
+
 ## 2. Who it is for, and the problem
 
-The problem (Our calculation: it comes from our own idea file, quoted in `docs/atlas_data/startups.json`; that file is
-our own model and cites no public source for it): stiff metal electrodes placed inside the brain trigger scar tissue. Scar builds within months. The
+The problem (Not sourced: this is a claim from our own idea file, quoted in `docs/atlas_data/startups.json`. That file
+cites no public source for it, and it is not a calculation): stiff metal electrodes placed inside the brain trigger scar tissue. Scar builds within months. The
 recorded brain signal gets weaker as it builds. That can mean repeat surgery to replace a device.
 
 Who it is for, as named in our data (Teaching picture, because these are planned buyers, not customers):
@@ -35,7 +39,7 @@ Gap: we have no interviews with patients, surgeons or buyers on file. That is no
 Three parts. All are designs, not built hardware.
 
 1. **The living patch.** Engineered cells or engineered proteins on a soft carrier, placed on the brain surface rather
-   than pushed into tissue. The hope is that softness means less scar than a stiff needle. That has not been shown.
+   than pushed into tissue (surface only is our current choice, still open; see open question 8). The hope is that softness means less scar than a stiff needle. That has not been shown.
 2. **The sound reader.** A small reader that sits on the scalp and sends sound through the skull to read the patch.
    Our data names gas-vesicle proteins, which are tiny gas pockets inside cells that show up in sound pictures, and
    acoustic coupling models. Acoustic coupling means how well sound crosses from the reader into the head.
@@ -43,7 +47,8 @@ Three parts. All are designs, not built hardware.
    sequence is a safety hazard, a check that the proteins stay stable, and clean-room sterilisation records. All three
    go into one filing folder a regulator can audit.
 
-**How it is used (planned).** A surgeon places the patch in an operation. The patient wears or holds the sound reader
+**How it is used (planned).** A surgeon places the patch in an open-skull operation (our own reading of the design: the patch sits under the skull).
+The patient wears or holds the sound reader
 over the site for a reading session. The software records every batch, every check and every session. Nothing here has
 been tried in a person.
 
@@ -70,8 +75,16 @@ steps 3 and 4 happen only in animal studies, with a research surgeon and a labor
 ### Signing in, signing and roles (all staff)
 
 - **Sign in.** Staff scan their own staff badge on the shared bench tablet. A badge scan works through gloves.
-- **Sign for a step.** "Sign the run off", "Release" and "Save the record" each need a badge scan plus a four-digit
-  PIN. The PIN keypad has large keys for gloved hands. The record stores who signed and when.
+- **Sign for a step.** These need a badge scan plus a four-digit PIN. They are "Sign the run off", "Clear, with a reason" and
+  "Hold, with a reason". So do "Close the batch, with a reason", "Release" and "Save the record". The PIN keypad has large keys
+  for gloved hands. The record stores who signed and when.
+- **Wrong or forgotten PIN.** A wrong PIN shows: "PIN not accepted. Nothing has been signed. Try again." After three
+  wrong PINs in a row, that badge cannot sign. The screen says: "PIN locked. Ask your lab lead to reset it. Nothing has
+  been signed." A forgotten PIN takes the same route. The lab lead resets it with their own badge and PIN. The person
+  then sets a new PIN at their next sign-in. A lab lead cannot reset their own PIN; a second lab lead or our setup staff
+  does it.
+- **Who the lab lead is.** The lab lead is the person who runs the lab, such as the head of the laboratory. The lab
+  lead is a role of its own. One person may hold both the lab lead and the reviewer roles.
 - **Roles.** The lab lead gives each badge a role at first use: scientist, reviewer, theatre nurse, technician or
   sponsor. A scientist's badge never shows the reviewer screens. Anyone with both roles still cannot release a batch
   they worked on.
@@ -80,7 +93,9 @@ steps 3 and 4 happen only in animal studies, with a research surgeon and a labor
 
 ### Laboratory scientist (the first real user, years before any patient)
 
-**First use.** A reviewer creates the lab, picks the hazard list version and sets the stability limits. The scientist
+**First use.** Our setup staff create the lab with the lab lead present. They scan the lab lead's badge and give it the
+lab lead role. That is the only badge we set up. The lab lead then gives every other badge its role, including the
+reviewers'. A reviewer picks the hazard list version and sets the stability limits. The scientist
 signs in with a badge, sees an empty "Today" list, and imports a first batch from a spreadsheet. A one-screen tour
 names the seven screens below. Nothing else is taught.
 
@@ -112,8 +127,10 @@ messages.
 | # | Screen | What it shows | Main button (second button) |
 |---|---|---|---|
 | 1 | Waiting for review | Batches asking for release, oldest first | "Open" on a batch |
-| 2 | Gaps and flags first | Only what is missing, flagged or out of range, before anything that passed | "Clear" on each item ("Hold the batch") |
+| 2 | Gaps and flags first | Only what is missing, flagged or out of range, before anything that passed | "Clear, with a reason" on each item (badge and PIN; the reason is typed and stored) ("Hold, with a reason") |
 | 3 | Release decision | One line: "Release batch BM-0412?" with the name of who asked | "Release" (badge and PIN) ("Hold, with a reason") |
+
+"Hold, with a reason" is the same button on both screens. It always needs a typed reason, a badge scan and a PIN.
 
 **Handover.** A released batch gets a release card with a scannable code. That card travels with the batch. A held
 batch goes back to the scientist with the reason in words.
@@ -142,21 +159,28 @@ their voice.
 
 | # | Step | Who acts | What it shows | Main button |
 |---|---|---|---|---|
-| 1 | Plain explainer, before consent | Patient or carer | What the patch is, what is unknown, what could go wrong. In print, on screen, read aloud, with captions | "Ask a question" |
-| 2 | Check-in | Technician | The patient's name, patch code and scalp map, after a wristband scan | Scan the wristband |
-| 3 | Place the reader | Technician | A guide that says "closer" or "found" as the reader moves | "Start the reading" |
-| 4 | Reading | Technician, with the patient able to stop it | "Reading", with time left, or "No reading". A patient line: "Say stop, or close your eyes for three seconds, and we stop." | "Stop" |
-| 5 | Session done | Patient or carer | "Reading saved. Your next visit is 14 May." No brain signal is shown | "Finish" |
+| 1 | Plain explainer, before consent | Patient or carer | What the patch is, what is unknown, what could go wrong. In print, on screen, read aloud, with captions | "Ask a question" ("I do not want to take part") |
+| 2 | Consent | Patient or carer, with the study doctor | Who is signing: the patient, or a named carer or legal representative, and their link to the patient | "I agree to take part" (records the signer's name, role and date) ("I do not want to take part") |
+| 3 | Check-in | Technician | The patient's name, patch code and scalp map, after a wristband scan | Scan the wristband |
+| 4 | Place the reader | Technician | A guide that says "closer" or "found" as the reader moves | "Start the reading" |
+| 5 | Reading | Technician, with the patient able to stop it | "Reading", with time left, or "No reading". A patient line: "Say stop, or close your eyes for three seconds, and we stop." | "Stop" |
+| 6 | Session done | Patient or carer | "Reading saved. Your next visit is 14 May." No brain signal is shown | "Finish" |
 
 **The explainer's first words.** "This patch is an experiment. We do not know yet if it is safe or if it works."
+
+**Saying no.** Both the explainer and the consent screen have a button that says "I do not want to take part". If you
+press it, the screen says: "Thank you for telling us. Saying no is always fine and does not change your care. You do
+not need to give a reason." The record stores the choice, who made it and when.
 
 **Questions.** "Ask a question" records the question in the patient's words. The study doctor answers in writing
 within two working days. The answer comes on paper, large type, with an audio copy, and by email if the patient wants.
 It can go to the carer. The technician reads it aloud at the next visit.
 
 **How a patient stops a reading.** The patient can say "stop", close their eyes for three seconds, or have their carer
-say stop. The technician watches the patient, not the screen, and presses "Stop" at once. The explainer says this in
-the same words.
+say stop. The technician watches the patient, not the screen, and presses "Stop" at once. A stop is never questioned
+first. A tired patient may close their eyes without meaning stop. After any stop, the technician asks: "Do you want
+to go on today?" The reading starts again only if the patient or carer says yes. The explainer says this in the same
+words.
 
 **Handover.** The patient or carer gets a printed summary in large type, with an audio version. A copy on their phone
 is optional. The patient can name a carer to receive it. The technician's notes go to the care team, not to the patient
@@ -180,17 +204,18 @@ Every failure stops forward movement. Nothing is ever shown as passed, zero or n
 | | What went wrong | Exact words on screen | Safe fallback |
 |---|---|---|---|
 | A | A check did not run | "Check did not run. The hazard list could not be reached. Nothing has been passed." | Batch stays on hold. Button: "Try again" |
-| B | A sequence is flagged | "Held for review. Sequence 3 matches an entry on the hazard list." | A second person must clear it. The hold shows wherever the batch appears |
+| B | A sequence is flagged | "Held for review. Sequence 3 matches an entry on the hazard list." | A second person must clear it, with a typed reason, badge and PIN. The hold shows wherever the batch appears |
 | C | The hazard list is out of date | "Checks paused. The hazard list is older than your lab's limit." | No new checks run until a reviewer updates the list |
-| D | Stability out of range | "Held. Protein stability fell below your limit on 12 March." | Record a repeat reading, or close the batch |
+| D | Stability out of range | "Held. Protein stability fell below your limit on 12 March." | The scientist's button is "Record a repeat reading" (second button: "Ask a reviewer to close it"). Only a reviewer can close a batch, with "Close the batch, with a reason" (badge and PIN). A closed batch can never be released. It stays in the folder, marked "Closed, not released" |
 | E | Clean-room record missing | "Cannot release. There is no clean-room record for this batch." | Release button stays off. The folder shows the hole |
 | F | Wrong batch scanned in theatre | "Stop. Do not open. This batch is not cleared for use. Call the reviewer on duty: [name], [phone number]." | Placement record is locked. The screen shows the name and number from the rota. If no reviewer answers, the batch is not used. The team waits or uses another cleared batch. There is no override |
 | G | The reader cannot find the patch | "No reading. Move the reader along the marked spot." After three tries: "Stop. Tell the care team." | No signal is drawn. The session is saved as "No reading", never guessed. The patient sees the words in row L |
-| H | The software is offline | "Saved on this device only. It will send when the connection is back." | The batch cannot be released until the record has sent |
+| H | The software is offline | "Saved on this device only. It will send when the connection is back." In theatre: "Offline. We cannot confirm this batch. Do not open." | The batch cannot be released until the record has sent. In theatre, "Scan the batch" never shows "Cleared for use" offline. The team waits for the connection |
 | I | The batch label will not scan | "Label not read. Scan again, or type the batch code." | Typing is allowed. The code is typed twice and must match. The record marks it "Typed, not scanned" |
 | J | Spreadsheet import has errors, at first use | "3 rows could not be imported. Nothing from those rows was saved." | Good rows are imported. Each bad row is listed with its reason in words. Fix and import only those rows |
 | K | Sign-in fails, or the tablet times out | "Badge not recognised. Scan again, or ask your lab lead to add you." After ten minutes with no use: "Signed out. Your work is saved as a draft." | Nothing is signed without a badge and PIN. Drafts wait on "Today" |
-| L | A reading fails or is stopped (patient screen) | "We could not get a reading today. This does not mean anything is wrong. Your next visit is 14 May." | Shown on "Session done" instead of "Reading saved". The technician explains it in person |
+| R | A wrong or forgotten PIN | "PIN not accepted. Nothing has been signed. Try again." After three wrong PINs in a row: "PIN locked. Ask your lab lead to reset it. Nothing has been signed." | The badge cannot sign until the lab lead resets the PIN with their own badge and PIN. The person sets a new PIN at next sign-in. Work waits as a draft |
+| L | A reading fails or is stopped (patient screen) | "We could not get a reading today. A missed reading can happen. On its own it does not mean you are unwell. The technician will explain what happens next." | Shown on "Session done" instead of "Reading saved". The technician explains it in person and gives the next visit date |
 | M | A reviewer holds a batch | On the scientist's "Today", at the top: "Held by the reviewer: clean-room run 2 is not signed. Fix this, then send it back." | After the fix, the main button is "Send back to the reviewer" |
 | N | The release card is lost or will not scan in theatre | "Card not read. Type the batch code from the label." If the code cannot be confirmed: "Stop. Do not open. We cannot confirm this batch." | A typed code gets the same cleared check. With no confirmation, the batch is not opened. The reviewer can print a new card |
 | O | Wrong person at reading check-in | "Not a match. This wristband is not for patch BM-0412. Do not start." | The reading stays locked. The technician checks name and date of birth with the care team |
@@ -243,6 +268,7 @@ The dates, names, numbers and batch code above are made-up examples (Teaching pi
 | The "closer" and "found" guide helps place the reader | A clickable mock-up with three technicians and a dummy head |
 | Patients understand what is unknown | Read the explainer aloud to five people from a patient group. Ask each to explain it back |
 | Patients read "Session done" and the failed-reading words without alarm | Show both to five patients. Ask each to explain them back |
+| Closing the eyes for three seconds is rarely done by accident, by a tired patient | Watch ten mock sessions of full length with volunteers. Count eye closings of three seconds not meant as stop |
 | Buyers value the filing folder | Show the example folder to ten research groups and write down what they say |
 | An inspector can read the export without our software | Ask two quality consultants to audit one example folder |
 
@@ -270,13 +296,14 @@ screening work. No buyer has agreed to this.
 This idea sits in the hardest lane, because it is both a living thing and a device.
 
 - **The lane** (Our calculation: our own planning file, quoted in `docs/atlas_data/regulatory_reimbursement.json`): a
-  combination product. The US regulator (FDA) would review it twice: once as a device, once as a living or biological product.
-  Two sets of rules, one product.
+  combination product. The US regulator, the FDA (Food and Drug Administration), would review it as both a device and
+  a living or biological product. Such mixed products usually go in as one application, led by one part of the FDA.
+  Two sets of rules, one application.
 - **Precedent** (Our calculation, same planning file): our file notes that no living brain device has yet been approved
   by the US regulator (FDA) on this lane. The earliest step is an early feedback meeting with the regulator, before any application.
-- **Typical length and cost on this lane** (Our calculation, from the same file, which marks these as planning
-  figures): about 8.5 years to clearance and about 95 million US dollars of evidence cost. These are the lane's
-  planning numbers, not a promise about this idea.
+- **Typical length and cost on this lane** (Our calculation, from the same planning file): about 8.5 years to
+  clearance and about 95 million US dollars of evidence cost. These are typical figures for this kind of product, not
+  figures worked out for this idea. No regulator has told us this, and it is not a promise.
 
 **Evidence it needs, in order.** Bench data on the patch. Proof the engineered cells or proteins stay what they are
 meant to be. Sterile manufacturing that can be repeated. Animal safety work to the recognised biological safety
@@ -287,10 +314,13 @@ people. Then, much later, an approval application.
 
 **On file** (from our own data files; each item carries its own label):
 
-- The problem it targets (Our calculation): scar round stiff electrodes weakens the signal.
-- The lane (Our calculation): a combination product, reviewed twice, with no approved living brain device precedent.
+- The problem it targets (Not sourced: a claim from our own idea file, as in section 2): scar round stiff electrodes
+  weakens the signal.
+- The lane (Our calculation): a combination product, reviewed as both device and living product in one application,
+  with no approved living brain device precedent.
 - Patent picture (Our calculation): the electrode and bio-material area scores 86 out of 100 for crowding. The sound
   area scores 74 out of 100 for open room. Both are our scores on our own 0-to-100 scales, not legal advice.
+  The 74 is for the focused ultrasound area as a whole. The next item is one crowded corner inside it, so both hold.
 - The sound area is not empty (Our calculation): our patent file lists gas-vesicle reporter genes in a crowded zone.
   Those are the proteins this idea relies on. Thin sheets laid on the brain surface are also in a crowded zone.
 - Design-around note on file (Our calculation): avoid hooked mechanical needles that push a thread into tissue. Favour
@@ -298,13 +328,27 @@ people. Then, much later, an approval application.
 - Supply chain (Teaching picture, planning estimates, not vendor quotes): the animal safety laboratory slot is the
   slowest step at about 22 weeks. Sound transducer arrays take about 16 weeks. A transducer is the part that turns
   electricity into sound.
-- Science on file (Public record): two supporting sources, one lab paper and one conference track, neither
-  clinic-ready. Three papers threaten the idea, because they show faster or competing routes. One is a 2025 paper in a
-  major medical journal on a retinal implant restoring reading vision.
-- Nearest real companies named in our data (Public record): Cortical Labs and Science Corp. Their status is only what our data says.
+- Science on file (Public record): 2 supporting sources, neither clinic-ready. One is Farhadi, Ho, Sawyer, Bourdeau and
+  Shapiro, "Ultrasound imaging of gene expression in mammalian cells", Science, 2019 (doi 10.1126/science.aax4804).
+  The other is the curated brain-interface track of the Society for Neuroscience meeting, Neuroscience 2025, a list of
+  early abstracts. Source: https://www.sfn.org/meetings/neuroscience-2025. Gap: we hold no abstract numbers from it.
+- Threatening papers on file (Public record): 3, because they show faster or competing routes.
+  - Carpentier, Canney, Vignot and others, "Clinical trial of blood-brain barrier disruption by pulsed ultrasound",
+    Science Translational Medicine, 2016. Its doi is 10.1126/scitranslmed.aaf6086. A test in people with brain tumours.
+  - Li, Jiang, Fu, Sun, Yan, Li and Liu, "Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI".
+    IEEE Transactions on Biomedical Engineering, 2024. Its doi is 10.1109/TBME.2024.3406940. BCI means brain-computer
+    interface. A robot method for inserting
+    soft threads, on the bench and in rodents.
+  - Holz, Palanker, Sahel and others, "Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to
+    AMD". New England Journal of Medicine, 2025. Its doi is 10.1056/NEJMoa2501396. An eye implant study in people with
+    macular disease. AMD means age-related macular degeneration.
+- Nearest real companies named in our data (Public record): Cortical Labs and Science Corp. Their status is only what
+  each company says on its own website, as our file checked it on 18 December 2026.
   Cortical Labs ships living-neuron computers for research, which our data says are not human medical implants.
-  Science Corp has European authorisation for a retinal implant and runs biohybrid research. Our data says its US
-  approval is still pending. Neither is an approval for anything described on this page.
+  Source: corticallabs.com.
+  Science Corp says it has European authorisation (a CE mark) for a retinal implant, and runs biohybrid research. Its
+  US approval is still pending. Source: science.xyz. Gap: we hold no notified body or registry entry for the CE mark.
+  Neither is an approval for anything described on this page.
 
 **Not known yet:**
 
@@ -312,13 +356,16 @@ people. Then, much later, an approval application.
 - Whether a living patch actually scars less than a soft synthetic thread in the same animal.
 - Whether sound can read the patch through a human skull at a useful quality.
 - How long the cells or proteins keep working once placed.
-- How the two regulator reviews would be sequenced in practice.
+- How the device and living-product parts of the one application would be split in practice.
 - Whether any buyer would pay for the checking work alone.
 - What the patch and reader would cost to make.
+- Whether the patch can be removed, and what leaving the study after placement would involve, is not known yet.
+  The plain explainer will cover this before anyone consents.
 
-Money figures in our data are **Teaching picture** examples. They are about 95 million US dollars from start to first
-income, and about 160 million US dollars of peak yearly income within five years. They also include 75 thousand US
-dollars per patch and delivery kit. They are not sales, orders, or quotes from anyone.
+Money figures in our data are **Teaching picture** examples: about 160 million US dollars of peak yearly income within
+five years, and 75 thousand US dollars per patch and delivery kit. They are not sales, orders, or quotes from anyone.
+Our money file also gives about 95 million US dollars before first income. That is the same typical lane figure as in
+section 6, so it carries the same label there: Our calculation.
 
 ## 8. Top risks, and the cheap test for each
 
@@ -326,7 +373,7 @@ dollars per patch and delivery kit. They are not sales, orders, or quotes from a
 |---|---|
 | The living patch scars as much as a stiff wire | A side-by-side animal study: patch, soft thread, stiff wire, same animal. The tissue is read by someone who does not know which sample is which |
 | Sound cannot read the patch through a human skull | A bench test through real or printed human skull bone, before any animal work |
-| The two-review lane makes this too slow to fund | Pay for one early feedback meeting with the regulator and write down what they ask for |
+| The mixed device and living-product lane makes this too slow to fund | Pay for one early feedback meeting with the regulator and write down what they ask for |
 | The cells or proteins drift over time | A long shelf and bench test of stability, months before any animal work |
 | A faster, synthetic route wins | Read the three threatening papers on file against our own targets, in writing, and set a bar we must beat |
 | Nobody pays for the checking work | Show the filing folder to ten research groups and ask what they would pay, with the answers written down |
@@ -350,8 +397,8 @@ dollars per patch and delivery kit. They are not sales, orders, or quotes from a
 2. Is selling the checking and screening software a business of its own, or only a way to fund the implant?
 3. Do we have the money for an 8.5-year lane, or should this idea be re-scoped to the software alone?
 4. What reading quality, in plain numbers, would make the sound link worth building? We have no bar on file.
-5. Would a soft synthetic thread get most of the benefit? It might need one regulator review instead of two. We have
-   not checked this.
+5. Would a soft synthetic thread get most of the benefit? It might face device rules only, without living-product
+   rules. We have not checked this.
 6. Who signs off on the sequence safety hazard list, and against which public list?
 7. Can we share an animal safety laboratory slot with our other ideas, as our supply chain file suggests? That is a
    planning idea; no laboratory has agreed to it.

@@ -62,8 +62,8 @@ def rehearsal_flow():
     S.line((15.8, 2.3, z0 + .4), (17.4, 2.3, z0 + .4), "dash", key=7.9)
 
     S.callout((.4, 2.0, z0 + 2.4), -40, -20, "A", "Typed plan", "five numbers and two names", side="left")
-    S.callout((6.5, .9, z0 + 1.9), 30, -60, "B", "Robot accuracy check", "five fixed limits", side="above")
-    S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Cadaver practice check", "five fixed limits", side="below")
+    S.callout((6.5, .9, z0 + 1.9), 30, -60, "B", "Robot accuracy check", "five limits set in code", side="above")
+    S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Cadaver practice check", "five limits set in code", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass, or on hold", state="focus", side="above")
     S.callout((14.7, 2.3, z0 + .7), 30, 60, "E", "Saved record", "printable, with a check code", side="below")
     S.callout((18.6, 2.3, z0 + 1.0), 40, -40, "F", "Real lab reports", "not connected; a gap", state="notrun", side="right")

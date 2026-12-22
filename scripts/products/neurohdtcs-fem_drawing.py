@@ -1,6 +1,6 @@
 """NeuroHD-tDCS FEM signature drawing: how one montage check flows through the prototype.
 A typed electrode plan goes into two rule checks (field and current, and operating-room time). Both must pass for one
-verdict, which is saved with a fingerprint code. Built with the house drawkit (scripts/house_drawkit, MIT).
+verdict, which is saved with a fingerprint. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the verdict where both checks must pass. The MRI-based head model is not built, so it is a ghost."""
 import sys
 from pathlib import Path
@@ -50,7 +50,7 @@ def montage_flow():
     S.box(10.35, 1.75, z0 + .5, 1.1, 1.1, .5, cls="focus", key=6)
     S.halo((10.9, 2.3, z0 + .02), 1.5)
 
-    # E: the saved record with its fingerprint code: a short stack of sheets
+    # E: the saved record with its fingerprint: a short stack of sheets
     S.sub("saved record")
     S.line((11.6, 2.3, z0 + .4), (13.6, 2.3, z0 + .4), "ln", key=6.5)
     for k in range(3):
@@ -64,7 +64,7 @@ def montage_flow():
     S.callout((6.6, 0, z0 + 1.0), 30, -70, "B", "Field and current check", "five fixed limits", side="above")
     S.callout((6.6, 4.6, z0 + .2), 50, 60, "C", "Operating-room check", "four fixed limits", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass, or blocked", state="focus", side="above")
-    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "with a fingerprint code", side="right")
+    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "with a fingerprint", side="right")
     S.callout((.2, 5.8, z0 + .5), -20, 50, "F", "MRI head model", "not built yet; a gap", state="notrun", side="below")
     return S
 

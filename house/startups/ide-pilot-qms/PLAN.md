@@ -7,14 +7,14 @@ Evidence labels used below (one per figure):
 
 - **Public record**: from a public source, such as the public list of tests in people.
 - **Our calculation**: our own design or engineering numbers, never measured with a real team.
-- **Teaching picture**: example money numbers from our planning model, not real sales.
+- **Teaching picture**: a drawing, or example money and time numbers from our planning model, not real sales or measured results.
 
 Words used in the name:
 
 - **IDE** (investigational device exemption): the US regulator's (FDA) permission to test an unapproved device in people.
 - **QMS** (quality management system): the rules and records a device maker keeps to show it builds devices safely.
 
-Sources: our atlas entry for this idea, the linked atlas data files, our memo and our deck for it. Nothing else.
+Sources: our atlas entry for this idea, the linked atlas data files, our memo and our deck for it. For rule names and dates, we also use the public US rule texts. Nothing else.
 
 ## 1. One line
 
@@ -37,13 +37,14 @@ Software that ties each safety requirement of a brain device to its lab test and
 
 **The problem.** Before a first test in people, a device team must hand the US regulator (FDA) a large, linked paper trail. Our notes say teams often build it in loose spreadsheets.
 
-- Time lost per team: 12 to 18 months. **Teaching picture** (from our planning model, not measured).
-- Adviser fees per team: about $500,000. **Teaching picture** (from our planning model, not measured).
-- Our data does not agree with itself here. Another field says the software would save 6 to 12 months of adviser fees. **Teaching picture**
+- Time teams may lose on this paperwork: 12 to 18 months. **Teaching picture** (from our planning notes, not measured).
+- Adviser fees per team: about $500,000. **Teaching picture** (from our planning notes, not measured).
+- Another note says the software would remove those 12 to 18 months of paperwork. **Teaching picture** (a claim in our notes, not measured).
+- An earlier draft also gave "6 to 12 months". We could not find that figure in our sources, so we dropped it.
 
 **Why it is hard.** Three sets of rules ask for links that show if anything was changed:
 
-- US quality rules for device makers (21 CFR 820).
+- US quality rules for device makers (21 CFR 820). Since 2 February 2026 this is the QMSR (Quality Management System Regulation). It builds in ISO 13485, the international quality standard. **Public record** (the FDA's final rule, US Federal Register, 2 February 2024).
 - An international standard for how medical-device software is built (IEC 62304).
 - US rules for electronic records and signatures (21 CFR Part 11).
 
@@ -60,10 +61,10 @@ Every requirement must point to a lab test and a named person's sign-off. A chan
 3. Sign-offs: a named person agrees that a test shows a requirement is met.
 4. A sealed bundle: the documents packed into one file, a ZIP file (one compressed file holding many).
 
-The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches.
+The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches (planned; the outside test of seals is not done).
 
 - Documents in one bundle: 14, a placeholder. **Our calculation** (our design; the list is not known yet).
-- Our notes describe an early version that builds this bundle using only Python's standard parts (Python is a programming language). It has not been used by any outside team.
+- An early bundle builder exists in our own code. Only we have tried it, on test data. No outside team has used it.
 - Which 14 documents are in the bundle: not known yet. Our source data does not list them.
 
 **Trace map.** A chart that links each requirement to its test and its sign-off. A missing link is a gap.
@@ -78,7 +79,7 @@ This whole section is our design proposal. No screen has been built for outside 
 
 - **Gap:** a requirement with no test or no sign-off yet.
 - **Device program:** one device and all its records. We always say "device program", never "program" alone.
-- **Fingerprint:** a code that proves nothing in the bundle changed.
+- **Fingerprint:** a code that shows whether the file changed after sealing.
 
 **Rules for every screen**
 
@@ -112,7 +113,7 @@ Patients and clinicians never see this software. It holds no patient data in the
 |---|---|---|
 | 1. Sign in | Company name, and a note that every change is kept with who and when (proposed; not yet checked against the US electronic records rules) | Sign in |
 | 2. Start a device program | Device working name, where it sits in the body, the rules it must follow | Create device program |
-| 3. Invite the team | Each person's name, role (engineer, reviewer or adviser) and what that role can do | Send invites |
+| 3. Invite the team | Each person's name, email, role (engineer, reviewer or adviser) and what that role can do. The lead must also name a backup lead, who can unpause the lead's account. Invites cannot be sent without one | Send invites |
 | 4. Add requirements | An empty list with one example row, or a spreadsheet to bring in | Add requirement |
 | 5. First trace map | Each requirement as a striped box marked "no test yet"; a count such as "12 gaps" | Assign the first gap |
 | 6. Assign | The gap in plain words, a list of engineers, a due date | Assign to [name] |
@@ -129,10 +130,20 @@ Patients and clinicians never see this software. It holds no patient data in the
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Bundle check | The documents, each "ready" or "missing parts", with what is missing. We plan 14, but this is a placeholder: the list is not known yet | Build bundle |
-| 2. Sealed bundle | File name, date, who built it, the fingerprint (a code that proves nothing changed) | Download bundle |
+| 1. Bundle check | The documents, each "ready" or "missing parts", with what is missing. We plan 14, but this is a placeholder: the list is not known yet. The prototype uses 4 stub documents. Requirements fill the requirements list. Attached tests fill the test reports. Signatures fill the sign-off record. Links between them fill the trace map | Build bundle |
+| 2. Sealed bundle | File name, date, who built it, the fingerprint (a code that shows whether the file changed after sealing) | Download bundle |
 | 3. Share with adviser | Who will see it, read only, and the date access ends | Send read-only link |
 | 4. Check a bundle (any time later) | A place to drop a downloaded bundle ZIP; then "Seal intact" or "Seal broken. [file] changed on [date]." | Check bundle |
+
+### Anyone invited: first sign-in
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Open the invite | The email names the company, the device program, the role and who sent it | Accept invite |
+| 2. Set a password | "This invite is for [name], [role]. Not you? Close this page." A password box, typed twice | Set password |
+| 3. First screen | Engineers land on "My tasks", reviewers on "Waiting for me", advisers on the read-only device program | Open the first item |
+
+If an invite went to the wrong address, the lead presses "Cancel invite" on the team list. The link then says "This invite was cancelled." No records are shown.
 
 ### Engineer
 
@@ -140,8 +151,12 @@ Patients and clinicians never see this software. It holds no patient data in the
 |---|---|---|
 | 1. My tasks | Requirements waiting for a lab result, oldest first; items sent back on top, marked "Sent back" | Open task |
 | 2. Attach a result | The requirement in plain words, the test plan, a place to drop the file. A returned item shows a banner: "Sent back by [name]: [reason]" | Attach result |
-| 3. Add a short note | What was tested and on which unit, in a few lines | Send for sign-off |
-| 4. Sent | "Sent to [name]" and when it was sent | Back to my tasks |
+| 3. Add a short note | What was tested and on which unit, in a few lines. A "Reviewer" choice, pre-filled with the first name on the device program's reviewer list. The engineer can pick another reviewer, but never themselves | Send for sign-off |
+| 4. Sent | "Sent to [name]" and when it was sent. Until the reviewer signs or sends it back, a "Take back before signing" button shows | Back to my tasks |
+| 5. Take back (only if sent with the wrong file or the wrong reviewer) | "Take back this item from [name]? It has not been signed. You can fix it and send it again." | Take back |
+| 6. Taken back | "Taken back from [name]. Fix the file or the reviewer, then send again." The item returns to the top of "My tasks". The take-back stays in history | Open task |
+
+If the reviewer already has the item open, their screen shows: "[engineer's name] took this item back. Nothing was signed." The sign and send-back buttons are switched off. Their one action is "Back to Waiting for me". Once signed, the item cannot be taken back; the reviewer must withdraw the signature instead.
 
 ### Reviewer who signs
 
@@ -149,8 +164,8 @@ Patients and clinicians never see this software. It holds no patient data in the
 |---|---|---|
 | 1. Waiting for me | Items to sign, with what changed since the last version. A re-check item is marked "Changed since you signed" | Open item |
 | 2. Review | Requirement, test result and engineer's note, side by side. A re-check item also shows the old sign-off | Sign, or send back with a reason |
-| 3a. Sign | Name, date and time. The meaning of the signature, a fixed choice: "Reviewed" or "Approved". One sentence: "Your electronic signature counts like a handwritten one. You are confirming this test shows the requirement is met." Password asked again | Confirm signature |
-| 4a. Signed | "Signed by [name] at [time] as [meaning]. This cannot be edited." | Next item |
+| 3a. Sign | Name, date and time. The meaning of the signature, a fixed choice: "Reviewed" or "Approved". One sentence: "Your company treats this electronic signature like a handwritten one. You are confirming this test shows the requirement is met." This wording is not yet checked against the US electronic records rules (21 CFR Part 11). Password asked again | Confirm signature |
+| 4a. Signed | "Signed by [name] at [time] as [meaning]. This cannot be edited. If you signed by mistake, withdraw it." | Next item |
 | 3b. Send back | The item, and a reason box that must be filled in | Send back to [engineer] |
 | 4b. Sent back | "Returned to [name] with your reason." | Next item |
 
@@ -161,15 +176,16 @@ Patients and clinicians never see this software. It holds no patient data in the
 | 1. Invite link | Which device program, read only, and when access ends | Open device program |
 | 2. Read | Trace map and documents; nothing can be changed, and there are no edit buttons | Open a document |
 | 3. Comment | A note box kept apart from the records | Leave a note |
+| 4. Reply | The lead can reply under the note. The adviser sees "Read by [lead's name] on [date]" and any reply | Reply |
 
 ### Handovers between people
 
 Each handover is a named task with a sender, a receiver and a date. The receiver learns of it from the in-app count and the short email alert above. The record itself never travels by email.
 
 1. **Lead to engineer.** The lead assigns a gap on the "Assign" screen. The engineer sees it in "My tasks" with the requirement in plain words and the due date.
-2. **Engineer to reviewer.** "Send for sign-off" puts the item in "Waiting for me". The engineer sees "Sent to [name]".
+2. **Engineer to reviewer.** "Send for sign-off" puts the item in the chosen reviewer's "Waiting for me". The lead sets the order of the reviewer list at set-up. The engineer sees "Sent to [name]".
 3. **Reviewer back to engineer.** "Send back" needs a reason. The item returns to the top of the engineer's list with a "Sent back by [name]: [reason]" banner.
-4. **Lead to adviser.** A read-only link with an end date. The adviser's notes come back to the lead's "Today" screen.
+4. **Lead to adviser.** A read-only link with an end date. The adviser's notes come back to the lead's "Today" screen. The lead can reply, and the adviser sees when a note was read.
 5. **Lead to reviewer (re-check).** "Ask for re-check" sends the item back to the reviewer who signed it. It appears in "Waiting for me" marked "Changed since you signed", with the old sign-off shown next to it.
 
 ### When something goes wrong: the words on screen
@@ -183,15 +199,18 @@ Each handover is a named task with a sender, a receiver and a date. The receiver
 | The spreadsheet import cannot match columns | "We could not match 2 columns: [names]. Choose what each one holds, or skip it." | Nothing is imported until the columns are matched; the spreadsheet is not changed |
 | Two people edit the same requirement | "[name] saved a change to this requirement at [time]. Your text is kept below. Compare, then save." | Nothing is overwritten; both versions stay in history |
 | Password check fails at signing | "Not signed. The password did not match. You have 2 tries left." | Nothing is signed; the review stays open. A "Forgot password" link opens in a new tab, so the review is not lost |
-| Third failed password | "Not signed. Your account is paused after 3 tries. [lead's name] has been told." | Nothing is signed; [lead's name] can unpause the account |
+| Third failed password | "Not signed. Your account is paused after 3 tries. [lead's name] has been told." | Nothing is signed; [lead's name] can unpause the account. If the lead is paused, the backup lead unpauses them. If both are paused: "No one here can unpause this account. Contact your company's system administrator." |
 | The sign-in session times out | Warning first: "You will be signed out in 2 minutes. Your work is saved." Button: "Stay signed in" | Saved work is kept; after signing in again, the same item reopens |
 | The session ends during signing | "Not signed. You were signed out. Sign in again to finish." | Nothing is signed; you can try again after signing in |
 | The connection drops while editing | "Not saved yet. Keep this page open. We will try again." | Work stays on screen and saves when the link returns. If the page is closed anyway, changes since "Last saved at [time]" are lost |
 | The connection drops while signing | "Not signed. No connection. Try again when online." | Nothing is signed; a signature is never saved to send later |
 | An invite link has expired | "This link has ended. Ask [lead's name] for a new one." | No records shown; the lead sees the request |
+| An invite went to the wrong address | "This invite was cancelled." (after the lead presses "Cancel invite") | No records shown; the lead sends a new invite to the right address |
 | The adviser tries to change a record | "You can read and comment only. To change a record, ask [lead's name]." | Nothing changes; the note box is offered instead |
 | Someone tries to sign their own test | "You added this result, so someone else must sign it." | The item goes to the next reviewer on the device program's list |
 | No other reviewer is left | "No other reviewer can sign this. Ask [lead's name] to add one." | The item waits, unsigned, on the lead's "Today" screen |
+| The lead is the only reviewer | "No other reviewer can sign this. Invite a reviewer to finish." | The item waits, unsigned; the button opens the invite screen |
+| Signed the wrong item or by mistake | Button: "Withdraw my signature". Then: "Withdraw your signature on [item]? Give a reason. This makes a new version. Your old signature stays in the history." A reason box must be filled in, and the password is asked again. After: "Signature withdrawn by [name] at [time]. Reason: [reason]." | The old signature is never deleted; it stays in history, marked "Withdrawn". The item returns to "Waiting for me" unsigned, and the bundle waits until it is signed again. |
 
 ### Accessibility for the real users
 
@@ -237,7 +256,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - One device program per company.
 - Requirements, lab results, sign-offs and the trace map.
 - A full history of every change, with who and when.
-- The sealed 14-document bundle as one download.
+- The sealed bundle as one download (14 documents is a placeholder; the list is not known yet).
 - Read-only access for outside advisers.
 
 **Out**
@@ -253,7 +272,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 **Is the software itself a medical device?** Our data disagrees with itself.
 
 - One field says no premarket review by the US regulator (FDA) is needed, because it is quality software, not a device.
-- Another field names the 510(k) path (a review showing a device is like one already allowed for sale).
+- Another field names a 510(k) review. A 510(k) is a US regulator (FDA) review. It shows a device is like one already allowed for sale.
 - We treat the answer as not known yet. A written opinion from a regulatory adviser comes first.
 
 **What the software must meet either way.** Its electronic records and signatures must meet the US rules for them (21 CFR Part 11).
@@ -273,8 +292,8 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 **Known**
 
 - The US rules named above exist and are public.
-- Tests in people our data links to this idea, as examples of teams facing this paperwork: 7. **Public record** (registered on the public list of tests in people). None is ours. None uses this software.
-- Our notes describe an early version of the workbench. No outside team has used it.
+- Tests in people our data links to this idea, as examples of teams facing this paperwork: 7. This is our data's link only. It is not yet checked against the public list of tests in people, and we cannot yet name the 7 registry numbers. None is ours. None uses this software.
+- An early bundle builder exists in our own code. Only we have tried it, on test data. No outside team has used it.
 
 **Not known yet**
 
@@ -285,7 +304,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - Whether any team would pay, and how much.
 - How long a team takes to set up its first program.
 - What tools teams use today, and how ours compares.
-- Whether the time and fee figures in section 2 hold for real teams. Our data gives both 12 to 18 months and 6 to 12 months.
+- Whether the time and fee figures in section 2 hold for real teams. Our notes give 12 to 18 months and about $500,000; neither is measured.
 
 **Money, all Teaching picture (examples from our planning model, not sales or forecasts)**
 
@@ -318,7 +337,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 ## 10. Open questions for the owner
 
-1. Our data names both "no premarket review" and the 510(k) path. Which should we plan for until an adviser answers?
+1. Our data names both "no premarket review" and a 510(k) review (see section 6). Which should we plan for until an adviser answers?
 2. Which 14 documents does the bundle hold? Our sources do not list them.
 3. Our data files this idea under chip design, with chip patent scores. Do those scores matter for software?
 4. Our data links three real companies to this idea. Are they possible users or comparisons? None uses this software.

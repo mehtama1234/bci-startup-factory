@@ -104,7 +104,7 @@
   <span class="tag">Prototype · not for real billing decisions</span>
   <h1>Check a batch of insurance claims for a brain-device procedure</h1>
   <p class="lead">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid.</p>
-  <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early studio prototype. It is not medical coding advice.</p>
+  <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early prototype made by NeuroForge OS. It is not medical coding advice.</p>
 
   <ol class="steps-intro">
     <li>Add your claims (an example is already filled in).</li>
@@ -143,6 +143,7 @@
     <p class="err" id="csvErr" role="alert"></p>
     <button type="button" class="btn" id="resetSample">Put the example back</button>
     <button type="button" class="btn" id="highSample">Load an example with high denials</button>
+    <p class="hint" id="sampleHint">Both example buttons replace what is in the box. If you typed or uploaded your own claims, the page asks first.</p>
 
     <label for="deviceName">Report title (for example the device name) <span class="field-hint">Shown at the top of the result and the report.</span></label>
     <input id="deviceName" type="text" value="VenoLink Stent-16" maxlength="80" />
@@ -150,7 +151,7 @@
     <details>
       <summary>Advanced: device price and hospital payment (optional)</summary>
       <p class="hint">These two numbers feed the hospital money check. The defaults are made-up examples.</p>
-      <p class="hint">This prototype assumes the device has FDA Breakthrough status (a US fast-review label) and a permanent (Category I) CPT procedure code. It does not check either. Questions for these are not built yet.</p>
+      <p class="hint">This prototype assumes the device has FDA Breakthrough status (a US fast-review label) and a permanent (Category I) CPT procedure code. It does not check either. You cannot change these yet. If your device does not have both, the money check below may be wrong.</p>
       <div class="row2">
         <div>
           <label for="asp">Device price per patient, US dollars <span class="field-hint">Between 1,000 and 500,000. Example: 34,000.</span></label>
@@ -194,7 +195,7 @@
 
   <section class="card no-print" aria-labelledby="s5">
     <h2 id="s5">Your account (optional)</h2>
-    <p class="hint" id="auth-status">You are in a private demo space for this browser tab. Other demo users cannot download your report. Sign up to keep your checks after you close the tab.</p>
+    <p class="hint" id="auth-status">Until you sign in, your checks are saved to a private demo space for this browser tab only. Sign in to save checks to your account instead. If you reload the page and were not signed in, your last check is still there to download. If you were signed in, sign in again to download.</p>
     <details>
       <summary>Sign up or sign in</summary>
       <div class="row2">
@@ -224,7 +225,7 @@
     </ul>
   </section>
 
-  <div class="notice"><strong>Truth-in-Evidence Charter:</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator.</div>
+  <div class="notice"><strong>What this prototype can and cannot do (our Truth-in-Evidence Charter):</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator.</div>
 </main>
 
 <script>
@@ -249,6 +250,17 @@
     "CLM-206,95970,G82.50,Medicare_MAC,3800,3650,approved"
   ].join("\n");
   let lastCsv = "";
+  let hasResult = false;
+  let signedIn = false;
+  const STALE_MSG = "This result is from your previous check, not the data now in the boxes. Press Check claims to update it.";
+  function markStale() {
+    if (!hasResult || $("staleNote")) return;
+    const n = document.createElement("p");
+    n.id = "staleNote"; n.className = "notice stale"; n.setAttribute("role", "status");
+    n.textContent = STALE_MSG;
+    $("result").prepend(n);
+    if (hasRun) $("dlStatus").textContent = "The report still covers your previous check, not the data now in the boxes.";
+  }
   const $ = (id) => document.getElementById(id);
   function apiBase() {
     return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
@@ -281,6 +293,12 @@
       const {data} = await api("POST", "/api/auth/token", {tenant_id: tid, actor: "demo-user", role: "founder"});
       tok = data.token || "";
       if (!tok) throw new Error("no token");
+      let saved = "";
+      try { saved = sessionStorage.getItem("reimb_demo_has_run") || ""; } catch (_) {}
+      if (saved) {
+        hasRun = true; setDownloads();
+        $("dlStatus").textContent = "Ready. The report uses your last check from before the page reloaded.";
+      }
     } catch (_) {
       $("runStatus").textContent = "Could not start the demo session. Check that the server is running, then reload the page.";
     }
@@ -307,9 +325,11 @@
       $("out").textContent = JSON.stringify(data, null, 2);
       if (data.token) {
         tok = data.token;
-        hasRun = false; setDownloads();
+        signedIn = true;
+        hasRun = true; setDownloads();
+        $("dlStatus").textContent = "Signed in. The buttons download the most recent check saved to your account.";
         $("authMsg").textContent = "Done. " + verb + " as " + data.user.email + ".";
-        $("auth-status").textContent = "Done: you are " + verb.toLowerCase() + " as " + data.user.email + ". Your checks are kept apart from the shared demo.";
+        $("auth-status").textContent = "Done: you are " + verb.toLowerCase() + " as " + data.user.email + ". Your checks are now saved to your account instead of this tab's demo space. Checks you ran before signing in are not moved to your account. Press Check claims again to save one there.";
       } else {
         $("authMsg").textContent = AUTH_ERRORS[data.error] || ("That did not work (" + (data.error || "unknown error") + "). Please try again.");
       }
@@ -388,19 +408,30 @@
     const base = f.name.replace(/\.csv$/i, "");
     $("deviceName").dataset.fileName = f.name;
     if (!$("deviceName").dataset.touched) $("deviceName").value = base;
+    markStale();
     $("runStatus").textContent = "Loaded " + f.name + ". Now press Check claims.";
   });
-  $("deviceName").addEventListener("input", () => { $("deviceName").dataset.touched = "1"; });
+  $("deviceName").addEventListener("input", () => { $("deviceName").dataset.touched = "1"; markStale(); });
+  ["claimsText", "asp", "drg"].forEach((id) => $(id).addEventListener("input", markStale));
+  function okToReplace() {
+    const v = $("claimsText").value.trim();
+    if (!v || v === SAMPLE.trim() || v === SAMPLE_HIGH.trim()) return true;
+    return window.confirm("This replaces the claims in the box with example data. Your own claims will be lost. Continue?");
+  }
   $("resetSample").addEventListener("click", () => {
+    if (!okToReplace()) return;
     $("claimsText").value = SAMPLE; $("claimsFile").value = ""; $("deviceName").value = "VenoLink Stent-16";
     delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
     setErr($("claimsText"), $("csvErr"), "");
+    markStale();
     $("runStatus").textContent = "Example put back: 6 made-up claims, 1 denied. Now press Check claims.";
   });
   $("highSample").addEventListener("click", () => {
+    if (!okToReplace()) return;
     $("claimsText").value = SAMPLE_HIGH; $("claimsFile").value = ""; $("deviceName").value = "VenoLink Stent-16 (high denials example)";
     delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
     setErr($("claimsText"), $("csvErr"), "");
+    markStale();
     $("runStatus").textContent = "Loaded an example with 3 of 6 claims denied. Now press Check claims.";
   });
 
@@ -427,6 +458,7 @@
     const drg = checkNum($("drg"), $("drgErr"));
     if (asp === null || drg === null) $("asp").closest("details").open = true;
     if (csvMsg || asp === null || drg === null) {
+      markStale();
       $("runStatus").textContent = "Please fix the problem marked above, then press Check claims again.";
       return;
     }
@@ -441,17 +473,21 @@
       };
       const {status, data} = await api("POST", "/api/reimburse/upload-claims", body, true);
       $("out").textContent = JSON.stringify(data, null, 2);
-      if (status === 401) { $("runStatus").textContent = "Your session ran out. Reload the page, or sign in again."; return; }
+      if (status === 401) { markStale(); $("runStatus").textContent = "Your session ran out. Reload the page, or sign in again."; return; }
       if (!data.ok) {
+        markStale();
         $("runStatus").textContent = runErrorText(data.error, status);
         return;
       }
       lastCsv = txt;
       renderResult(data);
+      hasResult = true;
       hasRun = true; setDownloads();
+      if (!signedIn) { try { sessionStorage.setItem("reimb_demo_has_run", "1"); } catch (_) {} }
       $("runStatus").textContent = "Done. Your result is in step 3.";
       $("result").focus();
     } catch (_) {
+      markStale();
       $("runStatus").textContent = "Could not reach the server. Check your connection and try again.";
     } finally {
       btn.disabled = false;
@@ -460,7 +496,7 @@
 
   const ISSUE_TEXT = {
     REIMBURSEMENT_VALLEY_OF_DEATH: "There is no permanent procedure code and the device does not qualify for Medicare's fast-track coverage. Insurers may have no clear way to pay.",
-    UNDERWATER_DRG: "The hospital keeps less than $5,000 after buying the device. Hospitals may avoid using it."
+    UNDERWATER_DRG: "The hospital keeps less than $5,000 after buying the device. The $5,000 is an example threshold chosen for this prototype. Hospitals may avoid using it."
   };
   function issueCode(v) { return String(v).split(":")[0]; }
   function cptText(s) {
@@ -471,7 +507,9 @@
 
   function renderResult(d) {
     const c = d.claims_audit || {}, p = d.payer_coding || {};
-    const claimsOk = c.passed !== false, moneyOk = p.passed !== false;
+    const MONEY_CODES = ["UNDERWATER_DRG", "REIMBURSEMENT_VALLEY_OF_DEATH"];
+    // High denials (PRIOR_AUTH_BOTTLENECK) belong to the claims check, so the money check looks only at money issues.
+    const claimsOk = c.passed !== false, moneyOk = !(p.violations || []).some((v) => MONEY_CODES.includes(issueCode(v)));
     // The multi-country trial check uses fixed example values, so it does not decide this result.
     const ready = claimsOk && moneyOk;
     const pv = p.violations || [];
@@ -479,10 +517,11 @@
     const over35 = pv.some((v) => issueCode(v) === "PRIOR_AUTH_BOTTLENECK");
     if (!claimsOk) {
       issues.push(c.total_paid_usd > 0
-        ? (c.denial_rate_pct || 0) + "% of claims were denied. That is above the 25% example limit" + (over35 ? ", and above 35%." : ".")
+        ? (c.denial_rate_pct || 0) + "% of claims were denied. That is above the 25% example limit."
         : "Insurers paid nothing on these claims.");
+      if (c.total_paid_usd > 0 && over35) issues.push("It is also above 35%, a second example limit this prototype uses to flag that insurers may not pay for the device at all.");
     } else if (over35) {
-      issues.push("More than 35% of claims were denied.");
+      issues.push("More than 35% of claims were denied. 35% is a second example limit this prototype uses to flag that insurers may not pay for the device at all.");
     }
     pv.forEach((v) => { const k = issueCode(v); if (k !== "PRIOR_AUTH_BOTTLENECK") issues.push(ISSUE_TEXT[k] || String(v)); });
 
@@ -497,18 +536,33 @@
     const oddNote = odd.length
       ? "<li>Counted as approved, but check them: " + odd.map((r) => "row " + r._row + " says \u201c" + esc(r.status) + "\u201d").join(", ") + ". Anything other than denied or rejected counts as approved.</li>"
       : "";
-    const payers = Object.entries(c.payer_breakdown || {}).map(([k, n]) => esc(k.replace(/_/g, " ")) + " (" + n + ")").join(", ");
-    const cpts = Object.entries(c.cpt_breakdown || {}).map(([k, n]) => esc(k) + " (" + n + ")").join(", ");
-    const next = ready
+    const noStatus = recs.filter((r) => !r.status);
+    const noStatusNote = noStatus.length
+      ? "<li>No status given for " + noStatus.length + (noStatus.length === 1 ? " claim, so it was" : " claims, so they were") + " counted as approved. The denial rate may be too low.</li>"
+      : "";
+    // Count from the rows you gave, so a blank insurer or code shows as "not given", not a default value.
+    const tally = (pick) => {
+      const t = {};
+      recs.forEach((r) => { const k = pick(r) || "not given"; t[k] = (t[k] || 0) + 1; });
+      return Object.entries(t);
+    };
+    const fromRows = recs.length && recs.length === c.claim_count;
+    const payers = (fromRows ? tally((r) => r.payer) : Object.entries(c.payer_breakdown || {})).map(([k, n]) => esc(k.replace(/_/g, " ")) + " (" + n + ")").join(", ");
+    const cpts = (fromRows ? tally((r) => r.cpt_code || r.cpt) : Object.entries(c.cpt_breakdown || {})).map(([k, n]) => esc(k) + " (" + n + ")").join(", ");
+    const next = (noStatus.length ? "<li>Fill in \u201capproved\u201d or \u201cdenied\u201d for each claim with no status, then run the check again.</li>" : "") + (ready
       ? "<li>Share the PDF report with your billing lead (step 4). It is marked as a prototype.</li><li>Ask a certified medical coder to confirm the codes before any real use.</li>"
       : (denied.length ? "<li>Start with the denied claims in the table above. Find out why each insurer said no.</li>" : "") +
-        "<li>Fix the issues listed above, then run the check again.</li><li>Ask a certified medical coder to review before any real use.</li>";
+        (claimsOk
+          ? "<li>Check the device price and hospital payment under Advanced in step 1. Or talk to your market access lead about the payment gap.</li>"
+          : "<li>Fix the issues listed above, then run the check again.</li>") +
+        "<li>Ask a certified medical coder to review before any real use.</li>");
     let head;
-    if (ready) head = "\u2713 Denial rate within the 25% example limit";
+    if (ready && noStatus.length) head = "Check your status column: " + noStatus.length + (noStatus.length === 1 ? " claim has" : " claims have") + " no status, so the denial rate may be too low";
+    else if (ready) head = "\u2713 Done: denials at or under the 25% example limit, and the hospital money check passed";
     else if (!claimsOk) head = c.total_paid_usd > 0 ? "Hold: denial rate above the 25% example limit" : "Hold: insurers paid nothing";
     else head = "Hold: the hospital money check found a problem";
     $("result").innerHTML =
-      '<div class="verdict' + (ready ? "" : " hold") + '"><strong>' + head + "</strong>" +
+      '<div class="verdict' + (ready && !noStatus.length ? "" : " hold") + '"><strong>' + head + "</strong>" +
       "<div>Report: " + esc(p.device_name || "this device") + ". The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" +
       "<div>Assumes FDA Breakthrough status and a permanent (Category I) CPT code. Not checked.</div></div>" +
       '<div class="kpis">' +
@@ -519,15 +573,16 @@
       "</div>" +
       "<h3>What this means</h3><ul class=\"plain\">" +
         "<li>Insurers denied " + (c.denied_claims || 0) + " of " + (c.claim_count || 0) + " claims and paid " + (c.net_realization_pct || 0) + "% of the money billed.</li>" +
-        (issues.length ? issues.map((i) => "<li>" + esc(i) + "</li>").join("") : "<li>No problems found by the simple rules in this prototype.</li>") +
+        (issues.length ? issues.map((i) => "<li>" + esc(i) + "</li>").join("") : (noStatus.length ? "" : "<li>No problems found by the simple rules in this prototype.</li>")) +
+        noStatusNote +
         oddNote +
       "</ul>" +
       deniedTable +
       "<h3>What to do next</h3><ul class=\"plain\">" + next + "</ul>" +
       "<details><summary>More detail: hospital money check</summary><ul class=\"plain\">" +
         "<li>Procedure code: " + esc(cptText(p.cpt_pathway)) + ". A CPT code is the US code for the procedure done.</li>" +
-        "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device): up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This assumes FDA Breakthrough status, which is not checked here.</li>" +
-        "<li>Standard payment for the stay (DRG, the fixed Medicare amount for a type of stay) plus NTAP: " + usd(p.total_hospital_reimb_usd) + ". Left over after the device price: " + usd(p.hospital_headroom_usd) + ".</li>" +
+        "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device), rough estimate: up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This is a simple formula, not the official Medicare calculation. It assumes FDA Breakthrough status, which is not checked here.</li>" +
+        "<li>Standard payment for the stay (DRG, the fixed Medicare amount for a type of stay) plus the NTAP estimate: " + usd(p.total_hospital_reimb_usd) + ". Left over after the device price: " + usd(p.hospital_headroom_usd) + ".</li>" +
         "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify. This also assumes FDA Breakthrough status and is not checked" : "does not qualify on these inputs") + ".</li>" +
         "<li>Multi-country trial check: not built yet. It does not affect this result.</li>" +
       "</ul></details>" +
@@ -544,7 +599,7 @@
     $("dlStatus").textContent = "Preparing your file...";
     try {
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
-      if (r.status === 404) { $("dlStatus").textContent = "No check found for this account yet. Run step 2 first."; return; }
+      if (r.status === 404) { $("dlStatus").textContent = "No check is saved here yet. Press Check claims in step 2, then download."; return; }
       if (!r.ok) { $("dlStatus").textContent = "The download did not work (error " + r.status + "). Try again, or reload the page."; return; }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);

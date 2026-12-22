@@ -99,7 +99,7 @@
   <div class="hero">
     <span class="tag">Prototype · computer model only</span>
     <h1>Simulate a made-up group of brain-implant patients over time</h1>
-    <p class="lead">For BCI (brain-computer interface) research teams. Pick an implant type, and this tool estimates how many patients stay free of serious device problems and how well the signal holds up.</p>
+    <p class="lead">For BCI (brain-computer interface) research teams. Pick an implant type from the list. Each short name there is followed by a plain description, so you do not need to know the abbreviations. This tool estimates how many patients stay free of serious device problems and how well the signal holds up.</p>
     <p class="muted">"Arena" means you can run several implant types and compare them side by side in a table under your result.</p>
     <p class="muted">The numbers come from a simple model using rough averages we chose from published papers (sources not listed yet). They are not real patient data and not a clinical result. Nothing here has regulator review or approval.</p>
   </div>
@@ -198,7 +198,7 @@
       </div>
     </section>
 
-    <div class="notice"><h2 style="font-size:19px;">Please read: what these numbers are and are not</h2><p style="margin:0;">This is a prototype. It runs a fixed computer model (an <em>in-silico</em> model, meaning it runs only on a computer). The model uses rough averages from published papers, and the sources are not listed yet. It is not human trial data and has no FDA (US Food and Drug Administration) clearance. Results are planning guesses only.</p><p class="hint">This notice is our Truth-in-Evidence Charter.</p></div>
+    <div class="notice"><h2 style="font-size:19px;">Please read: what these numbers are and are not</h2><p style="margin:0;">This is a prototype. It runs a fixed computer model (an <em>in-silico</em> model, meaning it runs only on a computer). The model uses rough averages from published papers, and the sources are not listed yet. It is not human trial data and has no FDA (US Food and Drug Administration) clearance. Results are planning guesses only.</p><p class="hint">Truth-in-Evidence Charter: we aim to describe evidence honestly. The full charter is not published yet.</p></div>
   </main>
 </div>
 
@@ -245,14 +245,17 @@
     tok = d.token;
   }
 
-  function verdictText(s, m12) {
-    if (s.verdict === "COHORT_TWIN_SAFETY_CONFLICT") return "Safety concern: fewer than 85 in 100 patients stay free of a serious device problem at month " + m12 + ".";
-    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Signal warning: the brain signal fades to below 68% of its starting strength.";
+  function verdictText(s, m12, months) {
+    var endTxt = months > 12 ? " " + s.km_end_sae_free_pct + "% are still problem-free at month " + months + "." : "";
+    if (s.verdict === "COHORT_TWIN_SAFETY_CONFLICT") return "Safety concern: fewer than 85 in 100 patients stay free of a serious device problem at month " + m12 + "." + endTxt;
+    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Signal warning: the brain signal fades to below 68% of its starting strength." + endTxt;
+    if (months > 12 && Number(s.km_end_sae_free_pct) < 85) return "Steady at month 12, but fewer than 85 in 100 are still problem-free at month " + months + ": only " + s.km_end_sae_free_pct + "% are.";
+    if (months > 12) return "Done. Looks steady at month 12: most patients are problem-free and the signal holds up." + endTxt;
     return "Done. Looks steady: most patients stay problem-free and the signal holds up.";
   }
   function nextStep(s, d) {
     if (s.verdict === "COHORT_TWIN_SAFETY_CONFLICT") return "Try a different implant type, or check the model's side-effect averages with your clinical team before planning a study.";
-    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Plan for more frequent recalibration, or compare a type that loses less signal.";
+    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Plan for more frequent software re-tunings, or compare a type that loses less signal.";
     return "Try a longer follow-up (for example 36 months) to see if it still holds, or compare another implant type in the table below.";
   }
   function fmtPerf(mod, v) {
@@ -274,26 +277,33 @@
     var P = PERF[mod] || {unit: "model units", start: null, what: ""};
     var m12 = months < 12 ? months : 12;
     var safe = Number(s.km_12m_sae_free_pct) >= 85;
-    var startTxt = P.start == null ? "" : " It started at " + fmtPerf(mod, P.start) + ".";
+    var startTxt = P.start == null ? "" : (P.lines ? " The model's starting target was " + fmtPerf(mod, P.start).replace("eye-chart lines gained", "lines") + "." : " It started at " + fmtPerf(mod, P.start) + ".");
+    var endPct = Number(s.km_end_sae_free_pct);
+    var endLow = months > 12 && endPct < 85;
+    var shown = {};
+    Object.keys(d).forEach(function (k) { if (k !== "arena_champion") shown[k] = d[k]; });
     result.innerHTML =
-      '<p class="verdict">' + esc(verdictText(s, m12)) + '</p>' +
+      '<p class="verdict">' + esc(verdictText(s, m12, months)) + '</p>' +
       '<p class="caveat">Planning guess from a computer model, not patient data.</p>' +
       '<dl class="nums">' +
-        '<div><dt>Free of serious device problems at month ' + m12 + '</dt><dd>' + esc(s.km_12m_sae_free_pct) + '%</dd><p>Share of patients with no serious device problem by month ' + m12 + '.</p>' +
-          '<p class="hint">This number can change with follow-up length because of how the model spreads events.</p></div>' +
-        '<div><dt>Free of serious device problems at month ' + esc(months) + '</dt><dd>' + esc(s.km_end_sae_free_pct) + '%</dd><p>' + esc(s.sae_patients) + ' patients had a serious device problem during the period.</p></div>' +
+        (months > 12 ? '<div><dt>Free of serious device problems at month 12</dt><dd>' + esc(s.km_12m_sae_free_pct) + '%</dd><p>Share of patients with no serious device problem by month 12.</p>' +
+          '<p class="hint">The same implant can show a different month-12 number if you change the follow-up length. This is a known limit of the prototype.</p></div>' : '') +
+        '<div><dt>Free of serious device problems at month ' + esc(months) + '</dt><dd>' + esc(s.km_end_sae_free_pct) + '%</dd><p>' + esc(s.sae_patients) + (Number(s.sae_patients) === 1 ? ' patient' : ' patients') + ' had a serious device problem during the period.</p></div>' +
         '<div><dt>Signal quality kept</dt><dd>' + esc(s.snr_retention_pct) + '%</dd><p>How much of the starting signal quality is left at the end. Higher is better.</p></div>' +
         '<div><dt>Average performance at the end</dt><dd>' + fmtPerf(mod, s.end_mean_efficacy) + '</dd><p>' + esc(P.what) + esc(startTxt) + '</p></div>' +
         '<div><dt>Software re-tunings needed</dt><dd>' + esc(s.total_recalibrations) + '</dd><p>Times the software that reads brain signals had to be re-tuned, across all patients.</p></div>' +
-        '<div><dt>Scar-tissue build-up at the end</dt><dd>' + esc(s.end_mean_impedance_kohm) + ' kilo-ohms</dd><p>Electrical resistance at the sensor. It rises as scar tissue forms. Lower is better.</p></div>' +
+        '<div><dt>Electrical resistance at the sensor (rises as scar tissue forms)</dt><dd>' + esc(s.end_mean_impedance_kohm) + ' kilo-ohms</dd><p>Measured at the end of the period. Higher means more scarring. Lower is better. There is no pass mark for it, so compare this number between runs.</p></div>' +
       '</dl>' +
-      '<p><strong>Safe enough to keep planning?</strong> ' + (safe ? "Yes" : "No") +
-        '. Yes needs at least 85 in 100 patients free of serious device problems at month ' + m12 + '. This run: ' + esc(s.km_12m_sae_free_pct) + ' in 100.</p>' +
+      '<p><strong>Passes this prototype\'s safety check?</strong> ' + (safe ? (endLow ? "Yes at month 12, but with a warning" : "Yes") : "No") +
+        '. Yes needs at least 85 in 100 patients free of serious device problems at month ' + m12 + '. This run: ' + esc(s.km_12m_sae_free_pct) + ' in 100.' +
+        (months > 12 ? ' Month 12 is the only point this check looks at. At month ' + esc(months) + ', ' + esc(s.km_end_sae_free_pct) + ' in 100 are still problem-free.' +
+          (endLow ? ' That is under 85, so treat this Yes with care.' : '') : '') + ' A Yes here is not proof the implant is safe.</p>' +
+      '<p class="hint">85 in 100 and 68% are cut-offs we chose for this prototype. They are not a clinical or regulatory standard.</p>' +
       '<p><strong>What to do next:</strong> ' + esc(nextStep(s, d)) + '</p>' +
       '<p class="hint">Saved on the server as run ' + esc(d.project_id) + '. Viewing past runs is not built yet, so note your numbers or use the table below.</p>' +
       '<p class="hint">Record ID (a code to quote if you report a problem): <span style="word-break:break-all;font-family:ui-monospace,monospace;">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '</span></p>' +
-      '<details><summary>Show full technical output</summary><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
-    var res = s.verdict === "COHORT_TWIN_SAFETY_CONFLICT" ? "Safety concern" : (s.verdict === "COHORT_TWIN_DRIFT_WARNING" ? "Signal warning" : "Looks steady");
+      '<details><summary>Show full technical output</summary><p class="hint">"twin_ready" uses an older 80 in 100 cut-off. Go by the answer above, not this field. A leaderboard entry not related to your run is left out.</p><pre>' + esc(JSON.stringify(shown, null, 2)) + '</pre></details>';
+    var res = s.verdict === "COHORT_TWIN_SAFETY_CONFLICT" ? "Safety concern" : (s.verdict === "COHORT_TWIN_DRIFT_WARNING" ? "Signal warning" : (endLow ? "Steady at month 12, drops later" : "Looks steady"));
     runs.push({type: NAMES[mod] || mod, n: Number(document.getElementById("cohort").value), m: months, free: s.km_end_sae_free_pct, snr: s.snr_retention_pct, res: res});
     renderRuns();
     document.getElementById("res-h").focus();

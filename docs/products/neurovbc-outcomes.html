@@ -48,14 +48,13 @@
           <h1 id="vb-h" class="hk-board__head">NeuroVBC Outcomes: <em>a quick count of whether enough rehab goals were met.</em></h1>
         </div>
       </div>
-      <p class="hk-lede">VBC means value-based contract: the payer pays only when patients reach agreed goals. This tool is for device makers with such a contract (a guess; not yet decided). Paste patient milestone checks and see whether at least 85% passed.</p>
+      <p class="hk-lede">VBC means value-based contract: the payer pays only when patients reach agreed goals. Rehab here means recovery care after a brain or nerve injury. This tool is for device makers with such a contract (a guess; not yet decided). Paste patient milestone checks and see whether at least 85% passed.</p>
       <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
-      <p>NeuroForge OS is the group of software prototypes that built it. Sense.Silicon is the guide that describes it.</p>
+      <p>NeuroForge OS is the project that built this and other software prototypes. Sense.Silicon is the guide that describes it.</p>
       <div class="hk-panel__acts">
         <a class="hk-btn" href="../explore.html">Go to the Explore page</a>
       </div>
       <p>Want to try it? There is no way to ask for a pilot yet. The test server is not open to visitors yet, and test accounts are not handed out.</p>
-      <p>Rehab here means recovery care after a brain or nerve injury.</p>
     </section>
 
     <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
@@ -63,7 +62,7 @@
         <h2 id="pb-h" class="hk-panel__sub">The problem, as a device team might say it <span>· our guess, not an interview</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>"We get paid only if enough patients reach their goals."</b><span>The payer checks milestones, such as progress after 12 months, before it pays.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>"We get paid only if enough patients reach their goals."</b><span>For example, a payer might check progress after 12 months before it pays.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>"We still count the results in a spreadsheet."</b><span>Counting by hand is slow, and one slip can change the answer.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>"We need to show the same count again later."</b><span>A payer or auditor may ask to see the same result again.</span></div></li>
       </ol>
@@ -74,9 +73,9 @@
         <h2 id="how-h" class="hk-panel__sub">How NeuroVBC Outcomes works, in three steps <span>· built as a prototype</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Add the milestone records</b><span>Paste a table as CSV (comma-separated values) or load a file. It needs a column called status, with one milestone check per row.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Check against the 85% rate</b><span>A row fails only if its status is fail, error, rejected or denied. Any other status counts as passed, even a blank one. A status spelled differently, such as failed or pending, counts as a pass.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and save the result</b><span>It shows whether the batch meets the rate. Download a PDF report and a ZIP bundle of the latest result.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Add the milestone records</b><span>Paste a table as CSV (comma-separated values) or load a file. It needs a column called status, with one milestone check per row. If that column is missing, every row counts as passed and no error shows. A file over 10 MB is refused with an error.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Check against the 85% rate</b><span>A row fails only if its status is fail, error, rejected or denied. Capital letters do not matter, so FAIL also fails. Any other status passes, even a blank one or a different spelling such as failed.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and save the result</b><span>It shows whether the batch meets the rate. In the prototype, the builders can download a PDF report and a ZIP bundle of the latest result.</span></div></li>
       </ol>
       <p>85% is a fixed example written into the code, not taken from a real contract.</p>
       <p>Each saved result gets a fingerprint, a SHA-256 code. If you keep the code, you can later check that a saved result still matches it. It does not prove who made the result or when, and it is not a legal signature.</p>
@@ -91,7 +90,7 @@
       <dl class="hk-counts" aria-label="The fixed rules in the prototype">
         <div><dt>Pass rate floor</dt><dd><b class="hk-fig">85%</b><span>at least 85 of every 100 rows must pass</span></dd></div>
         <div><dt>Status words that fail</dt><dd><b class="hk-fig">4</b><span>fail, error, rejected and denied</span></dd></div>
-        <div><dt>Largest file</dt><dd><b class="hk-fig">10 MB</b><span>megabytes of records in one check</span></dd></div>
+        <div><dt>Largest file</dt><dd><b class="hk-fig">10 MB</b><span>the largest file one check accepts</span></dd></div>
       </dl>
       <p>These are the rules written into the prototype's code. The 85% floor is an example, not from a real contract. Changing it is not built yet.</p>
     </section>
@@ -104,6 +103,7 @@
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>It only counts rows</b><span>It counts passed and failed rows in a file. It does not judge whether a patient really improved.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It does not confirm outcomes: a clinician must</b><span>The count is only as good as the records. A clinician must confirm each patient outcome.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>It does not settle payment</b><span>The payer and provider still settle payment under their own contract.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A missing status column passes every row</b><span>If the file has no column called status, every row counts as passed and no error shows. A team should check the column name first.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank rows count as passed</b><span>A missing status is treated as a pass. A team should check its file for gaps first.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Other spellings count as passed</b><span>A status spelled differently, such as failed or pending, counts as a pass. So does "no".</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Real contracts and payers</b><span>Not tested with any. Whether a payer would accept this count is not known yet.</span></div></li>
@@ -122,7 +122,7 @@
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Workspaces</b><span>A shared demo workspace, or a test account that keeps a team's results apart. Neither is open to visitors yet.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Paying, a floor other than 85%, real patient data, and any role in settling payments.</span></div></li>
       </ol>
-      <p><span class="hk-pill">Teaching picture</span> Planned prices: $899 a month for up to 10 people, or $3,199 for up to 50. Example prices only, not live; nobody can buy this.</p>
+      <p>Example prices, not live: $899 a month for up to 10 people, or $3,199 a month for up to 50. The builders set these as placeholders. They are not tested with any buyer, and nobody can buy this.</p>
     </section>
   </div>
 
@@ -133,7 +133,7 @@
       </div>
       <h2 id="st-h" class="hk-panel__title">A prototype <em>not open to visitors yet.</em></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Working software, checked by its builders only.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Runs on the builders' test server. Only the builders have tried it, and no test results are published.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No. The builders do not believe it is a medical device, but no regulator has been asked.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Can you buy it?</b><span>No. Paying is not built. Nobody can buy this today.</span></div></li>
@@ -147,7 +147,7 @@
     <section id="labels" class="hk-panel" aria-labelledby="ev-h">
       <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· one label on this page</span></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales. Used on the drawing and the example prices.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Teaching picture</b><span>a drawing, not a real result. Used on the drawing of a batch's path.</span></div></li>
       </ol>
       <p>The 85%, 4 and 10 MB figures are rules read from the prototype's code.</p>
     </section>
@@ -155,7 +155,7 @@
     <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
       <h2 id="oq-h" class="hk-panel__sub">Open questions for the builders <span>· not decided yet</span></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should blank rows pass?</b><span>Today a missing status counts as a pass. Should it count as a fail, or stop the check?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should blank rows, or a file with no status column, pass?</b><span>Today both count as passes. Should they count as fails, or stop the check?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who sets the floor?</b><span>Contracts may use rates other than 85%. Should each team set its own?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which buyer first?</b><span>Device makers, payers, or care networks? Each would need different reports.</span></div></li>
       </ol>

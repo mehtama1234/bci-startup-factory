@@ -53,10 +53,10 @@ def check_path():
     S.cyl("z", (17.4, 2.0), 1.1, z0, z0 + 1.6, key=7, rings=((.7, "ln-fill"),))
 
     S.callout((1.2, 2.0, z0 + 1.4), -40, -70, "A", "Live device or scan feed", "not built; you type the numbers", state="notrun", side="above")
-    S.callout((4.4, .6, z0 + .4), -60, 60, "B", "Form", "three numbers you type, two fixed examples", side="below")
+    S.callout((4.4, .6, z0 + .4), -60, 60, "B", "Form", "three numbers you type; bubble dose and closing time fixed", side="below")
     S.callout((9.2, 2.0, z0 + 1.9), 30, -80, "C", "Rule checks", "compare each number with a fixed limit", state="focus", side="above")
     S.callout((12.6, .8, z0 + .45), -10, 80, "D", "Result", "within limits or outside limits", side="below")
-    S.callout((17.4, 2.0, z0 + 1.6), 40, -60, "E", "Saved record", "with a receipt code; keep a copy", side="right")
+    S.callout((17.4, 2.0, z0 + 1.6), 40, -60, "E", "Saved record", "receipt code shown once; copy it yourself", side="right")
     return S
 
 

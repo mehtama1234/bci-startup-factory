@@ -106,7 +106,7 @@
 </header>
 
 <main id="top">
-  <p class="eyebrow">NeuroForge studio · prototype, not tested in a real trial</p>
+  <p class="eyebrow">Made by NeuroForge, a small startup studio · prototype, not tested in a real trial</p>
   <h1>NeuroTrial Ops</h1>
   <p class="lead">For clinical operations teams running brain-implant trials: check a screening list, see a rough enrollment forecast, and download a summary report. This is an untested prototype.</p>
   <p class="warn"><strong>Please use made-up data only.</strong> Do not upload real patient records. The demo workspace is shared with other visitors, so others could see your runs.</p>
@@ -131,12 +131,12 @@
           <label class="choice"><input type="radio" name="src" value="file" /> <span>My own CSV file (a spreadsheet saved as comma-separated text)</span></label>
         </fieldset>
         <div id="fileBox" hidden>
-          <label for="cohortFile">CSV file <span class="hint">Up to 2 MB. Needs a header row. Columns used: <code>site_id</code>, <code>arm</code> (treatment group), <code>eligible</code> (yes or no). Other columns are ignored.</span></label>
+          <label for="cohortFile">CSV file <span class="hint">Up to 2 MB. The first row must have the column names <code>site_id</code>, <code>arm</code> (treatment group) and <code>eligible</code> (yes or no). Other columns are ignored. Download the example file to copy the layout.</span></label>
           <input id="cohortFile" type="file" accept=".csv,text/csv" aria-describedby="cohortFile-err" />
           <p class="err" id="cohortFile-err" aria-live="polite"></p>
-          <p class="hint">If there is no <code>eligible</code> column, every row counts as eligible.</p>
+          <p class="hint">If there is no <code>eligible</code> column, every row counts as eligible. Blank <code>eligible</code> cells count as yes. Values other than yes, true, 1, y, pass or eligible count as no. If <code>site_id</code> or <code>arm</code> is missing, all rows count as one hospital or one group.</p>
         </div>
-        <button type="button" class="btn" id="sampleDl">Download the chosen example as CSV</button>
+        <button type="button" class="btn" id="sampleDl">Download an example file to see the format</button>
       </li>
       <li>
         <h3>Run the check</h3>
@@ -169,15 +169,15 @@
           <div><label for="p_target">People to enroll <span class="hint">Whole number, 5 to 500</span></label><input id="p_target" type="number" min="5" max="500" step="1" value="40" aria-describedby="p_target-err" /><p class="err" id="p_target-err" aria-live="polite"></p></div>
           <div><label for="p_sites">Hospitals (sites) <span class="hint">Whole number, 1 to 60</span></label><input id="p_sites" type="number" min="1" max="60" step="1" value="8" aria-describedby="p_sites-err" /><p class="err" id="p_sites-err" aria-live="polite"></p></div>
           <div><label for="p_lpi">Target month for last person enrolled <span class="hint">Months from start, 1 to 48</span></label><input id="p_lpi" type="number" min="1" max="48" step="1" value="18" aria-describedby="p_lpi-err" /><p class="err" id="p_lpi-err" aria-live="polite"></p></div>
-          <div><label for="p_reg">Days from first person enrolled to registry listing <span class="hint">Days, 0 to 365. Model limit: 21</span></label><input id="p_reg" type="number" min="0" max="365" step="1" value="7" aria-describedby="p_reg-err" /><p class="err" id="p_reg-err" aria-live="polite"></p></div>
-          <div><label for="p_fk">Reading level of the plain-language summary <span class="hint">US school grade, 1 to 20. Model limit: 9</span></label><input id="p_fk" type="number" min="1" max="20" step="0.1" value="7.8" aria-describedby="p_fk-err" /><p class="err" id="p_fk-err" aria-live="polite"></p></div>
+          <div><label for="p_reg">Days from first person enrolled to registry listing <span class="hint">Days, 0 to 365. This check passes at 21 days or fewer.</span></label><input id="p_reg" type="number" min="0" max="365" step="1" value="7" aria-describedby="p_reg-err" /><p class="err" id="p_reg-err" aria-live="polite"></p></div>
+          <div><label for="p_fk">Reading level of the plain-language summary <span class="hint">US school grade, 1 to 20. This check passes at grade 9 or lower.</span></label><input id="p_fk" type="number" min="1" max="20" step="0.1" value="7.8" aria-describedby="p_fk-err" /><p class="err" id="p_fk-err" aria-live="polite"></p></div>
         </div>
         <h3 class="subhead">After the device is sold (optional)</h3>
         <p class="hint" style="margin:0 0 4px;">These apply once the device is on sale, not to trial planning. Keep the example values if you are not there yet.</p>
         <div class="form-grid">
           <div><label for="p_comm">Patients in the after-sale follow-up registry <span class="hint">People, 0 to 100000</span></label><input id="p_comm" type="number" min="0" max="100000" step="1" value="240" aria-describedby="p_comm-err" /><p class="err" id="p_comm-err" aria-live="polite"></p></div>
-          <div><label for="p_ret">Patients still followed after 5 years <span class="hint">Percent, 0 to 100. Model limit: at least 85</span></label><input id="p_ret" type="number" min="0" max="100" step="0.1" value="89.5" aria-describedby="p_ret-err" /><p class="err" id="p_ret-err" aria-live="polite"></p></div>
-          <div><label for="p_exp">Implants still in place after 5 years <span class="hint">Percent, 0 to 100. Model limit: at least 90</span></label><input id="p_exp" type="number" min="0" max="100" step="0.1" value="94.2" aria-describedby="p_exp-err" /><p class="err" id="p_exp-err" aria-live="polite"></p></div>
+          <div><label for="p_ret">Patients still followed after 5 years <span class="hint">Percent, 0 to 100. This check passes at 85% or more.</span></label><input id="p_ret" type="number" min="0" max="100" step="0.1" value="89.5" aria-describedby="p_ret-err" /><p class="err" id="p_ret-err" aria-live="polite"></p></div>
+          <div><label for="p_exp">Implants still in place after 5 years <span class="hint">Percent, 0 to 100. This check passes at 90% or more.</span></label><input id="p_exp" type="number" min="0" max="100" step="0.1" value="94.2" aria-describedby="p_exp-err" /><p class="err" id="p_exp-err" aria-live="polite"></p></div>
         </div>
         <p class="hint">Uses the trial name from step 1.</p>
         <button type="submit" class="btn btn-primary" id="planBtn">Run the plan</button>
@@ -199,7 +199,7 @@
         </fieldset>
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="auth-err" />
-        <label for="pwd">Password <span class="hint" id="pwd-hint">At least 8 characters</span></label>
+        <label for="pwd">Password <span class="hint" id="pwd-hint">At least 8 characters. There is no password reset yet, so write your password down.</span></label>
         <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwd-hint auth-err" />
         <p class="err" id="auth-err" aria-live="polite"></p>
         <button type="submit" class="btn" id="authBtn">Sign in</button>
@@ -212,12 +212,12 @@
     <h2 id="plans-h">Plans</h2>
     <p><strong>Example prices, not live.</strong> Payments are not built yet, and nobody can buy this today.</p>
     <div class="plans">
-      <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · 10 seats</p><ul><li>Screening list checks</li><li>Registry listing check</li><li>PDF and ZIP downloads</li></ul></div>
-      <div class="plan"><h3>Multi-Center Enterprise</h3><p>$2,999 a month (example price, not live) · 50 seats</p><ul><li>Everything in Pro</li><li>Private database: planned, not built yet</li><li>Signed audit records: planned, not built yet</li></ul></div>
+      <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · 10 seats (team accounts: planned, not built yet)</p><ul><li>Screening list checks</li><li>Registry listing check (uses your planning numbers, not your file)</li><li>PDF and ZIP downloads</li></ul></div>
+      <div class="plan"><h3>Multi-Center Enterprise</h3><p>$2,999 a month (example price, not live) · 50 seats (team accounts: planned, not built yet)</p><ul><li>Everything in Pro</li><li>Private database: planned, not built yet</li><li>Signed audit records: planned, not built yet</li></ul></div>
     </div>
   </section>
 
-  <p class="notice"><strong>Truth-in-Evidence Charter:</strong> This prototype runs computer models only (in silico). It does not replace ethics board (IRB) approval, a safety board (DSMB) charter, or FDA permission to test a device (an IDE). Results have not been checked against real trials.</p>
+  <section class="notice" aria-labelledby="not-h"><h2 id="not-h" style="font-size:18px;">What this prototype is not</h2><p style="margin:4px 0 0;">This prototype runs computer models only. It does not replace ethics board (IRB) approval, a safety board (DSMB) charter, or FDA permission to test a device (an IDE). Results have not been checked against real trials.</p><p class="muted" style="margin:6px 0 0;font-size:15px;">This note follows our Truth-in-Evidence Charter, our own rules for honest claims.</p></section>
 </main>
 <footer class="site-foot no-print" aria-label="More">
   <a href="#plans">Plans (example prices, not live)</a>
@@ -229,16 +229,14 @@
   let tok = "";
   let lastResult = null;
   let lastSource = "sample";
+  let lastCols = null;
   let signedInEmail = "";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-  // One shared base for every call, so the page works at the root and under /p/<slug>/.
-  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-  const api = (path) => BASE + path;
 
   const ERRORS = {
     provide_cohort_csv: "The file was empty. Choose a CSV file with a header row and at least one person.",
-    unauthorized: "Your session ended. Reload the page and try again.",
+    unauthorized: "Your session ended. Reload the page, then sign in again if you were using a private workspace.",
     invalid_credentials: "That email and password do not match. Check them, or create an account.",
     email_already_registered: "That email already has an account. Choose \"Sign in to my account\" instead.",
     invalid_email: "Enter a full email address, like name@example.com.",
@@ -353,6 +351,18 @@
     }
     return lines.join("\n");
   }
+  function csvColumns(text) {
+    const first = (String(text).replace(/^\uFEFF/, "").split(/\r?\n/).find((l) => l.trim()) || "");
+    const semi = first.indexOf(",") < 0 && (first.indexOf(";") >= 0 || first.indexOf("\t") >= 0);
+    const names = first.split(",").map((x) => x.trim().replace(/^"|"$/g, "").trim()).filter((x) => x);
+    const low = names.map((x) => x.toLowerCase());
+    return {
+      names, semi,
+      eligible: low.indexOf("eligible") >= 0 || low.indexOf("included") >= 0,
+      site: low.indexOf("site_id") >= 0 || low.indexOf("site") >= 0,
+      arm: low.indexOf("arm") >= 0 || low.indexOf("implant_arm") >= 0
+    };
+  }
   function prettyArm(k) {
     return String(k).replace(/_/g, " ").replace(/\bSOC\b/g, "(standard care)").replace(/\s+/g, " ").trim();
   }
@@ -384,6 +394,7 @@
       csv = sampleCsv(src === "sample_bad");
       if (src === "sample_bad") filename = "example_cohort_with_problems.csv";
     }
+    lastCols = src === "file" ? csvColumns(csv) : null;
     await postAndShow("cohort", {filename, trial_name: name, cohort_csv: csv}, $("runBtn"), $("runStatus"), "Checking your list...", src);
   }
   async function postAndShow(kind, body, btn, statusEl, loadingMsg, source) {
@@ -417,24 +428,36 @@
     const next = [];
     let h = '<div class="checks">';
 
+    const cols = fileRun ? lastCols : null;
+    const colProblem = !!(cols && (cols.semi || !cols.eligible));
     if (c) {
+      let colHtml = "";
+      if (cols) {
+        const shown = cols.names.slice(0, 12).map((x) => esc(x)).join(", ") + (cols.names.length > 12 ? ", and " + (cols.names.length - 12) + " more" : "");
+        colHtml = '<p><strong>Columns found:</strong> ' + (shown || "none") + '.</p>';
+        if (cols.semi) colHtml += '<p><strong>What to do:</strong> your file seems to use semicolons, not commas, between columns. So no column could be read, and every row was counted as qualified. Save it as "CSV (comma separated)" and run the check again.</p>';
+        else if (!cols.eligible) colHtml += '<p><strong>What to do:</strong> no <code>eligible</code> column was found, so every row was counted as qualified. Rename the column that says who qualified to <code>eligible</code>, then run the check again.</p>';
+        else if (!cols.site || !cols.arm) colHtml += '<p class="muted">' + (!cols.site ? 'No <code>site_id</code> column was found, so all rows count as one hospital. ' : '') + (!cols.arm ? 'No <code>arm</code> column was found, so all rows count as one group.' : '') + '</p>';
+      }
       const arms = Object.entries(c.arm_counts || {}).map(([k, v]) => esc(prettyArm(k)) + ": " + v).join(", ") || "none";
-      h += card(c.passed, "1. Screening list",
+      const screenOk = c.passed && !colProblem;
+      h += card(screenOk, "1. Screening list", colHtml +
         '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not (the screen-fail rate). The limit this prototype uses is 45%.</p>' +
         '<ul><li>Hospitals with at least one qualified person: ' + c.active_sites + '</li><li>Qualified people by treatment group: ' + arms + '</li></ul>' +
-        (c.passed ? '' : '<p><strong>What to do:</strong> ' + (c.eligible_subjects === 0 ? 'No one qualified. Check the <code>eligible</code> column uses yes/no or true/false.' : 'Too many people did not qualify. Review your entry rules or how sites pick people to screen.') + '</p>'));
-      if (!c.passed) next.push("Screening list");
+        (c.passed || colProblem ? '' : '<p><strong>What to do:</strong> ' + (c.eligible_subjects === 0 ? 'No one qualified. Check the <code>eligible</code> column uses yes/no or true/false.' : 'Too many people did not qualify. Review your entry rules or how sites pick people to screen.') + '</p>'));
+      if (!screenOk) next.push("Screening list");
     }
     const n = c ? 2 : 1;
     let assume;
     if (c) {
-      assume = '<p>This forecast ignores your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%) and uses ' + e.screen_failure_rate_pct + '%. It assumes 1.6 people are screened per hospital each month.</p>' +
+      assume = '<p>This forecast does not use your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%). It uses a cautious default of ' + e.screen_failure_rate_pct + '%, so the forecast leans late, not early.</p>' +
+        '<p>That default is higher than the 45% limit in check 1 on purpose. Check 1 asks if your list is healthy. The forecast plans for a harder case. It assumes 1.6 people are screened per hospital each month.</p>' +
         '<p><strong>The forecast uses at least 6 hospitals and 20 people.</strong> Your list had ' + c.active_sites + ' hospitals and ' + c.eligible_subjects + ' qualified people, so it uses ' + e.clinical_sites + ' hospitals and ' + e.target_enrollment + ' people.</p>';
     } else {
-      assume = '<p class="muted">Assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify, and 1.6 people are screened per hospital each month.</p>';
+      assume = '<p class="muted">Assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify. This is a cautious default, so the forecast leans late. It also assumes 1.6 people are screened per hospital each month.</p>';
     }
     h += card(e.passed, n + ". Enrollment forecast",
-      '<p>With ' + e.clinical_sites + ' hospitals, the model expects the last of ' + e.target_enrollment + ' people to join by <strong>month ' + e.projected_lpi_month + '</strong>. The target is month ' + e.target_lpi_months + '.</p>' +
+      '<p>With ' + e.clinical_sites + ' hospitals, the model expects the last of ' + e.target_enrollment + ' people to join by <strong>month ' + e.projected_lpi_month + '</strong>. The target is month ' + e.target_lpi_months + '.</p>' + (c ? '<p class="muted">Month ' + e.target_lpi_months + ' is a fixed example target. To use your own, use the section "Plan a trial without a file".</p>' : '') +
       '<p>You would need to screen about ' + e.total_patients_to_screen + ' people.</p>' +
       (e.passed ? '' : '<p><strong>What to do:</strong> the forecast is ' + e.months_slip + ' months late. Add hospitals or allow more time.</p>') +
       assume +
@@ -469,10 +492,10 @@
     const counted = fileRun ? 2 : (c ? 4 : 3);
     const ok = next.length === 0;
     const heading = ok
-      ? (fileRun ? "Both checks on your file are within the limits this prototype uses." : "All " + counted + " checks are within the limits this prototype uses.")
-      : "On hold: " + next.length + " of " + counted + (next.length === 1 ? " checks needs attention." : " checks need attention.");
+      ? (fileRun ? "Both checks on your file are within the limits this prototype uses." : (c ? "All 4 checks are within limits (2 use fixed example answers)." : "All " + counted + " checks are within the limits this prototype uses."))
+      : "Needs attention: " + next.length + " of " + counted + " checks are outside the limits this prototype uses.";
     const nextHtml = ok
-      ? '<p><strong>Next steps:</strong></p><ul><li>Download the PDF report below and share it with your trial manager.</li><li>Confirm the 21-day registry listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
+      ? '<p><strong>Next steps:</strong></p><ul><li>' + (signedInEmail ? 'Download the PDF report below and share it with your trial manager.' : 'Download the PDF report below and share it with your trial manager. Sign in first if you want to be sure the file is your run.') + '</li><li>Confirm the 21-day registry listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
       : '<p><strong>Next step:</strong> read the "What to do" notes in ' + next.join(", ") + '. Fix them, then run the check again.</p>';
     const verdict = '<div class="verdict' + (ok ? "" : " hold") + '"><h3>' + heading + '</h3>' + nextHtml + '</div>';
 

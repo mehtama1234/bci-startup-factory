@@ -2,6 +2,7 @@
 
 This is our own untested idea. VagusPulse Bio is a working name we made up. It has not been tested in people.
 No regulator has allowed it for sale. There are no customers, sales, partners or measured results.
+There is nothing to buy, trial or order yet. The first planned step, in months 0 to 3, is bench work, interviews and a patent search.
 
 Every figure carries one evidence label:
 
@@ -14,8 +15,8 @@ that mention it, `docs/memos/vaguspulse-bio.html` and `docs/decks/vaguspulse-bio
 
 ## 1. What it is, in one line
 
-A small neck implant that pulses the vagus nerve to calm inflammation, setting each dose from the nerve's own reply,
-with a separate heart-rate check that stops the pulses.
+A planned neck implant that would pulse the vagus nerve, aiming to calm inflammation. It would set each dose from the
+nerve's own reply, with a separate heart-rate check that would stop the pulses.
 
 ## 2. Who it is for, and the problem
 
@@ -23,8 +24,8 @@ with a separate heart-rate check that stops the pulses.
   attacks the gut) may come later; it is out of the first version.
 - **Clinicians:** joint doctors (rheumatologists), gut doctors, and the neck or nerve surgeons who would place the
   implant.
-- **Buyers:** specialist arthritis and bowel centres, health plans, and employers who pay their staff's health costs
-  directly.
+- **Buyers:** specialist arthritis centres first (bowel centres only if Crohn's is added later), health plans, and
+  employers who pay their staff's health costs directly.
 
 **The problem.** Many patients take biologic drugs, made from living cells. Our notes give an example cost of over
 $60,000 a year per patient (Teaching picture). These drugs weaken the immune system. For many patients they stop
@@ -35,14 +36,15 @@ voice or a dangerously slow heart. The dose must stay inside a narrow window.
 
 ## 3. The product
 
-- **Nerve cuff.** A soft sleeve around the vagus nerve in the neck. It sends each pulse and records the nerve's reply.
+- **Nerve cuff.** A soft sleeve around the vagus nerve in the neck. It would send each pulse and record the nerve's reply.
 - **Reply-guided dosing.** The nerve's combined electrical reply to a pulse is called an ECAP (evoked compound action
-  potential). The implant adjusts each dose so the reply stays inside the window the doctor set.
-- **Small implant.** A sealed metal case under the skin. It makes and times the pulses.
-- **Heart-rate watchdog.** A separate check, apart from the dosing software, that stops all pulses if the heart slows
+  potential). The implant would adjust each dose so the reply stays inside the window the doctor set.
+- **Small implant.** A sealed metal case under the skin. It would make and time the pulses. Where it would sit is
+  not decided yet.
+- **Heart-rate watchdog.** A separate check, apart from the dosing software, that would stop all pulses if the heart slows
   below a safe line.
-- **Clinician tablet.** Sets the dose window and shows each patient's history.
-- **Patient app and tracking service.** A short daily symptom check and a dose record for the clinic.
+- **Clinician tablet.** It would set the dose window and show each patient's history.
+- **Patient app and tracking service.** It would give a short daily symptom check and a dose record for the clinic.
 - **Power.** Battery or outside charging: not known yet.
 
 How it is used: a surgeon places the cuff and implant in a short operation in the neck, not on the skull. A doctor
@@ -70,7 +72,7 @@ Three rules shape every screen:
 | From | To | What would be handed over | How the screen would show it |
 |---|---|---|---|
 | Surgeon | Joint doctor | A placed cuff that gave a clear nerve reply, and a watchdog that would have passed its test in theatre | A signed operation summary would appear in the doctor's clinic list |
-| Joint doctor | Patient | A chosen dose window, switched on | The patient's app would move from "Waiting for your clinic" to "Your implant is on" |
+| Joint doctor | Patient | A chosen dose window, switched on | The tracking service would tell the app over the internet, before pairing. The app would move from "Waiting for your clinic" to "Your implant is on" |
 | Patient | Joint doctor | Daily symptom answers | Answers and gaps would appear on the patient's history |
 | Implant | Clinic on duty | A watchdog stop, as soon as the phone relays it | An urgent phone call to the clinic (see 4.5, "Urgent: watchdog stop") |
 | Implant | Joint doctor | Every paused dose | The patient would move up the clinic list |
@@ -87,13 +89,14 @@ The emergency card on the lock screen says what to do: "Show this card and call 
 | 1. Is this for me? | Who it may suit, and that it is not proven. The risks of the operation: infection, bleeding, a neck scar, harm to nearby nerves. Known side effects of nerve pulses: a hoarse voice, a cough, a slow heart | Book a clinic talk |
 | 2. Before the operation | What happens on the day, what to bring, who to phone with questions | Confirm the date |
 | 3. Waiting for your clinic | "Your implant is placed. It stays off until your doctor sets it up." | Nothing to do; the screen says so |
-| 4. Pair the app | "Pair means link your phone to your own implant. Hold the phone flat against your neck, over the implant." Then the implant's name: "VP-XXXX. This matches the name on your clinic letter and emergency card." Shown only once the clinic has switched it on | Press "This is my implant" |
+| 4. Pair the app | "Pair means link your phone to your own implant. Hold the phone flat over your implant, where your clinic showed you." Then the implant's name: "VP-XXXX. This matches the name on your clinic letter and emergency card." Shown only after the tracking service tells the app, over the internet, that the clinic has switched the implant on | Press "This is my implant". If the name does not match the clinic letter, "This is not my implant" leads to: "Ask your clinic for help." |
 | 5. Your implant is on | What a normal day looks like, the three daily questions, and what "dose window" and "watchdog" mean | Press "Show me today" |
 | 6. Emergency card | The exact card words (below), on screen and on a wallet card | Save the card to the phone's lock screen |
 
 **Emergency card words:** "I have a vagus nerve implant in my neck. Implant VP-XXXX. Call [clinic number]. Ask my clinic before any MRI scan. If I have fainted, call 911 (999 in the UK)."
 
 Step 4: how close the phone must be is not known yet. Our design guess is a few centimetres, so the screen shows the gesture as a picture.
+If pairing fails after switch-on, the screen says: "Your implant is on and works without the phone. Try again, or call your clinic."
 Step 6 is for ambulance and hospital staff. How staff would switch the implant off in an emergency is not known yet.
 What MRI scanners and airport scanners would do to the implant is not known yet (see 4.10).
 
@@ -102,9 +105,9 @@ What MRI scanners and airport scanners would do to the implant is not known yet 
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Today | Whether today's doses ran, in words and a tick shape | Press "Answer today's questions" |
-| 2. Three questions | Joint pain, stiffness, tiredness, each 0 to 10 with large buttons. 0 is best and 10 is worst: "0 No pain" to "10 Worst pain you can imagine"; "0 No stiffness" to "10 Cannot move"; "0 Not tired" to "10 Too tired to do anything". A spoken answer is read back: "You said 7. Is that right?" with "Yes" and "No" buttons | Send the answers |
+| 2. Three questions | Joint pain, stiffness, tiredness, each 0 to 10 with large buttons. 0 is best and 10 is worst: "0 No pain" to "10 Worst pain you can imagine"; "0 No stiffness" to "10 Cannot move"; "0 Not tired" to "10 Too tired to do anything". A spoken answer is read back: "You said 7. Is that right?" with "Yes" and "No" buttons. No: the screen shows the 0 to 10 buttons again for that question | Send the answers |
 | 3. Done | "Thank you. Your clinic will see this." | Close the app |
-| Today, after a stop | "Your doses are stopped until your doctor checks. Your clinic will phone you. If you feel faint, call emergency services." The clinic's number is shown in large type | Press "Call my clinic" |
+| Today, after a stop | "Your doses are stopped until your doctor checks. Call your clinic now on [number]. If you feel faint, call emergency services." Only once the tracking service confirms it got the stop does this change to "Your clinic will phone you." The clinic's number is shown in large type | Press "Call my clinic" |
 | When needed: side effect | Common side effects, such as a hoarse voice or a cough, and the clinic's number. "At night and at weekends this number goes to the on-call doctor. If you feel faint, call emergency services." | Press "Call my clinic" |
 | When needed: I want it off or out | "Call your clinic. Your doctor can switch the implant off at a clinic visit. Taking it out needs another neck operation. Your doctor will talk it through with you." | Press "Call my clinic" |
 
@@ -128,7 +131,7 @@ The surgeon is scrubbed and cannot touch a tablet. A theatre nurse holds it and 
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Strength test | Nerve replies at rising pulse strengths, run one at a time while the patient is in the room | Mark the first strength that causes a hoarse voice or cough |
-| 2. Set the window | The suggested dose window, kept below the voice limit from step 1. The heart limit is a fixed line: pulses stop below 45 beats a minute (Our calculation, not yet checked) | Choose the window |
+| 2. Set the window | The suggested dose window, kept below the voice limit from step 1. The heart limit is a fixed line: pulses stop below 45 beats a minute (a line in our notes; its basis is not recorded) | Choose the window |
 | 3. Switch on | A plain summary of the window, read back in words | Press "Switch on" |
 
 **Urgent: watchdog stop**
@@ -163,12 +166,15 @@ Only a doctor can switch pulses back on after a watchdog stop, and only after th
 
 | What happened | Exact words on screen | Safe fallback |
 |---|---|---|
-| Heart slowed, phone near | "Dose stopped: your heart rate fell below the safe heart rate. Your clinic has been told. If you feel faint, call emergency services." | Pulses stay off until a doctor checks. The patient cannot switch them back on. |
+| Heart slowed, phone near and online | "Dose stopped: your heart slowed too much. Your clinic has been told. If you feel faint, call emergency services." "Has been told" shows only once the tracking service confirms it received the stop | Pulses stay off until a doctor checks. The patient cannot switch them back on. |
+| Heart slowed, phone near the implant but offline | "Dose stopped: your heart slowed too much. Your phone cannot reach your clinic. Call your clinic now on [number]. If you feel faint, call emergency services." | Pulses stay off until a doctor checks. The phone sends the stop to the clinic as soon as it is online. |
 | Heart slowed while the phone was away | "Dose stopped while your phone was not near. Your clinic will be told as soon as your phone connects. If you feel faint, call emergency services." | The implant stops pulses on its own and stores the stop. The phone relays it on the next link. |
 | No clear nerve reply | "Dose paused: the implant could not read the nerve's reply. It will try again in one hour." | No dose is given on a guess. The history shows a hatched gap, never a zero. |
 | Paused all day | "Today's doses did not run. Your clinic has been told. You do not need to do anything." | The patient moves up the clinic list. |
-| App cannot reach the implant | "No link to your implant. Your implant still works without the phone. Hold the phone against your neck and try again." | The implant keeps the doctor's window. The watchdog still works. |
+| App cannot reach the implant | "No link to your implant. Your implant still works without the phone. Hold the phone over your implant and try again." | The implant keeps the doctor's window. The watchdog still works. |
+| Pairing fails after switch-on | "Your implant is on and works without the phone. Try again, or call your clinic." | The implant keeps the doctor's window. The watchdog still works. |
 | Wrong implant nearby | "This is not your implant. Ask your clinic for help." | The app will not pair. Nothing on the implant changes. |
+| Answers could not be sent | "Your answers are saved on this phone and will send when you are online. You do not need to answer again." | Answers are kept on the phone, never lost or shown as a gap. |
 | Symptom check missed | "No answers today. You can answer tomorrow." | The clinic sees a gap, not a guessed score. |
 | Clinic has not heard from the implant | "Last heard from: 3 days ago" on the doctor's list | Shown as unknown, never as fine. |
 | Doctor picks too strong a window | "This is above the voice limit you found. Choose a lower strength." | The window is not saved. |
@@ -241,7 +247,7 @@ The phone wording for "If you feel faint" needs review by clinicians before any 
 
 ## 6. Path to approval, in plain words
 
-A lasting implant on a nerve is a highest-risk device for the US regulator (FDA). This group is called Class III.
+A lasting implant on a nerve would very likely be treated as a highest-risk (Class III) device by the US regulator (FDA), as SetPoint's was.
 
 1. **Permission to test.** The US regulator (FDA) must allow tests in people first. This is called an IDE
    (investigational device exemption).
@@ -249,7 +255,9 @@ A lasting implant on a nerve is a highest-risk device for the US regulator (FDA)
 
 The nearest example: SetPoint Medical, a real company, has a neck implant for rheumatoid arthritis. It was approved by
 the US regulator (FDA) on 30 July 2025, approval number P240039 (Public record). Its test in people, NCT04539964,
-enrolled 242 adults against a sham and met its main goal (Public record). It is not ours.
+enrolled 243 adults; 242 were split at random between the implant and a sham (Public record). Its posted results show it
+met its main goal, a measure of joint improvement (Public record). It is not ours. We checked both against the FDA's
+approval records and ClinicalTrials.gov on 22 December 2026.
 
 **Evidence it would need**
 
@@ -271,23 +279,30 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 
 | What | Figure | Label |
 |---|---|---|
-| SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 | Public record |
-| SetPoint Medical's test in people | NCT04539964: 242 adults, against a sham, met its main goal | Public record |
-| Linked public sources | Four are linked to this idea; three are lab work only, one is a medical meeting's programme | Public record |
+| SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 (checked 22 December 2026) | Public record |
+| SetPoint Medical's test in people | NCT04539964: 243 adults enrolled, 242 split at random against a sham; met its main goal (checked 22 December 2026) | Public record |
+| Linked public sources | Three are linked to this idea; none tests this device. Two are lab work in animals; one is a medical society's website (see list below) | Public record |
 | Example prices | Implant $32,000, plus $300 a month for dosing and tracking | Teaching picture |
 | Example money to first sale | About $55 million over about 60 months | Teaching picture |
 | Example part waits | Sealed case connectors about 26 weeks; custom chips about 24 weeks | Teaching picture |
 | Example operation | About 45 minutes, without an overnight stay | Teaching picture |
 | Payment code for the operation | CPT 64568 exists for placing a vagus nerve stimulator; its use here is untested | Public record |
 
-**Our early model numbers, not checked**
+**The three linked public sources**
 
-These come from our own computer model. Their basis is not recorded yet (open questions 1 and 2).
+1. A wireless nerve implant tested in pigs (lab work in animals): https://doi.org/10.1038/s41551-022-00873-7
+2. Vagus nerve pulses from inside a neck vein (lab work in animals): https://doi.org/10.1088/1741-2552/acdb9b
+3. The website of the North American Neuromodulation Society (NANS), a medical society: https://www.nans.org. Our notes
+   list its yearly meeting as a place where nerve-reply dosing is discussed. It shows no result for this device.
+
+**Our early numbers, not checked**
+
+Two are lines in our notes; one comes from our computer model. Their basis is not recorded yet (open questions 1 and 2).
 
 | What | Figure | Label |
 |---|---|---|
-| Heart-rate watchdog line | Pulses stop below 45 beats a minute; computer model only | Our calculation |
-| Wrong-fibre check | At most 6.5% stray activity in thin C-fibres (which can cause side effects); what the 6.5% counts is not recorded | Our calculation |
+| Heart-rate watchdog line | Pulses stop below 45 beats a minute. This is a line in our notes, not a calculation; who chose it and why is not recorded | None: a note, not a calculation |
+| Wrong-fibre check | At most 6.5% stray activity in thin C-fibres (which can cause side effects); it is a line in our notes, not a calculation; what the 6.5% counts is not recorded | None: a note, not a calculation |
 | Blood flow under the cuff | A model of blood flow in the nerve gave a ratio of 1.29; what it compares is not recorded | Our calculation |
 
 **Not known yet**
@@ -331,4 +346,6 @@ These come from our own computer model. Their basis is not recorded yet (open qu
 5. What would reply-guided dosing do better than SetPoint Medical's approved implant, in a way a doctor would notice?
 6. Should the first version share a sealed case and chip with our other implant ideas, as our supply notes suggest?
 7. Which test sites should we approach, and when?
-8. Before publishing, who will check SetPoint Medical's approval (P240039) and study NCT04539964 against the FDA and ClinicalTrials.gov records?
+
+Closed: SetPoint Medical's approval (P240039) and study NCT04539964 were checked against the FDA's approval records and
+ClinicalTrials.gov on 22 December 2026. The study record shows 243 enrolled and 242 split at random, so we now say both.

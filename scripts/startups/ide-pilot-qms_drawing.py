@@ -71,7 +71,7 @@ def bench():
 
 TITLE = ("One safety record moving along a bench: a written requirement, a lab test, a sign-off, "
          "links between them, and a sealed bundle (document list not yet known)")
-CAPTION = ("A to D are the steps our software would tie together. E is in colour: the sealed bundle a team would send on. "
+CAPTION = ("A to D are the steps our software would tie together. E, the sealed bundle a team would send on, is marked in colour and labelled. "
            "F has not happened.")
 
 if __name__ == "__main__":

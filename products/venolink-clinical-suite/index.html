@@ -141,7 +141,7 @@
   <p><strong>Not for patients or families:</strong> this does not tell you whether a person should get a stent. Ask the care team.</p>
 
   <div class="proto" role="note">
-    <strong>What this is.</strong> The planned device, called Stent-16, is a mesh tube placed inside a large vein on top of the brain. It would carry 16 sensors that pick up brain signals. It is not built or tested yet. This tool runs simple screen checks on your numbers. It does not diagnose anyone, and nothing here is FDA cleared or approved.
+    <strong>What this is.</strong> The planned device, called Stent-16, is a mesh tube placed inside a large vein on top of the brain. It would carry 16 sensors that pick up brain signals. It is not built or tested yet. This tool runs quick computer checks on your numbers. It does not diagnose anyone, and nothing here is FDA cleared or approved.
   </div>
 
   <section class="card" aria-labelledby="how-h">
@@ -160,6 +160,7 @@
         <dt>Stenosis</dt><dd>How much the vein is narrowed, as a percent (%).</dd>
         <dt>Tortuosity</dt><dd>How sharply the vein bends, in degrees (°).</dd>
         <dt>CSV file</dt><dd>A plain table saved as text, with commas between columns. Any spreadsheet app can save one.</dd>
+        <dt>3 tesla (3T)</dt><dd>The strength of a common hospital MRI scanner.</dd>
         <dt>IDE</dt><dd>Investigational Device Exemption. The FDA permission needed before a device can be tested in people in the US.</dd>
       </dl>
     </details>
@@ -183,7 +184,7 @@
       </div>
 
       <label class="field" for="caseName">Case label
-        <span class="hint">A short made-up label, such as Example-case-1. Do not include names, dates of birth or diagnoses. Optional.</span>
+        <span class="hint">A short made-up label, such as Example-case-1. Do not include names, dates of birth or diagnoses. Optional. We never copy your file name, because it may hold a patient name.</span>
       </label>
       <input id="caseName" type="text" maxlength="60" value="Example-case-1" autocomplete="off" aria-describedby="caseErr" />
       <p class="err" id="caseErr" role="alert"></p>
@@ -210,6 +211,7 @@
               </tbody>
             </table>
           </div>
+          <p class="muted">These limits are early design targets for a device that is not built. No bench or patient test has confirmed them.</p>
           <p class="muted">The first two columns are optional. The last three are needed for every row. The first line must hold the column names.</p>
           <button type="button" class="sd-btn" id="dlSample">Download the example CSV</button>
         </details>
@@ -268,6 +270,7 @@
 
   <section class="card no-print" aria-labelledby="acct-h">
     <h2 id="acct-h">Account (optional)</h2>
+    <p><strong>What an account gets you today:</strong> almost nothing. It links your next checks to your email on our server. You cannot see past checks yet, and reloading the page signs you out.</p>
     <p id="auth-status" class="muted" role="status">You are using a private demo session for this browser. You do not need an account to try the check.</p>
     <details>
       <summary>Sign up or sign in</summary>
@@ -280,9 +283,10 @@
         </label>
         <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" />
         <p class="err" id="pwdErr" role="alert"></p>
+        <p class="warn" id="authWarn"><strong>Before you sign in:</strong> signing in turns off the downloads for the check you just ran. Download your current report first if you need it.</p>
         <div class="row">
-          <button type="button" class="sd-btn" onclick="registerUser()">Create account</button>
-          <button type="button" class="sd-btn" onclick="loginUser()">Sign in</button>
+          <button type="button" class="sd-btn" onclick="registerUser()" aria-describedby="authWarn">Create account</button>
+          <button type="button" class="sd-btn" onclick="loginUser()" aria-describedby="authWarn">Sign in</button>
         </div>
         <p class="status" id="authMsg" role="status" aria-live="polite"></p>
       </form>
@@ -290,7 +294,7 @@
   </section>
 
   <section class="card" id="plans" aria-labelledby="plans-h">
-    <h2 id="plans-h">Planned plans</h2>
+    <h2 id="plans-h">Planned pricing</h2>
     <p>Prices are examples, not live. Payment is not built yet, so there is nothing to buy here.</p>
     <div class="plans">
       <div class="plan">
@@ -309,7 +313,8 @@
   <!-- Truth-in-Evidence Charter -->
   <section class="card" id="limits" aria-labelledby="limits-h">
     <h2 id="limits-h">What this prototype cannot tell you</h2>
-    <div class="notice">VenoLink Clinical Suite runs simple computer-only (<em>in-silico</em>) checks of vein size, 10-year wear and 3 tesla MRI heating. The results are not measured on any device or patient. A specialist radiologist must review real scans. Any human study would need ethics board (IRB) approval and an FDA IDE first. Nothing here is FDA cleared or approved.</div>
+    <div class="notice">VenoLink Clinical Suite runs simple computer-only (<em>in-silico</em>) checks of vein size, 10-year wear and 3 tesla MRI heating. The results are not measured on any device or patient. A specialist radiologist must review real scans. Any human study would need ethics board (IRB) approval and an FDA investigational device exemption (IDE) first. Nothing here is FDA cleared or approved.</div>
+    <p class="muted">This page only claims what the computer checks above actually show. We call this rule our Truth-in-Evidence Charter.</p>
   </section>
 </main>
 
@@ -317,7 +322,6 @@
   let tok = "";
   let hasRun = false;
   const $ = (id) => document.getElementById(id);
-  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
   const SAMPLE_CSV = [
     "segment_id,vessel_name,lumen_diameter_mm,tortuosity_deg,stenosis_pct",
     "SEG-1,SSS_Anterior_Motor,3.4,18.0,8.0",
@@ -374,7 +378,7 @@
   }
   const DEMO_TENANT = demoTenant();
   async function getDemoToken() {
-    const r = await fetch(BASE + "/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: DEMO_TENANT, actor: "demo@venolink.example", role: "founder" }) });
+    const r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: DEMO_TENANT, actor: "demo@venolink.example", role: "founder" }) });
     const d = await readJson(r);
     if (!d.token) throw new Error(d.error || "no_token");
     tok = d.token;
@@ -413,8 +417,8 @@
       const d = await readJson(r);
       if (d.token) {
         tok = d.token;
-        $("auth-status").textContent = "Signed in as " + d.user.email + ". New checks are saved to this account.";
-        setStatus($("authMsg"), "Done. You are signed in as " + d.user.email + ".");
+        $("auth-status").textContent = "Signed in as " + d.user.email + ". Your next checks are linked to this account. You cannot view past checks here yet, and reloading the page signs you out.";
+        setStatus($("authMsg"), "Done. You are signed in as " + d.user.email + ". Run the check again to download it under your account. Download your current report first if you need it.");
         hasRun = false; toggleDownloads();
       } else {
         setStatus($("authMsg"), plainError(d.error), true);
@@ -503,17 +507,17 @@
     setStatus($("runStatus"), "Checking your case…");
     const isFile = document.querySelector('input[name="source"]:checked').value === "file";
     const f = $("vesselFile").files[0];
-    const filename = isFile && f ? f.name : "example_case_1.csv";
+    const filename = isFile && f ? "my_vein_table.csv" : "example_case_1.csv"; /* never send the real file name: it may hold a patient name */
     const payload = { filename: filename, vessels_csv: csv };
     if (name) payload.patient_case = name;
     try {
-      const r = await fetch(BASE + "/api/venolink/upload-vessels", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(payload) });
+      const r = await fetch("/api/venolink/upload-vessels", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(payload) });
       const d = await readJson(r);
       if (!r.ok || !d.ok) {
         setStatus($("runStatus"), plainError(d.error), true);
       } else {
         hasRun = true; toggleDownloads();
-        renderResult(d, name || filename.replace(/\.csv$/i, ""));
+        renderResult(d, name || (isFile ? "my_vein_table" : "example_case_1"));
         setStatus($("runStatus"), "Done. Your result is below.");
         $("results").focus();
       }
@@ -549,8 +553,8 @@
 
     let html = '<div class="verdict' + (ready ? "" : " is-hold") + '">';
     if (ready) {
-      html += '<h3>&#10003; ' + J("Fits the planned stent limits on screen", "Within Stent-16 sizing envelope (in-silico screen)") + '</h3>';
-      html += '<p>For <strong>' + esc(caseLabel) + '</strong>, all ' + esc(v.segment_count) + ' vein segments fall inside the Stent-16 size and shape limits. The other screen checks also passed.</p>';
+      html += '<h3>&#10003; ' + J("Fits the planned stent limits (computer check only)", "Within Stent-16 sizing envelope (in-silico screen)") + '</h3>';
+      html += '<p>For <strong>' + esc(caseLabel) + '</strong>, all ' + esc(v.segment_count) + ' vein segments fall inside the Stent-16 size and shape limits. The wear and MRI heating checks, which use fixed example numbers and not your data, are also within their limits.</p>';
       html += '<p><strong>What to do next:</strong> ask a specialist radiologist to confirm the measurements on the real scan. Then keep the PDF report with your study notes.</p>';
     } else {
       html += '<h3>' + J("Hold: does not fit the planned stent limits", "Hold: outside Stent-16 sizing envelope (in-silico screen)") + '</h3>';
@@ -560,7 +564,7 @@
       } else {
         html += '<p>For <strong>' + esc(caseLabel) + '</strong>, the server marked this case as Hold but did not say why. Look at the table below, then run the check again.</p>';
       }
-      html += '<p><strong>What to do next:</strong> re-check the measurements on the scan. If they are right, this vein is likely not a candidate for the planned stent.</p>';
+      html += '<p><strong>What to do next:</strong> re-check the measurements on the scan. If they are right, this vein is outside the planned stent&#39;s limits. Only the clinical team can judge what that means for a person.</p>';
     }
     html += '</div>';
 
@@ -571,6 +575,7 @@
     html += '<tr><td>' + J("Most narrowing", "Max stenosis") + why("A vein narrowed by more than " + LIMITS.sten + "% may block blood flow around the stent.") + '</td><td>' + esc(v.max_stenosis_pct) + '%</td><td>' + LIMITS.sten + '% or less</td><td>' + tag(v.max_stenosis_pct <= LIMITS.sten) + '</td></tr>';
     html += '<tr><td>' + J("Sharpest bend", "Max tortuosity") + why("A bend sharper than " + LIMITS.tort + "° makes the stent hard to place and may kink it.") + '</td><td>' + esc(v.max_tortuosity_deg) + '°</td><td>' + LIMITS.tort + '° or less</td><td>' + tag(v.max_tortuosity_deg <= LIMITS.tort) + '</td></tr>';
     html += '</tbody></table></div>';
+    html += '<p class="muted">These limits are early design targets for a device that is not built. No bench or patient test has confirmed them.</p>';
 
     html += '<h3>Checks that use fixed example numbers</h3>';
     html += '<p class="muted">These two do not come from your file. The prototype uses the same built-in numbers every time. Use the optional section below to try other wear and heating numbers.</p>';
@@ -578,7 +583,8 @@
     html += '<tr><td>' + J("10-year wear", "10-yr cyclic fatigue") + '</td><td>Wires bend ' + esc(fm.peak_cyclic_strain_pct) + '% per heartbeat. The model gives a safety margin of ' + esc(fm.fatigue_safety_factor) + ' times. It needs 2 or more.' + why("If the margin is low, the wires could break inside the vein over the years.") + '</td><td>' + tag(fat.passed) + ' <span class="tag fixed">example input</span></td></tr>';
     html += '<tr><td>' + J("MRI heating (3 tesla)", "3T RF tip heating (ΔT)") + '</td><td>The stent tip warms by ' + esc(ml.rf_tip_delta_t_c) + ' °C in the model. The limit is 2.0 °C.' + why("Too much heat during a scan could harm the vein wall or brain tissue nearby.") + '</td><td>' + tag(mri.passed) + ' <span class="tag fixed">example input</span></td></tr>';
     html += '</tbody></table></div>';
-    html += '<p class="hint" style="margin-top:8px;">A project planning list is not built yet. It is left out of this result.</p>';
+    html += '<p class="muted">The wear margin of 2 or more and the 2.0 °C heating limit are also early design targets. No bench or patient test has confirmed them.</p>';
+    html += '<p class="hint" style="margin-top:8px;">A study planning checklist is planned but not built yet. Nothing in this result depends on it.</p>';
 
     html += '<details class="tech"><summary>Technical details</summary>';
     html += '<p class="hint">Run fingerprint (SHA-256): <code>' + esc(d.receipt_sha256 || "not given") + '</code>. Keep it to show later that this record has not changed. It is not a signature.</p>';
@@ -607,7 +613,7 @@
     const btn = $("modelBtn"); btn.disabled = true;
     setStatus($("modelStatus"), "Running the models…");
     try {
-      const r = await fetch(BASE + "/api/venolink/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ peak_cyclic_strain_pct: s, rf_tip_delta_t_c: t }) });
+      const r = await fetch("/api/venolink/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ peak_cyclic_strain_pct: s, rf_tip_delta_t_c: t }) });
       const d = await readJson(r);
       if (!r.ok || !d.ok) { setStatus($("modelStatus"), plainError(d.error), true); return; }
       const fat = d.lead_fatigue_10yr || {}, mri = d.mri_3t_rf || {};
@@ -615,7 +621,7 @@
       let h = '<div class="verdict' + (fat.passed && mri.passed ? "" : " is-hold") + '">';
       h += '<p><strong>Wear:</strong> safety margin ' + esc(sf) + ' times (needs 2 or more). ' + (fat.passed ? "&#10003; Within limit." : "Hold. The wires may wear out before 10 years in this model.") + '</p>';
       h += '<p><strong>MRI heating:</strong> ' + esc(t) + ' °C (limit 2.0 °C). ' + (mri.passed ? "&#10003; Within limit." : "Hold. The tip may get too warm during a 3 tesla scan in this model.") + '</p>';
-      h += '<p class="muted">Model only. Real bench tests would be needed. The downloads now cover this run, which has no vein data. Run the vein check again to download a report with vein data.</p></div>';
+      h += '<p class="muted">Model only. Real bench tests would be needed. The limits of 2 or more and 2.0 °C are early design targets that no test has confirmed. The downloads now cover this run, which has no vein data. Run the vein check again to download a report with vein data.</p></div>';
       $("modelResult").innerHTML = h;
       hasRun = true; toggleDownloads();
       setStatus($("modelStatus"), "Done. The downloads now cover this model run.");
@@ -630,7 +636,6 @@
     setStatus($("dlStatus"), hasRun ? "Ready. The files cover your most recent check." : "Run a check first. The buttons turn on after that.");
   }
   async function downloadFile(path, filename) {
-    const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
     setStatus($("dlStatus"), "Preparing your file…");
     try {
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { "Authorization": "Bearer " + tok } });
@@ -660,7 +665,7 @@
     if (f.size > 1000000) { setFieldError($("vesselFile"), $("fileErr"), "That file is larger than 1 MB. A vein table should be much smaller."); return; }
     $("csvText").value = await f.text();
     renderPreview();
-    $("caseName").value = f.name.replace(/\.csv$/i, "").slice(0, 60);
+    $("caseName").value = "";
     const msg = validateCsv($("csvText").value);
     setFieldError($("csvText"), $("csvErr"), msg);
     if (msg) $("csvEdit").open = true;

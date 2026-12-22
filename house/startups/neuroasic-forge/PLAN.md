@@ -24,17 +24,19 @@ pulses into the brain). The data names "brain-device and nerve-stimulation hardw
 **Who uses it day to day.**
 
 - The buyer's chip and circuit engineers, who fit our chip into their implant.
-- The buyer's quality and regulatory lead, who must show safety evidence to the US regulator (FDA).
+- The buyer's quality lead (short for quality and regulatory lead), who must show safety evidence to the US regulator
+  (FDA). We use "quality lead" on every screen and button.
 - Chip factories and chip-packaging firms, who make and seal the chips.
 
 **Who never sees it, but depends on it.** Patients and the doctors who implant and program the finished device. They see
-only the customer's device. The chip sets how much heat the implant makes, and heat is a hard limit inside the head.
+only the customer's device. Hospitals and patients do not buy our chip; it is a part inside another company's implant.
+If you have an implant, this plan is not about your device. Ask your clinic about it. The chip sets how much heat the implant makes, and heat is a hard limit inside the head.
 
 **The problem.**
 
-- A brain signal is measured in millionths of a volt. A stimulation pulse next to it is measured in thousandths of a volt.
+- A brain signal is measured in millionths of a volt. A stimulation pulse next to it is measured in thousandths of a volt or more.
 - The chip must pick up the faint signal beside that pulse, on a tiny power budget, without warming the brain.
-- Our planning notes estimate each implant team spends $5M to $10M or more, and about two years, on such a chip
+- Our planning notes estimate each implant team spends about two years and $5M to $10M or more on such a chip
   (**Teaching picture**). The same notes say such chips often run too hot or drain small implant batteries.
   These are our notes, not a survey of real teams.
 - A custom chip run at a chip factory takes about 24 weeks per round (**Teaching picture**).
@@ -49,10 +51,15 @@ only the customer's device. The chip sets how much heat the implant makes, and h
 3. **Decoder** (not in the first version): would find patterns on the chip itself, so less data has to leave the head.
 4. **Heat and leak watcher**: checks warming and stray electric current.
 
-**The safety checks that would come with it.** Each design would ship with our heat and electric-leakage checks. They
-would follow ISO 14708-3, an international safety standard for active implants. Our heat model is set to keep brain
-tissue warming under 2.0 °C (**Our calculation**). No chip has been measured against it. It uses the Pennes bioheat equation, a standard formula for how living
-tissue carries heat.
+**The safety checks that would come with it.** Each design would ship with our heat and electric-leakage checks. The
+heat limit is from ISO 14708-1 clause 17.1, a safety standard for active implants. It says the implant's outer surface
+must stay within 2 °C of body temperature (**Public record**). Our heat model is set to a target of under 2.0 °C
+surface warming (**Our calculation**). This is the most warming the design would allow, not how much it would warm. No chip exists
+yet, so none has been measured against it. The model uses the Pennes bioheat equation, a standard formula for how
+living tissue carries heat.
+
+In short: we would check on a computer, and later on the bench, that the chip stays under the 2.0 °C warming limit.
+None of this has been tested on a real chip.
 
 **What a customer would get (our proposal):**
 
@@ -85,7 +92,7 @@ real users yet; part 4k lists what we would test first and how.
 |---|---|---|
 | Buyer: the implant firm's founder or head of engineering | A shared fit check result and a one-page summary | Once or twice, when choosing a chip |
 | Customer chip engineer | Fit check (web), bench app (laptop), design kit, chip orders | Daily for weeks of bench work, then at each chip order |
-| Customer quality and regulatory lead | Evidence list and change notices (web) | Weekly while building their file for the US regulator (FDA) |
+| Customer quality lead (quality and regulatory lead) | Evidence list and change notices (web) | Weekly while building their file for the US regulator (FDA) |
 | Chip factory and packaging firm | Batch sheet and screening upload (web, often a shared tablet) | At each batch |
 | Our own operations staff | Turn a chip request into a factory batch sheet | At each order |
 | Patient and doctor | Never our screens; only the customer's device | Not applicable |
@@ -108,12 +115,12 @@ real users yet; part 4k lists what we would test first and how.
 
 0. **Fit check, open to anyone (web, no account).** Usually an engineer at the implant firm fills it in first (inputs in
    4d step 1). Action: "Share this result". This makes a read-only link that works for 30 days.
-1. **Fit check result, opened from the shared link.** Shows our heat estimate for their implant against the 2.0 °C
-   model target, with its range, marked Our calculation. Action: "Ask for an evaluation kit".
+1. **Fit check result, opened from the shared link.** Shows our heat estimate for their implant as a range (4d step 1).
+   It is set against the 2.0 °C surface warming target and marked Our calculation. Action: "Ask for an evaluation kit".
 2. **One-page summary.** Shows what the kit holds, the example price (Teaching picture) and what is not known yet.
    Action: "Send to my engineer".
 3. **Agreement.** A plain summary of the evaluation licence and confidentiality terms, with the full text one link away.
-   Action: "Sign and request the kit".
+   Action: "Sign and request the kit". This needs a second press on "Confirm and sign" before anything is sent.
 
 Why the fit check is open (our proposal for open question 9): the buyer's first step depends on a link someone can make
 without an account. The result states our model's limits in plain words, so sign-up would hide nothing.
@@ -128,10 +135,15 @@ without an account. The result states our model's limits in plain words, so sign
      planned and not checked yet.
    - Where the implant sits: a picker, not free text. Choices: "On the brain's surface", "Deep inside the brain", "Under
      the scalp, outside the skull".
-   Output: our heat estimate with its range. Action: "Save this fit check".
+   Output: our heat estimate as a range of surface warming, such as "about 0.8 to 1.4 °C, Our calculation" (example
+   numbers). The whole range is always shown, never cut off at 2.0 °C. If the range is wholly under 2.0 °C, it says
+   "Under our 2.0 °C target". If part of the range is above 2.0 °C, that part is hatched. The screen then says "Part
+   of this range is above our 2.0 °C target. Try fewer channels or a lower power budget". If the whole range is above,
+   it says "Above our 2.0 °C target". Action: "Save this fit check".
 2. **Unbox and connect (laptop app).** Numbered pictures: board, cable, test signal. Each connection gets a live tick
    and the word "connected". Action: "Start the bench test".
 3. **First noise test.** A grid of all channels, each with its noise level in µV (millionths of a volt) and in words.
+   Which µV levels match which words is not known yet; we would set the bands from the first measured chips.
    Action: "Run the noise test".
 
 **Daily use (weeks of bench work).**
@@ -142,16 +154,19 @@ without an account. The result states our model's limits in plain words, so sign
    Action: "Run the pulse test".
 6. **Heat and leak report.** Bench results next to our model, each with its label. Action: "Export the report".
 7. **Design kit.** Files to place the chip in their own design, with version notes. Action: "Download the kit".
-8. **Chip orders.** Each batch: requested, made, screened, packed, shipped. Action: "Accept this batch". A plain link
+8. **Chip orders.** Each batch: requested, made, screened, packed, shipped. Action: "Accept this batch". This needs a
+   second press on "Confirm: accept batch 12" (example number). For 10 minutes after, a banner reads "Batch 12
+   accepted" with an "Undo" button. After that, the reject link below still works. A plain link
    below reads "Reject this batch: tell us why". It opens a short form: a reason picker (wrong count, damaged
    packaging, failed our own test, other) and a note box. If no reason is chosen: "Please choose a reason before
    sending." New chips are asked for with the link "Request more chips".
 
-### 4e. The customer quality and regulatory lead
+### 4e. The customer quality lead
 
 1. **Evidence list.** Every safety test their file needs for our chip, each with its status in words. Action: "Open the
    next missing item".
 2. **Test record.** One test: method, result, who ran it, date, evidence label. Action: "Add to my file".
+   "My file" is a list inside our tool of the records this quality lead has chosen. It can be exported as one PDF.
 3. **Regulator access.** How to let the US regulator (FDA) read our confidential test file, called a master file.
    Action: "Request a letter of access".
 4. **Change notices.** Any change to the chip design or factory, and what it affects. Action: "Confirm I have read
@@ -168,7 +183,7 @@ operator by name. On the shared tablet, an operator taps their name and enters a
    start. Action: "Start this batch".
 3. **Test each chip before sealing.** One chip at a time, with pass or fail in words. If a chip fails, the screen says:
    "Chip 37 did not pass. Do not seal it. Put it in the tray marked FAILED, then scan the next chip." Action: "Send
-   results".
+   results". This needs a second tap on "Confirm: send results for batch 12" (example number).
 4. **Returned batches.** A batch the customer rejected shows "Returned by customer" and their reason. Action: "Open
    return details".
 
@@ -199,14 +214,18 @@ These words are untested with patients. Testing them, and choosing the screen, w
 | Where | What the screen says | Safe fallback |
 |---|---|---|
 | Fit check | "Channel count must be a whole number from 16 to 1,024. You entered 2,048." | The entry stays, named and focused. No estimate is shown. |
-| Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." | The result is hatched, not shown as a number. A link offers "Ask an engineer to check". |
+| Fit check | "Power budget must be a number from 1 to 50 mW (milliwatts). You entered 80." (example number) | The entry stays, named and focused. No estimate is shown. The 1 to 50 mW range is planned and not checked yet. |
+| Fit check | "Part of this range is above our 2.0 °C target. Try fewer channels or a lower power budget." | The whole range stays visible and hatched above 2.0 °C. It is never cut off or rounded down. |
+| Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." Shown for two mixes (our proposal, not checked): "Deep inside the brain" with more than 256 channels or more than 20 mW; "Under the scalp, outside the skull" with more than 30 mW. | The result is hatched, not shown as a number. A link offers "Ask our engineers to check". It sends the inputs to our engineers inside the tool, with no email or phone. The screen then says "Sent to our engineers. Their reply will show on this saved fit check." Reply time: not known yet. |
+| Shared fit check link | "This shared fit check link has expired. Ask the person who shared it for a new link." | Links work for 30 days. No old result is shown. A button offers "Run my own fit check". |
 | Agreement | "Not sent. Please fill in: company address." | All entries are kept. The missing field is named and focused. |
 | Invitation, buyer's view | "Invitation sent to the engineer on 3 March. Not opened yet." (example date) | A link offers "Resend the invitation". |
 | Invitation, engineer's view | "This invitation link has expired. We have told the person who invited you." | A button offers "Send me a new link". |
 | Bench setup | "Board not found. Check the cable at the back of the board (picture 2)." | The app stays on setup. No test starts. |
 | Any test | "Board disconnected during the noise test. Results up to channel 512 are saved. Reconnect to continue." (example channel) | The test pauses. On reconnect, a button offers "Continue from channel 513". The app keeps the laptop awake during a test. |
 | Channel view | "No signal on channel 214. Likely causes: loose wire or a damaged channel." | The channel is hatched and left out of averages, never counted as zero. |
-| Heat watcher, during any test | "Chip warming above the bench limit. Test stopped." The bench limit is not known yet; it would be set once a real chip is measured. | The test stops by itself (our proposal for open question 8). Results so far are saved and marked "stopped early". |
+| Heat watcher, during any test | "Chip warming above the bench limit. Test stopped. Let the chip cool before you re-run." The bench limit is not known yet; it would be set once a real chip is measured. | The test stops by itself (our proposal for open question 8). Results so far are saved and marked "stopped early". A live chip reading shows it cooling. A button "Re-run this test" unlocks once the chip is back within 0.5 °C of its reading before the test (our proposal, not checked). |
+| Heat watcher, no reading during a test | "No chip temperature reading. Test stopped. Check the board connection." | The test stops by itself. Results so far are saved and marked "stopped early". "Re-run this test" stays locked until a reading returns (our proposal, not checked). |
 | Pulse test | "Recovery took 4.1 ms (thousandths of a second). Our model expected under 2 ms." (example numbers) | The result is kept and flagged in words, not hidden. |
 | Report export | "Report not sent. We could not reach your quality lead. The report is saved here." | A link offers "Download the report" so it can be sent another way. |
 | Design kit | "This file is version 1.2. Version 1.3 replaces it. Download 1.3." | The old file stays available, clearly marked "replaced". |
@@ -215,20 +234,27 @@ These words are untested with patients. Testing them, and choosing the screen, w
 | Test record | "This record changed on 3 March. See what changed." (example date) | The old version stays readable beside the new one. |
 | Regulator access | "Our master file is not ready yet. Still to add: long-life tests." | No letter is offered until the file is ready. |
 | Factory, chip test | "Chip 37 did not pass. Do not seal it. Put it in the tray marked FAILED, then scan the next chip." | The failed chip is logged and cannot be added to the sealed count. |
+| Factory, sign-in | "That code does not match. Try again, or ask your factory lead to reset it." | After 5 wrong tries, that name locks for 5 minutes. Other operators can still sign in. |
+| Factory, sign-in | "Forgot your code? We have told your factory lead. They can set a new one from their own login." (shown after tapping "I forgot my code") | The operator waits for the lead. No shared or default code is ever offered. |
+| Factory, batch label | "Label not read. Hold it flat and still, about a hand's width from the camera." | After 3 tries, a link offers "Type the batch number instead". The number is checked against the batch list before the batch opens. |
+| Factory, wrong batch | "Chip 41 belongs to batch 9, not batch 12. Put it back in its own tray." (example numbers) | The chip is not added and no test starts. The next scan carries on as normal. |
 | Factory, upload | "Not sent yet. Results are saved on this tablet and will retry." | Results stay on the device until the upload works. |
 
 ### 4i. Accessibility for the real users
 
 - **Engineers at the bench, often with gloves on.** Every bench button is at least 44 by 44 pixels. Single-key
-  shortcuts on the normal keyboard, such as N for the noise test, work with gloves. The space bar always presses the
-  screen's main button. A plain USB foot pedal set to act as the space bar would also work; it is not required.
+  shortcuts on the normal keyboard, such as N for the noise test, work with gloves. The space bar presses the main
+  button only for safe, repeatable steps, such as starting a test or "Continue where I stopped". "Accept this batch",
+  "Send results", "Send to my quality lead" and "Sign and request the kit" are kept off the space bar. Each needs a
+  second press on a confirm button. An accepted batch can be undone for 10 minutes (4d step 8). A plain USB foot
+  pedal set to act as the space bar would also work; it is not required.
 - **Screen reader users.** Results can be read aloud, one channel or one test at a time.
 - **Colour-blind engineers.** Red-green colour blindness is common in men. Channel states use words and patterns,
   never red against green.
 - **Long, late bench sessions.** A dark theme for dim labs: dark brown background, cream text, same contrast rules as
   4b. The app always shows what test is running and how long is left, so a tired person does not guess.
 - **Factory staff on shared tablets, often on shifts.** Touch targets at least 56 by 56 pixels, with 8 pixels between
-  them. No typing for the common path; the batch label is scanned. Short, plain words, one step per screen.
+  them. Confirm buttons appear in a different place from the button that opened them, so a slip cannot press both. No typing for the common path; the batch label is scanned. Short, plain words, one step per screen.
 - **Quality leads reading dense records.** One test per screen, plain headings, and a printable view of every record.
 
 ### 4j. Left out of the first version, and why
@@ -283,9 +309,9 @@ These words are untested with patients. Testing them, and choosing the screen, w
 
 - The chip is a part, not a medical device on its own. Patients never buy it.
 - The US regulator (FDA) reviews the customer's finished implant, not our chip alone.
-- The data lists the nearest route as a 510(k) path, which is a review against a device already allowed for sale. Many
-  brain implants instead need the full approval route for high-risk implants. **Not known yet:** which route each
-  customer takes.
+- Our data names the 510(k) route (review against a device already on sale). We have not checked whether that fits.
+  Many brain implants need PMA (premarket approval), the full route for high-risk implants. **Not known yet:** which
+  route each customer takes.
 - We would keep a confidential file of our test results, called a master file. A customer's application could point to
   it, so the regulator reads it without the customer seeing our design secrets.
 
@@ -303,15 +329,16 @@ None of this evidence exists yet.
 
 **Known:**
 
-- A 2019 paper reports a paralysed patient moving an exoskeleton for over two years (**Public record**, The Lancet
-  Neurology). The patient had two 64-channel wireless implants resting on the brain's outer covering. It was an
+- A 2019 paper by Benabid and others reports a paralysed patient moving an exoskeleton over about two years
+  (**Public record**, The Lancet Neurology, doi:10.1016/S1474-4422(19)30321-7). The patient had two 64-channel
+  wireless implants resting on the brain's tough outer covering, not inside the brain. It was an
   early study, not an approved product. We read it as a sign of need for low-power chips; that reading is ours.
-- A 2018 paper shows a compact pattern finder for brain signals with only a few thousand settings (**Public record**,
-  Journal of Neural Engineering).
 - Nearest real chip company: MintNeuro, a UK firm spun out of Imperial College London in 2022. It designs chips that
   record from and stimulate nerves (**Public record**). We have no link with MintNeuro. Neuralink and Paradromics are being tested in people and are
   not allowed for sale by the US regulator (FDA) (**Public record**).
-- Our heat model target: under 2.0 °C of warming (**Our calculation**).
+- ISO 14708-1 clause 17.1 limits warming at an active implant's outer surface to 2 °C (**Public record**).
+- Our choice to design to that limit, with a heat model target of under 2.0 °C (**Our calculation**). This is the
+  most warming the design would allow, not a measured result.
 - Our own patent scan scores room to design around at 72 out of 100 (**Our calculation**). Its highest crowding
   score, across the two patent areas scanned, is 68 out of 100 (**Our calculation**). These are our scores, not a
   lawyer's opinion.
@@ -338,12 +365,14 @@ None of this evidence exists yet.
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
+None started yet. Example first income: a $250,000 program fee (example price, not live) in months 12 to 18 (**Teaching picture**), only if a customer signs.
+
 | When | Plan |
 |---|---|
 | Months 0 to 3 | Interview implant teams. Check our heat and noise model against published chips. Choose the first chip's scope. |
 | Months 3 to 6 | Finish the first design. Build the fit check tool. Book a shared test chip run. |
 | Months 6 to 12 | Chips back from the factory, about 24 weeks after booking (**Teaching picture**). Bench tests on the evaluation board. |
-| Months 12 to 18 | First evidence pack. Offer evaluation kits to interested teams. The data's example puts first income near month 12 (**Teaching picture**); this depends on a signed customer, which we do not have. |
+| Months 12 to 18 | First evidence pack. Offer evaluation kits to interested teams. First income in this window would be a $250,000 program fee (example price, not live; **Teaching picture**). This depends on a signed customer, which we do not have. |
 
 Example budget to first income: about $6.0M (**Teaching picture**).
 

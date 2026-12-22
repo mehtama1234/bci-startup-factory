@@ -50,7 +50,7 @@ PRICING = [
 
 CHARTER = "NeuroDecoder Cloud is a prototype. It runs software-only checks against limits we picked. It is not an FDA document and is not cleared or approved by the FDA."
 
-VERDICT_MEETS = "Meets prototype limits"
+VERDICT_MEETS = "Meets prototype limits (stand-in values are not marked)"
 VERDICT_MISSES = "Does not meet prototype limits"
 
 SIM_LABELS = [
@@ -123,9 +123,10 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     kpis = [
         ("Decoder Model", model_name),
         ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
-        ("Uploaded Eval Trials", f"{eval_csv.get('trial_count', 0)} trials · p95 {eval_csv.get('p95_latency_ms', 0)} ms · {eval_csv.get('target_hit_rate_pct', 0)}% hit" if eval_csv else "Simulator only (no file uploaded)"),
-        ("Fitts Throughput", f"{kpis_d.get('fitts_throughput_bps', 0)} bps"),
-        ("Speech WER / WPM", f"{kpis_d.get('speech_wer_pct', 0)}% WER · {kpis_d.get('speech_wpm', 0)} WPM"),
+        ("Your trial log", f"{eval_csv.get('trial_count', 0)} trials · slow-case delay {eval_csv.get('p95_latency_ms', 0)} ms · {eval_csv.get('target_hit_rate_pct', 0)}% hit" if eval_csv else "Simulator only (no file uploaded)"),
+        ("Cursor simulation (other inputs fixed)", f"{kpis_d.get('fitts_throughput_bps', 0)} bits per second"),
+        ("Speech check: word error rate", f"{kpis_d.get('speech_wer_pct', 0)}%"),
+        ("Speaking speed (fixed example input)", f"{kpis_d.get('speech_wpm', 0)} words a minute"),
         ("New-user transfer (example input)", f"{kpis_d.get('nfm_zero_shot_day0_pct', 0)}%"),
     ]
     findings: List[str] = []
@@ -133,6 +134,8 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         findings.append(f"Trial log misses a prototype limit (slow-case delay {eval_csv.get('p95_latency_ms')} ms, limit 40; hit rate {eval_csv.get('target_hit_rate_pct')}%, limit 85; word error rate {eval_csv.get('mean_wer_pct')}%, limit 20).")
     elif eval_csv:
         findings.append("Trial log meets all three prototype limits (delay, hit rate, word error rate).")
+    if eval_csv:
+        findings.append("If your file had no delay or word error rate values, a stand-in value was used. This report does not mark stand-in values.")
     for key, label in SIM_LABELS:
         check = res.get(key) or {}
         if check and not check.get("passed", True):

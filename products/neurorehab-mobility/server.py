@@ -74,9 +74,9 @@ def _handle_api(
         system = str(body.get("system_name", "NeuroRehab-Suite-v2"))
         try:
             stroke, gait, wheelchair = _run_models(system, body)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError):
             # Bad input should get a plain 400 reply, not a dropped connection.
-            return 400, {"ok": False, "error": f"one of the numbers could not be used ({exc})"}
+            return 400, {"ok": False, "error": "one of the numbers could not be used"}
         rehab_ready = bool(stroke["passed"] and gait["passed"] and wheelchair["passed"])
         proj = store.create_project(tid, actor, system, "neurorehab-mobility", "Stroke / SCI Gait / Mobility", 32)
         rec = store.record_run(

@@ -50,7 +50,7 @@ def redteam_path():
     S.line((14.6, 2.0, z0 + .3), (16.4, 2.0, z0 + .3), "dash", key=10)
     S.ghost(16.4, .9, z0, 2.6, 2.2, 1.4, key=11)
 
-    S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Device type", "changes the checklist only", side="left")
+    S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Device type", "sets the link and threats shown", side="left")
     S.callout((6.0, 3.4, z0 + .7), -30, 70, "B", "Eight attacks", "the same fixed set", side="below")
     S.callout((10.05, 2.0, z0 + 2.1), -20, -80, "C", "Safety checks", "should stop each unsafe input", state="focus", side="above")
     S.callout((13.3, 2.0, z0 + 1.8), 40, -60, "D", "Result", "with a receipt code", side="above", phone=False)

@@ -14,7 +14,7 @@ Where those files say nothing, this plan says "not known yet".
 
 ## 1. What it is, in one line
 
-A headset that aims focused ultrasound through the skull to one deep brain spot, with no surgery, run from a clinic console.
+A headset that aims focused ultrasound through the skull to one spot deep in the brain, with no surgery, run from a clinic console.
 
 Ultrasound is sound too high to hear. Focused means the sound meets at one small spot.
 
@@ -59,8 +59,10 @@ So the patient has their own screen: a tablet on a stand arm, at eye level besid
 A small speaker on the same arm speaks the status aloud. The headset sits on top of the head and leaves the ears open.
 Whether the spoken words can be heard with the headset on is not known yet (see 4.9).
 
-**The stop button, in one rule.** "Squeeze hard for 1 second to stop." A short or light squeeze, as from a tremor, does nothing.
+**The stop button, in one rule.** "Hold the button gently the whole time. If you let go, the sound pauses. To stop, squeeze hard for 1 second." A short or light squeeze, as from a tremor, does nothing.
 If the patient lets go of the button or drops it, the sound pauses at once. The safe fallback is no sound.
+
+**The foot pedal, same rule.** "Keep the pedal down to run. Lift your foot to pause. To stop, press it hard for 1 second." The screens show the same words as for the button, with "foot pedal" in the nurse's line.
 
 **Sign-in and roles.** Each staff member signs in to the console with their own badge tap and a 4-digit PIN.
 The manager sets each person's role: nurse, clinician or manager. A nurse cannot approve a plan; only a clinician can.
@@ -89,12 +91,12 @@ People with tremor need not write a signature. They can say yes aloud with a wit
 |---|---|---|
 | 0. Waiting | If their plan is not yet approved, the tablet shows and says: "Your doctor is checking your plan. This may take a few minutes." | Wait; ask the nurse anything |
 | 1. Check-in | Their name and today's session number on the patient tablet | Confirm name and date of birth aloud |
-| 2. Fitting | The nurse fits the pad and headset. The tablet shows "The nurse is adjusting the pad", then a large tick | Say "comfortable" or "not comfortable" |
-| 3. Test the stop button | "Squeeze to test." | Squeeze once; the screen shows "Stop button works" |
-| 4. Session | Minutes left in very large numbers, and "Squeeze hard for 1 second to stop, at any time" | Keep holding the button; squeeze hard to stop |
+| 2. Fitting | The nurse fits the pad and headset. The tablet shows "The nurse is adjusting the pad", then a large tick | Say "comfortable" or "not comfortable". If not, the tablet says: "That's fine. The nurse will adjust it, or you can stop for today." The nurse refits, or the visit ends with no session |
+| 3. Test the stop button | "Squeeze to test." | Squeeze once; the screen shows "Stop button works". With a foot pedal: "Press the pedal to test", then "Foot pedal works" |
+| 4. Session | Minutes left in very large numbers, and "Hold the button gently the whole time. If you let go, the sound pauses. To stop, squeeze hard for 1 second." | Hold the button gently; squeeze hard for 1 second to stop. With the pedal: keep it down, lift to pause, press hard for 1 second to stop |
 | 5. Afterwards | Three short questions: pain or mood today, any side effects, anything else. Big answer buttons. The nurse can read them aloud and tap the answers instead | Send the answers |
 | 6. Safety check | Only if the mood answer is very low, or a side effect is reported: "Thank you. A nurse will talk with you before you leave." | Wait for the nurse |
-| 7. Going home | A printed card: side effects to watch for, and "If you feel unwell after today, call this number." The clinic's phone number is printed on it | Take the card home |
+| 7. Going home | A printed card: side effects to watch for, and "If you feel unwell after today, call this number." The clinic's own number is printed, with who answers it and when (for example, "clinic nurses, 8am to 6pm on weekdays"). Also: "If the clinic is closed, or you feel you might harm yourself, call your local emergency number now." | Take the card home |
 
 In step 6 the clinician is alerted at once. The record cannot be signed until a nurse or clinician has written down how they responded.
 
@@ -106,10 +108,11 @@ The nurse does the fitting and runs the session once the clinician has approved 
 |---|---|---|
 | 1. Today's list | Booked patients, each with "Plan approved" or "Waiting for clinician" | Open the next patient |
 | 2. Check identity | Name, date of birth and photo from the record | Confirm it is the right person |
-| 3. Fit | A head outline split into zones. Each zone shows "Good" or "Refit" in words and a shape. Then "Ask the patient to squeeze to test" | Press Start. It stays off until every zone says Good and the screen shows "Stop button works" |
+| 3. Fit | A head outline split into zones. Each zone shows "Good" or "Refit" in words and a shape. Then "Ask the patient to squeeze to test" | Press Start. It stays off until every zone says Good and the screen shows "Stop button works" (or "Foot pedal works") |
 | 4. Live | Minutes left, pad contact, and warming as a bar against its limit | Press Stop if the patient asks, looks upset, moves their head, reports pain, dizziness or sickness, or the headset slips |
 | 5. End | "Session complete" and any pauses, with the reason | Send the record to the clinician |
 | 6. Paused (only after an automatic stop) | "Paused: waiting for clinician to allow restart" and the reason | Call clinician |
+| 7. Paused by the patient (after the patient's stop or a let-go button) | "Ask the patient first." | Once the patient says "yes, go on", press Restart |
 
 **The warming bar.** At 80% of the warming limit, the bar gets a thick outline and says: "Warming at 80% of the limit. Watch closely."
 At 95% of the limit ("near its limit"), the sound stops by itself. The exact limit is not known yet.
@@ -137,7 +140,7 @@ The first version has one target spot for one illness (see section 5). So step 1
 | Nurse → patient | Control to stop | Each session's step 3 tests the stop button; Start stays off until it works |
 | Nurse → clinician | The session record | The record waits in the clinician's list until signed |
 | Nurse → clinician | A restart after an automatic stop | Only a clinician's "Allow restart" turns Start back on |
-| Clinic → patient at home | Who to call | The printed card with side effects and a phone number |
+| Clinic → patient at home | Who to call | The printed card: side effects, the clinic's number with who answers and when, and the local emergency number for nights and crises |
 | Clinic → manager | Counts and stopped sessions | The month view shows the reason for every stop |
 
 ### 4.5 The clinic that buys it (practice manager)
@@ -163,25 +166,32 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 | What goes wrong | What happens | Exact words on screen |
 |---|---|---|
 | Pad not touching well | Start stays off | Nurse: "The pad is not touching well in zone 3. Please refit it." Patient: "The nurse is adjusting the pad." |
-| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming." Nurse: "Paused: warming limit reached." |
+| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming." Nurse: "Paused: warming near its limit (95%)." |
 | Pad contact lost mid-session | The sound stops by itself | Patient: "Paused. Please stay still. A nurse is coming." Nurse: "Pad contact lost. Refit before you restart." |
 | Patient squeezes stop | The sound stops at once | Patient: "Stopped. You are in control." Nurse: "Stopped by the patient." |
+| Stop button test fails | Start stays off | Patient: "The nurse will check your button." Nurse: "Stop button not detected. Swap the button or use the foot pedal, then test again." |
+| Patient says the fit is not comfortable | Start stays off | Patient: "That's fine. The nurse will adjust it, or you can stop for today." Nurse: "Patient not comfortable. Refit, or end the visit with no session." |
 | Patient lets go of or drops the button | The sound pauses at once | Patient: "Paused. The nurse will give you the button back." Nurse: "Paused: stop button not held." |
+| Patient lifts the foot pedal | The sound pauses at once | Patient: "Paused. Press the pedal down when the nurse says." Nurse: "Paused: foot pedal lifted." |
+| Patient presses the foot pedal hard for 1 second | The sound stops at once | Patient: "Stopped. You are in control." Nurse: "Stopped by the patient (foot pedal)." |
 | Plan over a limit | Approve stays off | Clinician: "This plan is over the warming limit by 12%. Lower the dose." (12% is an example) |
 | Head map cannot be read | No plan is made | Clinician: "The head map is missing the back of the skull. Please send a new map." |
 | Console fault or power loss | The sound stops; the log is kept | Patient: "Stopped. No sound is being sent. A nurse is with you." Staff: "Stopped: system fault. No sound is being sent." |
 | Wrong patient chosen | Start stays off | Nurse: "This plan belongs to another patient. Go back to Today's list and open the right patient." |
+| Session ended early (clinician presses End session, or a second patient stop) | No more sound in this session; the log is kept | Patient: "Today's session has ended. You did nothing wrong. A nurse will talk with you." Nurse: "Session ended early. The reason is saved in the record." |
 | Very low mood or a side effect reported | The record cannot be signed yet | Patient: "Thank you. A nurse will talk with you before you leave." Clinician: "Patient answer needs a response." |
 
 **Who can allow a restart.**
 
 - After any automatic stop (warming, pad contact, system fault), only a clinician can allow a restart, and the log keeps the reason.
 - After the patient's own stop, or a let-go button, the nurse may restart once the patient says "yes, go on" aloud. No clinician is needed.
-- A second stop by the patient in one session ends the session.
+- Only a hard squeeze, or a hard pedal press, counts as a patient stop. Let-gos and drops only pause; they do not end the session.
+- A second patient stop in one session ends the session.
 
 ### 4.7 Accessibility for the real users
 
-- **Patients who shake or are in pain.** The stop button is large and soft, held in the palm. "Squeeze hard for 1 second to stop." A foot pedal is an option.
+- **Patients who shake or are in pain.** The stop button is large and soft, held in the palm. "Hold the button gently the whole time. If you let go, the sound pauses. To stop, squeeze hard for 1 second." A foot pedal is an option.
+  Holding the button for a whole session has not been tried with people who shake. A slip only pauses the sound; the nurse hands the button back. If slips keep happening, the nurse can offer the foot pedal.
 - **Patients who cannot read the screen.** The session status is also spoken aloud from the patient tablet and shown in large numbers.
 - **Patients with tremor at consent and questions.** Say yes aloud with a witness, or use a large stylus. Big answer buttons, or the nurse reads the questions aloud.
 - **Patients low in mood or anxious.** Calm words, no countdown alarms, no flashing. Every question has a "skip" choice. Teach-back at consent.
@@ -234,10 +244,11 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 This idea is not allowed for sale by the US regulator (FDA). Nothing has been filed with any regulator.
 
 1. **Bench tests.** Measure sound strength and warming in skull models. A skull model is a copy made of materials that act like bone.
-2. **Permission to test in people.** The US regulator (FDA) calls this an investigational device exemption.
-   Our notes say the study might be judged lower risk or significant risk. Which one is not known yet.
+2. **Permission to test in people.** If the US regulator (FDA) judges the study significant risk, it must first grant an investigational device exemption.
+   If lower risk, a hospital ethics board can approve it. Which applies is not known yet.
 3. **New device type request.** The US regulator (FDA) calls this De Novo. It is for a new kind of device with moderate risk.
    Our notes say the device could fall in the moderate (Class II) or high (Class III) risk group.
+   If the FDA calls it high risk, the route is full premarket approval (PMA), which is longer and costlier. Which route applies is not known yet.
 
 **Evidence it would need**
 
@@ -248,15 +259,16 @@ This idea is not allowed for sale by the US regulator (FDA). Nothing has been fi
 
 **Nearby real examples (Public record)**
 
-- ONWARD Medical's ARC-EX got a De Novo decision from the US regulator (FDA) in 2024.
+- ONWARD Medical's ARC-EX got a De Novo decision from the US regulator (FDA) in 2024 (record DEN240014: https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN240014).
   It stimulates the spinal cord through the skin, with no surgery. The decision followed a 65-patient test.
-- Insightec's Exablate Neuro is allowed for sale by the US regulator (FDA) for essential tremor and Parkinson's.
-  The regulator approved it in 2016 for essential tremor, then added Parkinson's.
-  It works inside a large magnet scanner. Its other uses are still being tested.
+- Insightec's Exablate Neuro is allowed for sale by the US regulator (FDA) for essential tremor and some Parkinson's symptoms.
+  The regulator approved it in 2016 for essential tremor, then for some Parkinson's symptoms.
+  FDA record P150038: https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P150038.
+  It works inside a large magnet scanner. It works by destroying a small spot of tissue, unlike the gentle sound in this plan. Its other uses are still being tested.
 
 **Other real groups working on sound and the brain (Public record)**
 
-- Nudge: a company. Its own site describes early research studies in people. Not allowed for sale.
+- Nudge: a company. Its own site (https://nudge.com) describes early research studies in people. Not allowed for sale.
 - Forest Neurotech, now named Arbor Neuroscience: a non-profit research group.
   It runs an early UK study through an opening in the skull. Not allowed for sale.
 
@@ -273,12 +285,11 @@ This idea is not allowed for sale by the US regulator (FDA). Nothing has been fi
 |---|---|
 | Published papers say skull bone bends sound differently in each person; our skull model starts from this | Public record |
 | Two 2025 lab-only papers are related to the approach; no tests in people | Public record |
-| Four sources set a high bar: two studies and two medical meetings. One is a 2020 sham-controlled study of implanted stimulation in Parkinson's | Public record |
+| Two studies suggest a high bar for evidence. One is a 2020 sham-controlled study of implanted stimulation in Parkinson's. Our notes also mention two surgeon meeting talks on the evidence needed. We have not found links to these talks; they are not checked | Public record |
 | A first test in people of low-intensity focused sound for opioid addiction is listed publicly | Public record |
 | An Alzheimer's test of focused ultrasound to open the brain's drug barrier is listed as completed | Public record |
 | Patent crowding 58 out of 100 in the focused ultrasound patent group, with open room 74 out of 100 | Our calculation |
 | The highest crowding score in our notes, 68 out of 100, is for a wireless power patent group, not ultrasound | Our calculation |
-| Emitter arrays take about 16 weeks to make, with supply risk 70 out of 100 | Teaching picture |
 
 | Not known yet |
 |---|
@@ -289,6 +300,7 @@ This idea is not allowed for sale by the US regulator (FDA). Nothing has been fi
 | Whether any hospital would run a test in people: none has been asked |
 | How many patients are in the target group |
 | Which risk group the US regulator (FDA) would choose |
+| Emitter lead time and supply risk (our example: about 16 weeks, 70 out of 100) |
 
 ## 8. Top risks, and a cheap first test for each
 

@@ -135,10 +135,10 @@
 </header>
 
 <main id="main" class="wrap">
-  <p class="eyebrow" id="top"><span class="tag">Prototype</span>Studio idea. Not a live service. Not FDA cleared.</p>
+  <p class="eyebrow" id="top"><span class="tag">Prototype</span>Early test version for pilot users. Not a finished service. Not FDA cleared.</p>
   <h1>NeuroFab Yield</h1>
   <p class="lead">Upload a wafer's chip test results and see, in plain words, whether the batch should be held or sent on for quality review.</p>
-  <p class="sub">For quality staff at teams that make brain-implant chips. A wafer is the silicon disc the chips (called dies) are cut from. Results are computer estimates only.</p>
+  <p class="sub">For quality staff at teams that make brain-implant chips. A wafer is the silicon disc the chips (called dies) are cut from. The good-die count comes from your file. The other checks use made-up example numbers. None of this replaces your QA (quality assurance) team's review.</p>
 
   <section class="card main" id="task" aria-labelledby="task-h">
     <h2 id="task-h">Check a wafer in three steps</h2>
@@ -159,8 +159,9 @@
             <details style="margin-top:6px;">
               <summary>What should the file look like?</summary>
               <ul class="tight small">
-                <li><strong>impedance_kohm</strong>: electrical resistance of the die's contact, in kΩ (kilo-ohms). A die passes at 150 or less.</li>
-                <li><strong>leakage_na</strong>: stray current, in nA (nanoamps). A die passes at 5 or less.</li>
+                <li><strong>impedance_kohm</strong>: electrical resistance of the die's contact, in kΩ (kilo-ohms). In this tool, a die passes at 150 or less.</li>
+                <li><strong>leakage_na</strong>: stray current, in nA (nanoamps). In this tool, a die passes at 5 or less.</li>
+                <li>These limits (70% good dies, 150 kΩ, 5 nA) are fixed example limits. Your team's limits may be different, and you cannot change them here yet.</li>
                 <li><strong>pass_fail</strong>: the tester's result, "pass" or "fail".</li>
                 <li>An empty cell is filled with a typical value (45 kΩ, 0.8 nA, pass). This can make the result look better than it really is, so we tell you how many we filled.</li>
                 <li>If a whole column is missing or named differently, we stop and tell you. Rename it to match the example.</li>
@@ -178,13 +179,13 @@ DIE-07,210.5,6.40,fail</pre>
             <div class="two">
               <div>
                 <label class="field" for="lotId">Lot ID (batch name)</label>
-                <p class="hint" id="lotHint">Letters, numbers, spaces, dots, dashes and underscores, up to 40 characters. Start with a letter or number.</p>
+                <p class="hint" id="lotHint">The example name is filled in for the example wafer. For your own file, type your lot ID. Left empty, we use the file name. Letters, numbers, spaces, dots, dashes and underscores, up to 40 characters. Start with a letter or number.</p>
                 <input id="lotId" type="text" value="WAFER-PI-2026-042" maxlength="40" aria-describedby="lotHint lotErr" />
                 <p class="err" id="lotErr" role="alert"></p>
               </div>
               <div>
                 <label class="field" for="devName">Device name</label>
-                <p class="hint" id="devHint">The implant the chips are for. Same characters as the lot ID, up to 40.</p>
+                <p class="hint" id="devHint">The implant the chips are for. For your own file, type its name. Left empty, it shows as Unnamed device. Same characters as the lot ID, up to 40.</p>
                 <input id="devName" type="text" value="SpikeLink-2048" maxlength="40" aria-describedby="devHint devErr" />
                 <p class="err" id="devErr" role="alert"></p>
               </div>
@@ -194,7 +195,8 @@ DIE-07,210.5,6.40,fail</pre>
         <li>
           <p style="font-weight:700;font-size:18px;margin:0 0 8px;">Run the check</p>
           <button type="submit" class="sd-btn sd-btn-primary" id="runBtn">Check wafer</button>
-          <p class="hint">Takes about a second. Nothing is sent outside this server.</p>
+          <p class="hint">Takes about a second. Your data goes only to this tool's server, not to anyone else.</p>
+          <p class="hint"><strong>About your file:</strong> This is a test version. We keep the file name, the number of dies and the result on our server, not the file itself. Use test or anonymised data, not confidential production data.</p>
         </li>
       </ol>
     </form>
@@ -208,7 +210,7 @@ DIE-07,210.5,6.40,fail</pre>
     <div id="downloads" class="no-print" style="margin-top:14px;">
       <h3>Take the result with you</h3>
       <p class="hint" id="dlHint">Run a check first. The files describe your latest check.</p>
-      <p class="hint">Both files say "prototype estimate, not a release record". The ZIP holds the PDF, the raw result and a list of file fingerprints (SHA-256). It is not a signed record.</p>
+      <p class="hint">Both files say "prototype estimate, not a release record". The ZIP holds the PDF, the raw result and a list of file fingerprints. It is not a signed record. You do not need the fingerprints unless your QA lead asks for them.</p>
       <div class="row">
         <button type="button" class="sd-btn" id="pdfBtn" disabled aria-describedby="dlHint" onclick="downloadFile('/api/fab/export.pdf', 'neurofab_lot_summary.pdf')">Download PDF summary</button>
         <button type="button" class="sd-btn" id="zipBtn" disabled aria-describedby="dlHint" onclick="downloadFile('/api/fab/export.zip', 'neurofab_lot_pack.zip')">Download ZIP pack</button>
@@ -220,10 +222,10 @@ DIE-07,210.5,6.40,fail</pre>
   <section class="card no-print" aria-labelledby="acct-h">
     <h2 id="acct-h">Account (optional, early version)</h2>
     <p class="muted small" id="auth-status" role="status">Starting a demo session...</p>
-    <p class="small" id="auth-note">You do not need an account. Your checks are kept in a private demo workspace for this browser tab only.</p>
+    <p class="small" id="auth-note">You do not need an account. Your checks are stored on our server in a private demo workspace. Only this browser tab can open it.</p>
     <details>
       <summary>Make an account or sign in</summary>
-      <p class="small">An account keeps your checks after you close the tab. This is an early version: password reset is not built yet, so keep your password somewhere safe.</p>
+      <p class="small">An account saves your checks on our server. You cannot see past checks on this page yet. You can only download your latest check. This is an early version: password reset is not built yet, so keep your password somewhere safe. Reloading the page signs you out. Sign in again to keep saving checks.</p>
       <label class="field" for="email">Email</label>
       <input id="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="emailErr" />
       <p class="err" id="emailErr" role="alert"></p>
@@ -260,6 +262,7 @@ DIE-07,210.5,6.40,fail</pre>
     <h2 id="lim-h" style="font-size:19px;">Limits</h2>
     <p style="margin:0 0 6px;"><strong>What this tool cannot do:</strong> This prototype runs computer estimates only. It does not inspect real wafers and cannot release a batch.</p>
     <p style="margin:0;">Real cleanroom measurements and a sign-off by your QA (quality assurance) team are still needed. The tool is not FDA cleared or approved.</p>
+    <p style="margin:6px 0 0;">This page follows our Truth-in-Evidence Charter: we only claim what the check can show.</p>
   </section>
 </main>
 
@@ -405,6 +408,9 @@ DIE-07,210.5,6.40,fail</pre>
   }
   function showError(msg) {
     $("resultBox").innerHTML = '<div class="state"><strong>The check did not run.</strong> ' + esc(msg) + '</div>';
+    // The server's files always hold the last successful check, so turn them off to avoid an old result.
+    $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+    $("dlHint").textContent = "Downloads are off because this check did not run. Run a check that works to turn them back on.";
   }
 
   async function runCheck(ev) {
@@ -422,7 +428,7 @@ DIE-07,210.5,6.40,fail</pre>
     if (!ok) { $("waferFile").focus(); return; }
     const body = {filename:ok.file.name, wafermap_csv:ok.txt};
     if (lot) body.lot_id = lot;
-    if (dev) body.device_name = dev;
+    body.device_name = dev || "Unnamed device";
     await send(body, ok.file.name, ok.filled);
   }
 
@@ -450,6 +456,9 @@ DIE-07,210.5,6.40,fail</pre>
     }
   }
 
+  function exampleCell() {
+    return '<span class="st">Example only</span>';
+  }
   function statusCell(passed) {
     return passed ? '<span class="st">&#10003; Within limit</span>' : '<span class="st st-hold">Over limit</span>';
   }
@@ -461,28 +470,30 @@ DIE-07,210.5,6.40,fail</pre>
     const fm = wy.fab_metrics || {}, b = asic.budget || {}, bc = sup.bom_controls || {};
     const failedDies = (w.total_dies || 0) - (w.passed_dies || 0);
     let html = '<div class="verdict' + (ready ? '' : ' hold') + '">';
-    html += '<h3>' + (ready ? '&#10003; Done: ready for QA review' : 'Hold this batch') + '</h3>';
+    html += '<h3>' + (ready ? '&#10003; Passes the example good-die limit: send to QA for review' : 'Hold this batch') + '</h3>';
     html += '<p style="margin:0 0 4px;"><span class="big">' + esc(w.passed_dies) + ' of ' + esc(w.total_dies) + '</span> dies passed (' + esc(w.wafer_die_yield_pct) + '%) in ' + esc(srcLabel) + '.</p>';
     html += '<p style="margin:0;">' + (ready
-      ? 'At least 70 in 100 dies passed. This is a computer estimate, not a release.'
-      : 'Fewer than 70 in 100 dies passed. Do not move this batch on.') + '</p>';
+      ? 'At least 70 in 100 dies passed. These are fixed example limits (70% good dies, 150 kΩ, 5 nA). Your team\'s limits may differ. This is not a release.'
+      : 'Fewer than 70 in 100 dies passed. By these example limits, this batch should be held. The limits (70% good dies, 150 kΩ, 5 nA) are fixed here. Your team\'s limits may differ.') + '</p>';
     if (filled > 0) html += '<p class="filled">We filled in ' + esc(filled) + ' missing value' + (filled === 1 ? '' : 's') + ' with typical numbers. The real result may be worse than shown.</p>';
     html += '<p class="next"><strong>What to do next:</strong> ' + (ready
       ? 'Download the PDF summary and send it to your QA (quality assurance) lead for their own review and sign-off.'
-      : 'Tell your QA (quality assurance) lead and keep the wafer labelled HOLD. Retest the failed dies or set the batch aside.') + '</p>';
+      : 'Tell your QA (quality assurance) lead and keep the wafer labelled HOLD. Then retest the failed dies or set the batch aside, as your QA lead decides. This page does not list which dies failed yet. In your file, look for rows with resistance over 150 kΩ, leakage over 5 nA, or marked fail.') + '</p>';
     html += '</div>';
     html += '<table><caption class="sr-only">Good dies check, based on your file</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>';
-    html += '<tr><td data-label="Check"><strong>Good dies</strong><br><span class="hint">From your data</span></td><td data-label="Result">' + statusCell(w.passed) + '</td><td data-label="What it means">' + esc(w.wafer_die_yield_pct) + '% passed; the limit is 70% or more. ' + (failedDies ? esc(failedDies) + ' failed: they had resistance over 150 kΩ, leakage over 5 nA, or a "fail" mark.' : 'No die failed.') + ' Average resistance ' + esc(w.mean_impedance_kohm) + ' kΩ, highest leakage ' + esc(w.max_leakage_na) + ' nA.</td></tr>';
+    html += '<tr><td data-label="Check"><strong>Good dies</strong><br><span class="hint">From your data</span></td><td data-label="Result">' + statusCell(w.passed) + '</td><td data-label="What it means">' + esc(w.wafer_die_yield_pct) + '% passed. The example limit is 70% or more. ' + (failedDies ? esc(failedDies) + ' failed: they had resistance over 150 kΩ, leakage over 5 nA, or a "fail" mark.' : 'No die failed.') + ' Average resistance ' + esc(w.mean_impedance_kohm) + ' kΩ, highest leakage ' + esc(w.max_leakage_na) + ' nA.</td></tr>';
     html += '</tbody></table>';
     html += '<div class="example-block"><h3>Example checks, not based on your file (not built yet)</h3>';
     html += '<p class="hint" style="margin:0;">These use fixed example numbers. They do not change the verdict above.</p>';
     html += '<table><caption class="sr-only">Example checks that do not use your file</caption><thead><tr><th scope="col">Check</th><th scope="col">Example result</th><th scope="col">What it means</th></tr></thead><tbody>';
-    html += '<tr><td data-label="Check"><strong>Cleanroom air and contact sites</strong></td><td data-label="Example result">' + statusCell(wy.passed) + '</td><td data-label="What it means">Example dust count of ' + esc(fm.iso5_particles_per_m3) + ' particles per cubic metre and ' + esc(fm.site_impedance_yield_pct) + '% working contact sites. Not measured.</td></tr>';
-    html += '<tr><td data-label="Check"><strong>Chip power and heat</strong></td><td data-label="Example result">' + statusCell(asic.passed) + '</td><td data-label="What it means">For a ' + esc(asic.channel_count) + '-channel chip: ' + esc(b.total_intracranial_power_mw) + ' mW (milliwatts) total, and estimated heat from the chip (example number): ' + esc(b.estimated_cortical_delta_t_c) + ' °C.</td></tr>';
-    html += '<tr><td data-label="Check"><strong>Parts supply</strong></td><td data-label="Example result">' + statusCell(sup.passed) + '</td><td data-label="What it means">Example score of ' + esc(sup.resilience_score_0_100) + ' out of 100 for backup suppliers and ' + esc(bc.implant_battery_buffer_months) + ' months of spare batteries.</td></tr>';
+    html += '<tr><td data-label="Check"><strong>Cleanroom air and contact sites</strong></td><td data-label="Example result">' + exampleCell() + '</td><td data-label="What it means">Example dust count of ' + esc(fm.iso5_particles_per_m3) + ' particles per cubic metre and ' + esc(fm.site_impedance_yield_pct) + '% working contact sites. Not measured.</td></tr>';
+    html += '<tr><td data-label="Check"><strong>Chip power and heat</strong></td><td data-label="Example result">' + exampleCell() + '</td><td data-label="What it means">For a ' + esc(asic.channel_count) + '-channel chip: ' + esc(b.total_intracranial_power_mw) + ' mW (milliwatts) total, and estimated warming of nearby brain tissue (example number): ' + esc(b.estimated_cortical_delta_t_c) + ' °C.</td></tr>';
+    html += '<tr><td data-label="Check"><strong>Parts supply</strong></td><td data-label="Example result">' + exampleCell() + '</td><td data-label="What it means">Example score of ' + esc(sup.resilience_score_0_100) + ' out of 100 for backup suppliers and ' + esc(bc.implant_battery_buffer_months) + ' months of spare batteries.</td></tr>';
     html += '</tbody></table></div>';
-    html += '<p class="hint" style="margin-top:10px;">Record ID (a fingerprint of this result, so you can tell if it changes later): <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "not given") + '</code></p>';
-    html += '<details class="no-print"><summary>Show the raw server reply</summary><pre id="out">' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    html += '<details class="no-print"><summary>Show technical details (only if your QA lead asks)</summary>';
+    html += '<p class="hint">Record ID: a code that changes if this result changes. You do not need it unless your QA lead asks for it.</p>';
+    html += '<p class="hint"><code style="word-break:break-all;">' + esc(d.receipt_sha256 || "not given") + '</code></p>';
+    html += '<pre id="out">' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("resultBox").innerHTML = html;
   }
 
@@ -546,6 +557,13 @@ DIE-07,210.5,6.40,fail</pre>
   document.querySelectorAll('input[name="src"]').forEach((r) => r.addEventListener("change", () => {
     const file = document.querySelector('input[name="src"]:checked').value === "file";
     $("fileBox").hidden = !file;
+    if (file) {
+      if ($("lotId").value === "WAFER-PI-2026-042") $("lotId").value = "";
+      if ($("devName").value === "SpikeLink-2048") $("devName").value = "";
+    } else {
+      if (!$("lotId").value) $("lotId").value = "WAFER-PI-2026-042";
+      if (!$("devName").value) $("devName").value = "SpikeLink-2048";
+    }
     if (!file) setErr("waferFile", "fileErr", "");
   }));
   $("waferFile").addEventListener("change", () => { if ($("waferFile").files[0]) checkFileField(); else setErr("waferFile", "fileErr", ""); });

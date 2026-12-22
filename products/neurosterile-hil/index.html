@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSterile Bench (prototype) · Sterilization and battery desk check for implants</title>
+  <title>NeuroSterile Bench (prototype) · Quick sterilization and battery estimate for implants</title>
   <style>
     :root, [data-theme="research-light"] {
       --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
@@ -24,7 +24,7 @@
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
     .skip { position:absolute; left:-9999px; }
-    .skip:focus { left:12px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; }
+    .skip:focus { left:12px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; }
     .bar { position:sticky; top:0; z-index:40; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 16px; flex-wrap:wrap; }
     .brand { font-family:Georgia, "Times New Roman", serif; font-size:17px; font-weight:600; }
     .brand em { font-style:italic; font-weight:400; color:var(--peach); }
@@ -86,7 +86,7 @@
     .next { margin:4px 0 0; font-size:15px; }
     .printline { font-family:system-ui, sans-serif; font-size:14px; border-top:1px solid var(--line); padding-top:8px; margin-top:12px; }
     .chartnote { font-size:15px; margin:6px 0 0; }
-    @media print { .bar, .no-print { display:none !important; } html, body { background:#fff !important; color:#000 !important; } }
+    @media print { .bar, .no-print, .skip, main > section, main > .notice, .layout > section:not(#resBox) { display:none !important; } .layout { display:block !important; } #resBox { border:0 !important; box-shadow:none !important; } html, body { background:#fff !important; color:#000 !important; } }
   </style>
 </head>
 <body>
@@ -102,8 +102,8 @@
 <main id="main">
   <section aria-labelledby="title">
     <span class="tag">Prototype · not a regulatory tool</span>
-    <h1 id="title">Check if an implant's sterilization and battery plan hold up, before you pay for lab tests.</h1>
-    <p class="lede">For quality teams building brain and nerve implants. Enter a few numbers and get a quick desk check. It flags weak spots in sterilization, packaging shelf life and 10-year battery wear.</p>
+    <h1 id="title">Get a quick on-screen estimate (a desk check) of an implant's packaging shelf life and long-term battery wear (1 to 15 years), before you book lab tests.</h1>
+    <p class="lede">For quality teams building brain and nerve implants. It flags short packaging shelf life and early battery wear. Sterilization results use fixed example values, not your device.</p>
     <p class="muted">It is a simple computer model with fixed rules. It does not replace accredited lab testing, and no regulator has reviewed it.</p>
   </section>
 
@@ -129,12 +129,12 @@
               <option value="EtO_ISO11135" selected>Ethylene oxide gas (EtO)</option>
               <option value="Gamma_ISO11137">Gamma radiation</option>
             </select>
-            <span class="hint">Standards: ISO 11135 for gas, ISO 11137 for radiation. Only the method and shelf life come from you. Germ survival, gas residue, radiation dose and the pouch leak test use fixed example values.</span>
+            <span class="hint">Only the method and shelf life come from you. Germ survival, gas residue and the pouch leak test use fixed example values. Radiation dose is not checked.</span>
           </div>
           <div class="field">
             <label for="sh">Packaging shelf life (months)</label>
-            <input id="sh" type="number" inputmode="decimal" min="1" max="120" step="1" value="24" aria-describedby="shHint shErr" />
-            <span class="hint" id="shHint">1 to 120 months. How long the sealed pack must stay sterile on a shelf. Under 12 is flagged.</span>
+            <input id="sh" type="number" inputmode="numeric" min="1" max="120" step="1" value="24" aria-describedby="shHint shErr" />
+            <span class="hint" id="shHint">Whole months, 1 to 120. How long the sealed pack must stay sterile on a shelf. Under 12 is flagged.</span>
             <span class="err" id="shErr" aria-live="polite"></span>
           </div>
         </fieldset>
@@ -146,7 +146,7 @@
               <option value="medical_li_ion_lco" selected>Medical lithium-ion</option>
               <option value="solid_state">Solid-state lithium</option>
             </select>
-            <span class="hint">In this model, solid-state batteries usually wear more slowly and swell less.</span>
+            <span class="hint">In this model, solid-state batteries wear more slowly and swell less.</span>
           </div>
           <div class="two">
             <div class="field">
@@ -182,7 +182,7 @@
     <p class="muted">Example prices, not live. Nobody can buy this yet. Online checkout is not built yet.</p>
     <div class="plans">
       <div class="check">
-        <h3>Pre-clinical QA (planned)</h3>
+        <h3>Quality checks before human trials (planned)</h3>
         <p class="price">$899 a month <span class="hint">example price, not live</span></p>
         <p>Up to 10 people. The sterilization, shelf-life and battery checks on this page.</p>
       </div>
@@ -194,8 +194,7 @@
     </div>
   </section>
 
-  <!-- Truth-in-Evidence Charter (internal name; the shared test suite checks for this phrase) -->
-  <div class="notice"><strong>What this can and cannot tell you:</strong> this bench runs a fixed computer model of sterilization and battery wear. Real lab sterility tests and real battery aging tests are still required. The model's limits have not been checked against lab data yet.</div>
+  <div class="notice"><strong>What this can and cannot tell you:</strong> This bench runs a fixed computer model of sterilization and battery wear. Real lab sterility tests and real battery aging tests are still required. The model's limits have not been checked against lab data yet. Our Truth-in-Evidence Charter is our own house rule for this page: we claim only what the evidence shows.</div>
 </main>
 
 <script>
@@ -264,7 +263,7 @@
     const dev = devEl.value.trim();
     $("devErr").textContent = dev ? "" : "Enter a device name, like Example nerve stimulator.";
     devEl.setAttribute("aria-invalid", dev ? "false" : "true");
-    const sh = checkNum("sh", 1, 120, "a shelf life in months", false);
+    const sh = checkNum("sh", 1, 120, "a shelf life in months", true);
     const yrs = checkNum("yrs", 1, 15, "years in the body", true);
     const rpw = checkNum("rpw", 0.5, 14, "recharges per week", false);
     if (!dev || sh === null || yrs === null || rpw === null) {
@@ -280,10 +279,15 @@
     const W = 340, H = 190, L = 44, R = 12, T = 12, B = 34;
     const maxY = curve[curve.length - 1].year || 1;
     const x = (yr) => L + (W - L - R) * (yr / maxY);
-    const y = (p) => T + (H - T - B) * (100 - p) / 40;
-    const pts = curve.map((c) => x(c.year).toFixed(1) + "," + y(Math.max(60, c.soh_pct)).toFixed(1)).join(" ");
+    const lowest = Math.min.apply(null, curve.map((c) => Number(c.soh_pct)).filter((v) => isFinite(v)).concat([60]));
+    const step = 100 - Math.floor(lowest / 10) * 10 > 50 ? 20 : 10;
+    const minY = Math.max(0, Math.floor(lowest / step) * step);
+    const y = (p) => T + (H - T - B) * (100 - p) / (100 - minY);
+    const pts = curve.map((c) => x(c.year).toFixed(1) + "," + y(Math.max(minY, c.soh_pct)).toFixed(1)).join(" ");
     let g = "";
-    [100, 90, 80, 70, 60].forEach((p) => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(p) + 5) + '" text-anchor="end" font-size="14" fill="var(--muted)">' + p + '%</text>'; });
+    const ticks = [];
+    for (let p = 100; p >= minY; p -= step) ticks.push(p);
+    ticks.forEach((p) => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(p) + 5) + '" text-anchor="end" font-size="14" fill="var(--muted)">' + p + '%</text>'; });
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(78) + '" y2="' + y(78) + '" stroke="var(--muted)" stroke-dasharray="6 4" stroke-width="2"/><text x="' + (W - R) + '" y="' + (y(78) + 18) + '" text-anchor="end" font-size="14" fill="var(--ink)">78% limit</text>';
     g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="14" fill="var(--muted)">Year 0</text><text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="14" fill="var(--muted)">Year ' + maxY + '</text>';
     g += '<polyline points="' + pts + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>';
@@ -299,19 +303,22 @@
     const reasonsList = (arr) => arr && arr.length ? '<ul class="reasons">' + arr.map(reasonItem).join("") + '</ul>' : '<p style="margin:8px 0 0">No problems found in what this prototype checks.</p>';
     const dev = esc(s.device_name || "");
     let h = '';
-    h += '<div class="verdict' + (ok ? '' : ' is-hold') + '"><strong>' + (ok ? '&#10003; Done: no problems found in the 4 things this prototype checks' : 'Needs work: at least one check failed') + '</strong>';
+    const GAMMA_NOTE = 'Radiation dose was not checked. Real gamma doses may damage the chip or battery.';
+    const okTitle = isEto ? '&#10003; No problems found in the parts this prototype checks (shelf life and battery)' : 'No problems found in the model, but radiation dose was not checked';
+    h += '<div class="verdict' + (ok ? '' : ' is-hold') + '"><strong>' + (ok ? okTitle : 'Needs work: at least one check failed') + '</strong>';
     h += '<p style="margin:6px 0 0">' + (ok
-      ? 'For <em>' + dev + '</em>: shelf life, battery years, recharges and battery type look fine in the model. Many other sterilization factors are fixed example values. Next: book real lab tests.'
+      ? 'For <em>' + dev + '</em>: your shelf life and battery settings stay within the model\'s limits (shelf life 12 months or more, capacity 78% or more, swelling 8% or less). Many other sterilization factors are fixed example values. ' + (isEto ? '' : GAMMA_NOTE + ' ') + 'Next: book real lab tests.'
       : 'For <em>' + dev + '</em>, see "What to do next" under each problem, then press <strong>Run check</strong> again.') + '</p></div>';
     h += '<div class="checks">';
-    h += '<div class="check' + (s.passed ? '' : ' is-hold') + '"><h3>Sterilization and packaging</h3><span class="badge' + (s.passed ? '' : ' hold') + '">' + (s.passed ? '&#10003; Pass' : 'Fail') + '</span>';
+    h += '<div class="check' + (s.passed ? '' : ' is-hold') + '"><h3>Sterilization and packaging</h3><span class="badge' + (s.passed ? '' : ' hold') + '">' + (s.passed ? '&#10003; Pass (shelf life only; other values are fixed examples)' : 'Fail') + '</span>';
+    if (!isEto) h += '<p class="fixed" style="margin:6px 0 0">' + GAMMA_NOTE + '</p>';
     h += '<dl class="facts"><dt>Method</dt><dd>' + esc(methodName) + '</dd><dt>Shelf life</dt><dd>' + esc(s.astm_f1980_shelf_life_months) + ' months (at least 12)</dd>';
     h += '<dt>Chance a germ survives sterilization (target: 1 in a million or lower)</dt><dd>' + esc(s.sal === "10^-6" ? "1 in a million" : s.sal) + FIXED + '</dd>';
     if (isEto) {
       h += '<dt>Gas left on device</dt><dd>' + esc(s.eto_residual_mg) + ' mg ethylene oxide (limit 4)' + FIXED + '</dd>';
-      h += '<dt>Chlorohydrin left on device</dt><dd>' + esc(s.ech_residual_mg) + ' mg (limit 9)' + FIXED + '</dd>';
+      h += '<dt>Gas by-product left on device</dt><dd>' + esc(s.ech_residual_mg) + ' mg (limit 9)' + FIXED + '</dd>';
     } else {
-      h += '<dt>Radiation dose</dt><dd>Not checked in this prototype. <span class="fixed">Real gamma doses are often about 25 kGy, above the 15 kGy level that may damage a chip or battery.</span></dd>';
+      h += '<dt>Radiation dose</dt><dd>Not checked in this prototype. <span class="fixed">Real gamma doses are often strong enough to damage a chip or battery.</span></dd>';
     }
     h += '<dt>Pouch leak test</dt><dd>' + (s.sterile_barrier_leak_pass ? 'Pass' : 'Fail') + FIXED + '</dd>';
     h += '</dl>' + reasonsList(s.violations) + '</div>';
@@ -329,7 +336,7 @@
     }
     const when = new Date().toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
     h += '<p class="printline">Run on ' + esc(when) + '. Inputs: device <em>' + dev + '</em>; ' + esc(methodName) + '; shelf life ' + esc(body.astm_f1980_shelf_life_months) + ' months; ' + esc(body.target_years) + ' years; ' + esc(body.recharges_per_week) + ' recharges a week; ' + esc(chemName) + '. Prototype model only, not a lab result.</p>';
-    h += '<details><summary>Technical record (for engineers)</summary><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    h += '<details><summary>Technical record (for engineers)</summary><p>Standards: ISO 11135 for ethylene oxide gas, ISO 11137 for gamma radiation.</p><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("result").innerHTML = h;
   }
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeuroECAP Spine · A prototype that checks spinal and bladder stimulator test settings against our own limits</title>
-<meta name="description" content="NeuroECAP Spine is a software prototype that checks test settings for spinal cord and bladder nerve stimulators against limits we set, not yet checked against any standard. Not tested with users.">
+<title>NeuroECAP Spine · A prototype that checks spinal and bladder stimulator test numbers against our own limits</title>
+<meta name="description" content="NeuroECAP Spine is a software prototype that checks test numbers for spinal cord and bladder nerve stimulators against limits we set, not yet checked against any standard. Not tested with users.">
 <link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
@@ -44,7 +44,7 @@
       <div class="hk-board__top">
         <div>
           <p class="hk-kicker"><span>Software prototype</span></p>
-          <h1 id="ne-h" class="hk-board__head">NeuroECAP Spine: <em>checks stimulator test settings against limits we set, not yet checked against any standard.</em></h1>
+          <h1 id="ne-h" class="hk-board__head">NeuroECAP Spine: <em>checks stimulator test numbers against limits we set, not yet checked against any standard.</em></h1>
         </div>
         <div class="hk-board__meta">
           <span class="hk-flag">page updated 22 December 2026</span>
@@ -66,7 +66,7 @@
       </div>
       <p>"I changed the stimulator settings again. Before I book time on the test bench, I want to know if any number crosses a basic limit."</p>
       <p>This is our summary of the worry, not a quote from a real person. We have not interviewed engineers yet.</p>
-      <p>Two kinds of implant are covered. A spinal cord stimulator eases back pain with small electric pulses. A bladder stimulator sits on the third sacral nerve (S3), low in the back, and calms a sudden bladder squeeze.</p>
+      <p>Two kinds of implant are covered. A spinal cord stimulator eases back pain with small electric pulses. A bladder stimulator sits on the third sacral nerve (S3), low in the back, and calms a sudden bladder squeeze. As we understand it, not checked against a public record, most bladder stimulators pulse all the time and do not sense a squeeze. Our bladder check assumes a device that does.</p>
     </section>
 
     <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
@@ -76,12 +76,13 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Type three test numbers</b><span>Sensor recovery time after each pulse, time spent in the target range, and the bladder calming delay. The boxes start with a filled example.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The tool holds each number against a fixed limit</b><span>Five more values are fixed sample numbers you cannot change yet. All eight are compared with limits we wrote in our code.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>See pass or fail, then a saved record</b><span>Each failed limit comes with a suggested fix, not checked by an expert. Every run is saved with a fingerprint code. It shows if a record was changed after saving; it does not stop changes.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>See pass or fail, then a saved record</b><span>Each failed limit comes with a suggested fix, not checked by an expert. Every run is saved with a fingerprint code. The code shows a change only when compared with a copy kept elsewhere.</span></div></li>
       </ol>
       <details class="hk-fold"><summary><span>What the words mean</span></summary><div class="hk-fold__body"><ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>ECAP</b><span>Evoked compound action potential: the nerve's electrical reply to each pulse. Some spinal stimulators listen for it and adjust the next pulse.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>ECAP</b><span>Evoked compound action potential: the nerve's electrical reply to each pulse. Some spinal stimulators listen for it and adjust the next pulse. This is our own understanding, not checked against a public record.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Sensor recovery time</b><span>How fast the sensor can listen again after a pulse, so it can catch the nerve's reply.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Fingerprint code</b><span>A SHA-256 hash (Secure Hash Algorithm): a long code worked out from the saved record. It shows a later edit but cannot block one.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Fingerprint code</b><span>A SHA-256 hash (Secure Hash Algorithm): a long code worked out from the saved record. It is stored next to the record, so anyone who can edit the record can also replace the code. It shows a change only when compared with a copy of the code kept elsewhere.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Bladder calming delay</b><span>The time from a sensed bladder squeeze to the device's calming pulse. It only applies to a device that senses squeezes.</span></div></li>
       </ol></div></details>
     </section>
 
@@ -93,18 +94,18 @@
     </section>
 
     <dl class="hk-counts" aria-label="Limits in the code and status">
-      <div><dt>Sensor recovery limit</dt><dd><b class="hk-fig">150 or less</b><span>millionths of a second after each pulse</span></dd></div>
+      <div><dt>Sensor recovery limit</dt><dd><b class="hk-fig">150</b><span>millionths of a second (microseconds) or less after each pulse</span></dd></div>
       <div><dt>Time in range limit</dt><dd><b class="hk-fig">90% or more</b><span>of the time the nerve reply stays in its planned range</span></dd></div>
-      <div><dt>Bladder calming limit</dt><dd><b class="hk-fig">500 or less</b><span>thousandths of a second to calm a sudden squeeze; a number set in our code, not a measured response</span></dd></div>
+      <div><dt>Bladder calming limit</dt><dd><b class="hk-fig">Half a second</b><span>(500 milliseconds) or less, from a sensed squeeze to the device's calming pulse; a number set in our code, not measured</span></dd></div>
       <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no engineer has used it on real work</span></dd></div>
     </dl>
     <p><span class="hk-pill">Our calculation</span> These three limits are written in our code. We have not checked them against any device maker's own limits.</p>
     <details class="hk-fold"><summary><span>The five other limits and their fixed sample values</span></summary><div class="hk-fold__body"><ol class="hk-rows">
-      <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Pulse overshoot</b><span>Limit: 12% or less when the person coughs or bends. Fixed sample value: 4.5%.</span></div></li>
-      <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Charge balance error</b><span>Limit: 1% or less. Fixed sample value: 0.4%.</span></div></li>
-      <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Wire resistance</b><span>Limit: 250 to 3,000 ohms for the bladder lead. Fixed sample value: 950 ohms.</span></div></li>
-      <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Battery life</b><span>Limit: 10 years or more. Fixed sample value: 15 years.</span></div></li>
-      <li><span class="hk-disc" aria-hidden="true">8</span><div><b>Symptom drop</b><span>Limit: 50% fewer bladder episodes or more. Fixed sample value: 78%, made up, not measured.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Pulse overshoot</b><span>How far the pulse goes above its set level. Limit: 12% or less. The 12% limit is meant to leave room for the lead moving closer to the nerve when the patient coughs or bends. Fixed sample value: 4.5%, made up, not measured.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Charge balance error</b><span>Limit: 1% or less. Fixed sample value: 0.4%, made up, not measured.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Wire resistance</b><span>Limit: 250 to 3,000 ohms for the bladder lead. We do not check the spinal lead's wire resistance yet. Fixed sample value: 950 ohms, made up, not measured.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Battery life</b><span>Limit: 10 years or more. Fixed sample value: 15 years, made up, not measured.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">8</span><div><b>Symptom drop</b><span>Limit: 50% fewer bladder episodes or more, a target we picked, not from any trial or clinical claim. Fixed sample value: 78%, made up, not measured.</span></div></li>
     </ol><p><span class="hk-pill">Our calculation</span> All five limits are set in our code, like the three above.</p></div></details>
 
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
@@ -130,7 +131,7 @@
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Saved records</b><span>One record per run, with a fingerprint code.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Editing the five fixed values, reading real devices, checks for many devices at once, record exports and payment.</span></div></li>
       </ol>
-      <p><span class="hk-pill">Teaching picture</span> Two example prices: $899 a month for up to 10 people, and $3,199 a month for up to 50. Each is an example price, not live. Nothing can be bought.</p>
+      <p><span class="hk-pill">Teaching picture</span> Two example prices: $899 a month for up to 10 people, and $3,199 a month for up to 50. Each is an example price, not live. They are guesses we picked, not based on any customer talks. Nothing can be bought.</p>
     </section>
   </div>
 

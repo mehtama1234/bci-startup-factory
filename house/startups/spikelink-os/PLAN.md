@@ -29,11 +29,13 @@ lose the ability to type or speak.
 **The problem.** Many existing brain implants lose signal quality over time. Some rely on a connector that sticks out
 through the skull. Setting up a test in people and preparing papers for the US regulator (FDA) takes years.
 
-**Why it is hard.** Three design rules pull against each other (all **Our calculation**):
+**Why it is hard.** Three design rules pull against each other:
 
-- brain tissue must warm by less than 2.0 °C;
+- brain tissue must warm by less than 2.0 °C, a limit set in the safety standard ISO 14708-1 (**Public record**);
 - the electric charge sent into tissue must stay inside known safety limits;
 - the software must read over 1,000 channels (separate wire contacts) with under 15 thousandths of a second of delay.
+
+The channel count and delay are goals from our engineering model (**Our calculation**).
 
 ## 3. The product
 
@@ -67,8 +69,12 @@ below is planned, and every timing is "not known yet" unless stated.
 
 **What the backup board is.** A separate eye-gaze board: a small screen beside the main screen, with its own camera that
 follows the eyes. It does not use the implant, so it works when the implant, decoder or main screen fails. It is always on.
-It offers a few fixed choices: "yes", "no", "Start", "Rest", "Resume", "Done", "stop", "help" and "I want to stop taking part".
+It offers a few fixed choices: "yes", "no", "Start", "Rest", "Slower", "Resume", "Done", "stop" and "help".
+It also offers "I want to stop taking part". "Slower" sits next to "Rest" on the board.
 "The backup board is ready" below means the main screen points to it; nothing has to open.
+
+**Gap: if the backup board fails.** What to do if its camera loses the eyes, its power fails, or the patient is too
+tired for eye-gaze is not designed yet.
 
 ### 4.1 Patient and carer
 
@@ -82,7 +88,7 @@ member or nurse who sits nearby.
 | 1. Set up the backup first | Before anything else, the team sets up the backup board and checks the patient can use it. | Practise "yes", "no", "stop" and "help" on the backup board. |
 | 2. Learn and decide | A plain booklet and short video: what surgery means, the risks, and that this is a test, not a treatment. Read aloud on request. It also says the patient can leave at any time. | Ask a question, or say yes. The patient says yes on the backup board; the carer signs as witness only if the law needs a signature. |
 | 3. First practice session | After healing, a dot moves slowly on screen. The patient tries to follow it by imagining moving a hand. | Try to follow the dot. |
-| 4. First word | A board with only five large targets: "yes", "no", "stop", "help" and "more". | Pick one target. |
+| 4. First word | A board with only five large targets: "yes", "no", "stop", "help" and "more". Picking "more" shows the next set of choices. | Pick one target. |
 
 **Daily use.**
 
@@ -90,9 +96,9 @@ member or nurse who sits nearby.
 |---|---|---|
 | 1. Daily start | One large status: "Ready", or "Needs a short practice first". How long the practice takes: not known yet. | Start. Start is picked on the backup board or by the carer, since the decoder is not yet tuned that day. |
 | 2. Short practice (if needed) | The moving dot again, with a count of how many rounds are left. | Follow the dot, or skip and use the backup board. |
-| 3. Typing board | Letters, plus three suggested next words. A spoken voice can read the text out. | Pick a letter or word. |
-| 4. Rest | A large "Rest" target is always in the same corner. It pauses the decoder without switching anything off. To stop a misread picking it, the patient holds the pick for 2 seconds (timing not known yet). | Pick "Rest". To come back, look at "Resume" on the backup board for 2 seconds (timing not known yet). |
-| 5. Done for the day | What was typed is saved. "Only you and your carer see your words. The team sees signal data, not your messages." (who can read what: to be decided). | Pick "Done" on the screen or the backup board. The carer switches off. |
+| 3. Typing board | Letters, plus three suggested next words. A large "Undo" target sits in the top-left corner and removes the last word. A spoken voice can read the text out. | Pick a letter or word, or "Undo". |
+| 4. Rest | A large "Rest" target is always in the same corner, top right, opposite "Undo". It pauses the decoder without switching anything off. To stop a misread picking it, the patient holds the pick for 2 seconds (timing not known yet). | Pick "Rest". To come back, look at "Resume" on the backup board for 2 seconds (timing not known yet). |
+| 5. Done for the day | What was typed is saved. "Who can see your words: not decided yet." The team needs signal data, and words can be worked out from it. | Pick "Done" on the screen or the backup board. The carer switches off. |
 
 **Leaving the study.** "I want to stop taking part" is always on the backup board. Picking it asks once more, then tells
 the carer and the research team. No reason is needed. What happens to the implant if the patient leaves, or the study ends,
@@ -103,13 +109,13 @@ patient would choose with the team, and the booklet in step 2 would say this.
 
 | What happened | The words on screen | The safe fallback |
 |---|---|---|
-| A safety check stops the device | "Paused for safety. You did nothing wrong. Your carer has been called." | The backup board is ready beside the screen. The device stays off until the team restarts it, in person. |
+| A safety check stops the device | "Paused for safety. You did nothing wrong. A sound is playing to call your carer. Use the backup board. The device stays off until your team checks it in person." | The backup board is ready beside the screen. Only the team can restart the device, in person. |
 | The signal is weak | "Signal is weak today. Try a short practice, or use the backup board." | Both choices are on screen as two large targets. |
 | The screen loses its link | "The screen lost touch with your implant. Your words are saved." | Use the backup board. Typing resumes where it stopped. |
 | The screen misreads often: more than N "Undo" picks in 1 minute (N not known yet) | "The screen is misreading you. Pick Rest, then a short practice." | One "Undo" target removes the last word. "Rest" is also on the backup board, since the decoder is what is failing. |
-| The patient picks "stop" | "Stopped. The screen is paused. Your carer has been called." | The decoder pauses at once, like Rest. A sound plays at the carer's side. Use the backup board. |
-| The patient picks "help" | "Your carer has been called. The screen still works." | Nothing pauses. A sound plays at the carer's side, even if the carer view is closed. |
-| No one answers within N minutes (N not known yet) | "Your carer has not answered yet. Calling the next person." | The next person on the carer card is called, then the research team. How the team is reached at night or away from the hospital: not known yet. |
+| The patient picks "stop" | "Stopped. The screen is paused. A sound is playing to call your carer." | The decoder pauses at once, the same as Rest; no team is needed. A sound plays at the carer's side. To come back, look at "Resume" on the backup board. |
+| The patient picks "help" | "A sound is playing to call your carer. The screen still works." | Nothing pauses. A sound plays at the carer's side, even if the carer view is closed. |
+| No one answers within N minutes (N not known yet) | "Your carer has not answered yet. The sound is getting louder." | Gap: how a second person or the research team is reached is not designed, so the screen does not promise it. |
 | The carer answers | "Your carer has seen this." | The carer taps "I'm here" on the carer view. |
 
 **Alert route: not known yet.** How an alert reaches the carer's phone or the research team, at night or outside the
@@ -119,8 +125,13 @@ hospital, has not been designed. Until it is, the screens only promise that the 
 
 - Works with no hands. Targets are large, with high contrast and a fixed layout that never moves.
 - Text can be read aloud. Text size can be raised by the carer.
-- A carer view mirrors the screen on a second device.
-- A "slow mode" gives more time per choice for tired days. The carer sets it, or the patient picks "Slower".
+- A carer view mirrors the screen on a second device. Its screens and actions:
+  - Alert: shows what happened, in the same words as the patient screen. Action: tap "I'm here".
+  - I'm here: tells the patient "Your carer has seen this" and stops the alert sound.
+  - Slow mode: gives more time per choice. Action: switch it on or off.
+  - Night mode: the dim, warm screen. Action: switch it on or off, or set the hour it starts.
+  - Switch off: ends the day after the patient picks "Done". Action: switch off.
+- A "slow mode" gives more time per choice for tired days. The carer sets it, or the patient picks "Slower" on the backup board, next to "Rest".
 - Low light at night: a dim, warm screen setting, so the patient can rest. The carer sets it, or it starts at a set hour.
 - At night, if the device pauses for safety and the carer is asleep: the screen brightens to show the pause words in large
   text. The alert at the carer's side gets louder until someone answers. The backup board stays on.
@@ -135,7 +146,7 @@ The surgeon uses the screens in the operating room. The research team uses them 
 | 2. Check during surgery | A grid of all wire contacts, each marked "clear", "weak" or "not checked", with a shape for each. | Accept the placement. The circulating nurse (the non-scrubbed nurse) presses Accept on the surgeon's spoken OK. |
 | 3. First tuning | How well the decoder followed the patient this session, as a simple line over time. | Save these settings. |
 | 4. Weekly review | How much the signals drifted (changed slowly) this week, and a log of every safety check that fired. | Approve or refuse a decoder update. |
-| 5. Safety report | Which check fired, when, and the reading at that moment. | Restart the device, or keep it off and file a report. |
+| 5. Safety report | Which check fired, when, and the reading at that moment. | Restart the device with a second person confirming, or keep it off and file a report. |
 
 **What the screen says (the exact words).**
 
@@ -158,11 +169,14 @@ This is the moment most likely to go wrong, so it gets its own screen.
 
 1. **Handover checklist.** The research team sees five items: settings saved, backup board tested, carer trained on "Rest"
    and "stop", alert sound tested, contact number shown. Action: tick each item.
-2. **Carer card.** The carer gets a one-page printed card. It shows the screen messages above, who to call, and who is
-   called next if the carer does not answer.
+2. **Carer card.** The carer gets a one-page printed card. It shows the screen messages above and who to call.
 3. **First day alone.** The patient's daily start screen shows "Your team checked this today" with the date. Action: Start.
 4. **Handback.** If a safety check fires, the device stays off. Only the research team can restart it, in person, from their
    screen, with a second person confirming.
+5. **Night nurse.** A night nurse is ward staff, not research team, and may not restart the device. After a night-time
+   safety stop they check the patient, keep the backup board in use and leave the device off. Then they call the
+   research team on the number on the carer card. Whether this number is answered at night, and who to call if not:
+   not known yet.
 
 ### 4.4 Hospital and test sponsor (buyer)
 
@@ -207,7 +221,7 @@ This is the moment most likely to go wrong, so it gets its own screen.
 | "stop" and "help" are told apart | Ask 5 people living with ALS and their carers what each word would do. |
 | Slow mode gives enough time on tired days | Paper board with 5 volunteers at two speeds. Ask which feels easier. |
 | The night screen lets the patient rest but shows a pause clearly | Show the dim screen and the pause screen to 5 carers in a dark room. |
-| Night staff can do the restart with a second person | Walk 3 night nurses through the restart on paper. |
+| Night ward nurses can follow the steps after a safety stop | Walk 3 night ward nurses through the steps on paper. |
 | Patients can say yes, or leave the study, on the backup board | Walk 5 people living with ALS through the consent and leaving steps on paper. |
 
 ## 5. First version scope
@@ -241,8 +255,8 @@ The data puts this idea in Class III: the US regulator's (FDA) highest-risk grou
 5. **A larger test at several hospitals.** To show real benefit to patients.
 6. **Full approval.** A PMA (premarket approval: the US regulator's full review for highest-risk devices).
 
-**Typical length and cost for this path:** about 6.5 years and about $65 million (**Teaching picture**, planning medians;
-real programmes vary widely).
+**A rough example of length and cost for this path:** about 6.5 years and about $65 million (**Teaching picture**, not from
+a named data set; real programmes vary widely).
 
 **Evidence it needs:** bench heat and charge data, animal safety data and a written software change plan.
 It also needs a quality system, and safety and benefit data from tests in people. A software change plan (a PCCP: a plan agreed in advance for how
@@ -250,20 +264,22 @@ self-updating software may change) would be needed for the adapting decoder.
 
 **Getting paid.** Existing payment routes include a hospital payment group for brain surgery with a major implant
 (MS-DRG 023), and an extra new-technology payment.
-The extra amount is set device by device; one recent device won up to $2,171 per case (**Public record**).
+The extra amount is set device by device; one recent device, Ceribell's delirium monitor, won up to $2,171 per case from October 2026 (**Public record**). It is not an implant; it only shows how the add-on works. Source: CMS FY 2027 IPPS final rule page, https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page.
 No lasting Medicare payment category for brain implants of this kind exists yet; that is the main payment hurdle.
 
 ## 7. Known vs not known yet
 
 **Known (Public record, about others, not us):**
 
-- Research teams have decoded speech from wires in brain tissue in tests in people. One study reported 97.5% word accuracy
-  in a person with ALS after 30 minutes of tuning (**Public record**).
+- Research teams have decoded speech from wires in brain tissue in tests in people. In one study of a man with ALS, the first
+  30-minute session reached 99.6% accuracy on a 50-word set. Over about 8 months with a large vocabulary, word accuracy
+  held near 97.5% (**Public record**; Card and others, NEJM 2024, https://doi.org/10.1056/NEJMoa2314132).
   That was speech, not typing, and it does not predict our results.
 - Real companies are further ahead. Neuralink and Paradromics are in early tests in people under US regulator (FDA)
   permission; neither is allowed for sale (**Public record**).
-- Blackrock Neurotech sells a research recording system allowed for sale by the US regulator (FDA) through the 510(k) route
-  (**Public record**). That route clears a device as close to one already on sale.
+- Blackrock Neurotech's NeuroPort array was cleared by the US regulator (FDA) through the 510(k) route, for recording
+  under 30 days (**Public record**). Clearance means the FDA judged it similar to a device already on sale. Long-term
+  implant use still runs under research permission (an IDE, investigational device exemption).
 
 **Our model says (not checked) (Our calculation):** the design rules in section 2, eight safety checks, a 14-document folder.
 
@@ -282,15 +298,15 @@ No lasting Medicare payment category for brain implants of this kind exists yet;
 | Risk | Cheapest first test |
 |---|---|
 | Signal fades as scar tissue grows round the wires | Review published long-term recordings first; then a bench soak test of the wire coating. |
-| Tissue warms past 2.0 °C (**Our calculation**) | A bench model in warm salt gel with temperature probes. |
+| Tissue warms past the 2.0 °C limit in ISO 14708-1 (**Public record**) | A bench model in warm salt gel with temperature probes. |
 | The adapting decoder changes in an unsafe way | Replay recorded brain signals through it and check it never crosses its limits. Suitable public data: not known yet. |
-| Sealed housing parts take about 26 weeks to arrive and have few makers (**Teaching picture**) | Ask three makers for quotes and lead times now. |
-| Crowded patents in wire arrays: crowding score 86 out of 100 (**Our calculation**) | A patent lawyer's review of the three most crowded areas. |
+| Sealed housing parts have few makers; our supply model guesses about 26 weeks to arrive, not a maker's quote (**Our calculation**) | Ask three makers for quotes and lead times now. |
+| Crowded patents. Our rough patent screen of 13 patent families gave wire arrays a crowding score of 86 out of 100. The score is our rough measure of how many of those families cover the same area. (**Our calculation**) | A patent lawyer's review of the three most crowded areas. |
 | No lasting payment for the device | Short talks with payment advisers to map it to existing payment groups. |
 | Competitors are years ahead | Write down plainly what the safety checks and folder add that others lack; test it with five surgeons. |
 
-**Money picture (Teaching picture, examples only):** $45,000 to $65,000 per implant kit, plus $600 a month for the
-decoder software. This is an example only: remote monitoring is not in the first version (see 4.5). About $78 million and about 72 months before any first income.
+**Money picture (Teaching picture, examples only):** $45,000 to $65,000 per implant kit, plus $600 a month for
+decoder software updates and support (example price, not live). About $78 million and about 72 months before any first income.
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
@@ -298,8 +314,8 @@ decoder software. This is an example only: remote monitoring is not in the first
 - **Months 3 to 6.** Run the safety checks in software on recorded signals. Draft the evidence folder.
 - **Months 6 to 12.** Build bench prototypes of the wire array and housing. Run heat and charge tests. Ask the US regulator
   (FDA) for an early pre-submission meeting.
-- **Months 12 to 18.** Choose how the signal leaves the head. Book animal safety studies; slots take about 22 weeks
-  (**Teaching picture**).
+- **Months 12 to 18.** Choose how the signal leaves the head. Book animal safety studies, since slots take months.
+  Our supply model guesses about 22 weeks; that is not a lab's quote (**Our calculation**).
 
 ## 10. Open questions for the owner
 

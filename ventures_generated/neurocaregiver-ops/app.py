@@ -12,7 +12,7 @@ APP_DIR = Path(__file__).resolve().parent
 
 # Same words as the note on the app page. Shown in the PDF and ZIP exports.
 PLAIN_NOTE = (
-    "It counts how many tasks in the list went wrong. If 85% or more went fine, the week is on track. "
+    "It counts how many tasks in the list were not done. If 85% or more went fine, the week is on track. "
     "It does not measure burnout or stress yet. Prototype, not a medical device."
 )
 REPORT_TITLE = "Weekly task check (prototype)"

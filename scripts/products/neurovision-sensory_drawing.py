@@ -67,7 +67,7 @@ def check_flow():
     S.callout((7.5, -1.2, z0 + .9), -20, -70, "B", "Sight check", "dots of light, channels", side="above", phone=False)
     S.callout((7.5, 2.1, z0 + .9), -60, 20, "C", "Touch check", "charge, delay", side="left", phone=False)
     S.callout((7.5, 5.4, z0 + .5), -20, 60, "D", "Hearing check", "delay, speech in noise", side="below", phone=False)
-    S.callout((12.2, 1.2, z0 + 1.5), 20, -90, "E", "One verdict", "within limits only if all three pass", state="focus", side="right")
+    S.callout((12.2, 1.2, z0 + 1.5), 20, -90, "E", "One verdict", "within limits only if all three pass (one hearing rule cannot fail yet; see 'What is known')", state="focus", side="right")
     S.callout((16.1, 3.4, z0 + .2), 10, 60, "F", "Result", "problems in plain words", side="below", phone=False)
     S.callout((19.8, 1.2, z0 + 1.6), 40, -50, "G", "Saved record", "with a check code", side="right", phone=False)
     S.callout((12.2, 6.0, z0 + .6), 40, 50, "H", "Gap", "no real test data connected yet", state="notrun", side="right")

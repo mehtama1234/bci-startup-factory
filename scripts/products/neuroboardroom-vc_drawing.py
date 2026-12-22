@@ -62,14 +62,14 @@ def summary_flow():
     S.callout((5.6, 2.0, z0 + .5), -30, -70, "B", "Example sets", "one safe, one risky", side="above", phone=False)
     S.callout((10.2, 2.0, z0 + 1.75), 40, -110, "C", "Runway check", "four rules, advice for each", state="focus", side="above")
     S.callout((14.1, 2.0, z0 + 2.6), 90, -40, "D", "Memo summary", "always one made-up stent", side="above", phone=False)
-    S.callout((14.4, -.3, z0 + 1.2), -40, 45, "G", "Memo on your device", "not built yet; a gap", state="notrun", side="left")
     S.callout((18.6, 3.1, z0 + .8), 60, 15, "E", "Saved record", "this browser only", side="right", phone=False)
+    S.callout((14.4, -.3, z0 + 1.2), -40, 45, "F", "Memo on your device", "not built yet; a gap", state="notrun", side="left")
     return S
 
 
 TITLE = ("How NeuroBoardroom makes one funding check today: six typed numbers, a runway check with four rules, "
          "a memo summary about one made-up device and a saved record")
-CAPTION = "A to E follow one run. C is in colour because the runway check is the core. G is a gap: not built yet."
+CAPTION = "A to E follow one run. C is in colour because the runway check is the core. F is a gap: not built yet."
 
 if __name__ == "__main__":
     print(summary_flow().figure(TITLE, "Teaching picture", 1, CAPTION))

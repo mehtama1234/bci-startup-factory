@@ -72,7 +72,10 @@
     .small { font-size: 14px; }
     .chip[aria-pressed="true"] { border-color: var(--peach); box-shadow: inset 0 -3px 0 var(--peach); }
     .summary { border: 2px solid var(--hold); background: var(--hold-wash); color: var(--ink); border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; font-family: system-ui, sans-serif; font-weight: 600; }
+    input:disabled { opacity: 0.6; }
     input[readonly] { background: var(--sand); border-style: dashed; }
+    label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; cursor: pointer; }
+    label.check input { width: 24px; height: 24px; flex: none; margin: 0; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media print { .bar, .btns, .chip { display: none !important; } html, body { background: #fff !important; color: #000 !important; } }
   </style>
@@ -85,8 +88,8 @@
 </header>
 
 <main>
-  <h1>Check a planned brain drug-delivery ultrasound session against basic safety limits.</h1>
-  <p class="lead">For trial coordinators and research nurses checking a focused-ultrasound plan before the session. Enter three numbers. You get a pass/fail list and a receipt code to keep.</p>
+  <h1>Check a planned brain drug-delivery ultrasound session against this prototype&rsquo;s built-in limits.</h1>
+  <p class="lead">For trial coordinators and research nurses checking a focused-ultrasound plan before the session, using a short test shot. Enter two or three numbers. You get a pass/fail list and a receipt code for your notes.</p>
   <p class="proto"><strong>This is a prototype.</strong> It runs simple rule checks on numbers you type. It does not see real patients, scans or devices. It is not cleared or approved by the FDA (the US drug and device regulator). Do not use it to make medical decisions.</p>
 
   <div class="layout">
@@ -106,16 +109,16 @@
         </fieldset>
 
         <fieldset>
-          <legend><span class="stepnum" aria-hidden="true">2</span>Enter the ultrasound settings</legend>
+          <legend><span class="stepnum" aria-hidden="true">2</span>Enter the ultrasound setting and test-shot reading</legend>
           <div class="field">
             <label for="mi">Ultrasound strength (MI)</label>
-            <span class="hint" id="mi-hint">MI is the mechanical index, a number with no unit. Allowed range in this tool: 0.30 to 0.80.</span>
+            <span class="hint" id="mi-hint">MI is the mechanical index, a number with no unit. Allowed window in this tool: 0.30 to 0.80. Values outside it will be marked as a fail.</span>
             <input id="mi" type="number" step="0.05" min="0" max="2" value="0.55" inputmode="decimal" aria-describedby="mi-hint mi-err" />
             <span class="err" id="mi-err"></span>
           </div>
           <div class="field">
             <label for="pcd">Bubble noise reading, in dB</label>
-            <span class="hint" id="pcd-hint">From the bubble listening sensor (PCD). Enter the highest reading in the session, in dB above the background noise measured before the session. Higher noise means bubbles may be bursting. Limit here: 3.5 dB or less.</span>
+            <span class="hint" id="pcd-hint">From the bubble listening sensor (PCD). Enter the highest reading from your test shot, a short low-power trial run before the session. Give it in dB above the background noise. Higher noise means bubbles may be bursting. Limit here: 3.5 dB or less.</span>
             <input id="pcd" type="number" step="0.1" min="0" max="20" value="1.8" inputmode="decimal" aria-describedby="pcd-hint pcd-err" />
             <span class="err" id="pcd-err"></span>
           </div>
@@ -132,10 +135,14 @@
         </fieldset>
 
         <fieldset>
-          <legend><span class="stepnum" aria-hidden="true">3</span>Enter the brain-signal test score</legend>
+          <legend><span class="stepnum" aria-hidden="true">3</span>Enter the brain-signal test score, if your trial uses one</legend>
+          <p class="hint" id="eeg-why">This is a separate check of the test your trial uses to choose patients. Skip it if your trial does not use one.</p>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="skip-eeg" /> My trial does not use a brain-signal test. Skip this step.</label>
+          </div>
           <div class="field">
             <label for="icc">Repeat-test score (ICC), 0 to 1</label>
-            <span class="hint" id="icc-hint">How closely a brain-signal test (EEG) gives the same answer twice. 1 is perfect. Target here: 0.80 or more. Ask your EEG lab or study statistician for this number. If you do not have it, leave 0.88 as an example.</span>
+            <span class="hint" id="icc-hint">How closely a brain-signal test (EEG) gives the same answer twice. 1 is perfect. Target here: 0.80 or more. Ask your EEG lab or study statistician for this number. If you do not have it, you can leave 0.88. The result will then say it is only an example.</span>
             <input id="icc" type="number" step="0.01" min="0" max="1" value="0.88" inputmode="decimal" aria-describedby="icc-hint icc-err" />
             <span class="err" id="icc-err"></span>
           </div>
@@ -164,13 +171,13 @@
       <li><strong>Opening the barrier.</strong> The blood-brain barrier (BBB) keeps most drugs out of the brain. Gentle ultrasound plus tiny gas bubbles in the blood can open it for a few hours.</li>
       <li><strong>Strength window.</strong> Too weak and the barrier stays shut. Too strong and small bleeds can happen. This tool uses 0.30 to 0.80 MI.</li>
       <li><strong>Bubble noise.</strong> Bursting bubbles make a broad noise. Above 3.5 dB this tool says stop.</li>
-      <li><strong>Brain-signal test.</strong> Drug trials may use a brain-signal test to pick patients. A score below 0.80 means the test is not steady enough.</li>
+      <li><strong>Brain-signal test.</strong> Some drug trials use a brain-signal test to choose patients. This is a separate check of that test, and you can skip it. A score below 0.80 means the test is not steady enough.</li>
     </ol>
     <p class="muted">These limits come from this prototype's built-in rules. They are not reviewed by a clinician or regulator.</p>
   </section>
 
   <section class="card" aria-labelledby="plans-h">
-    <h2 id="plans-h">Planned plans</h2>
+    <h2 id="plans-h">Pricing (planned)</h2>
     <p class="muted">Example prices, not live. Payments are not built yet, so there is nothing to buy.</p>
     <div class="plans">
       <div class="box">
@@ -194,17 +201,19 @@
       <dt>PCD</dt><dd>Passive cavitation detector: a sensor that listens to the bubbles.</dd>
       <dt>ICC</dt><dd>Intraclass correlation: a 0 to 1 score for how repeatable a test is.</dd>
       <dt>EEG</dt><dd>A test that records brain electrical signals from the scalp.</dd>
-      <dt>Receipt code</dt><dd>A fingerprint (SHA-256 hash) of your inputs and result, so you can show it was not changed later.</dd>
+      <dt>Receipt code</dt><dd>A code made from your inputs and result. It is stored with the check. A way to look up or confirm a code is not built yet.</dd>
     </dl>
   </section>
 
   <p class="notice"><strong>What this tool is not:</strong> this prototype only compares typed numbers with fixed limits. It has no measured results, customers or approvals. Any real use would need brain scan (MRI) monitoring, clinical testing and regulator sign-off first.</p>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p>NeuroForge OS, the team that built this prototype, follows its own Truth-in-Evidence Charter. It means saying plainly what is built, what is only planned, and what is not known yet.</p>
 </main>
 
 <script>
 (function () {
   var tok = "";
+  var iccTouched = false;
+  function skipEeg() { return $("skip-eeg").checked; }
   var $ = function (id) { return document.getElementById(id); };
   var EXAMPLES = {
     safe: { dev: "BarrierSonix-9", mi: "0.55", pcd: "1.8", icc: "0.88" },
@@ -218,7 +227,7 @@
   var CODES = {
     INSUFFICIENT_CAVITATION: ["Ultrasound too weak. MI is below 0.30, so the barrier may not open.", "Raise MI into the 0.30 to 0.80 window."],
     INERTIAL_CAVITATION_HEMORRHAGE: ["Ultrasound too strong. MI is above 0.80, which risks small bleeds in the brain.", "Lower MI into the 0.30 to 0.80 window."],
-    PCD_BROADBAND_TRIP: ["Bubble noise too high. Above 3.5 dB suggests bubbles are bursting, a bleed risk.", "Lower the strength or bubble dose, then measure again."],
+    PCD_BROADBAND_TRIP: ["Bubble noise too high. Above 3.5 dB suggests bubbles are bursting, a bleed risk.", "Lower the strength (MI), then measure again."],
     MICROBUBBLE_OVERDOSE: ["Bubble dose is above the 20 microlitres per kg cap.", "Lower the bubble dose."],
     PROLONGED_BBB_OPENING: ["The barrier would stay open longer than 24 hours.", "Shorten or soften the session."],
     BIOMARKER_ICC_LOW: ["Brain-signal test is not steady enough. The repeat-test score is below 0.80.", "Improve the test setup or recording quality, then re-test."],
@@ -239,6 +248,7 @@
     var dev = $("dev").value.trim();
     if (!dev) { setErr("dev", "Please type a device name, for example BarrierSonix-9."); firstBad = firstBad || "dev"; bad++; } else setErr("dev", "");
     Object.keys(FIELDS).forEach(function (k) {
+      if (k === "icc" && skipEeg()) { setErr(k, ""); return; }
       var f = FIELDS[k], raw = $(k).value.trim(), v = Number(raw);
       if (raw === "" || !isFinite(v)) { setErr(k, "Please enter a number " + f.range + "."); firstBad = firstBad || k; bad++; }
       else if (v < f.min || v > f.max) { setErr(k, f.name + " must be " + f.range + ". You entered " + raw + "."); firstBad = firstBad || k; bad++; }
@@ -254,6 +264,8 @@
   }
   function fill(ex) {
     Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; setErr(k, ""); });
+    iccTouched = false;
+    $("skip-eeg").checked = false; $("icc").disabled = false;
     run();
   }
   function show(html) {
@@ -261,7 +273,7 @@
     if (window.innerWidth < 820) { var h = $("res-h"); if (h && h.scrollIntoView) h.scrollIntoView({ block: "start" }); }
   }
   function showError(msg) {
-    show('<div class="box hold"><p class="status">Could not run the check</p><p>' + esc(msg) + '</p><p>The checking service is not responding. Wait a minute and press <strong>Try again</strong>. If it keeps failing, tell the person who sent you this link.</p><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div></div>');
+    show('<div class="box hold"><p class="status">Could not run the check</p><p>' + esc(msg) + '</p>' + (msg === "The server could not be reached." ? '<p>The checking service is not responding. Wait a minute and press <strong>Try again</strong>. If it keeps failing, tell the person who sent you this link.</p>' : '') + '<div class="btns"><button type="button" class="btn" id="retry">Try again</button></div></div>');
     var r = $("retry"); if (r) r.addEventListener("click", run);
   }
   function problems(list) {
@@ -271,27 +283,36 @@
       return m ? "<li>" + esc(m[0]) + " <em>Next:</em> " + esc(m[1]) + "</li>" : "<li>" + esc(v) + "</li>";
     }).join("");
   }
-  function part(title, ok, list, okText) {
+  function part(title, ok, list, okText, extra) {
     return '<div class="box' + (ok ? "" : " hold") + '"><h3>' + (ok ? "&#10003; " : "&#10007; ") + esc(title) + ": " + (ok ? "within limits" : "outside limits") + "</h3>" +
-      (ok ? "<p>" + esc(okText) + "</p>" : '<ul class="plain">' + problems(list || []) + "</ul>") + "</div>";
+      (ok ? "<p>" + esc(okText) + "</p>" : '<ul class="plain">' + problems(list || []) + "</ul>") + (extra || "") + "</div>";
   }
-  function render(d) {
-    var b = d.bbb_fus || {}, c = d.pharma_cdx || {};
-    var ready = !!d.bbb_ready;
+  function render(d, sent) {
+    var b = d.bbb_fus || {}, c = d.pharma_cdx || {}, m = c.cdx_metrics || {};
+    var skipped = !!sent.skipped;
+    var iccExample = !skipped && !sent.iccTouched && Number(m.test_retest_icc) === 0.88;
+    var ready = skipped ? !!b.passed : !!d.bbb_ready;
+    var eegPart = skipped
+      ? '<div class="box"><h3>Brain-signal test score: skipped</h3><p>You said your trial does not use a brain-signal test. It is not part of this result.</p></div>'
+      : part("Brain-signal repeat-test score", !!c.passed, c.violations,
+          iccExample ? "Repeat-test score: you left the example value 0.88, so this part does not reflect your test."
+                     : "Repeat-test score " + m.test_retest_icc + " meets the 0.80 target.",
+          '<p class="small">The server also used fixed example values for this test: site-to-site difference ' + esc(m.cross_site_cv_pct) + '%, usable recordings ' + esc(m.usable_epoch_qc_pct) + '%, responder separation ' + esc(m.effect_size_enrichment_lift_x) + ' times, and audit trail switched on. You did not enter these.</p>');
     var html = '<p class="status">' + (ready ? "&#10003; Inside this tool\'s limits (not a safety approval)" : "&#10007; Not ready: some numbers are outside the limits") + "</p>" +
       "<p>" + (ready
-        ? "Your numbers sit inside every limit this prototype knows. That is not proof the session is safe."
-        : "Do not use these settings. Talk to the trial physicist or study doctor before changing the plan. The items marked below show what is outside the limits.") + "</p>" +
-      part("Ultrasound settings", !!b.passed, b.violations, "MI " + b.mechanical_index_mi + " is inside 0.30 to 0.80. Bubble noise " + b.pcd_broadband_emission_db + " dB is at or under 3.5 dB.") +
-      part("Brain-signal test", !!c.passed, c.violations, "Repeat-test score " + ((c.cdx_metrics || {}).test_retest_icc) + " meets the 0.80 target.") +
+        ? "The numbers you entered sit inside the limits this prototype checks. That is not proof the session is safe."
+        : "These settings are outside this tool\'s limits. Talk to the trial physicist or study doctor before the session. The items marked below show what is outside the limits.") + "</p>" +
+      (ready && iccExample ? '<p><strong>Note:</strong> the repeat-test score is still the example value 0.88. Enter your own score, or tick the skip box if your trial has no brain-signal test.</p>' : "") +
+      part("Ultrasound strength (MI) and bubble noise", !!b.passed, b.violations, "MI " + b.mechanical_index_mi + " is inside 0.30 to 0.80. Bubble noise " + b.pcd_broadband_emission_db + " dB is at or under 3.5 dB.") +
+      eegPart +
       "<h3>What to do next</h3><p>" + (ready
         ? "Save the receipt code below with your notes. A clinician and the trial team still need to review the plan."
         : "Change the numbers on the left and press <strong>Run check</strong>. Or press <strong>Fill passing example</strong> to compare.") + "</p>" +
       '<p><strong>Receipt code:</strong> <span class="mono" id="receipt">' + esc(d.receipt_sha256 || "not returned") + "</span></p>" +
+      '<p class="small">For now this code only shows which inputs gave this result. Nothing on this page can read it back yet.</p>' +
       (d.receipt_sha256 ? '<div class="btns"><button type="button" class="btn" id="copy-receipt">Copy receipt code</button></div><p class="muted small" id="copy-msg" role="status"></p>' : "") +
-      "<p class=\"muted small\">Saved as project: <span class=\"mono\">" + esc(d.project_id || "not returned") + "</span>. Viewing past checks is not built yet. Copy the receipt code into your own notes.</p>" +
-      "<p class=\"muted small\">Bubble dose (10 microlitres per kg) and barrier closing time (12 hours) are fixed example values. They were not checked against your plan.</p>" +
-      "<details><summary>Developer output, not a regulatory result</summary><p class=\"muted small\">Raw data from the prototype's rule checks. Some labels in it are internal names, not regulatory terms. No regulator has reviewed them.</p><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+      "<p class=\"muted small\">Saved on the demo server. Viewing past checks is not built yet. Copy the receipt code into your own notes.</p>" +
+      "<p class=\"muted small\">Fixed example values, not checked against your plan: bubble dose " + esc(b.microbubble_dose_ul_kg) + " microlitres per kg, barrier closing time " + esc(b.expected_reclosure_hours) + " hours. Ultrasound on-time is stored as " + esc(b.sonication_duration_s) + " seconds and is not checked at all.</p>";
     show(html);
     var cb = $("copy-receipt");
     if (cb) cb.addEventListener("click", function () {
@@ -322,20 +343,22 @@
     show('<p>Checking your numbers. This takes a second.</p>');
     try {
       if (!tok) await getToken();
+      var sent = { skipped: skipEeg(), iccTouched: iccTouched };
+      var payload = {
+        device_name: $("dev").value.trim(),
+        mechanical_index_mi: Number($("mi").value),
+        pcd_broadband_emission_db: Number($("pcd").value)
+      };
+      if (!sent.skipped) payload.test_retest_icc = Number($("icc").value);
       var r = await fetch("/api/bbb/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
-        body: JSON.stringify({
-          device_name: $("dev").value.trim(),
-          mechanical_index_mi: Number($("mi").value),
-          pcd_broadband_emission_db: Number($("pcd").value),
-          test_retest_icc: Number($("icc").value)
-        })
+        body: JSON.stringify(payload)
       });
       var d = await r.json().catch(function () { return {}; });
       if (r.status === 401) { tok = ""; throw new Error("Your demo session expired. Press Try again to sign in again."); }
-      if (!r.ok || !d.ok) throw new Error("The server said: " + (d.error || ("error " + r.status)) + ".");
-      render(d);
+      if (!r.ok || !d.ok) throw new Error("The server said: " + (d.error || ("error " + r.status)) + ". Check your numbers and press Try again. If it happens again, tell the person who sent you this link.");
+      render(d, sent);
     } catch (e) {
       showError(e && e.message && e.message.indexOf("Failed to fetch") === -1 ? e.message : "The server could not be reached.");
     } finally {
@@ -343,6 +366,8 @@
     }
   }
   ["dev","mi","pcd","icc"].forEach(function (k) { $(k).addEventListener("input", function () { setErr(k, ""); }); });
+  $("icc").addEventListener("input", function () { iccTouched = true; });
+  $("skip-eeg").addEventListener("change", function () { $("icc").disabled = skipEeg(); setErr("icc", ""); });
   $("form").addEventListener("submit", run);
   $("ex-safe").addEventListener("click", function () { fill(EXAMPLES.safe); });
   $("ex-bad").addEventListener("click", function () { fill(EXAMPLES.bad); });

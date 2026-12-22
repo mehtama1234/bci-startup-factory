@@ -124,7 +124,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     elif no_parts:
         verdict = "No libraries found in this file (prototype)"
     else:
-        verdict = "Action needed: serious flaws found (prototype)"
+        example_hits = len(sbom.get("detected_firmware_cves") or []) if sbom else 0
+        total_serious = int(sbom.get("critical_unpatched_cves", 0) or 0) if sbom else 0
+        if example_hits > 0 and total_serious - example_hits <= 0:
+            verdict = "Matches in the short example flaw list (made-up data, check before acting)"
+        else:
+            verdict = "Action needed: serious flaws found (prototype)"
 
     fmt = str(sbom.get("bom_format", ""))
     ver = str(sbom.get("spec_version", ""))

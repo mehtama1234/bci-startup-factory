@@ -109,13 +109,13 @@
   <main id="main">
     <span class="tag">Prototype, not a medical device</span>
     <h1>Check how a caregiver's week of device tasks went</h1>
-    <p class="lead">For teams running home studies of brain-computer interfaces (devices that read brain signals). Paste a family carer's list of device tasks for one week. See if the week stayed on track.</p>
-    <p class="who">For study coordinators. Carers can fill in the task list with you.</p>
+    <p class="lead">This tool is for home studies of brain-computer interfaces (devices that read brain signals). Paste a family caregiver's list of device tasks for one week. See if the week stayed on track.</p>
+    <p class="who">A study coordinator uses this screen, and the caregiver's only part is to share their week's task list.</p>
 
     <div class="note" role="note">
       <strong>What this prototype really does.</strong>
-      It counts how many tasks in the list went wrong. If 85% or more went fine, the week is on track.
-      It does not measure burnout or stress yet. It has not been tested with real carers.
+      It counts how many tasks in the list were not done. If 85% or more went fine, the week is on track.
+      It does not measure burnout or stress yet. It has not been tested with real caregivers.
       Please do not type real names, addresses or birth dates.
     </div>
 
@@ -126,8 +126,8 @@
       <ol class="steps">
         <li class="step">
           <div class="step-h"><span class="num" aria-hidden="true">1</span><h3>Add the task list</h3></div>
-          <p class="help">Write one task per line, like charging the headset or fitting it. The first line names the columns: <code>date,task,status</code>. In the status column, write <code>done</code> or <code>fail</code>.</p>
-          <p class="help">These words count as not done: <code>fail</code>, <code>missed</code>, <code>skipped</code>, <code>no</code>, <code>not done</code>, <code>error</code>, or a blank status. If a task name has a comma in it, put the name in double quotes.</p>
+          <p class="help">Write one task per line, like charging the headset or fitting it. The first line names the columns: <code>date,task,status</code>. The date can be a day name like <code>Mon</code> or a date like <code>3 Dec</code>. In the status column, write <code>done</code> or <code>fail</code>.</p>
+          <p class="help">These words count as not done: <code>fail</code>, <code>failed</code>, <code>missed</code>, <code>skipped</code>, <code>no</code>, <code>not done</code>, <code>error</code>, <code>rejected</code>, <code>denied</code>, or a blank status. If a task name has a comma in it, put the name in double quotes.</p>
           <label for="csv">Task list (one task per line, columns separated by commas)</label>
           <textarea id="csv" spellcheck="false" aria-describedby="csv-help csv-err csv-warn"></textarea>
           <p id="csv-help" class="help">Example line: <code>Mon,Charge headset,done</code>. Up to 10 MB of text.</p>
@@ -139,6 +139,7 @@
             <button type="button" class="btn" id="btn-clear">Clear</button>
           </div>
           <label for="file">Or open a saved task list from your computer (a .csv file, which spreadsheets can save)</label>
+          <p class="help">To make one, open your list in Excel or Google Sheets. Choose File, then Save as or Download, then CSV.</p>
           <input id="file" type="file" accept=".csv,text/csv" />
         </li>
 
@@ -158,11 +159,11 @@
 
         <li class="step">
           <div class="step-h"><span class="num" aria-hidden="true">4</span><h3>Save a report (optional)</h3></div>
-          <p class="help">Get your latest result as a PDF, or as a ZIP file for record keeping. These unlock after a check works.</p>
-          <p class="help">Each browser tab gets its own test space, so other test users cannot see your checks. Close the tab and the space is forgotten.</p>
+          <p class="help">Get your latest result as a PDF report to share. The ZIP file is a bundle of your result and its raw data, for the study team's records. Caregivers only need the PDF. Both unlock after a check works.</p>
+          <p class="help">Each browser tab gets its own test space, so other test users cannot see your checks. Your checks stay saved on our test computer, but once you close the tab you cannot open them again.</p>
           <div class="row">
             <button type="button" class="btn" id="btn-pdf" disabled>Download PDF report</button>
-            <button type="button" class="btn" id="btn-zip" disabled>Download ZIP record</button>
+            <button type="button" class="btn" id="btn-zip" disabled>Download ZIP for study team</button>
           </div>
           <p id="dl-msg" class="warn" aria-live="polite"></p>
         </li>
@@ -178,7 +179,8 @@
         <h2 id="limits-h">What it does not do yet</h2>
         <ul class="plain-list">
           <li>It does not score burnout, sleep or stress.</li>
-          <li>It does not connect to any BCI device or app.</li>
+          <li>It does not connect to any brain-computer interface device or app.</li>
+          <li>We cannot delete your checks yet.</li>
           <li>It does not give medical advice. A social worker or care team should review any concern.</li>
         </ul>
       </section>
@@ -187,6 +189,7 @@
 
   <footer>
     <p>NeuroCaregiver Ops is an untested studio idea. Any real study would need review by an ethics board and clinical social work oversight.</p>
+    <p>Built under our Truth-in-Evidence Charter: we only claim what this prototype does. Nothing here has been tested with real caregivers yet.</p>
   </footer>
 
   <script>
@@ -314,8 +317,9 @@
           setDownloads(true); dlMsg.textContent = "";
         } catch (e) {
           setDownloads(false);
-          var msg = ERR_TEXT[e.message] || (e instanceof TypeError ? "We could not reach our test computer. Check your connection, then try again." : "Something went wrong (" + esc(e.message) + "). Try again, or load an example list.");
-          setResult("is-error", '<p class="verdict">The check did not run</p><p>' + msg + '</p>');
+          var msg = ERR_TEXT[e.message] || (e instanceof TypeError ? "We could not reach our test computer. Check your connection, then try again." : "Something went wrong on our test computer. Try again, or load an example list.");
+          var code = (ERR_TEXT[e.message] || e instanceof TypeError) ? "" : '<details><summary>Technical details</summary><p class="help mono">Error code: ' + esc(e.message) + '</p></details>';
+          setResult("is-error", '<p class="verdict">The check did not run</p><p>' + msg + '</p>' + code);
           dlMsg.textContent = lastCheckAt ? "The download buttons are off until a check works again, so you do not save your older result from " + lastCheckAt + " by mistake." : "";
         } finally {
           busy = false; runBtn.disabled = false; runBtn.textContent = "Check this week";
@@ -339,7 +343,7 @@
         var lineAt = Math.max(0, Math.min(100, floor));
         html += '<div class="meter" role="img" aria-label="' + pct + ' percent of tasks went fine. The line is at ' + floor + ' percent."><div class="meter-fill" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div><div class="meter-line" style="left:calc(' + lineAt + '% - 1px)"></div></div>' +
           '<p class="meter-key">Dark bar: share of tasks that went fine. Rust mark: the ' + floor + '% line.</p>' +
-          '<p class="help">' + floor + '% is a starting guess, not a clinical standard. Your study team can choose a different line.' +
+          '<p class="help">' + floor + '% is a starting guess, not a clinical standard. This test version always uses ' + floor + '%. A study team could choose a different line in a later version.' +
           (total && total < 20 ? ' With only ' + total + ' tasks, one task changes the result by about ' + Math.round(100 / total) + ' points.' : '') + '</p>';
         if (bad) {
           html += '<p><strong>Tasks not done (' + bad + ')</strong></p><ul class="failed-list">' + tasks.map(function (t) {
@@ -348,8 +352,8 @@
           }).join("") + (bad > tasks.length ? '<li>And ' + (bad - tasks.length) + ' more.</li>' : '') + '</ul>';
         }
         html += '<p><strong>What to do next</strong></p><ul>' + (d.passed
-          ? (bad ? '<li>Look at the task' + (bad === 1 ? '' : 's') + ' above. Is it the same task each time?</li>' : '<li>No tasks were missed. Keep a list next week to spot changes early.</li>') + '<li>Check again next week and compare.</li>'
-          : '<li>Look at the tasks above. Repeated charging or fitting problems may point to a device or training issue.</li><li>Talk with the carer about how the week felt. This tool cannot tell you that.</li><li>Share the PDF report (step 4) with the study team.</li>') + '</ul>';
+          ? (bad ? (bad === 1 ? '<li>Look at the task above and ask what got in the way.</li>' : '<li>Look at the tasks above. Is it the same task each time?</li>') : '<li>No tasks were missed. Keep a list next week to spot changes early.</li>') + '<li>Check again next week and compare.</li>'
+          : '<li>Look at the tasks above. Repeated charging or fitting problems may point to a device or training issue.</li><li>Talk with the caregiver about how the week felt. This tool cannot tell you that.</li><li>Share the PDF report (step 4) with the study team.</li>') + '</ul>';
         html += '<details><summary>Technical details</summary><dl>' +
           '<dt>Check ID</dt><dd class="mono">' + esc(d.run_id || "not given") + '</dd>' +
           '<dt>Fingerprint</dt><dd class="mono">' + esc(d.receipt_sha256 || "not given") + '</dd></dl>' +

@@ -17,7 +17,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "redteam_pro", "name": "RedTeam Pro", "price_usd_mo": 999, "seats": 10, "features": ["Prototype: 8 fixed sample attacks on sample safety rules", "Planned, not built yet: security checklist report based on FDA Section 524B topics (not an FDA review)", "Prototype: SHA-256 receipt code for each run"]},
+    {"id": "redteam_pro", "name": "RedTeam Pro", "price_usd_mo": 999, "seats": 10, "features": ["Prototype: 8 fixed sample attacks on sample safety rules", "Planned, not built yet: downloadable security checklist report based on FDA Section 524B topics (not an FDA review)", "Prototype: SHA-256 receipt code for each run"]},
     {"id": "redteam_enterprise", "name": "Cyber Defense Enterprise", "price_usd_mo": 3499, "seats": 50, "features": ["Planned, not built yet: checks that run on every code change", "Planned, not built yet: separate database per company", "Planned, not built yet: signed logs (not checked against 21 CFR Part 11)"]},
 ]
 

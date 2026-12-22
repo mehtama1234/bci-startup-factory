@@ -71,6 +71,7 @@
     .nd-result.is-ok { border: 2px solid var(--nd-ink); background: #fffdf9; }
     .nd-result.is-stale { border: 1.5px dashed var(--nd-ink); background: var(--nd-sand); }
     .nd-result.is-hold { border: 4px double var(--nd-ink); background: #fffdf9; }
+    .nd-result.is-check { border: 3px dashed var(--nd-ink); background: #fffdf9; }
     .nd-verdict { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
     .nd-result p { margin: 6px 0; }
     .nd-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; margin: 10px 0; }
@@ -103,14 +104,14 @@
 
   <main id="main">
     <h1>Check a brain-data consent log before you share it</h1>
-    <p class="nd-lead"><span class="nd-tag">Prototype · not for real patient data</span> For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em> (under a minute).</p>
-    <p class="nd-note"><strong>Use coded IDs only.</strong> Do not paste names, birth dates or other personal details. This prototype is a studio idea. It has not been tested with real data teams.</p>
+    <p class="nd-lead"><span class="nd-tag">Prototype · use the examples or made-up rows only</span> For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em> (it takes about a second).</p>
+    <p class="nd-note"><strong>Use the examples or made-up rows only.</strong> Do not paste a real consent log. This prototype is a studio idea. It has not been tested with real data teams. We only say what we have tested.</p>
 
     <div class="nd-grid">
       <section class="nd-card" aria-labelledby="s1">
         <h2 id="s1"><span class="nd-step" aria-hidden="true">1</span>Add your consent log</h2>
         <p class="nd-help">One row per recording, as a CSV (comma-separated) list. The first line holds the column names. You need a column called <code>status</code>.</p>
-        <p class="nd-help">A status of <code>fail</code>, <code>error</code>, <code>rejected</code> or <code>denied</code> blocks sharing. <code>pass</code>, <code>yes</code> and <code>consented</code> are clear. Any other word, or a blank, also counts as clear, so we warn you about it before the run.</p>
+        <p class="nd-help">A status of <code>fail</code>, <code>error</code>, <code>rejected</code> or <code>denied</code> blocks sharing. <code>pass</code>, <code>yes</code> and <code>consented</code> are clear. Any other word, or a blank, does not block sharing, but the tool cannot clear it. Those rows get a &ldquo;Check needed&rdquo; result.</p>
         <div class="nd-row" role="group" aria-label="Examples">
           <button type="button" class="nd-btn" id="exOk">Load example: all clear</button>
           <button type="button" class="nd-btn" id="exHold">Load example: one problem</button>
@@ -128,8 +129,8 @@
       <div>
         <section class="nd-card" aria-labelledby="s2">
           <h2 id="s2"><span class="nd-step" aria-hidden="true">2</span>Run the check</h2>
-          <p class="nd-help">It takes about a second. Each run gets a fingerprint. Past runs are stored but cannot be viewed here yet (not built yet).</p>
-          <p class="nd-help">Your browser gets its own demo workspace, so your report is your own. Other testers use the same demo server, so never paste real data.</p>
+          <p class="nd-help">It takes about a second. Each run gets an ID code. You cannot see past runs here yet.</p>
+          <p class="nd-help">Your browser gets its own demo workspace, so your report is your own. Other testers use the same demo server. Use the examples or made-up rows only. Do not paste a real consent log.</p>
           <button type="button" class="nd-btn nd-btn-main" id="runBtn">Run the check</button>
           <p class="nd-tip" id="connTip" role="status">Connecting to the demo workspace…</p>
         </section>
@@ -144,7 +145,7 @@
           <p class="nd-help" id="dlHelp">Run a check first. Then you can save it as a report.</p>
           <div class="nd-row">
             <button type="button" class="nd-btn" id="pdfBtn" disabled aria-describedby="dlHelp">Download PDF report</button>
-            <button type="button" class="nd-btn" id="zipBtn" disabled aria-describedby="dlHelp">Download ZIP bundle</button>
+            <button type="button" class="nd-btn" id="zipBtn" disabled aria-describedby="dlHelp">Technical files (for IT)</button>
           </div>
           <p class="nd-err" id="dlErr" role="alert"></p>
         </section>
@@ -163,7 +164,7 @@
       </ul>
     </section>
 
-    <p class="nd-foot">NeuroData Co-Op is a prototype from a venture studio. Results here are not legal or medical advice. Whether real teams need this is not known yet.</p>
+    <p class="nd-foot">NeuroData Co-Op is a prototype from a venture studio. Results here are not legal or medical advice. Whether real teams need this is not known yet. Our Truth-in-Evidence Charter means we only say what we have tested.</p>
   </main>
 
   <script src="/ui/signal-desk.js"></script>
@@ -195,16 +196,18 @@
 
       /* Small CSV reader: handles quoted fields. Used only to explain results; the server decides the verdict. */
       function parseCsv(text) {
-        var rows = [], row = [], f = "", q = false, t = text.replace(/\r\n?/g, "\n").trim();
+        /* Each row keeps the line it starts on in the raw text, so blank lines never shift line numbers. */
+        var rows = [], row = [], f = "", q = false, t = text.replace(/\r\n?/g, "\n"), lineNo = 1, start = 1;
         for (var i = 0; i < t.length; i++) {
           var c = t[i];
+          if (c === "\n") lineNo++;
           if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
           else if (c === '"') q = true;
           else if (c === ",") { row.push(f); f = ""; }
-          else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+          else if (c === "\n") { row.push(f); row.line = start; rows.push(row); row = []; f = ""; start = lineNo; }
           else f += c;
         }
-        row.push(f); rows.push(row);
+        row.push(f); row.line = start; rows.push(row);
         return rows.filter(function (r) { return r.some(function (v) { return v.trim() !== ""; }); });
       }
 
@@ -217,23 +220,23 @@
         if (si < 0) return { error: NO_STATUS };
         var col = function (name) { return head.indexOf(name); };
         var ci = { id: col("recording_id") >= 0 ? col("recording_id") : 0, donor: col("donor_code"), scope: col("consent_scope") };
-        var flagged = [], unknown = {}, unknownCount = 0;
-        rows.slice(1).forEach(function (r, n) {
+        var flagged = [], unknownRows = [], unknown = {}, unknownCount = 0;
+        rows.slice(1).forEach(function (r) {
           var v = (r[si] || "").trim().toLowerCase();
-          var line = n + 2;
+          var entry = { line: r.line, id: r[ci.id] || "", donor: ci.donor >= 0 ? (r[ci.donor] || "") : "", scope: ci.scope >= 0 ? (r[ci.scope] || "") : "", status: v || "(blank)" };
           if (FAIL.indexOf(v) >= 0) {
-            flagged.push({ line: line, id: r[ci.id] || "", donor: ci.donor >= 0 ? (r[ci.donor] || "") : "", scope: ci.scope >= 0 ? (r[ci.scope] || "") : "", status: v });
+            flagged.push(entry);
           } else if (CLEAR.indexOf(v) < 0) {
-            var key = v || "(blank)";
-            unknown[key] = (unknown[key] || 0) + 1; unknownCount++;
+            unknownRows.push(entry);
+            unknown[entry.status] = (unknown[entry.status] || 0) + 1; unknownCount++;
           }
         });
-        return { head: head, rows: rows.length - 1, flagged: flagged, unknown: unknown, unknownCount: unknownCount, hasDonor: ci.donor >= 0, hasScope: ci.scope >= 0, idName: head[ci.id] || "First column" };
+        return { head: head, rows: rows.length - 1, flagged: flagged, unknownRows: unknownRows, unknown: unknown, unknownCount: unknownCount, hasDonor: ci.donor >= 0, hasScope: ci.scope >= 0, idName: head[ci.id] || "First column" };
       }
 
       function unknownText(info) {
         var parts = Object.keys(info.unknown).map(function (k) { return k + " (" + plural(info.unknown[k], "row", "rows") + ")"; });
-        return "We found these status words we do not know: " + parts.join(", ") + ". They will count as clear. Check them first.";
+        return "We found these status words we do not know: " + parts.join(", ") + ". The tool cannot clear these rows. Check them first.";
       }
 
       function validate() {
@@ -253,7 +256,7 @@
         if (!on) lastRun = null;
         $("pdfBtn").disabled = !on; $("zipBtn").disabled = !on; $("dlErr").textContent = "";
         $("dlHelp").textContent = on
-          ? "The PDF is a one-page summary in the same words as this page. The ZIP is the server's technical record: the raw result, its fingerprints and the server's own PDF."
+          ? "The PDF report is the only file you need. It is a one-page summary in the same words as this page. The technical files are for your IT team. They use older wording: they say \u201cSigned\u201d and \u201cPASS\u201d. They are not signed. \u201cPASS\u201d only means no row had a blocking status, even if this page says \u201cCheck needed\u201d. Use the PDF report."
           : "Run a check first. Then you can save it as a report.";
       }
       function focusResult() { var h = $("resHead"); if (h) h.focus(); }
@@ -267,12 +270,32 @@
         network: "Could not reach the demo workspace. Check your connection and press Run the check again."
       };
 
+      async function readJson(resp) {
+        var txt = await resp.text();
+        try { return txt ? JSON.parse(txt) : {}; } catch (_) { return { raw: txt }; }
+      }
+
+      function rowsTable(list, caption) {
+        var th = "<th scope=\"col\">Line in your list</th><th scope=\"col\">" + esc(lastInfoIdName) + "</th>" +
+          (lastInfoHasDonor ? "<th scope=\"col\">donor_code</th>" : "") + (lastInfoHasScope ? "<th scope=\"col\">consent_scope</th>" : "") + "<th scope=\"col\">Status</th>";
+        var out = "<div class=\"nd-tablewrap\"><table class=\"nd-rows\"><caption class=\"nd-sr\">" + esc(caption) + "</caption><thead><tr>" + th + "</tr></thead><tbody>" +
+          list.slice(0, 50).map(function (f) {
+            var td = function (label, v) { return "<td data-label=\"" + esc(label) + "\">" + esc(v) + "</td>"; };
+            return "<tr>" + td("Line in your list", f.line) + td(lastInfoIdName, f.id) + (lastInfoHasDonor ? td("donor_code", f.donor) : "") +
+              (lastInfoHasScope ? td("consent_scope", f.scope) : "") + td("Status", f.status) + "</tr>";
+          }).join("") + "</tbody></table></div>";
+        if (list.length > 50) out += "<p>Showing the first 50 of " + list.length + ".</p>";
+        return out;
+      }
+      var lastInfoIdName = "", lastInfoHasDonor = false, lastInfoHasScope = false;
+
       async function connect() {
         $("connTip").textContent = "Connecting to the demo workspace…";
         runBtn.disabled = true;
         try {
-          var r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: workspaceId(), actor: "dev@neurodata-coop.io", role: "founder" } });
-          tok = (r.data && r.data.token) || "";
+          var resp = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: workspaceId(), actor: "dev@neurodata-coop.io", role: "founder" }) });
+          var d = await readJson(resp);
+          tok = (resp.ok && d.token) || "";
         } catch (_) { tok = ""; }
         if (tok) { $("connTip").textContent = "Connected to your demo workspace."; validate(); }
         else {
@@ -289,7 +312,8 @@
         setResult("", "<p><strong>Checking " + plural(info.rows, "row", "rows") + "…</strong></p>");
         var r;
         try {
-          r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: csvEl.value }, token: tok });
+          var resp = await fetch("/api/audit/upload", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ csv_text: csvEl.value }) });
+          r = { ok: resp.ok, status: resp.status, data: await readJson(resp) };
         } catch (_) { r = { ok: false, data: { error: "network" } }; }
         runBtn.disabled = false;
         if (!r.ok || !r.data || !r.data.ok) {
@@ -302,33 +326,33 @@
           return;
         }
         var a = r.data.analysis || {}, total = a.row_count, bad = a.failed_rows;
-        var html;
-        var warn = info.unknownCount ? "<p class=\"nd-warn\">" + esc(unknownText(info)) + "</p>" : "";
-        if (r.data.passed) {
-          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">&#10003; Clear to share" + (info.unknownCount ? " (check the warning)" : "") + "</p>" +
-            "<p>All " + total + " rows are clear. None has a blocking status.</p>" + warn +
-            "<p><strong>Next:</strong> " + (info.unknownCount ? "confirm the rows with unknown status words. Then " : "") + "save the PDF report with your sharing request. You still need your usual privacy review and data use agreement.</p>";
+        var html, state;
+        lastInfoIdName = info.idName; lastInfoHasDonor = info.hasDonor; lastInfoHasScope = info.hasScope;
+        var unknownBlock = info.unknownCount
+          ? "<h3>Rows with a blank or unknown status</h3><p>" + esc(unknownText(info)) + "</p>" + rowsTable(info.unknownRows, "Rows with a blank or unknown status")
+          : "";
+        if (r.data.passed && info.unknownCount) {
+          state = "is-check";
+          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: " + plural(info.unknownCount, "row has", "rows have") + " a status the tool does not know</p>" +
+            "<p>No row has a blocking status. But a blank or unknown status is not a sign of consent, so the tool cannot clear these rows.</p>" + unknownBlock +
+            "<p><strong>Next:</strong> confirm consent for these rows and fix their status. Then run the check again.</p>";
+        } else if (r.data.passed) {
+          state = "is-ok";
+          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">No blocking status found</p>" +
+            "<p>All " + total + " rows have a clear status. The tool only checked the status column.</p>" +
+            "<p><strong>Next:</strong> this is a practice result. Do not use it in a real sharing request.</p>";
         } else {
+          state = "is-hold";
           html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Hold: do not share yet</p>" +
             "<p>" + bad + " of " + total + " rows " + (bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.</p>";
-          if (info.flagged.length) {
-            var th = "<th scope=\"col\">Line in your list</th><th scope=\"col\">" + esc(info.idName) + "</th>" +
-              (info.hasDonor ? "<th scope=\"col\">donor_code</th>" : "") + (info.hasScope ? "<th scope=\"col\">consent_scope</th>" : "") + "<th scope=\"col\">Status</th>";
-            html += "<div class=\"nd-tablewrap\"><table class=\"nd-rows\"><caption class=\"nd-sr\">Rows that block sharing</caption><thead><tr>" + th + "</tr></thead><tbody>" +
-              info.flagged.slice(0, 50).map(function (f) {
-                var td = function (label, v) { return "<td data-label=\"" + esc(label) + "\">" + esc(v) + "</td>"; };
-                return "<tr>" + td("Line in your list", f.line) + td(info.idName, f.id) + (info.hasDonor ? td("donor_code", f.donor) : "") +
-                  (info.hasScope ? td("consent_scope", f.scope) : "") + td("Status", f.status) + "</tr>";
-              }).join("") + "</tbody></table></div>";
-            if (info.flagged.length > 50) html += "<p>Showing the first 50 of " + info.flagged.length + ".</p>";
-          }
-          html += warn + "<p><strong>Next:</strong> remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.</p>";
+          if (info.flagged.length) html += "<h3>Rows that block sharing</h3>" + rowsTable(info.flagged, "Rows that block sharing");
+          html += unknownBlock + "<p><strong>Next:</strong> remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.</p>";
         }
         html += "<dl class=\"nd-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows blocking</dt><dd>" + bad + "</dd></dl>" +
           "<details class=\"nd-tech\"><summary>Show technical details</summary><dl class=\"nd-facts\"><dt>Run ID</dt><dd class=\"nd-mono\">" + esc(r.data.run_id) + "</dd>" +
           "<dt>Fingerprint</dt><dd class=\"nd-mono\">" + esc(r.data.receipt_sha256) + "</dd></dl>" +
-          "<p class=\"nd-tip\">The fingerprint (a SHA-256 hash) is a code made from this result. If anyone changes the result later, the code will no longer match. It is not a digital signature.</p></details>";
-        setResult(r.data.passed ? "is-ok" : "is-hold", html);
+          "<p class=\"nd-tip\">The fingerprint (a SHA-256 hash) is a code made from this result. It is not a digital signature. There is no way to check a fingerprint here yet.</p></details>";
+        setResult(state, html);
         lastRun = { info: info, passed: !!r.data.passed, total: total, bad: bad, runId: r.data.run_id, sha: r.data.receipt_sha256, at: new Date() };
         setDownloads(true);
         focusResult();
@@ -338,14 +362,16 @@
       function buildPdf(run) {
         var pe = function (s) { return String(s).replace(/[^\x20-\x7E]/g, "-").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); };
         var c = [], y = 740;
+        var rowLine = function (f) { return "Line " + f.line + " in your list: " + f.id + (f.donor ? ", donor " + f.donor : "") + (f.scope ? ", consent scope: " + f.scope : "") + ", status: " + f.status; };
         var text = function (str, size, bold, x) { c.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf 0.17 0.15 0.13 rg " + (x || 48) + " " + y + " Td (" + pe(str) + ") Tj ET"); };
         var wrap = function (str, n) { var out = [], line = ""; String(str).split(" ").forEach(function (w) { if ((line + " " + w).trim().length > n) { out.push(line); line = w; } else line = (line + " " + w).trim(); }); if (line) out.push(line); return out; };
         var para = function (str, size, bold) { wrap(str, size > 11 ? 70 : 92).forEach(function (l) { text(l, size, bold); y -= size + 5; }); };
         c.push("0.953 0.929 0.886 rg 0 0 612 792 re f");
         text("Consent log check (prototype)", 18, true); y -= 20;
-        para("NeuroData Co-Op. Prototype, not for real patient data.", 10, false); y -= 10;
-        para(run.passed ? "Result: Clear to share" : "Result: Hold: do not share yet", 15, true); y -= 4;
-        para(run.passed ? "All " + run.total + " rows are clear. None has a blocking status." : run.bad + " of " + run.total + " rows " + (run.bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.", 10, false);
+        para("NeuroData Co-Op. Prototype. Use the examples or made-up rows only.", 10, false); y -= 10;
+        var check = run.passed && run.info.unknownCount > 0;
+        para(check ? "Result: Check needed: " + plural(run.info.unknownCount, "row has", "rows have") + " a status the tool does not know" : run.passed ? "Result: No blocking status found" : "Result: Hold: do not share yet", 15, true); y -= 4;
+        para(check ? "No row has a blocking status. But a blank or unknown status is not a sign of consent, so the tool cannot clear these rows." : run.passed ? "All " + run.total + " rows have a clear status. The tool only checked the status column." : run.bad + " of " + run.total + " rows " + (run.bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.", 10, false);
         if (run.info.unknownCount) para("Warning: " + unknownText(run.info), 10, true);
         y -= 8;
         [["Rows checked", run.total], ["Rows that block sharing", run.bad], ["Checked on", run.at.toISOString().replace("T", " ").slice(0, 16) + " UTC"], ["Run ID", run.runId]].forEach(function (kv) {
@@ -354,14 +380,20 @@
         text("Fingerprint (SHA-256 hash, not a signature):", 10, true); y -= 14; text(run.sha, 8.5, false); y -= 20;
         if (run.info.flagged.length) {
           text("Rows that block sharing", 12, true); y -= 16;
-          run.info.flagged.slice(0, 15).forEach(function (f) {
-            para("Line " + f.line + " in your list: " + f.id + (f.donor ? ", donor " + f.donor : "") + (f.scope ? ", consent scope: " + f.scope : "") + ", status: " + f.status, 10, false);
-          });
-          if (run.info.flagged.length > 15) para("And " + (run.info.flagged.length - 15) + " more rows. See the page for the full list.", 10, false);
+          var fMax = run.info.unknownCount ? 8 : 15;
+          run.info.flagged.slice(0, fMax).forEach(function (f) { para(rowLine(f), 10, false); });
+          if (run.info.flagged.length > fMax) para("And " + (run.info.flagged.length - fMax) + " more rows. See the page for the full list.", 10, false);
+          y -= 8;
+        }
+        if (run.info.unknownCount) {
+          var uMax = run.info.flagged.length ? 5 : 12;
+          text("Rows with a blank or unknown status", 12, true); y -= 16;
+          run.info.unknownRows.slice(0, uMax).forEach(function (f) { para(rowLine(f), 10, false); });
+          if (run.info.unknownRows.length > uMax) para("And " + (run.info.unknownRows.length - uMax) + " more rows. See the page for the full list.", 10, false);
           y -= 8;
         }
         text("Next", 12, true); y -= 16;
-        para(run.passed ? "Attach this report to your sharing request. You still need your usual privacy review and data use agreement." : "Remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.", 10, false);
+        para(check ? "Confirm consent for the rows with a blank or unknown status and fix their status. Then run the check again." : run.passed ? "This is a practice result. Do not use it in a real sharing request." : "Remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.", 10, false);
         y -= 8;
         text("What this check does not do", 12, true); y -= 16;
         para("It only reads the status column. It does not open brain recordings, remove personal details, or check consent scope or expiry dates. It does not replace a HIPAA privacy review, IRB (ethics board) approval or a data use agreement.", 10, false);
@@ -388,9 +420,9 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
       }
 
-      /* Like SignalDesk.downloadFile, but checks the reply, so an error body is never saved as a file. */
-      async function fetchFile(path, name) {
-        var resp = await fetch(SignalDesk.resolveBase() + path, { headers: { Authorization: "Bearer " + tok } });
+      /* Checks the reply, so an error body is never saved as a file. */
+      async function fetchZip(name) {
+        var resp = await fetch("/api/export.zip", { headers: { Authorization: "Bearer " + tok } });
         if (!resp.ok) throw new Error("download_failed_" + resp.status);
         saveBlob(await resp.blob(), name);
       }
@@ -400,7 +432,7 @@
         if (!lastRun) return;
         try {
           if (kind === "pdf") saveBlob(buildPdf(lastRun), "neurodata-coop_consent_check.pdf");
-          else await fetchFile("/api/export.zip", "neurodata-coop_bundle.zip");
+          else await fetchZip("neurodata-coop_technical_files.zip");
         } catch (_) { $("dlErr").textContent = "The download did not start. Run the check again, then retry."; }
       }
 

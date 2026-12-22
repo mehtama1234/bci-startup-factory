@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroBio Autonomic · Safety desk check for nerve-stimulation implants (prototype)</title>
+  <title>NeuroBio Autonomic · Rule-of-thumb check for nerve-stimulation implants (prototype)</title>
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
@@ -98,6 +98,7 @@
 
     @media (max-width: 480px) { h1 { font-size: 27px; } .lede { font-size: 17px; } main { padding: 18px 14px 48px; } }
     .print-head { display: none; }
+    [hidden] { display: none !important; }
     .assumed td { color: var(--muted); }
     .res-assumed { font-weight: 600; color: var(--muted); }
     .status a { color: inherit; font-weight: 700; }
@@ -126,18 +127,18 @@
   <a class="sd-brand" href="/">NeuroBio Autonomic</a>
   <div class="sd-tools">
     <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-    <button type="button" class="sd-chip" data-sd-print>Print result</button>
+    <button type="button" class="sd-chip" data-sd-print id="printBtn" hidden>Print result</button>
   </div>
 </header>
 
 <main id="main">
   <div class="hero">
     <span class="tag">Prototype · not a medical device · not cleared by the FDA</span>
-    <p class="muted" style="margin:6px 0 0;">No real patients, customers or test data are behind this.</p>
-    <h1>Check a nerve-stimulation implant design against basic safety limits.</h1>
-    <p class="lede">For engineers at early bioelectronic medicine startups. Enter four numbers from your design and see which simple limits it meets or misses.</p>
+    <h1>Check a nerve-stimulation implant design against simple rule-of-thumb limits.</h1>
+    <p class="lede">For engineers at early bioelectronic medicine startups. Enter four numbers from your design and see which simple limits it meets or misses. The nerve limits are our own rules of thumb. The static and radio limits are common IEC (International Electrotechnical Commission) test levels.</p>
+    <p class="muted" style="margin:0 0 8px;">No real patients, customers or test data are behind this.</p>
     <p class="who"><strong>Not for</strong> checking a device already in a patient. Ask the patient's clinic.</p>
-    <p class="muted" style="margin:0;">Bioelectronic medicine means implants that treat illness with small electric pulses to nerves. This is a desk check only. It does not replace lab, animal or clinical testing.</p>
+    <p class="muted" style="margin:0;">Bioelectronic medicine means implants that treat illness with small electric pulses to nerves. This is a quick on-screen check of numbers only. It does not replace lab, animal or clinical testing.</p>
   </div>
 
   <div class="layout">
@@ -178,7 +179,7 @@
             <div class="two">
               <div class="field">
                 <label for="esd">Static shock level it survives (air discharge, kV)</label>
-                <span class="hint" id="esd-hint">Where do I find this? In your EMC lab test report.<br />Kilovolts. You can enter 0 to 30.<br />Limit in this check: 15 or more.</span>
+                <span class="hint" id="esd-hint">Where do I find this? In your EMC lab test report.<br />Air discharge means a spark jumping through the air to the device, not a direct touch.<br />Kilovolts. You can enter 0 to 30.<br />Limit in this check: 15 or more.</span>
                 <input id="esd" name="esd" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="15" aria-describedby="esd-hint esd-err" />
                 <p class="err" id="esd-err"></p>
               </div>
@@ -206,7 +207,7 @@
           <li>Assumed closed-loop control is on. This means the implant adjusts dose from body signals like heart rate.</li>
           <li>Assumed static shock by direct contact: 8 kV (limit 8 or more).</li>
           <li>Assumed protection against heart defibrillator shocks and surgical cautery tools. Nobody has tested this.</li>
-          <li>Assumed radio emissions margin: 4.5 dB (decibels) below the limit (needs 3 dB or more).</li>
+          <li>Assumed radio emissions margin: 4.5 dB (decibels). This is how far the device's own radio noise stays under the allowed amount. It needs 3 dB or more.</li>
         </ul>
         <p class="muted">Static and radio limits use common IEC 60601-1-2 test levels. IEC 60601-1-2 is an international standard for medical device EMC. Nerve limits are rules of thumb from this prototype's authors, not from a regulator.</p>
       </details>
@@ -222,14 +223,14 @@
       <div id="resultBody"></div>
       <details id="rawWrap" hidden>
         <summary>Show raw response (for developers)</summary>
-        <p class="muted">Labels inside, such as <code>bioelec_safe</code> or <code>PASS</code>, only mean the numbers passed this desk check. They are not a safety result or an IEC pass.</p>
+        <p class="muted">Labels inside, such as <code>bioelec_safe</code> or <code>PASS</code>, only mean the numbers passed this rule-of-thumb check. They are not a safety result or an IEC pass.</p>
         <pre id="out"></pre>
       </details>
     </section>
   </div>
 
   <!-- Truth-in-Evidence Charter -->
-  <div class="notice"><strong>What this prototype is and is not:</strong> this prototype runs simple computer checks on the numbers you type. No real patients, customers or test data are behind this. Before any human use, you still need nerve tissue studies in animals and EMC testing at an accredited lab.</div>
+  <div class="notice"><strong>What this prototype is and is not:</strong> this prototype runs simple computer checks on the numbers you type. Before any human use, you still need nerve tissue studies in animals and EMC testing at an accredited lab. <span class="muted">We publish this honest account as our Truth-in-Evidence Charter.</span></div>
 
   <details class="card plans-wrap">
     <summary><h2 id="planTitle" style="margin:0;font-size:20px;">Possible future pricing (not for sale)</h2></summary>
@@ -240,7 +241,7 @@
         <p class="price">$799 a month <span class="muted" style="font-size:14px;font-weight:600;">example price, not live</span></p>
         <ul>
           <li>Up to 10 team members</li>
-          <li>This safety desk check</li>
+          <li>This rule-of-thumb check</li>
           <li>Planned: a list of your past checks (not built yet)</li>
         </ul>
         <span class="notbuilt">Sign-up not built yet</span>
@@ -327,7 +328,7 @@
     NERVE_FATIGUE_RISK: { mine: true, text: "Duty cycle is above 25%." },
     CUFF_ISCHEMIA_RISK: { mine: true, text: "Cuff pressure is above 15 mmHg." },
     RF_IMMUNITY_LOW: { mine: true, text: "Radio interference level is below 10 V/m." },
-    ESD_IMMUNITY_LOW: { mine: true, text: "Static shock level is below the limit." },
+    ESD_IMMUNITY_LOW: { mine: true, text: "Static shock level (air) is below 15 kV." },
     BRADYCARDIA_INTERLOCK_TRIP: { mine: false, text: "The assumed heart-rate drop is above 10 beats per minute." },
     LARYNGEAL_SIDE_EFFECT: { mine: false, text: "The assumed voice or cough side effects are above 5% of pulses." },
     OPEN_LOOP_AUTONOMIC: { mine: false, text: "The assumed closed-loop control is off." },
@@ -367,26 +368,24 @@
       ["Radio interference level", rf + " V/m", "10 or more", rf >= 10, "Improve shielding or filtering and retest. Phones and Wi-Fi could disturb the device."]
     ];
     const assumed = [
-      ["Heart-rate drop", (m.acute_hr_drop_bpm ?? 4.5) + " bpm", "10 or less"],
+      ["Heart-rate drop", (m.acute_hr_drop_bpm ?? 4.5) + " beats per minute", "10 or less"],
       ["Voice or cough side effects", (m.off_target_voice_cough_pct ?? 2) + "% of pulses", "5% or less"],
       ["Closed-loop control", m.biomarker_feedback_closed_loop === false ? "Off" : "On", "On"],
       ["Static shock level (contact)", (e.contact_esd_kv ?? 8) + " kV", "8 or more"],
       ["Defibrillator and cautery protection", (e.defib_shock_protected === false || e.electrocautery_clamp_verified === false) ? "No" : "Yes", "Yes"],
-      ["Radio emissions margin", (e.cispr11_class_b_margin_db ?? 4.5) + " dB", "3 dB or more"]
+      ["Radio emissions margin (how far its own radio noise stays under the allowed amount)", (e.cispr11_class_b_margin_db ?? 4.5) + " dB", "3 dB or more"]
     ];
     const misses = rows.filter((r) => !r[3]);
     const violations = (a.violations || []).concat(e.violations || []);
     const described = violations.map(describeViolation);
-    const assumedFails = described.filter((d) => !d.mine);
 
     if (data.bioelec_safe) {
-      setStatus("ok", "\u2713 Done: your 4 numbers are within the limits", "6 other values were assumed, not checked (see <em>What the check assumes</em>). Next, plan real bench and lab tests to confirm your design.");
+      setStatus("ok", "\u2713 Done: your 4 numbers are within the limits", "6 other values were assumed, not checked (see <em>What the check assumes</em>). This does not mean the design is safe. Next, plan real lab tests on a built device to confirm your design.");
     } else {
       const n = violations.length;
       const title = n > 0 ? "Needs attention: " + n + (n === 1 ? " limit" : " limits") + " missed" : "Needs attention: the check did not pass";
       let text = "<ul>" + described.map((d) => "<li>" + esc(d.text) + "</li>").join("") + "</ul>";
       text += misses.length ? "Change the items marked below, then run the check again." : "";
-      if (assumedFails.length) text += " An assumed value failed. You cannot change assumed values yet, so tell your pilot contact.";
       setStatus("hold", title, text);
     }
 
@@ -414,7 +413,8 @@
         copyText(code).then(() => { $("copyNote").textContent = "Copied."; }, () => { $("copyNote").textContent = "Could not copy. Full code: " + code; });
       });
     }
-    $("printHead").innerHTML = "<p><strong>" + esc($("sys").value.trim()) + "</strong></p><p>" + esc(fmtDate(new Date())) + "</p><p>Prototype desk check, not a test report.</p><p>Run code: " + esc(code || "not returned") + "</p>";
+    $("printBtn").hidden = false;
+    $("printHead").innerHTML = "<p><strong>" + esc($("sys").value.trim()) + "</strong></p><p>" + esc(fmtDate(new Date())) + "</p><p>Prototype rule-of-thumb check, not a test report.</p><p>Run code: " + esc(code || "not returned") + "</p>";
   }
 
   function showError(title, text) {
@@ -423,7 +423,7 @@
   }
 
   async function runBio() {
-    $("printHead").innerHTML = "";
+    $("printHead").innerHTML = ""; $("printBtn").hidden = true;
     if (!validate()) {
       const bad = ["sys"].concat(FIELDS.map((f) => f.id)).filter((id) => $(id).getAttribute("aria-invalid") === "true");
       const names = { sys: "Design name" };
@@ -480,7 +480,7 @@
   $("resetBtn").addEventListener("click", () => {
     fill(EXAMPLE);
     setStatus("empty", "No result yet", "Press <em>Run check</em> to test the example design.");
-    $("resultBody").innerHTML = ""; $("rawWrap").hidden = true; $("printHead").innerHTML = "";
+    $("resultBody").innerHTML = ""; $("rawWrap").hidden = true; $("printHead").innerHTML = ""; $("printBtn").hidden = true;
   });
 
   (function () {

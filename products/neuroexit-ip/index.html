@@ -111,7 +111,7 @@
 <main id="main">
   <div class="hero">
     <span class="kicker">Prototype · not legal advice</span>
-    <h1>See if your brain-tech invention can still get a US patent, and see an example claim outline.</h1>
+    <h1>See if your US patent filing window is still open after a public showing, and see an example claim outline.</h1>
     <p class="lede">For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers.</p>
     <p class="muted" style="margin:0;">This is an untested studio prototype. A patent attorney must review anything it gives you.</p>
   </div>
@@ -163,7 +163,7 @@
           <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
           <button type="button" class="btn" id="resetBtn">Reset example</button>
         </div>
-        <p class="hint" id="saveNote" style="margin-top:10px;">Your inputs are saved on this test server under a demo account. Do not enter confidential invention details.</p>
+        <p class="hint" id="saveNote" style="margin-top:10px;">Your inputs are saved on this test server under a demo account. Other pilot users can see records saved under this demo account. Do not enter confidential invention details.</p>
       </form>
     </section>
 
@@ -179,7 +179,7 @@
   </div>
 
   <section class="block card" aria-labelledby="plansTitle">
-    <h2 id="plansTitle">Planned plans</h2>
+    <h2 id="plansTitle">Planned prices</h2>
     <p class="muted" style="margin-top:0;">Example prices, not live. You cannot buy anything here yet. Checkout is not built yet.</p>
     <div class="plans">
       <div class="card" style="background:var(--page);">
@@ -188,7 +188,7 @@
         <ul class="plain">
           <li>Up to 10 team members (planned)</li>
           <li>Patent timing check and example claim outline (planned: claims based on your invention)</li>
-          <li>Advice on what to patent and what to keep secret</li>
+          <li>Advice on what to patent and what to keep secret (today: fixed example list; planned: based on your invention)</li>
         </ul>
         <button type="button" class="btn" disabled aria-disabled="true">Checkout not built yet</button>
       </div>
@@ -206,7 +206,7 @@
   </section>
 
   <div class="notice"><strong>Important:</strong> NeuroExit is a prototype that makes planning drafts only. It is not legal advice. A registered patent attorney must check patent claims and timing. An EU notified body (an approved device reviewer) must check EU device readiness.</div>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p>Parts marked "not built yet" do not work yet. Parts marked "example" show fixed sample content, not your own result. This is our own honesty rule, which we call the Truth-in-Evidence Charter.</p>
 </main>
 
 <script>
@@ -251,6 +251,13 @@
   function isoDaysAgo(n) {
     var t = todayParts(); var u = new Date(Date.UTC(t[0], t[1] - 1, t[2]) - n * 86400000);
     return u.getUTCFullYear() + "-" + pad(u.getUTCMonth() + 1) + "-" + pad(u.getUTCDate());
+  }
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  // Plain date one calendar year after the showing that was n days ago, e.g. "14 March 2027".
+  function usDeadline(n) {
+    var t = todayParts(); var u = new Date(Date.UTC(t[0], t[1] - 1, t[2]) - n * 86400000);
+    var e = new Date(Date.UTC(u.getUTCFullYear() + 1, u.getUTCMonth(), u.getUTCDate()));
+    return e.getUTCDate() + " " + MONTHS[e.getUTCMonth()] + " " + e.getUTCFullYear();
   }
   // Whole days from the given yyyy-mm-dd date to today (local calendar). null if not a valid date.
   function daysSince(v) {
@@ -375,11 +382,13 @@
     h.push('<div class="verdict' + (eligible ? "" : " is-blocked") + '">');
     if (eligible) {
       h.push('<p class="big">✓ You can likely still file a US provisional patent.</p>');
+      h.push("<p style='margin:0 0 6px;'>This only means your own public showing has not yet closed the US window. It does not mean your invention is new or will be granted a patent.</p>");
       h.push("<p style='margin:0;'>A provisional patent is a cheaper first filing. It holds your date for 12 months while you prepare the full patent.</p>");
       if (days > 0 && 365 - days < 30) h.push("<p class='warn'><strong>Act now.</strong> " + (365 - days === 0 ? "Today is the last day of the US window." : "Fewer than 30 days are left in the US window.") + " Talk to a patent attorney today.</p>");
     } else {
       h.push('<p class="big">✗ The US 12-month window has likely closed.</p>');
-      h.push("<p style='margin:0;'>US law gives inventors 12 months after their own first public showing. You entered " + esc(days) + " days, which is more than 365.</p>");
+      h.push("<p style='margin:0;'>US law gives inventors 12 months after their own first public showing. The date you entered was " + esc(days) + " days ago, which is more than 365.</p>");
+      h.push("<p style='margin:6px 0 0;'>If the date was close to a year ago, ask a patent attorney today. Leap years and the exact rules can add a day.</p>");
     }
     h.push("<p style='margin:10px 0 0;'><strong>What this check looks at:</strong> We only compare your days with the 365-day US rule for your own public showing. We do not search other people's patents or earlier publications.</p>");
     h.push("<div class='actions no-print'><button type='button' class='btn' id='copyBtn'>Copy summary for my attorney</button><button type='button' class='btn' id='printBtn'>Print result</button></div><p class='hint' id='copyMsg' role='status' style='margin:6px 0 0;'></p>");
@@ -390,7 +399,7 @@
       if (days > 0) {
         var left = 365 - days;
         if (left === 0) h.push("<li><strong>Today is the last day of the US window.</strong> Talk to a patent attorney today.</li>");
-        else h.push("<li><strong>File " + (left < 30 ? "now" : "soon") + ".</strong> About " + esc(left) + (left === 1 ? " day is" : " days are") + " left in the US window (365 minus " + esc(days) + ").</li>");
+        else h.push("<li><strong>File " + (left < 30 ? "now" : "soon") + ".</strong> About " + esc(left) + (left === 1 ? " day is" : " days are") + " left in the US window (365 minus " + esc(days) + "). Last day to file in the US: about " + esc(usDeadline(days)) + " (one year after the date you entered).</li>");
         h.push("<li><strong>Other countries may already be closed.</strong> Europe and most others give no grace period. Any public showing before filing can block a patent there.</li>");
       } else {
         h.push("<li><strong>Keep it private until you file.</strong> Filing before any talk or paper keeps patents open in Europe and most other countries.</li>");
@@ -411,9 +420,9 @@
     h.push("</ol>");
 
     var split = p.patent_vs_trade_secret_strategy || {};
-    h.push("<h3>Patent it or keep it secret?</h3><div class='two'><div><strong>Suggest patenting</strong><ul class='plain'>");
+    h.push("<h3>Patent it or keep it secret?</h3><p style='margin-top:0;'><strong>These are fixed example lists, the same for everyone. They are not based on your invention.</strong></p><div class='two'><div><strong>Example: often patented</strong><ul class='plain'>");
     (split.file_as_patent || []).forEach(function (x, i) { h.push(dual(PATENT_PLAIN[i] || x, x)); });
-    h.push("</ul></div><div><strong>Suggest keeping secret</strong><ul class='plain'>");
+    h.push("</ul></div><div><strong>Example: often kept secret</strong><ul class='plain'>");
     (split.keep_as_trade_secret || []).forEach(function (x, i) { h.push(dual(SECRET_PLAIN[i] || x, x)); });
     h.push("</ul></div></div>");
 
@@ -430,11 +439,11 @@
     h.push("</tbody></table></details>");
 
     h.push("<h3>Ready for buyer review?</h3><p style='margin-top:0;'>" + (eligible
-      ? "Patent window: open. EU checklist: not checked yet. A lawyer must confirm before any buyer review."
+      ? "Patent window: likely still open. EU checklist: not checked yet. A patent attorney must confirm before any buyer review."
       : "Patent window: likely closed. EU checklist: not checked yet. Talk to a patent attorney before any buyer review.") + "</p>");
 
     h.push("<details><summary>Saved record and raw data</summary>");
-    h.push("<p>This record is saved on the test server under a demo account. The raw data below includes fixed example values that were not checked.</p>");
+    h.push("<p>This record is saved on the test server under a demo account. Other pilot users can see records saved under this demo account. The raw data below includes fixed example values that were not checked.</p>");
     h.push("<p>Project ID: <code class='fp'>" + esc(d.project_id) + "</code></p>");
     h.push("<p>Fingerprint (SHA-256, a code that changes if the record changes): <code class='fp'>" + esc(d.receipt_sha256) + "</code></p>");
     h.push("<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>");
@@ -458,7 +467,9 @@
       "Startup or device: " + input.startup_name,
       "Device type: " + (DEVICE_PLAIN[input.modality] || input.modality),
       "Days since first public showing: " + days + (days === 0 ? " (never shown, or no date given)" : ""),
-      eligible ? "US window: likely still open (" + (365 - days) + " days left of 365)." : "US window: likely closed (more than 365 days).",
+      !eligible ? "US window: likely closed (more than 365 days). If the date was close to a year ago, ask a patent attorney today."
+        : days === 0 ? "US window: no public showing entered, so the 12-month US clock has not started. File before any public showing to keep other countries open."
+        : "US window: likely still open (" + (365 - days) + " days left of 365). Last day to file in the US: about " + usDeadline(days) + ".",
       "This check only compares days with the 365-day US rule. It did not search other patents or publications.",
       "Claims shown were fixed examples, not based on my invention.",
       "EU checklist: not checked yet."

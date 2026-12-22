@@ -60,8 +60,8 @@ def check_flow():
     S.ghost(17.4, .8, z0, 2.6, 2.4, 1.6, key=7)
 
     S.callout((0, 2.0, z0 + .2), -60, 10, "A", "Your four numbers", "typed into a short form", side="left")
-    S.callout((6.1, .4, z0 + .9), -40, -70, "B", "Sensor checks", "4 limits, 2 fixed", side="above")
-    S.callout((6.1, 4.2, z0 + .5), -30, 70, "C", "Gene and light checks", "6 limits, 4 fixed", side="below")
+    S.callout((6.1, .4, z0 + .9), -40, -70, "B", "Sensor checks", "4 limits, 2 use fixed example values", side="above")
+    S.callout((6.1, 4.2, z0 + .5), -30, 70, "C", "Gene and light checks", "6 limits, 4 use fixed example values", side="below")
     S.callout((10.6, 2.0, z0 + 1.1), 40, -80, "D", "Pass or hold", "one plain answer", state="focus", side="above")
     S.callout((14.7, 3.0, z0 + .4), 30, 60, "E", "Saved record", "with a fingerprint code", side="below", phone=False)
     S.callout((18.7, 2.0, z0 + 1.6), 50, -40, "F", "Review pack export", "not built yet", state="notrun", side="right")

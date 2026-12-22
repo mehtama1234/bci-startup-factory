@@ -44,9 +44,9 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
         "pass_floor_pct": 100.0,
         "passed": passed,
         "findings": [
-            ("Result: Clear to share. " if passed else "Result: Hold: do not share yet. ")
+            ("Result: No blocking status found. " if passed else "Result: Hold: do not share yet. ")
             + f"{len(rows) - len(failed_rows)} of {len(rows)} rows are clear; {len(failed_rows)} block sharing.",
-            "Blocking statuses: fail, error, rejected, denied. Any other value counts as clear, so check unusual status words yourself.",
+            "Blocking statuses: fail, error, rejected, denied. Any other value, or a blank, is not treated as blocking. That is not proof of consent, so check those rows yourself.",
             "Prototype, not for real patient data. The fingerprint is a SHA-256 hash of this result, not a digital signature.",
         ],
     }

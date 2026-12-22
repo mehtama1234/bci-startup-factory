@@ -168,12 +168,12 @@
               </div>
               <div class="field">
                 <label for="rcd" data-plain="Days to find the root cause" data-tech="capa_root_cause_days (failure analysis duration)">Days to find the root cause</label>
-                <span class="hint" id="rcd-h">Days the lab failure study took or has taken so far. Counts the lab failure study only. 0 to 3650. Limit: 30 days.</span>
+                <span class="hint" id="rcd-h">Days the lab failure study has taken so far. Over 30 days puts the case on hold, even if the study is still running. Separately, this prototype assumes the cause has been found when it checks the fix-plan deadline. Enter 0 to 3650.</span>
                 <input id="rcd" type="number" inputmode="numeric" step="1" min="0" max="3650" value="18" aria-describedby="rcd-h rcd-e" />
                 <div class="err" id="rcd-e"></div>
               </div>
             </div>
-            <p class="hint">Two more checks use fixed example values for now: custody record and CT scan done (yes), and coating cracks 0.4% of sites. Editing these is not built yet.</p>
+            <p class="hint">Two more checks use fixed example values for now: custody record and micro-CT scan of the removed implant done (yes), and coating cracks 0.4% of sites. Editing these is not built yet.</p>
             <p class="hint">Also fixed for now: a software update fix is available (yes). This affects whether a report to the FDA is needed. Editing this is not built yet.</p>
           </fieldset>
 
@@ -205,8 +205,8 @@
                 <div class="err" id="units-e"></div>
               </div>
               <div class="field">
-                <label for="age" data-plain="Days the fix plan has been open" data-tech="capa_age_days (21 CFR 820.100 CAPA age)">Days the fix plan has been open</label>
-                <span class="hint" id="age-h">Counts from the day the CAPA (corrective and preventive action) was opened, not just the lab study. 0 to 3650. Shown for reference only. It does not change the result yet (not built yet), because the root cause is fixed as confirmed.</span>
+                <label for="age" data-plain="Days the fix plan has been open (optional, for reference)" data-tech="capa_age_days (21 CFR 820.100 CAPA age)">Days the fix plan has been open (optional, for reference)</label>
+                <span class="hint" id="age-h">Counts from the day the CAPA (corrective and preventive action) was opened. You can leave this blank. It does not change the result (deadline check not built yet).</span>
                 <input id="age" type="number" inputmode="numeric" step="1" min="0" max="3650" value="22" aria-describedby="age-h age-e" />
                 <div class="err" id="age-e"></div>
               </div>
@@ -235,12 +235,12 @@
         <div class="card">
           <h3>Post-Market QA Pro (planned)</h3>
           <p class="price">$799 a month <span class="muted" style="font-size:14px;font-weight:600;">example price, not live</span></p>
-          <p>Planned for up to 10 people. Removed-implant checks, recall sorting and fix-plan deadline tracking.</p>
+          <p>Planned for up to 10 people. Removed-implant checks and recall sorting (prototype, in this page). Fix-plan deadline tracking (not built yet).</p>
         </div>
         <div class="card">
           <h3>QMS Vigilance Enterprise (planned)</h3>
           <p class="price">$2,899 a month <span class="muted" style="font-size:14px;font-weight:600;">example price, not live</span></p>
-          <p>Planned for up to 50 people. Unlimited case files, a separate database per company and signed audit records.</p>
+          <p>Planned for up to 50 people. Larger case limits, a separate database per company and signed audit records (none of these are built yet; signed records would not be Part 11 validated, the FDA rule for electronic records).</p>
         </div>
       </div>
     </section>
@@ -262,9 +262,11 @@
     <section id="words" aria-labelledby="words-h">
       <h2 id="words-h">Word list</h2>
       <dl>
+        <dt>Custody record</dt><dd>A signed log of who handled the removed implant and when.</dd>
         <dt>Explant</dt><dd>An implant that was taken out of a patient and sent back for study.</dd>
         <dt>EIS (electrochemical impedance spectroscopy)</dt><dd>An electrical test that shows how much the implant's contacts resist current.</dd>
         <dt>SEM (scanning electron microscope)</dt><dd>A very strong microscope used to spot cracks in the implant's coating.</dd>
+        <dt>Micro-CT (micro computed tomography)</dt><dd>A very detailed 3D X-ray scan of a small object, here the removed implant. It is not a scan of the patient.</dd>
         <dt>CAPA (corrective and preventive action)</dt><dd>A company's written plan to find a problem's cause and stop it happening again.</dd>
         <dt>FDA Part 7 recall classes</dt><dd>US rules that sort recalls. Class I is the most serious. Class III is the least.</dd>
         <dt>Part 806 report</dt><dd>A report to the FDA within 10 working days when a maker corrects or removes devices in the field.</dd>
@@ -317,7 +319,7 @@
     ok = numCheck("eis", 0.1, 20, false, "the impedance change") && ok;
     ok = numCheck("rcd", 0, 3650, true, "the number of days") && ok;
     ok = numCheck("units", 0, 1000000, true, "the number of devices") && ok;
-    ok = numCheck("age", 0, 3650, true, "the number of days") && ok;
+    if ($("age").value.trim() !== "") ok = numCheck("age", 0, 3650, true, "the number of days") && ok;
     if (!ok) {
       $("formErr").textContent = "Some answers need fixing. See the notes under each field.";
       var first = document.querySelector('[aria-invalid="true"]'); if (first) first.focus();
@@ -347,18 +349,24 @@
   }
 
   var CLASS_TEXT = {
-    "FDA_CLASS_I_RECALL_IMMEDIATE": ["Class I recall (most serious)", "The problem could cause serious injury or death. Plan to stop use in the field at once."],
-    "FDA_CLASS_II_FIELD_CORRECTION": ["Class II field correction", "Harm is possible but likely temporary or reversible. A correction, such as a software update, is usually needed."],
-    "FDA_CLASS_III_OR_ROUTINE_CAPA": ["Class III or routine fix", "Harm is unlikely. Handle it through your normal fix plan."]
+    "FDA_CLASS_I_RECALL_IMMEDIATE": ["Class I recall (most serious)", "The problem could cause serious injury or death. Escalate at once. Your recall team decides what to do with devices already implanted."],
+    "FDA_CLASS_II_FIELD_CORRECTION": ["Class II field correction", "Harm would heal or can be reversed, or serious harm is very unlikely. A correction, such as a software update, is usually needed."],
+    "FDA_CLASS_III_OR_ROUTINE_CAPA": ["Class III or routine fix", "Harm would be minor. Handle it through your normal fix plan."]
   };
   function forensicsChecks(f) {
     var d = f.forensics || {};
     return [
-      [d.chain_of_custody_and_microct_done, "Custody record and CT scan done", "Chain of custody and micro-CT", d.chain_of_custody_and_microct_done ? "Yes (fixed example value)" : "No"],
+      [d.chain_of_custody_and_microct_done, "Custody record and micro-CT scan of the removed implant done", "Chain of custody and micro-CT", d.chain_of_custody_and_microct_done ? "Yes (fixed example value)" : "No"],
       [d.eis_impedance_drift_ratio <= 2.5, "Impedance change", "EIS drift ratio", d.eis_impedance_drift_ratio + " times baseline. Limit 2.5."],
       [d.sem_delamination_site_pct <= 1.0, "Coating cracks seen by microscope", "SEM delamination site %", d.sem_delamination_site_pct + "% of sites. Limit 1%. Fixed example value."],
       [d.capa_root_cause_days <= 30, "Days to find root cause", "CAPA root-cause days", d.capa_root_cause_days + " days. Limit 30."]
     ];
+  }
+  function reportRule(c) {
+    var n = esc(c.affected_implanted_units);
+    if (c.recall_classification === "FDA_CLASS_I_RECALL_IMMEDIATE") return 'For a Class I recall, this prototype always says a report is likely needed.';
+    if (c.recall_classification === "FDA_CLASS_II_FIELD_CORRECTION") return 'For a Class II problem with a software fix available, this prototype says a report is likely needed at 50 or more affected devices. This case has ' + n + '. The software fix value is fixed for now.';
+    return 'For a Class III or routine problem, this prototype never says a report is needed.';
   }
   function render(data) {
     var f = data.explant_forensics || {}, c = data.qms_capa || {};
@@ -380,9 +388,9 @@
     if (!clear) {
       html += '<span class="big">&#9888; Hold: needs action</span>Case ' + esc(f.case_id) + ' failed at least one check. See what to do next below.';
     } else if (report) {
-      html += '<span class="big">&#10003; Clear, but a report to the FDA is likely needed</span>No check failed for case ' + esc(f.case_id) + '. The field problem still likely needs a Part 806 report to the FDA. See step 1 below.';
+      html += '<span class="big">&#10003; Clear, but a report to the FDA is likely needed</span>No check you entered failed for case ' + esc(f.case_id) + '. Two checks use fixed example values and the fix-plan deadline is not checked yet. The field problem still likely needs a Part 806 report to the FDA. See step 1 below.';
     } else {
-      html += '<span class="big">&#10003; Clear for now</span>Case ' + esc(f.case_id) + ' passed every check in this prototype. No report to the FDA looks needed.';
+      html += '<span class="big">&#10003; Clear for now</span>No check you entered failed for case ' + esc(f.case_id) + '. Two checks use fixed example values and the fix-plan deadline is not checked yet. A report to the FDA looks unlikely.';
     }
     html += '</div>';
 
@@ -395,9 +403,9 @@
     html += '</ul>';
 
     html += '<h3>Field problem: ' + esc(c.event_title || "") + '</h3><ul class="checks">';
-    html += '<li><span class="mark">' + (isClassI ? '&#10007; Fail' : '&#10003; Pass') + '</span> <strong>' + tw("Recall group", "Recall class") + ':</strong> ' + tw(cls[0], c.recall_classification || "UNKNOWN") + '. ' + esc(cls[1]) + (isClassI ? ' <strong>&#10007; Fail: Class I recall triggers a hold.</strong>' : '') + '</li>';
-    html += '<li><span class="mark">' + (report ? '&#9888; Report' : '&#10003; None') + '</span> <strong>' + tw("Part 806 report to the FDA needed?", "21 CFR 806 10-day report required?") + '</strong> ' + (report ? 'Likely yes.' : 'Likely no.') + ' Based on harm level, ' + esc(c.affected_implanted_units) + ' affected devices and the fixed "software fix available" value.</li>';
-    html += '<li><span class="mark">' + (overdue ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Fix-plan deadline", "21 CFR 820.100 CAPA SLA") + ':</strong> ' + esc(c.capa_sla_days) + ' days for this group. Open for ' + esc(c.capa_age_days) + ' days. Not checked yet: this prototype treats the root cause as confirmed.</li>';
+    html += '<li><span class="mark">' + (isClassI ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Recall group", "Recall class") + ':</strong> ' + tw(cls[0], c.recall_classification || "UNKNOWN") + '. ' + esc(cls[1]) + (isClassI ? ' <strong>A Class I recall puts the case on hold.</strong>' : '') + '</li>';
+    html += '<li><span class="mark">' + (report ? '&#9888; Report' : '&#10003; None') + '</span> <strong>' + tw("Part 806 report to the FDA needed?", "21 CFR 806 10-day report required?") + '</strong> ' + (report ? 'Likely yes.' : 'Likely no.') + ' ' + reportRule(c) + '</li>';
+    html += '<li><span class="mark">' + (overdue ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Fix-plan deadline", "21 CFR 820.100 CAPA SLA") + ':</strong> ' + esc(c.capa_sla_days) + ' days for this group. ' + ($("age").value.trim() === "" ? 'Days open: not entered.' : 'Open for ' + esc(c.capa_age_days) + ' days.') + ' Not checked yet: this prototype treats the root cause as confirmed.</li>';
     html += '</ul>';
 
     html += '<p class="muted" style="font-size:14px;">Receipt code (a fingerprint of this run, see word list): <span class="receipt">' + esc(data.receipt_sha256 || "none") + '</span></p>';
@@ -426,7 +434,7 @@
         affected_implanted_units: Number($("units").value),
         severity_level: $("sev").value,
         probability_of_harm: $("prob").value,
-        capa_age_days: Number($("age").value)
+        capa_age_days: $("age").value.trim() === "" ? 0 : Number($("age").value)
       };
       var r = await fetch("/api/forensics/audit", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
       if (r.status === 401) { tok = ""; throw new Error("Your demo session ended. Press Try again to start a new one."); }

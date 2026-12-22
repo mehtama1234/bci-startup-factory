@@ -108,7 +108,7 @@
 <main id="main">
   <h1>Check brain-implant bench readings against basic heat and wear limits</h1>
   <p class="lead">For implant hardware engineers and regulatory staff: paste bench readings, see which go over common heat and wear limits. <strong>Prototype.</strong></p>
-  <p class="proto sans"><strong>This is a prototype.</strong> It is a quick screening sum, not a lab test. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else. Real devices still need testing at an accredited lab.</p>
+  <p class="proto sans"><strong>This is a prototype.</strong> It is a quick computer estimate, not a lab test. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else. Real devices still need testing at an accredited lab.</p>
 
   <!-- Step 1 -->
   <section class="step" aria-labelledby="s1h">
@@ -133,7 +133,7 @@
     <!-- Paste panel -->
     <div id="panel-text">
       <label class="f" for="csvText">Bench log (CSV text: one row per reading, values split by commas)
-        <span class="hint">Columns used: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Temperatures in °C, strain in %. You can copy rows from a spreadsheet; the first row must be the column names.</span></label>
+        <span class="hint">Columns used: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Temperatures in °C, strain in %. Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more (safety margin 2x means the wire bends only half as much as it can bear). You can copy rows from a spreadsheet; the first row must be the column names.</span></label>
       <textarea id="csvText" spellcheck="false" aria-describedby="csvTextErr csvTextWarn"></textarea>
       <div id="csvTextErr" class="err" role="alert"></div>
       <div id="csvTextWarn" class="warn"></div>
@@ -146,7 +146,7 @@
     <!-- File panel -->
     <div id="panel-file" hidden>
       <label class="f" for="benchFile">Bench log file (.csv)
-        <span class="hint">Same columns as the sample: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Up to 2 MB.</span></label>
+        <span class="hint">Same columns as the sample: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more (safety margin 2x means the wire bends only half as much as it can bear). Up to 2 MB.</span></label>
       <input id="benchFile" type="file" accept=".csv,text/csv" aria-describedby="benchFileErr benchFileWarn" />
       <div id="benchFileErr" class="err" role="alert"></div>
       <div id="benchFileWarn" class="warn"></div>
@@ -210,7 +210,7 @@
   <section class="step" aria-labelledby="s2h">
     <div class="step-head"><span class="num" aria-hidden="true">2</span>
       <div><h2 id="s2h">Run the check</h2>
-      <p class="muted sans">It takes about a second. Each run is saved to this workspace.</p></div></div>
+      <p class="muted sans">It takes about a second. Only your latest run is kept for this browser tab.</p></div></div>
     <button type="button" class="btn btn-main" id="runBtn">Run the check</button>
     <div id="runStatus" class="status" role="status" aria-live="polite"></div>
   </section>
@@ -224,11 +224,12 @@
     </div>
 
     <h3>Download a report</h3>
-    <p class="hint">Reports cover your most recent run in this browser tab. The PDF is a printable summary. The ZIP holds the PDF plus the raw data and a fingerprint file.</p>
+    <p class="hint">Only your latest run can be downloaded. Guest runs are lost when you close this tab. The PDF is a printable summary. The ZIP holds the PDF plus the raw data and a record code file that shows whether the data was changed later.</p>
     <div class="row">
       <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
       <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
     </div>
+    <p class="warn" id="pdfWarn" hidden></p>
     <p class="hint" id="dlHint">Run a check first. Then these buttons work.</p>
     <div id="dlStatus" class="status" role="status" aria-live="polite"></div>
   </section>
@@ -236,7 +237,7 @@
   <div class="side">
     <section class="card" aria-labelledby="acctH">
       <h2 id="acctH">Account (optional)</h2>
-      <p class="sans hint" id="authStatus">You are in a private guest workspace for this browser tab. Sign up to keep your runs in your own account.</p>
+      <p class="sans hint" id="authStatus">You are in a private guest space for this browser tab. Guest runs are lost when you close this tab. Signing up keeps your runs on our server, but this prototype can only show and download the latest run you make before you leave the page. A list of saved runs is not built yet. Runs you made as a guest are not moved.</p>
       <p class="sans hint"><strong>Sign-in is a prototype too: do not use a real work password.</strong></p>
       <form id="authForm" novalidate>
         <label class="f" for="email">Email</label>
@@ -262,7 +263,8 @@
     </section>
   </div>
 
-  <div class="notice"><strong>What this tool can and cannot tell you</strong> (our Truth-in-Evidence Charter): NeuroSafety Bench does quick computer checks (no lab work) for MRI wire-tip heating, wire wear and wireless charger heat. Testing at a lab accredited to test medical devices (ISO/IEC 17025) is still required. The limits used are common screening values, not a full standard.</div>
+  <div class="notice"><strong>What this tool can and cannot tell you</strong>: NeuroSafety Bench does quick computer checks (no lab work) for MRI wire-tip heating, wire wear and wireless charger heat. Testing at an accredited medical-device lab is still required. The limits used are common screening values, not a full standard.</div>
+  <p class="sans hint">Truth-in-Evidence Charter (our own rule for this page): we only claim what this prototype has checked.</p>
 </main>
 
 <script>
@@ -314,6 +316,15 @@
   $("failSample").addEventListener("click", function () { $("csvText").value = FAIL_CSV; checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
   $("csvText").addEventListener("input", function () { checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
 
+  // Indexes (into COLS) of columns not named in the header row.
+  function missingIdx(text) {
+    var first = String(text || "").trim().split(/\r?\n/)[0] || "";
+    var head = first.split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var out = [];
+    COLS.forEach(function (c, i) { if (!c.names.some(function (n) { return head.indexOf(n) >= 0; })) out.push(i); });
+    return out;
+  }
+
   // Client-side CSV check: returns true if usable. Mirrors what the server reads.
   function checkCsv(text, input, errEl, warnEl) {
     warnEl.textContent = "";
@@ -336,7 +347,7 @@
     var missing = COLS.filter(function (c) { return found.indexOf(c) < 0; });
     if (missing.length) {
       warnEl.textContent = (missing.length > 1 ? "Missing columns: " : "Missing column: ") + missing.map(function (m) { return m.label; }).join("; ") +
-        ". A missing column counts as zero (or 37 °C for skin), so its result means nothing.";
+        ". We could not check this reading, so its row will show \"Not checked\". Add the column to get a full result.";
     }
     return true;
   }
@@ -389,7 +400,7 @@
     if (e === "no_safety_runs_to_export") return "There is no run to put in a report yet. Run a check first.";
     if (/password/i.test(e)) return "The password was not accepted. Use at least 8 characters.";
     if (/email/i.test(e)) return "The email was not accepted. Check it is typed correctly.";
-    return "Something went wrong (" + e + "). Try again in a moment.";
+    return "Something went wrong. Try again in a moment.";
   }
 
   function guestTenant() {
@@ -403,7 +414,7 @@
     return t;
   }
   function startSession() {
-    $("runStatus").textContent = "Starting a demo workspace...";
+    $("runStatus").textContent = "Getting ready...";
     $("runBtn").disabled = true;
     return apiPost("/api/auth/token", { tenant_id:guestTenant(), actor:"guest", role:"founder" }, false)
       .then(function (d) {
@@ -422,11 +433,12 @@
     var dev = $("deviceName").value.trim();
     if (!dev) { setErr($("deviceName"), $("deviceNameErr"), "Enter a device name. It appears on the report."); $("deviceName").focus(); return; }
     setErr($("deviceName"), $("deviceNameErr"), "");
-    var s = src(), path, body;
+    var s = src(), path, body, miss = [];
     if (s === "text") {
       if (!checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn"))) { $("csvText").focus(); return; }
       path = "/api/safety/upload-benchlog";
       body = { filename: dev + ".csv", device_name: dev, bench_csv: $("csvText").value };
+      miss = missingIdx($("csvText").value);
     } else if (s === "file") {
       if (!fileText) {
         if (!$("benchFileErr").textContent) setErr($("benchFile"), $("benchFileErr"), "Choose a .csv file first, or switch to the sample log.");
@@ -435,6 +447,7 @@
       var f = $("benchFile").files[0];
       path = "/api/safety/upload-benchlog";
       body = { filename: f ? f.name : dev + ".csv", device_name: dev, bench_csv: fileText };
+      miss = missingIdx(fileText);
     } else {
       var rf = numField("mRf", 0, 20, "wire tip warming"), skin = numField("mSkin", 20, 60, "skin temperature"),
           coil = numField("mCoil", 0, 20, "coil warming"), strain = numField("mStrain", 0, 5, "wire flex", false, true),
@@ -453,9 +466,15 @@
       $("runBtn").disabled = false;
       if (!d.ok) { $("runStatus").textContent = plainError(d); return; }
       $("runStatus").textContent = "Done. The result is in step 3.";
-      renderResult(d, s); resultShown = true;
-      lastOk = true; $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
-      $("dlHint").textContent = "Ready. These download your latest run in this browser tab.";
+      renderResult(d, s, miss); resultShown = true;
+      $("pdfWarn").hidden = true;
+      if (miss.length) {
+        lastOk = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlHint").textContent = "Add the missing columns and run again to download a report.";
+      } else {
+        lastOk = true; $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
+        $("dlHint").textContent = "Ready. These download your latest run in this browser tab.";
+      }
       $("s3h").scrollIntoView({ behavior:"smooth", block:"start" });
     }).catch(function () {
       $("runBtn").disabled = false;
@@ -474,7 +493,9 @@
     return PLAIN[code] || String(v).replace(/^[A-Z0-9_]+:\s*/, "");
   }
 
-  function renderResult(d, s) {
+  function renderResult(d, s, miss) {
+    miss = miss || [];
+    function gone(i) { return miss.indexOf(i) >= 0; }
     var mri = d.mri_rf || {}, fat = d.lead_fatigue || {}, wl = d.wireless_charging || {}, bench = d.bench_telemetry;
     var lab = mri.mri_labeling || {}, mech = fat.mechanics || {};
     var rf = bench ? bench.peak_rf_tip_delta_t_c : lab.rf_tip_delta_t_c;
@@ -487,13 +508,24 @@
     var skinBad = vs.some(function (v) { return v.indexOf("IEC60601_SKIN") === 0; });
     var coilBad = vs.some(function (v) { return v.indexOf("ISO14708_COIL") === 0; });
     var rfBad = (mri.violations || []).some(function (v) { return String(v).indexOf("ASTM_F2182") === 0; });
-    var fatBad = !fat.passed;
+    var strainLog = bench ? bench.peak_cyclic_strain_pct : null;
+    var flexBad = bench != null && strainLog > 0.35;
+    if (gone(0)) rfBad = false;
+    if (gone(1)) skinBad = false;
+    if (gone(2)) coilBad = false;
+    if (gone(3)) flexBad = false;
+    var fatBad = !gone(3) && (!fat.passed || flexBad);
     function res(bad) { return bad ? "Over the limit" : "\u2713 Within limit"; }
+    function cell(i, bad, val) { return gone(i) ? ["not measured", "Not checked: column missing"] : [val, res(bad)]; }
+    var c0 = cell(0, rfBad, rf != null ? rf + " °C" : "not known");
+    var c1 = cell(1, skinBad, skin != null ? skin + " °C" : "not known");
+    var c2 = cell(2, coilBad, coil != null ? coil + " °C" : "not known");
+    var c3 = cell(3, fatBad, (mech.peak_cyclic_strain_pct != null ? mech.peak_cyclic_strain_pct + " % strain" : "not known") + (mech.fatigue_safety_factor != null ? " (safety margin " + mech.fatigue_safety_factor + "x)" : ""));
     var rows = [
-      ["Wire tip warming in MRI", (rf != null ? rf + " °C" : "not known"), "2.0 °C or less", res(rfBad), "Scanner radio waves can heat the wire tip (called RF heating)."],
-      ["Charger skin temperature", (skin != null ? skin + " °C" : "not known"), "41.0 °C or less", res(skinBad), "Skin under the charger must not get hot enough to burn."],
-      ["Implant coil warming while charging", (coil != null ? coil + " °C" : "not known"), "2.0 °C or less", res(coilBad), "The coil inside the head must not heat nearby tissue."],
-      ["Wire wear over " + (mech.target_service_years || 10) + " years", (mech.peak_cyclic_strain_pct != null ? mech.peak_cyclic_strain_pct + " % strain" : "not known") + (mech.fatigue_safety_factor != null ? " (safety margin " + mech.fatigue_safety_factor + "x)" : ""), "Safety margin 2x or more", res(fatBad), "Margin = how far below the breaking point the wire flexes. 2x means it flexes half as much as it can bear."]
+      ["Wire tip warming in MRI", c0[0], "2.0 °C or less", c0[1], "Scanner radio waves can heat the wire tip (called RF heating)."],
+      ["Charger skin temperature", c1[0], "41.0 °C or less", c1[1], "Skin under the charger must not get hot enough to burn."],
+      ["Implant coil warming while charging", c2[0], "2.0 °C or less", c2[1], "The coil inside the head must not heat nearby tissue."],
+      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more." : "Safety margin 2x or more"), c3[1], "Margin = how far below the breaking point the wire flexes. 2x means it flexes half as much as it can bear."]
     ];
     var hold = !d.hardware_safe;
     var msgs = [];
@@ -504,16 +536,20 @@
     if (rfBad) msgs.push("Wire tip warming " + rf + " °C is over the 2.0 °C limit: " + codeMsg(mri.violations, "ASTM_F2182"));
     if (skinBad) msgs.push("Charger skin temperature " + skin + " °C is over the 41.0 °C limit: " + codeMsg(wl.violations, "IEC60601_SKIN"));
     if (coilBad) msgs.push("Implant coil warming " + coil + " °C is over the 2.0 °C limit: " + codeMsg(wl.violations, "ISO14708_COIL"));
-    if (fatBad) msgs.push("Wire wear safety margin " + (mech.fatigue_safety_factor != null ? mech.fatigue_safety_factor + "x" : "") + " is under the 2x minimum: " + codeMsg(fat.violations, "FATIGUE_SF") );
+    if (fatBad && !fat.passed) msgs.push("Wire wear safety margin " + (mech.fatigue_safety_factor != null ? mech.fatigue_safety_factor + "x" : "") + " is under the 2x minimum: " + codeMsg(fat.violations, "FATIGUE_SF") );
     (mri.violations || []).concat(fat.violations || [], wl.violations || []).forEach(function (v) {
       var c = String(v).split(":")[0];
       if (!/^(ASTM_F2182|IEC60601_SKIN|ISO14708_COIL|FATIGUE_SF)/.test(c)) msgs.push(plainViolation(v));
     });
-    if (bench && !bench.passed && msgs.length === 0) msgs.push("At least one bench reading went over the upload limit (wire flex above 0.35 %, or a temperature limit).");
+    if (flexBad) msgs.push("Wire flex " + strainLog + " % is over the 0.35 % limit used for bench logs. The wire may wear out too soon.");
+    if (bench && !bench.passed && msgs.length === 0) msgs.push("At least one bench reading went over its limit. Check each row of the table above.");
+    var partly = miss.length > 0;
 
     var h = "";
-    h += '<div class="verdict ' + (hold ? "hold" : "ok") + '">' + (hold ? "Hold: some readings are over the limit" : "\u2713 Done: all readings are within the screening limits") +
-         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." : "This is a good sign, not proof of safety. Lab testing is still needed.") + '</small></div>';
+    var missNote = miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing from your log, so " + (miss.length === 1 ? "that check was" : "those checks were") + " not done.";
+    h += '<div class="verdict ' + (hold ? "hold" : "ok") + '">' +
+         (hold ? "Not passed: some readings are over the limit" : partly ? "Partly checked: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "\u2713 Done: all readings are within the screening limits") +
+         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." + (partly ? " " + missNote : "") : partly ? "The readings you gave are within the limits. " + missNote : "This is a good sign, not proof of safety. Lab testing is still needed.") + '</small></div>';
     h += '<p class="sans">Device: <strong>' + esc(mri.device_name || $("deviceName").value) + '</strong>' +
          (bench ? " · " + bench.sample_count + (bench.sample_count === 1 ? " reading" : " readings") + " checked (highest value used)" : " · typed peak values") +
          ' · MRI at ' + esc(mri.field_strength_tesla || 3) + ' T</p>';
@@ -524,18 +560,18 @@
     });
     h += '</tbody></table></div>';
     h += '<h3>What to do next</h3><ul class="plain sans">';
+    if (partly) h += "<li>Add the missing " + (miss.length === 1 ? "column" : "columns") + " (" + esc(miss.map(function (i) { return COLS[i].label; }).join("; ")) + ") and run the check again.</li>";
     if (hold) {
       msgs.forEach(function (m) { h += "<li>" + esc(m) + "</li>"; });
       h += "<li>Change the design or test set-up, then run the check again with new readings.</li>";
     } else {
-      h += "<li>Download the PDF screening summary below to share with your team. It is marked as a prototype, not a lab test.</li>";
+      if (!partly) h += "<li>Download the PDF screening summary below to share with your team. It is marked as a prototype, not a lab test.</li>";
       h += "<li>Plan the real tests at an accredited lab. This tool does not replace them.</li>";
     }
     h += "</ul>";
     h += '<p class="sans hint">Some parts of the model are not taken from your data. Magnet pull, seal leaks, bend radius and charger speed use fixed example values that pass.' +
          (s !== "manual" ? " File and pasted logs assume 3.0 T, MP35N wire and a 10-year life." : "") + '</p>';
-    h += '<p class="sans hint">Run fingerprint: <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span> (a code that changes if the saved record is changed). Quote this code if you need to prove the saved result was not changed.</p>';
-    h += '<details><summary>Show the raw data (for developers)</summary><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
+    h += '<details><summary>Show the raw data (for developers)</summary><p class="sans hint">Record code (for checking later that this result was not altered): <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span>. It is a prototype check, not legal proof.</p><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
     $("results").innerHTML = h;
   }
 
@@ -575,13 +611,14 @@
       if (d.token) {
         tok = d.token; lastOk = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
         $("dlHint").textContent = "Run a check first. Then these buttons work.";
+        $("pdfWarn").hidden = true;
         $("dlStatus").textContent = "";
         var who = (d.user && d.user.email) || email;
-        $("authStatus").textContent = (authMode === "register" ? "Signed up" : "Signed in") + " as " + who + ". New runs go to your own workspace.";
+        $("authStatus").textContent = (authMode === "register" ? "Signed up" : "Signed in") + " as " + who + ". New runs go to your own account.";
         $("runStatus").textContent = "";
-        $("authMsg").textContent = "Done. You are now in your own workspace. Run the check again to download a report for it.";
+        $("authMsg").textContent = "Done. You are now in your own account. Run the check again to download a report for it.";
         resultShown = false;
-        $("results").innerHTML = '<p class="sans muted" id="emptyMsg">You are now in your own workspace. Run the check again to download a report for it.</p>';
+        $("results").innerHTML = '<p class="sans muted" id="emptyMsg">You are now in your own account. Run the check again to download a report for it.</p>';
       } else {
         $("authMsg").textContent = plainError(d);
       }

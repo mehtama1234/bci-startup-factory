@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSpike Edge (prototype): check if a brain-signal setup fits on an implant chip</title>
+  <title>NeuroSpike Edge (prototype): check if a brain-recording setup fits on an implant, wearable or bedside chip</title>
   <style>
     :root {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
@@ -93,11 +93,11 @@
 </header>
 
 <main>
-  <h1>Check if your brain-recording setup and AI model fit on an implant chip</h1>
-  <p class="lead">It estimates whether the computer inside a brain implant has enough memory and power to run an AI model.</p>
+  <h1>Check if your brain-recording setup fits on an implant, wearable or bedside chip</h1>
+  <p class="lead">It estimates whether a brain implant chip, a wearable chip or a bedside computer has enough memory and power to run an AI model.</p>
   <p class="lead">For teams who build neural probes and implant chip software. Enter your probe and pick a chip. You get an estimate for each budget.</p>
   <div class="proto sans" role="note">
-    <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions.
+    <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions. Next step: write down the run code and any "Over limit" rows to discuss with your chip team.
   </div>
 
   <div class="layout">
@@ -127,7 +127,7 @@
               <option value="LaBraM">LaBraM (same result in this prototype)</option>
               <option value="NeuroFlow-FM">NeuroFlow-FM (same result in this prototype)</option>
             </select>
-            <span class="hint" id="model-hint">These are pre-trained AI models for brain signals. In this prototype every model is treated as the same small size (3.2 million settings), so the choice does not change the numbers yet.</span>
+            <span class="hint" id="model-hint">These are pre-trained AI models for brain signals. In this prototype every model is treated as the same small size (3.2 million internal numbers), so the choice does not change the numbers yet. If you are not sure, keep NDT3.</span>
           </li>
           <li>
             <label for="chip">Target chip</label>
@@ -140,7 +140,7 @@
           </li>
           <li>
             <span class="step-title" id="step5">Press "Run check"</span>
-            <span class="hint">The result appears in the Result box. On a phone, the page moves down to it.</span>
+            <span class="hint">The result appears in the Result box. The page moves down to the result.</span>
             <div class="row" style="margin-top:8px">
               <button class="btn btn-primary" id="runBtn" type="submit" aria-describedby="step5">Run check</button>
               <button class="btn" id="resetBtn" type="button">Reset example</button>
@@ -163,13 +163,13 @@
     <ul>
       <li><strong>Spike sorting quality.</strong> Spike sorting groups electrical spikes by the brain cell that fired them. The check looks at mix-ups, how steady each cell stays, and how far the probe drifts.</li>
       <li><strong>Chip budget.</strong> Does the AI model fit in the chip memory? Does it answer within 20 milliseconds? Does it stay under the power limit and warm tissue by less than 2 °C?</li>
-      <li><strong>Accuracy loss.</strong> Storing a model in a compact 4-bit number format makes it fit, but a little less accurate. The check allows a drop of up to 3 percentage points.</li>
+      <li><strong>Accuracy loss.</strong> Shrinking the model so it fits makes it a little less accurate. The check allows it to get up to 3 points worse (for example, from 90% right to 87% right).</li>
     </ul>
-    <p class="muted">Not built yet: uploading your own recordings, setting your own model size, choosing the number format, and viewing past runs. Today the sorting quality numbers are fixed sample values. Only the channel count changes the chip estimate.</p>
+    <p class="muted">Not built yet: uploading your own recordings, setting your own model size, choosing the number format, and viewing past runs. Today the sorting quality numbers and the accuracy loss are fixed sample values. The channel count and the chip you pick change the chip estimate. The model choice does not.</p>
   </section>
 
   <section class="card" aria-labelledby="plans-h">
-    <h2 id="plans-h">Planned plans</h2>
+    <h2 id="plans-h">Planned pricing</h2>
     <p class="muted sans">Example prices, not live. Sign-up and payment are not built yet.</p>
     <div class="plans sans">
       <div class="plan">
@@ -182,14 +182,14 @@
         <h3>Edge Team (planned)</h3>
         <div class="price">$2,999 a month</div>
         <p class="muted">Example price, not live. For up to 50 people.</p>
-        <ul><li>Compare several chips side by side</li><li>Run checks from your build system</li><li>Change log for firmware settings</li></ul>
+        <ul><li>Compare several chips side by side</li><li>Run checks automatically each time your team updates chip software</li><li>A history of changes to the chip&#39;s software settings</li></ul>
       </div>
     </div>
   </section>
 
   <footer class="sans">
     <p><strong>What this is not:</strong> it does not replace detailed chip power analysis, lab tests on a finished chip, or any medical device review. It has no regulatory clearance.</p>
-  <p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+  <p>We try to say clearly what is built, what is only planned, and what we do not know yet. We call this promise our Truth-in-Evidence Charter. We have not published the full charter yet.</p>
 </footer>
 </main>
 
@@ -283,28 +283,28 @@
     var problems = [].concat(s.violations || [], e.violations || []);
     var html = "<div class=\"verdict sans" + (ready ? "" : " bad") + "\">" +
       (ready
-        ? "<strong class=\"big\">Estimate: it should fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left.</p>"
+        ? "<strong class=\"big\">Estimate: it should fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left. " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Try 10,000 channels" : "Try the implant chip with 10,000 channels") + " to see a result that does not fit.</p>"
         : "<strong class=\"big\">&#10007; Estimate: it does not fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>" + tips.join(" ") + "</p>") +
-      "<p>In this prototype, only the channel count changes the chip estimate (the Memory row). Speed, power and warming use fixed sample model settings, so they stay the same.</p>" +
+      "<p>Only the channel count and the chip you pick change these numbers. The model choice does not. Response time, power and warming come from a fixed sample model size, not your model. So they do not change with channel count.</p>" +
       "<p class=\"muted\">Probe: " + esc(s.probe_name || "") + ". Channels: " + fmt(s.channel_count) + ". Model: " + esc(e.nfm_backbone || "") + ".</p></div>";
 
     html += table("Spike sorting quality (fixed sample values in this prototype)", [
       row("Spike mix-ups", "Share of spikes that came too soon after the last one. High means two cells got mixed.", fmt(s.isi_violation_pct) + "%", "1.5% or less", true, SAMPLE),
       row("Cell kept in view", "Share of the recording where each cell is still found.", (typeof s.unit_presence_ratio === "number" ? fmt(Math.round(s.unit_presence_ratio * 100)) : "?") + "% of the recording", "85% or more", true, SAMPLE),
-      row("Probe drift", "How far the probe moved, after correction, in micrometres (µm).", fmt(s.residual_drift_um) + " µm", "15 µm or less", true, SAMPLE),
-      row("Raw data rate", "Data the probe sends per second, in megabits per second (Mbps). Set by your channel count.", fmt(s.raw_bandwidth_mbps) + " Mbps", "No limit set yet", true, "For information, no limit")
+      row("Probe drift", "How far the probe still seems to move after software corrects for movement, in micrometres (µm, thousandths of a millimetre).", fmt(s.residual_drift_um) + " µm", "15 µm or less", true, SAMPLE),
+      row("Raw data rate", "Data the probe sends per second, in megabits per second (Mbps). Set by your channel count. Shown for information only. It does not affect the result.", fmt(s.raw_bandwidth_mbps) + " Mbps", "No limit set yet", true, "For information, no limit")
     ]);
     html += table("Chip budget for the AI model", [
       row("Memory", "On-chip memory needed for the model and its working data.", fmt(m.total_sram_mb) + " MB", fmt(m.silicon_sram_limit_mb) + " MB", !!m.passed),
       row("Response time", "Time to process one 20 ms slice of signal, in milliseconds (ms).", fmt(c.inference_latency_ms) + " ms", fmt(c.max_latency_ms) + " ms", c.inference_latency_ms <= c.max_latency_ms),
       row("Power", "Power the chip uses while running the model, in milliwatts (mW).", fmt(c.inference_power_mw) + " mW", fmt(c.max_power_mw) + " mW", c.inference_power_mw <= c.max_power_mw),
-      row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants. This is a rough estimate, not a measurement.", fmt(c.coupled_delta_t_c) + " °C", "2 °C", c.coupled_delta_t_c <= 2),
-      row("Accuracy loss", "Drop in accuracy from storing the model in a compact 4-bit format, in percentage points.", fmt(a.quantization_drop_pct) + " points", fmt(a.max_allowed_drop_pct) + " points", !!a.passed)
+      row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants. This is a rough estimate, not a measurement.", fmt(c.coupled_delta_t_c) + " °C", "2 °C", c.coupled_delta_t_c <= 2, e.target_silicon === "BEDSIDE_ICU_GPU" ? "Does not apply to this chip" : undefined),
+      row("Accuracy loss", "How much less accurate the model gets when it is shrunk to fit the chip. For example, 90% right becoming 87% right is 3 points.", fmt(a.quantization_drop_pct) + " points", fmt(a.max_allowed_drop_pct) + " points", !!a.passed, SAMPLE)
     ]);
     if (problems.length) {
       html += "<h3 class=\"sans\">Problems found</h3><ul class=\"sans\">" + problems.map(function (p) { return "<li>" + esc(plainProblem(p)) + "</li>"; }).join("") + "</ul>";
     }
-    html += "<p class=\"sans\">Saved as run <code>" + esc(d.project_id || "") + "</code>. Viewing past runs is not built yet.</p>";
+    html += "<p class=\"sans\">Run code: <code>" + esc(d.project_id || "") + "</code>. Write this down to discuss with your chip team. Viewing past runs is not built yet.</p>";
     html += "<details class=\"sans\"><summary>Show the raw data (for developers)</summary>" +
       "<p><strong>Record code (for audits; you can ignore this):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A SHA-256 code made from this result. If anyone changes the result, the code no longer matches.</p>" +
       (problems.length ? "<p><strong>Engine problem codes:</strong></p><ul>" + problems.map(function (p) { return "<li><code>" + esc(String(p).replace(/clinical /g, "")) + "</code></li>"; }).join("") + "</ul>" : "") +

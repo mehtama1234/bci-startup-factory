@@ -7,7 +7,10 @@ Every figure below carries one evidence label:
 
 - **Public record**: from a public source, such as the public US list of tests in people.
 - **Our calculation**: our own engineering model, never measured in a person.
-- **Teaching picture**: an example number for planning, not a sale, a price list or a measured result.
+- **Teaching picture**: an example number or goal for planning, not a sale, a price list or a measured result.
+
+A few items come only from our data file and we have not rechecked them. Those are marked "reported in our data
+file, not yet rechecked" instead of a label.
 
 Facts come only from our data files (`docs/atlas_data/*.json`), the idea's memo (`docs/memos/rapideeg-icu.html`) and
 its slide show (`docs/decks/rapideeg-icu.html`). Anything else is marked "not known yet".
@@ -32,9 +35,9 @@ far away through a tele-neurology group. Tele-neurology means brain doctors who 
 (the groups that decide what a hospital buys) and group purchasing organisations (shared buying groups for hospitals)
 make the decision.
 
-**The problem.** Many patients in a coma have non-convulsive seizures: seizures with no shaking, so nobody at the
-bedside can see them. Only a brainwave test can find them. Most community hospitals have no brainwave technician on
-duty around the clock.
+**The problem.** Non-convulsive seizures are seizures with no shaking, so nobody at the bedside can see them. Only a
+brainwave test can find them. We believe they are common in coma. We also believe few community hospitals have a
+brainwave technician on duty around the clock. Neither belief is sourced yet.
 
 **Why it is hard.** Intensive care rooms are electrically noisy, and patients move. Our goal is for the band to go on in
 about five minutes, with no gel mess, while keeping false seizure alarms low.
@@ -45,7 +48,8 @@ about five minutes, with no gel mess, while keeping false seizure alarms low.
 
 - A single-use dry headband with built-in sensors. A new band is used for each patient. The number of sensors is not
   known yet.
-- A bedside hub that records the brainwaves, checks each sensor's contact and shows a trace.
+- A bedside hub that records the brainwaves, checks each sensor's contact and shows a trace (the brainwave line on
+  the screen).
 
 **Software.**
 
@@ -96,21 +100,22 @@ Five rules run through every screen:
 |---|---|---|
 | 1. Start | Self-test result and a large "New check" button | Tap "New check" |
 | 2. Patient | Name, record number and age, read from the wristband. Also an "Unknown patient" button (see 4.8). | Scan the wristband, then tap "Yes, this patient" |
-| 3. Reason | A short list: "Not waking", "Odd eye or face movements", "After a seizure", "Other" | Pick one reason |
+| 3. Reason | A short list: "Not waking", "Odd eye or face movements", "After a seizure", "Other" | Pick one reason. It can be changed later from step 7. |
 | 4. Band | Band size and "New band" once the pouch code is read | Scan the band pouch |
 | 5. Fit | A head drawing in three numbered picture steps | Tap "Band is on" |
 | 6. Contact check | Each sensor by place, in words: "Left forehead: good" | Press on the sensor the screen names |
-| 7. Recording | Time recorded, "Sent to doctor on duty: waiting" and "No flag so far. Doctor review still needed." | Tap "Mark event" and pick from a list |
-| 8. Possible seizure | "Possible seizure at 02:14. Doctor asked at 02:14. This is not a diagnosis." | Tap "Seen". Call the doctor if the patient changes. |
+| 7. Recording | Time recorded, "Sent to doctor on duty: waiting" and "No flag so far. Doctor review still needed." | Tap "Mark event" and pick from a list. Tap "Change" on a mark or the reason to fix it. |
+| 8. Possible seizure | "Possible seizure at 02:14. Doctor asked at 02:14. This is not a diagnosis." | Tap "Seen". Call your unit's doctor or emergency team if breathing, colour or movement changes, and follow the hospital's own seizure plan. |
 | 9. Doctor's answer | The doctor's signed note, in full, with time and name | Tap "Read", then follow the hospital's own plan |
-| 10. End | A summary for the patient record | Tap "Stop and save", then remove and throw away the band |
+| 10. End | A summary for the patient record | Tap "Stop and save". The hub asks "Stop recording for this patient?" with "Yes, stop" and "Keep recording". Then remove and throw away the band. |
 
-**Step 6, how it ends.** Our proposal is to warn, not block (open question 10). A short delay to a brainwave check
+**Step 6, how it ends.** Our proposal is to warn, not block (open question 10). We think a short delay to a brainwave check
 costs more than one weak sensor.
 
 - All sensors good: the screen says "All sensors good. Recording started." The hub moves to step 7 by itself.
 - A sensor still weak after 2 tries: the screen says "Left forehead still weak." It offers two buttons.
-- "Start anyway" records with that sensor hatched. The doctor sees "1 sensor weak" on the trace.
+- "Start anyway" records, and shows that sensor's missing stretch as striped, so the doctor knows it is missing. The
+  doctor sees "1 sensor weak" on the trace.
 - "Fit a new band" goes back to step 4.
 - Fewer than half the sensors good: "Start anyway" is not offered. The screen says "Too few sensors touching. Fit a
   new band."
@@ -121,6 +126,9 @@ costs more than one weak sensor.
 **Step 8, if nobody taps "Seen".** The possible-seizure screen stays on top of every other screen. Its tone repeats
 every 30 seconds. After 3 minutes the tone gets louder. Recording carries on throughout. These times are our proposal.
 
+**Step 8, a mistaken "Seen".** "Seen" only stops the tone. The flag stays on screen and on the handover
+card, and the doctor is still asked. A mistaken tap cancels nothing.
+
 **Step 8, what the nurse does while waiting.** The screen also says: "While you wait: stay with the patient and follow
 the hospital's own seizure plan."
 
@@ -128,7 +136,7 @@ the hospital's own seizure plan."
 
 | Doctor's choice | Words on the hub | Next action for the nurse |
 |---|---|---|
-| Seizure seen | "Doctor saw a seizure at 02:14. Follow the hospital's own plan. Recording continues." | Tap "Read" and act on the plan |
+| Seizure seen | "Doctor saw a seizure at 02:14. Follow the hospital's own plan. Recording continues." | The seizure tone plays. Tap "Read" and act on the plan. |
 | No seizure in this stretch | "Doctor saw no seizure from 02:05 to 02:20. Only for this stretch. Monitoring continues." | Tap "Read". Keep watching the patient. |
 | Cannot tell: signal poor | "Doctor could not tell: signal poor. Check the band fit. Recording continues." | Tap "Read", then press on each sensor the screen names |
 
@@ -137,9 +145,10 @@ the hospital's own seizure plan."
 
 - The screen says "Paused at 03:05. Not recording. Doctor told."
 - After 30 minutes paused, the hub gives the reminder tone: "Still paused: 30 minutes. Not recording."
-- To restart, the nurse taps "Band back on". The hub asks "Same band" or "New band".
+- To restart, the nurse taps "Band back on" and scans the wristband again. Then the hub asks "Same band" or "New band".
 - "Same band" goes to step 6, the contact check. "New band" goes to step 4, the band scan.
-- The trace shows the pause as a hatched gap with its reason, never as a calm flat line.
+- The trace shows the pause as a striped stretch with its reason, so the doctor knows it is missing. It never shows
+  a calm flat line.
 
 **Turning the patient** needs no pause. The nurse marks it with "Mark event".
 
@@ -165,8 +174,8 @@ not a patient".
 
 "Cannot tell" is a real choice on purpose. A forced yes or no on a poor trace would be unsafe.
 
-**If no doctor opens the alert.** The waiting time on the alert keeps counting up. At a wait set by each hospital, two
-things happen at once (open question 9):
+**If no doctor opens the alert.** The waiting time on the alert keeps counting up. At a wait set by each hospital (our proposal; open question 9), two
+things happen at once:
 
 - The alert goes to a backup doctor named at setup: "Not opened by the doctor on duty. Bed 4 waiting 10 minutes."
 - The hub tells the nurse: "No doctor answer yet. Call the doctor on duty: [number]."
@@ -178,7 +187,7 @@ The nurse's phone call is the last safety net. The hub never waits in silence.
 | Handover | What passes across | How the person confirms |
 |---|---|---|
 | Nurse to doctor | Patient age, reason for the check, event marks, sensor quality, pauses | Sent with the recording; the nurse does nothing extra |
-| Doctor to nurse | The signed note, in full | The answer tone plays until a nurse taps "Read" (see 4.9) |
+| Doctor to nurse | The signed note, in full | The answer tone, or the seizure tone for "Seizure seen", plays until a nurse taps "Read" (see 4.9) |
 | Nurse to next nurse, at shift change | A one-screen card: time on, flags, doctor answers, weak sensors, pauses, last skin check | The new nurse scans their badge and taps "I am taking over" |
 | Nurse to family | A one-page leaflet and a bedside card | The nurse hands them over and answers questions |
 | Hub to technical staff | Daily self-test result and any logged fault | Staff tap "Checked" or "Fault logged" |
@@ -210,7 +219,7 @@ red'." There is no sound; the message waits on screen.
 | Step | What it shows | The one action |
 |---|---|---|
 | 1. Evidence sheet | What is known and not known yet, with an evidence label on every figure | Decide whether to run a pilot |
-| 2. Setup | Network test, the on-call and backup doctors' numbers, the wait before escalation, shift times | Tap "Run setup test" |
+| 2. Setup | Network test, the on-call and backup doctors' numbers, the wait before escalation (our proposal; open question 9), shift times | Tap "Run setup test" |
 | 3. Daily self-test | "Passed" or "Failed", with the date | Tap "Checked", or log a fault |
 | 4. Monthly summary | Checks run, bands used, flags and link drops (planned; no figures exist) | Export it |
 | 5. Link to patient records | Not known yet | Not known yet |
@@ -221,17 +230,17 @@ Each message below is our proposed wording, shown on the hub exactly as written.
 
 | Problem | Exact words on screen | Safe fallback |
 |---|---|---|
-| No wristband, or it will not scan | "Wristband not read. Pick 'Unknown patient' and give the record number to the doctor by phone." | The hub gives a check code, such as "Unknown patient K7". The doctor joins it to the record later. |
+| No wristband, or it will not scan | "Wristband not read. Pick 'Unknown patient' and give the check code (for example 'Unknown patient K7') to the doctor by phone." | The hub gives a check code, such as "Unknown patient K7". The doctor joins it to the record later. |
 | Band pouch will not scan | "Band code not read. Scan again, or open a new band pouch." | The hub will not record on a band it cannot check |
-| Weak contact | "Left forehead sensor is not touching the skin. Move hair aside and press gently." | Other sensors keep recording; the gap is hatched |
-| Still weak after 2 tries | "Left forehead still weak. Start anyway, or fit a new band." | "Start anyway" records with the gap hatched and the doctor told |
-| Too much noise | "No check: signal not clear. Recording continues." | A hatched gap, never a calm flat line |
+| Weak contact | "Left forehead sensor is not touching the skin. Move hair aside and press gently." | Other sensors keep recording; the missing stretch shows as striped |
+| Still weak after 2 tries | "Left forehead still weak. Start anyway, or fit a new band." | "Start anyway" records, the missing stretch shows as striped and the doctor is told |
+| Too much noise | "No check: signal not clear. Recording continues." | A striped stretch the doctor knows is missing, never a calm flat line |
 | Link to doctor lost | "Remote review paused. Recording continues on this hub. Call the doctor on duty: [number]." | The hub stores the recording and sends it when the link returns |
-| No doctor answer | "No doctor answer yet. Call the doctor on duty: [number]." | Shown after a wait set by the hospital; a backup doctor is alerted too |
+| No doctor answer | "No doctor answer yet. Call the doctor on duty: [number]." | Shown after a wait set by each hospital (our proposal; open question 9); a backup doctor is alerted too |
 | Used or old band | "This band has been used or is out of date. Fit a new band." | The hub will not record on it |
-| Wrong patient | "Wristband does not match this check. Scan again or start a new check." | Nothing is sent until the match is fixed |
+| Wrong patient | "Wristband does not match this check. Scan again or start a new check." | Shown when the wristband scanned after a pause is not this check's patient. Nothing is sent until the match is fixed. |
 | Battery low | "Battery low. Plug in the hub." | What happens on full power loss is not known yet |
-| Hub fault | "Hub failed its self-test. Do not use. Call technical staff: [number]." | The "New check" button is greyed out and labelled "Not available" |
+| Hub fault | "Hub failed its self-test. Do not use. Call technical staff: [number]." | At the start, the "New check" button is greyed out and labelled "Not available". If the hub fails during recording, the screen, the recording and the doctor alert are not known yet. |
 
 ### 4.9 Accessibility for the real users
 
@@ -250,9 +259,9 @@ Each message below is our proposed wording, shown on the hub exactly as written.
 
 | Sound | When it plays | How it repeats | How it stops |
 |---|---|---|---|
-| Seizure tone: three rising notes | Possible seizure (step 8) | Every 30 seconds, louder after 3 minutes | A nurse taps "Seen" |
+| Seizure tone: three rising notes | Possible seizure (step 8), and the doctor's answer "Seizure seen" (step 9) | Every 30 seconds, louder after 3 minutes | A nurse taps "Seen", or "Read" for the answer |
 | Check tone: two low notes | Lost signal, lost link, no doctor answer, battery low, still paused, no nurse taken over | Every 2 minutes | A nurse taps the message |
-| Answer tone: one soft note | The doctor's answer has arrived (step 9) | Every minute | A nurse taps "Read" |
+| Answer tone: one soft note | The doctor's answer "No seizure in this stretch" or "Cannot tell: signal poor" (step 9) | Every minute | A nurse taps "Read" |
 
 The skin check and the end of a check make no sound.
 
@@ -309,9 +318,9 @@ The skin check and the end of a check make no sound.
 We aim at the US regulator (FDA) as a moderate-risk device, called Class II. The planned route is a 510(k). It means
 showing the US regulator (FDA) that the device is as safe and works as well as one already allowed for sale.
 
-Our notes name Ceribell's quick bedside brainwave systems as the nearest match. Ceribell, a real company, has several
-510(k) clearances from the US regulator (FDA) for these systems (**Public record**). Our data file lists three of
-its 510(k) numbers: K241589, K251936 and K261101 (**Public record**). The file says they were checked against the FDA
+Our notes name Ceribell's quick bedside brainwave systems as the nearest match. Our data file says Ceribell, a real company, has
+several 510(k) clearances from the US regulator (FDA) for these systems. It lists three 510(k) numbers: K241589,
+K251936 and K261101 (reported in our data file, not yet rechecked). The file says they were checked against the FDA
 database. The web link it gives points to a different company's record, so we have not rechecked them ourselves.
 
 Whether the US regulator (FDA) accepts the match is not known yet. An early meeting (a "pre-submission") would ask.
@@ -327,32 +336,35 @@ Whether the US regulator (FDA) accepts the match is not known yet. An early meet
 - Whether a test in people is needed for the 510(k) is not known yet.
 
 **Being paid.** Our notes plan to use a hospital billing code that already exists. CPT 95700 is a US billing code
-(CPT means Current Procedural Terminology) for setting up continuous brainwave monitoring (**Public record**). Whether
+(CPT means Current Procedural Terminology) for setting up continuous brainwave monitoring (reported in our data file, not yet rechecked). Whether
 insurers would pay it for this band is not known yet. Medicare, the US public health insurer for older people, also has
 an extra new-technology hospital payment. Ceribell's delirium monitor (delirium is sudden confusion) won up to
-$2,171 per case from 1 October 2026 (**Public record**). That payment is granted to one product at a time; whether
+$2,171 per case from 1 October 2026 (reported in our data file, not yet rechecked). Whether
 this idea could get it is not known yet. Our data names the main barrier: hospital buying committees accepting a
 per-patient band price.
 
 ## 7. Known vs not known yet
 
-**Known.**
+**Figures we have, with their labels.** None of these is a measured result.
 
 | Item | Value | Label |
 |---|---|---|
 | Fitting time in a computer model of a nurse | 4.2 minutes; no nurse has tried it | Our calculation |
-| Detection target for long silent seizures (non-convulsive status epilepticus) | 94 in 100; a goal, not a result | Our calculation |
-| False alarm limit | No more than 0.25 per hour (one every four hours); a goal, not a result | Our calculation |
-| Ceribell, a real company | Quick bedside brainwave systems allowed for sale by the US regulator (FDA) | Public record |
+| Detection target for long silent seizures (non-convulsive status epilepticus) | 94 in 100; a goal, not a result | Teaching picture |
+| False alarm limit | No more than 0.25 per hour (one every four hours); a goal, not a result | Teaching picture |
 | Ceribell's study NCT03534258 (DECIDE) | Marked completed on the public US list of tests in people; not ours | Public record |
 | Example hub price | $12,000 | Teaching picture |
 | Example band price | $145 per patient | Teaching picture |
-| Example cost of a helicopter transfer the band might avoid | $25,000 or more | Teaching picture |
+| Example cost of a helicopter transfer the band might avoid | $25,000 or more; not sourced or measured | Teaching picture |
 | Example money needed to first sale | About $8 million | Teaching picture |
-| Example months to first sale | 14 | Teaching picture |
 | Example lead time to make hospital single-use sensors | 10 weeks | Teaching picture |
 
+**Reported in our data file, not yet rechecked.** Ceribell, a real company, has quick bedside brainwave systems
+allowed for sale by the US regulator (FDA). We have not checked the FDA database ourselves.
+
 **Not known yet.**
+
+- How long it would take to reach a first sale. Our 18-month plan ends before any FDA filing.
 
 - Whether dry sensors give a clean enough signal in a real, noisy ward.
 - Real detection and false alarm rates, in recordings or in people.
@@ -374,7 +386,7 @@ per-patient band price.
 | Nurses may find it slow to fit | Timed fitting trials on mannequins with intensive care nurses. |
 | The nearest match may be refused | Ask early, in a pre-submission meeting with the US regulator (FDA). |
 | Hospitals may not pay per band | Ten interviews with hospital buying committees before setting a price. |
-| A strong rival is already on sale | Ask ten brain doctors what would make them switch, before building. |
+| A strong rival is reported to be on sale (not yet rechecked) | Ask ten brain doctors what would make them switch, before building. |
 | Crowded electrode patents | A patent search on dry electrodes before the first lab band. |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
@@ -391,7 +403,7 @@ per-patient band price.
 
 1. How many sensors should the first band have, and where on the head?
 2. Should the first version sell with our own remote doctor service, or plug into existing tele-neurology groups?
-3. Is a rival to an approved, selling product the right first target, or should we pick a gap it does not cover?
+3. Is a rival to a product reported as approved and selling (not yet rechecked) the right first target, or should we pick a gap it does not cover?
 4. Which public, expert-read brainwave recordings may we use to test the flag, and on what terms?
 5. Our data file says the 510(k) numbers were checked, but its link points elsewhere. Who rechecks them on the public US
    database?

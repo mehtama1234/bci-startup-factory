@@ -108,7 +108,7 @@
   </header>
 
   <main id="main">
-    <span class="tag">Prototype · demo data only</span>
+    <span class="tag">Prototype · use example or made-up logs only</span>
     <h1>Check the return trail of removed brain implants</h1>
     <p class="lead">For quality teams at brain-implant makers. Paste the log of every handling step for a removed device, and this tool flags any step marked as failed.</p>
     <p class="muted small">"Explant" means a device taken out of a patient. It must travel back to the maker, sealed and tracked, so engineers can find out why it failed.</p>
@@ -125,8 +125,9 @@
 
         <form id="checkForm" novalidate>
           <label for="csvText">Step 1 · Handling log (CSV: one row per step, values split by commas)</label>
-          <p class="hint" id="csvHint">The first line must name the columns and include one called <code>status</code>. Use <code>pass</code> or <code>fail</code> in it. The words <code>error</code>, <code>rejected</code> and <code>denied</code> also count as failed. A blank status counts as passed.</p>
-          <textarea id="csvText" name="csvText" spellcheck="false" aria-describedby="csvHint csvErr"></textarea>
+          <p class="hint" id="csvHint">The first line must name the columns and include one called <code>status</code>. Use <code>pass</code> or <code>fail</code> in it. The words <code>failed</code>, <code>error</code>, <code>rejected</code> and <code>denied</code> also count as failed. Any other word, or a blank status, is shown as not clear and puts the log on hold.</p>
+          <p class="hint" id="privHint"><strong>Do not paste patient names or other personal health details.</strong> This is a demo server, not a safe store for real records.</p>
+          <textarea id="csvText" name="csvText" spellcheck="false" aria-describedby="csvHint privHint csvErr"></textarea>
           <p class="err" id="csvErr" role="alert"></p>
 
           <div class="row" role="group" aria-label="Examples">
@@ -143,7 +144,7 @@
           <div class="row">
             <button type="submit" class="btn btn-main" id="runBtn">Step 2 · Check this log</button>
           </div>
-          <p class="hint" style="margin-top:8px;">Do not paste patient names or other personal health details. This is a demo server, not a safe store for real records.</p>
+          <p class="hint" style="margin-top:8px;">Reminder: use example or made-up logs only. No patient names or health details.</p>
         </form>
         <div class="status" id="conn" role="status" aria-live="polite">Starting the demo workspace…</div>
       </section>
@@ -163,13 +164,14 @@
           <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
           <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
         </div>
+        <p class="hint" style="margin-top:8px;">PDF: a one-page report of the result. ZIP: the same PDF plus the check data as a file, with its fingerprint, for your own records.</p>
         <p class="err" id="dlErr" role="alert"></p>
       </section>
     </div>
 
     <section class="card" aria-labelledby="rule-h">
       <h2 id="rule-h">How the check works</h2>
-      <p>The tool reads the <code>status</code> of every step. If any step is marked as failed, the whole log is put on hold. One failed step is enough. The log passes only when no step failed.</p>
+      <p>The tool reads the <code>status</code> of every step. If any step is marked as failed, the whole log is put on hold. One failed step is enough. A blank or unclear status also puts the log on hold, because a missing record is a gap.</p>
       <p>This strict rule fits a biohazard trail: one broken seal or missing temperature record can make the device unsafe to handle or useless for the failure lab.</p>
       <p>It does not read dates, names or places yet. It only reads the <code>status</code> column. Checks for late steps, such as missing the 30-day deadline for the failure report, are planned but not built yet.</p>
       <details>
@@ -194,6 +196,7 @@
 
     <aside class="limits" aria-labelledby="lim-h">
       <strong id="lim-h">What this prototype does not do</strong>
+      <p class="small" style="margin:4px 0 0;">We only list what has been built and tested (our Truth-in-Evidence Charter).</p>
       <ul>
         <li>It is not cleared or approved by the FDA (the US medical device regulator).</li>
         <li>It does not file the FDA's required device problem reports for you.</li>
@@ -208,7 +211,8 @@
     (function () {
       var tok = "";
       var hasRun = false;
-      var FAIL_WORDS = ["fail", "error", "rejected", "denied"];
+      var FAIL_WORDS = ["fail", "failed", "error", "rejected", "denied"];
+      var PASS_WORDS = ["pass", "passed"];
       var EX_HOLD = [
         "device_id,step,date,handled_by,status",
         "EX-1001,Removed in operating room,2026-11-02,Site A surgeon,pass",
@@ -276,16 +280,16 @@
         if (si < 0) return { error: "The first line needs a column called status. Right now it reads: " + lines[0].slice(0, 80) };
         if (lines.length < 2) return { error: "Only the column names were found. Add at least one row below them." };
         var idi = head.indexOf("device_id"), sti = head.indexOf("step"), whi = head.indexOf("handled_by");
-        var fails = [];
+        var fails = [], unclear = [];
         for (var r = 1; r < lines.length; r++) {
           var cells = parseLine(lines[r]);
-          var st = (cells[si] || "pass").toLowerCase();
-          if (FAIL_WORDS.indexOf(st) >= 0) {
-            var label = [idi >= 0 ? cells[idi] : "", sti >= 0 ? cells[sti] : ""].filter(Boolean).join(" · ") || cells.join(", ");
-            fails.push({ line: r + 1, label: label, status: st, step: sti >= 0 ? cells[sti] : "", who: whi >= 0 ? (cells[whi] || "") : "" });
-          }
+          var st = (cells[si] || "").trim().toLowerCase();
+          if (PASS_WORDS.indexOf(st) >= 0) continue;
+          var label = [idi >= 0 ? cells[idi] : "", sti >= 0 ? cells[sti] : ""].filter(Boolean).join(" · ") || cells.join(", ");
+          var item = { line: r + 1, label: label, status: st, step: sti >= 0 ? cells[sti] : "", who: whi >= 0 ? (cells[whi] || "") : "" };
+          if (FAIL_WORDS.indexOf(st.split(/[^a-z]/)[0]) >= 0) fails.push(item); else unclear.push(item);
         }
-        return { rows: lines.length - 1, fails: fails };
+        return { rows: lines.length - 1, fails: fails, unclear: unclear };
       }
 
       function setError(msg) {
@@ -295,31 +299,53 @@
 
       function showResult(data, local) {
         var a = data.analysis || {};
-        var nFail = Number(a.failed_rows || 0), nRows = Number(a.row_count || 0);
-        var passed = !!data.passed && nFail === 0 && !(local && local.fails.length);
+        var nRows = Number(a.row_count || local.rows || 0);
+        var nFail = Math.max(Number(a.failed_rows || 0), local.fails.length), nUnclear = local.unclear.length;
+        var passed = !!data.passed && nFail === 0 && nUnclear === 0;
         var html = '<div class="verdict' + (passed ? '' : ' hold') + '">';
-        html += '<h3 class="verdict-title" id="verdictTitle" tabindex="-1">' + (passed ? '&#10003; Done: the log passes' : '&#9888;&#xFE0E; On hold: the log needs a look') + '</h3>';
+        html += '<h3 class="verdict-title" id="verdictTitle" tabindex="-1">' + (passed ? 'No failed steps found' : '&#9888;&#xFE0E; On hold: the log needs a look') + '</h3>';
+        var why = [];
+        if (nFail) why.push(esc(nFail) + ' of ' + esc(nRows) + ' steps failed.');
+        if (nUnclear) why.push(esc(nUnclear) + ' of ' + esc(nRows) + ' steps have a blank or unclear status, so they were not checked.');
         html += '<p style="margin:0;">' + (passed
-          ? 'No step was marked as failed in ' + esc(nRows) + ' steps.'
-          : esc(nFail) + ' of ' + esc(nRows) + ' steps failed. Any failed step puts the log on hold.') + '</p>';
-        html += '<p style="margin:4px 0 0;"><strong>Dates were not checked.</strong> A passing log may still be late.</p>';
-        html += '<div class="stats"><div class="stat"><b>' + esc(nRows) + '</b><span>steps read</span></div><div class="stat"><b>' + esc(nFail) + '</b><span>steps failed</span></div><div class="stat"><b>' + esc(a.pass_rate_pct) + '%</b><span>steps passed</span></div></div>';
+          ? 'All ' + esc(nRows) + ' steps were marked as passed. This is not a clearance.'
+          : why.join(' ') + ' Any failed or unclear step puts the log on hold.') + '</p>';
+        html += '<p style="margin:4px 0 0;"><strong>Dates were not checked.</strong> Names and places were not checked either.</p>';
+        html += '<div class="stats"><div class="stat"><b>' + esc(nRows) + '</b><span>steps read</span></div><div class="stat"><b>' + esc(nFail) + '</b><span>steps failed</span></div><div class="stat"><b>' + esc(nUnclear) + '</b><span>steps not clear</span></div></div>';
         if (local && local.fails.length) {
           html += '<p style="margin:0;"><strong>Failed steps and who to ask:</strong></p><ul class="fails">';
           local.fails.slice(0, 20).forEach(function (f) { html += '<li>Line ' + f.line + ': ' + esc(f.label) + ' (marked "' + esc(f.status) + '")<span class="next">Next: ' + esc(nextStep(f)) + '</span></li>'; });
           if (local.fails.length > 20) html += '<li>…and ' + (local.fails.length - 20) + ' more.</li>';
           html += '</ul>';
         }
+        if (nUnclear) {
+          html += '<p style="margin:8px 0 0;"><strong>Steps not checked (status blank or not understood):</strong></p><ul class="fails">';
+          local.unclear.slice(0, 20).forEach(function (f) { html += '<li>Line ' + f.line + ': ' + esc(f.label) + ' (' + (f.status ? 'marked "' + esc(f.status) + '", not understood' : 'status missing, not checked') + ')<span class="next">Next: find out what happened at this step from the person who did it, then write pass or fail in the status column. ' + esc(f.who ? "Handled by: " + f.who + "." : "") + '</span></li>'; });
+          if (local.unclear.length > 20) html += '<li>…and ' + (local.unclear.length - 20) + ' more.</li>';
+          html += '</ul>';
+        }
         html += '<p style="margin:10px 0 0;"><strong>What to do next:</strong> ' + (passed
-          ? 'Every step passed. Check the dates by hand, then download the PDF report to keep with the device file.'
-          : 'Follow up each failed step above. Fix the record or note the reason, then check the log again.') + '</p>';
+          ? 'Check the dates, names and places by hand, then download the PDF report as a working note (it is not an official record).'
+          : 'Follow up each step listed above. Fix the record or note the reason, then check the log again.') + '</p>';
         html += '</div>';
-        html += '<details><summary>Check ID and fingerprint</summary><p class="small" style="margin:4px 0;">Check ID: <span class="mono">' + esc(data.run_id) + '</span></p><p class="small" style="margin:4px 0;">Fingerprint (SHA-256): <span class="mono">' + esc(data.receipt_sha256) + '</span></p><p class="small muted" style="margin:4px 0;">The fingerprint shows the record was not changed later. It is a prototype feature, not a signature and not a Part 11 compliant record.</p></details>';
+        html += '<details><summary>Check ID and fingerprint</summary><p class="small" style="margin:4px 0;">Check ID: <span class="mono">' + esc(data.run_id) + '</span></p><p class="small" style="margin:4px 0;">Fingerprint (SHA-256): <span class="mono">' + esc(data.receipt_sha256) + '</span></p><p class="small muted" style="margin:4px 0;">If the data is changed later, its fingerprint will no longer match this one. It is a prototype feature. It is not a signature, and not an official signed record under FDA electronic-records rules (21 CFR Part 11).</p></details>';
         result.innerHTML = html;
         var vt = $("verdictTitle"); if (vt) vt.focus({ preventScroll: window.innerWidth > 860 });
       }
 
+      function lockFiles() { hasRun = false; pdfBtn.disabled = true; zipBtn.disabled = true; dlErr.textContent = ""; }
+
+      // When the log changes after a check, the old result no longer fits it. Clear it and lock the files.
+      var shown = false;
+      function logChanged() {
+        if (!shown) return;
+        shown = false;
+        lockFiles();
+        result.innerHTML = '<div class="result-empty"><p style="margin:0 0 6px;"><strong>The log has changed.</strong></p><p style="margin:0;">Press <strong>Check this log</strong> to see a new result.</p></div>';
+      }
+
       function showProblem(title, body, note) {
+        lockFiles();
         result.innerHTML = '<div class="verdict hold"><h3 class="verdict-title">&#9888;&#xFE0E; ' + esc(title) + '</h3><p style="margin:0;">' + esc(body) + '</p>' + (note ? '<p class="code-note">' + esc(note) + '</p>' : '') + '</div>';
       }
 
@@ -345,14 +371,18 @@
         if (local.error) { setError(local.error); box.focus(); return; }
         setError("");
         if (!tok && !(await connect())) { showProblem("Not checked", "The demo server could not be reached. Use Try again below the form."); return; }
-        runBtn.disabled = true; runBtn.textContent = "Checking…";
+        runBtn.disabled = true; runBtn.textContent = "Checking…"; lockFiles(); shown = true;
         result.innerHTML = '<div class="result-empty"><p style="margin:0;">Checking ' + local.rows + ' steps…</p></div>';
         try {
           let r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok });
           if (r.status === 401) { tok = ""; if (await connect()) r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok }); }
           if (r.ok && r.data && r.data.ok) {
             showResult(r.data, local);
-            hasRun = true; pdfBtn.disabled = false; zipBtn.disabled = false; dlErr.textContent = "";
+            // The server report counts fewer words as failed than this page does. If its count differs from the steps this page flags, hold back the files so they match the screen.
+            var srvFailed = r.data.analysis ? Number(r.data.analysis.failed_rows) : -1;
+            var mismatch = srvFailed !== local.fails.length + local.unclear.length || !!r.data.passed !== (local.fails.length + local.unclear.length === 0);
+            hasRun = !mismatch; pdfBtn.disabled = mismatch; zipBtn.disabled = mismatch;
+            dlErr.textContent = mismatch ? "The PDF and ZIP are held back. The report cannot yet read some statuses on this log: the word \"failed\", blanks or other words. Change each of those to pass or fail, then press Check this log again." : "";
           } else {
             var code = (r.data && r.data.error) || r.status;
             var known = code === "empty_csv" || code === "provide_csv_text" || code === "unauthorized";
@@ -369,19 +399,18 @@
         }
       }
 
-      async function fetchFile(path) {
-        var base = (window.SignalDesk && SignalDesk.resolveBase) ? SignalDesk.resolveBase() : "";
-        return fetch(base + path, { headers: { "Authorization": "Bearer " + tok } });
+      async function fetchFile(kind) {
+        var opts = { headers: { "Authorization": "Bearer " + tok } };
+        return kind === "pdf" ? fetch("/api/export.pdf", opts) : fetch("/api/export.zip", opts);
       }
 
       async function download(kind) {
         if (!hasRun) return;
         dlErr.textContent = "";
-        var path = kind === "pdf" ? "/api/export.pdf" : "/api/export.zip";
-        var name = kind === "pdf" ? "neuroexplant-chain_check.pdf" : "neuroexplant-chain_check.zip";
+                var name = kind === "pdf" ? "neuroexplant-chain_check.pdf" : "neuroexplant-chain_check.zip";
         try {
-          var resp = await fetchFile(path);
-          if (resp.status === 401 && (await connect())) resp = await fetchFile(path);
+          var resp = await fetchFile(kind);
+          if (resp.status === 401 && (await connect())) resp = await fetchFile(kind);
           if (!resp.ok) {
             var e = new Error("http_" + resp.status); e.status = resp.status; throw e;
           }
@@ -398,16 +427,17 @@
       }
 
       box.value = EX_HOLD;
-      $("exHold").addEventListener("click", function () { box.value = EX_HOLD; setError(""); box.focus(); });
-      $("exPass").addEventListener("click", function () { box.value = EX_PASS; setError(""); box.focus(); });
-      $("clearBox").addEventListener("click", function () { box.value = ""; $("csvFile").value = ""; $("fileMsg").textContent = ""; setError(""); box.focus(); });
+      box.addEventListener("input", logChanged);
+      $("exHold").addEventListener("click", function () { box.value = EX_HOLD; logChanged(); setError(""); box.focus(); });
+      $("exPass").addEventListener("click", function () { box.value = EX_PASS; logChanged(); setError(""); box.focus(); });
+      $("clearBox").addEventListener("click", function () { box.value = ""; logChanged(); $("csvFile").value = ""; $("fileMsg").textContent = ""; setError(""); box.focus(); });
       $("csvFile").addEventListener("change", async function () {
         var f = this.files && this.files[0];
         if (!f) return;
         $("fileMsg").textContent = "";
         if (!/\.csv$/i.test(f.name) && f.type !== "text/csv") { setError("That file does not look like a CSV. Save it from your spreadsheet as CSV and pick it again."); return; }
         if (f.size > 2 * 1024 * 1024) { setError("That file is larger than 2 MB. Split it into smaller logs and check each one."); return; }
-        box.value = await f.text(); setError("");
+        box.value = await f.text(); logChanged(); setError("");
         $("fileMsg").textContent = "Loaded " + f.name + " into the box. Press Check this log.";
       });
       $("checkForm").addEventListener("submit", runCheck);

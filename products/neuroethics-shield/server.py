@@ -43,7 +43,7 @@ PRICING = [
     },
 ]
 
-CHARTER = "Untested prototype. A fixed checklist on the numbers given, using studio limits. Not legal advice. A lawyer, DPO and ethics board must still review."
+CHARTER = "Untested prototype. A fixed checklist on the numbers given, using our own limits. Not legal advice. A lawyer, DPO and ethics board must still review."
 
 # Number fields a policy file must contain: (field, plain name, min, max, whole number only)
 _NUMBER_FIELDS = (
@@ -53,7 +53,8 @@ _NUMBER_FIELDS = (
     ("escrow_reserve_usd", "the amount set aside", 0.0, 1e13, False),
 )
 _BOOL_FIELDS = ("neural_data_sale_prohibited", "explicit_biometric_consent")
-_UNCHECKED = "on-device storage, mood-guessing block, technical documents, firmware escrow, safe switch-off, support years"
+_UNCHECKED = ("on-device storage, mood-guessing block and technical documents. Also not checked: a saved copy of the device software "
+              "if the company closes, safe shutdown when the device is retired, and support years")
 
 
 def _parse_policy_json(raw: Any) -> Dict[str, Any]:
@@ -163,12 +164,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
             if not ok:
                 findings.append(f"Failed: {label}. Yours: {value}. Fix: {fix}")
         findings.append("Not legal approval. Change the policy and run the check again.")
-    findings.append(f"Not checked yet, assumed fine: {_UNCHECKED}.")
+    findings.append(f"Not checked, so not known: {_UNCHECKED}.")
     findings.append("The SHA-256 code below helps you spot changes, if you keep a copy of it.")
 
     pdf = build_branded_pdf(
         title=f"Neuroethics Shield (prototype) report: {product}",
-        subtitle="Studio checklist on brain-data privacy and patient-care promises. Not legal advice or legal approval.",
+        subtitle="Our own checklist on brain-data privacy and patient-care promises. Not legal advice or legal approval.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -282,7 +283,7 @@ def _handle_api(
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
-            charter_note=CHARTER,
+            charter_note=CHARTER + " The audit_result.json file contains internal labels, such as COMPLIANT, that assume unchecked topics pass and use a looser stop-time limit. Ignore them and rely on the PDF.",
         )
         fname = f"neuroethics_{product.lower().replace(' ', '_')}_dossier.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}

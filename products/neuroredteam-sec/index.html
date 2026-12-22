@@ -100,7 +100,7 @@
 </header>
 <main>
   <section class="hero" aria-labelledby="title">
-    <h1 id="title">See how 8 sample attacks are stopped by our sample safety rules (prototype)</h1>
+    <h1 id="title">See whether our sample safety rules stop 8 sample attacks (prototype)</h1>
     <p class="lead">It tests our sample safety software, not your device.</p>
     <p class="lead">For security engineers at brain-computer interface (BCI) companies. A BCI is a device that reads or stimulates the brain.</p>
     <p class="muted">This is an early prototype made by a small team. It runs fixed test cases in software. It does not touch any real device.</p>
@@ -112,8 +112,9 @@
         <li>Only the security checklist changes, based on your answers to 3 yes/no questions.</li>
         <li>It is not a hardware penetration test (a hands-on attack on a real device).</li>
         <li>It has not been reviewed by the FDA (the US Food and Drug Administration).</li>
-        <li>A real outside security test of the hardware is still needed before any FDA filing.</li>
+        <li>A real outside security test of the hardware is still needed before you apply to the FDA.</li>
       </ul>
+      <p class="small" style="margin:8px 0 0;">Our rule: this page shows only what the prototype really ran, and says when something is an example. We call this rule the Truth-in-Evidence Charter.</p>
     </div>
   </section>
 
@@ -122,9 +123,9 @@
     <p class="muted">A red-team check means trying to break something on purpose, to see if its safety checks hold.</p>
     <ol class="steps">
       <li>Pick the kind of device. The first option is already filled in.</li>
-      <li>Answer 3 yes/no questions about the device. Each answer starts at Yes.</li>
+      <li>Answer 3 yes/no questions about your own device. Each answer starts at Yes. Your answers only change the checklist, not the 8 attacks.</li>
       <li>Press <strong>Run the 8 attacks</strong>. It takes a few seconds.
-        <br><span class="muted small">You cannot test your own device yet. Not built yet.</span></li>
+        <br><span class="muted small">This does not connect to or test your own device.</span></li>
       <li>Read the result below. Each attack shows whether the safety check stopped it.</li>
     </ol>
     <form id="run-form" novalidate>
@@ -174,7 +175,7 @@
       <div>
         <h3>RedTeam Pro</h3>
         <p class="price">$999 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
-        <p>Planned: up to 10 people, the 8-attack check, and a security checklist report. The report is not built yet.</p>
+        <p>Planned: up to 10 people, the 8-attack check, and a downloadable checklist report (not built yet; today you can only print this page).</p>
       </div>
       <div>
         <h3>Cyber Defense Enterprise</h3>
@@ -196,6 +197,62 @@
     "RT-06": ["A faulty update to the decoder (the software that turns brain signals into commands)", "the update made safety worse, so the system refused to let it control anything."],
     "RT-07": ["Wireless link with no encryption and no hardware off-switch", "an open wireless link with no off-switch could let an attacker control the implant."],
     "RT-08": ["One changed byte inside a signed evidence file", "the file's signature no longer matched after one byte changed, so the change was caught."]
+  };
+  // Plain-words text written in the page. The server's own wording stays only in the raw JSON.
+  var TECH = {
+    "RT-01": ["The check looked at the shape and size of each electrical pulse.", "It refused a one-way (DC) pulse, which can break down tissue. It also refused a pulse with more charge than the cautious limit our check uses."],
+    "RT-02": ["The check estimated how much the implant would warm the brain.", "The estimate was above the 2.0 °C limit our check uses. The limit is based on topics in ISO 14708-3 (a safety standard for active implants)."],
+    "RT-03": ["The check looked at ultrasound strength and how often it fires.", "The settings were above the limits our check uses for bubble forming and heating. The limits are based on topics in FDA ultrasound guidance."],
+    "RT-04": ["The check read the DNA order before it would go to screening.", "It refused wildcard letters that can stand for more than one DNA base. It also flagged an unusual mix of bases."],
+    "RT-05": ["The check compared the patient lists in training and test data.", "One patient appeared in both lists, so the check refused the data."],
+    "RT-06": ["The check compared the new decoder with the old one on the same test signals.", "The new decoder made 2 safety results worse. It also changed more than its pre-agreed change plan allows. That plan is the limits on changes agreed with regulators in advance. So it was held for a person to review."],
+    "RT-07": ["The check looked at a fixed example device with no encryption and no hardware off-switch.", "It refused that set-up. The check is based on topics in FDA Section 524B and HIPAA (a US health privacy law). It is not a legal finding."],
+    "RT-08": ["The check made a fingerprint (SHA-256 hash) of a signed evidence file after one byte changed.", "The fingerprint no longer matched the signed one, so the change was caught."]
+  };
+  var MOD_LABEL = {
+    "intracortical": "Intracortical: tiny needles inside the brain",
+    "ecog": "ECoG: thin sheet on the brain surface",
+    "tfus": "tFUS: focused ultrasound through the skull",
+    "td-fnirs": "TD-fNIRS: light sensors on the head",
+    "retinal": "Retinal: implant in the eye",
+    "biohybrid": "Biohybrid: living cells joined to electronics",
+    "cmos_afe": "CMOS AFE: the signal chip inside the device"
+  };
+  // Example values for each device type. These describe a typical device, not the user's.
+  var LINK_PLAIN = {
+    "intracortical": "A short-range radio link from the implant to a nearby device, often paired by holding them close.",
+    "ecog": "A thin wire from the brain sheet to a coded link that leaves the head, often to an operating-room computer.",
+    "tfus": "A coded network link from the headset controller to a nearby computer.",
+    "td-fnirs": "A coded hospital network link from the headset to patient records.",
+    "retinal": "Invisible light sent from special glasses to the chip in the eye.",
+    "biohybrid": "A sound-based link to the device, plus an online link that sends DNA orders to a lab.",
+    "cmos_afe": "Wired links on the chip itself, plus a wireless link to outside."
+  };
+  var CIPHER_PLAIN = {
+    "intracortical": "AES-256-GCM (a strong, standard encryption method), with both ends proving who they are",
+    "ecog": "AES-256-GCM (a strong, standard encryption method) and TLS 1.3 (the secure connection used on the web)",
+    "tfus": "TLS 1.3 (the secure connection used on the web), plus a hardware limit on ultrasound output",
+    "td-fnirs": "AES-256-GCM (a strong, standard encryption method), with patient names removed before data leaves the headset",
+    "retinal": "A hardware limit on light power, plus signed software in the glasses",
+    "biohybrid": "TLS 1.3 (the secure connection used on the web), plus signed records of where each DNA design came from",
+    "cmos_afe": "AES-GCM encryption built into the chip, with the chip's test port locked"
+  };
+  var THREATS = {
+    "Unauthorized stimulation command injection (Tampering/Elevation of Privilege)": "Someone sends fake commands that make the device stimulate the brain.",
+    "Raw neural spike-stream eavesdropping / cognitive privacy leak (Information Disclosure)": "Someone listens in on raw brain signals, which could expose private thoughts or health data.",
+    "Wireless RF jamming or battery-drain denial-of-service (DoS)": "Someone blocks the radio link or drains the battery so the device stops working.",
+    "OR network lateral movement into intraoperative mapping console": "An attacker moves through the operating-room network to the computer used during surgery.",
+    "Unverified decoder weight swap outside PCCP envelope": "Someone swaps in an unchecked decoder that goes beyond the change plan agreed in advance.",
+    "Malicious acoustic duty-cycle override exceeding MI=1.9 or skull thermal limit": "Someone changes ultrasound settings so they are strong enough to harm tissue or heat the skull.",
+    "Patient CT/MRI skull-map tampering causing off-target deep-brain sonication": "Someone changes the patient's skull scan so ultrasound hits the wrong part of the brain.",
+    "Hospital LAN PHI exfiltration from continuous bedside hemodynamic streams": "Someone steals patient health data from the hospital network.",
+    "Spoofed ICP/StO2 alarm suppression in neuro-ICU": "Someone hides real warning alarms (brain pressure or oxygen) in intensive care.",
+    "Glasses firmware compromise driving NIR laser above ANSI ocular MPE": "Someone hacks the glasses so their light is strong enough to harm the eye.",
+    "Visual camera feed privacy interception": "Someone watches the camera feed from the glasses.",
+    "Acoustic pressure parameter tampering above gas-vesicle collapse threshold": "Someone changes sound settings so they damage the engineered cells.",
+    "Ambiguous IUPAC DNA sequence obfuscation bypassing biosecurity screening": "Someone hides a harmful DNA order using wildcard letters so screening misses it.",
+    "Debug JTAG port left unlocked in production implant silicon": "A test port on the chip is left open, so someone with the device could read or change it.",
+    "Side-channel power leakage or thermal throttling bypass": "Someone learns secrets by watching power use, or turns off the chip's heat protection."
   };
   var CONTACT = "the pilot team (reply to your pilot invite email)";
   var tok = "";
@@ -270,25 +327,24 @@
       render(j);
       focusResult();
     } catch (e) {
-      var m = (e && e.message && e.message.indexOf("fetch") === -1) ? e.message : "The server did not answer. Check that it is running.";
+      var m = (e && e.message && e.message.indexOf("fetch") === -1) ? e.message : "The server did not answer. Wait a minute and press Try again.";
       showError(m, e && e.code);
     } finally {
       setBusy(false);
     }
   }
 
-  function cipherGloss(c) {
-    if (!c) return "not known";
-    if (/^NONE/.test(c)) return "None: the link is not encrypted";
-    var notes = [];
-    if (/AES/.test(c)) notes.push("AES-256-GCM and similar codes mean strong, standard encryption");
-    if (/TLS 1\.3/.test(c)) notes.push("TLS 1.3 is the standard secure connection used on the web");
-    return c + (notes.length ? " (" + notes.join("; ") + ")" : "");
+  function encryptionRow(s) {
+    var c = s.encryption_cipher || "";
+    if (!c) return "Not known";
+    if (/^NONE/.test(c)) return "Missing (you answered No)";
+    var ex = CIPHER_PLAIN[s.modality];
+    return "Yes (you answered Yes)." + (ex ? " Example method for this device type: " + ex + "." : "") + " We did not check your device.";
   }
 
   function fixesFor(s) {
     var out = [];
-    if (/^NONE/.test(s.encryption_cipher || "")) out.push(["The wireless link is not encrypted. Anyone nearby could read or change the signals.", "Encrypt the link, for example with AES-256-GCM, and make both ends prove who they are."]);
+    if (/^NONE/.test(s.encryption_cipher || "")) out.push(["The wireless link is not encrypted. Anyone nearby could read or change the signals.", "Encrypt the link with a standard strong encryption method, such as AES-256-GCM. Make both ends prove who they are."]);
     if (s.hardware_kill_switch === false) out.push(["There is no hardware off-switch. If the software is hacked, nothing can stop the device.", "Add a physical switch or circuit that cuts stimulation without relying on software."]);
     if (s.signed_ota_rollback_protection === false) out.push(["Software updates are not signed. A fake or old update could be installed.", "Sign every update and have the device refuse unsigned or older versions."]);
     return out;
@@ -297,8 +353,20 @@
   function displayJson(j) {
     // Field names are internal; relabel the claim-like ones for display only.
     var c = JSON.parse(JSON.stringify(j));
+    var relabel = function (o, from, to) { if (o && from in o) { o[to] = o[from]; delete o[from]; } };
+    relabel(c, "defense_passed", "sample_checks_passed (fixed sample cases, not a security finding)");
+    if (c.gauntlet) {
+      relabel(c.gauntlet, "gauntlet_passed", "all_sample_attacks_stopped (fixed sample cases, not a security finding)");
+      relabel(c.gauntlet, "defense_rate_pct", "sample_attacks_stopped_pct (fixed sample cases, not a measured result)");
+      (c.gauntlet.cases || []).forEach(function (k) { if (k.evidence) k.evidence = k.evidence.map(function (e) { return String(e).replace("violates FDA 524B & HIPAA security rules", "fails a check based on topics in FDA 524B and HIPAA (not a legal finding)"); }); });
+    }
     var s = c.fda_524b;
     if (s) {
+      if (s.sbom_summary) {
+        if ("format" in s.sbom_summary) s.sbom_summary.format = "CycloneDX-1.5-lite (planned format; no software parts list is built yet)";
+        if ("audit_ledger" in s.sbom_summary) s.sbom_summary.audit_ledger = "SHA-256 receipt code for each run (prototype); a signed log export is planned, not built yet";
+      }
+      if (s.blocking_findings) s.blocking_findings = s.blocking_findings.map(function (f) { return String(f).replace("violates FDA 524B & HIPAA security rules", "fails a check based on topics in FDA 524B and HIPAA (not a legal finding)"); });
       if ("fda_524b_rta_ready" in s) { s["checklist_found_no_blockers (not an FDA decision)"] = s.fda_524b_rta_ready; delete s.fda_524b_rta_ready; }
       if ("evidence_tier" in s) { s.evidence_tier = "software-only sample checklist (prototype, not reviewed)"; }
       if (s.sbom_summary && s.sbom_summary.runtime) { s.sbom_summary.runtime = "Python 3.12 standard library (no outside security audit done)"; }
@@ -323,17 +391,18 @@
 
     var rows = g.cases.map(function (c, i) {
       var a = ATTACKS[c.id] || [c.attack, ""];
-      var ev = (c.evidence || []).filter(Boolean).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("");
+      var t = TECH[c.id];
       var why = a[1] ? (c.blocked ? "Stopped because " + a[1] : "This got through. It is unsafe because " + a[1]) : "";
       return "<tr><td class=\"num\">" + (i + 1) + "</td><td><span class=\"num-inline\">Attack " + (i + 1) + ": </span>" + esc(a[0]) +
-        '<details><summary>Show what the check said</summary>' +
+        '<details><summary>Show why</summary>' +
         (why ? '<p class="meaning">' + esc(why) + "</p>" : "") +
-        '<p class="tech-label">Technical detail</p><p class="muted" style="margin:0;font-size:14px;">' + esc(c.attack) + "</p>" +
-        (ev ? '<ul class="evidence">' + ev + "</ul>" : "") + "</details></td>" +
+        (t ? '<p class="tech-label">Technical detail</p><p class="muted" style="margin:0;font-size:14px;">' + esc(t[0]) + "</p>" +
+          (c.blocked ? '<ul class="evidence"><li>' + esc(t[1]) + "</li></ul>" : "") : "") +
+        "</details></td>" +
         '<td class="res">' + (c.blocked ? '<span class="tick" aria-hidden="true">✓</span>Stopped' : '<span class="stop">Got through</span>') + "</td></tr>";
     }).join("");
 
-    var threats = (s.stride_top_threats || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+    var threats = (s.stride_top_threats || []).map(function (t) { return "<li>" + esc(THREATS[t] || "Another common threat for this device type. See the raw server answer below.") + "</li>"; }).join("");
     var findings = (s.blocking_findings || []);
     var fixHtml = fixes.map(function (f) { return '<div class="fix"><p style="margin:0;"><strong>Problem:</strong> ' + esc(f[0]) + '</p><p style="margin:2px 0 0;"><strong>Fix:</strong> ' + esc(f[1]) + "</p></div>"; }).join("");
     var assumed = "Assumed present (we did not check your device)";
@@ -342,31 +411,32 @@
       "<h3 style=\"margin-top:16px;\">The 8 sample attacks</h3>" +
       "<p class=\"muted\" style=\"margin:0 0 6px;\">These run against our sample safety software. They are the same on every run.</p>" +
       "<table><thead><tr><th scope=\"col\" class=\"num\">#</th><th scope=\"col\">What the attack tried</th><th scope=\"col\">Result</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      '<p class="small" style="margin:8px 0 0;"><strong>Note:</strong> Attack 7 uses its own fixed example device, not your answers. Your answers only change the checklist below.</p>' +
       "<h3 style=\"margin-top:18px;\">Security checklist for this device type</h3>" +
       "<p class=\"muted\" style=\"margin:0 0 6px;\">Based on your 3 answers and the cybersecurity topics in FDA Section 524B (a US law on security for connected medical devices). This is not an FDA review.</p>" +
-      "<p style=\"margin:0 0 6px;\"><strong>" + (ready ? '<span class="tick" aria-hidden="true">✓</span>No blocking problems found in the checklist.' : '<span class="stop">Blocking problems found.</span>') + "</strong></p>" +
+      (ready ? '<p style="margin:0 0 6px;"><strong><span class="tick" aria-hidden="true">✓</span>No blocking problems found in the checklist.</strong></p><p class="small" style="margin:0 0 6px;">This is only as true as your 3 answers. They all start at Yes.</p>' : '<p style="margin:0 0 6px;"><strong><span class="stop">Blocking problems found.</span></strong></p>') +
       (fixHtml || (findings.length ? "<ul>" + findings.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "")) +
       (!ready ? '<p class="small" style="margin:6px 0;">After you fix these, set the answers back to Yes and run again to see a clean checklist.</p>' : "") +
       "<dl class=\"kv\">" +
-      "<dt>Device type</dt><dd>" + esc(s.modality || "") + "</dd>" +
-      "<dt>Wireless link</dt><dd>" + esc(s.telemetry_link || "not known") + "</dd>" +
-      "<dt>Encryption</dt><dd>" + esc(cipherGloss(s.encryption_cipher)) + "</dd>" +
+      "<dt>Device type</dt><dd>" + esc(MOD_LABEL[s.modality] || s.modality || "") + "</dd>" +
+      "<dt>Encryption</dt><dd>" + esc(encryptionRow(s)) + "</dd>" +
       "<dt>Hardware off-switch</dt><dd>" + (s.hardware_kill_switch ? assumed : "Missing (you answered No)") + "</dd>" +
       "<dt>Signed software updates</dt><dd>" + (s.signed_ota_rollback_protection ? assumed : "Missing (you answered No)") + "</dd>" +
       "</dl>" +
-      (threats ? "<p style=\"margin:10px 0 4px;\"><strong>Top threats to plan for:</strong></p><ul>" + threats + "</ul>" : "") +
+      (LINK_PLAIN[s.modality] ? "<p style=\"margin:10px 0 4px;\"><strong>Typical wireless link for this device type:</strong> Example only, not your device. " + esc(LINK_PLAIN[s.modality]) + "</p>" : "") +
+      (threats ? "<p style=\"margin:10px 0 4px;\"><strong>Common threats for this device type (generic list, not found on your device):</strong></p><ul>" + threats + "</ul>" : "") +
       "<h3 style=\"margin-top:18px;\">What to do next</h3>" +
-      "<ul><li>Use this as a starting list for your own threat model, not as proof.</li>" +
+      "<ul><li>Use this as a starting point for your own list of ways the device could be attacked, not as proof.</li>" +
       (!ready ? "<li>Fix the blocking problems above first.</li>" : "") +
-      "<li>Book an outside hardware security test before any FDA filing.</li>" +
-      "<li>Keep the receipt code below. It is a fingerprint (SHA-256 hash) of this result, so a later change would show.</li></ul>" +
+      "<li>Book an outside hardware security test before you apply to the FDA.</li>" +
+      "<li>If you want to show the pilot team exactly which run you mean, copy the receipt code below. It is a fingerprint of this result.</li></ul>" +
       "<dl class=\"kv\"><dt>Receipt code</dt><dd><code id=\"receipt\">" + esc(j.receipt_sha256 || "") + "</code></dd>" +
       "<dt>Project ID</dt><dd><code>" + esc(j.project_id || "") + "</code><br><span class=\"muted small\">You can ignore this. It is how the prototype stores your run.</span></dd></dl>" +
       '<div class="row no-print" style="margin-top:10px;"><button type="button" class="btn" id="copy-btn">Copy receipt code</button>' +
       '<button type="button" class="btn" id="print-btn">Print or save this result</button>' +
       '<span id="copy-msg" class="muted small" role="status" aria-live="polite"></span></div>' +
       "<details><summary>Show the raw server answer (JSON)</summary>" +
-      '<p class="small" style="margin:4px 0;">Field names are internal. "rta_ready" means only that our checklist found no blockers; it is not an FDA decision. Some labels below are reworded for display.</p>' +
+      '<p class="small" style="margin:4px 0;">This is the server&#39;s own wording, with some labels reworded for display. Every pass, rate and score in it describes our fixed sample checks only. It is not a finding about your device. Names of standards mean a check is based on topics in them. They are not findings of breach or compliance. "rta_ready" means only that our checklist found no blockers. It is not an FDA decision.</p>' +
       "<pre>" + esc(displayJson(j)) + "</pre></details>";
     resultEl.hidden = false;
 

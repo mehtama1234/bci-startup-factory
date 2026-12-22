@@ -125,7 +125,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         passed = bool(cohort.get("passed") and enroll.get("passed"))
     else:
         passed = bool(run["passed"])
-    verdict = "Within limits (model result, not an approval)" if passed else "On hold: a check needs attention (model result)"
+    verdict = "Within limits (model result, not an approval)" if passed else "Needs attention: a check is outside the limits (model result)"
     example_only = "Example only, not from your file"
 
     kpis = [

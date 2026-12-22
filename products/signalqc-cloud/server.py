@@ -266,6 +266,8 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     findings: List[str] = ["Prototype. Not FDA cleared. Not for patient care."]
     if header_only:
         findings.append("We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.")
+    elif rec_qc and not rec_qc.get("passed", True) and rec_qc.get("format") == "EDF_FULL_16BIT_ADC" and str(rec_qc.get("edf_version")) != "0" and float(rec_qc.get("usable_channels_pct") or 0) >= 85.0:
+        findings.append("The file's header does not say EDF version 0, so it may not be a standard EDF file. Export it again as standard EDF.")
     elif rec_qc and not rec_qc.get("passed", True):
         findings.append(f"Only {rec_qc.get('usable_channels_pct')}% of channels look usable. The pass mark is 85%.")
     elif rec_qc:

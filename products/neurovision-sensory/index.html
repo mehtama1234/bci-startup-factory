@@ -160,7 +160,7 @@
             </div>
             <div class="field">
               <label for="sync">Channels pulsed at the same time</label>
-              <span class="hint" id="sync-h">Whole number, 1 to 256. Limit: 16 or fewer.</span>
+              <span class="hint" id="sync-h">A channel is one contact on the implant that can send a pulse. Whole number, 1 to 256. Limit: 16 or fewer.</span>
               <input id="sync" type="number" inputmode="numeric" min="1" max="256" step="1" value="12" aria-describedby="sync-h sync-e" />
               <span class="err" id="sync-e" aria-live="polite"></span>
             </div>
@@ -173,7 +173,7 @@
           <div class="two">
             <div class="field">
               <label for="chg">Charge per pulse phase (nC)</label>
-              <span class="hint" id="chg-h">nC means nanocoulombs. 0 to 200. Limit: 40 or less.</span>
+              <span class="hint" id="chg-h">nC (nanocoulombs) is a tiny amount of electric charge. 0 to 200. Limit: 40 or less.</span>
               <input id="chg" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="16" aria-describedby="chg-h chg-e" />
               <span class="err" id="chg-e" aria-live="polite"></span>
             </div>
@@ -198,7 +198,7 @@
             </div>
             <div class="field">
               <label for="sin">Gain in speech-in-noise test (dB)</label>
-              <span class="hint" id="sin-h"><strong>Checked against target: not built yet.</strong> The prototype always counts the tinnitus target as met, so this number cannot change the result.</span>
+              <span class="hint" id="sin-h">How much clearer speech sounds in a noisy room, in decibels (dB). <strong>Not checked yet.</strong> This box is locked and does not affect the result.</span>
               <input id="sin" type="number" inputmode="decimal" min="-20" max="40" step="0.1" value="6.2" aria-describedby="sin-h sin-e" disabled />
               <span class="err" id="sin-e" aria-live="polite"></span>
             </div>
@@ -231,6 +231,7 @@
     <div class="plans">
       <div class="plan">
         <h3>Sensory BCI Pro</h3>
+        <p class="small muted">BCI means brain-computer interface.</p>
         <div class="price">$899 / month <span class="small muted">(example price, not live)</span></div>
         <p class="small">Planned: up to 10 people. Sight, touch and hearing checks with saved results.</p>
         <p class="small"><strong>Not built yet:</strong> sign-up and payment.</p>
@@ -245,10 +246,11 @@
   </section>
 
   <div class="charter" role="note" aria-labelledby="charter-h">
-    <h2 id="charter-h" style="font-size:19px;">Truth-in-Evidence Charter: what this prototype can and cannot tell you</h2>
+    <h2 id="charter-h" style="font-size:19px;">What this prototype can and cannot tell you</h2>
+    <p class="small muted" style="margin:0 0 6px;">Our name for these promises: Truth-in-Evidence Charter.</p>
     <ul>
       <li>It compares your numbers with fixed limits written into the software. It does not simulate tissue or measure anything.</li>
-      <li>The limits are working guesses based on published research. The code does not yet record which paper each limit came from, so you cannot check them yet. Each result shows what every limit guards against.</li>
+      <li>The limits are working guesses. We believe they follow published research, but the code does not record which paper, so treat them as unchecked. Each result shows what every limit guards against.</li>
       <li>A pass here does not mean a device is safe. Lab tests, animal studies and regulator review would still be needed.</li>
       <li>All pilot users share one demo workspace (called “neurovision_demo”). Others can see your saved results and they may be wiped at any time. Do not enter private data.</li>
     </ul>
@@ -273,17 +275,17 @@
 
   /* Plain-word explanations for each rule code the server can return. */
   var PLAIN = {
-    PHOSPHENE_COUNT_LOW: ["Too few dots of light. Below 60, a person is unlikely to find their way around.", "Raise the number of dots the person can tell apart, for example with more or better-placed electrodes."],
-    SYNC_STIM_SEIZURE_RISK: ["Too many channels pulse at once. Above 16, the risk of setting off a seizure rises.", "Spread the pulses out in time so 16 or fewer channels fire together."],
+    PHOSPHENE_COUNT_LOW: ["Too few dots of light. We think that below 60, a person may struggle to find their way around (unverified).", "Raise the number of dots the person can tell apart, for example with more or better-placed electrodes."],
+    SYNC_STIM_SEIZURE_RISK: ["Too many channels pulse at once. Above 16, we think the risk of a seizure may rise (limit not yet checked against a paper).", "Spread the pulses out in time so 16 or fewer channels fire together."],
     FLICKER_FUSION_LOW: ["The picture refreshes too slowly and may flicker.", "Refresh at 20 times a second or faster."],
     V1_THERMAL_HIGH: ["The implant warms the brain by more than 1.5 °C.", "Lower power use or improve heat spreading."],
     AFTERDISCHARGE_GUARD_OFF: ["There is no automatic cut-off if seizure-like activity starts.", "Add a guard that stops pulses when it detects this."],
-    S1_ICMS_CHARGE_HIGH: ["Each touch pulse carries too much charge. Above 40 nC it may harm nearby brain cells.", "Lower the charge per pulse phase to 40 nC or less."],
+    S1_ICMS_CHARGE_HIGH: ["Each touch pulse carries too much charge. Above 40 nC (nanocoulombs), we think it may harm nearby brain cells (unverified).", "Lower the charge per pulse phase to 40 nC or less."],
     S1_CHARGE_DENSITY_HIGH: ["Too much electric charge lands on too small a patch of brain when many channels pulse together.", "Use fewer channels at once, or larger metal contacts so the charge spreads out."],
-    TACTILE_LATENCY_SLOW: ["Touch reaches the brain too late. Above 35 ms, grasping feels slow and clumsy.", "Shorten the path from sensor to pulse to 35 ms or less."],
+    TACTILE_LATENCY_SLOW: ["Touch reaches the brain too late. Above 35 ms (milliseconds), we think grasping may feel slow and clumsy (unverified).", "Shorten the path from sensor to pulse to 35 ms or less."],
     M1_BLANKING_EXCESSIVE: ["The implant also records movement signals. It pauses that recording during each touch pulse, and the pause is too long.", "Keep each pause at 2.5 ms (milliseconds) or less, so movement signals are not lost."],
     BIOMIMETIC_ENCODING_OFF: ["Pulses stay steady instead of copying natural touch, so the feeling may fade.", "Make pulses stronger when touch starts and ends, like real skin nerves do."],
-    AUDITORY_LATENCY_HIGH: ["Sound turns into pulses too late. Above 8 ms, speech and sound direction get harder to follow.", "Cut the processing delay to 8 ms or less."],
+    AUDITORY_LATENCY_HIGH: ["Sound turns into pulses too late. Above 8 ms (milliseconds), we think speech and sound direction may get harder to follow (unverified).", "Cut the processing delay to 8 ms or less."],
     AUDITORY_EFFICACY_LOW: ["The implant does not help enough: speech in a noisy room is not clearer, and ringing in the ears is not reduced enough.", "Improve sound processing so speech in noise gets clearer."],
     COCHLEAR_CHARGE_HIGH: ["Hearing pulses push too much electric charge into a small patch of delicate hearing nerve.", "Use gentler pulses, or larger contacts so the charge spreads out."],
     FACIAL_NERVE_COACTIVATION: ["Pulses also reach the nerve that moves the face, which can cause twitching.", "Move or reshape the pulses so they stay away from the face nerve."]
@@ -296,7 +298,7 @@
   var NOSRC = " Source: a working guess written into the prototype's code. The paper it came from is not recorded yet.";
   /* Where each limit comes from, keyed by the server metric name. */
   var SOURCES = {
-    discriminable_phosphenes: "60 or more dots: below this, research on sight implants suggests a person struggles to find their way around.",
+    discriminable_phosphenes: "60 or more dots: we think fewer dots make it hard to find your way around. This is unverified.",
     simultaneous_stim_channels: "16 or fewer at once: pulsing many spots of the brain together can set off a seizure.",
     phosphene_refresh_hz: "20 or more per second: slower pictures look like they flicker.",
     cortical_delta_t_c: "1.5 °C or less: a cautious cap on brain warming from the implant's power use.",
@@ -323,10 +325,10 @@
       ["Seizure cut-off switched on", "afterdischarge_seizure_interlock", "", "Yes", true]
     ]},
     { key:"s1_tactile", title:"Touch", sub:"touch-area pulses (S1)", m:"metrics", rows:[
-      ["Charge per pulse phase", "charge_per_phase_nc", "nC", "40 or less", false],
+      ["Charge per pulse phase (electric charge in each half of one pulse)", "charge_per_phase_nc", "nC", "40 or less", false],
       ["Touch to pulse delay", "contact_to_s1_latency_ms", "ms", "35 or less", false],
-      ["Charge packed across channels", "multi_channel_charge_density_uc_cm2", "µC/cm²", "120 or less", true],
-      ["Mute time for movement recording", "m1_artifact_blanking_ms", "ms", "2.5 or less", true],
+      ["Charge packed across channels (how much charge lands on each patch of contact)", "multi_channel_charge_density_uc_cm2", "µC/cm²", "120 or less", true],
+      ["Mute time for movement recording (brief pause in reading movement signals while a pulse fires)", "m1_artifact_blanking_ms", "ms", "2.5 or less", true],
       ["Natural-style pulse pattern on", "biomimetic_transient_encoding", "", "Yes", true]
     ]},
     { key:"auditory_bci", title:"Hearing", sub:"hearing or tinnitus implant", m:"metrics", rows:[
@@ -414,7 +416,7 @@
       }
       render(j);
     } catch (e) {
-      showStatus("problem", "Could not reach the server.", "Check that the prototype server is running, then try again. Your settings are still in the form.", '<p><button type="button" class="btn" data-retry>Try again</button></p>');
+      showStatus("problem", "Could not reach the server.", "The prototype may be down. Wait a minute, then press Try again. Your settings are still in the form.", '<p><button type="button" class="btn" data-retry>Try again</button></p>');
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
     }
@@ -445,10 +447,10 @@
     var problems = shown.filter(function (x) { return j[x.key] && !j[x.key].passed; });
     var total = shown.length;
     var html = '<p class="meaning"><strong>What this means:</strong> Pass = every number is inside the limits this prototype uses. It is not proof of safety. ' +
-      'Fail = at least one number is outside a limit. Talk to your engineering lead before any testing.</p>';
+      'Fail = at least one number is outside a limit. Change the numbers listed below and run the check again.</p>';
     var scope = total === 3 ? "all three areas" : "the " + shown[0].title.toLowerCase() + " area";
     if (problems.length === 0) {
-      html += '<div class="status"><strong>&#10003; Pass. Done: ' + scope + (total === 3 ? " are" : " is") + ' within the limits this prototype checks.</strong>' +
+      html += '<div class="status"><strong>&#10003; Pass: your numbers ' + (total === 3 ? "for all three areas" : "for " + scope) + ' are within this prototype\u2019s limits. Some values were assumed, not taken from your device.</strong>' +
         '<p>None of your numbers crossed a limit. This is a rule check only, not proof of safety.</p>' +
         '<p><strong>Next:</strong> try your own numbers, or press “Try an example that fails” to see how problems are shown.</p></div>';
     } else {
@@ -485,15 +487,16 @@
       });
       html += '</tbody></table>';
       html += '<h4>Values the prototype assumes (you cannot change these yet)</h4>';
+      html += '<p class="small muted" style="margin:4px 0 0;">You do not need to understand these to act on the result. µC/cm² means millionths of a coulomb (a unit of electric charge) per square centimetre.</p>';
       html += '<table><caption class="sr">' + x.title + ': values the prototype assumes</caption>' + head;
       x.rows.filter(function (r) { return r[4]; }).forEach(function (row) {
         html += '<tr><td>' + esc(row[0]) + '</td><td>Assumed: ' + fmt(met[row[1]], row[2]) + ' <span class="muted">(not from your device)</span></td><td>' + esc(row[3]) + '</td></tr>';
       });
       html += '</tbody></table>';
       if (x.key === "auditory_bci") html += '<p class="small muted" style="margin:6px 0 0;">* Only one of speech-in-noise gain or tinnitus score drop needs to reach its target. The prototype assumes a tinnitus drop of 22 points, so this target is always met. Typing your own tinnitus score is not built yet.</p>';
-      html += '<details><summary>Where these limits come from</summary><ul class="src">';
+      html += '<details><summary>Where these limits come from</summary><p class="small muted" style="margin:4px 0 8px;">' + esc(NOSRC.trim()) + ' Every limit below is unverified.</p><ul class="src">';
       x.rows.forEach(function (row) { html += '<li><strong>' + esc(row[0]) + ':</strong> ' + esc(SOURCES[row[1]] || "") + '</li>'; });
-      html += '</ul><p class="small muted" style="margin:4px 0 0;">' + esc(NOSRC.trim()) + '</p></details>';
+      html += '</ul></details>';
       html += '</div>';
     });
     if (total < 3) html += '<p class="small muted">Only ' + esc(shown[0].title.toLowerCase()) + ' was checked. Pick “All three” in step 2 to check the other areas.</p>';
@@ -517,7 +520,8 @@
   $("failBtn").addEventListener("click", function () { fill(FAIL); document.querySelector('input[name="area"][value="all"]').checked = true; applyArea(); run(); });
   $("resetBtn").addEventListener("click", function () {
     fill(SAFE);
-    showStatus("waiting", "Form reset to the safe example.", "Press Run check to see its result.");
+    document.querySelector('input[name="area"][value="all"]').checked = true; applyArea();
+    showStatus("waiting", "Form reset to the safe example. All three areas will be checked.", "Press Run check to see its result.");
   });
 
   /* Theme and print */

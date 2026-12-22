@@ -22,7 +22,7 @@
     a { color: var(--ink); }
     :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
     .skip { position: absolute; left: -9999px; top: 0; }
-    .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; }
+    .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; }
 
     .sd-bar { position: sticky; top: 0; z-index: 40; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 16px; flex-wrap: wrap; }
     .sd-brand { color: var(--on-espresso); font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
@@ -53,6 +53,8 @@
     .field input[aria-invalid="true"] { border: 3px double var(--ink); }
     .err { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; margin: 4px 0 0; min-height: 0; }
     .err:empty { display: none; }
+    .note { font-family: system-ui, sans-serif; font-size: 14px; margin: 4px 0 0; }
+    .note:empty { display: none; }
 
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -102,8 +104,9 @@
 <main class="wrap" id="top">
   <section class="hero" aria-labelledby="title">
     <span class="tag">Prototype · not a medical device · not cleared by any regulator</span>
-    <h1 id="title" data-plain="Check a sleep-apnea nerve stimulator's test numbers in one minute" data-tech="Hypoglossal neurostim AHI and REM-staging gate check">Check a sleep-apnea nerve stimulator's test numbers in one minute</h1>
-    <p class="lead">For engineers at sleep device companies. Type in your before and after numbers. NeuroSleep tells you which common pass rules they meet and what to fix.</p>
+    <h1 id="title" data-plain="Check a sleep-apnea nerve stimulator's test numbers in one minute" data-tech="Hypoglossal neurostim AHI and REM-staging (F1 score) gate check">Check a sleep-apnea nerve stimulator's test numbers in one minute</h1>
+    <p class="lead">For engineers at sleep device companies. Type in your before and after numbers. NeuroSleep tells you whether they meet one common clinical rule and a few starting limits we chose ourselves.</p>
+    <p class="lead">You enter 3 numbers, used in the top 2 rows of the result. The other 5 rows use fixed sample values for now, so they always show the same result.</p>
     <p class="lead"><strong>Not for checking a patient's own sleep results.</strong> Ask your sleep clinic for that.</p>
     <p class="muted">It is a desk tool that does arithmetic on numbers you type. It does not read patient data or replace a sleep study.</p>
     <ol class="steps-nav no-print" aria-label="Steps">
@@ -116,6 +119,7 @@
   <section class="card" id="step1" aria-labelledby="h-step1">
     <h2 id="h-step1"><span class="stepnum" aria-hidden="true">1</span>Enter your test numbers</h2>
     <p class="muted">An example is filled in. Press <strong>Run check</strong> to see a result, then change the numbers.</p>
+    <p class="muted">Each run is saved on this prototype's server in a shared demo account that other testers use. The example that runs when the page opens is saved too. Do not type confidential device names.</p>
     <form id="sleepForm" novalidate>
       <div class="grid2">
         <div class="field">
@@ -133,12 +137,13 @@
         <div class="field">
           <label for="tahi">AHI with the stimulator on (events per hour)</label>
           <span class="hint" id="tahi-hint">Same measure, with your device switched on. Range 0 to 150.</span>
-          <input id="tahi" name="treated_ahi" type="number" inputmode="decimal" min="0" max="150" step="0.1" value="9.5" aria-describedby="tahi-hint tahi-err" />
+          <input id="tahi" name="treated_ahi" type="number" inputmode="decimal" min="0" max="150" step="0.1" value="9.5" aria-describedby="tahi-hint tahi-note tahi-err" />
+          <p class="note" id="tahi-note" role="status"></p>
           <p class="err" id="tahi-err" role="alert"></p>
         </div>
         <div class="field">
           <label for="f1">Sleep-stage detector score (0 to 1)</label>
-          <span class="hint" id="f1-hint">How well your device spots REM (dream) sleep, as an F1 score. 1 is perfect. Pass needs 0.80 or more.</span>
+          <span class="hint" id="f1-hint">How well your device spots REM (dream) sleep. It is a 0 to 1 score that balances missed and false REM detections (called F1). 1 is perfect. Our own starting limit is 0.80 or more.</span>
           <input id="f1" name="rem_classifier_f1" type="number" inputmode="decimal" min="0" max="1" step="0.01" value="0.88" aria-describedby="f1-hint f1-err" />
           <p class="err" id="f1-err" role="alert"></p>
         </div>
@@ -180,7 +185,7 @@
   </section>
 
   <div class="notice"><strong>What this prototype is and is not:</strong> NeuroSleep is an untested studio prototype. It only compares typed-in numbers with fixed rules. It has no customers, no clinical results and no clearance from the FDA (the US medical device regulator) or any other regulator. Real sleep studies and regulatory review are still needed.</div>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p class="muted">On this page we say what is built, what is only planned, and what is not known. We call this rule our Truth-in-Evidence Charter.</p>
 </main>
 
 <script>
@@ -222,7 +227,8 @@
     var b = readNum("bahi", 1, 150, "the AHI before treatment");
     var t = readNum("tahi", 0, 150, "the AHI with the stimulator on");
     if (f1 === null || b === null || t === null) ok = false;
-    else if (t > b) { setErr("tahi", "This is higher than the before number, so breathing got worse. Check you have not swapped the two boxes."); ok = false; }
+    var note = $("tahi-note");
+    if (note) note.textContent = (b !== null && t !== null && t > b) ? "This is higher than the before number. If that is right, the check will show it as not met." : "";
     if (!ok) {
       var first = document.querySelector('[aria-invalid="true"]');
       if (first) first.focus();
@@ -231,10 +237,10 @@
     return { device_name: name, baseline_ahi: b, treated_ahi: t, rem_classifier_f1: f1 };
   }
 
-  function row(name, plain, yourValue, rule, pass, source) {
+  function row(name, plain, yourValue, rule, pass, source, origin) {
     return '<tr><td><strong>' + esc(name) + '</strong><br><span class="src">' + esc(plain) + '</span></td>' +
       '<td data-label="Value">' + esc(yourValue) + '<br><span class="src">' + esc(source) + '</span></td>' +
-      '<td data-label="Pass rule">' + esc(rule) + '</td>' +
+      '<td data-label="Pass rule">' + esc(rule) + '<br><span class="src">' + esc(origin) + '</span></td>' +
       '<td class="res" data-label="Result">' + (pass ? '&#10003; Pass' : '&#10007; Not met') + '</td></tr>';
   }
 
@@ -244,19 +250,21 @@
     var ahiOk = drop >= RULES.minDropPct && resid < RULES.maxResidual;
     var f1Ok = Number(r.rem_classifier_f1) >= RULES.minF1;
     var mine = "Your number", fixed = "Fixed sample value (not editable yet)";
+    var ours = "Our starting limit, not a published standard", pub = "Published clinical rule (Sher criteria)";
     var rows = [
       row("Breathing events drop", "AHI falls by half or more and ends below 20. This is a common surgical success rule, often called the Sher criteria.",
-          a.baseline_ahi + " → " + a.treated_ahi + " per hour (" + drop + "% drop)", "50% drop or more, and under 20", ahiOk, mine),
-      row("Sleep-stage detector", "How well the device spots REM (dream) sleep.", String(r.rem_classifier_f1) + " (1.0 = perfect, 0.80 needed)", "0.80 or more", f1Ok, mine),
-      row("Stimulation timing", "Delay between a breath starting and the nerve pulse.", a.inspiratory_trigger_latency_ms + " ms", "120 ms or less", Number(a.inspiratory_trigger_latency_ms) <= 120, fixed),
-      row("Tongue muscle workload", "Share of the night the tongue muscle is being stimulated. Too much tires it out.", "38% of the night", "55% or less", true, fixed),
-      row("Tissue warming", "Temperature rise under the chin near the implant.", a.submental_delta_t_c + " °C", "2.0 °C or less", Number(a.submental_delta_t_c) <= 2, fixed),
-      row("REM sleep kept", "Share of normal dream sleep still intact.", r.rem_architecture_preserved_pct + "%", "85% or more", Number(r.rem_architecture_preserved_pct) >= 85, fixed),
-      row("Night wake-ups", "Brief awakenings per hour.", r.micro_arousals_per_hour + " per hour", "6 or fewer", Number(r.micro_arousals_per_hour) <= 6, fixed)
+          a.baseline_ahi + " → " + a.treated_ahi + " per hour (" + (drop < 0 ? Math.abs(drop) + "% rise" : drop + "% drop") + ")", "50% drop or more, and under 20", ahiOk, mine, pub),
+      row("Sleep-stage detector", "How well the device spots REM (dream) sleep, on a 0 to 1 score that balances missed and false REM detections (called F1).", String(r.rem_classifier_f1) + " (1.0 = perfect, 0.80 needed)", "0.80 or more", f1Ok, mine, ours),
+      row("Stimulation timing", "Delay between a breath starting and the nerve pulse, in milliseconds (thousandths of a second).", a.inspiratory_trigger_latency_ms + " ms", "120 ms or less", Number(a.inspiratory_trigger_latency_ms) <= 120, fixed, ours),
+      row("Tongue muscle workload", "Share of the night the tongue muscle is being stimulated. Too much tires it out.", "38% of the night", "55% or less", true, fixed, ours),
+      row("Tissue warming", "Temperature rise under the chin near the implant.", a.submental_delta_t_c + " °C", "2.0 °C or less", Number(a.submental_delta_t_c) <= 2, fixed, ours),
+      row("REM sleep kept", "Share of normal dream sleep still intact.", r.rem_architecture_preserved_pct + "%", "85% or more", Number(r.rem_architecture_preserved_pct) >= 85, fixed, ours),
+      row("Night wake-ups", "Brief awakenings per hour.", r.micro_arousals_per_hour + " per hour", "6 or fewer", Number(r.micro_arousals_per_hour) <= 6, fixed, ours)
     ];
     var next = [];
     if (!ahiOk) {
-      if (drop < RULES.minDropPct) next.push("The AHI dropped " + drop + "%. It needs to drop by at least 50%. Look at stimulation strength or which patients respond.");
+      if (drop < 0) next.push("The AHI rose by " + Math.abs(drop) + "%, so breathing got worse with the device on. First check the two boxes are not swapped. If they are right, look at stimulation strength or which patients respond.");
+      else if (drop < RULES.minDropPct) next.push("The AHI dropped " + drop + "%. It needs to drop by at least 50%. Look at stimulation strength or which patients respond.");
       if (resid >= RULES.maxResidual) next.push("The AHI with treatment is " + resid + ". It needs to be below 20 events per hour.");
     }
     if (!f1Ok) next.push("The sleep-stage score is " + r.rem_classifier_f1 + ". Raise it to 0.80 or more, for example with more labelled sleep recordings.");
@@ -264,13 +272,24 @@
     if (ready) next.push("Your typed-in numbers meet their rules. Next, confirm them in a real sleep study run by a sleep lab.");
     var verdict = '<div class="verdict' + (ready ? '' : ' no') + '">' +
       '<strong class="big">' + (ready ? '&#10003; Passed on paper: ' : '&#10007; Not ready: some rules not met for ') + esc(a.device_name || "") + '</strong>' +
-      '<span>' + (ready ? 'Your 3 typed-in numbers meet their rules. The other 5 rows use fixed sample values, not your device\'s numbers. This is not proof the device works or is safe.' : 'At least one rule is not met. See the rows marked "Not met" below.') + '</span></div>';
+      '<span>' + (ready ? 'The top 2 rows use your 3 numbers, and they meet their rules. The other 5 rows use fixed sample values, not your device\'s numbers. This is not proof the device works or is safe.' : 'At least one rule is not met. See the rows marked "Not met" below.') + '</span></div>';
     var label = isExample ? '<p class="status"><strong>Example result (saved as a demo record).</strong> It uses the filled-in example numbers. Change them in step 1 and press Run check.</p>' : '';
     var html = label + verdict +
       '<h3>What to do next</h3><ul>' + next.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>' +
       '<h3>Each rule</h3><table><thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Pass rule</th><th scope="col">Result</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>' +
-      '<p class="src">Saved as record ' + esc(d.project_id || "") + '. Run history: not built yet, so you cannot open saved records here. The record fingerprint is in the raw data box below.</p>';
+      '<p class="src">Saved as record ' + esc(d.project_id || "") + '. It is stored on this prototype\'s server in a shared demo account that other testers use. Do not type confidential device names. Run history is not built yet, so you cannot open saved records here.</p>';
     $("result").innerHTML = html;
+  }
+
+  function errText(code, status) {
+    var known = {
+      invalid_json: "The checker could not read the numbers. Make sure each box holds a plain number, like 34 or 0.88, then press Run check again.",
+      unauthorized: "Your demo session ran out. Reload this page, then press Run check again.",
+      not_found: "This check is not available right now. Reload the page. If it still fails, the prototype is down."
+    };
+    if (known[code]) return known[code];
+    if (status >= 500) return "The checker had a problem on its side. Wait a minute, then press Run check again.";
+    return "The check did not finish. Check each number is in the range shown under its box, then press Run check again.";
   }
 
   async function runSleep() {
@@ -292,11 +311,11 @@
       var d = await r.json();
       $("out").textContent = JSON.stringify(d, null, 2);
       $("rawBox").hidden = false;
-      if (!r.ok || !d.ok) { setStatus("The check did not finish (error: " + esc(d.error || r.status) + "). Check your numbers and press Run check again."); return; }
+      if (!r.ok || !d.ok) { setStatus(esc(errText(d.error, r.status))); return; }
       render(d);
       isExample = false;
     } catch (e) {
-      setStatus("Could not reach the checker. Make sure the NeuroSleep server is running, then press Run check again.");
+      setStatus("The checker is not responding. Wait a minute, then press Run check again, or reload the page.");
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
     }
@@ -312,7 +331,7 @@
 
   (async function init() {
     try { await getToken(); setStatus('Ready. Press <strong>Run check</strong> in step 1 to see your first result.'); isExample = true; await runSleep(); isExample = false; }
-    catch (e) { setStatus("Could not start a demo session. Make sure the NeuroSleep server is running, then reload this page."); }
+    catch (e) { setStatus("The checker is not responding. Wait a minute, then reload this page."); }
   })();
 
   (function () {

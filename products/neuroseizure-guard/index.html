@@ -125,8 +125,8 @@
 <main id="main">
   <section class="hero" aria-labelledby="title">
     <span class="tag">Prototype · not for patient use</span>
-    <h1 id="title">Check an implant design against seizure and stroke-rehab safety limits</h1>
-    <p class="lead">For device engineers. Check a <span data-plain="brain implant that stops seizures" data-tech="responsive neurostimulation (RNS) implant">brain implant that stops seizures</span>, a <span data-plain="nerve stimulator for stroke rehab" data-tech="paired VNS (vagus nerve stimulation) system">nerve stimulator for stroke rehab</span>, or both. Enter a timing and get a plain pass or block in seconds.</p>
+    <h1 id="title">Check an implant design against our model's seizure and stroke-rehab limits</h1>
+    <p class="lead">For device engineers. Check a <span data-plain="brain implant that stops seizures" data-tech="responsive neurostimulation (RNS) implant">brain implant that stops seizures</span>, a <span data-plain="nerve stimulator for stroke rehab" data-tech="paired VNS (vagus nerve stimulation) system">nerve stimulator for stroke rehab</span> used with a powered hand brace, or both. Enter a timing and get a plain pass or block in seconds.</p>
     <p><strong>If you are a patient, carer or nurse, this tool does not check a real person's device. Ask the care team.</strong></p>
     <p class="muted">This is an early test version made by our team. The checks run on typed-in numbers only. No device, patient or clinic data is involved.</p>
     <p class="muted">All pilot users share one demo workspace. Do not enter real device names.</p>
@@ -160,13 +160,13 @@
         </div>
         <div class="field" id="lat-field">
           <label for="lat"><span class="num-lat">2.</span> Seizure detection time</label>
-          <p class="hint" id="lat-hint">Seizure test. Time from a seizure starting to the device noticing it. Enter 1 to 1000 ms. Safe limit: 100 ms or less.</p>
+          <p class="hint" id="lat-hint">Seizure test. Time from a seizure starting to the device noticing it. Enter 1 to 1000 ms. Limit used: 100 ms or less.</p>
           <div class="unit-row"><input id="lat" name="detection_latency_ms" type="number" inputmode="decimal" min="1" max="1000" step="any" value="62" aria-describedby="lat-hint lat-err" /><span aria-hidden="true">ms</span></div>
           <p class="err" id="lat-err" role="alert"></p>
         </div>
         <div class="field" id="pair-field">
-          <label for="pair"><span class="num-pair">3.</span> Pulse-to-movement timing</label>
-          <p class="hint" id="pair-hint">Stroke-rehab test. Gap between a <span data-plain="vagus nerve pulse (a neck nerve)" data-tech="VNS pulse (vagus nerve stimulation, a neck nerve)">vagus nerve pulse (a neck nerve)</span> and the patient's arm movement. Enter 1 to 2000 ms. Safe limit: 500 ms or less.</p>
+          <label for="pair"><span class="num-pair">3.</span> Movement-to-pulse timing</label>
+          <p class="hint" id="pair-hint">Stroke-rehab test. Time from the start of the arm movement to the <span data-plain="vagus nerve pulse (a neck nerve)" data-tech="VNS pulse (vagus nerve stimulation, a neck nerve)">vagus nerve pulse (a neck nerve)</span>. Enter 1 to 2000 ms. Limit used: 500 ms or less.</p>
           <div class="unit-row"><input id="pair" name="vns_movement_pairing_ms" type="number" inputmode="decimal" min="1" max="2000" step="any" value="240" aria-describedby="pair-hint pair-err" /><span aria-hidden="true">ms</span></div>
           <p class="err" id="pair-err" role="alert"></p>
         </div>
@@ -196,9 +196,9 @@
       <tbody>
         <tr><td><strong>Seizure test.</strong> Detection time</td><td>100 ms or less</td><td>You choose</td></tr>
         <tr><td><span data-plain="Seizures caught" data-tech="Sensitivity (share of seizures caught)">Seizures caught</span></td><td>92% or more</td><td>95.4%, fixed example value</td></tr>
-        <tr><td>Unneeded shocks per day</td><td>2 or fewer</td><td>0.8, fixed example value</td></tr>
+        <tr><td>Unneeded stimulations per day</td><td>2 or fewer</td><td>0.8, fixed example value</td></tr>
         <tr><td>Battery life</td><td>8 years or more</td><td>Worked out from fixed battery values</td></tr>
-        <tr><td><strong>Stroke-rehab test.</strong> Pulse-to-movement timing</td><td>500 ms or less</td><td>You choose</td></tr>
+        <tr><td><strong>Stroke-rehab test.</strong> Movement-to-pulse timing</td><td>500 ms or less</td><td>You choose</td></tr>
         <tr><td>Grip force of the hand brace</td><td>25 <span data-plain="N (N is newtons, a unit of force)" data-tech="N">N (N is newtons, a unit of force)</span> or less</td><td>16 N, fixed example value</td></tr>
         <tr><td>Movements per session</td><td>150 or more</td><td>320, fixed example value</td></tr>
         <tr><td>Expected arm-score gain (<span data-plain="arm movement score" data-tech="FMA-UE, Fugl-Meyer arm score">arm movement score</span>)</td><td>5 points or more (<span data-plain="smallest gain a patient notices" data-tech="MCID, minimal clinically important difference">smallest gain a patient notices</span>)</td><td>6.4, fixed example value</td></tr>
@@ -236,8 +236,8 @@
     <h2 id="notice-title">Important: this is a model, not a medical test</h2>
     <p>Every result here comes from a computer model fed with typed-in numbers. It is not a clinical test.</p>
     <p>A qualified doctor must review any real design. This product has no FDA (US Food and Drug Administration) or other regulator approval.</p>
+    <p>This page says plainly what is built, what is only planned, and what is not known yet (our Truth-in-Evidence Charter).</p>
   </section>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
 </main>
 
 <script>
@@ -298,7 +298,7 @@
       if (lat === null) ok = false; else out.detection_latency_ms = lat;
     }
     if (wantStroke(m)) {
-      var pair = readNumber($("pair"), $("pair-err"), 1, 2000, "pulse-to-movement timing");
+      var pair = readNumber($("pair"), $("pair-err"), 1, 2000, "movement-to-pulse timing");
       if (pair === null) ok = false; else out.vns_movement_pairing_ms = pair;
     }
     if (!ok) {
@@ -310,11 +310,11 @@
   }
 
   var PLAIN = {
-    DETECTION_TOO_SLOW: "The device notices seizures too late. It must react within 100 ms to have a good chance of stopping one.",
+    DETECTION_TOO_SLOW: "The device notices seizures too late. Our model's limit is 100 ms.",
     SENSITIVITY_LOW: "The device misses too many seizures. It must catch at least 92 in every 100.",
-    FALSE_STIM_EXCESSIVE: "The device shocks too often when there is no seizure. That is uncomfortable and drains the battery.",
+    FALSE_STIM_EXCESSIVE: "The device stimulates too often when there is no seizure. That is uncomfortable and drains the battery.",
     BATTERY_LIFE_SHORT: "The battery would run out in under 8 years. That means extra surgery to replace it.",
-    PLASTICITY_WINDOW_MISS: "The nerve pulse comes too long after the movement. The brain links the two only if the gap is 500 ms or less.",
+    PLASTICITY_WINDOW_MISS: "The time from the start of the arm movement to the nerve pulse is too long. Our model's limit for the gap is 500 ms.",
     EXOSKELETON_PINCH_HAZARD: "The hand brace can squeeze too hard. Above 25 N it could hurt a stiff hand.",
     LOW_DOSAGE: "Too few movements per session to help recovery. Aim for at least 150.",
     BELOW_MCID: 'The expected gain in arm movement is too small to matter to a patient (<span data-plain="below the smallest gain a patient notices" data-tech="below the MCID, minimal clinically important difference">below the smallest gain a patient notices</span>).',
@@ -322,7 +322,7 @@
   };
   var NEXT = {
     DETECTION_TOO_SLOW: "Try a faster detection method, then enter the new time and run the check again.",
-    PLASTICITY_WINDOW_MISS: "Trigger the nerve pulse closer to the start of the movement, then run the check again."
+    PLASTICITY_WINDOW_MISS: "Shorten the time from the start of the arm movement to the nerve pulse, then run the check again."
   };
 
   function row(label, limit, value, ok, example) {
@@ -346,13 +346,14 @@
     var sPass = rv.length === 0 && rns.passed !== false, rPass = pv.length === 0 && pl.passed !== false;
     var allPass = (!doS || sPass) && (!doR || rPass);
     var what = m === "both" ? "both tests" : (m === "seizure" ? "the seizure test" : "the stroke-rehab test");
+    var whereBad = m !== "both" ? "in " + what : (!sPass && !rPass ? "across the two tests" : (!sPass ? "in the seizure test" : "in the stroke-rehab test"));
     var h = "";
     if (allPass) {
       h += '<p class="verdict pass">&#10003; Passed. "' + esc(input.device_name) + '" is within every limit of ' + what + ' in this model.</p>';
-      h += "<p><strong>What this means:</strong> the timing you entered is inside the safe limit. The fixed example values in the tables below also pass. They are not measured.</p>";
+      h += "<p><strong>What this means:</strong> the timing you entered is inside the limit used here. The fixed example values in the tables below also pass. They are not measured.</p>";
       h += "<p><strong>What to do next:</strong> this is a model result only. Test the real hardware on a bench, then ask a qualified doctor to review it.</p>";
     } else {
-      h += '<p class="verdict block">&#10007; Blocked. "' + esc(input.device_name) + '" breaks ' + vio.length + (vio.length === 1 ? " limit" : " limits") + " in " + what + ".</p>";
+      h += '<p class="verdict block">&#10007; Blocked. "' + esc(input.device_name) + '" breaks ' + vio.length + (vio.length === 1 ? " limit" : " limits") + " " + whereBad + ".</p>";
       h += "<p><strong>What this means:</strong></p><ul>";
       codes.forEach(function (c, i) { h += "<li>" + (PLAIN[c] || esc(vio[i])) + "</li>"; });
       h += "</ul><p><strong>What to do next:</strong> ";
@@ -365,20 +366,20 @@
       h += '<div class="result-block"><h3>Seizure test</h3>' + testLine("Seizure test", sPass, rv.length) + head;
       h += row("Detection time", "100 ms or less", esc(rns.detection_latency_ms) + " ms <span class=\"ex\">your value</span>", !has("DETECTION_TOO_SLOW"));
       h += row('<span data-plain="Seizures caught" data-tech="Sensitivity (share of seizures caught)">Seizures caught</span>', "92% or more", esc(rns.seizure_sensitivity_pct) + "%", !has("SENSITIVITY_LOW"), true);
-      h += row("Unneeded shocks a day", "2 or fewer", esc(rns.false_stim_per_day), !has("FALSE_STIM_EXCESSIVE"), true);
+      h += row("Unneeded stimulations a day", "2 or fewer", esc(rns.false_stim_per_day), !has("FALSE_STIM_EXCESSIVE"), true);
       h += row("Battery life", "8 years or more", esc(rns.projected_battery_longevity_years) + " years", !has("BATTERY_LIFE_SHORT"), true);
       h += "</tbody></table></div></div>";
     }
     if (doR) {
       h += '<div class="result-block"><h3>Stroke-rehab test</h3>' + testLine("Stroke-rehab test", rPass, pv.length) + head;
-      h += row("Pulse-to-movement timing", "500 ms or less", esc(pl.vns_movement_pairing_ms) + " ms <span class=\"ex\">your value</span>", !has("PLASTICITY_WINDOW_MISS"));
+      h += row("Movement-to-pulse timing", "500 ms or less", esc(pl.vns_movement_pairing_ms) + " ms <span class=\"ex\">your value</span>", !has("PLASTICITY_WINDOW_MISS"));
       h += row("Hand brace grip force", '25 <span data-plain="N (newtons)" data-tech="N">N (newtons)</span> or less', esc(pl.exoskeleton_max_force_n) + " N", !has("EXOSKELETON_PINCH_HAZARD"), true);
       h += row("Movements per session", "150 or more", esc(pl.rehab_repetitions_per_session), !has("LOW_DOSAGE"), true);
       h += row('Expected <span data-plain="arm-score gain" data-tech="FMA-UE gain (Fugl-Meyer arm score)">arm-score gain</span>', "5 points or more", esc(pl.projected_fma_ue_gain_pts) + " points", !has("BELOW_MCID"), true);
-      h += row("Emergency hand release", "300 ms or less", "150 ms, fixed <span class=\"ex\">example value, not shown by the server yet</span>", !has("SLOW_RELEASE"));
+      h += row("Emergency hand release", "300 ms or less", "150 ms, fixed <span class=\"ex\">example value</span>", !has("SLOW_RELEASE"));
       h += "</tbody></table></div></div>";
     }
-    h += '<p><strong>Saved record.</strong> This run was saved in the shared demo workspace. Its <span data-plain="fingerprint" data-tech="SHA-256 hash (fingerprint)">fingerprint</span> (a code that changes if the record is edited) is:<br><code>' + esc(d.receipt_sha256 || "not returned") + "</code></p>";
+    h += '<p><strong>Saved record.</strong> This run was saved in the shared demo workspace. ' + (m === "both" ? "" : (m === "seizure" ? "The saved record also holds the stroke-rehab test, run with its example timing of 240 ms. " : "The saved record also holds the seizure test, run with its example timing of 62 ms. ")) + 'Its <span data-plain="fingerprint" data-tech="SHA-256 hash (fingerprint)">fingerprint</span> (a code that will no longer match if anyone edits the record) is:<br><code>' + esc(d.receipt_sha256 || "not returned") + "</code></p>";
     h += '<p class="notbuilt">Viewing past runs: not built yet</p>';
     h += "<details><summary>Show the raw data (for developers)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("resultBody").innerHTML = h;

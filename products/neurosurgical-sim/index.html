@@ -135,19 +135,19 @@
 <main>
   <div class="hero">
     <span class="tag">Prototype · not a medical device</span>
-    <h1>Check a brain-implant surgery plan before a cadaver practice lab</h1>
-    <p class="lede">For neurosurgery research teams who use a robot to place brain implants. Type in your numbers and see which of five safety limits they meet.</p>
+    <h1>Check a brain-implant surgery plan before a formal cadaver lab</h1>
+    <p class="lede">For neurosurgery research teams who use a robot to place brain implants. Use it after early cadaver practice and before a formal cadaver lab. You type 2 names and 6 numbers. 5 of the numbers are checked against limits. The result also uses 6 fixed example values you cannot change yet (shown in grey). All 11 limits are working guesses, not safety standards.</p>
     <p class="muted sans" style="font-size:15px;margin:0;">This is an untested studio prototype. It only compares numbers you type against fixed limits. It does not measure anything.</p>
   </div>
 
   <div class="layout">
     <form class="card no-print" id="task" novalidate aria-labelledby="taskTitle">
       <h2 id="taskTitle">Run the rehearsal check</h2>
-      <p class="muted sans" style="font-size:15px;margin:0 0 6px;">An example plan is filled in, and its result is shown under <strong>Result</strong>. Change the numbers to match yours and press <strong>Run the check</strong>.</p>
+      <p class="muted sans" style="font-size:15px;margin:0 0 6px;">An example plan is filled in, and its result is shown under <strong>Result</strong>. Change the numbers to match yours and press <strong>Run the check</strong>. Here, a rehearsal means bench tests and early practice on donated human heads (cadavers). The check helps you decide whether to book a formal cadaver lab.</p>
 
       <fieldset>
         <legend><span class="num" aria-hidden="true">1</span>Name the robot and implant</legend>
-        <p class="step-note muted sans">Names are only labels. They are saved on the server with each check you run. The filled-in names are made up.</p>
+        <p class="step-note muted sans">Names are only labels. They are saved on the server with each check you run. Who can see saved checks and how long they are kept is not settled yet. Saved checks cannot be deleted from the server yet. Use made-up names if you prefer. The filled-in names are made up.</p>
         <div class="fields">
           <div class="field">
             <label for="rob">Surgical robot name <span class="hint">Filled in: an example name, not a real device.</span></label>
@@ -160,7 +160,7 @@
             <span class="err" id="dev-err"></span>
           </div>
           <div class="field">
-            <label for="thr">Threads to insert <span class="hint">Thin wire leads the robot places. Whole number, 1 to 1024.</span></label>
+            <label for="thr">Threads to insert <span class="hint">Thin wire leads the robot places. Whole number, 1 to 1024. Saved as a label only. Not checked against a limit.</span></label>
             <div class="inwrap"><input id="thr" name="threads_planned" type="number" inputmode="numeric" min="1" max="1024" step="1" value="64" aria-describedby="thr-err" /><span class="unit">threads</span></div>
             <span class="err" id="thr-err"></span>
           </div>
@@ -185,8 +185,8 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="num" aria-hidden="true">3</span>Enter cadaver practice results</legend>
-        <p class="step-note muted sans">From practice surgeries on donated human heads (cadavers).</p>
+        <legend><span class="num" aria-hidden="true">3</span>Enter early practice results</legend>
+        <p class="step-note muted sans">From your earlier practice surgeries on donated human heads (cadavers), before the formal lab.</p>
         <div class="fields">
           <div class="field">
             <label for="surg">Surgeons who practised <span class="hint">Different surgeons, each working alone. Limit: 3 or more.</span></label>
@@ -254,12 +254,12 @@
   <div class="boundary sans">
     <strong>What this prototype does not do</strong>
     <ul>
-      <li>It has no FDA clearance or approval. It is not for use on patients.</li>
-      <li>It does not replace real cadaver labs, surgeon sign-off or the safety files the FDA asks for before a first human study.</li>
+      <li>It has no FDA (US Food and Drug Administration) clearance or approval. It is not for use on patients.</li>
+      <li>It does not replace formal cadaver labs, surgeon sign-off or the safety files the FDA asks for before a first human study.</li>
       <li>The limits are the studio's working guesses. They have not been checked by surgeons or regulators.</li>
     </ul>
   </div>
-<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+<p class="sans" style="font-size:15px;">This page tries to say plainly what is built, what is only planned, and what is not known yet. We call this rule our Truth-in-Evidence Charter. It is a promise, not an outside standard.</p>
 </main>
 
 <script>
@@ -269,7 +269,7 @@
   var FIELDS = ["rob", "dev", "thr", "rmse", "vessel", "surg", "mins", "prot"];
   var EXAMPLE = { rob: "NeuroForge-MicroThread-R3", dev: "SpikeLink-1024", thr: "64", rmse: "0.28", vessel: "0.42", surg: "4", mins: "64", prot: "0.85" };
   var FAILING = { rob: "NeuroForge-MicroThread-R3", dev: "SpikeLink-1024", thr: "64", rmse: "0.62", vessel: "0.18", surg: "2", mins: "104", prot: "1.9" };
-  // Values the server uses for the five checks you cannot enter here.
+  // Values the server uses for the six checks you cannot enter here.
   var FIXED = { pulsatility_tracking_latency_ms: 6.5, pial_dimpling_depth_mm: 0.22, emergency_retraction_ms: 24.0,
     dural_or_vascular_tears: 0, mean_explant_minutes: 28.0, explant_lead_fragmentation_events: 0 };
 
@@ -352,7 +352,7 @@
   }
   function fixedRow(what, explain, value, limit) {
     return "<tr class=\"fixed\"><td data-label=\"Check\">" + esc(what) + "<span class=\"fixed-note\">" + esc(explain) + "</span></td><td data-label=\"Value used\">" +
-      esc(value) + "</td><td data-label=\"Limit\">" + esc(limit) + "</td><td data-label=\"Result\" class=\"res\">Not checked: fixed example value, not yours</td></tr>";
+      esc(value) + "</td><td data-label=\"Limit\">" + esc(limit) + "</td><td data-label=\"Result\" class=\"res\">Fixed example value, not yours. Counts toward the result.</td></tr>";
   }
 
   // Plain display names for the verifier's internal verdict codes.
@@ -362,10 +362,34 @@
     SURGICAL_REHEARSAL_HOLD: "SOME_VALUES_OUTSIDE_PROTOTYPE_LIMITS",
     SURGICAL_ROBOT_INTERLOCK_HOLD: "SOME_VALUES_OUTSIDE_PROTOTYPE_LIMITS"
   };
+  // Plain display wording for the checker's internal limit messages, keyed by message code.
+  var MESSAGES = {
+    REG_RMSE_HIGH: "Position error is above the 0.50 mm limit.",
+    VESSEL_CLEARANCE_UNSAFE: "Gap to nearest blood vessel is below the 0.25 mm limit.",
+    PULSATILITY_LAG_HIGH: "Tracking delay is above the 12 ms limit.",
+    PIAL_DIMPLING_EXCESSIVE: "Tissue dent depth is above the 0.40 mm limit.",
+    E_STOP_RETRACT_SLOW: "Emergency pull-back time is above the 50 ms limit.",
+    SURGEON_COHORT_SMALL: "Fewer than 3 surgeons practised.",
+    DURAL_VASCULAR_INJURY: "There were tissue tears. The limit is 0.",
+    IMPLANT_TIME_EXCESSIVE: "Average time to implant is above the 90 minute limit.",
+    EXPLANT_SAFETY_FAIL: "Removal time or lead breaks are above their limits.",
+    SCALP_EROSION_RISK: "Height above the skull is above the 1.5 mm limit."
+  };
+  var EVIDENCE = "Typed numbers compared with fixed prototype limits. Nothing was measured or tested. Real lab reports signed by surgeons are still needed.";
   function forDisplay(data) {
     var copy = JSON.parse(JSON.stringify(data));
     ["robotic_nav", "cadaver_rehearsal"].forEach(function (k) {
-      if (copy[k] && VERDICTS[copy[k].verdict]) copy[k].verdict = VERDICTS[copy[k].verdict];
+      var part = copy[k];
+      if (!part) return;
+      if (VERDICTS[part.verdict]) part.verdict = VERDICTS[part.verdict];
+      if (Array.isArray(part.violations)) part.violations = part.violations.map(function (v) {
+        var code = String(v).split(":")[0];
+        return MESSAGES[code] || "A value is outside its prototype limit.";
+      });
+      if (part.truth_in_evidence) part.truth_in_evidence = EVIDENCE;
+      Object.keys(part).forEach(function (key) {
+        if (/_audit_sha256$/.test(key)) { part.fingerprint_sha256 = part[key]; delete part[key]; }
+      });
     });
     return copy;
   }
@@ -380,7 +404,7 @@
       { what: "Gap to nearest blood vessel", v: rk.pial_vessel_clearance_mm, u: " mm", limit: "0.25 mm or more", ok: rk.pial_vessel_clearance_mm >= 0.25,
         fix: "Blood vessel gap: you could look at moving entry points away from surface vessels." },
       { what: "Surgeons who practised", v: cm.independent_surgeons_n, u: "", limit: "3 or more", ok: cm.independent_surgeons_n >= 3,
-        fix: "Surgeons: you might plan more cadaver sessions with other surgeons." },
+        fix: "Surgeons: you might plan more early practice sessions with other surgeons." },
       { what: "Average time to implant", v: cm.mean_implant_minutes, u: " min", limit: "90 min or less", ok: cm.mean_implant_minutes <= 90,
         fix: "Time: you could find the slow steps and practise those on a head model first." },
       { what: "Height above the skull", v: cm.skull_protrusion_mm, u: " mm", limit: "1.5 mm or less", ok: cm.skull_protrusion_mm <= 1.5,
@@ -390,10 +414,11 @@
     var ready = !!data.surgical_ready;
     var title, text;
     if (ready) {
-      title = "All 5 numbers you entered are within this prototype's limits. This is not a safety approval.";
-      text = "The limits are working guesses. Your team and surgeons decide on any next step, such as a real cadaver lab.";
+      title = opts.example ? "All 5 example numbers are within this prototype's limits. This is not a safety approval."
+        : "All 5 numbers you entered are within this prototype's limits. This is not a safety approval.";
+      text = "The 6 fixed example values are within their limits too. The limits are working guesses. Your team and surgeons decide on any next step, such as booking a formal cadaver lab.";
     } else if (bad.length) {
-      title = "On hold: " + bad.length + " of " + checks.length + " numbers you entered are outside the limits";
+      title = "On hold: " + bad.length + " of " + checks.length + (opts.example ? " example numbers are" : " numbers you entered are") + " outside the limits";
       text = "See the ideas below, change your numbers if needed, then run the check again.";
     } else {
       title = "On hold: a fixed example value is outside its limit";
@@ -414,20 +439,21 @@
     html += fixedRow("Emergency pull-back time", "How fast the needle can be pulled out in an emergency.", val(rf.emergency_retraction_ms, " ms"), "50 ms or less");
     html += fixedRow("Tissue tears", "Tears in the brain covering or blood vessels during practice.", val(cf.dural_or_vascular_tears, ""), "0");
     html += fixedRow("Removal time", "Average time to take the implant out again.", val(cf.mean_explant_minutes, " min"), "45 min or less");
+    html += fixedRow("Lead breaks during removal", "Times a wire from the implant broke while it was taken out.", val(cf.explant_lead_fragmentation_events, ""), "0");
     html += "</tbody></table>";
     html += '<div class="next sans"><h3>What to do next</h3>';
     if (bad.length) {
       html += "<p style=\"margin:4px 0 0;\">Ideas to discuss with your surgical and engineering team:</p><ul>";
       bad.forEach(function (c) { html += "<li>" + esc(c.fix) + "</li>"; });
     } else {
-      html += "<ul><li>You could print this result for your team's cadaver lab planning meeting.</li><li>Each surgeon still needs to sign their own lab report. This tool cannot do that.</li>";
+      html += "<ul><li>You could print this result for your team's meeting on whether to book a formal cadaver lab.</li><li>Each surgeon still needs to sign their own lab report. This tool cannot do that.</li>";
     }
     html += "</ul></div>";
     if (!opts.example) {
       html += '<p class="sans" style="font-size:14px;">Saved on the server as record <code>' + esc(data.project_id || "not known") + '</code>. Viewing past checks from the server is not built yet. This browser keeps a list below.</p>';
-      html += '<p class="sans" style="font-size:14px;">Check code: <code>' + esc(String(data.receipt_sha256 || "not known").slice(0, 16)) + '…</code>. Keep this code if you need to show later that this result was not changed.</p>';
+      html += '<p class="sans" style="font-size:14px;">Check code: <code>' + esc(String(data.receipt_sha256 || "not known").slice(0, 16)) + '…</code>. It is a fingerprint of this saved result. Checking a code is not built yet.</p>';
     }
-    html += '<details class="no-print"><summary>Show the raw result (for developers)</summary><p style="font-size:14px;margin:4px 0;">Verdict codes are shown with plain display names.</p><pre>' + esc(JSON.stringify(forDisplay(data), null, 2)) + "</pre></details>";
+    html += '<details class="no-print"><summary>Show the full result data (for developers)</summary><p style="font-size:14px;margin:4px 0;">Verdict codes, limit messages and evidence notes are rewritten in plain words below. The checker\'s own wording overstated what was tested. Nothing here was measured.</p><pre>' + esc(JSON.stringify(forDisplay(data), null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     var d = new Date();
     $("printHead").innerHTML = "<p><strong>Prototype, not a safety approval.</strong></p><p>Printed " + esc(d.toLocaleString()) + ". Record: " +
@@ -482,7 +508,7 @@
     list.forEach(function (p) {
       html += "<li><strong>" + esc(p.outcome) + "</strong><br>" + esc(p.when) + " · " + esc(p.rob) + " / " + esc(p.dev) + " · record <code>" + esc(p.id) + "</code></li>";
     });
-    html += '</ul><div class="actions"><button type="button" class="btn" id="clearPast">Clear this list</button></div>';
+    html += '</ul><div class="actions"><button type="button" class="btn" id="clearPast">Clear this browser&rsquo;s list</button></div><p class="sans" style="font-size:15px;">This does not remove the copies saved on the server.</p>';
     el.innerHTML = html;
     $("clearPast").addEventListener("click", function () { savePast([]); renderPast(); $("pastTitle").focus(); });
   }

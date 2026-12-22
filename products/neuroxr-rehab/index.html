@@ -16,6 +16,7 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
     a { color: var(--ink); text-underline-offset: 3px; }
+    .proto a { display: inline-flex; align-items: center; min-height: 44px; }
     :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
     .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); padding: 10px 14px; z-index: 50; }
     .skip:focus { left: 8px; top: 8px; }
@@ -34,6 +35,7 @@
     .muted { color: var(--muted); }
     .lede-small { font-size: 15px; margin: 0 0 10px; max-width: 760px; color: var(--muted); }
     .where { display: block; color: var(--muted); font-size: 14px; margin: 4px 0 0; font-style: italic; }
+    .half-note { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--ink); background: rgba(58,46,38,.05); }
     .caution { margin-top: 4px; font-size: 15px; border-left: 3px solid var(--ink); padding-left: 8px; }
     h3.sub { font-size: 16px; margin: 14px 0 0; padding-top: 6px; }
     .summary-line { margin: 4px 0 0; }
@@ -103,7 +105,7 @@
       <h1>Check an AR speech headset and VR rehab setup against simple rules</h1>
       <p class="lede">For teams building brain-signal speech boards in AR glasses, and clinics planning VR rehab. Enter a few numbers and see which rules pass.</p>
       <p class="lede-small">AR = see-through smart glasses. VR = a headset that fills your view. FES = small electric pulses that move muscles.</p>
-      <p class="proto"><strong>Prototype.</strong> This is an untested studio idea. The rules are rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a href="#pilot">Who this is for and how to give feedback</a>.</p>
+      <p class="proto"><strong>Prototype.</strong> This is an early, untested idea. The rules are rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a href="#pilot">Who this is for and how to give feedback</a>.</p>
     </header>
 
     <div class="layout">
@@ -114,6 +116,8 @@
           <li>Change any of the four numbers, or keep the example.</li>
           <li>Press <strong>Run the check</strong>. Results show on the right (below on a phone).</li>
         </ol>
+
+        <p class="half-note"><strong>Only know one half?</strong> Keep the example numbers in the other half and ignore those results.</p>
 
         <form id="form" novalidate>
           <div class="field">
@@ -127,7 +131,7 @@
             <legend>AR speech board (talking by looking at letters)</legend>
             <div class="field">
               <label for="hz">Flicker rate of the on-screen letters</label>
-              <span class="hint" id="hz-hint">Letters blink at a set rate, and the brain signal follows it. Rates of 14 to 26 Hz (blinks per second) can trigger seizures in some people. This screen fixes flicker depth at 22%, below the 30% the rule checks. So a risky rate still shows as within limit here. Allowed: 1 to 100.</span>
+              <span class="hint" id="hz-hint">Letters blink at a set rate, and the brain signal follows it. Rates of 14 to 26 Hz (blinks per second) can trigger seizures in some people. This screen cannot test flicker safety yet, so avoid 14 to 26 Hz whatever the result says. Allowed: 1 to 100.</span>
               <div class="inrow"><input id="hz" type="number" inputmode="decimal" step="0.5" min="1" max="100" value="34" aria-describedby="hz-hint hz-err" /><span class="unit">Hz</span></div>
               <span class="where">Where do I find this number? In the speech board software settings, often called "stimulus frequency" or "SSVEP frequency".</span>
               <p class="err" id="hz-err" aria-live="polite"></p>
@@ -171,7 +175,7 @@
         <h2 id="res-h" tabindex="-1">Your result</h2>
         <p class="summary-line" id="summary" aria-live="polite" role="status"></p>
         <div id="result">
-          <p class="status" id="status">No result yet. Press <strong>Run the check</strong> to see one. It takes a second or two.</p>
+          <p class="status" id="status">No result yet. Press <strong>Run the check</strong> to see one. </p>
         </div>
       </section>
     </div>
@@ -182,7 +186,7 @@
       <table>
         <thead><tr><th scope="col">Value</th><th scope="col">Example used</th><th scope="col">Rule</th></tr></thead>
         <tbody>
-          <tr><td>Flicker depth (how strongly letters blink)</td><td>22%</td><td>Flicker only fails above 30% depth. So at 22%, the flicker rule passes at any rate on this screen, even in the risky 14 to 26 Hz range.</td></tr>
+          <tr><td>Flicker depth (how strongly letters blink)</td><td>22%</td><td>Flicker only fails above 30% depth. So at 22%, the rule cannot fail here. A rate of 14 to 26 Hz is marked as a risky rate instead.</td></tr>
           <tr><td>Eye-tracking plus brain-signal delay</td><td>85 ms</td><td>Must be 120 ms or less</td></tr>
           <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td rowspan="2">Device profit margin must be 60% or more</td></tr>
           <tr><td>Cost to build one device</td><td>$1,950</td></tr>
@@ -192,13 +196,13 @@
     </section>
 
     <section aria-labelledby="plans-h">
-      <h2 id="plans-h">Planned plans</h2>
+      <h2 id="plans-h">Plans (not on sale yet)</h2>
       <p class="muted">Example prices, not live. Nobody can buy this yet.</p>
       <div class="plans">
         <div class="plan">
           <h3>XR Rehab Pro (planned)</h3>
           <p class="price">$699 a month <span class="muted" style="font-size:14px;font-weight:400">example price, not live</span></p>
-          <ul><li>Up to 10 users</li><li>The check on this page</li><li>Saved results with a receipt code</li></ul>
+          <ul><li>Up to 10 users</li><li>The check on this page</li><li>Saved results with a result code</li></ul>
         </div>
         <div class="plan">
           <h3>Spatial Enterprise (planned)</h3>
@@ -214,11 +218,12 @@
       <h3>Who this is for</h3>
       <p>Teams designing AR speech boards that read brain signals, and clinic staff planning VR rehab sessions. You do not need to be technical.</p>
       <h3>What a pilot involves</h3>
-      <p>You try the check with your own numbers and tell us what was unclear. It takes about ten minutes. No patient data is needed. Please do not enter patient names.</p>
+      <p>You try the check with your own numbers and tell us what was unclear. It takes about ten minutes (our estimate). No patient data is needed. Please do not enter patient names.</p>
       <h3>How to give feedback</h3>
       <p class="notbuilt">"Tell us what confused you" form: not built yet. For now, tell the person who invited you to the pilot.</p>
       <h3>Your saved results</h3>
       <p>Each check is saved with a result code. Results from everyone on this demo are stored together in one shared demo account.</p>
+      <p>We save the device name, the four numbers you enter and the result. This page does not show them to other pilot users. The demo team can see them, and so can anyone with technical access to the demo account. So do not enter anything private.</p>
       <ul>
         <li>Your past checks: not built yet.</li>
         <li>Delete my results: not built yet.</li>
@@ -235,7 +240,7 @@
         </ul>
       </div>
     </section>
-  <p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+  <p class="muted" style="font-size:14px">Writing rules for this page: Truth-in-Evidence Charter.</p>
 </main>
 
   <script>
@@ -296,7 +301,8 @@
 
     function ruleRow(title, value, limit, failMsgs, caution) {
       var failed = failMsgs.length > 0, info = failed ? CODES[failMsgs[0].code] : null;
-      return '<li><span class="mark ' + (failed ? "over" : "") + '">' + (failed ? "&#10007; Over limit" : "&#10003; Within limit") + "</span> <strong>" + esc(title) + "</strong>" +
+      var mark = failed ? "&#10007; Over limit" : caution ? "! Risky rate (not tested here)" : title === "Flicker rate" ? "&#10003; Outside the 14 to 26 Hz range (not tested for safety)" : "&#10003; Within limit";
+      return '<li><span class="mark ' + (failed || caution ? "over" : "") + '">' + mark + "</span> <strong>" + esc(title) + "</strong>" +
         '<div class="rule-meta">Your value: ' + esc(value) + ". Limit: " + esc(limit) + ".</div>" +
         (failed ? '<div class="next">' + esc(info.plain) + " <strong>Next:</strong> " + esc(info.next) + "</div>" : "") +
         (!failed && caution ? '<div class="caution"><strong>Careful:</strong> ' + esc(caution) + "</div>" : "") + "</li>";
@@ -310,18 +316,26 @@
       var nFixed = all.filter(function (x) { return FIXED.indexOf(x.code) >= 0; }).length;
       var n = all.length - nFixed;
       var hzv = Number(xr.ssvep_flicker_hz), risky = hzv >= 14 && hzv <= 26;
-      var flickerNote = risky ? "In the risky 14 to 26 Hz range. It passes here only because flicker depth is fixed at " + xr.flicker_modulation_pct + "%. Do not treat this rate as safe." : "";
+      var flickerNote = risky ? "This rate is in the 14 to 26 Hz seizure-risk range. This screen cannot test flicker safety, so do not treat it as safe." : "";
+      var nAr = by("IEEE_1789_PHOTOSENSITIVE_RISK").length + by("AAC_THROUGHPUT_LOW").length;
+      var nVr = by("VR_CYBERSICKNESS_RISK").length + by("CLINIC_ROI_BOTTLENECK").length;
+      var halves = "AR speech board: " + nAr + " over. VR rehab clinic: " + nVr + " over.";
       var fixedLine = nFixed === 0 ? "The 3 fixed example rules also pass." : nFixed + " of the 3 fixed example rules " + (nFixed === 1 ? "is" : "are") + " over the limit.";
       var summary, head;
       if (n === 0 && nFixed === 0) {
-        summary = "Done: all 4 rules you can change pass. " + fixedLine;
-        head = '<div class="verdict"><strong>&#10003; ' + esc(summary) + '</strong><p>' + (risky ? "But your flicker rate is in the risky range. See the note below. " : "") + 'Next: test with real users, because these are only rough limits.</p></div>';
+        if (risky) {
+          summary = "Check your flicker rate (AR speech board): it is in the 14 to 26 Hz seizure-risk range. The other rules you can change pass. " + fixedLine;
+          head = '<div class="verdict"><strong>' + esc(summary) + '</strong><p>See the flicker note below. Next: test with real users, because these are only rough limits.</p></div>';
+        } else {
+          summary = "Done: all 4 rules you can change pass. " + fixedLine;
+          head = '<div class="verdict"><strong>&#10003; ' + esc(summary) + '</strong><p>Next: test with real users, because these are only rough limits.</p></div>';
+        }
       } else {
-        summary = "Not ready: " + n + " of the 4 rules you can change " + (n === 1 ? "is" : "are") + " over the limit. " + fixedLine;
+        summary = "Not ready: " + n + " of the 4 rules you can change " + (n === 1 ? "is" : "are") + " over the limit. " + halves + " " + (risky ? "Your flicker rate is also in the seizure-risk range. " : "") + fixedLine;
         head = '<div class="verdict is-block"><strong>' + esc(summary) + '</strong><p>Each failing rule below says what to change. Edit the numbers and run again.</p></div>';
       }
       var rows = [
-        ruleRow("Flicker rate", xr.ssvep_flicker_hz + " Hz at " + xr.flicker_modulation_pct + "% depth (depth is fixed)", "avoid 14 to 26 Hz above 30% depth", by("IEEE_1789_PHOTOSENSITIVE_RISK"), flickerNote),
+        ruleRow("Flicker rate", xr.ssvep_flicker_hz + " Hz at " + xr.flicker_modulation_pct + "% depth (depth is fixed)", "avoid 14 to 26 Hz (this screen cannot fail it, because depth is fixed at 22%)", by("IEEE_1789_PHOTOSENSITIVE_RISK"), flickerNote),
         ruleRow("Typing speed", xr.typing_speed_wpm + " words per minute", "12 or more", by("AAC_THROUGHPUT_LOW")),
         ruleRow("VR screen delay", vr.vr_motion_to_photon_ms + " ms", "20 ms or less", by("VR_CYBERSICKNESS_RISK")),
         ruleRow("Patients per therapist", vr.patients_per_therapist, "2 or more", by("CLINIC_ROI_BOTTLENECK"))
@@ -331,10 +345,9 @@
         ruleRow("Device profit margin", xr.dme_gross_margin_pct + "% (from guessed cost and payment)", "60% or more", by("DMEPOS_MARGIN_THIN")),
         ruleRow("Signal cleaning", vr.fes_artifact_rejection_db + " dB (how much noise is removed; higher is better)", "18 dB or more", by("FES_EEG_CONTAMINATION"))
       ].join("");
-      var clinic = vr.clinic_session_margin_pct != null ? '<p class="rule-meta">For context: the example clinic keeps ' + esc(vr.clinic_session_margin_pct) + "% of each session payment after costs. This uses example figures, not real clinic data.</p>" : "";
-      $("result").innerHTML = head + '<h3 class="sub">Rules you can change</h3><ul class="rules">' + rows + "</ul>" +
-        '<h3 class="sub">Fixed example values (you did not enter these)</h3><ul class="rules">' + fixedRows + "</ul>" + clinic +
-        '<p class="receipt"><strong>Saved to the shared demo account.</strong> Results from everyone on this demo are stored together. Viewing or deleting past checks is not built yet. Result code (a fingerprint so you can show it was not changed later): <code>' + esc(d.receipt_sha256 || "not returned") + "</code></p>" +
+        $("result").innerHTML = head + '<h3 class="sub">Rules you can change</h3><ul class="rules">' + rows + "</ul>" +
+        '<h3 class="sub">Fixed example values (you did not enter these)</h3><ul class="rules">' + fixedRows + "</ul>" +
+        '<p class="receipt"><strong>Saved to the shared demo account.</strong> Results from everyone on this demo are stored together. We saved the device name, your four numbers and the result. The demo team can see them, but this page does not show them to other pilot users. Viewing or deleting past checks is not built yet. Result code: <code>' + esc(d.receipt_sha256 || "not returned") + "</code>. Copy this if you want to mention this check when you give feedback.</p>" +
         '<details><summary>Technical data for developers</summary><p class="rule-meta">Code names in this data, such as IEEE_1789, do not mean the product meets IEEE 1789 or any other standard.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
       say(summary);
       $("res-h").focus();

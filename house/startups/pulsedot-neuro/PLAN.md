@@ -2,12 +2,13 @@
 
 This is our untested idea. PulseDot Neuro is a made-up working name. Nothing has been built or tested in people.
 We plan brain-device companies and raise money for our ideas, so we are not a neutral judge of this one.
+This is not available to anyone. If you are struggling now, talk to your own doctor or call your local crisis line.
 
 Every figure carries one evidence label:
 
 - **Public record**: from a public source, such as a published study or the public list of tests in people.
-- **Our calculation**: our own design targets and scores, from computer models or our own analysis. None has been checked on a real device.
-- **Teaching picture**: example figures for planning, such as prices and wait times. They are not sales or quotes.
+- **Our calculation**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
+- **Teaching picture**: example figures for planning, such as example prices (not live) and wait times. They are not sales or quotes.
 
 Sources used: our data files in `docs/atlas_data/`, plus the idea's notes and slide show (`docs/memos/pulsedot-neuro.html`,
 `docs/decks/pulsedot-neuro.html`). Anything they do not say is marked "not known yet".
@@ -19,9 +20,11 @@ A pea-sized brain implant, powered through the skull by a wearable cap, with no 
 ## 2. Who it is for, and the problem
 
 **The problem.** Today's brain stimulators run wires under the skin of the neck to a battery in the chest. Those wires
-can break or get infected. The battery needs repeat surgery to replace.
+can break or get infected (Fenoy and Simpson, Journal of Neurosurgery, 2014). Non-rechargeable batteries need surgery to replace every few years;
+rechargeable ones last longer but must be charged often.
 
-**Patients.** Our notes name people with severe depression as the first group. The exact patient group, and how they
+**Patients.** Our notes name people with severe depression that other treatments have not helped as the first group.
+Source: our idea file (visions/pulsedot-neuro.json) says "treatment-resistant depression". The exact patient group, and how they
 are chosen, is not known yet.
 
 **Clinicians.**
@@ -32,8 +35,8 @@ are chosen, is not known yet.
 **Buyers.** University neurosurgery centres, outpatient surgery centres (clinics where patients go home the same day),
 and networks of psychiatrists who use device treatments.
 
-**Why a buyer would care.** Less operating-room time, and no chest-battery wires that fracture. These are our claims
-from the plan. None has been measured.
+**Why a buyer would care.** Our plan aims for a 20-minute placement, which would save operating-room time. This has never been measured.
+There would also be no chest-battery wires to fracture. These are claims from our plan.
 
 ## 3. The product
 
@@ -43,7 +46,7 @@ from the plan. None has been measured.
   small electrical pulses to a chosen area on the brain's surface. It would have no battery and no wires into the brain.
 - **The wearable cap.** It would send power to the node through the skull, using a magnetic field. The node would turn that field
   into electricity with a magnetoelectric layer (a material that makes a voltage when a magnetic field squeezes it).
-  The cap would have built-in limits on how much heat the head absorbs.
+  The cap would have built-in limits on how much heat the head absorbs (planned, not built).
 - **Placement.** Our plan is a 20-minute outpatient procedure. This time is a goal from our plan, never measured.
 
 **Software (all planned, none built).**
@@ -80,7 +83,8 @@ with large text, a speaker and a stand. A phone app may come later. Buttons on t
 - One main action per screen, on one large button.
 - Plain words. A status is always written in words, never shown by colour alone.
 - Nothing on the home screens can change the therapy. Only the psychiatrist can, in the clinic.
-- If the cap, the tablet or the link fails, therapy stops safely. The node has no battery, so it goes quiet when power stops.
+- If the cap, the tablet or the link fails, therapy is designed to stop safely. The node has no battery, so it is designed to go quiet
+  when power stops. Neither is tested.
 - A failure screen says what happened, what the person should do, and who to call.
 - The patient is told openly what the clinic will see. Nothing is reported in secret.
 
@@ -91,6 +95,7 @@ with large text, a speaker and a stand. A phone app may come later. Buttons on t
 | 1. Welcome | the patient's first name, the clinic's name and phone number, and "Your nurse will help you set this up" | press "Start" |
 | 2. Put on the cap | a picture of the cap on a head, front and side, with a mark where the node sits. A "Show me again" button plays a short video | press "It is on" |
 | 3. Find the implant | the screen searches for the node, then says "Found your implant" in words and by voice | press "Next" |
+| 3a. Implant not found at the clinic | "We cannot find your implant yet. Your nurse will move the cap and try again." | main button for the nurse: "Try again". After three tries: "Call the surgery team"; first use waits for them. Not designed further yet |
 | 4. Try a short session | a 1-minute practice run, with a large "Stop" button and an "I feel unwell" button that always work | press "Stop" or let it finish |
 | 5. Add a carer (optional) | "Would you like someone to see your sessions?" | add a name, or press "Not now" |
 | 6. Who sees what | "Your clinic sees when you do a session, if it ends early, and your mood answers. Your carer sees only what you allow. You can change this at any time." | press "I understand" |
@@ -111,26 +116,35 @@ The planned session length and how often are not known yet. The screens work for
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Reminder | "Time for your session." A sound and an alert on the tablet, at a time the patient chose | press "Open" |
+| 1. Reminder | "Time for your session." A sound and an alert on the tablet, at a time the patient chose | press "Open"; smaller buttons "Later" and "Skip today" |
+| 1a. Reminder put off or ignored (draft) | "Later" reminds once more in [1 hour]. If ignored or skipped, no more alerts that day and no blame message | none; the clinic sees no session that day |
 | 2. Ready check | "Cap found. Ready to start." Also shows cap battery, in words such as "enough for today" | press "Start session" |
 | 3. During the session | time left in large numbers, and "Working" in words. The screen can be left alone | none; "Stop" and "I feel unwell" are always there |
 | 4. Done | "Session done. Thank you." Days in a row are not shown, to avoid guilt on missed days | press "Close" |
 | 5. Weekly check-in | up to five mood questions chosen by the psychiatrist, one per screen | send answers, or "Skip this week" |
 
+**Screens promised but not designed yet (gaps).**
+
+- **Settings: who sees what.** Step 6 of first use and the carer section promise the patient can change what the carer sees,
+  or remove a carer, at any time. That needs a settings screen on the tablet. Not designed yet.
+- **Questions.** The plain answers above, one per screen, behind a "Questions" button. Not designed yet.
+
 ### Patient: when something goes wrong (draft words on screen)
 
 These are the draft words. They must be checked with psychiatrists and patients before use.
+Words inside square brackets are placeholders or medical wording that psychiatrists must approve.
 
 | What happened | What the screen says | Safe fallback |
 |---|---|---|
-| Cap cannot reach the node | "The cap cannot find your implant. Move the cap as the picture shows, then press Try again." | after three tries: "Skip today's session. Your clinic will see this by [next working day]. Missing one day is OK. Call them if you are worried." |
+| Cap cannot reach the node | "The cap cannot find your implant. Move the cap as the picture shows, then press Try again." | after three tries, one screen: "Skip today's session. Your clinic will see this by [next working day]. [Missing one day is OK.] Call them if you are worried." Main button: "Skip today". Second button: "Ask for a nurse visit". Words in square brackets need psychiatrists' approval |
 | Cap comes off or slips during a session | "The cap has moved. Your session has paused. Put it back as the picture shows." | if it is not back in [2] minutes, the session ends and counts as stopped early |
-| Heat limit reached | "Your session paused to keep your head cool. This is a normal safety pause. It will start again by itself in a few minutes. You can keep the cap on or take it off." | if it pauses three times: the session ends and the clinic is told |
+| Heat limit reached | "Your session paused to keep your head cool. This is a normal safety pause. Keep the cap on and rest. It will start again by itself in a few minutes." | if the cap comes off during the pause, the cap-slip rule applies. Back on within [2] minutes, the session goes on; if not, it ends as stopped early. If it pauses three times: the session ends and the clinic is told. Screen: "Your session ended early to keep your head cool. You did nothing wrong. Your clinic will see this." One action: "Close" |
 | Cap battery low, before a session | "The cap needs charging. Put it on the charger. You can start your session after that." | the session cannot start; nothing else changes |
 | Cap battery low, during a session | "The cap battery is low. Your session will stop in [2] minutes. Charge the cap, then finish later today." | the session stops gently and counts as stopped early, not missed |
-| Cap lost or broken | "Your cap is not working. Call your clinic on [clinic number] for a new one. Your implant simply stays quiet without the cap." | no sessions until a new cap arrives; the clinic sees the gap |
+| Cap lost or broken | "Your cap is not working. Call your clinic on [clinic number] for a new one. Your implant simply stays quiet without the cap." The quiet implant is a design aim, not tested | no sessions until a new cap arrives; the clinic sees the gap |
+| Tablet lost, broken or flat | no screen can show. The printed guide says: "If your tablet is lost, broken or will not charge, call your clinic on [clinic number]." | no sessions until the clinic lends a new tablet; the clinic sees the gap. Not designed further yet |
 | Tablet lost its link to the clinic | "Your session works without internet. Your results will be sent later." | sessions still run; results wait on the tablet |
-| Patient presses Stop | "Session stopped. That is fine. Your clinic will see it ended early, and no one will be upset. You can start again later today." | the clinic sees it was stopped early |
+| Patient presses Stop | "Session stopped. That is fine. Your clinic will see it ended early. You can start again later today." | the clinic sees it was stopped early |
 | Patient presses "I feel unwell" | "Your session has stopped. If you feel very unwell, call [emergency number]. Otherwise, call your clinic on [clinic number]." | the session stops at once; two large call buttons; the clinic is told |
 | Mood answers suggest a crisis | "You said things are very hard right now. Please call [clinic number] now. If your clinic is closed, call [crisis line], open day and night. In an emergency, call [emergency number]." | three large call buttons. In working hours the clinic is told at once |
 | Crisis answer, out of clinic hours | "Your clinic is closed now. Call [crisis line], open day and night, or [emergency number]. Your clinic will see your answer when it opens." | the alert goes to the clinic's list for the next working day; who else gets it at night is not known yet (question 9) |
@@ -163,6 +177,7 @@ A carer cannot change settings or read mood answers unless the patient agrees. T
 - Setting out of range: "This setting is above the safety limit of [limit]. Choose a lower one." The save button stays off.
 - No sessions for 3 days: the patient moves up the list with "No sessions for 3 days". The nurse is prompted to phone.
 - Crisis answer: "[Name] gave a crisis answer on [date]. Please contact them today." It cannot be dismissed until someone records a call.
+  No one is named to act on this at night yet; this is a gap (question 9).
   The rule that raises it is set by the psychiatrist; the rule is not known yet.
 
 ### Neurosurgeon (and theatre nurse)
@@ -187,7 +202,8 @@ A carer cannot change settings or read mood answers unless the patient agrees. T
    The same date shows on the clinic's patient list.
 4. **Clinic to patient.** At the first fitting a nurse sits with the patient through steps 1 to 7. The patient leaves with the printed guide.
 5. **Patient back to clinic, for re-fitting.** If the patient forgets how to place the cap, they press "Show me again" for the video,
-   or use the guide's pictures. If the cap is still not found after three tries, the screen offers "Ask for a nurse visit".
+   or use the guide's pictures. If the cap is still not found after three tries, the same screen as in the failure table shows.
+   Its main button is "Skip today"; its second button is "Ask for a nurse visit".
 6. **Patient to carer.** The patient chooses what the carer sees. The default is "session done or not" only.
 7. **Patient to clinic, every day.** Session results go to the clinic. The patient is never asked to report numbers by hand.
 
@@ -288,10 +304,14 @@ allowed for sale. **Public record**
 
 **Known:**
 
-- A real, similar implant is in an early test in people: Motif Neurotech's RESONATE study. **Public record**
-- A 2019 published study reported that a wireless implant over the dura let one man with paralysis of all four limbs control
+- At least one real, similar implant we know of is in an early test in people: Motif Neurotech's RESONATE study
+  (ClinicalTrials.gov registry number NCT07594483, from our data files). Others may exist. **Public record**
+- A 2019 published study (Benabid and others, The Lancet Neurology, doi 10.1016/S1474-4422(19)30321-7) reported that a wireless implant over the dura let one man with paralysis of all four limbs control
   a powered body frame (an exoskeleton). **Public record**
-- A 2022 published study showed a tiny magnetoelectric implant stimulating nerves, at lab stage. **Public record**
+- A 2022 published study (Chen, Kan, Yu, Yang, Robinson and others, Nature Biomedical Engineering, doi 10.1038/s41551-022-00873-7)
+  showed a tiny magnetoelectric implant stimulating nerves, at lab stage. **Public record**
+- A 2014 published review (Fenoy and Simpson, Journal of Neurosurgery) reported that brain stimulator wires can break
+  or get infected, needing more surgery. **Public record**
 
 **Our design targets (lines we set, not results):**
 
@@ -322,12 +342,11 @@ allowed for sale. **Public record**
 - Price of the yearly care plan.
 - Which hospitals would take part.
 
-**Money (Teaching picture; examples, not sales):**
+**Money (example prices and our own estimates, not sales):**
 
-- $28,000 for the implant, an example price. **Teaching picture**
-- $3,500 for the wearable cap, an example price. **Teaching picture**
-- $64 million needed before the first sale, an example. **Teaching picture**
-- 70 months before any money comes in, an example. **Teaching picture**
+- $28,000 for the implant, an example price, not live. **Teaching picture**
+- $3,500 for the wearable cap, an example price, not live. **Teaching picture**
+- Our spreadsheet model estimates $64 million and 70 months before the first sale. **Our calculation**
 
 We have no customers, sales, partners or measured results. We have no supplier quotes either.
 

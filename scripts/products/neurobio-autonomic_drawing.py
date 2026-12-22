@@ -1,7 +1,7 @@
 """NeuroBio Autonomic signature drawing: how one desk check runs, from four typed design numbers to a pass-or-hold
 answer and a saved record. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the gate that gives pass only when both the nerve checks and the interference checks pass.
-Inputs that are fixed in the prototype, and the planned export for regulator meetings, are drawn as ghosts."""
+Inputs that are fixed in the prototype (checked, but not editable), and the unbuilt export, are drawn as ghosts."""
 import sys
 from pathlib import Path
 
@@ -36,7 +36,8 @@ def desk_check():
         S.line((5.6 + k * .6, 6.4, z0 + .3), (5.6 + k * .6, 6.4, z0 + .9), "ln", key=3.5)
     S.line((3.0, 3.0, z0 + .2), (5.2, 5.4, z0 + .2), "dash", key=3.6)
 
-    # D: inputs fixed in the prototype (heart-rate drop, cough side effects, and more): a ghost, not a part
+    # D: inputs fixed in the prototype (heart-rate drop, cough side effects, and more): still checked, but drawn faint
+    # because they cannot be edited yet
     S.ghost(5.4, -1.0, z0, 2.0, 1.4, 1.0, key=4)
 
     # E: the gate (the one part in focus): pass only if both groups of checks pass, else hold
@@ -55,14 +56,14 @@ def desk_check():
         S.box(14.2, 1.2, z0 + k * .22, 2.2, 2.0, .18, key=7 + k * .1)
     S.line((14.6, 1.6, z0 + .661), (15.9, 1.6, z0 + .661), "ln", key=7.5)
 
-    # G: the planned export for regulator meetings: not built yet, so a ghost
+    # G: the export for regulator meetings: not built yet, so a ghost
     S.line((16.4, 2.2, z0 + .3), (18.4, 2.2, z0 + .3), "dash", key=7.8)
     S.ghost(18.4, 1.2, z0, 2.4, 2.0, 1.2, key=8)
 
     S.callout((1.5, 2.1, top), -60, -20, "A", "Your design numbers", "four values you type", side="left")
     S.callout((6.3, 2.1, z0 + 1.6), -20, -90, "B", "Nerve checks", "stimulation time, cuff squeeze", side="above")
     S.callout((6.4, 6.4, z0 + .6), -50, 30, "C", "Interference checks", "static shock, radio signals", side="left")
-    S.callout((6.4, -1.0, z0 + 1.0), 70, -40, "D", "Other inputs", "fixed for now; not editable yet", state="notrun", side="right", phone=False)
+    S.callout((6.4, -1.0, z0 + 1.0), 70, -40, "D", "Six fixed inputs", "checked too; always within limits", side="right", phone=False)
     S.callout((11.4, 2.2, z0 + 1.2), -110, 115, "E", "Pass or hold", "both groups must pass", state="focus", side="below")
     S.callout((15.3, 2.2, z0 + .7), 60, -30, "F", "Saved record", "with a fingerprint code", side="right")
     S.callout((19.6, 2.2, z0 + 1.2), 40, 50, "G", "Regulator export", "not built yet", state="notrun", side="right")
@@ -70,8 +71,8 @@ def desk_check():
 
 
 TITLE = ("How one NeuroBio Autonomic desk check runs: typed design numbers, nerve checks, interference checks, "
-         "fixed inputs, a pass-or-hold gate, a saved record and a planned export for regulator meetings")
-CAPTION = "A diagram, not a screenshot. A to G follow one check. E is in colour because the pass-or-hold gate is the answer. D and G are gaps."
+         "fixed inputs, a pass-or-hold gate, a saved record and an export for regulator meetings that is not built")
+CAPTION = "A diagram, not a screenshot. A to G follow one check. E is in colour because the pass-or-hold gate is the answer. D is faint because those inputs cannot be edited yet. G is a gap."
 
 if __name__ == "__main__":
     print(desk_check().figure(TITLE, "Teaching picture", 1, CAPTION))

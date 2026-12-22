@@ -1,7 +1,7 @@
 """NeuroRehab & Mobility OS signature drawing: how one design check flows through the prototype.
 A team types a design name and six numbers. Three rule checks run: stroke arm therapy, assisted walking after spinal
 injury, and a brain-steered wheelchair with automatic braking. All three must pass for one "ready" verdict, which is saved
-with a code that changes if anyone edits it. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict where all three must pass.
+with a code you can compare later to spot an edit; it does not stop edits. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict where all three must pass.
 Real patient or device data is never connected, so it is drawn as a ghost (a gap, not a part)."""
 import sys
 from pathlib import Path
@@ -43,7 +43,7 @@ def check_flow():
     S.box(10.55, 2.75, z0 + .5, 1.1, 1.1, .5, cls="focus", key=7)
     S.halo((11.1, 3.3, z0 + .02), 1.5)
 
-    # F: the saved record with a code that changes if edited: a short stack of sheets
+    # F: the saved record with a code you can compare to spot an edit: a short stack of sheets
     S.sub("saved record")
     S.line((11.8, 3.3, z0 + .4), (13.8, 3.3, z0 + .4), "ln", key=7.5)
     for k in range(3):
@@ -58,7 +58,7 @@ def check_flow():
     S.callout((8.2, 3.3, z0 + .8), 40, -60, "C", "Assisted walking", "five fixed limits", side="above", phone=False)
     S.callout((6.6, 6.6, z0 + .2), 50, 60, "D", "Brain-steered wheelchair", "with automatic braking; five limits", side="below")
     S.callout((11.1, 3.3, z0 + 1.0), 90, -40, "E", "One verdict", "all three pass, or hold", state="focus", side="above")
-    S.callout((16.0, 3.3, z0 + .7), 40, -30, "F", "Saved record", "its code changes if edited", side="right")
+    S.callout((16.0, 3.3, z0 + .7), 40, -30, "F", "Saved record", "compare codes to spot an edit", side="right")
     S.callout((.8, .2, z0 + 1.0), -140, 20, "G", "Real patient data", "not connected; a gap", state="notrun", side="left")
     return S
 
