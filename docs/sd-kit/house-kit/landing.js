@@ -82,7 +82,7 @@
   /* ---- 2. heat check (an engineering model; never measured in a person) ---- */
   var layers = [
     { id: "scalp", name: "Scalp", how: "no surgery", heat: 0.012, match: "rapideeg-icu", matchName: "RapidEEG ICU", peer: "Ceribell", peerStatus: "has several devices allowed for sale by the US regulator (FDA)" },
-    { id: "skull", name: "Skull", how: "sound through bone", heat: 0.022, match: "sonofocus-os", matchName: "SonoFocus OS", peer: "Insightec", peerStatus: "is allowed for sale by the US regulator (FDA) for tremor; its use for opening the brain barrier is still being tested in people" },
+    { id: "skull", name: "Skull", how: "sound waves through bone", heat: 0.022, match: "sonofocus-os", matchName: "SonoFocus OS", peer: "Insightec", peerStatus: "is allowed for sale by the US regulator (FDA) for tremor; its use for opening the brain barrier is still being tested in people" },
     { id: "vein", name: "Blood vein", how: "a sensor inside it", heat: 0.018, match: "venolink-stent", matchName: "VenoLink Stent-16", peer: "Synchron", peerStatus: "is being tested in people and is not allowed for sale by the US regulator (FDA)" },
     { id: "surface", name: "Brain surface", how: "a thin sheet", heat: 0.031, match: "cortexfilm-studio", matchName: "CortexFilm Studio", peer: "Precision Neuroscience", peerStatus: "has a version for short use, up to 30 days, allowed for sale by the US regulator (FDA); its version for long use is not allowed yet" },
     { id: "cortex", name: "Brain tissue", how: "hair-thin wires", heat: 0.033, match: "spikelink-os", matchName: "SpikeLink OS", peer: "Neuralink", peerStatus: "is being tested in people and is not allowed for sale by the US regulator (FDA)" }
@@ -114,7 +114,7 @@
         + " Only tests on a real device can show if it is safe.</p>"
       + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(1) + " °C for every 10 milliwatts. How far off it could be is also our guess: up to 40 percent either way. The rule is ours, not from a published study. It leaves out the device's size and how long it is switched on."
         + (active.id === "vein" ? " Flowing blood carries heat away, so we use a lower rule for the vein; for other places we leave blood flow out." : " It also leaves out blood flow, which carries heat away.") + "</p></details>"
-      + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". It " + esc(active.peerStatus) + ". This is a real company, shown for comparison; it has nothing to do with our ideas.</p>"
+      + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". It " + esc(active.peerStatus) + ". It is a real company, shown for comparison only; its status does not apply to any of our ideas.</p>"
   }
   if (layersEl) layersEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-wb-layer]");
