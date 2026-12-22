@@ -53,7 +53,7 @@
     },
     founder: {
       summary: "Check your idea against the body's limits, the US regulator's route and the patents already filed.",
-      links: [["Grade a company idea", "BCI_VENTURE_GRADER.html"], ["Steps to US approval (FDA)", "BCI_FDA_TRIAL_PLANNER.html"], ["Map of how everything connects", "BCI_KNOWLEDGE_GRAPH.html", "our name for it: Knowledge Graph"]]
+      links: [["Score a company idea", "BCI_VENTURE_GRADER.html"], ["Steps to US approval (FDA)", "BCI_FDA_TRIAL_PLANNER.html"], ["Map of how everything connects", "BCI_KNOWLEDGE_GRAPH.html", "our name for it: Knowledge Graph"]]
     },
     clinician: {
       summary: "See the tests in people listed in public records, how hospitals are paid, and how long each operation takes.",
@@ -102,20 +102,19 @@
     powerVal.textContent = mw + " milliwatts";
     var lo = dt * 0.6, hi = dt * 1.4;
     var cross = lo <= 2 && hi > 2;
-    var verdict = over ? "Estimate: over the 2 °C line" : "Estimate: under the 2 °C line";
-    var strict = lo > 1 ? " It is over the stricter 1 °C line too." : hi > 1 ? " It could go over the stricter 1 °C line." : "";
+    var verdict = cross ? (over ? "Estimate: probably over the 2 °C line" : "Estimate: probably under the 2 °C line") : over ? "Estimate: over the 2 °C line" : "Estimate: under the 2 °C line";
+    var strict = lo > 1 ? " All of the range is over the stricter 1 °C line some brain studies use." : hi > 1 ? " It could go over the stricter 1 °C line some brain studies use." : " It stays under the stricter 1 °C line some brain studies use too.";
     out.setAttribute("data-state", over ? "over" : "ok");
     out.innerHTML = '<p class="lp-out__k">Our rough estimate: ' + esc(active.name).toLowerCase() + " at " + mw + " milliwatts</p>"
       + '<div class="lp-out__head"><span class="lp-out__dt">' + lo.toFixed(1) + " to " + hi.toFixed(1) + "\u00a0°C warmer</span>"
       + '<span class="hk-flag lp-verdict">' + verdict + "</span></div>"
       + '<p class="lp-out__say">This is our own rough rule, not a test. The middle of the range is about ' + dt.toFixed(1) + "\u00a0°C."
-        + (cross ? " Part of the range is on the other side of the line." : over ? " A real device would need less power." : "") + strict
+        + (cross ? (over ? " The low end of the range is under the line." : " The high end of the range is over the line.") : over ? " A real device would need less power." : "") + strict
         + (active.id === "scalp" ? " Scalp devices are not put inside the body, so the line is only for comparison." : active.id === "skull" ? " Sound warms tissue in another way, so this row is only a loose guide." : "")
         + " Only tests on a real device can show if it is safe.</p>"
-      + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts. We guessed it could be up to 40 per cent too high or too low. The rule is ours, not from a published study. It leaves out the device's size and how long it is switched on."
+      + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(1) + " °C for every 10 milliwatts. How far off it could be is also our guess: up to 40 percent either way. The rule is ours, not from a published study. It leaves out the device's size and how long it is switched on."
         + (active.id === "vein" ? " Flowing blood carries heat away, so we use a lower rule for the vein; for other places we leave blood flow out." : " It also leaves out blood flow, which carries heat away.") + "</p></details>"
-      + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". It " + esc(active.peerStatus) + ". None of that covers our ideas.</p>"
-      + '<p class="lp-out__links">One of our ideas at this depth: ' + esc(active.matchName) + ' (a name we made up for now). <a href="memos/' + active.match + '.html">Read about it</a></p>';
+      + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". It " + esc(active.peerStatus) + ". This is a real company, shown for comparison; it has nothing to do with our ideas.</p>"
   }
   if (layersEl) layersEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-wb-layer]");

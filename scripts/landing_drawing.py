@@ -1,6 +1,6 @@
 """The landing page's signature drawing: the five places a brain device can sit, lifted apart like the layers of a cake.
-Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the brain-surface sheet. One gap: our 15 concepts
-have no human data yet, drawn as a dashed, hatched ghost."""
+Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the brain-surface sheet. The gap (our 15 ideas are not
+tested in people) is shown in the hatched count cell beside it."""
 import sys
 from pathlib import Path
 
@@ -61,21 +61,17 @@ def depths():
     S.tube([(.8, 1.8, za + .55), (3.2, 1.0, za + .55), (5.8, 1.0, za + .55), (8.2, 1.8, za + .55)], .22, key=41)
     S.box(3.7, .5, za + .35, 1.6, 1.0, .55, key=42)
 
-    # the gap: our concepts in people, not run
-    S.sub("our concepts in people")
-    S.ghost(W + 2.2, .6, z0, 3.8, 3.8, 3.0)
 
     S.callout((0, D * .6, za + .2), -70, 0, "A", "Scalp", "no surgery", side="left")
     S.callout((0, D * .6, zk + .45), -70, 0, "B", "Skull", "sound through bone", side="left")
     S.callout((0, 3.4, zv + .5), -70, 0, "C", "Blood vein", "a sensor inside it", side="left")
     S.callout((1.6, 5.2, zs + .3), -90, 0, "D", "Brain surface", "a thin sheet", state="focus", side="left")
     S.callout((0, D * .6, zt + .8), -70, 0, "E", "Brain tissue", "hair-thin wires", side="left")
-    S.callout((W + 6.0, 2.5, z0 + 1.5), 40, 30, "F", "Not tested: our 15 ideas", "not a place in the head", state="notrun", side="below")
     return S
 
 
 TITLE = "Five places in the head a brain device can sit, from the scalp down to brain tissue, drawn as separate layers"
-CAPTION = "A to E are places in the head. Some companies and ideas sit outside these places, such as the eye or spine. F shows none of our ideas has been tested in people."
+CAPTION = "A to E are places in the head. D is in colour because the heat check on this page starts there."
 
 if __name__ == "__main__":
     print(depths().figure(TITLE, "Teaching picture", 1, CAPTION))
