@@ -33,8 +33,8 @@ brain surgeons can do it, so waiting lists form.
 **Why it is hard.** A device in a vein must not cause blood clots. It must not block too much of the vein. It must read
 clear signals through the vein wall.
 
-**Why it might matter.** The US has over 2,000 hospital catheter labs. Using them could widen the number of doctors able
-to place the device, roughly tenfold by our notes' estimate. **Teaching picture.**
+**Why it might matter.** Our notes estimate the US has about 2,000 hospital catheter labs. Using them might widen the
+number of doctors able to place the device roughly tenfold. Both are our rough estimates, not counts. **Our calculation.**
 
 ## 3. The product
 
@@ -65,46 +65,142 @@ Planned, not built.
 
 ## 4. Product UX
 
-Our design proposal. It has not been tried with anyone.
+Our design proposal. It has not been tried with anyone. Every screen below is a planned mock-up, not built software.
 
-### Patient and carer
+**Who uses it.** Five people touch the product. Each has different hands, eyes and energy.
+
+| Person | What limits them | What they need most |
+|---|---|---|
+| Patient | Little or no hand movement. Often tired. Speech may be weak or gone. | A sure way to say yes, no and "call someone". |
+| Carer | Usually family, at home, often worried and short of sleep. | Plain words, one thing to do, and a number to call. |
+| Catheter lab doctor | Sterile gloves on, eyes on the live X-ray, a dim room. | Two numbers they can read from across the room. |
+| Care team | A clinic nurse or engineer who tunes the decoder. Sees many patients. | Who needs a call today, and why. |
+| Hospital and test sponsor | Staff who run the test and report to the US regulator (FDA). | Gaps shown as gaps, ready to export. |
+
+### 4.1 Patient and carer
+
+Steps are numbered 1 to 10 here. The web page uses the same numbers.
+
+**First use, from deciding to the first tuning**
+
+| Step | When | What the screen shows | The one action |
+|---|---|---|---|
+| 1. Learn and decide | Before placement, in the clinic | A plain booklet and short video: the procedure, blood thinners, bleeding and clot risks, and that this is a test. It can be read aloud. | Ask a question, or agree. Agree means: sign with a witness; or agree by eye gaze, switch or spoken yes, with a witness; or a legal representative signs. |
+| 2. Medicine reminder | Placement day, set up on the carer's phone before leaving the lab ward | Today's two blood-thinner doses and days left in the planned course. Three buttons: Taken, Missed, Stopped because of bleeding. | Mark each dose |
+| 3. Warning cards | Going home, on screen and printed | Two cards side by side: the clot and stroke card, and the bleeding card (wording under "When something goes wrong"). | Carer confirms they have both |
+| 4. First tuning | Week N after placement, in the clinic (N not set yet) | One large target lights up. The patient tries to move one chosen body part to select it. Short rounds with rests. | Select the target |
+| 5. Home setup card | End of first tuning, on screen and printed | What "Ready" means. The patient's start move. Where the backup board and printed letter board are. Who answers, by hour: "Day: clinic 9 to 5. Night and weekends: on-call number on this card." Hours are an example; each clinic sets its own. | Carer confirms they have it |
+
+**Daily use, at home**
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Learn and decide | A plain booklet and short video: the procedure, blood thinners, risks, and that this is a test. | Ask a question or sign consent |
-| 2. Medicine reminder | Today's blood-thinning doses and days left in the planned course. | Mark a dose taken |
-| 3. First tuning session | A large target lights up; the patient tries to move to select it. | Select the target |
-| 4. Daily start | One large status: "Ready" or "Needs a short tune-up". | Start |
-| 5. Click board | Big tiles for typing, messages and the web, chosen one click at a time. | Pick a tile |
+| 6. Daily start | One large word: "Ready" or "Needs a short tune-up". The app decides from yesterday's missed clicks. The rule (how many misses) is not set yet. | Do the start move: the one fixed move chosen at first tuning. Success: the app sees it 3 times in a row within 30 seconds (numbers not set yet). If it fails, the short tune-up opens. The carer can also press Start. |
+| 7. Short tune-up | Five targets, one at a time. A bar shows how many are left. | Select each target |
+| 8. Click board | Big tiles: Yes, No, Call carer, Type, Messages, Web. Yes and No are always first. | Pick a tile |
+| 9. Call carer | The carer's phone rings and shows "[Name] needs you now". The room speaker chimes. The patient's screen shows "Calling Anna..." then "No answer yet. Calling again." After N minutes with no answer (N not set yet), it calls the second contact: "Anna did not answer. Calling Ben now." If no one answers: "No one has answered yet. We will keep trying. Use the backup board if you need to." | Wait, or press Call carer again to cancel |
+| 10. Pause and resume | A Pause tile in the same corner on every screen. Pause stops all implant clicks at once. The screen reads "Paused. Hold your switch, or ask your carer, to resume." | Pause: pick the tile. Resume: hold the single switch for 2 seconds, look at Resume on the backup board, or the carer presses Resume. The implant cannot resume, so a stray signal cannot restart clicks. |
 
-- **Accessibility.** Large targets, high contrast, no hands needed, adjustable click speed, a carer view, and a screen
-  reader option.
-- **When something goes wrong.** "Signal paused. You did nothing wrong. Your carer has been told." A backup board that
-  needs no implant appears at once. A missed dose shows "dose not marked", with a call button for the care team.
+**Handover between people**
 
-### Catheter lab doctor and care team
+- **Doctor to care team.** After placement, the care team gets a placement summary: stent size, vein fill, and each contact's first reading. They book the first tuning from it.
+- **Care team to patient and carer.** First tuning ends with the home setup card. Planned: the care team watches the carer find the backup board once before they leave.
+- **Carer and patient.** The carer view mirrors the patient's screen. The carer can start, pause, resume and switch to the backup board. The carer cannot send messages as the patient. This keeps the patient's voice their own.
+
+**When something goes wrong.** Exact words on screen, then the safe fallback.
+
+| What happens | Words on screen | Safe fallback |
+|---|---|---|
+| Signal lost | First: "Signal paused. You did nothing wrong. Telling your carer now." Once the alert is delivered: "Your carer has been told." If the alert fails: "We could not reach your carer. Use the backup board to call." | The backup board appears at once. It needs no implant: an eye-gaze camera (it follows where the eyes look) or a single switch. |
+| Clicks look wrong | "Clicks seem off. Tune up now, or use the backup board?" | Implant clicks are ignored on this screen. The choice is made with the switch, eye gaze or the carer. Nothing is sent until one is picked. |
+| Repeated misses | "Slowing down to help. You did nothing wrong." | Click speed slows. The words stay for a few seconds so the patient knows it is not broken. |
+| Dose not marked | "Today's dose is not marked. Do not take an extra dose. If you are sure it was missed, still call before giving it. Day: clinic 9 to 5. Night: on-call number on your card." | A Call care team button that dials the right number for the hour. The app never suggests a double dose. |
+| Warning signs of a clot or stroke | Carer card: "New or worse weakness, sudden bad headache, or trouble seeing? Carer: call emergency services now." Patient card: "Press Call carer now." | The app does not diagnose. It shows the cards every day and on request. |
+| Warning signs of bleeding | "Nosebleed that will not stop, black stools, or blood in urine? Call your care team now. Do not stop your medicine on your own." | Shown next to the clot card. Marking "Stopped because of bleeding" puts the patient at the top of the care team's list. |
+| Home computer off or broken | Nothing on screen. | The backup board runs on a separate tablet, not the home computer. A printed letter board hangs by the bed. The home setup card names both and the care team's number. |
+
+**Accessibility**
+
+- **No hands.** Every action works by trying to move, by a single switch, or by the carer.
+- **Low vision.** Large tiles, high contrast, and every word can be read aloud.
+- **Tiredness.** Short sessions. Click speed slows after repeated misses, and the screen says so in plain words.
+- **Pause is always one step away.** Resume needs the switch, eye gaze or the carer, never the implant.
+- **Lost speech.** Yes and No come first on every board.
+- **Worried, tired carers.** The same words on screen and on paper. One action per screen. Who answers at night is on the card.
+
+### 4.2 Catheter lab doctor
+
+**First use.** The doctor practises the whole procedure on a bench model vein with the screen running, before any patient.
+
+**Each procedure**
 
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Plan the route | The patient's vein scans, the planned route, and the vein's width. | Confirm the stent size |
-| 2. Check during placement | How much of the vein the stent fills, against the 25% line. X-ray time so far. | Accept the placement |
-| 3. Contact check | Each contact marked clear, weak or not checked. | Save the baseline |
-| 4. Follow-up review | Vein scan results, blood-thinner record, and how well the decoder followed the patient. | Sign off the visit |
+| 2. Safety pause | A short checklist: right patient, blood thinners started, kit batch number. | Confirm all items |
+| 3. Position check | Two big numbers. Vein fill predicted for this spot, against the 25% line. X-ray time so far, shown with no line and labelled "limit not set". | Accept the position. This opens the stent. The screen asks once more: "Open the stent here? This may not be undone." Whether an opened stent can be pulled back is not known yet. |
+| 4. Contact check | Measured vein fill after opening. Each contact marked clear, weak or not reading. | Save the first reading |
+| 5. Handover | The placement summary, filled in from steps 1 to 4. | Send it to the care team |
 
-- **Accessibility.** Works with a keyboard only. A state never relies on colour alone; each also has a word and a shape.
-  Readable from across a dim catheter lab.
-- **When something goes wrong.** An alert names the check in plain words, such as "vein fill over the line". A missing
-  scan shows "not done", never zero. A contact that fails shows "not reading".
+**When something goes wrong**
 
-### Hospital and test sponsor
+| What happens | Words on screen | Safe fallback |
+|---|---|---|
+| Vein fill over the line | "Vein fill over the 25% line. Check before you accept." | Accept stays locked until the doctor types a reason. The doctor stays in charge. |
+| Live check lost | "Live check lost. Use your standard X-ray view." | Our screen never blocks the lab's own X-ray tools. |
+| A contact fails | "Contact 3: not reading." | Shown as a gap, never as a low number. |
+
+**Accessibility.** A lab technician at the side desk drives the screen, so the doctor's gloved hands stay sterile. A state never relies on colour alone; each also has a word and a shape. Goals, not yet tested: numbers readable from across a dim room, and an alert sound unlike the lab's own alarms.
+
+### 4.3 Care team
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Today's list | Patients sorted by need: doses stopped for bleeding first, then missed tune-ups, unmarked doses, overdue vein scans. | Open the top patient |
+| 2. Tuning session | The patient's targets, hits and misses, and session length. | Save the decoder settings |
+| 3. Follow-up review | Vein scan results, blood-thinner record, and how well the decoder followed the patient. | Sign off the visit |
+
+- **When something goes wrong.** A missing scan shows "Scan not done", never zero. A patient with no data for two days shows "No data from home. Call to check."
+- **Accessibility.** Works with a keyboard only. Clear at the end of a long clinic day: one list, sorted, with the reason in words.
+
+### 4.4 Hospital and test sponsor
 
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Readiness check | Required documents and staff training, each marked done, in progress or not started. | Give a missing item an owner |
 | 2. Book the lab | Catheter lab dates, kit ordering, and the hospital review board's decision. | Book a date |
-| 3. Running the test | People taking part, harm reports, and vein follow-up results. | Export a report for the US regulator (FDA) |
+| 3. Running the test | People taking part, harm reports, and vein follow-up results. | Export a draft report for the US regulator (FDA). Draft, not checked against FDA requirements. |
 
-- **When something goes wrong.** An overdue follow-up is drawn hatched with the words "not done", never hidden.
+- **When something goes wrong.** An overdue follow-up is drawn hatched with the words "not done", never hidden. Missing data reads "no data yet", never zero.
+- **Accessibility.** Every table prints, and works with a screen reader.
+
+### 4.5 Left out of the first version, and why
+
+| Left out | Why |
+|---|---|
+| Speech made from brain signals | Vein implants have not shown it in published work. Clicks come first. |
+| A phone app for the patient | One home computer means fewer things to break and support. |
+| The carer sending messages as the patient | It would blur whose words are whose. |
+| Automatic calls to emergency services | False alarms could do harm. The app is not built to diagnose. |
+| Tuning at home without the care team | Safety and support come first in a test. |
+| Billing and payment screens | Nothing is for sale. |
+
+### 4.6 Untested UX guesses, and the cheapest test for each
+
+| Our guess | Cheapest test |
+|---|---|
+| Patients reach the backup board fast when the signal drops. | Paper prototype with 5 people who use eye-gaze boards today, and their carers. |
+| Pause and resume work without the implant. | Paper prototype with 5 switch users. Time to resume. |
+| Carers read "Ready" and "Needs a short tune-up" correctly. | Show the words to 5 carers. Ask each to say back what to do. |
+| The error words calm people rather than scare them. | Read the patient messages to 5 patients and carers. Note each reaction. |
+| Patients and carers understand consent. | Teach-back with 5 patients and carers: each explains the risks in their own words. |
+| Carers act on the clot and bleeding cards. | Show each card to 5 carers. Ask what they would do, and time the answer. |
+| Carers accept that they cannot send messages as the patient. | Ask 5 carers, and note who objects and why. |
+| Carers mark doses reliably for months. | A two-week paper dose chart with 5 carers of people with ALS. |
+| Two big numbers help the doctor decide during placement. | A clickable mock-up with 5 catheter lab doctors during a bench model case. |
+| The technician, not the doctor, should drive the screen. | Watch 2 stroke procedures, with permission, and map who touches what. |
+| The care team's sorted list puts the right patient first. | Card sort with 3 clinic nurses on 10 made-up patients. |
+| Sponsors want gaps drawn hatched, not hidden. | Show the report mock-up to 3 test coordinators. |
 
 ## 5. First version scope
 
@@ -138,8 +234,8 @@ The device would be Class III: the highest-risk group of medical devices in the 
 **Evidence each step needs.** Bench data that the stent stays under the blockage line. Animal data that veins stay open
 and tissue stays healthy. Early data in people on harm, open veins and daily use. Later data on real benefit.
 
-**Payment.** A new-technology add-on payment pays hospitals up to $2,171 per case for qualifying devices. **Teaching
-picture.** No lasting payment category for vein-based brain implants exists yet. That is the main payment hurdle.
+**Payment.** Example only: an extra payment for new technology might pay a hospital about $2,171 per case. We have not
+checked this figure against the real programme. **Teaching picture.** No lasting payment category for vein-based brain implants exists yet. That is the main payment hurdle.
 
 **Example money.** About $62 million and 66 months before any income. **Teaching picture.**
 
@@ -151,8 +247,8 @@ picture.** No lasting payment category for vein-based brain implants exists yet.
   not allowed for sale. **Public record.**
 - Synchron's US test (registry number NCT05035823) in 6 people reported no device-related harm causing death or lasting
   disability at one year. **Public record.**
-- An earlier Australian test (NCT03834857) in 4 people with ALS reported open veins and independent home computer use at
-  12 months. **Public record.**
+- An earlier Australian test (NCT03834857) in 4 people with ALS reported open veins and home computer use at 12
+  months. **Public record.**
 - A 2025 study recorded movement signals from inside this vein in two people with ALS. **Public record.**
 - A published speech implant study, with sensors placed in the brain, reached over 60 words a minute. It had one
   person, in a lab. Vein implants have not met that bar. **Public record.**

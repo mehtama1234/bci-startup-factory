@@ -24,8 +24,8 @@ and do not follow its folds. So they can miss the fine borders of speech and mov
 ## 3. The product
 
 - **Device:** a sterile, single-use film of polyimide (a tough, bendable plastic) with a grid of contact points.
-  - Film thickness: 12 microns, a micron being a thousandth of a millimetre. *Our calculation.*
-  - Gap between contact points: 0.4 mm, close enough to read fast brain signals tied to speech and movement. *Our calculation.*
+  - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. *Our calculation.*
+  - Gap between contact points: 0.4 mm. Our calculation suggests it may be close enough to read fast brain signals tied to speech and movement. *Our calculation.*
 - **Cable:** a flat cable from the film's edge to a cart beside the operating table.
 - **Software:** mapping software on a workstation (a computer on the cart) that draws a live map of activity under the film.
 - **How it is used:** the surgeon lays the film on the open brain, the team maps, and the film is lifted off before
@@ -34,49 +34,207 @@ and do not follow its folds. So they can miss the fine borders of speech and mov
 
 ## 4. Product UX
 
-These are design plans. No screen has been built or tried by a surgical team.
+These are design plans, our design proposal only. No screen has been built or tried by a surgical team.
+The mapping software runs on the cart. Five people meet the product: the signal specialist, the surgeon,
+the scrub nurse, the patient and the hospital buyer. Only the specialist touches the screen during surgery.
 
-### Signal specialist (runs the cart during surgery)
+Plain words used below: the **theatre** is the operating room. **Hatched** means filled with thin stripes.
+The **signal specialist** is the person who reads brain signals during the operation. A **510(k) review** is the
+US regulator's (FDA's) check that a device matches one already allowed for sale.
+
+One rule shapes every screen: **the cart never blocks surgery.** If anything fails, the team goes back to the
+hospital's usual mapping method, and the screen says so in plain words.
+
+**Screens for the prototype.** We assume the theatre's own wall screen shows the wall view, fed from the cart.
+The cart's screen stays with the specialist. This settles open question 8 for the prototype only; it stays open for the product.
+
+### 4.1 Signal specialist (runs the cart during surgery)
+
+The signal specialist owns the cart.
+
+**First use (once, before any patient).**
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Start screen | Case name, check list for cart and cable | Start a new case |
-| 2. Film check | Each contact point as touching or not touching | Confirm the film is ready |
-| 3. Live map | Activity under each contact, drawn on a photo of the brain | Mark an area |
-| 4. Report | Marked areas and a time log | Save the report to the patient record |
+| 1. Practice mode | A recorded example case, with "PRACTICE. NOT A PATIENT." across the top | Run the whole case once |
+| 2. Sign-off | A short list of what was practised | Press "Practice done", saved with the specialist's name and the date |
 
-### Surgeon (reads the map, does not touch the cart)
+A case cannot start without this sign-off. A specialist without it who opens Start case sees:
+"Practice not signed off for [name]. Run practice mode first." Only practice mode is offered.
+
+**Each case (the daily use).**
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Start case | Case name, and a box to scan the film pack | Scan the pack's barcode |
+| 2. Pack check | Batch number and use-by date, in large text | Accept the pack |
+| 3. Cart check | Cable, power and recording, each marked "ready" or "not ready" | Run the check |
+| 4. Film check | Each contact point as touching (solid) or not touching (hatched), with a count | Press "Film ready" |
+| 5. Photo | The camera view of the film on the brain | Take the photo, so the map lines up with the brain |
+| 6. Live map | Activity under each contact, drawn on the photo | Mark an area and name it from a short list |
+| 7. Map check | Each mark in a list, for reading aloud to the surgeon | Press "Surgeon agreed", saved with the time |
+| 8. Film out | A box: "Film lifted and counted out by the scrub nurse" | Tick it with the nurse |
+| 9. Report | Marks, photo, time log; marked "draft" until signed | The specialist signs; then the surgeon signs |
+
+**Step 4, when too few contacts touch.** "Film ready" is greyed out and cannot be pressed. The screen shows the
+"too few contacts" message from 4.7, with two buttons: "Re-lay the film" and "Stop and map the usual way". The minimum
+number of contacts is open question 7. The prototype shows "Minimum: not set yet" in its place.
+
+**Step 6, naming and changing a mark.**
+
+- **Name:** the specialist picks one name from a fixed list: "Speech", "Movement", "Feeling" or "Keep clear".
+  An optional typed note of up to 40 letters can be added, such as "naming pictures". No other names are allowed, so the wall view stays short.
+- **Edit:** select a mark, press "Edit", and change its name, note or outline. The mark gets a new time.
+- **Clear:** select a mark and press "Clear". The screen asks "Clear Mark A? Yes / No". A cleared mark leaves the map
+  but stays in the time log, struck through.
+- **Undo:** "Undo" reverses the last add, edit or clear. It works by keyboard too.
+- Any change after the surgeon agreed sets the list back to "Not agreed yet".
+
+**Step 7, when the surgeon asks for a change.** The specialist goes back to step 6 and makes the change. Then the
+specialist reads the whole list aloud again, not only the changed mark. "Surgeon agreed" is pressed only after the full read-back.
+
+**Stop and map the usual way (on every screen).** A button, "Stop and map the usual way", sits in the same corner of
+every case screen. After one confirm, the screen says: "Case stopped. Map the usual way. Your marks so far are saved as a draft."
+The map is hidden so nobody reads it by mistake. The report records "Stopped at 10:51. Mapped the usual way.", with a
+reason picked from a short list. The film-out tick and both signatures are still needed.
+
+**Signing.** The specialist signs first, then the surgeon. The surgeon signs after surgery, out of the sterile gown.
+The report leaves "draft" only when both have signed and "Film out" is ticked.
+
+### 4.2 Surgeon (reads the map, does not touch the cart)
+
+The surgeon's hands stay sterile, so the surgeon never touches the screen. Everything works by speaking to the specialist.
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Before surgery | Short guide to laying and lifting the film | Confirm training is done |
-| 2. Big wall view | Large map, marked areas named in plain words, readable from the table | Ask the specialist to mark or clear an area |
+| 1. Before the first case | A short guide to laying and lifting the film | Confirm training is done |
+| 2. Wall view in theatre | A large map on the theatre's wall screen; each mark named in words, such as "Speech: keep clear" | Ask the specialist to add, change or clear a mark |
+| 3. Map check before cutting | The list of marks, read aloud by the specialist | Say "agree" or ask for a change |
+| 4. After surgery | The draft report, already signed by the specialist | Sign the report second |
 
-### Patient (never sees a screen)
+### 4.3 Scrub nurse (handles the sterile film)
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Consent talk | Plain leaflet: what the film is, what it records, that it comes out before closing | Agree or decline |
-| 2. After surgery | The surgeon can share the map in plain words; nothing stays in the body | None needed |
-
-### Hospital buyer
+The scrub nurse is the nurse who keeps the sterile kit and counts every item in and out.
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Product sheet | Price, the regulator's status in plain words, what the cart needs | Ask for a trial set |
-| 2. Order screen | Films in stock and their expiry dates | Reorder films |
+| 1. Pack label | Large words: "Single use. Sterile. Use by [date]." | Open the pack and hand the film to the surgeon |
+| 2. Count card in the pack | "Film in" and "Film out" boxes, like the swab count | Tick "Film out" when the film is lifted, and tell the specialist |
 
-### Failure states
+### 4.4 Patient and family (never see a screen)
 
-- **A contact loses touch:** that point turns hatched with the words "no signal here". It never shows as zero activity.
-- **The cable comes loose:** the map freezes; a full-width message says "cable not connected"; the last good map stays, marked as old.
-- **The software stops:** saved marks reload on restart; the screen says what was lost, if anything.
+| Step | What it shows | The one action |
+|---|---|---|
+| 1. Consent talk | A plain leaflet, key lines below | Agree or decline |
+| 2. If they decline | The leaflet says the team will map the usual way instead; surgery still goes ahead | None needed |
+| 3. If awake during surgery | Nothing on a screen. The surgeon and the anaesthetist (the doctor who keeps you comfortable) explain beforehand | Do the tasks the team asks, as planned |
+| 4. After surgery | A one-page summary of the map, in plain words, shared by the surgeon | Ask questions |
 
-### Accessibility
+**The leaflet's key lines (our draft, not tested with patients).**
 
-- Maps use patterns and words, not colour alone.
-- Large text; every action works by keyboard; a dark view suits a dim operating theatre.
-- The patient leaflet is in plain words, with a large-print version.
+- "During your operation, the team may lay a thin plastic film on the surface of your brain."
+- "It records the brain's own signals. It helps the team find the areas for speech and movement."
+- "It is taken out before your operation ends. Nothing is left inside you."
+- "What can go wrong for you: not known yet. This film has not been tested in people."
+- "A photo of your brain's surface, taken during the operation, is kept in your medical record."
+- "If the film stops working, the team maps the usual way and your operation goes on."
+- "You can say no. If you do, the team maps the usual way and your operation goes ahead."
+
+**If you are awake during surgery.** Some speech mapping is done with the patient awake and asked to speak.
+Whether this film would be used with awake patients is not known yet. That choice belongs to your surgical team, not to the film.
+If you will be awake, your surgeon and anaesthetist tell you beforehand. They say what you will be asked, for example to name pictures.
+
+**After surgery.** Speaking or reading may be hard for a while. So the summary also goes to your family or carer, if you agree.
+It comes in large print and as a read-aloud recording. You can ask the clinic for it again at any time.
+
+### 4.5 Hospital buyer
+
+These are planned screens, our design proposal, not built.
+
+| Step | What it shows | The one action |
+|---|---|---|
+| 1. Product sheet | Example price (*Teaching picture*), what the cart needs, and the regulator's status: "Not allowed for sale. A 510(k) review is planned." | Ask for a demo set for mock operations, never for patients |
+| 2. Planned order screen | Films the hospital would hold, with use-by dates; films within 30 days of their date are flagged in words | Reorder films |
+
+### 4.6 Handovers between people
+
+| From | To | What passes, and how |
+|---|---|---|
+| Buyer | Specialist | A set-up cart, and practice mode with a recorded case |
+| Scrub nurse | Surgeon | The sterile film, from a pack checked for its use-by date |
+| Specialist | Surgeon | Each mark read aloud: "Mark A, speech, keep clear. Agree?" The surgeon answers out loud |
+| Specialist | Relief specialist, in a long case | The specialist presses "Hand over". The incoming person sees one screen: each mark, whether it is agreed and when, the time of the last photo, the contact count and any open alarm. They press "I have taken over", saved with their name and the time |
+| Scrub nurse | Specialist | "Film out", ticked on the count card and on the screen |
+| Specialist | Next team | The signed report in the patient record, with the photo and marks |
+| Surgeon | Patient, family or carer | A one-page plain summary, in a talk after surgery, also in large print and read aloud |
+
+### 4.7 When something goes wrong: the exact words on screen
+
+| What happens | The words on screen | The safe fallback |
+|---|---|---|
+| One contact loses touch | That point turns hatched: "No signal here." It never shows as zero activity. | Map with the rest, or press the film down gently |
+| Too few contacts touch | "Too few contacts are touching. This map is not reliable. Re-lay the film or map the usual way." | Re-lay, or the usual mapping method. The minimum number is not known yet (open question 7) |
+| The film moved after the photo | "The film may have moved. The map may not line up with the brain. Take a new photo." | Re-lay flow below. Shown when the specialist presses "Film moved". Whether the software can spot movement itself is not known yet |
+| The cable comes loose | "Cable not connected. The map is paused. Last good map from 10:42." The old map is greyed and hatched. | Reconnect; the map restarts on its own |
+| Too much electrical noise | "Too much electrical noise. Check nearby equipment, then try again." | Pause the map; switch off or move other devices |
+| The software restarts | "The program restarted. Your 3 marks are saved. Nothing after 10:42 was kept." | Carry on from the saved marks |
+| The pack is past its use-by date | "This film is past its use-by date. Do not use it. Open a new pack." | A new pack; the case cannot start with the old one |
+| Film not counted out | "Film not counted out. Check with the scrub nurse before you sign." | The report stays a draft until the box is ticked |
+| The team stops using the film | "Case stopped. Map the usual way. Your marks so far are saved as a draft." | The hospital's usual mapping method |
+
+Times and counts above are examples. Every message names what happened, what still works, and one next step.
+
+**Re-lay flow.** A misaligned map is the most dangerous silent failure, so it has its own path.
+
+1. The specialist presses "Re-lay the film" or "Film moved". The live map pauses.
+2. Old marks turn grey and hatched, labelled "Before re-lay, 10:42". They never move onto a new photo by themselves.
+3. The team re-lays the film if needed. The specialist repeats step 4 (film check) and step 5 (new photo).
+4. The specialist marks again on the new map. Old marks stay in the report, struck through.
+5. The list is read aloud again and "Surgeon agreed" is pressed again before any cut.
+
+### 4.8 Accessibility for the real users
+
+- **Surgeon, sterile and two to three metres away:** never needs touch; very large text on the wall view; marks in words.
+- **Specialist, in long cases in a dim theatre:** a dark view; large buttons that work with gloves; every action works by keyboard.
+- **No time-outs that clear work.** A tired specialist late in a long case cannot lose marks by waiting.
+- **Colour-blind and low vision:** maps use patterns and words, never colour alone. Text can be made larger.
+- **Sound:** one distinct tone per alarm type, always with words on screen. Sound is never the only signal.
+  The alarm types with a tone: cable loose, too few contacts, film may have moved, too much noise, program restarted,
+  film not counted out. One lost contact and an out-of-date pack have no tone, to avoid alarm fatigue (staff tuning out constant alarms).
+- **Scrub nurse:** the pack label uses large words, not symbols alone.
+- **Patient and family:** plain leaflet, a large-print version, a read-aloud version, and an interpreter where needed. Other languages are planned.
+- **Patient after surgery:** the summary also goes to family or a carer, with a read-aloud version, and can be asked for again.
+
+### 4.9 Deliberately left out of the first version, and why
+
+| Left out | Why |
+|---|---|
+| Voice control for the surgeon | Theatres are noisy and a misheard command could add a wrong mark. Spoken read-back with the specialist is safer. |
+| Software that names areas by itself | That would be a claim we cannot back. Only people add marks. |
+| Free-text mark names | A short fixed list keeps the wall view readable. A typed note is allowed beside the name. |
+| A touch screen or tablet for the surgeon | It would break the sterile field. |
+| Viewing the map from another room or from home | It adds security and privacy work before we know the basics work. |
+| A patient app | The patient never uses the product. A paper summary is enough. |
+| Controls for sending small currents | Whether the film can do this is not known yet. |
+| Joining the map to brain scans or surgical navigation systems | Useful later, but each link is a large build and test job. |
+
+### 4.10 UX guesses we have not tested, and the cheapest test for each
+
+| Untested guess | Cheapest test |
+|---|---|
+| Specialists can check the film quickly with the solid and hatched dots | A clickable mock-up with recorded example data, tried by 5 specialists |
+| Specialists read hatched "No signal here" as missing, not as zero | Show 5 specialists still screens and ask what each dot means |
+| The error messages in 4.7 lead to the right next step | Show the 9 messages on cards to 5 specialists; ask what they would do next |
+| Specialists notice when the film has moved | Shift a printed photo under a paper map; see if 5 specialists press "Film moved" |
+| The four mark names are enough | Ask 5 specialists to name the areas in 3 recorded example cases using only the list |
+| The buttons work with gloved hands | 5 specialists in surgical gloves tap through a tablet mock-up; count missed taps |
+| Every action works by keyboard alone | Run the whole practice case with no mouse or touch; note any step that gets stuck |
+| The surgeon can read the wall view from the table | Print it full size; 5 surgeons read it from three metres in a mock theatre |
+| Spoken read-back fits the theatre routine | Role play during a mock operation with 2 surgical teams |
+| A mid-case handover screen is enough | Role play a relief specialist taking over a mock case, with 5 specialists |
+| The film-out tick fits into the nurse's normal count | Talk through a mock pack and count card with 5 scrub nurses |
+| Patients understand the leaflet | Teach-back with 5 people about to have epilepsy or tumour surgery, or their families: they explain it in their own words |
+| Buyers want our order screen and not their hospital's stock system | Interviews with 5 hospital buyers |
 
 ## 5. First version scope
 
@@ -98,9 +256,12 @@ These are design plans. No screen has been built or tried by a surgical team.
 
 ## 7. Known vs not known yet
 
-**Known**
+**Design target (planned, not made or measured)**
 
 - Target film: 12 microns thick, contacts 0.4 mm apart. *Our calculation.*
+
+**Known**
+
 - A similar temporary film is already allowed for sale by the US regulator (FDA): K242618. *Public record.*
 - Published studies show surface films can read speech signals. For example, a 2025 study in one trial volunteer streamed
   brain signals into a voice. *Public record.*
@@ -151,3 +312,6 @@ Money, all *Teaching picture*, not sales:
 4. Does the 510(k) match to K242618 hold for our film's size, thickness and contact spacing?
 5. When, if ever, do we start the long-term implant plan, and how is it paid for separately?
 6. Which hospitals would host the first usability tests? None has been asked.
+7. How many contacts must touch before the map counts as reliable? This sets the "too few contacts" message.
+8. Does the cart's screen double as the wall view, or does the theatre's own wall screen show it? The prototype assumes the theatre's wall screen (see 4).
+9. Should the report go into the hospital record system directly, or as a printed and scanned page at first?

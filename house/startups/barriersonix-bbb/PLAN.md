@@ -63,62 +63,183 @@ the cancer drug is given while the barrier is open. Our planning notes picture a
 
 ## 4. Product UX
 
-This is our design proposal. Nothing here has been built or tried with patients or staff. Each screen has one main
-action.
+This is our design proposal. Nothing here has been built or tried with patients or staff. Every screen, word and
+timing below is planned and untested.
+
+### Rules for every screen
+
+- There are two screens at the chair. The nurse uses the console screen on the cart. The patient sees a separate
+  tablet on an arm beside the chair.
+- One main action on each screen. A big **Stop** sits beside it on every console screen.
+- Only the nurse's console moves the visit forward. The patient tablet shows words; the patient's one control is the
+  stop ball.
+- Safety beats speed. The system turns sound down by itself; a person never has to race it.
+- Plain words on screen. No codes, no numbers the user must decode alone. The patient never sees nurse words such as
+  "the line".
+- Status shown three ways: a word, a shape and a colour. Never colour alone.
+- Each handover between people is a screen, a card or an object, not only a spoken message.
+
+### Who uses it
+
+| Person | Where | What they need most |
+|---|---|---|
+| Patient, often with a carer | Clinic chair, then home | To know what will happen, and to stop it at any time |
+| Cancer doctor | Clinic office, before the visit; reachable by pager during it | To set the target and the drug window once, then trust it |
+| Treatment nurse | Beside the chair, often busy | To run the visit with gloves on, while watching the patient |
+| Cancer center lead (buyer) | Office | To see if the room, staff and kits are ready |
+| Drug maker study team (sponsor) | Remote | Clean treatment logs from every site, with no patient names |
 
 ### The patient
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Leaflet from the cancer team | What happens, how long it takes, the risks, in plain words | Ask to join a test |
-| 2. Consent screen | That this is a test of an unproven device with a drug | Sign or decline |
-| 3. Arrival and drip | The steps ahead | Say you are ready |
-| 4. Cap fitting | Whether the cap touches the scalp well | Say you are comfortable |
-| 5. Treatment screen | Time left in large numbers | Press the stop button you hold, at any time |
-| 6. After the visit | Signs to report, such as headache | Call the number shown if one appears |
+**First use: the leaflet and consent, at an earlier visit.**
 
-### The clinician
+1. **Leaflet from the cancer team.** Shows what happens and the risks, in plain words and pictures. Action: ask to
+   join the test. The risk words would read:
+   "The sound could cause small bleeds in the brain. This test is to find out if it is safe. It may not help you."
+2. **What it feels like.** The leaflet says what we expect, marked as not known yet where it is. Whether you hear
+   clicks: not known yet. Whether you feel warmth: not known yet. Whether hair must be shaved: not known yet,
+   because it depends on how the cap is aimed. Total time in the chair: not known yet. Our planning goal is a
+   15-minute visit, never measured.
+3. **Consent.** A study nurse or doctor explains it in person. It comes on screen, on paper, and can be read aloud.
+   It says this is a test of an unproven device with a drug. Action: sign or decline, on paper or on screen.
+   Declining never changes the patient's usual care, and the form says so.
+4. **Practice with the stop ball.** The nurse hands over the ball. Action: squeeze it once, to feel it work.
 
-| Screen | What it shows | The one action |
+**Each treatment day.** The patient tablet shows each step. The nurse's console moves it on.
+
+1. **Welcome.** The tablet shows the patient's first name and the four steps ahead: drip, cap, sound, rest. The
+   patient tells the nurse when they are ready. Action: the nurse taps **Patient ready** on the console.
+2. **Cap fitting.** The tablet shows a ring that fills in when the cap touches well. The nurse asks if it is
+   comfortable. Action: the nurse taps **Cap comfortable** on the console.
+3. **Treatment.** The tablet shows time left in large numbers, and "You can stop at any time." Action: the patient
+   squeezes the stop ball, only if they want to.
+4. **Rest and drug.** The tablet shows "Sound finished. Your drug is going in now." Action: none; rest.
+5. **Going home card.** A printed card and a text message. It lists signs to report, such as a bad headache, and one
+   phone number. Action: call that number if a sign appears.
+
+**Between visits.** The card says when the next visit is. How many visits a course needs is not known yet.
+
+### The cancer doctor
+
+**First use, per patient.**
+
+1. **Plan.** Shows the tumor on the patient's latest brain scan. Action: mark the target spot. How the mark is turned
+   into cap aim is not known yet (see the assumptions table).
+2. **Drug window.** Shows the planned drug and when to give it while the barrier is open, as [window]. Action:
+   confirm.
+3. **Sign the plan.** Shows a one-page summary. Action: sign. The plan is then locked and sent to the nurse's list.
+
+**During a visit, only if paged.** The pager message says "[Patient first name], chair [number]: treatment stopped
+for safety." Action: come to the chair or call the nurse.
+
+**After each visit.**
+
+1. **Record.** Shows the saved log: sound level, echo, any automatic turn-downs and the drug time. Action: sign it.
+
+### The treatment nurse
+
+**First use.** A 20-minute practice mode with a dummy head and recorded echoes (planned length; untested). No
+patient can be treated until it is passed.
+
+**Each visit.**
+
+1. **Today's list.** Shows booked patients with a signed plan. Action: open the next patient.
+2. **Patient ready.** Shows the patient's name and photo, and asks "Has the patient said they are ready?" Action:
+   tap **Patient ready**.
+3. **Check.** Shows a four-item list: drip in place, cap touching, cap comfortable, bubble kit scanned. Action: start
+   the bubbles. The start button stays grey until all four are ticked.
+4. **Confirm the target.** Placeholder until cap aiming is decided. Shows the doctor's marked spot beside the cap's
+   planned aim, and "Does the cap match the plan?" Action: tap **Target matches**.
+5. **Live.** Shows the echo as a trace inside a marked safe band, and time left. Action: Stop, if needed.
+6. **Give the drug.** Shows a countdown for the drug window, [window] long. Action: mark the drug as given.
+7. **Hand back.** Shows a short note for the doctor and prints the going home card. Action: close the visit.
+
+**Restart, after the patient stops.** Shows "Patient pressed stop. Sound is off. Ask if they want to go on."
+Action: **Restart** or **End visit**. Restart needs the check list again.
+
+### The handovers
+
+| From | To | How it is handed over |
 |---|---|---|
-| 1. Plan | The tumor on the patient's last brain scan and the planned target | Confirm the target |
-| 2. Check | Cap contact, drip in place, bubble kit scanned | Start the bubbles |
-| 3. Live | Echo trace inside a marked safe band, time left | Stop |
-| 4. Drug timing | When to give the drug while the barrier is open | Mark the drug as given |
-| 5. Record | Saved log of sound, echo and any automatic turn-downs | Sign it |
+| Doctor | Nurse | The signed plan appears on the nurse's list. No signed plan, no treatment. |
+| Nurse | Patient | The nurse hands over the stop ball and the patient squeezes it once to practise. |
+| Patient | Nurse | The patient says "ready"; the nurse taps **Patient ready**. The tablet moves on. |
+| Nurse | Doctor, during a visit | **Page the doctor** button, after a safety stop. |
+| Clinic | Patient at home | The going home card and text message, with one number to call. |
+| Nurse | Doctor, after a visit | The visit record waits on the doctor's list until signed. |
+| Clinic | Drug maker | Signed logs go to the study team with no names, once a day. |
 
 ### The cancer center that buys it
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. What you need | Room, staff and training needed | Ask questions |
-| 2. Set-up and training | A checklist for each staff member | Finish the training check |
-| 3. Day view | Booked treatments and bubble kits in stock | Order more kits |
-| 4. Month view | Treatments run, any stopped early, with reasons | Download the report |
+1. **What you need.** Shows the room, staff and training needed. Action: book a call with us.
+2. **Set-up and training.** Shows a checklist for each staff member. Action: mark training done.
+3. **Day view.** Shows booked treatments and bubble kits in stock. Action: order more kits.
+4. **Month view.** Shows treatments run and any stopped early, with reasons. Action: download the report.
 
 ### The drug maker running a test
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Study set-up | Sound plan and drug timing for every site | Lock the plan |
-| 2. Site view | Treatments done at each hospital, with no patient names | Flag a site for review |
-| 3. Data export | Every treatment log in one file | Send it to the study team |
+1. **Study set-up.** Shows the sound plan and drug timing for every site. Action: lock the plan.
+2. **Site view.** Shows treatments done at each hospital, with no patient names. Action: flag a site for review.
+3. **Data export.** Shows every signed log in one file. Action: send it to the study team.
 
 ### When something goes wrong
 
-- **Bubbles near bursting.** The sound turns down by itself. The clinician sees "Sound lowered: echo near the line."
-- **No echo heard.** The sound stops. The screen says "No bubbles heard. Check the drip and the cap."
-- **Cap not touching well.** Treatment will not start. The screen says "The cap is not touching well. Please refit it."
-- **Kit expired or already used.** The scan fails. The screen says the kit cannot be used and why.
-- **Patient presses stop.** Sound stops at once. The patient sees "Stopped. A nurse is coming."
+The exact words on screen are our proposal. The safe fallback is what the system does without being asked.
+"[window]" means the drug window length, which is not known yet.
 
-### Access, for every user
+| What happens | Nurse console says | Patient tablet says | Safe fallback |
+|---|---|---|---|
+| Bubbles near bursting | "Sound lowered. The echo was near the line." | "The machine made a small change. All is fine. You can stop at any time." | Sound turns down by itself. Treatment goes on if the echo settles. |
+| Echo near the line three times | "Treatment stopped for safety. Page the doctor." with a **Page the doctor** button | "The sound has stopped. Your nurse is right here and is calling your doctor." | Sound stops for this visit. The log is flagged. |
+| No echo heard | "No bubbles heard. Check the drip and the cap." | "Paused for a quick check. Your nurse is right here." | Sound stops. It cannot restart until the check list is done again. |
+| Cap not touching well | "The cap is not touching well. Please refit it." | "Your nurse is adjusting the cap." | Treatment will not start, or pauses. |
+| Patient moves or the cap slips | "The cap has moved. Sound paused. Refit and confirm the target." | "Paused. Please keep still while your nurse adjusts the cap." | Sound pauses. The nurse refits and uses the confirm the target screen (placeholder). |
+| Kit expired or already used | "This kit cannot be used. It expired on [date]." or "This kit was used before." | Nothing changes. | The start button stays grey. |
+| Patient squeezes stop | "Patient pressed stop. Sound is off. Ask if they want to go on." **Restart** / **End visit** | "Stopped. Your nurse is right here." | Sound stops at once. Only the nurse can restart, after asking the patient. |
+| Drug window running out | "Give the drug in the next [window], or skip this visit." | "Your drug is about to go in." | Nothing gets louder. If time runs out, the visit is logged as no drug given. |
+| Console freezes or loses power | Screen blank. The light on the cap turns off. The paper card reads "If the screen goes blank, sound has stopped." | Tablet blank. The nurse tells the patient sound has stopped. | Proposed, pending open question 9: the cap cuts sound by itself if it loses the console. |
+| Bad headache after going home | Not shown. | Card: "Bad headache, being sick, or new weakness? Call this number now. If no one answers, or you cannot speak or move one side, call 911 [local emergency number]." | The number reaches the cancer team on call. Who answers at night is open question 8. |
 
-- Large text and strong contrast on every screen.
-- Status in words and shapes, never colour alone.
-- A real button to stop, not only a touch screen.
-- Screen reader labels on the console software.
-- Patient words in plain language, offered in more than one language.
+### Access, for the real users
+
+- **Patients with a brain tumor.** Some have weakness in one hand, blurred sight or tire fast. The stop button is a
+  large soft squeeze ball that works with either hand.
+- **Patients who cannot press.** The nurse watches throughout and presses Stop. Proposed, pending open question 7: a
+  spoken word agreed beforehand also counts as a stop request.
+- **Memory and confusion.** These are common with brain tumors. A carer may stay at the chair. The nurse repeats the
+  stop practice at every visit.
+- **Low vision.** Patient screens use very large text and strong contrast. The nurse also reads each step aloud. The
+  consent comes on paper and can be read aloud.
+- **Hair, wounds and scars.** The cap fitting step asks about scalp wounds before gel goes on.
+- **Nurses with gloves on.** Big touch areas that work with gloves, plus a real Stop button on the console.
+- **A busy clinic.** The live screen reads from 2 metres away. Status is a word and a shape, not just a colour.
+- **Carers and languages.** Leaflet and going home card come in more than one language. A carer gets a copy.
+- **Console software.** Screen reader labels on every control.
+
+### Left out of the first version, and why
+
+- **A patient app.** A card and a text message are enough for a first test, and easier to check.
+- **The live echo trace on the patient tablet.** It could worry people and it needs training to read.
+- **Remote control from another room.** A nurse must be beside the patient while sound runs.
+- **Planning on the console.** Targets are set once by the doctor, away from the busy chair.
+- **Live data streaming to the drug maker.** A daily signed log is safer and simpler.
+- **Several targets or several drugs in one visit.** One target and one drug keep the screens simple.
+
+### UX assumptions not tested yet, and the cheapest test for each
+
+| Assumption | Cheapest test |
+|---|---|
+| Patients understand the leaflet and consent | Read-back test with 5 carers from a brain tumor charity: can they explain it in their own words? |
+| Patients with memory problems can follow the steps and the stop | Read-back with 5 patients who have memory problems, with a carer present |
+| A squeeze ball works for patients with a weak hand | Try three button shapes with 5 people with one-sided weakness, no device attached |
+| Nurses can run the check list with gloves in under 2 minutes | Paper prototype on a cart with 5 oncology nurses, timed |
+| The live screen reads from 2 metres | Print the screen full size; ask 5 nurses to read the status from across a room |
+| Plain error words lead to the right action | Show 5 nurses each error card and ask what they would do next |
+| The patient lines calm people and do not confuse them | Show the patient lines to 5 carers and ask what they think is happening |
+| The doctor's mark can be turned into cap aim, and the nurse can confirm it | Not testable until cap aiming is decided (open question 2). First: sketch the confirm screen with 3 nurses |
+| Doctors accept signing the plan away from the chair | Walk through paper screens with 3 brain tumor doctors |
+| A daily log is enough for drug makers | Show a sample log file to 2 drug maker study teams and ask what is missing |
+| A drug window countdown helps, not harms | Role-play a visit with 3 nurses, with and without the countdown |
 
 ## 5. First version scope
 
@@ -181,7 +302,10 @@ meantime.
 
 - The barrier can be opened for a while in people with sound and bubbles, shown by others (**Public record**).
 - Large tests by Carthera and Insightec are under way (**Public record**).
-- Our control model holds the score between 0.30 and 0.80 in software (**Our calculation**).
+
+**Our design target, not a result.**
+
+- Our model is designed to hold the score between 0.30 and 0.80 in software (**Our calculation**; never tested).
 
 **Not known yet.**
 
@@ -223,3 +347,6 @@ our example, $68 million is spent and 68 months pass before any income. There ar
 4. Which drug maker, and which drug, would we approach first?
 5. What is the public source for the 98% figure in our notes?
 6. Is a cap on the scalp enough, or would a skull implant be needed, as Carthera uses?
+7. Should a spoken word count as a stop request, or only the button and the nurse?
+8. Who is the night and weekend contact on the going home card: the cancer team, or a line we run?
+9. Should the cap cut sound by itself if it loses the console? This changes the hardware.

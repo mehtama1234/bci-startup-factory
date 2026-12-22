@@ -60,56 +60,193 @@ psychiatrist sets. How long, how often and what pulses are used is not known yet
 
 ## 4. Product UX: what each person sees
 
-Every screen has one main action. Text is large, works with screen readers, and never relies on colour alone.
-Patients with severe depression may have low energy, so patient steps are few and short. A failure screen always says
-what happened and what to do next, in plain words.
+This is our design proposal. No screen has been built or tried with real users. Every step below is planned.
 
-### Patient
+**Who uses what.**
+
+- **Patient**: the wearable cap, plus a small home tablet we lend. Many patients would have a carer helping.
+- **Carer**: a family member or friend the patient names. They see the same home screens, with the patient's agreement.
+- **Psychiatrist and clinic nurse**: the clinic software, on a desktop in the clinic.
+- **Neurosurgeon and theatre nurse**: a surgery checklist screen, plus a test unit that talks to the node during surgery.
+- **Buyer**: a cost and care-plan summary. It is a document and a short screen, not an app.
+- **Test monitor**: a records screen, used only while the device is in a test in people.
+
+**The home device: a lent tablet first.** For the paper and clickable prototypes we design for one tablet we lend.
+It needs no setup by the patient, and works for people without a smartphone. It comes paired with the cap,
+with large text, a speaker and a stand. A phone app may come later. Buttons on the cap alone are left out (see below).
+
+**Rules every screen follows.**
+
+- One main action per screen, on one large button.
+- Plain words. A status is always written in words, never shown by colour alone.
+- Nothing on the home screens can change the therapy. Only the psychiatrist can, in the clinic.
+- If the cap, the tablet or the link fails, therapy stops safely. The node has no battery, so it goes quiet when power stops.
+- A failure screen says what happened, what the person should do, and who to call.
+- The patient is told openly what the clinic will see. Nothing is reported in secret.
+
+### Patient: first use (at the clinic, with a nurse)
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Welcome | the patient's first name, the clinic's name and phone number, and "Your nurse will help you set this up" | press "Start" |
+| 2. Put on the cap | a picture of the cap on a head, front and side, with a mark where the node sits. A "Show me again" button plays a short video | press "It is on" |
+| 3. Find the implant | the screen searches for the node, then says "Found your implant" in words and by voice | press "Next" |
+| 4. Try a short session | a 1-minute practice run, with a large "Stop" button and an "I feel unwell" button that always work | press "Stop" or let it finish |
+| 5. Add a carer (optional) | "Would you like someone to see your sessions?" | add a name, or press "Not now" |
+| 6. Who sees what | "Your clinic sees when you do a session, if it ends early, and your mood answers. Your carer sees only what you allow. You can change this at any time." | press "I understand" |
+| 7. Your plan | the session times the psychiatrist set, in words, such as "Once a day, in the morning" | press "Got it" |
+
+The patient leaves with a printed one-page guide. It has the cap pictures, the clinic number, and the plain answers below.
+
+**Plain answers, in the printed guide and behind a "Questions" button on the tablet (draft):**
+
+- "What does a session feel like?" Not known yet. We will write this after tests in people. Draft: "Tell your clinic about anything you feel."
+- "Can I move during a session?" "Sit or lie still and rest. If the cap moves, the session pauses until you put it back."
+- "Can I sleep or shower in the cap?" "No. Take the cap off to sleep or shower." This is our first-version choice, not a tested rule.
+- "What if I stop using it?" "Your implant goes quiet when the cap is off. Please talk to your clinic before you stop, so they can plan your care."
+
+### Patient: daily use (at home)
+
+The planned session length and how often are not known yet. The screens work for any schedule.
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Reminder | "Time for your session." A sound and an alert on the tablet, at a time the patient chose | press "Open" |
+| 2. Ready check | "Cap found. Ready to start." Also shows cap battery, in words such as "enough for today" | press "Start session" |
+| 3. During the session | time left in large numbers, and "Working" in words. The screen can be left alone | none; "Stop" and "I feel unwell" are always there |
+| 4. Done | "Session done. Thank you." Days in a row are not shown, to avoid guilt on missed days | press "Close" |
+| 5. Weekly check-in | up to five mood questions chosen by the psychiatrist, one per screen | send answers, or "Skip this week" |
+
+### Patient: when something goes wrong (draft words on screen)
+
+These are the draft words. They must be checked with psychiatrists and patients before use.
+
+| What happened | What the screen says | Safe fallback |
+|---|---|---|
+| Cap cannot reach the node | "The cap cannot find your implant. Move the cap as the picture shows, then press Try again." | after three tries: "Skip today's session. Your clinic will see this by [next working day]. Missing one day is OK. Call them if you are worried." |
+| Cap comes off or slips during a session | "The cap has moved. Your session has paused. Put it back as the picture shows." | if it is not back in [2] minutes, the session ends and counts as stopped early |
+| Heat limit reached | "Your session paused to keep your head cool. This is a normal safety pause. It will start again by itself in a few minutes. You can keep the cap on or take it off." | if it pauses three times: the session ends and the clinic is told |
+| Cap battery low, before a session | "The cap needs charging. Put it on the charger. You can start your session after that." | the session cannot start; nothing else changes |
+| Cap battery low, during a session | "The cap battery is low. Your session will stop in [2] minutes. Charge the cap, then finish later today." | the session stops gently and counts as stopped early, not missed |
+| Cap lost or broken | "Your cap is not working. Call your clinic on [clinic number] for a new one. Your implant simply stays quiet without the cap." | no sessions until a new cap arrives; the clinic sees the gap |
+| Tablet lost its link to the clinic | "Your session works without internet. Your results will be sent later." | sessions still run; results wait on the tablet |
+| Patient presses Stop | "Session stopped. That is fine. Your clinic will see it ended early, and no one will be upset. You can start again later today." | the clinic sees it was stopped early |
+| Patient presses "I feel unwell" | "Your session has stopped. If you feel very unwell, call [emergency number]. Otherwise, call your clinic on [clinic number]." | the session stops at once; two large call buttons; the clinic is told |
+| Mood answers suggest a crisis | "You said things are very hard right now. Please call [clinic number] now. If your clinic is closed, call [crisis line], open day and night. In an emergency, call [emergency number]." | three large call buttons. In working hours the clinic is told at once |
+| Crisis answer, out of clinic hours | "Your clinic is closed now. Call [crisis line], open day and night, or [emergency number]. Your clinic will see your answer when it opens." | the alert goes to the clinic's list for the next working day; who else gets it at night is not known yet (question 9) |
+
+**The crisis rule.** Which answer, to which question, counts as a crisis is set by the psychiatrist. The rule is not known yet.
+The crisis wording is a draft, and must be checked with psychiatrists and patient groups before use.
+
+### Carer
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Invite | a text message: "[Name] has invited you to a care app." It does not name the treatment | accept or decline |
+| 2. Daily view | "Session done today" or "No session yet today", in words | none; read only |
+| 3. Help mode | not decided: see question 10. If allowed, the same steps as the patient, when the patient asks for help | if allowed, press "Start session" with the patient |
+
+A carer cannot change settings or read mood answers unless the patient agrees. The patient can remove a carer at any time.
+
+### Psychiatrist (and clinic nurse)
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Patient fit | history, past treatments, and the checklist for taking part, ticked in words | mark "Suitable" or "Not suitable", then refer |
+| 2. Before surgery | the referral note and the surgeon's planned date | send to the surgeon |
+| 3. First settings visit | only settings inside the safety limits are offered; each change needs a reason typed in | save the starting settings |
+| 4. Patient list | one row per patient, sorted with "needs attention" first, each reason in words | open a patient |
+| 5. Progress | sessions done, sessions stopped early, cap wear time and mood answers over time | change settings or book a visit |
+
+**Psychiatrist failure screens.**
+
+- Setting out of range: "This setting is above the safety limit of [limit]. Choose a lower one." The save button stays off.
+- No sessions for 3 days: the patient moves up the list with "No sessions for 3 days". The nurse is prompted to phone.
+- Crisis answer: "[Name] gave a crisis answer on [date]. Please contact them today." It cannot be dismissed until someone records a call.
+  The rule that raises it is set by the psychiatrist; the rule is not known yet.
+
+### Neurosurgeon (and theatre nurse)
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Planning | the brain scan with the target area and the planned node spot | approve the plan |
+| 2. Surgery-day check | node batch number, expiry date and seal test record, side by side with the plan | confirm it matches |
+| 3. Check before closing | a live test that the test unit can power the node and hear it answer | mark "Placement done" |
+| 4. Handover note | node position, test result and any notes, sent to the psychiatrist | send the note |
+
+**Surgeon failure screens.**
+
+- Record mismatch: "Batch number does not match the plan. Do not open this node. Use a different node or stop." The next step stays locked.
+- Node does not answer: "The node is not answering. Check the test unit is over the node, then try again." After three tries it says "Consider removing and replacing the node."
+
+### Handovers between people
+
+1. **Psychiatrist to surgeon.** The referral note goes to the surgeon's planning screen. The surgeon sees why the patient was chosen.
+2. **Surgeon to psychiatrist.** The handover note arrives on the psychiatrist's patient list as "New: placement done".
+3. **Surgeon to patient.** Before the patient goes home, the theatre nurse gives a card: "Your first cap fitting is on [date] at [clinic]."
+   The same date shows on the clinic's patient list.
+4. **Clinic to patient.** At the first fitting a nurse sits with the patient through steps 1 to 7. The patient leaves with the printed guide.
+5. **Patient back to clinic, for re-fitting.** If the patient forgets how to place the cap, they press "Show me again" for the video,
+   or use the guide's pictures. If the cap is still not found after three tries, the screen offers "Ask for a nurse visit".
+6. **Patient to carer.** The patient chooses what the carer sees. The default is "session done or not" only.
+7. **Patient to clinic, every day.** Session results go to the clinic. The patient is never asked to report numbers by hand.
+
+### Buyer (hospital or clinic)
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Hear about it | a short leaflet from the psychiatrist: what it is, that it is being tested, risks | ask for an assessment |
-| 2. Agree to take part | plain consent pages, read aloud on request | sign or say no |
-| 3. First fitting of the cap | a picture of where the cap sits and a check light; a voice confirms it reaches the node | press "start" |
-| 4. Daily session | time left, battery level of the cap, and "working" in words | start or stop a session |
-| 5. Weekly check-in | a few mood questions set by the psychiatrist | send answers |
-| Failure: cap cannot reach the node | "The cap cannot reach the implant. Move it as shown, then try again." | retry, or call the clinic |
-| Failure: heat limit reached | "The session paused to keep your head cool. It will restart by itself." | none needed; call if it repeats |
-| Failure: crisis words in answers | a clear message with the clinic's and an emergency phone number | call now |
+| 1. Cost summary | example prices and operating-room time, each marked as an example | ask for a talk |
+| 2. Care plan | how the yearly care plan would work, and who supports the cap | ask questions |
 
-### Psychiatrist
+All prices on these screens are Teaching picture figures. There are no real quotes yet.
+
+### Test monitor (only during a test in people)
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Patient fit screen | history, past treatments and the checklist for taking part | mark as suitable or not, and refer |
-| 2. First settings visit | allowed pulse settings, kept inside safety limits | save the starting settings |
-| 3. Progress screen | sessions done, cap wear time, mood answers over time | change settings or book a visit |
-| Failure: setting out of range | the screen refuses it and names the limit | pick an allowed setting |
-| Failure: no sessions for days | a flag on the patient list | contact the patient |
+| 1. Records | every visit, side effect and signed change, in date order | sign and lock a record |
 
-### Neurosurgeon
+Failure: "Signature did not save. The record is still open. Nothing is lost. Please sign again."
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Planning screen | brain scan with the target area and the planned node spot | approve the plan |
-| 2. Surgery-day check | node batch number, expiry date, seal test record | confirm it matches the record |
-| 3. Check before closing | a live test that the cap reaches the node | mark the placement done |
-| Failure: record mismatch | the screen stops and names the mismatch before surgery | swap the node or stop |
-| Failure: node does not answer | the check fails in words, with steps to try | retry or remove |
+### Accessibility for the real users
 
-### Hospital or clinic buyer
+- **Low energy and low mood.** Few steps, one button per screen, no streaks or scores, and no blame when a session is missed.
+- **Slow or unclear thinking.** Short sentences, one idea per screen, and the same layout every day.
+- **Low vision and older users.** Large text by default, high contrast, and every status spoken aloud on request.
+- **Shaky hands.** Large buttons with space between them. The cap fits by feel, with a raised mark at the front.
+- **Hearing loss.** Every sound alert also shows on screen and can vibrate.
+- **Screen readers.** All screens label every button and status in words.
+- **Tired clinic staff.** The patient list puts problems first, in words. No alarm sounds for things that can wait.
+- **Language.** Plain English first. Other languages are planned but not chosen.
+- **Privacy on a shared phone.** Text messages never name the treatment.
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Cost screen | example prices and operating-room time, labelled as examples | ask for a quote |
-| 2. Care plan screen | patients on the yearly care plan and renewal dates | renew |
+### Deliberately left out of the first version
 
-### Test monitor (for tests in people)
+- **Patients changing their own settings.** Too risky without clinic oversight. Only the psychiatrist can change therapy.
+- **A phone app, and buttons on the cap alone.** One lent tablet is simpler to design, test and support first.
+- **Charts of mood for patients.** A falling line could upset someone with depression. Patients see words, not graphs.
+- **Streaks, badges and reminders that scold.** They can make people feel worse on bad days.
+- **Brain recordings on any screen.** The node is planned to stimulate only. What it can sense is not known yet.
+- **Video calls in the app.** Clinics already have their own systems.
+- **A buyer dashboard.** Buyers need a short summary, not an app, at this stage.
+- **Many languages.** We will choose after we know which hospitals take part.
 
-| Step | What it shows | The one action |
-|---|---|---|
-| 1. Records screen | every visit, side effect and signed change | sign and lock a record |
-| Failure: signature fails | the record stays open and flagged; nothing is lost | sign again |
+### UX assumptions we have not tested, and the cheapest test for each
+
+| Assumption (not tested) | Cheapest test |
+|---|---|
+| Patients can place the cap well enough at home | paper cap and a printed head picture; watch 5 people try, with no help |
+| Patients accept wearing the cap daily (hair, comfort, being seen in it) | 5 people wear a dummy cap for 3 days and tell us how it went |
+| Patients find a lent tablet easier than a phone app | a paper prototype of both, tried by 5 people |
+| A patient with low energy will start a daily session | a 2-week reminder-only trial with 5 volunteers, using a dummy app |
+| "No streaks" feels kinder, not less motivating | show both versions on paper to 5 people with lived experience of depression |
+| The heat-pause message does not frighten people | show it on paper to 5 people and ask what they think is happening |
+| The crisis wording is clear and not frightening | review by 3 psychiatrists and one patient group |
+| The carer invite wording is private enough | show "[Name] has invited you to a care app." to 5 patients and ask if they would send it |
+| Carers want only "session done or not" | interview 5 carers of people with depression |
+| Psychiatrists will read a "needs attention" list daily | a paper patient list shown to 5 psychiatrists and 5 clinic nurses |
+| Surgeons will use the batch check, not skip it | walk 3 theatre nurses through a paper checklist in a mock theatre |
+| Three tries before skipping is right | ask 5 nurses and 5 patients what they would do at each try |
 
 ## 5. First version scope
 
@@ -159,7 +296,8 @@ allowed for sale. **Public record**
 **Our design targets (lines we set, not results):**
 
 - Power margin line: at least 1.25 times the power the node needs. **Our calculation**
-- Head heat line: at most 1.6 watts absorbed per kilogram of tissue, the US limit set for phones. **Our calculation**
+- The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue. **Public record**
+- Head heat line: we chose that same 1.6 limit as our line. The choice is ours. **Our calculation**
 - Brain warming line: under 2.0 °C. **Our calculation**
 
 **Our patent scores (our own analysis of public patents):**
@@ -225,3 +363,6 @@ Months count from the start of work. The start date is not known yet.
 5. Is a 20-minute placement a firm design goal, and who would check it?
 6. Which university hospitals would we approach first?
 7. How do we stay clearly apart from Motif Neurotech, which is already testing a similar implant?
+8. We chose a lent tablet for the first prototypes. Should a phone app follow, and when?
+9. Who gets a crisis alert out of clinic hours? The patient's screen text is drafted in section 4.
+10. Should carers be able to start a session for a patient who cannot use the screen?

@@ -62,14 +62,14 @@ def signal_path():
     S.callout((7.2, 3.2, z0 + .5), -30, 70, "B", "Sealed housing", "holds the chips", side="below")
     S.callout((10.8, 2.0, z0 + 1.4), -30, -70, "C", "Link out of the head", "not chosen yet; a gap, not a part", state="notrun", side="above")
     S.callout((14.5, 2.0, z0 + 1.3), 60, -110, "D", "Decoder", "signals into commands", side="above", phone=False)
-    S.callout((17.3, 2.0, z0 + 1.0), 60, -40, "E", "Safety checks", "can stop the device", state="focus", side="right")
+    S.callout((17.3, 2.0, z0 + 1.0), 60, -40, "E", "Safety checks", "would stop the device", state="focus", side="right")
     S.callout((20.1, 3.0, z0 + .4), 40, 40, "F", "Screen", "words or a cursor", side="right")
     return S
 
 
 TITLE = ("The path a brain signal would take in SpikeLink OS: wires in brain tissue, a sealed housing, "
          "an unchosen link, a decoder, safety checks and a screen")
-CAPTION = "A to F follow one signal. E is in colour because the safety checks are what this idea adds. C is a gap."
+CAPTION = "A to F follow one signal. E is in colour because the safety checks are what this idea hopes to add. C is a gap."
 
 if __name__ == "__main__":
     print(signal_path().figure(TITLE, "Teaching picture", 1, CAPTION))

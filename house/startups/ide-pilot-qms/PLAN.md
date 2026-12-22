@@ -62,7 +62,7 @@ Every requirement must point to a lab test and a named person's sign-off. A chan
 
 The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches.
 
-- Documents in one bundle: 14. **Our calculation** (our design).
+- Documents in one bundle: 14, a placeholder. **Our calculation** (our design; the list is not known yet).
 - Our notes describe an early version that builds this bundle using only Python's standard parts (Python is a programming language). It has not been used by any outside team.
 - Which 14 documents are in the bundle: not known yet. Our source data does not list them.
 
@@ -72,57 +72,163 @@ The seal is a digital fingerprint. If anyone edits a file after sealing, the fin
 
 ## 4. Product UX
 
-Each screen has one main action. Status is always shown in words, never by colour alone. Gaps are hatched and named.
+This whole section is our design proposal. No screen has been built for outside users or tested with them.
+
+**Words we use on screens**
+
+- **Gap:** a requirement with no test or no sign-off yet.
+- **Device program:** one device and all its records. We always say "device program", never "program" alone.
+- **Fingerprint:** a code that proves nothing in the bundle changed.
+
+**Rules for every screen**
+
+- One main action per screen, shown as the largest button.
+- Status is always in words, never by colour alone. Each gap is a striped box marked "no test yet" or "no sign-off yet".
+- Nothing in the record can be deleted. A change makes a new version, and the old one stays readable.
+- Every screen shows who is signed in and which device program is open.
+- Signing always needs a live connection. A signature is never saved to send later.
+
+**How a person learns a task has arrived**
+
+- An in-app count on "My tasks" or "Waiting for me", such as "2 new".
+- A short email alert: "You have 2 new tasks in IDE-Pilot QMS." It holds no record content, only a sign-in link.
+- Each person can turn the email alert off. The in-app count always stays.
+- Records themselves never move by email. Whether this is enough is not tested (see the guesses below).
+
+**The people, in the order they meet the product**
+
+1. Quality and regulatory lead: sets up the device program, owns the records, builds the bundle.
+2. Engineer: attaches lab test results.
+3. Reviewer: signs, or sends work back.
+4. Outside regulatory adviser: reads and comments, never edits.
+
+Patients and clinicians never see this software. It holds no patient data in the first version.
 
 ### Quality and regulatory lead (main user and buyer)
 
+**First use (our guess: one afternoon; not tested)**
+
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Sign in | Company name, a short note that records are kept with a full history | Sign in |
-| 2. Start a device program | Device working name, where it sits in the body, the rules it follows | Create program |
-| 3. Requirements | Each requirement in a row, with "linked" or "no test yet" in words | Add requirement |
-| 4. Trace map | Lines from each requirement to its test and sign-off; gaps hatched and labelled | Open the first gap |
-| 5. Bundle check | The 14 documents, each "ready" or "missing parts", with what is missing | Build bundle |
-| 6. Sealed bundle | File name, date, who built it, the fingerprint | Download bundle |
-| Daily: changes | What changed since yesterday and which sign-offs now need a fresh look | Ask for re-check |
+| 1. Sign in | Company name, and a note that every change is kept with who and when (proposed; not yet checked against the US electronic records rules) | Sign in |
+| 2. Start a device program | Device working name, where it sits in the body, the rules it must follow | Create device program |
+| 3. Invite the team | Each person's name, role (engineer, reviewer or adviser) and what that role can do | Send invites |
+| 4. Add requirements | An empty list with one example row, or a spreadsheet to bring in | Add requirement |
+| 5. First trace map | Each requirement as a striped box marked "no test yet"; a count such as "12 gaps" | Assign the first gap |
+| 6. Assign | The gap in plain words, a list of engineers, a due date | Assign to [name] |
+
+**Daily use**
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Today | Gaps left, items waiting to be signed, items sent back, changes since yesterday, adviser notes | Open the oldest item |
+| 2. Trace map | Lines from each requirement to its test and sign-off; gaps striped and named. A "Show as table" switch gives the same map as a table: requirement, test, sign-off, status | Open the first gap |
+| 3. Changes | What changed and which sign-offs now need a fresh look | Ask for re-check (sends each item back to the reviewer who signed it) |
+
+**Before sending to the US regulator (FDA)**
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Bundle check | The documents, each "ready" or "missing parts", with what is missing. We plan 14, but this is a placeholder: the list is not known yet | Build bundle |
+| 2. Sealed bundle | File name, date, who built it, the fingerprint (a code that proves nothing changed) | Download bundle |
+| 3. Share with adviser | Who will see it, read only, and the date access ends | Send read-only link |
+| 4. Check a bundle (any time later) | A place to drop a downloaded bundle ZIP; then "Seal intact" or "Seal broken. [file] changed on [date]." | Check bundle |
 
 ### Engineer
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. My tasks | Requirements waiting for a lab result, oldest first | Open task |
-| 2. Attach a result | The requirement in plain words, the test plan, a file drop area | Attach result |
-| 3. Sent for sign-off | Who will review it and when it was sent | Back to my tasks |
+| 1. My tasks | Requirements waiting for a lab result, oldest first; items sent back on top, marked "Sent back" | Open task |
+| 2. Attach a result | The requirement in plain words, the test plan, a place to drop the file. A returned item shows a banner: "Sent back by [name]: [reason]" | Attach result |
+| 3. Add a short note | What was tested and on which unit, in a few lines | Send for sign-off |
+| 4. Sent | "Sent to [name]" and when it was sent | Back to my tasks |
 
 ### Reviewer who signs
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Waiting for me | Items to sign, with what changed since the last version | Open item |
-| 2. Review | Requirement, test result and the engineer's note, side by side | Sign or send back |
-| 3. Sign | Name, date and time, and a box for the reason for signing; password asked again | Confirm signature |
+| 1. Waiting for me | Items to sign, with what changed since the last version. A re-check item is marked "Changed since you signed" | Open item |
+| 2. Review | Requirement, test result and engineer's note, side by side. A re-check item also shows the old sign-off | Sign, or send back with a reason |
+| 3a. Sign | Name, date and time. The meaning of the signature, a fixed choice: "Reviewed" or "Approved". One sentence: "Your electronic signature counts like a handwritten one. You are confirming this test shows the requirement is met." Password asked again | Confirm signature |
+| 4a. Signed | "Signed by [name] at [time] as [meaning]. This cannot be edited." | Next item |
+| 3b. Send back | The item, and a reason box that must be filled in | Send back to [engineer] |
+| 4b. Sent back | "Returned to [name] with your reason." | Next item |
 
 ### Outside regulatory adviser
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Invite link | Which program, read only, and when access ends | Open program |
-| 2. Read and comment | The trace map and documents; comments stay apart from the records | Leave a note |
+| 1. Invite link | Which device program, read only, and when access ends | Open device program |
+| 2. Read | Trace map and documents; nothing can be changed, and there are no edit buttons | Open a document |
+| 3. Comment | A note box kept apart from the records | Leave a note |
 
-### Accessibility
+### Handovers between people
 
-- Every action works with a keyboard alone.
-- Every status uses words, so a screen reader and a colour-blind reader get the same meaning.
-- Hatched gaps also carry text, such as "no test yet".
+Each handover is a named task with a sender, a receiver and a date. The receiver learns of it from the in-app count and the short email alert above. The record itself never travels by email.
+
+1. **Lead to engineer.** The lead assigns a gap on the "Assign" screen. The engineer sees it in "My tasks" with the requirement in plain words and the due date.
+2. **Engineer to reviewer.** "Send for sign-off" puts the item in "Waiting for me". The engineer sees "Sent to [name]".
+3. **Reviewer back to engineer.** "Send back" needs a reason. The item returns to the top of the engineer's list with a "Sent back by [name]: [reason]" banner.
+4. **Lead to adviser.** A read-only link with an end date. The adviser's notes come back to the lead's "Today" screen.
+5. **Lead to reviewer (re-check).** "Ask for re-check" sends the item back to the reviewer who signed it. It appears in "Waiting for me" marked "Changed since you signed", with the old sign-off shown next to it.
+
+### When something goes wrong: the words on screen
+
+| What happened | Exact words on screen | Safe fallback |
+|---|---|---|
+| A requirement changed after sign-off | "Needs re-check. This requirement changed after it was signed." | Old sign-off kept in history; bundle blocked until signed again |
+| "Build bundle" pressed while gaps remain | "Not built. 3 documents are missing parts. See list." | Nothing is built; the list of missing parts opens |
+| A downloaded bundle was changed (found on the "Check a bundle" screen) | "Seal broken. [file] changed on [date]. Build a new bundle before sending." | The changed copy is not accepted; the sealed original stays in history and can be downloaded again |
+| A lab result file cannot be read | "We could not open this file. Your earlier version is still saved." | Earlier version kept; asks for a new file |
+| The spreadsheet import cannot match columns | "We could not match 2 columns: [names]. Choose what each one holds, or skip it." | Nothing is imported until the columns are matched; the spreadsheet is not changed |
+| Two people edit the same requirement | "[name] saved a change to this requirement at [time]. Your text is kept below. Compare, then save." | Nothing is overwritten; both versions stay in history |
+| Password check fails at signing | "Not signed. The password did not match. You have 2 tries left." | Nothing is signed; the review stays open. A "Forgot password" link opens in a new tab, so the review is not lost |
+| Third failed password | "Not signed. Your account is paused after 3 tries. [lead's name] has been told." | Nothing is signed; [lead's name] can unpause the account |
+| The sign-in session times out | Warning first: "You will be signed out in 2 minutes. Your work is saved." Button: "Stay signed in" | Saved work is kept; after signing in again, the same item reopens |
+| The session ends during signing | "Not signed. You were signed out. Sign in again to finish." | Nothing is signed; you can try again after signing in |
+| The connection drops while editing | "Not saved yet. Keep this page open. We will try again." | Work stays on screen and saves when the link returns. If the page is closed anyway, changes since "Last saved at [time]" are lost |
+| The connection drops while signing | "Not signed. No connection. Try again when online." | Nothing is signed; a signature is never saved to send later |
+| An invite link has expired | "This link has ended. Ask [lead's name] for a new one." | No records shown; the lead sees the request |
+| The adviser tries to change a record | "You can read and comment only. To change a record, ask [lead's name]." | Nothing changes; the note box is offered instead |
+| Someone tries to sign their own test | "You added this result, so someone else must sign it." | The item goes to the next reviewer on the device program's list |
+| No other reviewer is left | "No other reviewer can sign this. Ask [lead's name] to add one." | The item waits, unsigned, on the lead's "Today" screen |
+
+### Accessibility for the real users
+
+The users are office and lab staff, often tired near a deadline, sometimes reading long lists late in the day.
+
+- Every action works with a keyboard alone, with a visible focus ring.
+- Every status uses words, so screen-reader and colour-blind users get the same meaning.
+- Striped gap boxes also carry text, such as "no test yet". We will check that the stripes have enough contrast for low vision.
+- The trace map lines have a table twin: requirement, test, sign-off, status. Screen-reader and keyboard users read the table.
 - Text can grow to twice its size without content being cut off.
+- Long lists can be filtered to "only gaps" or "only mine", so a tired user sees less.
+- A warning comes 2 minutes before the session times out, and work is saved first.
+- Signing never happens by accident: it needs a chosen meaning and your password again.
+- Buttons use words, such as "Send back", never codes or icons alone.
 
-### When something goes wrong
+### Left out of the first version, and why
 
-- **A requirement changes after sign-off.** Its test and sign-off show "needs re-check" in words, hatched. The bundle cannot be built until they are re-signed.
-- **A file was changed after sealing.** The bundle shows "seal broken", the file name and the date. It cannot be sent until it is rebuilt.
-- **A lab result file cannot be read.** The screen says why, keeps the earlier version and asks for a new file.
-- **A signature fails the password check.** Nothing is signed. The screen says so and records the failed attempt.
-- **The connection drops.** The screen says work is not saved yet and keeps it on the screen until it saves.
+- **Live links to lab instruments.** Each lab differs. Files are enough to test the main idea.
+- **Electronic sending to the US regulator (FDA).** It adds risk before we know the bundle is right.
+- **Phone app.** Signing and long reviews happen at a desk.
+- **Many device programs in one account.** One device program keeps the first screens simple.
+- **Automatic writing of documents.** Records must come from named people, not be made up by software.
+- **Rules of other countries.** US rules first, to keep one checklist.
+
+### UX guesses not tested yet, and the cheapest test
+
+| Guess | Cheapest test |
+|---|---|
+| Quality leads can set up a first device program in one afternoon | Paper prototype with 5 quality leads; time each one |
+| A striped gap box with a word is read faster than a coloured dot | Show 5 quality leads both versions of one trace map; ask them to find the gaps |
+| Reviewers accept typing a password at every signature | Clickable mock-up with 5 reviewers; ask what would make them skip it |
+| Advisers prefer read-only links to emailed files | Ask 5 advisers to review a made-up bundle both ways |
+| Engineers will write a short note with each result | Watch 5 engineers attach a made-up result; count notes left empty |
+| The error words above are clear | Read each message to 5 users; ask them what they would do next |
+| A team's real requirement spreadsheet can be brought in | Ask 5 quality leads for an anonymised sheet; match its columns to ours on paper |
+| One device program per account is enough at first | Ask 10 quality leads how many device programs they run at once |
+| People notice new tasks from the in-app count and a short email alert | Clickable mock-up with 5 engineers; add a task while they do other work, and see if they spot it |
 
 ## 5. First version scope
 

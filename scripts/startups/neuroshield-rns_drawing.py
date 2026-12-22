@@ -85,7 +85,7 @@ def implant_scene():
 
 
 TITLE = "Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run"
-CAPTION = "A to E show where each part would sit. C is in colour: the strip meant to catch a seizure as it starts."
+CAPTION = "A to E show where each part would sit. C has a ring around it, and colour: the strip meant to catch a seizure as it starts."
 
 if __name__ == "__main__":
     print(implant_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

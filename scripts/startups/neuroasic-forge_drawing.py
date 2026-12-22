@@ -46,9 +46,10 @@ def chip():
     S.sub("digitizer")
     S.box(4.8, 1.4, zt, 1.4, 3.7, .32, key=13)
 
-    # D: the decoder, which looks for patterns before anything leaves the head
+    # D: the decoder, which would look for patterns before anything leaves the head. Not in the first version,
+    # so it is drawn as a dashed, hatched ghost, not a solid part.
     S.sub("decoder")
-    S.box(6.6, 3.0, zt, 1.0, 2.1, .5, key=14)
+    S.ghost(6.6, 3.0, zt, 1.0, 2.1, .5, key=14)
 
     # F: the heat and leak watcher, a small round sensor
     S.sub("heat watcher")
@@ -61,7 +62,7 @@ def chip():
     S.callout((2.0, D - 1.0, zc + .15), -110, 20, "A", "Chip", "lifted off its carrier", side="left")
     S.callout((1.4, 4.2, zt + .1), -90, -30, "B", "Amplifier rows", "make faint brain signals bigger", state="focus", side="left")
     S.callout((5.5, 1.4, zt + .3), 60, -40, "C", "Digitizer", "turns signals into numbers", side="above", phone=False)
-    S.callout((7.1, 3.0, zt + .5), 80, -20, "D", "Decoder", "finds patterns on the chip", side="right", phone=False)
+    S.callout((7.1, 3.0, zt + .5), 80, -20, "D", "Decoder", "not in first version", state="notrun", side="right", phone=False)
     S.callout((W - 1.0, 2.0, zt + .2), 90, 10, "E", "Heat watcher", "checks warming and leaks", side="right")
     S.callout((2.0, D, z0 + .25), -60, 50, "F", "Carrier", "wires run to the brain", side="left")
     S.callout((W + 6.0, 3.25, z0 + 1.6), 60, 20, "G", "Customer's implant", "not built; not a part we make", state="notrun", side="right")
@@ -70,7 +71,8 @@ def chip():
 
 TITLE = "The planned brain-recording chip, lifted off its carrier, beside the outline of a customer implant that does not exist yet"
 CAPTION = ("A to F are parts of a chip we plan; none has been made. B is in colour: it is the part this idea sells. "
-           "G is a dashed outline, not a part.")
+           "D is dashed: it is not in the first version. G is a dashed outline, not a part.")
 
 if __name__ == "__main__":
-    print(chip().figure(TITLE, "Teaching picture", 1, CAPTION))
+    # The shared kit marks dashed parts "(not run)"; for a chip, "(not made)" is the plain truth.
+    print(chip().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", " (not made)"))

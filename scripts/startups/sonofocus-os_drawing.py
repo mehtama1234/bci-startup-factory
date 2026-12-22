@@ -61,9 +61,9 @@ def scene():
     # F: the gap. No test in people has been run. Drawn as a dashed, hatched box: it is not a part.
     S.ghost(10.2, 4.6, z0, 2.8, 2.4, 1.6)
 
-    S.callout((13.2, 2.3, z0 + 1.6), 70, -25, "A", "Clinic console", "plans the dose, caps the heat", side="right")
+    S.callout((13.2, 2.3, z0 + 1.6), 70, -25, "A", "Clinic console", "would plan the dose and cap the heat", side="right")
     S.callout((0, D * .5, za + .15), -70, 0, "B", "Scalp and gel pad", "pad is used once", side="left", phone=False)
-    S.callout((CX + .2, CY - 1.0, za + 1.4), 60, -40, "C", "Sound emitter", "aims sound through bone", state="focus", side="right")
+    S.callout((CX + .2, CY - 1.0, za + 1.4), 60, -40, "C", "Sound emitter", "would aim sound through bone", state="focus", side="right")
     S.callout((0, D * .5, zk + .4), -70, 0, "D", "Skull", "bends sound differently in each person", side="left", phone=False)
     S.callout((TX, TY, top + .25), -150, 40, "E", "Deep brain spot", "where the sound is aimed", side="left")
     S.callout((13.0, 5.8, z0 + .8), 70, 30, "F", "Tests in people", "not done yet; a gap, not a part", state="notrun", side="right")

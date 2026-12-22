@@ -7,7 +7,7 @@ Every figure carries one evidence label:
 
 - **Public record**: from a public source, such as a published study or the public list of tests in people.
 - **Our calculation**: our own score or rough estimate, never measured.
-- **Teaching picture**: example money numbers for planning, not real sales.
+- **Teaching picture**: drawings, and example money numbers for planning, not real sales.
 
 Sources used: the `retinapulse-clinical` entries in `docs/atlas_data/*.json`, `docs/memos/retinapulse-clinical.html` and
 `docs/decks/retinapulse-clinical.html`. Anything else is marked "not known yet".
@@ -49,54 +49,161 @@ A therapist tunes the settings over several visits. Surgery length and number of
 
 ## 4. Product UX
 
-Patients have very low vision. So every patient step speaks aloud, uses large high-contrast text, and works with physical buttons on the glasses.
-Every screen has one main action, works with a screen reader, and never relies on colour alone.
+This whole section is our design proposal. Nothing here is built or tested with users.
+Every time and number below is our planning guess, not measured.
 
-### Patient
+**Rules every screen follows.**
+- Patients have very low vision. So every patient step speaks aloud, and also buzzes the glasses frame for people who hear poorly.
+- The glasses have three physical buttons with different shapes, so a patient can tell them apart by touch.
+- Every clinic screen has one main action, works with a screen reader, and never shows meaning by colour alone.
+- The patient never has to judge safety. The safety check does that, and it always wins over any setting.
+- If anything stops, the glasses go quiet. The patient keeps the side vision they use today.
+- The glasses are for reading while sitting down. They are not for walking around.
+- Patient words stay plain. The voice says "reading setting", never "mode". Rules and record words stay out of the patient's journey.
 
-| Step | What it shows | The one action |
+### The people, and how the work passes between them
+
+| Order | Who | What they hand on |
 |---|---|---|
-| 1. Find out if I might qualify | A short spoken checklist, read by a clinic or a patient group | Ask for an eye exam |
-| 2. Before surgery | A spoken summary of risks and what to expect, also in large print | Sign consent with a helper |
-| 3. First wear after surgery | A chime and a voice confirm the chip is receiving light | Press the side button to start |
-| 4. Daily use | A voice reads battery level and the current mode, such as reading or walking | Switch mode |
-| 5. Check-in | A spoken reminder of the next clinic visit | Confirm or move the visit |
+| 1 | Patient, with a carer if they like | A request for an eye exam |
+| 2 | Retina surgeon | A signed surgery record and a "ready to tune" flag |
+| 3 | Low-vision therapist | A locked set of glasses settings and a training plan |
+| 4 | Patient at home | Daily use logs, kept on the glasses until the next visit |
+| 5 | Test monitor | Signed and locked visit records for the regulator |
+| 6 | Hospital buyer | A yes or no on buying the kit, based on cost and payment |
 
-**When something goes wrong.**
-- Glasses lose the chip: a voice says "Signal lost; look straight ahead", and the glasses retry.
-- Battery low: a voice warning at a set level, then a safe stop.
-- Light too strong: the safety check lowers power and says so. The patient never has to judge safety.
+Each handover is one screen with one button, such as "Send to therapist". The person receiving it sees who sent it and when.
 
-### Surgeon
+### Patient (and carer)
 
-| Screen | What it shows | The one action |
+**First use, at the clinic, with the therapist in the room.**
+
+1. **Put on the glasses.** A chime plays. A voice says "Hello. I am your glasses. Press the round button to start."
+2. **Press the round button.** A voice says "Checking the chip." It takes a few seconds. The exact time is not known yet.
+3. **Chip found.** A voice says "Your chip is getting light. Your therapist will now set it up with you."
+4. **Practice the three buttons.** The voice names each one as it is pressed: "Round: start or stop." "Square: reading setting." "Ridged: help."
+5. **Learn the one safety rule.** A voice says "Use me sitting down to read. Take me off before you walk around."
+6. **Go home.** The therapist sends the settings. A voice says "Your settings are saved. You are ready to use me at home."
+7. **Take home the printed sheet.** Large print, high contrast. It lists the three buttons, the clinic number and the eye emergency words below.
+
+If the chip is not found at step 2, see "Chip not found" in the table below.
+
+**Daily use, at home.** Always sitting down.
+
+1. **Morning.** Take the glasses off the charger and put them on. A voice reads the battery, such as "Battery full."
+2. **Press the round button to start.** A voice says "Starting. Reading setting." One short buzz.
+3. **Read.** Look at the page. Press the square button to switch setting. A voice says "Large print setting" or "Reading setting".
+4. **Brighter or dimmer.** Hold the square button. Each step says "Brighter" or "Dimmer", with a buzz. At the edge of the range it says "This is the brightest your therapist set" or "This is the dimmest your therapist set".
+5. **Stop when you choose.** Press the round button. A voice says "Stopped. Press round to start again." One short buzz.
+6. **Help.** Press the ridged button. A voice reads the last message again, then the clinic number, then the eye emergency words.
+7. **Night.** Put the glasses in the charger cradle. It is shaped so they only sit one way. A voice says "Charging. See you tomorrow."
+
+A stop the patient chose gives one short buzz and no reason. A fault stop gives two long buzzes and always says the reason first.
+Rule for every day: "Use me sitting down to read. Take me off before you walk around."
+
+**Eye emergency words.** The help button and the printed sheet both say:
+"If your eye hurts, looks red, you see flashes, or your sight suddenly gets worse, take the glasses off. Call [emergency eye number] now, day or night."
+The clinic sets that number at the first visit. Our proposal is that it reaches the hospital's on-call eye doctor at night.
+Whether each clinic can staff a night line is not known yet. The glasses never judge an eye emergency themselves.
+
+**The carer's part.** The carer cannot change settings.
+
+1. **Pair the earpiece.** The therapist pairs it at the first tuning visit, with the carer there. A voice says "Earpiece paired. You will hear what I say."
+2. **Daily help.** The carer may put the glasses on the patient, press round to start, and seat them in the charger at night.
+3. **When the carer hears "Please call your clinic".** Take the glasses off and put them on the charger. Press ridged to hear the clinic number, then call it. For eye pain or sudden sight change, use the emergency eye number instead.
+
+**Between visits: the patient phones the clinic.**
+
+1. The patient or carer calls the clinic number read by the help button.
+2. The therapist asks what the glasses said. Settings cannot change over the phone, since tuning happens only in the room.
+3. The therapist books a visit or sends spare glasses. Our planning goal is within 2 working days.
+4. At the visit, the therapist screen shows the last error as soon as the glasses connect.
+
+While waiting, the patient uses their own sight as they do today. The device adds vision; losing it takes nothing away.
+
+**What the patient hears when something goes wrong, and the safe fallback.**
+
+| Problem | Exact words spoken | What happens next |
 |---|---|---|
-| Patient fit | Eye scans, the checklist, and any reasons to stop | Mark suitable or not suitable |
-| Surgery day check | The chip's batch, expiry date and the patient's record | Confirm the chip matches the record |
-| After surgery | A short form for where the chip sits and any problems | Sign the surgery record |
+| Chip not found (first use) | "I cannot find your chip yet. Please keep still. Your therapist will help." | The therapist screen says "Chip not found. Check the glasses sit straight, then press Try again." After 3 tries: "Still no chip signal. Note it in the record and tell the surgeon." |
+| Glasses cannot reach the chip | "Signal lost. Look straight ahead. I am trying again. If you cannot, press round to stop." | Retries for about 10 seconds, then says "Stopped. Press round to try again. Call your clinic if this keeps happening." |
+| Battery low | "Battery low. About 15 minutes left. Put me on the charger soon." | At empty: "Battery empty. Stopping now. Your own sight is not affected." The glasses stop sending light. |
+| Light too strong for safety | "I turned the light down to keep your eye safe." | Power drops at once. The event is logged for the therapist. |
+| Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. Then: "I have cooled down. Press round to start." |
+| Something unknown | "Something is not working. Stopping now. Your own sight is not affected. Please call your clinic." | Light stops. The clinic sees the error when the glasses next connect at the clinic. |
 
-**When something goes wrong.** If the chip and record do not match, the screen stops and names the mismatch before surgery goes ahead.
+The 15-minute, 10-second and 5-minute values are our planning guesses, not measured. In every case the glasses fail quiet: no light, so no stimulation.
+
+### Retina surgeon (and theatre nurse)
+
+1. **Patient fit screen.** Shows eye scans, the checklist and any reasons to stop. Action: mark "suitable" or "not suitable".
+2. **Surgery day check.** The nurse scans the chip box and the patient wristband. Action: "Confirm match".
+3. **After surgery.** A short form for where the chip sits and any problems. Action: "Sign and send to therapist".
+
+**When something goes wrong.** If chip and record do not match, the screen says "Stop. This chip does not match this patient."
+It names the mismatch, such as a wrong batch or an expired date. Surgery cannot be marked as started until it is fixed.
 
 ### Low-vision therapist
 
-| Screen | What it shows | The one action |
-|---|---|---|
-| First tuning visit | Brightness, contrast and a live view of what the camera sends | Save the patient's settings |
-| Training plan | Reading and walking exercises for the next weeks | Assign the plan |
-| Progress | Letter-reading scores over time | Book the next visit |
+1. **Inbox.** Shows patients flagged "ready to tune" by the surgeon. Action: open the patient.
+2. **First tuning visit.** Shows brightness, contrast and a live view of what the camera sends. Action: "Save settings".
+3. **Set the home range.** Shows how far the patient may move brightness at home. Action: "Lock range".
+4. **Training plan.** Reading exercises for the next weeks. Action: "Assign plan". The glasses read it aloud at home.
+5. **Progress visit.** Shows letter-reading scores, the home use log and the last error. Action: "Book next visit".
 
-**When something goes wrong.** The safety check refuses settings above the light limit and explains why in plain words.
-If the glasses do not connect, the screen shows the last saved settings and a reconnect button.
+**When something goes wrong.**
+- Setting too strong: "This is above the safe light limit. The highest safe value is shown." The save button stays off.
+- Glasses not connected: "Glasses not connected. Showing the last saved settings." A "Reconnect" button is the only action.
+- Reconnect fails 3 times: "Still not connected after 3 tries. Use the spare glasses, or book a repair." Main action: "Use spare glasses". A smaller link: "Book a repair".
 
-### Hospital buyer and test monitor
+### Test monitor and hospital buyer
 
-| Screen | What it shows | The one action |
-|---|---|---|
-| Kit and payment summary | Kit price, expected hospital payment and the gap between them | Request a quote |
-| Test records | Every visit, side effect and signed change | Sign and lock a record |
-| Audit view | Who changed what, and when | Export a report for the regulator |
+**Test monitor.** A test monitor is the person who checks the records of a test in people.
 
-**When something goes wrong.** If a signature fails, the record stays open and flagged, and nothing is lost.
+1. **Sign in.** Hospital account plus a one-time code. The first screen opens the oldest unsigned visit.
+2. **Test records.** Every visit, side effect and signed change. Action: "Sign and lock".
+3. **Audit view.** Who changed what, and when. Action: "Export report".
+4. **Hand on to the regulator.** The screen says "Report locked. Ready for your sponsor to send." The sponsor's own staff send it; our software does not.
+
+**Hospital buyer.**
+
+1. **Sign in.** Hospital account. The first screen opens the kit and payment summary for their clinic.
+2. **Kit and payment summary.** Kit price, expected hospital payment and the gap. Action: "Request a quote".
+3. **Handover.** The screen says "Quote request sent. We will reply by email within 5 working days." The 5 days is our planning goal.
+
+**When something goes wrong.** If a signature fails: "Not signed. Your work is saved. Try again." The record stays open and flagged.
+
+### Accessibility for the real users
+
+- **Low vision.** Spoken words first. Large print and high contrast on every printed or clinic sheet the patient gets.
+- **Older hands.** Big buttons with shapes, not touch screens. Arthritis and tremor are common in this age group.
+- **Charging by touch.** The charger cradle is shaped so the glasses only sit one way. A voice confirms "Charging."
+- **Hearing loss.** Frame buzzes match each spoken message. Volume is set at the first visit. Works with an earpiece.
+- **Unsteady gaze.** Every "look straight ahead" message also says how to stop with the round button.
+- **Memory.** The help button repeats the last message. No step needs the patient to remember a menu.
+- **Language.** The voice language is chosen at the first visit. Which languages come first is not known yet.
+- **Clinic staff.** Surgery day check works by barcode scan, so gloved hands touch the screen once. Therapist screens have a dark mode for dim rooms.
+
+### Left out of the first version, and why
+
+- **Walking or street mode.** A signal loss while crossing a road could be dangerous. Reading at home, sitting down, comes first.
+- **A phone app.** Many patients cannot use a phone screen. The buttons and voice must work alone first.
+- **Patient changes outside the therapist's range.** Safety and simple use matter more than freedom here.
+- **Face or text recognition by software.** It adds risk and approval work. It is a later add-on, if ever.
+- **Remote tuning from the clinic.** Settings change only in the room, with the therapist present.
+
+### UX guesses we have not tested, and the cheapest test for each
+
+| Guess | Cheapest first test |
+|---|---|
+| Older patients can learn three shaped buttons in one visit | Foam button mock-ups with 5 low-vision clinic patients; count errors after 10 minutes |
+| The spoken error words are clear and calm | Play recordings to 5 patients and 2 carers; ask them to say back what to do |
+| Low-vision patients can find the charger and seat the glasses | Hand a mock charger and glasses to 5 low-vision patients; time how long docking takes |
+| Holding a button to change brightness is easy with older hands | Foam mock-up with a click counter; 5 patients try to reach a named level |
+| A locked home range is not too limiting | Ask 5 low-vision therapists to sort paper cards of settings into "home" and "clinic" |
+| Barcode check fits a real theatre routine | Walk through a paper version with 2 theatre nurses during a mock list |
+| Frame buzzes can be told apart | A cheap vibrating band with 5 older adults; can they name 3 patterns? |
+| Test monitors find the audit view quick | Paper screens with 3 test monitors; time how long one change takes to find |
 
 ## 5. First version scope
 
@@ -104,7 +211,7 @@ If the glasses do not connect, the screen shows the last saved settings and a re
 - Our light and heat safety check: a computer model that tests glasses settings against eye safety limits.
 - Our pulse balance check: a computer model that checks each pulse leaves no charge behind.
 - Test records software that aims to meet the US Part 11 rules for electronic records.
-- Paper designs of the patient, surgeon and therapist screens, tested with real users for clarity.
+- Paper designs of the patient, surgeon and therapist screens, to be tested with real users for clarity (section 4 lists the tests).
 
 **Out**
 - Our own chip and glasses. They wait until the models are reviewed and a chip maker is chosen.
@@ -140,10 +247,10 @@ Breakthrough means the FDA may review it faster. Humanitarian Use Device means i
 | A similar chip helped people with AMD read letters, in a 2025 published study | Known | Public record |
 | Science Corp's larger test of that chip had 38 people at European eye centres | Known | Public record |
 | Science Corp's earlier US test had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Public record |
-| Patent crowding for chip seals, the most crowded of three patent areas we scored: 76 out of 100 (100 is most crowded) | Known | Our calculation |
-| Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Known | Our calculation |
-| Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Known | Our calculation |
-| Wait for thin flexible chip parts from a maker: about 18 weeks; supply risk 86 out of 100 | Known | Our calculation |
+| Patent crowding for chip seals, the most crowded of three patent areas we scored: 76 out of 100 (100 is most crowded) | Our estimate | Our calculation |
+| Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Our estimate | Our calculation |
+| Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Our estimate | Our calculation |
+| Wait for thin flexible chip parts from a maker: about 18 weeks; supply risk 86 out of 100 | Our estimate | Our calculation |
 | Light power limit for our glasses | Not known yet | |
 | How warm the retina gets | Not known yet | |
 | Chip size and number of pixels | Not known yet | |

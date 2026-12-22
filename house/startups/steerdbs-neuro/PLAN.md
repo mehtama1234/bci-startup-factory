@@ -62,69 +62,181 @@ internal capsule: a bundle of nerve fibres that carries movement and speech sign
 
 **How it is used.** A surgeon places the lead and the chest unit in an operation, as in today's deep brain stimulation.
 A neurologist or nurse then tunes the settings on a clinic tablet. The aim is a 15 minute tuning visit instead of about
-3 hours (**Teaching picture**: a goal, never measured). The patient lives with it day to day and uses a small remote.
+3 hours (**Teaching picture**: a goal, never measured; the 3 hour figure has no public source yet, see open question 4). The patient lives with it day to day and uses a small remote.
 
 ## 4. Product UX
 
-This is our design proposal. Nothing here has been built or tried with patients or staff. Each screen has one main
-action.
+This is our design proposal. Nothing here has been built or tried with patients or staff. Every screen has one main
+action. Every wording in quotes is a draft for testing, not final text. Text in square brackets, such as
+[clinic number], is filled in by each clinic.
 
-### Patient (and carer)
+**One name on every screen.** The area to avoid is always called the "nerve pathway". In section 2 it is the internal
+capsule, but screens never use that word.
+
+**Three design rules.**
+
+- The patient can never raise the pulse strength alone. The remote only switches between settings the clinic saved.
+- No setting that crosses the safety line can reach the chest unit. The send button stays off, and the screen says why.
+- Each handover between people shows the same lead picture, so nobody has to re-read a scan.
+
+### 4.1 Who hands over to whom
+
+| From | To | What passes | What the receiver checks |
+|---|---|---|---|
+| Surgeon | Tuning team | Final lead position and which way the segments face. | The lead picture matches the after-surgery scan. |
+| Tuning team | Patient and carer | A main setting, a backup setting, a printed one-page card and a wallet card. | Both settings show on the remote before they leave. |
+| Patient and carer | Tuning team | Weekly answers, plus any "Paused for safety" or "Backup" events stored on the remote. | Flags for worse speech, falls, low mood or a pause. |
+| Clinic | Hospital buyer | Visit counts and visit lengths, with no patient names. | The monthly report adds up. |
+
+**How a pause reaches the clinic.** There are no live alerts in the first version (see 4.8). A pause reaches the team in
+two ways. First, the patient's screen tells them to call the clinic. Second, the remote stores the event and sends it with
+the next weekly check-in. It then sits at the top of the follow-up screen (4.4).
+
+### 4.2 Patient and carer
+
+**First use (before and around surgery).**
 
 | Step | What the screen or step shows | The one action |
 |---|---|---|
-| 1. Leaflet from the clinic | The surgery, the risks, and that this would be a test of an unproven device. | Book a talk with the team. |
-| 2. Consent | That the device is unproven, what is recorded, and how to leave the test. | Sign or decline. |
-| 3. Surgery day | Not a screen. The surgeon places the lead and the chest unit. | None for the patient; the team leads. |
-| 4. First tuning visit | The nurse tries settings while the patient moves, speaks and holds out their hands. | Say how speech and movement feel. |
-| 5. Home remote | "On" and the battery level, in large words. | Switch to a backup setting the clinic chose. |
-| 6. Weekly check-in | A few short questions about tremor, speech and side effects. | Send the answers. |
+| 1. Leaflet from the clinic | The surgery, the risks, and that this is a test of an unproven device. An easy-read version with pictures. | Book a talk with the team. |
+| 2. Consent talk | That the device is unproven, what is recorded, and how to leave the test at any time. | Sign or decline. |
+| 3. Surgery day | Not a screen. The surgeon places the lead and the chest unit. | None; the team leads. |
+| 4. First tuning visit | The nurse tries settings while the patient walks, talks and holds out their hands. | Say how speech and movement feel. |
+| 5. Going home | The remote shows "Main setting" and "Backup setting". The carer is shown all three buttons. | Press each button once, with the nurse watching. |
+| 6. Wallet card | "I have a brain stimulator. Call this number: [clinic number]." | Put it in a wallet or bag. |
 
-### Surgeon
+**When consent is hard.** Parkinson's can slow thinking and speech. The patient may bring a carer to the consent talk.
+Where the law allows, a legal proxy can sign. A legal proxy is a person allowed by law to decide for the patient. The
+easy-read version is offered to everyone. After signing, the patient calls the study nurse with questions. That number is
+on the first page of the consent form and on the wallet card.
+
+**Daily use (at home).**
+
+| Step | What the remote shows | The one action |
+|---|---|---|
+| 1. Morning check | "Working. Main setting. Battery: about 12 days." Large words, no numbers to work out. | None, unless something looks wrong. |
+| 2. Side effect, such as slurred speech | A big "Backup" button. | Press "Backup". The remote says "Backup setting on. Tell your clinic at the next check-in." |
+| 3. Back to normal | "Backup setting on." | Press "Main" to go back. The remote says "Main setting on." |
+| 4. Backup is worse too | Either setting. | Press "Status". The remote says "Still not right? Call your clinic: [clinic number]." |
+| 5. Weekly check-in | Five short questions about tremor, speech, walking, falls and mood. Yes, no or a 1 to 5 scale. | Send the answers. A carer can answer for the patient. |
+| 6. Before a scan, airport or hospital stay | The wallet card: "I have a brain stimulator. Call this number: [clinic number]." | Show the card. |
+
+The battery figure above is a **Teaching picture**. Battery type and life are not known yet.
+
+**When to call now, not at the check-in.** The printed card and the wallet card both carry this rule. "If speech
+trouble or weakness came on suddenly, or one side of the face droops, call emergency services now. This may not be the
+stimulator." A sudden change can be a stroke, which needs care within hours.
+
+**A low mood answer.** Deep brain stimulation can affect mood. A mood answer of 1 or 2 on the 5 point scale is low. The
+next screen then says this. "If you feel unsafe or think about harming yourself, call [crisis line] now. Your clinic will see this
+answer at your next visit." The patient presses "OK" to go on. Nobody watches answers live, so the screen says that too.
+
+### 4.3 Surgeon
 
 | Screen | What it shows | The one action |
 |---|---|---|
 | 1. Plan | The scan with the target area and the nerve pathway marked. | Set the lead's path. |
-| 2. In the operating room | Which way the split segments face after the lead is placed. | Confirm the direction. |
-| 3. Handover | The final lead position, ready for the tuning team. | Send it to the clinic. |
+| 2. In the operating room | Which way the split segments face after placement, as an arrow on the lead picture. | Confirm the direction. |
+| 3. Handover | The final lead position, with the after-surgery scan side by side. | Send it to the tuning team. |
 
-### Neurologist or nurse who tunes it
+In the operating room the surgeon's hands are sterile. A team member presses the buttons. Text is readable from 2 metres.
+
+### 4.4 Neurologist or nurse who tunes it
+
+**First tuning visit.**
 
 | Screen | What it shows | The one action |
 |---|---|---|
 | 1. Patient map | The lead, the target area and the safety line around the nerve pathway. | Open a tuning session. |
-| 2. Suggested settings | Three settings, each with how much reaches the target and the pathway. | Pick one to try. |
-| 3. Try it | The current setting and a timer. | Record tremor and speech as better, same or worse. |
-| 4. Save | The chosen setting and a backup setting. | Send both to the chest unit. |
+| 2. Suggested settings | Three settings, each with how much reaches the target and how much reaches the nerve pathway. | Pick one to try. |
+| 3. Try it | The setting in use and a timer. A large "Stop - go back to last safe setting" button sits on the right. | Record tremor and speech as better, same or worse. |
+| 4. Save | The chosen main setting and a backup setting. | Send both to the chest unit, after one confirm. |
 | 5. Visit record | What was tried and how long the visit took. | Sign it. |
 
-### Hospital that buys it
+**Screen 3, the timer and the stop button.** The timer shows how long the setting has run. Some side effects, such as
+muscle pulling, can take minutes to show. The timer stops staff from judging too soon. The clinic sets the shortest time
+to wait. If the patient has a side effect, one press on "Stop" brings back the last safe setting at once. The screen then
+says "Back on last safe setting. Mark this setting as a side effect?"
+
+**Screen 4, the confirm.** The confirm says: "Send Main and Backup to [patient initials]'s chest unit?" The buttons are
+"Send" and "Not yet". On success it says: "Sent. Main and Backup are on the chest unit. Check both on the remote." If the
+send does not finish, see 4.6.
+
+**Follow-up visit.** The patient map opens on the last saved setting. A list shows the weekly answers since the last
+visit. Anything flagged is at the top: any "Paused for safety" event first, then low mood, falls and worse speech. The
+one action is "Start from last setting".
+
+### 4.5 Hospital that buys it, and the sponsor of the test in people
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. What you need | Staff, training, and the treatment insurers already pay for. | Ask questions. |
+| 1. What you need | Staff, training, and the treatment insurers already pay for. | Press "Book a call" to talk to our team. |
 | 2. Training | A checklist for surgeons, neurologists and nurses. | Finish the training check. |
-| 3. Clinic view | Tuning visits each month and how long they took. | Download the report. |
+| 3. Clinic view | Tuning visits each month and how long they took. No patient names. | Download the report. |
+| 4. Safety log (sponsor only) | Every pause, blocked setting, failed send and contact fault, with dates. | Export it for the safety review. |
 
-### When something goes wrong (what the user sees)
+### 4.6 When something goes wrong (exact words and the safe fallback)
 
-- **A setting crosses the safety line.** The send button stays off. The screen names the pathway and how far over the
-  line the setting is.
-- **A contact stops working.** The chest unit flags it. The tablet says: "Contact not working. Settings using it are
-  off."
-- **Software fault.** The hardware cut-off stops the pulses. The remote says: "Paused for safety. Call your clinic."
-- **Battery low.** The remote shows days left in words, and when to charge or book a visit.
-- **Scan cannot be read.** No settings are suggested. The screen says what is missing and asks for a new scan.
-- **Remote loses its link.** The chest unit keeps the last saved setting. The remote says: "Not connected. Your
-  setting has not changed."
+| What happened | Who sees it | Words on screen | Safe fallback |
+|---|---|---|---|
+| A setting crosses the safety line. | Tuning team | "This setting reaches the nerve pathway. It cannot be sent. Pick another setting." | Send button stays off. The last safe setting keeps running. |
+| A contact stops working. | Tuning team | "Contact 5 is not working. Settings that use it are off." | The chest unit skips that contact. Suggestions are worked out again without it. |
+| A send does not finish. | Tuning team | "Not sent. The chest unit still has the old settings. Hold the tablet near the chest and try again." | The chest unit only switches once a whole setting has arrived. The old settings keep running. |
+| Software fault in the chest unit. | Patient and carer | "Paused for safety. Call your clinic: [clinic number]. Out of hours: [on-call number]. Your shaking or stiffness may come back. Do not drive." | The hardware cut-off stops the pulses. Symptoms may return, but no wrong setting runs. The event goes to the clinic (4.1). |
+| Battery low. Depends on battery choice. | Patient and carer | If rechargeable: "Battery low: about 3 days left. Charge tonight." If not: "Battery low: about 3 days left. Call your clinic to plan a new battery." | Pulses keep running until the cut-off level. |
+| Remote loses its link. | Patient and carer | "Not connected. Your setting has not changed. Hold the remote close to your chest and try again." | The chest unit keeps the last saved setting. "Backup" cannot be switched until the link is back; the remote says so. |
+| Scan cannot be read. | Surgeon or tuning team | "This scan is missing the target area. Please load a new scan." | No settings are suggested. Manual tuning stays possible. |
+| Tablet not working at a visit. | Tuning team | Not a screen. | A printed sheet of the saved settings, and the maker's support number. |
 
-### Accessibility (every user)
+The fault and battery figures are **Teaching picture** examples. How the planned cut-off behaves in real use is not
+known yet. If the battery is rechargeable, charging needs its own steps: what the patient holds where, and what the
+remote shows while charging. Those wait until the battery is chosen.
 
-- Large text, big buttons and strong contrast, because tremor makes small targets hard to press.
-- Status in words and shapes, never colour alone.
-- A remote with real buttons, not only a touch screen.
-- Screen reader labels on the clinic software.
-- Patient words in plain language, offered in more than one language.
+### 4.7 Accessibility for the real users
+
+- **The remote's three buttons.** "Main" switches to the main setting. "Backup" switches to the backup setting.
+  "Status" reads out the current setting and battery, and shows the clinic number.
+- **People with Parkinson's or tremor.** Hands shake or move slowly. The three buttons are large and physical, with gaps
+  between them. A press must be held for one second, so a tremor does not press by mistake.
+- **What happens during the hold.** A ring of marks fills around the button over the second. The remote gives one short
+  buzz at the start. At the end it clicks, buzzes twice and says the setting name aloud. If the button is let go too
+  early, the screen says "Hold a little longer" and nothing changes.
+- **Freezing and weak hands.** A carer can press any button for the patient. The clinic can set a longer or shorter hold
+  at the fitting visit.
+- **Soft voice and slow speech.** Nothing needs speaking aloud. Check-in answers are taps or a carer's typing.
+- **Older or low vision.** Large print, strong contrast, and status in words and shapes, never colour alone. Every
+  change of setting also has a sound, a buzz and spoken words, so no reading is needed.
+- **Memory and tiredness.** One question per screen. No time limits on patient screens.
+- **Carers.** A carer can answer the check-in and is shown the remote on going-home day.
+- **Clinic staff late in a long day.** The safety line is always on screen. The tablet asks for one confirm before
+  sending, never more. The confirm names the patient's initials.
+- **Screen readers.** All clinic screens carry text labels for screen reader software.
+- **Language.** Patient words in plain language, offered in more than one language, plus an easy-read consent leaflet.
+
+### 4.8 Left out of the first version, and why
+
+- **Home tuning over the internet.** A wrong remote change could reach the patient with no clinician in the room.
+- **Patient control of pulse strength.** It could push a setting toward side effects. The backup button is safer.
+- **A phone app.** The remote with real buttons is easier for shaking hands. An app adds data and security work.
+- **Settings that change by themselves from brain signals.** This is closed-loop stimulation. It needs its own
+  safety proof, so it waits.
+- **Alerts sent straight to the clinic.** Clinics would need someone to watch them. Weekly check-ins come first. That is
+  why the patient screens say to call, and why stored pauses go with the next check-in.
+
+### 4.9 UX guesses not tested yet, and the cheapest test for each
+
+| Our guess | Cheapest test |
+|---|---|
+| Clinicians will trust three suggested settings with target and nerve pathway numbers. | Paper screens with 5 neurologists and 5 nurses, using made-up patients. |
+| A one-second hold, with a buzz and a filling ring, stops presses caused by tremor. | Foam remote mock-ups with 5 people with Parkinson's, through a patient group. |
+| Patients will press "Backup" for a side effect instead of waiting, and know when to call emergency services. | A short scenario talk with 5 patients and their carers. |
+| The safety line message is clear without training. | Show the message to 5 nurses and ask them to say what it means. |
+| Five weekly questions are not too many. | A two-week paper diary with 5 patients already living with deep brain stimulation. |
+| A sterile team member can confirm segment direction fast. | Walk through the operating-room screen with 2 surgical teams, on a printed mock-up. |
+| The handover picture avoids re-reading the scan. | Time 3 nurses picking up a made-up patient from a printed handover. |
+| Patients understand the failure words, such as "Paused for safety" and "Not connected". | Read each message aloud to 5 patients and carers. Ask what they would do next. |
+| The low mood message is clear and not frightening. | Show it to 5 patients and carers, with a mental health nurse present. |
+| The monthly report answers a clinic manager's questions. | Show a made-up report to 3 clinic managers and ask what is missing. |
 
 ## 5. First version scope
 
@@ -165,7 +277,8 @@ approval route.
 **The bar set by others.** A 2020 study (INTREPID, in The Lancet Neurology) tested a lead with separate current on each
 contact in Parkinson's. It was randomised and compared with a sham, a fake setting (**Public record**). Our notes name
 directional systems from Medtronic (Percept), Boston Scientific (Vercise) and Abbott (Infinity) as the nearest earlier
-premarket approvals. We have not checked each one's exact approval record ourselves.
+premarket approvals. This is from our notes, not Public record. We have not checked each one's exact approval record
+ourselves.
 
 **Who would pay.** Insurers already pay for deep brain stimulation surgery. US Medicare pays for placing the lead under
 surgery code 61867, with hospital stay payment groups 025 to 027 (**Public record**: US Medicare payment rules). That

@@ -14,8 +14,8 @@ its slide show (`docs/decks/rapideeg-icu.html`). Anything else is marked "not kn
 
 ## 1. What it is, in one line
 
-A single-use dry headband that a bedside nurse fits in minutes. A remote brain doctor then checks a patient in a coma
-for silent seizures.
+A single-use dry headband that a bedside nurse could fit in minutes (our goal). A remote brain doctor would then check
+a patient in a coma for silent seizures.
 
 The method is electroencephalography (EEG): reading the brain's electrical activity, its brainwaves, from the scalp.
 "Dry" means the sensors need no sticky gel.
@@ -60,64 +60,232 @@ away afterwards.
 
 ## 4. Product UX: screens and steps for each user
 
-These screens are our design plan. None has been built or tested with users. Each screen has one main action.
+Everything in this section is our design proposal. No screen has been built. None has been tried by a nurse, a doctor
+or a family. Section 4.11 lists the guesses we still need to test.
 
-### Bedside nurse
+Five rules run through every screen:
+
+- One main action per screen, on one large button.
+- No typing at the bedside. The nurse scans or picks from a short list.
+- Every alert uses words, a sound and a shape, never colour alone.
+- The hub never says "no seizure". It says "No flag so far. Doctor review still needed."
+- The hub never gives treatment advice. A doctor decides.
+
+### 4.1 Who uses it, and where
+
+| Person | Where and when | What makes it hard |
+|---|---|---|
+| Bedside nurse | Intensive care or emergency room, often at night | Gloves on, several patients, alarms all around, tired |
+| Remote brain doctor | At home or in another hospital, often at night | Many hospitals at once, small screen, woken from sleep |
+| Patient | In a coma in the bed | Cannot see, speak, move or agree to anything |
+| Family | At the bedside | Worried, new to brainwave tests, may read little English |
+| Hospital buyer and technical staff | Office and equipment room | Need facts they can check, and a hub that fits their network |
+
+### 4.2 Bedside nurse: first use
+
+1. **Practice mode.** The hub has a practice mode for a foam head. Every practice screen carries the words "PRACTICE:
+   not a patient". Nothing is sent to a doctor.
+2. **Three picture steps.** Training is the same three picture steps the nurse will see on real shifts. There is no
+   separate manual to learn first.
+3. **Sign-off.** A trainer ticks the nurse off after one practice fitting. The planned length of training is not known
+   yet.
+
+### 4.3 Bedside nurse: each check
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Start | The patient's name and record number | Confirm the patient |
-| 2. Fit the band | A head drawing showing where the band sits | Press "Band is on" |
-| 3. Contact check | Each sensor as good, weak or no contact, in words | Adjust the sensor named |
-| 4. Recording | Time recorded and review status | Mark an event, such as "patient turned" |
-| 5. Possible seizure | The flag, and that the doctor has been asked | Call the doctor if the patient changes |
-| 6. End | A summary for the patient record | Save, then remove and throw away the band |
+| 1. Start | Self-test result and a large "New check" button | Tap "New check" |
+| 2. Patient | Name, record number and age, read from the wristband. Also an "Unknown patient" button (see 4.8). | Scan the wristband, then tap "Yes, this patient" |
+| 3. Reason | A short list: "Not waking", "Odd eye or face movements", "After a seizure", "Other" | Pick one reason |
+| 4. Band | Band size and "New band" once the pouch code is read | Scan the band pouch |
+| 5. Fit | A head drawing in three numbered picture steps | Tap "Band is on" |
+| 6. Contact check | Each sensor by place, in words: "Left forehead: good" | Press on the sensor the screen names |
+| 7. Recording | Time recorded, "Sent to doctor on duty: waiting" and "No flag so far. Doctor review still needed." | Tap "Mark event" and pick from a list |
+| 8. Possible seizure | "Possible seizure at 02:14. Doctor asked at 02:14. This is not a diagnosis." | Tap "Seen". Call the doctor if the patient changes. |
+| 9. Doctor's answer | The doctor's signed note, in full, with time and name | Tap "Read", then follow the hospital's own plan |
+| 10. End | A summary for the patient record | Tap "Stop and save", then remove and throw away the band |
 
-### Remote brain doctor
+**Step 6, how it ends.** Our proposal is to warn, not block (open question 10). A short delay to a brainwave check
+costs more than one weak sensor.
+
+- All sensors good: the screen says "All sensors good. Recording started." The hub moves to step 7 by itself.
+- A sensor still weak after 2 tries: the screen says "Left forehead still weak." It offers two buttons.
+- "Start anyway" records with that sensor hatched. The doctor sees "1 sensor weak" on the trace.
+- "Fit a new band" goes back to step 4.
+- Fewer than half the sensors good: "Start anyway" is not offered. The screen says "Too few sensors touching. Fit a
+  new band."
+
+**Step 7, always on screen.** A strip at the top reads "Doctor on duty: [number]". It shows on every screen from step
+2 to step 10. The nurse never has to hunt for the number.
+
+**Step 8, if nobody taps "Seen".** The possible-seizure screen stays on top of every other screen. Its tone repeats
+every 30 seconds. After 3 minutes the tone gets louder. Recording carries on throughout. These times are our proposal.
+
+**Step 8, what the nurse does while waiting.** The screen also says: "While you wait: stay with the patient and follow
+the hospital's own seizure plan."
+
+**Step 9, what the nurse sees for each of the doctor's 3 choices.**
+
+| Doctor's choice | Words on the hub | Next action for the nurse |
+|---|---|---|
+| Seizure seen | "Doctor saw a seizure at 02:14. Follow the hospital's own plan. Recording continues." | Tap "Read" and act on the plan |
+| No seizure in this stretch | "Doctor saw no seizure from 02:05 to 02:20. Only for this stretch. Monitoring continues." | Tap "Read". Keep watching the patient. |
+| Cannot tell: signal poor | "Doctor could not tell: signal poor. Check the band fit. Recording continues." | Tap "Read", then press on each sensor the screen names |
+
+**Pause: band off for a scan, a transfer or a wash.** From step 7 the nurse can tap "Pause". They pick a reason:
+"Scan or transfer", "Washing", "Skin care", "Other".
+
+- The screen says "Paused at 03:05. Not recording. Doctor told."
+- After 30 minutes paused, the hub gives the reminder tone: "Still paused: 30 minutes. Not recording."
+- To restart, the nurse taps "Band back on". The hub asks "Same band" or "New band".
+- "Same band" goes to step 6, the contact check. "New band" goes to step 4, the band scan.
+- The trace shows the pause as a hatched gap with its reason, never as a calm flat line.
+
+**Turning the patient** needs no pause. The nurse marks it with "Mark event".
+
+The event list in step 7 is short: "Patient turned", "Suction", "Drug given", "Family touching head", "Other". These
+marks help the doctor tell movement from a seizure.
+
+Our goal is about five minutes to fit the band. Our computer model gives 4.2 minutes; no nurse has tried it (Our
+calculation).
+
+### 4.4 Remote brain doctor
+
+First use: the doctor signs in with the hospital's own account. A short tour runs on a sample recording marked "SAMPLE:
+not a patient".
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Review list | Every waiting recording, flagged ones first | Open a recording |
-| 2. Trace view | The brainwave trace, flagged stretches and signal quality | Move to a flagged stretch |
-| 3. Decision | The flag and the nurse's event marks | Confirm or reject, and write a note |
-| 4. Report | The note, ready for the bedside team | Sign and send |
+| 1. Alert | On phone or laptop: "New flag. Bed 4, [hospital]. Waiting 2 minutes." | Open it |
+| 2. Review list | Every waiting recording, flagged first, with waiting time | Open the top recording |
+| 3. Trace view | The trace opens at the flag. Nurse marks and signal quality sit on the same timeline. | Step through flags with the arrow keys |
+| 4. Decision | Three choices: "Seizure seen", "No seizure in this stretch", "Cannot tell: signal poor" | Pick one and add a short note |
+| 5. Send | The note as the nurse will see it | Tap "Sign and send" |
+| 6. Delivery | "Delivered to Bed 4 at 02:31", or "Not delivered yet. Phone the unit: [number]." | Phone the unit only if not delivered |
 
-### Patient and family
+"Cannot tell" is a real choice on purpose. A forced yes or no on a poor trace would be unsafe.
+
+**If no doctor opens the alert.** The waiting time on the alert keeps counting up. At a wait set by each hospital, two
+things happen at once (open question 9):
+
+- The alert goes to a backup doctor named at setup: "Not opened by the doctor on duty. Bed 4 waiting 10 minutes."
+- The hub tells the nurse: "No doctor answer yet. Call the doctor on duty: [number]."
+
+The nurse's phone call is the last safety net. The hub never waits in silence.
+
+### 4.5 Handovers between people
+
+| Handover | What passes across | How the person confirms |
+|---|---|---|
+| Nurse to doctor | Patient age, reason for the check, event marks, sensor quality, pauses | Sent with the recording; the nurse does nothing extra |
+| Doctor to nurse | The signed note, in full | The answer tone plays until a nurse taps "Read" (see 4.9) |
+| Nurse to next nurse, at shift change | A one-screen card: time on, flags, doctor answers, weak sensors, pauses, last skin check | The new nurse scans their badge and taps "I am taking over" |
+| Nurse to family | A one-page leaflet and a bedside card | The nurse hands them over and answers questions |
+| Hub to technical staff | Daily self-test result and any logged fault | Staff tap "Checked" or "Fault logged" |
+
+**If no new nurse taps "I am taking over".** The hub keeps the last nurse's name on screen and keeps recording.
+Fifteen minutes after the shift change time, the card shows "No nurse has taken over Bed 4." The reminder tone plays
+every 2 minutes until a badge is scanned. Shift times come from the hospital at setup.
+
+### 4.6 Patient and family
+
+1. **Leaflet.** One plain page: "This band reads brainwaves. It sends nothing into the head." It also says the band is
+   one tool, not a promise of a better outcome.
+2. **Bedside card.** Printed on the hub's side: what the band is, and what each sound means. "A beep means a nurse needs
+   to check the band. It does not mean something bad has happened." The card ends: "Ask the nurse for an
+   interpreter." It shows the same line as a picture of a speech bubble.
+3. **Ask a person.** The one action for a family member is to ask the nurse. There is no family screen.
+
+The patient is in a coma and does nothing. Who agrees on the patient's behalf follows each hospital's own rules.
+
+**Skin check under the band.** The hub shows: "Skin check due: lift the band edge and look. Tap 'Skin OK' or 'Skin
+red'." There is no sound; the message waits on screen.
+
+- "Skin OK" logs the time on the handover card.
+- "Skin red" shows: "Skin red logged. Follow the hospital's skin care plan. Tell the doctor on duty: [number]."
+- How often the check comes up is not known yet. Skin tests will set it.
+
+### 4.7 Hospital buyer and technical staff
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Leaflet | A one-page plain guide: the band only listens; it sends nothing into the head | Ask the nurse questions |
-| 2. Bedside card | What the band is and what each sound means | None needed |
+| 1. Evidence sheet | What is known and not known yet, with an evidence label on every figure | Decide whether to run a pilot |
+| 2. Setup | Network test, the on-call and backup doctors' numbers, the wait before escalation, shift times | Tap "Run setup test" |
+| 3. Daily self-test | "Passed" or "Failed", with the date | Tap "Checked", or log a fault |
+| 4. Monthly summary | Checks run, bands used, flags and link drops (planned; no figures exist) | Export it |
+| 5. Link to patient records | Not known yet | Not known yet |
 
-The patient is in a coma and cannot take part. The leaflet must say the band is one tool, not a promise of a better
-outcome.
+### 4.8 When something goes wrong
 
-### Hospital buyer and technical staff
+Each message below is our proposed wording, shown on the hub exactly as written. Each has a safe fallback.
 
-| Step | What the screen shows | The one action |
+| Problem | Exact words on screen | Safe fallback |
 |---|---|---|
-| 1. Evidence summary | What is known and not known yet | Decide whether to run a pilot |
-| 2. Daily self-test | Whether the hub passed its checks | Confirm, or log a fault |
-| 3. Link to patient records | Not known yet | Not known yet |
+| No wristband, or it will not scan | "Wristband not read. Pick 'Unknown patient' and give the record number to the doctor by phone." | The hub gives a check code, such as "Unknown patient K7". The doctor joins it to the record later. |
+| Band pouch will not scan | "Band code not read. Scan again, or open a new band pouch." | The hub will not record on a band it cannot check |
+| Weak contact | "Left forehead sensor is not touching the skin. Move hair aside and press gently." | Other sensors keep recording; the gap is hatched |
+| Still weak after 2 tries | "Left forehead still weak. Start anyway, or fit a new band." | "Start anyway" records with the gap hatched and the doctor told |
+| Too much noise | "No check: signal not clear. Recording continues." | A hatched gap, never a calm flat line |
+| Link to doctor lost | "Remote review paused. Recording continues on this hub. Call the doctor on duty: [number]." | The hub stores the recording and sends it when the link returns |
+| No doctor answer | "No doctor answer yet. Call the doctor on duty: [number]." | Shown after a wait set by the hospital; a backup doctor is alerted too |
+| Used or old band | "This band has been used or is out of date. Fit a new band." | The hub will not record on it |
+| Wrong patient | "Wristband does not match this check. Scan again or start a new check." | Nothing is sent until the match is fixed |
+| Battery low | "Battery low. Plug in the hub." | What happens on full power loss is not known yet |
+| Hub fault | "Hub failed its self-test. Do not use. Call technical staff: [number]." | The "New check" button is greyed out and labelled "Not available" |
 
-### When something goes wrong
+### 4.9 Accessibility for the real users
 
-| Failure | What the user sees |
+- **Tired nurses at night.** A dim night screen that brightens only for an alert. Large type, readable from the foot of
+  the bed. One action per screen, so nothing must be remembered.
+- **Gloved hands.** Large buttons that work with gloves. Scanning replaces typing.
+- **Alarm fatigue.** The hub has only the three sounds listed below. Each must differ from other intensive care
+  monitors.
+- **Colour blindness.** Words and shapes carry every state; colour only repeats them.
+- **Doctors.** Keyboard-only review, zoom, and a high-contrast trace for a dark room.
+- **Families.** A plain leaflet and a large-print copy. The bedside card says "Ask the nurse for an interpreter".
+  Which other languages come first is not known yet.
+- **Patient.** No hands, no voice, no sight. The design asks nothing of the patient.
+
+**The hub's only sounds.** This is the one list. The tone shapes are our proposal and untested.
+
+| Sound | When it plays | How it repeats | How it stops |
+|---|---|---|---|
+| Seizure tone: three rising notes | Possible seizure (step 8) | Every 30 seconds, louder after 3 minutes | A nurse taps "Seen" |
+| Check tone: two low notes | Lost signal, lost link, no doctor answer, battery low, still paused, no nurse taken over | Every 2 minutes | A nurse taps the message |
+| Answer tone: one soft note | The doctor's answer has arrived (step 9) | Every minute | A nurse taps "Read" |
+
+The skin check and the end of a check make no sound.
+
+### 4.10 Left out of the first version, and why
+
+| Left out | Why |
 |---|---|
-| Weak contact | "Sensor 3 is not touching the skin. Move hair aside and press gently." The trace shows a gap. |
-| Too much noise | A hatched gap with "No check: signal not clear". Never a calm, empty trace. |
-| Link to the doctor lost | "Remote review paused. Recording continues. Call the doctor on duty." |
-| Used band | "This band has been used. Fit a new band." |
-| Power loss | Not known yet. |
+| A family app or family screen | A worried family needs a person, not a screen |
+| Any "all clear" message | The hub cannot rule out a seizure |
+| Treatment advice on screen | A doctor always decides |
+| Free-text typing at the bedside | Slow and error-prone with gloves; pick lists instead |
+| Direct link into patient records | Every hospital differs; a printable summary comes first |
+| Settings to turn alarms off | A silenced alarm could hide a real flag |
+| Children and newborns | Different head sizes and different seizure patterns |
+| Many languages | English first, with an interpreter through the nurse; the next languages are not known yet |
 
-No flag ever says "no seizure". The screen says "no flag so far, doctor review still needed".
+### 4.11 Untested UX guesses, and the cheapest test for each
 
-### Accessibility
-
-- Alerts use words, a sound and a shape, never colour alone.
-- Type is large enough to read from the foot of the bed.
-- Buttons are big enough for gloved hands.
-- Leaflets in plain language; other languages are not known yet.
+| Guess | Cheapest test |
+|---|---|
+| Nurses can fit the band from three picture steps | Paper steps and a foam head; 5 intensive care nurses, timed, talking aloud |
+| The night screen is readable from the foot of the bed | A printed screen at 2 metres in a dim room; 5 nurses |
+| The problem messages tell nurses what to do next | 11 message cards; ask 5 nurses "What would you do now?" |
+| "This is not a diagnosis" neither scares nor falsely calms | Card test with 5 nurses and 5 lay volunteers |
+| Warn, not block, is right for a weak sensor | Show the "Start anyway" card to 5 brain doctors and 5 nurses; ask if they would accept the gap |
+| The unknown-patient flow works with no typing | Card test with 5 emergency room nurses: "What would you do now?" |
+| Nurses read "No seizure in this stretch" as limited, not as all clear | Card test with 5 nurses: "What would you do now?" Count anyone who would stop watching |
+| Doctors accept a "Cannot tell" choice | A clickable mock-up on public recordings; 5 brain doctors, 30 minutes each |
+| The event list covers what nurses really do | Ask 5 nurses to list events from their last night shift |
+| The three tones stand out from other monitors, and from each other | Play recorded ward sounds with the three test tones to 5 nurses |
+| The shift handover card is enough | Role-play a handover with a paper card; 3 pairs of nurses |
+| Families find the interpreter line and the leaflet clear | Leaflet and bedside card test with 5 lay volunteers, explained back in their own words |
+| Buyers understand the evidence sheet | 5 buyers read it, then explain it back in their own words |
 
 ## 5. First version scope
 
@@ -229,3 +397,7 @@ per-patient band price.
    database?
 6. Do we want to pursue the extra Medicare new-technology payment, given it needs its own decision?
 7. Which possible test centre, if any, should we approach first?
+8. Should the doctor's review screen live inside existing tele-neurology software, or be our own screen?
+9. Who sets the wait before "No doctor answer yet" appears and a backup doctor is alerted: us, or each hospital?
+10. Should a weak sensor block the start of recording, or only warn? Our proposal in 4.3 is to warn. Brain doctors
+    should confirm it.

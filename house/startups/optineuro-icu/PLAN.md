@@ -45,7 +45,7 @@ flow, the system must time light in picoseconds. A picosecond is a millionth of 
 
 - A single-use soft cap with light sources and light detectors. A new cap is used for each intensive care stay.
 - A bedside monitor that sends the light pulses, times them and shows the results.
-- Built-in heart-beat checks: a good contact shows the pulse of the heart in the light signal.
+- Built-in heart-beat checks: a good contact is designed to show the pulse of the heart in the light signal.
 - Laser safety interlocks: automatic shut-offs that stop the light if the cap lifts or a limit is reached. The limits
   come from a US laser safety standard for eyes and skin (ANSI Z136.1).
 
@@ -61,62 +61,151 @@ then watches the trend during the stay. The cap is thrown away when the stay end
 
 ## 4. Product UX: screens and steps for each user
 
-Accessibility rules for every screen:
+Everything in this section is our design proposal. No screen has been built. No nurse, doctor or family has tried it.
+Numbers marked "placeholder" are choices for the first paper prototype. The real values are not known yet.
 
-- Alerts use words, a sound and a shape; never colour alone.
-- Large type that can be read from the foot of the bed.
-- Touch targets big enough for gloved hands.
-- Every screen works with the monitor's buttons as well as by touch.
-- A missing reading shows as a hatched gap with the words "No reading", never as zero.
+### 4.0 Who uses it, and where
+
+| Person | Where and when | What limits them |
+| --- | --- | --- |
+| Bedside nurse | At the bed, day and night, many tasks at once | Gloves on, little time, tired on night shifts, alarms everywhere |
+| Neuro intensive care doctor | At the bed on rounds, or at the central desk | Many beds to check, short time per bed |
+| Patient, sedated | In the bed, often unable to speak | Cannot press anything or say the cap hurts |
+| Patient, awake or confused | In the bed, between sedation doses or as they recover | May not know where they are; may pull at the cap |
+| Family | At the bedside, frightened | New words, stress, may not read English well |
+| Hospital buyer | In an office, before and during a pilot | Needs proof, not promises |
+| Hospital technical staff | In the hospital, at set-up and each day | Must fit the hospital network and safety rules |
+
+Three rules hold for every screen:
+
+1. **One action per screen.** The action is a single large button with a verb on it, such as "Start the light".
+   There is one stated exception: the Skin check asks a yes-or-no question, so it has two buttons, spaced far apart.
+2. **Check the patient, not the screen.** Every alert says to look at the patient first. The cap adds to usual checks;
+   it never replaces them.
+3. **Never show a guess.** A reading the system cannot trust shows as a striped gap with the words "No reading". It
+   never shows as zero or as a smooth line.
+
+**Words on nurse screens.** Nurse screens never use the word "trend". They say "brain oxygen over time". The key under
+the line reads: "Striped gaps mean no reading we can trust."
+
+**How the cap knows its patient.** At Step 1 the cap is linked to one patient. A "used" cap is one already linked to a
+different patient, or one whose stay was ended with "Save, then remove and throw away the cap". The same patient can
+wear the same cap again after a scan or a skin check.
+
+**What the y-axis shows.** Not known yet. For the prototype, the line shows change from the patient's own starting
+level, as a percentage. A drop is written as "Down 15% from the starting level, for 12 minutes". The starting level is
+the first 30 minutes of good reading (placeholder). There is no absolute oxygen number on screen.
 
 ### 4.1 Bedside nurse
 
+**Before the first patient.** A practice mode runs on a mannequin head with the light off. The screen says "Practice
+mode: no light, no patient record". A nurse can finish it in one sitting. How long that takes is not known yet.
+
+**First use on a patient (target: a few minutes; the real time is not known yet).**
+
 | Step | Screen | What it shows | The one action |
 | --- | --- | --- | --- |
-| 1 | Start | The patient's name from the hospital record, and the cap size to use | Confirm the patient |
-| 2 | Place the cap | A drawing of the head with where each sensor sits | Press "Cap is on" |
-| 3 | Contact check | Each sensor as a tile: good, weak or no contact, in words | Adjust the sensor named on screen |
-| 4 | Light safety check | Whether the light is safe to start, and why if not | Start the light |
-| 5 | Watching | The trend for each side, and the time of the last good reading | Mark an event, such as "patient turned" |
-| 6 | End of stay | A summary to save to the patient record | Save, then remove and throw away the cap |
+| 1 | Start | "Scan the patient's wristband." After the scan: the name and number from the hospital record, large, and the cap size | Press "This is the right patient" |
+| 2 | Place the cap | A drawing of the head. Each sensor has a large printed number on the cap, and the drawing shows the same numbers | Press "Cap is on" |
+| 3 | Contact check | Each sensor as a numbered tile: "Good", "Weak" or "No contact", in words | Adjust the sensor named on screen, then press "Check again" |
+| 4 | Light safety check | "Light is safe to start", or the exact reason it cannot start, such as "Light cannot start: sensor 5 has no contact." | Press "Start the light" |
+| 5 | Watching | Brain oxygen over time for each side, and the time of the last good reading | Mark an event, such as "patient turned" |
 
-What the nurse sees when something goes wrong:
+- **Step 1, wristband scan.** The monitor would have a wristband reader (planned). If the wristband does not match the
+  record, the screen says "Wristband does not match this patient. Check the wristband, then scan again." Nothing starts.
+  If there is no wristband or no link, the nurse types the patient number (see 4.6).
+- **Step 3, the rule for "Weak".** Any "No contact" blocks Step 4. One weak sensor may go on: the button then reads
+  "Go on with sensor 3 weak", and that sensor's part shows a striped gap. Two or more weak sensors: only "Check again".
+- **Each sensor's number** is printed large on the cap itself, so at 3 a.m. a nurse can find sensor 3 without counting.
 
-- **Weak contact:** "Sensor 3 is not touching the skin. Move hair aside and press gently." The trend shows a gap.
-- **Cap lifted:** "Light paused: the cap lifted from the skin." The light stays off until contact returns.
-- **Reading not trusted:** the trend greys out with the words "No reading: signal not clear".
-- **Cap past its use:** "This cap has been used. Fit a new cap."
-- **Power loss:** what happens is not known yet.
+**Each shift (daily use).**
+
+| Step | Screen | What it shows | The one action |
+| --- | --- | --- | --- |
+| 1 | Shift check | Contact for each sensor, hours of good reading, and any gaps with their reasons | Tap your badge, then press "Checked" |
+| 2 | Skin check reminder | "Lift the cap edge and check the skin, including the back of the head." Shown at a set interval | Press "Skin is fine", or "Skin problem: remove cap" (the stated exception) |
+| 3 | Watching | As above | Mark events as they happen |
+
+The skin check matters because a sedated patient cannot say the cap hurts. The back of the head is where the patient
+lies on the cap, so it takes the most pressure. The right interval is not known yet. The hospital would set it, not the
+nurse at the bed.
+
+**After "Skin problem: remove cap".** The light stops at once, before the nurse lifts the cap. The gap is labelled
+"Cap removed: skin problem". When the nurse decides the skin allows, the same cap goes back on through "Patient is back"
+(below). The skin problem stays on the Shift check until a nurse presses "Checked".
+
+**Bedside alert (nurse).**
+
+| Step | Screen | What it shows | The one action |
+| --- | --- | --- | --- |
+| 1 | Alert | Full screen, full brightness: "Left side brain oxygen has dropped. Check the patient first, then the cap." Below it: "Down 15% from the starting level, for 12 minutes" (placeholder). The alert sound plays and the light bar flashes | Press "I have checked the patient" |
+| 2 | Note | "What did you do?" with short choices, such as "Told the doctor" or "Cap adjusted" | Choose one, or press "Nothing to add" |
+
+- **Silencing.** There is no separate silence button. Pressing "I have checked the patient" stops the sound.
+- **If the drop is still there**, the alert sounds again after 15 minutes (placeholder; the unit would set this).
+- **If no one presses it** within 5 minutes (placeholder; the unit sets this), the alert passes to the doctor. The bedside
+  screen then says "No one answered this alert. Sent to the doctor at 03:20." The sound keeps playing at the bed.
+
+**Handover between people.**
+
+- **Nurse to nurse at shift change:** the Shift check screen is the handover. Each nurse taps their staff badge on the
+  monitor's badge reader (planned). The screen shows both names and the time, and saves them as the handover record.
+  If a hospital has no badges, each nurse types their staff number instead.
+- **Nurse to doctor:** if an alert is not acknowledged at the bed, it appears at the top of the doctor's Ward view.
+- **Leaving for a scan or a move:** a "Pause for scan or move" button stops the light and keeps the readings so far.
+  The first version asks staff to remove the cap before any scanner. Whether the cap is safe inside an MRI scanner is
+  not known yet. The gap is labelled "Paused for scan or move".
+- **Coming back:** the paused screen has one button, "Patient is back". It leads to the Contact check, then the Light
+  safety check, on the same cap. The patient does not need a new cap.
+- **End of stay:** a summary to save to the patient record. Action: "Save, then remove and throw away the cap". After
+  this, the cap counts as used and will not start again.
 
 ### 4.2 Neuro intensive care doctor
 
 | Step | Screen | What it shows | The one action |
 | --- | --- | --- | --- |
 | 1 | Ward view | Every monitored bed, with any active alert at the top | Open a bed |
-| 2 | Patient trend | Hours of brain oxygen on each side, with nurse event marks | Choose a time window |
-| 3 | Alert detail | When the drop began, how large it is, and whether the signal was trusted | Acknowledge, and note the action taken |
-| 4 | Handover | A short summary for the next shift | Sign the handover |
+| 2 | Patient trend | Hours of brain oxygen on each side, as change from the starting level in percent, with nurse event marks and gaps | Choose a time window |
+| 3 | Alert detail | When the drop began, its size ("Down 15% from the starting level, for 12 minutes"), and whether the signal was trusted | Acknowledge, and note the action taken |
+| 4 | Handover | A short summary for the next doctor: alerts, gaps and actions taken | Sign the handover |
 
-What the doctor sees when something goes wrong: gaps in the trend stay visible, with the reason written beside them. The
-system never fills a gap with a guess.
+**First use.** The doctor's first look is the Patient trend with a one-line key: "Each line is one side of the brain.
+Striped gaps mean no reading we can trust." The key stays until the doctor closes it.
+
+**Daily use.** On rounds the doctor opens each bed from the Ward view. Gaps in the trend stay visible, with the reason
+written beside them, such as "Paused for scan or move". The system never fills a gap with a guess.
 
 ### 4.3 Patient and family
 
-Most patients will be too ill to take part in choices. Families meet the device first.
+The patient never has to do anything. Most will be too ill to take part in choices. Families meet the device first.
 
 | Step | What they get | The one action |
 | --- | --- | --- |
-| 1 | A one-page leaflet in plain words: what the cap does, that it uses light, not surgery | Ask the nurse questions |
-| 2 | A bedside card that says what the cap is and what any sound means | None needed |
+| 1 | A one-page leaflet in plain words: what the cap does, and that it uses light, not surgery. The nurse gives it when the cap is first fitted | Ask the nurse questions |
+| 2 | A bedside card: what the cap is, and what each sound means (see 4.6) | None needed |
+| 3 | A line on the card: "If the cap looks loose or the skin looks red, tell the nurse" | Tell the nurse |
+| 4 | A line on the card: "If an alert sounds and no nurse is in the room, press the call button. Do not touch the cap." | Press the call button |
 
-The leaflet must say the cap is one tool among many, not a promise of a better outcome.
+**When the patient wakes, is confused or pulls at the cap.**
+
+- The bedside card has a line for the nurse or family to read aloud: "This cap uses light to watch your brain. It should
+  not hurt. Tell us if it does."
+- If the cap lifts, the light stops by itself. The screen says "Light paused: the cap lifted from the skin."
+- The nurse refits the same cap through "Patient is back". Whether an awake patient will keep the cap on is not known yet.
+
+The leaflet must say the cap is one tool among many, not a promise of a better outcome. Families do not see the trend
+screen explained to them as a score. A falling line could frighten them without the clinical picture behind it.
 
 ### 4.4 Hospital buyer (value analysis committee)
 
 | Step | What they see | The one action |
 | --- | --- | --- |
 | 1 | A plain summary of the evidence, including what is not known yet | Decide whether to run a pilot |
-| 2 | A cost report from the system, with its method and its limits | Review it against their own data |
+| 2 | A pilot checklist: beds, nurses to train, and what will be counted | Agree the pilot plan |
+| 3 | A monthly usage report: caps used, hours of trusted reading, gaps and their reasons | Review it with the unit |
+
+The usage report counts use, not outcomes. The cost-savings report stays out until its method has been checked
+(section 5).
 
 ### 4.5 Hospital technical staff
 
@@ -124,8 +213,87 @@ The leaflet must say the cap is one tool among many, not a promise of a better o
 | --- | --- | --- |
 | 1 | Connect the monitor to the hospital network and patient records | Approve the connection |
 | 2 | Run the daily self-test | Confirm it passed, or log a fault |
+| 3 | Set the unit's rules: skin check interval, night mode hours, alert volume, and when alerts pass to a doctor | Save the unit settings |
 
 How the monitor links to patient records is not known yet.
+
+### 4.6 When something goes wrong: the words on screen, and the safe fallback
+
+| Problem | Exact words on screen | Safe fallback |
+| --- | --- | --- |
+| Weak contact | "Sensor 3 is not touching the skin. Move hair aside and press gently." | That part shows a striped gap |
+| Several weak sensors | "Sensors 2, 3 and 6 are weak. Check the cap fits, then press Check again." | Those parts show gaps; a side with no trusted sensor shows "No reading" |
+| Light cannot start | "Light cannot start: sensor 5 has no contact." | Light stays off |
+| Cap lifted | "Light paused: the cap lifted from the skin." | Light stays off until contact returns |
+| Cable unplugged from the cap | "Cable unplugged from the cap. Plug it back in, then press Check again." | Light off; gap labelled "Cable unplugged" |
+| Reading not trusted | "No reading: signal not clear" | Striped gap; never a zero or a guess |
+| Brain oxygen drop | "Left side brain oxygen has dropped. Check the patient first, then the cap." | Usual neuro checks; alert goes to the doctor if not acknowledged |
+| Alert not acknowledged | "No one answered this alert. Sent to the doctor at 03:20." | Sound keeps playing at the bed; alert tops the Ward view |
+| Patient not found | "Patient not found. Type the patient number, or ask the ward clerk." | Nothing starts until the patient is confirmed |
+| Wristband does not match | "Wristband does not match this patient. Check the wristband, then scan again." | Nothing starts |
+| Used cap | "This cap belongs to another patient or a finished stay. Fit a new cap." | Light will not start |
+| Patient record link down | "Patient record link is down. Readings stay on this monitor for now." | Watching carries on; saving to the record waits |
+| Self-test failed | "Self-test failed. Do not use this monitor. Call technical staff." | Monitor locks; use usual checks |
+| Power loss | Our design proposal: "Power was lost at 03:12. Readings from before this time may be missing." | Keeping readings through power loss is a requirement for the hardware team. Whether it can be met is not known yet |
+
+The drop wording is a draft. What counts as a drop, and how large, is not known yet.
+
+**Each sound, and what it means (draft).** These sounds would follow the medical alarm standard (IEC 60601-1-8, the
+rules for alarm sounds on medical equipment). The bedside card lists the same three.
+
+| Sound | When | Words on screen | Stops when |
+| --- | --- | --- | --- |
+| Alert: a three-note rising tone, repeating | Brain oxygen drop | "Left side brain oxygen has dropped..." | A nurse presses "I have checked the patient" |
+| Light paused: two low notes, once | Cap lifted, cable unplugged, or Pause pressed | "Light paused: ..." | Plays once only |
+| Skin check due: one soft note, every 5 minutes (placeholder) | The skin check interval has passed | "Lift the cap edge and check the skin..." | A nurse answers the Skin check |
+
+**Alert volume.** The unit sets it at the monitor or the central desk, not the nurse at the bed. The speaker faces
+away from the patient's head, not at their ear.
+
+### 4.7 Accessibility for the real users
+
+- **Gloved hands:** large buttons, spaced apart. Whether the monitor also needs physical buttons is in 4.9.
+- **Tired staff at night:** night mode turns on by itself at hours the unit sets, such as 23:00 to 07:00. Any alert
+  brings the screen back to full brightness. One action per screen would keep choices few at 3 a.m.
+- **Finding a sensor in the dark:** each sensor has a large printed number on the cap, matching the screen.
+- **Reading from the foot of the bed:** large type for the line and the time of the last good reading.
+- **Colour-blind staff and noisy rooms:** alerts would use words, a sound and a shape; never colour alone.
+- **Staff who cannot hear the alert:** a light bar on the monitor would flash with the words.
+- **Patients with no hands and no speech:** the patient never needs to act. The skin check stands in for "it hurts".
+- **Awake or confused patients:** a short line read aloud from the card, and a light that stops by itself if the cap
+  lifts.
+- **Families:** the leaflet and card in short sentences, in the main languages of the hospital, with a drawing.
+
+### 4.8 Left out of the first version, and why
+
+- **A phone or tablet app for staff:** more devices to secure and more alerts to ignore. The bed and the central desk
+  come first.
+- **A family view of the trend:** a line without the clinical picture could mislead or frighten.
+- **Alert limits that each nurse can change:** fewer settings means fewer setting mistakes. The unit sets them once.
+- **A separate silence button:** acknowledging the patient check is the only way to stop the alert sound.
+- **The cost-savings report:** its method is not known yet (section 5).
+- **Treatment advice on screen:** the system only shows information. Clinicians decide what to do.
+
+### 4.9 UX guesses we have not tested, and the cheapest test for each
+
+| Untested guess | Cheapest test |
+| --- | --- |
+| Nurses can fit the cap quickly on real hair | Timed fitting on mannequin heads with wigs, 5 intensive care nurses |
+| Staff read the striped gap as "no reading", not as zero | Paper prototype: show 3 printouts to 5 nurses and 5 doctors; ask what each means |
+| One action per screen is fast enough at night | Clickable prototype on a tablet, in a dimmed mock room, with 5 night-shift nurses |
+| Alert words lead staff to check the patient first | Scenario cards with 5 nurses: "The screen says this. What do you do?" |
+| The Shift check works as a nurse-to-nurse handover | Sit in on 3 real shift changes and compare with the paper Shift check |
+| Gloved hands can hit every button | Gloved taps on the tablet prototype; count missed taps |
+| The monitor needs physical buttons, such as "Next", "Back" and "Silence" | Ask the same 5 nurses during the gloved-tap test which keys they reach for |
+| Families understand the bedside card | Teach-back with 5 lay readers: they read it, then explain it in their own words |
+| Doctors want a Ward view at the central desk | 5 short interviews with neuro intensive care doctors |
+| Buyers want a usage report before outcome data | Add it to the ten buyer interviews already planned (section 8) |
+| Change from the starting level, in percent, is the right y-axis | Show 3 versions of the line to 5 doctors; ask which one they would act on |
+| The cap is comfortable at the back of the head for hours | Wear test: 5 volunteers lie on a pillow wearing a mock cap for 2 hours; check the skin |
+| The alert is loud enough for staff but not harsh at the patient's ear | Play the draft sounds in a mock room; measure loudness at the pillow and at the door |
+| Awake patients will keep the cap on | Ask 5 intensive care nurses how patients treat other head sensors today |
+
+None of these tests needs the real cap or a patient. All can run before the first lab prototype is finished.
 
 ## 5. First version scope
 
@@ -240,3 +408,7 @@ this as the main barrier to getting paid.
 4. What reference method should the first test in people compare against?
 5. Build the timing electronics ourselves, or buy them in?
 6. Is a test site already in mind? Our notes list one target hospital, with no contact recorded.
+7. Should an unacknowledged alert pass to a doctor at all, and after how many minutes? Each unit, or one default?
+8. How often should nurses lift the cap to check the skin, and who sets that interval?
+9. Is the central-desk Ward view needed in the first version, or is the bedside screen enough?
+10. Should families ever see the trend, for example with a nurse beside them?

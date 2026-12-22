@@ -19,8 +19,8 @@ with a separate heart-rate check that stops the pulses.
 
 ## 2. Who it is for, and the problem
 
-- **Patients:** adults with rheumatoid arthritis (the immune system attacks the joints) or Crohn's disease (it attacks
-  the gut).
+- **Patients:** adults with rheumatoid arthritis first (the immune system attacks the joints). Crohn's disease (it
+  attacks the gut) may come later; it is out of the first version.
 - **Clinicians:** joint doctors (rheumatologists), gut doctors, and the neck or nerve surgeons who would place the
   implant.
 - **Buyers:** specialist arthritis and bowel centres, health plans, and employers who pay their staff's health costs
@@ -50,59 +50,177 @@ sets the dose window at a clinic visit. The implant then gives doses on its own,
 
 ## 4. Product UX
 
-These screens are our design plan. None has been built or tested with users.
+This whole section is our design proposal. No screen has been built or tested with patients, doctors or buyers.
 
-### Patient
+Three rules shape every screen:
 
-| Step | What it shows | The one action |
+- **One action per screen.** Each step asks the person to do one thing.
+- **Safety never waits for the phone.** The heart-rate watchdog runs inside the implant. A lost phone or a dead app cannot turn it off.
+- **A gap is shown as a gap.** A missing reading or answer is never filled with a zero or a guess.
+
+**Words the patient screens explain the first time they appear**
+
+- **Dose window:** "The range of pulse strengths your doctor chose for you. The implant stays inside it."
+- **Safe heart rate:** "The lowest heart rate at which pulses may run. Below it, the implant stops pulsing."
+- **Watchdog:** "A separate check inside the implant. It watches your heart rate and stops the pulses on its own."
+- **Pair:** "Link your phone to your own implant, so the app can read it."
+
+### 4.1 Who uses it, and where the work passes between people
+
+| From | To | What would be handed over | How the screen would show it |
+|---|---|---|---|
+| Surgeon | Joint doctor | A placed cuff that gave a clear nerve reply, and a watchdog that would have passed its test in theatre | A signed operation summary would appear in the doctor's clinic list |
+| Joint doctor | Patient | A chosen dose window, switched on | The patient's app would move from "Waiting for your clinic" to "Your implant is on" |
+| Patient | Joint doctor | Daily symptom answers | Answers and gaps would appear on the patient's history |
+| Implant | Clinic on duty | A watchdog stop, as soon as the phone relays it | An urgent phone call to the clinic (see 4.5, "Urgent: watchdog stop") |
+| Implant | Joint doctor | Every paused dose | The patient would move up the clinic list |
+| Studio | Buyer | What is known and not known yet | An evidence summary, with every figure labelled |
+
+**Carers.** A carer, such as a partner, can sit with the patient and use the patient's own phone. A separate carer login is left out of the first version (see 4.9).
+If the patient faints or cannot use the phone, the carer does not need to unlock it.
+The emergency card on the lock screen says what to do: "Show this card and call 911 (999 in the UK)."
+
+### 4.2 Patient: first use
+
+| Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Is this for me? | Who it may suit, the operation, and that it is not proven | Book a clinic talk |
-| 2. Before the operation | What happens on the day, what to bring | Confirm the date |
-| 3. Pair the app | The implant's name, once the clinic has switched it on | Press "This is my implant" |
-| 4. Today | Whether today's dose ran, in words and a tick shape | Answer the daily symptom check |
-| 5. Symptom check | Three questions: joint or gut pain, stiffness, tiredness | Send the answers |
-| 6. Side effect report | Common side effects, such as a hoarse voice | Tell the clinic |
+| 1. Is this for me? | Who it may suit, and that it is not proven. The risks of the operation: infection, bleeding, a neck scar, harm to nearby nerves. Known side effects of nerve pulses: a hoarse voice, a cough, a slow heart | Book a clinic talk |
+| 2. Before the operation | What happens on the day, what to bring, who to phone with questions | Confirm the date |
+| 3. Waiting for your clinic | "Your implant is placed. It stays off until your doctor sets it up." | Nothing to do; the screen says so |
+| 4. Pair the app | "Pair means link your phone to your own implant. Hold the phone flat against your neck, over the implant." Then the implant's name: "VP-XXXX. This matches the name on your clinic letter and emergency card." Shown only once the clinic has switched it on | Press "This is my implant" |
+| 5. Your implant is on | What a normal day looks like, the three daily questions, and what "dose window" and "watchdog" mean | Press "Show me today" |
+| 6. Emergency card | The exact card words (below), on screen and on a wallet card | Save the card to the phone's lock screen |
 
-### Surgeon who places the implant
+**Emergency card words:** "I have a vagus nerve implant in my neck. Implant VP-XXXX. Call [clinic number]. Ask my clinic before any MRI scan. If I have fainted, call 911 (999 in the UK)."
 
-| Step | What it shows | The one action |
+Step 4: how close the phone must be is not known yet. Our design guess is a few centimetres, so the screen shows the gesture as a picture.
+Step 6 is for ambulance and hospital staff. How staff would switch the implant off in an emergency is not known yet.
+What MRI scanners and airport scanners would do to the implant is not known yet (see 4.10).
+
+### 4.3 Patient: each day
+
+| Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Cuff placed | Whether the cuff reads a clear nerve reply to a test pulse | Accept, or move the cuff |
-| 2. Watchdog test | That the heart-rate check can stop pulses | Confirm the test passed |
-| 3. Close | A summary for the patient record | Sign and hand over to the clinic |
+| 1. Today | Whether today's doses ran, in words and a tick shape | Press "Answer today's questions" |
+| 2. Three questions | Joint pain, stiffness, tiredness, each 0 to 10 with large buttons. 0 is best and 10 is worst: "0 No pain" to "10 Worst pain you can imagine"; "0 No stiffness" to "10 Cannot move"; "0 Not tired" to "10 Too tired to do anything". A spoken answer is read back: "You said 7. Is that right?" with "Yes" and "No" buttons | Send the answers |
+| 3. Done | "Thank you. Your clinic will see this." | Close the app |
+| Today, after a stop | "Your doses are stopped until your doctor checks. Your clinic will phone you. If you feel faint, call emergency services." The clinic's number is shown in large type | Press "Call my clinic" |
+| When needed: side effect | Common side effects, such as a hoarse voice or a cough, and the clinic's number. "At night and at weekends this number goes to the on-call doctor. If you feel faint, call emergency services." | Press "Call my clinic" |
+| When needed: I want it off or out | "Call your clinic. Your doctor can switch the implant off at a clinic visit. Taking it out needs another neck operation. Your doctor will talk it through with you." | Press "Call my clinic" |
 
-### Joint or gut doctor
+The three questions should take under one minute. That time is our target, not a measured result.
+The on-call number is planned; each clinic would have to agree it before any test. Whether the cuff can always be taken out safely is not known yet.
 
-| Step | What it shows | The one action |
+### 4.4 Surgeon who places the implant
+
+The surgeon is scrubbed and cannot touch a tablet. A theatre nurse holds it and presses for them. The screen is read from across the room.
+
+| Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Set the window | Nerve replies at rising pulse strengths, with voice and heart limits | Choose the dose window |
-| 2. Clinic list | Every patient, any stopped or paused dose at the top | Open a patient |
-| 3. Patient history | Doses, nerve replies, watchdog stops, symptom answers over weeks | Change the window, or keep it |
-| 4. Visit note | A short summary for the patient record | Save the note |
+| 1. Test pulse | One large word: "Clear reply" or "No clear reply", with the reply trace below | Accept the cuff, or move it and test again |
+| 2. Watchdog test | That a pretend slow-heart signal stopped the pulses, with the time it took | Confirm the test passed |
+| 3. Close | A summary for the patient record: cuff position, test results, implant serial number | Sign and hand over to the clinic |
 
-### Hospital buyer or health plan
+### 4.5 Joint doctor
 
-| Step | What it shows | The one action |
+**First visit after the operation**
+
+| Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Evidence summary | What is known and not known yet | Decide whether to talk further |
-| 2. Cost comparison | Not known yet: the method is not chosen | None yet |
+| 1. Strength test | Nerve replies at rising pulse strengths, run one at a time while the patient is in the room | Mark the first strength that causes a hoarse voice or cough |
+| 2. Set the window | The suggested dose window, kept below the voice limit from step 1. The heart limit is a fixed line: pulses stop below 45 beats a minute (Our calculation, not yet checked) | Choose the window |
+| 3. Switch on | A plain summary of the window, read back in words | Press "Switch on" |
 
-### Failure states (what the user sees)
+**Urgent: watchdog stop**
 
-- **Heart slowed:** "Dose stopped: your heart rate fell below the safe line. Your clinic has been told." Pulses stay off
-  until a doctor checks.
-- **No clear nerve reply:** "Dose paused: the implant could not read the nerve's reply." The history shows a hatched
-  gap, never a zero.
-- **App cannot reach the implant:** "No link to your implant. Hold the phone near your neck and try again."
-- **Symptom check missed:** "No answers today." The clinic sees a gap, not a guessed score.
-- **Low power:** not known yet; it depends on the power choice.
+| Step | What happens | The one action |
+|---|---|---|
+| 1. Alert | When the patient's phone relays a stop, the tracking service phones the clinic. In clinic hours it rings the clinic nurse on duty. At nights and weekends it rings the on-call joint doctor | Answer the call |
+| 2. Patient page | The stop time, the heart rate before it, and whether the patient answered today's questions | Press "Call the patient" |
 
-### Accessibility
+Our target is a call to the clinic within 15 minutes of the phone relaying the stop. This is a target, not a measured result.
+If nobody answers, the call moves to the next person on the clinic's list. Each clinic would set that list before any test.
 
-- Many patients have painful, stiff hands: large buttons, and every answer can be spoken aloud.
-- Alerts use words and a shape, never colour alone.
-- Text can be enlarged; every screen works with a screen reader.
-- The patient guide is in plain words and says plainly that the implant is not proven.
+**Each week**
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Clinic list | Every patient. Stopped doses first, then paused doses, then missed answers, then the rest | Open the top patient |
+| 2. Patient history | Doses, nerve replies, watchdog stops and symptom answers over weeks, with gaps hatched | Keep the window, or change it |
+| 3. Visit note | A short summary for the patient record | Save the note |
+
+Only a doctor can change the window. The screen will not accept a window above the voice limit found in step 1.
+Only a doctor can switch pulses back on after a watchdog stop, and only after the patient has been checked.
+
+### 4.6 Hospital buyer or health plan
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. Evidence summary | What is known and not known yet, each figure with its evidence label | Decide whether to talk further |
+| 2. Cost comparison | Not built. How we would compare implant costs with drug costs is not known yet | None yet |
+
+### 4.7 When something goes wrong
+
+| What happened | Exact words on screen | Safe fallback |
+|---|---|---|
+| Heart slowed, phone near | "Dose stopped: your heart rate fell below the safe heart rate. Your clinic has been told. If you feel faint, call emergency services." | Pulses stay off until a doctor checks. The patient cannot switch them back on. |
+| Heart slowed while the phone was away | "Dose stopped while your phone was not near. Your clinic will be told as soon as your phone connects. If you feel faint, call emergency services." | The implant stops pulses on its own and stores the stop. The phone relays it on the next link. |
+| No clear nerve reply | "Dose paused: the implant could not read the nerve's reply. It will try again in one hour." | No dose is given on a guess. The history shows a hatched gap, never a zero. |
+| Paused all day | "Today's doses did not run. Your clinic has been told. You do not need to do anything." | The patient moves up the clinic list. |
+| App cannot reach the implant | "No link to your implant. Your implant still works without the phone. Hold the phone against your neck and try again." | The implant keeps the doctor's window. The watchdog still works. |
+| Wrong implant nearby | "This is not your implant. Ask your clinic for help." | The app will not pair. Nothing on the implant changes. |
+| Symptom check missed | "No answers today. You can answer tomorrow." | The clinic sees a gap, not a guessed score. |
+| Clinic has not heard from the implant | "Last heard from: 3 days ago" on the doctor's list | Shown as unknown, never as fine. |
+| Doctor picks too strong a window | "This is above the voice limit you found. Choose a lower strength." | The window is not saved. |
+| Low power | Not known yet; it depends on the power choice | Not known yet |
+
+**How a stop reaches the patient.** When the phone is near, the app sends a push notification with an alarm sound, even if the phone is silenced.
+When the phone is away, the patient sees the message when the phone next links to the implant. The same alarm then sounds.
+Whether the implant itself could buzz to warn the patient is not known yet.
+
+The phone wording for "If you feel faint" needs review by clinicians before any test.
+
+### 4.8 Accessibility for the real users
+
+- **Painful, stiff hands (rheumatoid arthritis).** Large buttons, one tap per answer, no swiping, pinching or typing.
+- **Voice is optional.** Answers can be spoken and are read back to confirm. A tap always works too, because a hoarse voice is a known side effect.
+- **Tiredness.** Three questions, under a minute as a target, and missing a day is fine.
+- **Low vision and older users.** Text can be enlarged. Every screen works with a screen reader.
+- **Colour.** Alerts use words and a shape, never colour alone.
+- **Carers and emergencies.** The emergency card shows on the lock screen, so nobody needs to unlock the phone.
+- **Scrubbed surgeon.** One large word on the theatre screen, read from across the room. A nurse presses for them.
+- **Busy clinic.** The clinic list puts the patients who need a look first, so a doctor can stop reading early.
+- **Plain words.** The patient guide says plainly that the implant is not proven. Other languages are not planned yet.
+
+### 4.9 Left out of the first version, and why
+
+- **Patient dose controls.** Only a doctor changes the window. A wrong dose can slow the heart.
+- **Nerve reply charts for patients.** Raw traces would worry more than help. Patients see "ran", "paused" or "stopped".
+- **Messages to the clinic in the app.** Nobody watches them at night. The app shows "Call my clinic" and the number instead.
+- **A separate carer login.** It raises consent and privacy questions. A carer uses the patient's phone with them, or the lock-screen card.
+- **Smartwatch app.** One device is enough to test first.
+- **Crohn's disease screens.** Crohn's is out of the first version (see section 5).
+- **Buyer cost calculator.** Its method is not chosen.
+
+### 4.10 Untested UX guesses, and the cheapest test for each
+
+| Our guess | Cheapest test |
+|---|---|
+| People with stiff hands can pair the app and answer three questions in under a minute | Paper prototype, timed, with 5 people who have rheumatoid arthritis |
+| Patients can tell "paused" from "stopped" without alarm | Read-aloud test of the failure screens with 5 patients |
+| Patients understand "dose window", "safe heart rate", "watchdog" and "pair" from the plain explanations | Ask 5 patients to explain each word back after reading the screen |
+| Three questions are enough for a doctor to judge progress | Show 5 joint doctors made-up histories and ask what is missing |
+| Doctors can set a window from the strength test screen | Paper prototype with made-up replies, 5 joint doctors |
+| A theatre team can read "Clear reply" from across the room | A mock screen in a training theatre with 3 surgical teams |
+| Voice answers work for quiet or hoarse voices | Try the phone's built-in voice input with 5 people speaking quietly |
+| The clinic list order fits a real clinic week | Sit in on one arthritis clinic session and map what they check first |
+| A clinic can answer an urgent stop call within 15 minutes, day and night | Walk through the call chain on paper with 2 arthritis clinics |
+| A 45 beats a minute line does not cause false stops during sleep or in fit patients | Replay public overnight heart-rate recordings through the watchdog logic and count the stops |
+| Paramedics find the emergency card on a locked phone | Ask 5 paramedics to find it on a locked phone, timed |
+| The card tells staff enough before an MRI scan | Show the card to 3 MRI safety staff and ask what they would do next |
+| MRI scanners leave the implant and patient safe | Not known yet; ask an MRI safety expert to review the design before any bench test |
+| Airport scanners leave the implant working | Not known yet; pass a bench unit through a walk-through metal detector and check its settings after |
+| Buyers want an evidence summary before any cost figure | Show a paper summary in the 10 buyer interviews already planned |
 
 ## 5. First version scope
 
@@ -149,13 +267,10 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 
 ## 7. Known vs not known yet
 
-**Known**
+**Known: public record and example numbers**
 
 | What | Figure | Label |
 |---|---|---|
-| Heart-rate watchdog line | Pulses stop below 45 beats a minute; computer model only | Our calculation |
-| Wrong-fibre check | At most 6.5% stray activity in thin C-fibres (which can cause side effects); what the 6.5% counts is not recorded | Our calculation |
-| Blood flow under the cuff | A model of blood flow in the nerve gave a ratio of 1.29; what it compares is not recorded | Our calculation |
 | SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 | Public record |
 | SetPoint Medical's test in people | NCT04539964: 242 adults, against a sham, met its main goal | Public record |
 | Linked public sources | Four are linked to this idea; three are lab work only, one is a medical meeting's programme | Public record |
@@ -164,6 +279,16 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 | Example part waits | Sealed case connectors about 26 weeks; custom chips about 24 weeks | Teaching picture |
 | Example operation | About 45 minutes, without an overnight stay | Teaching picture |
 | Payment code for the operation | CPT 64568 exists for placing a vagus nerve stimulator; its use here is untested | Public record |
+
+**Our early model numbers, not checked**
+
+These come from our own computer model. Their basis is not recorded yet (open questions 1 and 2).
+
+| What | Figure | Label |
+|---|---|---|
+| Heart-rate watchdog line | Pulses stop below 45 beats a minute; computer model only | Our calculation |
+| Wrong-fibre check | At most 6.5% stray activity in thin C-fibres (which can cause side effects); what the 6.5% counts is not recorded | Our calculation |
+| Blood flow under the cuff | A model of blood flow in the nerve gave a ratio of 1.29; what it compares is not recorded | Our calculation |
 
 **Not known yet**
 
@@ -193,7 +318,7 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 |---|---|
 | 0 to 3 | Bench nerve model; doctor and buyer interviews; patent search |
 | 3 to 6 | First lab cuff and pulse unit; watchdog timed on the bench |
-| 6 to 9 | Choose the power source; first screens tested on paper with doctors and patients |
+| 6 to 9 | Choose the power source; first screens tested on paper with doctors and patients (see 4.10) |
 | 9 to 12 | An early meeting with the US regulator (FDA); quality system started |
 | 12 to 18 | First animal safety tests planned; sealed case samples ordered early |
 
@@ -206,3 +331,4 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 5. What would reply-guided dosing do better than SetPoint Medical's approved implant, in a way a doctor would notice?
 6. Should the first version share a sealed case and chip with our other implant ideas, as our supply notes suggest?
 7. Which test sites should we approach, and when?
+8. Before publishing, who will check SetPoint Medical's approval (P240039) and study NCT04539964 against the FDA and ClinicalTrials.gov records?

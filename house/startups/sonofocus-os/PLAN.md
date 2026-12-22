@@ -36,10 +36,10 @@ differently in every person. Too little sound misses the spot. Too much can heat
 
 | Part | What it does |
 |---|---|
-| Clinic console | A computer on a cart. It plans each session and stops the sound before set limits. |
-| Sound emitter in a headset | Sends the sound through scalp and skull toward the chosen spot. |
-| Gel pad, used once | Carries the sound from the emitter into the scalp. A new pad each session. |
-| Planning software | Works out how one person's skull bends the sound, then corrects the aim for that skull. |
+| Clinic console | A computer on a cart. It would plan each session and stop the sound before set limits. |
+| Sound emitter in a headset | Would send the sound through scalp and skull toward the chosen spot. |
+| Gel pad, used once | Would carry the sound from the emitter into the scalp. A new pad each session. |
+| Planning software | Is planned to work out how one person's skull bends the sound, then correct the aim for that skull. |
 | Two hard limits | One on sound pressure strong enough to form tiny bubbles (the "mechanical index"). One on tissue warming (the "thermal index"). |
 
 **How it is used.** About 20 minutes per session in an outpatient clinic (Teaching picture: a design goal, never measured).
@@ -50,55 +50,168 @@ The exact limit values are not known yet. How the skull is mapped (an existing h
 
 ## 4. Product UX
 
-These screens are plans. None has been built or tried with real users. Each screen has one main action.
+This whole section is our design proposal. No screen has been built or tried with real users.
+Each screen has one main action. Four people touch the product: the patient, the nurse or technician,
+the clinician and the clinic manager who buys it. All numbers in this section (such as 80% or 1 second) are design proposals, not measured.
 
-### Patient
+**Where the patient's screen is.** The patient may be lying still and cannot see the console.
+So the patient has their own screen: a tablet on a stand arm, at eye level beside the chair, facing the patient.
+A small speaker on the same arm speaks the status aloud. The headset sits on top of the head and leaves the ears open.
+Whether the spoken words can be heard with the headset on is not known yet (see 4.9).
 
-| Step | What it shows | The one action |
+**The stop button, in one rule.** "Squeeze hard for 1 second to stop." A short or light squeeze, as from a tremor, does nothing.
+If the patient lets go of the button or drops it, the sound pauses at once. The safe fallback is no sound.
+
+**Sign-in and roles.** Each staff member signs in to the console with their own badge tap and a 4-digit PIN.
+The manager sets each person's role: nurse, clinician or manager. A nurse cannot approve a plan; only a clinician can.
+A person whose training is not passed, or has run out, cannot press Start or Approve. They see: "Your training is not complete. Ask your manager."
+
+### 4.1 The patient
+
+The patient is lying or sitting still, wearing a headset. They may be in pain, shaking or low in mood.
+So the patient has almost no screen work. The clinic staff do the console; the patient holds a stop button.
+
+**First visit (once)**
+
+| Step | What the patient sees | The one action |
 |---|---|---|
-| 1. Leaflet from the clinic | What happens and the risks, in plain words | Book a check-up visit |
-| 2. Check-up and head map | Why the clinic maps the skull's shape | Agree to the map |
-| 3. Consent screen | That this is a test of an unproven device | Sign or decline |
-| 4. Fitting | Whether the pad touches the scalp well | Say you are comfortable |
-| 5. Session screen | Time left, in large numbers | Press the hand-held stop button, at any time |
-| 6. How do you feel | A few short questions on a tablet | Send the answers |
+| 1. Leaflet from the clinic | What happens in a session, the risks, and that the device is unproven. An easy-read version with pictures too | Book a check-up |
+| 2. Check-up and head map | Why the clinic needs the shape of the skull | Agree to the map, or say no |
+| 3. Consent | A short easy-read summary first, then the full form. "This is a test of a device that is not proven." "You can say no now or at any visit. Your usual care will not change." | Sign, or decline with no pressure |
+| 4. Teach-back | The nurse asks the patient to say in their own words what will happen and how to stop. Done for everyone, and slowly for people low in mood | Explain it back; the nurse goes over anything missed |
+| 5. Practice with the stop button | A nurse shows the button on a silent test run. "Squeeze hard for 1 second to stop." | Squeeze to stop the test run once |
 
-### Clinician
+People with tremor need not write a signature. They can say yes aloud with a witness who signs, or use a large stylus.
 
-| Screen | What it shows | The one action |
+**Each session (the regular use)**
+
+| Step | What the patient sees | The one action |
 |---|---|---|
-| 1. Plan | The skull model and the corrected aim | Pick the spot from a short list |
-| 2. Dose check | The planned sound beside both limits | Approve the plan |
-| 3. Fit | How well each part of the pad touches the scalp | Start the session |
-| 4. Live | Time left, warming estimate against its limit, pad contact | Stop |
-| 5. Record | The saved session log | Sign it |
+| 0. Waiting | If their plan is not yet approved, the tablet shows and says: "Your doctor is checking your plan. This may take a few minutes." | Wait; ask the nurse anything |
+| 1. Check-in | Their name and today's session number on the patient tablet | Confirm name and date of birth aloud |
+| 2. Fitting | The nurse fits the pad and headset. The tablet shows "The nurse is adjusting the pad", then a large tick | Say "comfortable" or "not comfortable" |
+| 3. Test the stop button | "Squeeze to test." | Squeeze once; the screen shows "Stop button works" |
+| 4. Session | Minutes left in very large numbers, and "Squeeze hard for 1 second to stop, at any time" | Keep holding the button; squeeze hard to stop |
+| 5. Afterwards | Three short questions: pain or mood today, any side effects, anything else. Big answer buttons. The nurse can read them aloud and tap the answers instead | Send the answers |
+| 6. Safety check | Only if the mood answer is very low, or a side effect is reported: "Thank you. A nurse will talk with you before you leave." | Wait for the nurse |
+| 7. Going home | A printed card: side effects to watch for, and "If you feel unwell after today, call this number." The clinic's phone number is printed on it | Take the card home |
 
-### Clinic that buys it (practice manager)
+In step 6 the clinician is alerted at once. The record cannot be signed until a nurse or clinician has written down how they responded.
 
-| Step | What it shows | The one action |
+### 4.2 The nurse or technician
+
+The nurse does the fitting and runs the session once the clinician has approved the plan.
+
+| Step | What the screen shows | The one action |
 |---|---|---|
-| 1. What you need | Room, staff and training needed | Ask questions |
-| 2. Set-up and training | A checklist for each staff member | Finish the training check |
+| 1. Today's list | Booked patients, each with "Plan approved" or "Waiting for clinician" | Open the next patient |
+| 2. Check identity | Name, date of birth and photo from the record | Confirm it is the right person |
+| 3. Fit | A head outline split into zones. Each zone shows "Good" or "Refit" in words and a shape. Then "Ask the patient to squeeze to test" | Press Start. It stays off until every zone says Good and the screen shows "Stop button works" |
+| 4. Live | Minutes left, pad contact, and warming as a bar against its limit | Press Stop if the patient asks, looks upset, moves their head, reports pain, dizziness or sickness, or the headset slips |
+| 5. End | "Session complete" and any pauses, with the reason | Send the record to the clinician |
+| 6. Paused (only after an automatic stop) | "Paused: waiting for clinician to allow restart" and the reason | Call clinician |
+
+**The warming bar.** At 80% of the warming limit, the bar gets a thick outline and says: "Warming at 80% of the limit. Watch closely."
+At 95% of the limit ("near its limit"), the sound stops by itself. The exact limit is not known yet.
+
+### 4.3 The clinician
+
+The clinician plans the dose once per patient, and checks after each session.
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 0. Load head map | The head map for this patient: "Received" or "Missing parts", with the part named | Open the map |
+| 1. Plan | The skull model and the corrected aim at the one target spot set for this illness | Confirm the target spot |
+| 2. Dose check | The planned sound beside both hard limits, as numbers and bars | Approve the plan |
+| 3. Hand over | A one-line summary for the nurse: target, length, limits | Release the plan to the nurse |
+| 4. Restart request (only after an automatic stop) | The reason for the stop, and warming at the moment it stopped | Allow restart, or End session |
+| 5. Review | The session log, pauses, the patient's three answers and any safety-check response | Sign the record |
+
+The first version has one target spot for one illness (see section 5). So step 1 has no list to pick from; the clinician checks the spot.
+
+### 4.4 The handover between people
+
+| From → to | What is passed | How the screen makes it safe |
+|---|---|---|
+| Clinician → nurse | The approved plan | The nurse cannot start until the plan says "Approved by" with a name and time |
+| Nurse → patient | Control to stop | Each session's step 3 tests the stop button; Start stays off until it works |
+| Nurse → clinician | The session record | The record waits in the clinician's list until signed |
+| Nurse → clinician | A restart after an automatic stop | Only a clinician's "Allow restart" turns Start back on |
+| Clinic → patient at home | Who to call | The printed card with side effects and a phone number |
+| Clinic → manager | Counts and stopped sessions | The month view shows the reason for every stop |
+
+### 4.5 The clinic that buys it (practice manager)
+
+| Step | What the screen shows | The one action |
+|---|---|---|
+| 1. What you need | Room size, power, staff roles and training hours | Ask questions |
+| 2. Set-up and training | A checklist per staff member, with who has passed. On first use: "No staff are trained yet. Add your first staff member." | Finish the training check |
 | 3. Day view | Booked sessions and gel pads left in stock | Order more pads |
-| 4. Month view | Sessions run and any stopped sessions, with reasons | Download the report |
+| 4. Month view | Sessions run, sessions stopped, and the reasons | Download the report |
 
-### Failure states: what the user sees
+**When stock or training runs out.**
 
-| What goes wrong | What happens | What the screen says |
+- Pads low: "5 gel pads left. Order more today."
+- No pads: Start stays off for everyone. "No gel pads left. Order pads before the next session."
+- Training due: "Training for Sam Lee runs out in 14 days." (an example name)
+- Training run out: "Sam Lee's training has run out. They cannot start sessions until they pass again."
+
+### 4.6 When something goes wrong
+
+The safe fallback is always the same: no sound. The device never "tries again" by itself.
+
+| What goes wrong | What happens | Exact words on screen |
 |---|---|---|
-| Pad not touching well | The session will not start | "The pad is not touching well. Please refit it." |
-| Warming near its limit | The sound stops by itself | Patient: "Paused to keep you safe." Clinician: which limit, and how close |
-| Plan over a limit | The approve button stays off | Names the limit and by how much |
-| Head map cannot be read | No plan is made | What is missing, and a request for a new map |
-| Pad contact lost mid-session | The sound stops by itself | "Pad contact lost. Session paused." |
+| Pad not touching well | Start stays off | Nurse: "The pad is not touching well in zone 3. Please refit it." Patient: "The nurse is adjusting the pad." |
+| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming." Nurse: "Paused: warming limit reached." |
+| Pad contact lost mid-session | The sound stops by itself | Patient: "Paused. Please stay still. A nurse is coming." Nurse: "Pad contact lost. Refit before you restart." |
+| Patient squeezes stop | The sound stops at once | Patient: "Stopped. You are in control." Nurse: "Stopped by the patient." |
+| Patient lets go of or drops the button | The sound pauses at once | Patient: "Paused. The nurse will give you the button back." Nurse: "Paused: stop button not held." |
+| Plan over a limit | Approve stays off | Clinician: "This plan is over the warming limit by 12%. Lower the dose." (12% is an example) |
+| Head map cannot be read | No plan is made | Clinician: "The head map is missing the back of the skull. Please send a new map." |
+| Console fault or power loss | The sound stops; the log is kept | Patient: "Stopped. No sound is being sent. A nurse is with you." Staff: "Stopped: system fault. No sound is being sent." |
+| Wrong patient chosen | Start stays off | Nurse: "This plan belongs to another patient. Go back to Today's list and open the right patient." |
+| Very low mood or a side effect reported | The record cannot be signed yet | Patient: "Thank you. A nurse will talk with you before you leave." Clinician: "Patient answer needs a response." |
 
-### Accessibility
+**Who can allow a restart.**
 
-- Large text and strong contrast on every screen.
-- Status shown in words and shapes, never colour alone.
-- A real, hand-held stop button, not only a touch screen.
-- Screen reader labels on the console software.
-- Patient leaflets and screens in plain language, offered in more than one language.
+- After any automatic stop (warming, pad contact, system fault), only a clinician can allow a restart, and the log keeps the reason.
+- After the patient's own stop, or a let-go button, the nurse may restart once the patient says "yes, go on" aloud. No clinician is needed.
+- A second stop by the patient in one session ends the session.
+
+### 4.7 Accessibility for the real users
+
+- **Patients who shake or are in pain.** The stop button is large and soft, held in the palm. "Squeeze hard for 1 second to stop." A foot pedal is an option.
+- **Patients who cannot read the screen.** The session status is also spoken aloud from the patient tablet and shown in large numbers.
+- **Patients with tremor at consent and questions.** Say yes aloud with a witness, or use a large stylus. Big answer buttons, or the nurse reads the questions aloud.
+- **Patients low in mood or anxious.** Calm words, no countdown alarms, no flashing. Every question has a "skip" choice. Teach-back at consent.
+- **Tired staff at the end of a long day.** One action per screen, big targets, words and shapes for status, never colour alone.
+- **Staff with low vision.** Large text, strong contrast and screen reader labels on the console.
+- **Patients who speak other languages.** Leaflet, consent, the home card and patient screens planned in more than one language.
+
+### 4.8 Deliberately left out of the first version
+
+| Left out | Why |
+|---|---|
+| A patient app at home | Every session happens in the clinic; a home app adds risk with no first-version benefit. The printed card gives a phone number instead |
+| Patient control of dose or length | Only the clinician sets the dose; the patient can only stop |
+| Auto-restart after a pause | A person must look before sound starts again |
+| Several target spots in one session | One spot keeps the screens and the safety checks simple |
+| Live brain readouts on screen | Not part of the first device, and they could confuse patients |
+| Links to hospital record systems | Costly to build; a printed or exported record is enough at first |
+
+### 4.9 Untested UX assumptions, and the cheapest test for each
+
+| Assumption (not tested) | Cheapest test |
+|---|---|
+| Patients who shake can squeeze hard for 1 second when they mean to, and not by accident | Foam mock-ups tried by 5 people with tremor, with their consent |
+| The fit screen's zones make sense to nurses | Paper prototype with 5 nurses: can they say which zone to refit? |
+| A three-question form after each session is short enough | Ask 5 patients from a TMS clinic to try it on paper |
+| Clinicians understand the dose bars beside the limits | Show 5 pain or depression doctors three designs; ask them to spot the unsafe plan |
+| The patient words on pause feel calm, not scary | Read the messages to 5 people and ask how they feel |
+| Managers want a monthly report, not a weekly one | Ask 3 clinic managers which they would open |
+| Spoken status can be heard with the headset on | 5 people wear a mock headset in a quiet room while a speaker plays the words |
+| The 80% warning helps nurses, and does not alarm them | Show the live screen on paper to 5 nurses and ask what they would do |
 
 ## 5. First version scope
 
@@ -149,7 +262,7 @@ This idea is not allowed for sale by the US regulator (FDA). Nothing has been fi
 
 **Who would pay (Teaching picture)**
 
-- Patients would pay the clinic directly at first.
+- In our example, patients would pay the clinic directly at first.
 - Next, a temporary insurer code that tracks new procedures (a "Category III" code).
 - The hardest step is a permanent code insurers pay for (a "Category I" code), for low-intensity ultrasound in depression and pain.
 - Our notes also list an existing code for focused ultrasound surgery (61715). Whether it would apply is not known yet.
@@ -159,7 +272,7 @@ This idea is not allowed for sale by the US regulator (FDA). Nothing has been fi
 | Known | Label |
 |---|---|
 | Published papers say skull bone bends sound differently in each person; our skull model starts from this | Public record |
-| Two 2025 papers support the approach; both are lab only, with no tests in people | Public record |
+| Two 2025 lab-only papers are related to the approach; no tests in people | Public record |
 | Four sources set a high bar: two studies and two medical meetings. One is a 2020 sham-controlled study of implanted stimulation in Parkinson's | Public record |
 | A first test in people of low-intensity focused sound for opioid addiction is listed publicly | Public record |
 | An Alzheimer's test of focused ultrasound to open the brain's drug barrier is listed as completed | Public record |

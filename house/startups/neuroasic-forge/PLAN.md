@@ -46,7 +46,7 @@ only the customer's device. The chip sets how much heat the implant makes, and h
 1. **Amplifier rows**: many identical circuits that make faint brain signals bigger. Our model sizes it for
    1,024 channels, meaning 1,024 separate recording points (**Our calculation**).
 2. **Digitizer**: turns each signal into numbers.
-3. **Decoder**: finds patterns on the chip itself, so less data has to leave the head.
+3. **Decoder** (not in the first version): would find patterns on the chip itself, so less data has to leave the head.
 4. **Heat and leak watcher**: checks warming and stray electric current.
 
 **The safety checks that would come with it.** Each design would ship with our heat and electric-leakage checks. They
@@ -76,46 +76,189 @@ implant ideas. That would save six separate chip designs. No one has checked thi
 
 ## 4. Product UX (our proposal)
 
-Rules for every screen:
+No screen in this section exists. It is our design proposal for what we would build. Nothing here has been tried with
+real users yet; part 4k lists what we would test first and how.
 
-- One main action per screen, as one primary button.
+### 4a. Who uses what
+
+| Person | Where they meet the product | How often |
+|---|---|---|
+| Buyer: the implant firm's founder or head of engineering | A shared fit check result and a one-page summary | Once or twice, when choosing a chip |
+| Customer chip engineer | Fit check (web), bench app (laptop), design kit, chip orders | Daily for weeks of bench work, then at each chip order |
+| Customer quality and regulatory lead | Evidence list and change notices (web) | Weekly while building their file for the US regulator (FDA) |
+| Chip factory and packaging firm | Batch sheet and screening upload (web, often a shared tablet) | At each batch |
+| Our own operations staff | Turn a chip request into a factory batch sheet | At each order |
+| Patient and doctor | Never our screens; only the customer's device | Not applicable |
+
+### 4b. Rules for every screen
+
+- One main action per screen, shown as one primary button. Everything else is a plain link.
 - States are shown in words and patterns, never colour alone. Missing data is hatched and says "not known yet".
-- Works with a keyboard alone and with a screen reader. Text is at least 14 pixels. Plain words, with each
-  technical term explained beside it.
+- Every number carries its label: Our calculation, a bench result, or Teaching picture. A model figure never looks
+  like a measured one.
+- A test that was not run shows as "not run yet", never as zero or a blank.
+- Units show both ways: the symbol for experts, then plain words, such as "4.1 ms (thousandths of a second)". An
+  engineer can turn the plain words off in settings.
+- Works with a keyboard alone and with a screen reader. Text is at least 14 pixels. Each technical term is explained
+  beside it in plain words.
+- Text contrast meets WCAG AA, the common web access standard: at least 4.5 to 1 for normal text and 3 to 1 for large
+  text, icons and patterns. This holds in the dark theme too.
 
-### 4a. Customer chip engineer
+### 4c. The buyer: deciding whether to try it
 
-| Step | Screen | What it shows | The one action | When something goes wrong |
-|---|---|---|---|---|
-| 1 | Fit check (web) | Inputs: channel count, power budget, where the implant sits. Output: our heat estimate against the 2.0 °C line, with its range. | "Ask for an evaluation kit" | If an input is outside our model's range, the result is hatched and says "outside what our model covers". |
-| 2 | Agreement | A plain summary of the evaluation licence and confidentiality terms. | "Sign and request the kit" | If signing fails, the form keeps entries and names the missing field. |
-| 3 | Bench setup (laptop app) | Step-by-step pictures: plug in the board, the cable, the test signal. A live check of each connection. | "Start the bench test" | If the board is not found, the screen says which cable to check, with a picture. |
-| 4 | Channel view | A grid of all channels, each with its noise level in words and numbers. | "Run the noise test" | A dead channel is hatched and says "no signal on channel N" with likely causes. |
-| 5 | Pulse test | How fast the amplifier recovers after a stimulation pulse. | "Run the pulse test" | If recovery is too slow, it says so in words, with the measured time. |
-| 6 | Heat and leak report | Bench results next to our model, each with its label. | "Export the report" | Tests not run are listed as hatched rows, never as zero. |
-| 7 | Design kit | Files to place the chip in the customer's own design, with version notes. | "Download the kit" | If a file is out of date, the screen says which version to use. |
-| 8 | Chip orders | Each batch: made, screened, packed, shipped. | "Accept this batch" | A failed screen shows which chips failed and why, in words. |
+0. **Fit check, open to anyone (web, no account).** Usually an engineer at the implant firm fills it in first (inputs in
+   4d step 1). Action: "Share this result". This makes a read-only link that works for 30 days.
+1. **Fit check result, opened from the shared link.** Shows our heat estimate for their implant against the 2.0 °C
+   model target, with its range, marked Our calculation. Action: "Ask for an evaluation kit".
+2. **One-page summary.** Shows what the kit holds, the example price (Teaching picture) and what is not known yet.
+   Action: "Send to my engineer".
+3. **Agreement.** A plain summary of the evaluation licence and confidentiality terms, with the full text one link away.
+   Action: "Sign and request the kit".
 
-### 4b. Customer quality and regulatory lead
+Why the fit check is open (our proposal for open question 9): the buyer's first step depends on a link someone can make
+without an account. The result states our model's limits in plain words, so sign-up would hide nothing.
 
-| Step | Screen | What it shows | The one action | When something goes wrong |
-|---|---|---|---|---|
-| 1 | Evidence list | Every safety test the customer's file needs for our chip, with its status in words. | "Open the next missing item" | Missing tests are hatched rows saying "not run yet". |
-| 2 | Test record | One test: method, result, who ran it, date, evidence label. | "Add to my file" | If a record changed since it was added, a notice says what changed. |
-| 3 | Regulator access | How to let the US regulator (FDA) read our confidential test file, called a master file. | "Request a letter of access" | If our file is not yet ready, it says so plainly, with what is left. |
-| 4 | Change notices | Any change to the chip design or factory, and what it affects. | "Confirm I have read this" | Unread notices stay at the top until confirmed. |
+### 4d. The customer chip engineer
 
-### 4c. Chip factory and packaging firm
+**First use (about one day, planned).**
 
-| Step | Screen | What it shows | The one action | When something goes wrong |
-|---|---|---|---|---|
-| 1 | Batch sheet | The order, the screening steps and the sealing steps. | "Start this batch" | A missing step blocks the next one and names it. |
-| 2 | Screening results | Which chips passed the known-good-chip screen (each chip tested before sealing). | "Send results" | A failed upload keeps results on the device and retries. |
+1. **Fit check (web).** The fit check from step 0 is carried into the new account. Three inputs:
+   - Channel count: a whole number from 16 to 1,024 (our model is sized for up to 1,024).
+   - Power budget for the chip: a number in mW (milliwatts, thousandths of a watt), from 1 to 50 mW. This range is
+     planned and not checked yet.
+   - Where the implant sits: a picker, not free text. Choices: "On the brain's surface", "Deep inside the brain", "Under
+     the scalp, outside the skull".
+   Output: our heat estimate with its range. Action: "Save this fit check".
+2. **Unbox and connect (laptop app).** Numbered pictures: board, cable, test signal. Each connection gets a live tick
+   and the word "connected". Action: "Start the bench test".
+3. **First noise test.** A grid of all channels, each with its noise level in µV (millionths of a volt) and in words.
+   Action: "Run the noise test".
 
-### 4d. Patient and doctor (indirect)
+**Daily use (weeks of bench work).**
 
-They use the customer's device and software, not ours. **Not known yet:** whether our chip would send a self-check status
-the customer's software could show to a doctor. If it did, it should be plain words, such as "chip warm: recording paused".
+4. **Today's bench.** The last session's results, what changed, and the next test not yet run. Tests reopened by a
+   change notice sit at the top with the words "Reopened by change notice 7". Action: "Continue where I stopped".
+5. **Pulse test.** How fast the amplifier recovers after a stimulation pulse, in ms (thousandths of a second).
+   Action: "Run the pulse test".
+6. **Heat and leak report.** Bench results next to our model, each with its label. Action: "Export the report".
+7. **Design kit.** Files to place the chip in their own design, with version notes. Action: "Download the kit".
+8. **Chip orders.** Each batch: requested, made, screened, packed, shipped. Action: "Accept this batch". A plain link
+   below reads "Reject this batch: tell us why". It opens a short form: a reason picker (wrong count, damaged
+   packaging, failed our own test, other) and a note box. If no reason is chosen: "Please choose a reason before
+   sending." New chips are asked for with the link "Request more chips".
+
+### 4e. The customer quality and regulatory lead
+
+1. **Evidence list.** Every safety test their file needs for our chip, each with its status in words. Action: "Open the
+   next missing item".
+2. **Test record.** One test: method, result, who ran it, date, evidence label. Action: "Add to my file".
+3. **Regulator access.** How to let the US regulator (FDA) read our confidential test file, called a master file.
+   Action: "Request a letter of access".
+4. **Change notices.** Any change to the chip design or factory, and what it affects. Action: "Confirm I have read
+   this".
+
+### 4f. The chip factory and packaging firm
+
+**Getting started.** We create the factory's account when we sign the factory contract. The factory lead adds each
+operator by name. On the shared tablet, an operator taps their name and enters a 4-digit code.
+
+1. **New batches.** Batch sheets our operations staff made from customer requests, newest first. Action: "Open this
+   batch".
+2. **Batch sheet.** The order, the test steps and the sealing steps, in order. The operator scans the batch label to
+   start. Action: "Start this batch".
+3. **Test each chip before sealing.** One chip at a time, with pass or fail in words. If a chip fails, the screen says:
+   "Chip 37 did not pass. Do not seal it. Put it in the tray marked FAILED, then scan the next chip." Action: "Send
+   results".
+4. **Returned batches.** A batch the customer rejected shows "Returned by customer" and their reason. Action: "Open
+   return details".
+
+### How work passes between people
+
+- **Anyone to buyer.** "Share this result" on the open fit check sends a read-only link by email or chat.
+- **Buyer to engineer.** The signed agreement creates the engineer's account. The engineer gets an email naming the
+  buyer who invited them. The link works for 7 days.
+- **Engineer to quality lead.** "Export the report" also offers the link "Send to my quality lead". The report arrives
+  in their evidence list as a new row, with who ran it and when.
+- **Quality lead to engineer.** A change notice that affects bench results reopens those tests on the engineer's
+  "Today's bench" screen.
+- **Engineer to factory.** "Request more chips" goes to our operations staff. They turn it into a batch sheet, which
+  appears in the factory's "New batches" list and in an email to the factory lead.
+- **Factory to engineer.** Sent results move the batch to "screened" on the engineer's "Chip orders" screen.
+- **Engineer back to factory.** "Reject this batch" moves the batch to the factory's "Returned batches" list, with the
+  reason. Our operations staff are told too.
+
+### 4g. Patient and doctor (indirect)
+
+They use the customer's device and software, not ours. **Not known yet:** whether our chip would send a self-check
+status the customer's software could show. If it did, we would suggest plain words, such as "Chip warm: recording
+paused", with a next step the customer's clinical team chooses, such as "Call your clinic if this shows again today".
+These words are untested with patients. Testing them, and choosing the screen, would be the customer's job.
+
+### 4h. When something goes wrong: exact words on screen
+
+| Where | What the screen says | Safe fallback |
+|---|---|---|
+| Fit check | "Channel count must be a whole number from 16 to 1,024. You entered 2,048." | The entry stays, named and focused. No estimate is shown. |
+| Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." | The result is hatched, not shown as a number. A link offers "Ask an engineer to check". |
+| Agreement | "Not sent. Please fill in: company address." | All entries are kept. The missing field is named and focused. |
+| Invitation, buyer's view | "Invitation sent to the engineer on 3 March. Not opened yet." (example date) | A link offers "Resend the invitation". |
+| Invitation, engineer's view | "This invitation link has expired. We have told the person who invited you." | A button offers "Send me a new link". |
+| Bench setup | "Board not found. Check the cable at the back of the board (picture 2)." | The app stays on setup. No test starts. |
+| Any test | "Board disconnected during the noise test. Results up to channel 512 are saved. Reconnect to continue." (example channel) | The test pauses. On reconnect, a button offers "Continue from channel 513". The app keeps the laptop awake during a test. |
+| Channel view | "No signal on channel 214. Likely causes: loose wire or a damaged channel." | The channel is hatched and left out of averages, never counted as zero. |
+| Heat watcher, during any test | "Chip warming above the bench limit. Test stopped." The bench limit is not known yet; it would be set once a real chip is measured. | The test stops by itself (our proposal for open question 8). Results so far are saved and marked "stopped early". |
+| Pulse test | "Recovery took 4.1 ms (thousandths of a second). Our model expected under 2 ms." (example numbers) | The result is kept and flagged in words, not hidden. |
+| Report export | "Report not sent. We could not reach your quality lead. The report is saved here." | A link offers "Download the report" so it can be sent another way. |
+| Design kit | "This file is version 1.2. Version 1.3 replaces it. Download 1.3." | The old file stays available, clearly marked "replaced". |
+| Chip orders, change notice | "Change notice 7 affects batch 12, which is already ordered. Choose: keep the batch as ordered, or move it to the new design." | The batch is on hold until the engineer chooses. Nothing ships in the meantime. |
+| Evidence list | "Not run yet." | A hatched row. Never a tick, never zero. |
+| Test record | "This record changed on 3 March. See what changed." (example date) | The old version stays readable beside the new one. |
+| Regulator access | "Our master file is not ready yet. Still to add: long-life tests." | No letter is offered until the file is ready. |
+| Factory, chip test | "Chip 37 did not pass. Do not seal it. Put it in the tray marked FAILED, then scan the next chip." | The failed chip is logged and cannot be added to the sealed count. |
+| Factory, upload | "Not sent yet. Results are saved on this tablet and will retry." | Results stay on the device until the upload works. |
+
+### 4i. Accessibility for the real users
+
+- **Engineers at the bench, often with gloves on.** Every bench button is at least 44 by 44 pixels. Single-key
+  shortcuts on the normal keyboard, such as N for the noise test, work with gloves. The space bar always presses the
+  screen's main button. A plain USB foot pedal set to act as the space bar would also work; it is not required.
+- **Screen reader users.** Results can be read aloud, one channel or one test at a time.
+- **Colour-blind engineers.** Red-green colour blindness is common in men. Channel states use words and patterns,
+  never red against green.
+- **Long, late bench sessions.** A dark theme for dim labs: dark brown background, cream text, same contrast rules as
+  4b. The app always shows what test is running and how long is left, so a tired person does not guess.
+- **Factory staff on shared tablets, often on shifts.** Touch targets at least 56 by 56 pixels, with 8 pixels between
+  them. No typing for the common path; the batch label is scanned. Short, plain words, one step per screen.
+- **Quality leads reading dense records.** One test per screen, plain headings, and a printable view of every record.
+
+### 4j. Left out of the first version, and why
+
+- **Phone app.** Bench work happens at a laptop next to the board. A phone adds work with no clear user.
+- **Live sharing of raw brain-signal data.** The files are large and fall under privacy rules. Exported reports are
+  enough for a first version.
+- **Automatic upload to the regulator.** The regulator reads our master file through a letter of access, not through
+  our software.
+- **Any screen for patients or doctors.** They never touch our product. The customer owns those screens.
+- **On-chip decoder and its settings screen.** The decoder is not in the first version of the chip, so it needs no
+  screen yet (our proposal for open question 5).
+- **Other languages.** English only at first; the first buyers we plan to approach work in English. Factory and
+  packaging staff may not; see 4k.
+
+### 4k. Untested UX assumptions, and the cheapest test for each
+
+| Assumption (not tested) | Cheapest test |
+|---|---|
+| A founder would ask for a kit and sign after one page and a fit check link. | Send a paper one-pager and a mock fit check link to 5 implant founders; ask what else they would need before signing. |
+| Engineers will trust a heat estimate that shows a range, not one number. | Show a paper fit check result to 5 implant engineers; ask what they would do next. |
+| The fit check needs only three inputs, in the ranges above. | Ask 5 engineers to fill it in from their last project; note what they reach for that is missing. |
+| Bench setup takes under one hour with pictures alone. | Give 3 engineers a mock board and printed setup steps; time them without help. |
+| Engineers will notice tests reopened by a change notice on "Today's bench". | Show 5 engineers a clickable mock-up with one reopened test; see if they find it within a minute. |
+| Quality leads want one evidence list per chip, not per test type. | Card-sort test with 3 quality leads using paper cards of 20 tests. |
+| "Send to my quality lead" matches how teams really hand over reports. | Ask 5 teams how their last bench report reached their quality lead. |
+| Factory staff prefer scanning to typing batch numbers. | Watch 2 factory staff log a batch on paper, then on a clickable mock-up. |
+| Factory tablet screens in plain English are clear to operators who may not speak English as a first language. | Show the 4f screens to 2 factory operators; ask each to say every step back in their own words. |
+| Our error words are clear without help. | Read the error table to 5 engineers; ask each to say what they would do. |
+| The suggested patient status words, such as "Chip warm: recording paused", are clear and calm. | Read the suggested status words to 5 implant patients or carers; ask what each would do next. |
 
 ## 5. First version scope
 
@@ -211,6 +354,8 @@ Example budget to first income: about $6.0M (**Teaching picture**).
    the deck be corrected?
 3. Is the 510(k) route in the data meant for our chip, or for a typical customer device?
 4. Do we sell design files, finished chips, or both, in the first version?
-5. Should the first chip include the on-chip decoder, or leave it for a second chip?
+5. Should the first chip include the on-chip decoder, or leave it for a second chip? Our proposal: leave it out of the first version (4j).
 6. Who would own the chip design rights if a customer pays for engineering work?
 7. The data names large device makers as possible future buyers of this idea. Do we want to show that on public pages?
+8. Should the bench app stop a test by itself when the chip warms past the bench limit, or only warn the engineer? Our proposal: stop by itself (4h).
+9. Should the fit check be open to anyone, or only after a short sign-up, given it shows our model's limits? Our proposal: open, no sign-up (4c).
