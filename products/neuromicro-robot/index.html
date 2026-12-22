@@ -30,7 +30,12 @@
     .muted { color: var(--muted); }
     .small { font-size: 14px; }
     .hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
-    .proto { background: var(--sand); border: 1.5px dashed var(--control); border-radius: 6px; padding: 10px 14px; max-width: 760px; font-size: 15px; }
+    .panel { max-width: 860px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 14px; }
+    .panel-top { margin: 0; padding: 12px 16px; background: var(--sand); border-bottom: 1px solid var(--line); font-size: 15px; }
+    .panel-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 24px; padding: 12px 16px 14px; font-size: 15px; }
+    .panel-body p { margin: 0; }
+    .panel-h { font-family: var(--sans); font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    @media (max-width: 700px) { .panel-body { grid-template-columns: minmax(0,1fr); gap: 12px; } }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
     @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
@@ -69,6 +74,7 @@
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
     .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
+    .legend-note { font-weight: 400; font-size: 14px; color: var(--muted); }
     .notice { padding: 12px 14px; border-radius: 6px; background: var(--sand); border-left: 4px solid var(--ink); font-size: 15px; }
     ul.plain { margin: 6px 0; padding-left: 20px; }
     @media (max-width: 480px) {
@@ -113,13 +119,20 @@
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="title">
       <h1 id="title">Check a brain micro-robot plan and a DBS lead setting against placeholder limits</h1>
-      <p class="lead">For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Enter four numbers and see which limits pass.</p>
-      <p class="lead"><strong>Not a tool for patients, carers or clinical decisions.</strong> A pass here says nothing about a real patient's device.</p>
-      <p class="proto"><strong>This is a prototype.</strong> It compares your numbers with fixed rule-of-thumb limits. It does not simulate tissue. It has not been tested in the lab, on animals or on people. It is not cleared or approved by the FDA or anyone else.<br>Limits are rule-of-thumb values chosen for this prototype, not taken from a standard.</p>
-      <details class="proto" style="margin-top:8px">
-        <summary>Where these limits come from</summary>
-        <p style="margin:0 0 8px">We picked each limit as a rough starting point for this prototype. None comes from a published standard, study or regulator. Treat them as placeholders. Your own team should set the real limits for your device.</p>
-      </details>
+      <p class="lead">For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, enter four numbers, and see whether they pass their placeholder limits. Two more rows show fixed example values that are not checked. Two background checks (robot retrieval and current balance) are always set to OK.</p>
+      <aside class="panel" aria-labelledby="panel-h">
+        <p class="panel-top" id="panel-h"><strong>Not for patients, carers or clinical decisions.</strong> A pass says nothing about a real patient's device.</p>
+        <div class="panel-body">
+          <div>
+            <h2 class="panel-h">What this prototype does</h2>
+            <p>It compares your numbers with fixed rule-of-thumb limits. It does not simulate tissue. It has not been tested in the lab, on animals or on people. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else.</p>
+          </div>
+          <div>
+            <h2 class="panel-h">Where these limits come from</h2>
+            <p>We picked each limit as a rough starting point. None comes from a published standard, study or regulator. Treat them as placeholders. Your own team should set the real limits for your device.</p>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <div class="layout">
@@ -135,7 +148,7 @@
         <form id="form" novalidate>
           <div class="field">
             <label for="rob">Name for this run</label>
-            <span class="hint" id="rob-h">A label for this run. It appears in the result. Do not type patient names or any personal details. (Run history is not built yet.) Up to 60 characters.</span>
+            <span class="hint" id="rob-h">A label that appears in the result. Do not type patient names or personal details. Up to 60 characters.</span>
             <input id="rob" type="text" maxlength="60" value="Demo-Robot-1" aria-describedby="rob-h rob-e" />
             <span class="err" id="rob-e"></span>
           </div>
@@ -149,7 +162,7 @@
               <span class="err" id="spd-e"></span>
             </div>
             <div class="field">
-              <label for="trk">Tracking error (mm)</label>
+              <label for="trk">Tracking error (mm, smaller is better)</label>
               <span class="hint" id="trk-h">How far the robot's real spot may be from where the scanner shows it. You can enter 0 to 10. Placeholder limit: 0.5 or less.</span>
               <input id="trk" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.32" aria-describedby="trk-h trk-e" />
               <span class="err" id="trk-e"></span>
@@ -157,7 +170,7 @@
           </fieldset>
 
           <fieldset>
-            <legend>Directional DBS lead setting</legend>
+            <legend>Directional DBS lead setting <span class="legend-note">(DBS = deep brain stimulation, a wire that sends current into the brain)</span></legend>
             <div class="field">
               <label for="vta">Target coverage (%)</label>
               <span class="hint" id="vta-h">Share of the target area the stimulation reaches. Experts call this VTA (volume of tissue activated) overlap. You can enter 0 to 100. Placeholder limit: 70 or more.</span>
@@ -165,7 +178,7 @@
               <span class="err" id="vta-e"></span>
             </div>
             <div class="field">
-              <label for="spl">Spill into the internal capsule (%)</label>
+              <label for="spl">Spill into a nearby nerve bundle, the internal capsule (%)</label>
               <span class="hint" id="spl-h">Share of stimulation that leaks into a nearby nerve bundle. Leaks can cause slurred speech or muscle pulls. You can enter 0 to 100. Placeholder limit: 10 or less.</span>
               <input id="spl" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="4.5" aria-describedby="spl-h spl-e" />
               <span class="err" id="spl-e"></span>
@@ -195,19 +208,19 @@
       <p class="muted">Paid plans are planned. The prices below are example prices, not live. Checkout is not built yet, so nothing can be bought here.</p>
       <div class="plans">
         <div class="plan">
-          <h3>Pro (planned)</h3>
+          <h3>Precision Neuro Pro (planned)</h3>
           <p class="price">$1,199 a month <span class="small muted">· example price, not live</span></p>
-          <p class="small">Up to 10 team members. The micro-robot and DBS checks shown above, with a saved history of runs (not built yet).</p>
+          <p class="small">Up to 10 team members. The checks shown above. A saved history of past runs is planned but not built yet.</p>
         </div>
         <div class="plan">
-          <h3>Enterprise (planned)</h3>
+          <h3>Deep-Brain Enterprise (planned)</h3>
           <p class="price">$3,999 a month <span class="small muted">· example price, not live</span></p>
           <p class="small">Up to 50 team members. Shared records across several research sites (not built yet). Export formats are not decided yet.</p>
         </div>
       </div>
     </section>
 
-    <div class="notice"><strong>What this tool does not prove.</strong> We only claim what we can show. We call this rule our Truth-in-Evidence Charter, which is not published yet. NeuroMicro only compares numbers with fixed limits on a computer. It has no lab, animal or human data behind it. Any real device still needs bench tests, imaging checks and regulator review before use in people.</div>
+    <div class="notice"><strong>What this tool does not prove.</strong> We only claim what we can show, under our Truth-in-Evidence Charter. NeuroMicro only compares numbers with fixed limits on a computer. It has no lab, animal or human data behind it. Any real device still needs bench tests, imaging checks and regulator review before use in people.</div>
   </main>
 
   <script>
@@ -306,7 +319,7 @@
       var v = Number(src[c.field]);
       var ok = passes(c, src);
       var lim = (c.dir === "max" ? "at most " : "at least ") + c.limit + " " + c.unit;
-      var res = ok ? "&#10003; Pass" : (c.dir === "min" ? "&#10007; Too low" : "&#10007; Too high");
+      var res = c.fixed ? "Not checked: example value" : ok ? "&#10003; Pass" : (c.dir === "min" ? "&#10007; Too low" : "&#10007; Too high");
       return '<tr class="' + (ok ? "" : "bad") + '"><td>' + esc(c.label) +
         (c.note ? '<span class="rownote">' + esc(c.note) + '</span>' : "") +
         (ok ? "" : '<span class="rownote">' + esc(c.why) + " " + esc(c.fix) + "</span>") +
@@ -320,18 +333,18 @@
       if (micro.retrieval_confirmed === false) extra.push("The robot is not confirmed as pulled back out.");
       if (Number(dbs.micc_imbalance_pct) > 1.0) extra.push("Current balance between contacts is off by more than 1%.");
       var safe = isSample ? (failed.length + extra.length === 0) : !!d.precision_safe;
-      var total = CHECKS.length, fixedN = CHECKS.filter(function (c) { return c.fixed; }).length;
+      var fixedN = CHECKS.filter(function (c) { return c.fixed; }).length, yoursN = CHECKS.length - fixedN;
 
       var head, short;
       if (safe) {
-        short = "All " + total + " placeholder limits pass.";
-        head = '<div class="verdict"><h3 class="verdict-title" id="verdict-h" tabindex="-1">' + (isSample ? '&#10003; Sample: all ' : '&#10003; Done: all ') + total + ' placeholder limits pass</h3>' +
-          '<p>' + (total - fixedN) + ' come from your numbers and ' + fixedN + ' use fixed example values. Every number is inside the rule-of-thumb limits this prototype uses.</p>' +
-          '<p>This does not prove the plan is safe. Next, test it on the bench and in imaging before any animal or human work.</p></div>';
+        short = "Your " + yoursN + " numbers pass their placeholder limits.";
+        head = '<div class="verdict"><h3 class="verdict-title" id="verdict-h" tabindex="-1">' + (isSample ? '&#10003; Sample: your ' : '&#10003; Your ') + yoursN + ' numbers pass their placeholder limits</h3>' +
+          '<p>' + yoursN + ' rows use your numbers, ' + fixedN + ' rows use fixed example values that were not checked, and 2 background checks (robot retrieval and current balance) are always set to OK.</p>' +
+          '<p>This does not prove the plan is safe. Next step: print or save this result and share it with your engineering lead.</p></div>';
       } else {
         var n = failed.length + extra.length;
         short = n + (n === 1 ? " limit is" : " limits are") + " not met.";
-        head = '<div class="verdict is-fail"><h3 class="verdict-title" id="verdict-h" tabindex="-1">&#10007; ' + esc(short) + '</h3>' +
+        head = '<div class="verdict is-fail"><h3 class="verdict-title" id="verdict-h" tabindex="-1">&#10007; ' + (isSample ? 'Sample: ' : '') + esc(short) + '</h3>' +
           '<p>Change the rows marked "Too high" or "Too low" below, then run the check again. The note in each row says what to change.</p></div>';
       }
       var rows = function (g, src) { return CHECKS.filter(function (c) { return c.group === g; }).map(function (c) { return rowHtml(c, src); }).join(""); };
@@ -344,11 +357,10 @@
         (extra.length ? '<ul class="plain">' + extra.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
         '<p class="fixed">Rows marked "fixed in prototype" use set example values. You cannot change them here yet. Robot retrieval and current balance are also fixed as OK.</p>';
       if (!isSample) {
-        html += '<p class="small">Run code: <strong>' + esc(d.project_id || "unknown") + '</strong>. Keep this code if you want to refer to this run later. (Viewing past runs is not built yet.)</p>' +
+        html += '<p class="small">Run code: <strong>' + esc(d.project_id || "unknown") + '</strong>. Keep it for your own notes.</p>' +
           '<div class="btns no-print"><button type="button" class="btn" id="print">Print or save this result</button></div>' +
           '<details class="no-print"><summary>Show the raw data from the server</summary>' +
-          '<p class="small">Tamper check code (not usable yet): <code style="word-break:break-all">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '&hellip;</code></p>' +
-          '<p class="small">The server\'s own messages use technical words, such as "parenchymal" (brain tissue). Its limits are the same rule-of-thumb values, with no published source.</p>' +
+          '<p class="small">The server\'s own messages use technical words, such as "parenchymal" (brain tissue). Its limits are the same rule-of-thumb values, with no published source. The server\'s labels, such as "NAV_PASS" and "white-matter yield limit", are prototype names, not proof of navigation safety or a sourced limit. It also records a fixed example magnetic field (85 mT, millitesla) that is not checked.</p>' +
           '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
       }
       $("result").innerHTML = html;
@@ -383,7 +395,7 @@
         } catch (e) {
           throw new UserError("We could not reach the server. Check your connection and try again.", String(e && e.message || e));
         }
-        if (r.status === 401) { tok = ""; throw new UserError("Your test session ran out. Press the button below to start a new one and run again.", "Status 401"); }
+        if (r.status === 401) { tok = ""; throw new UserError("Your test session ran out. Press Run the check again to start a new session and re-run.", "Status 401"); }
         var d = null, txt = "";
         try { txt = await r.text(); d = JSON.parse(txt); } catch (e) {
           throw new UserError("The server sent a reply we could not read. Please try again.", "Status " + r.status + ". " + String(e && e.message || e) + "\n" + txt.slice(0, 300));

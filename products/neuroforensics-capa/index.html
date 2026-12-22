@@ -95,6 +95,10 @@
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .price { font-family: system-ui, sans-serif; font-size: 22px; font-weight: 700; margin: 4px 0; }
     .notbuilt { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control-border); background: var(--sand); padding: 4px 10px; border-radius: 4px; display: inline-block; }
+    .stale-note { border: 2px solid var(--ink); background: var(--sand); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; font-size: 16px; }
+    .stale-note strong { display: block; font-family: system-ui, sans-serif; font-size: 17px; margin-bottom: 2px; }
+    .is-stale .stale-body { opacity: 0.55; }
+    .pagefoot { margin: 32px 0 8px; padding-top: 16px; border-top: 1.5px solid var(--control-border); color: var(--muted); font-size: 15px; }
     .limits { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 14px 16px; }
     .limits ul, dl { margin: 6px 0 0; }
     dt { font-weight: 700; font-family: system-ui, sans-serif; margin-top: 8px; }
@@ -137,8 +141,8 @@
         <h2 id="check-h">Check one case</h2>
         <p class="muted">The form is filled with a worked example. It passes every check but likely needs a report to the FDA. Press <strong>Run check</strong> to see a result now, or change the numbers first.</p>
         <div class="btnrow no-print">
-          <button type="button" class="btn" id="exPass">Load "clear, but report likely" example</button>
-          <button type="button" class="btn" id="exHold">Load "hold" example</button>
+          <button type="button" class="btn" id="exPass">Load a passing example (report likely)</button>
+          <button type="button" class="btn" id="exHold">Load a hold example</button>
         </div>
         <form id="caseForm" novalidate>
           <fieldset>
@@ -159,6 +163,7 @@
 
           <fieldset>
             <legend><span class="stepnum" aria-hidden="true">2</span>Enter the removed implant's test results</legend>
+            <p class="hint">Every limit in this step is this prototype's fixed example limit, not a published standard.</p>
             <div class="two">
               <div class="field">
                 <label for="eis" data-plain="Impedance change (times baseline)" data-tech="EIS drift ratio (eis_impedance_drift_ratio)">Impedance change (times baseline)</label>
@@ -167,14 +172,14 @@
                 <div class="err" id="eis-e"></div>
               </div>
               <div class="field">
-                <label for="rcd" data-plain="Days to find the root cause" data-tech="capa_root_cause_days (failure analysis duration)">Days to find the root cause</label>
-                <span class="hint" id="rcd-h">Days the lab failure study has taken so far. Over 30 days puts the case on hold, even if the study is still running. Separately, this prototype assumes the cause has been found when it checks the fix-plan deadline. Enter 0 to 3650.</span>
+                <label for="rcd" data-plain="Days spent looking for the root cause so far" data-tech="capa_root_cause_days (failure analysis duration)">Days spent looking for the root cause so far</label>
+                <span class="hint" id="rcd-h">Days the lab failure study has taken so far. Over 30 days puts the case on hold, even if the study is still running. The fix-plan deadline is not checked yet. Enter 0 to 3650.</span>
                 <input id="rcd" type="number" inputmode="numeric" step="1" min="0" max="3650" value="18" aria-describedby="rcd-h rcd-e" />
                 <div class="err" id="rcd-e"></div>
               </div>
             </div>
-            <p class="hint">Two more checks use fixed example values for now: custody record and micro-CT scan of the removed implant done (yes), and coating cracks 0.4% of sites. Editing these is not built yet.</p>
-            <p class="hint">Also fixed for now: a software update fix is available (yes). This affects whether a report to the FDA is needed. Editing this is not built yet.</p>
+            <p class="hint">Four values are fixed for now: custody record and micro-CT scan done (yes), coating cracks 0.4% of sites, root cause confirmed (yes) and software update fix available (yes). Editing them is not built yet.</p>
+            <p class="hint">The software fix value affects whether a report to the FDA is needed. The root-cause value affects the fix-plan deadline, which is not checked yet.</p>
           </fieldset>
 
           <fieldset>
@@ -240,7 +245,7 @@
         <div class="card">
           <h3>QMS Vigilance Enterprise (planned)</h3>
           <p class="price">$2,899 a month <span class="muted" style="font-size:14px;font-weight:600;">example price, not live</span></p>
-          <p>Planned for up to 50 people. Larger case limits, a separate database per company and signed audit records (none of these are built yet; signed records would not be Part 11 validated, the FDA rule for electronic records).</p>
+          <p>Planned for up to 50 people. Larger case limits, a separate database per company and signed audit records. None of these are built yet. Signed records would not be validated for Part 11, the FDA rule for electronic records.</p>
         </div>
       </div>
     </section>
@@ -254,7 +259,7 @@
           <li>You still need an accredited failure lab report on the removed implant.</li>
           <li>Any real recall or report to the FDA must be made by your team through official channels.</li>
           <li>Each run is saved in a demo workspace on this server. Each browser gets its own workspace, but it is not private or secure. Others on this server could reach your case IDs and problem titles. Do not enter patient names or other personal data.</li>
-          <li>Two values that affect the result are fixed for now: the root cause is treated as confirmed, and a software update fix is treated as available. Editing them is not built yet.</li>
+          <li>Four values are fixed for now: custody record and micro-CT scan done (yes), coating cracks 0.4% of sites, root cause confirmed (yes) and software update fix available (yes). Editing them is not built yet.</li>
         </ul>
       </div>
     </section>
@@ -273,7 +278,9 @@
         <dt>Receipt code</dt><dd>A fingerprint of this run's inputs and result, for your records. Checking a code in this product is not built yet.</dd>
       </dl>
     </section>
-  <p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+  <footer class="pagefoot">
+    <p>This page says plainly what is built, what is only planned, and what is not known yet. We call this promise our Truth-in-Evidence Charter.</p>
+  </footer>
 </main>
 </div>
 
@@ -290,6 +297,7 @@
   function loadExample(ex) {
     Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; });
     clearErrors();
+    hasResult = false; $("results").classList.remove("is-stale");
     $("resBody").innerHTML = '<p class="state">Example loaded. Press <strong>Run check</strong> to see its result.</p>';
     $("runBtn").focus();
   }
@@ -359,8 +367,11 @@
       [d.chain_of_custody_and_microct_done, "Custody record and micro-CT scan of the removed implant done", "Chain of custody and micro-CT", d.chain_of_custody_and_microct_done ? "Yes (fixed example value)" : "No"],
       [d.eis_impedance_drift_ratio <= 2.5, "Impedance change", "EIS drift ratio", d.eis_impedance_drift_ratio + " times baseline. Limit 2.5."],
       [d.sem_delamination_site_pct <= 1.0, "Coating cracks seen by microscope", "SEM delamination site %", d.sem_delamination_site_pct + "% of sites. Limit 1%. Fixed example value."],
-      [d.capa_root_cause_days <= 30, "Days to find root cause", "CAPA root-cause days", d.capa_root_cause_days + " days. Limit 30."]
+      [d.capa_root_cause_days <= 30, "Days spent looking for the root cause", "CAPA root-cause days", d.capa_root_cause_days + " days. Limit 30."]
     ];
+  }
+  function recallRule() {
+    return 'How this prototype picks the group: Class I when harm could be life-threatening and is at least low likelihood. Class II for moderate harm, or life-threatening but very unlikely. Class III for minor harm.';
   }
   function reportRule(c) {
     var n = esc(c.affected_implanted_units);
@@ -373,7 +384,6 @@
     var clear = !!data.vigilance_clear;
     var report = !!c.fda_21cfr806_10day_report_required;
     var isClassI = c.recall_classification === "FDA_CLASS_I_RECALL_IMMEDIATE";
-    var overdue = (c.violations || []).some(function (v) { return String(v).indexOf("OVERDUE") === 0; });
     var cls = CLASS_TEXT[c.recall_classification] || [c.recall_classification || "Unknown", ""];
     var next = [];
     if (clear && report) next.push("Plan a Part 806 report to the FDA. The rule allows 10 working days. Ask your regulatory lead to confirm.");
@@ -383,36 +393,51 @@
     if (clear) next.push("Keep the receipt code with your complaint file. Re-run if any number changes.");
     next.push("Confirm this result with your own experts. This prototype is a first sort only.");
 
-    var html = '';
+    var html = '<div class="stale-body">';
     html += '<div class="verdict' + (clear ? (report ? ' notice' : '') : ' hold') + '">';
     if (!clear) {
       html += '<span class="big">&#9888; Hold: needs action</span>Case ' + esc(f.case_id) + ' failed at least one check. See what to do next below.';
     } else if (report) {
-      html += '<span class="big">&#10003; Clear, but a report to the FDA is likely needed</span>No check you entered failed for case ' + esc(f.case_id) + '. Two checks use fixed example values and the fix-plan deadline is not checked yet. The field problem still likely needs a Part 806 report to the FDA. See step 1 below.';
+      html += '<span class="big">&#10003; Clear, but a report to the FDA is likely needed</span>No check you entered failed for case ' + esc(f.case_id) + '. Four values are fixed for now (see step 2), and the fix-plan deadline is not checked yet. The field problem still likely needs a Part 806 report to the FDA. See step 1 below.';
     } else {
-      html += '<span class="big">&#10003; Clear for now</span>No check you entered failed for case ' + esc(f.case_id) + '. Two checks use fixed example values and the fix-plan deadline is not checked yet. A report to the FDA looks unlikely.';
+      html += '<span class="big">&#10003; Clear for now</span>No check you entered failed for case ' + esc(f.case_id) + '. Four values are fixed for now (see step 2), and the fix-plan deadline is not checked yet. A report to the FDA looks unlikely.';
     }
     html += '</div>';
 
     html += '<h3>What to do next</h3><ol class="next">' + next.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
 
-    html += '<h3 style="margin-top:16px;">Removed-implant checks: ' + (f.passed ? 'Done, all passed' : 'Hold') + '</h3><ul class="checks">';
+    html += '<h3 style="margin-top:16px;">Removed-implant checks: ' + (f.passed ? 'all passed' : 'at least one failed') + ' (2 of 4 use fixed example values)' + '</h3><p class="muted">The limits below are this prototype\'s fixed example limits, not a published standard.</p><ul class="checks">';
     forensicsChecks(f).forEach(function (row) {
       html += '<li><span class="mark">' + (row[0] ? '&#10003; Pass' : '&#10007; Fail') + '</span> <strong>' + tw(row[1], row[2]) + '</strong>: ' + esc(row[3]) + '</li>';
     });
     html += '</ul>';
 
     html += '<h3>Field problem: ' + esc(c.event_title || "") + '</h3><ul class="checks">';
-    html += '<li><span class="mark">' + (isClassI ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Recall group", "Recall class") + ':</strong> ' + tw(cls[0], c.recall_classification || "UNKNOWN") + '. ' + esc(cls[1]) + (isClassI ? ' <strong>A Class I recall puts the case on hold.</strong>' : '') + '</li>';
+    html += '<li><span class="mark">' + (isClassI ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Recall group", "Recall class") + ':</strong> ' + tw(cls[0], c.recall_classification || "UNKNOWN") + '. ' + esc(cls[1]) + (isClassI ? ' <strong>A Class I recall puts the case on hold.</strong>' : '') + ' ' + recallRule() + '</li>';
     html += '<li><span class="mark">' + (report ? '&#9888; Report' : '&#10003; None') + '</span> <strong>' + tw("Part 806 report to the FDA needed?", "21 CFR 806 10-day report required?") + '</strong> ' + (report ? 'Likely yes.' : 'Likely no.') + ' ' + reportRule(c) + '</li>';
-    html += '<li><span class="mark">' + (overdue ? '&#10007; Fail' : '&#8211; Info') + '</span> <strong>' + tw("Fix-plan deadline", "21 CFR 820.100 CAPA SLA") + ':</strong> ' + esc(c.capa_sla_days) + ' days for this group. ' + ($("age").value.trim() === "" ? 'Days open: not entered.' : 'Open for ' + esc(c.capa_age_days) + ' days.') + ' Not checked yet: this prototype treats the root cause as confirmed.</li>';
+    html += '<li><span class="mark">&#8211; Info</span> <strong>' + tw("Fix-plan deadline", "21 CFR 820.100 CAPA SLA") + ':</strong> This prototype\'s example deadline: ' + esc(c.capa_sla_days) + ' days for this group (not an FDA rule). ' + ($("age").value.trim() === "" ? 'Days open: not entered.' : 'Open for ' + esc(c.capa_age_days) + ' days.') + ' Not checked yet: the deadline check is not built.</li>';
     html += '</ul>';
 
     html += '<p class="muted" style="font-size:14px;">Receipt code (a fingerprint of this run, see word list): <span class="receipt">' + esc(data.receipt_sha256 || "none") + '</span></p>';
     html += '<details><summary>Show the raw result data</summary><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+    html += '</div>';
     $("resBody").innerHTML = html;
+    hasResult = true;
+    $("results").classList.remove("is-stale");
   }
+  var hasResult = false;
+  function markStale() {
+    if (!hasResult || $("staleNote")) return;
+    $("results").classList.add("is-stale");
+    var n = document.createElement("div");
+    n.id = "staleNote"; n.className = "stale-note"; n.setAttribute("role", "status");
+    n.innerHTML = '<strong>This result is out of date</strong>You changed the form. This result is for the old answers. Press <strong style="display:inline;font-size:inherit;">Run check</strong> again.';
+    $("resBody").insertBefore(n, $("resBody").firstChild);
+  }
+  $("caseForm").addEventListener("input", markStale);
+  $("caseForm").addEventListener("change", markStale);
   function showError(msg) {
+    hasResult = false; $("results").classList.remove("is-stale");
     $("resBody").innerHTML = '<div class="state" role="alert"><strong>The check did not run.</strong> ' + esc(msg) + '<div class="btnrow"><button type="button" class="btn" id="retryBtn">Try again</button></div></div>';
     $("retryBtn").addEventListener("click", run);
   }
@@ -422,6 +447,7 @@
     if (!validate()) return;
     var btn = $("runBtn");
     btn.disabled = true;
+    hasResult = false; $("results").classList.remove("is-stale");
     $("results").setAttribute("aria-busy", "true");
     $("resBody").innerHTML = '<p class="state">Checking the case. This takes about a second.</p>';
     try {
@@ -444,7 +470,7 @@
       render(data);
       if (window.matchMedia("(max-width: 860px)").matches) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
-      var m = (e && e.message && e.message !== "token" && e.message.indexOf("fetch") === -1) ? e.message : "We could not reach the demo server. Check it is running, then press Try again.";
+      var m = (e && e.message && e.message !== "token" && e.message.indexOf("fetch") === -1) ? e.message : "We could not reach the demo server. Check your internet connection, then press Try again. If it keeps failing, the demo server may be down.";
       showError(m);
     } finally {
       btn.disabled = false;

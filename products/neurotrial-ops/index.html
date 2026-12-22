@@ -66,13 +66,16 @@
     code { font-family: ui-monospace, monospace; font-size: 14px; background: var(--sand); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
 
     .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; margin: 0 0 16px; background: var(--paper); }
-    .verdict.hold { border: 4px double var(--ink); background: var(--sand); }
+    .verdict.hold { border: 2px solid var(--rust); border-left: 10px solid var(--rust); background: var(--sand); }
+    .verdict.hold h3::before, .check.hold .tag::before { content: "!"; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; background: var(--rust); color: #fbf7f0; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 800; vertical-align: 2px; }
+    [data-theme="research-dark"] .verdict.hold h3::before, [data-theme="research-dark"] .check.hold .tag::before { color: #2b2622; }
+    .err-code { display: block; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 4px; }
     .verdict p { margin: 4px 0 0; }
     .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
     .check { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 14px; }
-    .check.hold { border-top-style: double; border-top-width: 5px; background: var(--sand); }
+    .check.hold { border-top: 6px solid var(--rust); border-left: 1px solid var(--rust); border-right: 1px solid var(--rust); border-bottom: 1px solid var(--rust); background: var(--sand); }
     .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 4px; margin-bottom: 6px; }
-    .check.hold .tag { border-style: dashed; }
+    .check.hold .tag { border-color: var(--rust); color: var(--ink); background: var(--paper); display: inline-flex; align-items: center; padding: 3px 10px 3px 4px; }
     .check p, .check ul { margin: 6px 0; font-size: 15px; }
     .check ul { padding-left: 20px; }
     table { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 14px; margin-top: 6px; }
@@ -131,10 +134,10 @@
           <label class="choice"><input type="radio" name="src" value="file" /> <span>My own CSV file (a spreadsheet saved as comma-separated text)</span></label>
         </fieldset>
         <div id="fileBox" hidden>
-          <label for="cohortFile">CSV file <span class="hint">Up to 2 MB. The first row must have the column names <code>site_id</code>, <code>arm</code> (treatment group) and <code>eligible</code> (yes or no). Other columns are ignored. Download the example file to copy the layout.</span></label>
+          <label for="cohortFile">CSV file <span class="hint">Up to 2 MB. The first row must have the column names <code>site_id</code> (or <code>site</code>), <code>arm</code> (treatment group) and <code>eligible</code> (or <code>included</code>), with yes or no. Other columns are ignored. Download the example file to copy the layout.</span></label>
           <input id="cohortFile" type="file" accept=".csv,text/csv" aria-describedby="cohortFile-err" />
           <p class="err" id="cohortFile-err" aria-live="polite"></p>
-          <p class="hint">If there is no <code>eligible</code> column, every row counts as eligible. Blank <code>eligible</code> cells count as yes. Values other than yes, true, 1, y, pass or eligible count as no. If <code>site_id</code> or <code>arm</code> is missing, all rows count as one hospital or one group.</p>
+          <p class="hint">If there is no <code>eligible</code> or <code>included</code> column, the page tells you and turns off downloads. Blank <code>eligible</code> cells count as yes. Values other than yes, true, 1, y, pass or eligible count as no. If <code>site_id</code> or <code>arm</code> is missing, all rows count as one hospital or one group.</p>
         </div>
         <button type="button" class="btn" id="sampleDl">Download an example file to see the format</button>
       </li>
@@ -152,8 +155,9 @@
     <div id="downloads" hidden>
       <h3 style="margin-top:16px;">Download</h3>
       <p class="muted" id="dlNote" style="font-size:15px;margin:0 0 4px;">Files cover the most recent run by anyone in this shared workspace. Sign in for a private one.</p>
+      <p id="dlFor" style="font-size:15px;margin:0 0 6px;"></p>
       <button type="button" class="btn" id="pdfBtn">PDF report</button>
-      <button type="button" class="btn" id="zipBtn">ZIP: report plus raw data (not a signed or official record)</button>
+      <button type="button" class="btn" id="zipBtn">ZIP file: report plus raw data (not a signed or official record)</button>
       <p class="status" id="dlStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -208,8 +212,8 @@
     <button type="button" class="btn" id="signOutBtn" hidden>Sign out and return to the shared demo</button>
   </section>
 
-  <section class="card" id="plans" aria-labelledby="plans-h">
-    <h2 id="plans-h">Plans</h2>
+  <section class="card" id="prices" aria-labelledby="prices-h">
+    <h2 id="prices-h">Prices (examples, not live)</h2>
     <p><strong>Example prices, not live.</strong> Payments are not built yet, and nobody can buy this today.</p>
     <div class="plans">
       <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · 10 seats (team accounts: planned, not built yet)</p><ul><li>Screening list checks</li><li>Registry listing check (uses your planning numbers, not your file)</li><li>PDF and ZIP downloads</li></ul></div>
@@ -217,10 +221,10 @@
     </div>
   </section>
 
-  <section class="notice" aria-labelledby="not-h"><h2 id="not-h" style="font-size:18px;">What this prototype is not</h2><p style="margin:4px 0 0;">This prototype runs computer models only. It does not replace ethics board (IRB) approval, a safety board (DSMB) charter, or FDA permission to test a device (an IDE). Results have not been checked against real trials.</p><p class="muted" style="margin:6px 0 0;font-size:15px;">This note follows our Truth-in-Evidence Charter, our own rules for honest claims.</p></section>
+  <section class="notice" aria-labelledby="not-h"><h2 id="not-h" style="font-size:18px;">What this prototype is not</h2><p style="margin:4px 0 0;">This prototype runs computer models only. It does not replace approval from an ethics board (IRB). It does not replace the written rules for an independent safety board (DSMB charter). It does not replace US Food and Drug Administration (FDA) permission to test a device in people (IDE).</p><p style="margin:6px 0 0;">We only claim what we have tested. These results come from a computer model that has not been checked against real trials.</p><p class="muted" style="margin:6px 0 0;font-size:15px;">Truth-in-Evidence Charter: our house rule for honest claims. It is the rule in the line above.</p></section>
 </main>
 <footer class="site-foot no-print" aria-label="More">
-  <a href="#plans">Plans (example prices, not live)</a>
+  <a href="#prices">Prices (examples, not live)</a>
   <button type="button" class="btn" data-sd-theme-toggle>Warm dark</button>
   <button type="button" class="btn" data-sd-print>Print</button>
 </footer>
@@ -244,7 +248,7 @@
     no_trial_runs_to_export: "There is nothing to download yet. Run a check first.",
     invalid_json: "The page sent bad data. Reload the page and try again."
   };
-  const NET_ERR = "Could not reach the server. Try again.";
+  const NET_ERR = "Could not connect. Wait a minute, then try again.";
   function plainError(code) {
     code = String(code || "");
     if (ERRORS[code]) return ERRORS[code];
@@ -252,7 +256,14 @@
       if (code.indexOf("no_rows") >= 0) return "The file has a header but no people in it. Add at least one row.";
       return "We could not read that file as CSV. Save it from your spreadsheet as \"CSV (comma separated)\" and try again.";
     }
-    return "Something went wrong (" + code + "). Try again, or use the example list.";
+    return "Something went wrong on our side. Try again, or use the example list.";
+  }
+  function showErr(el, code) {
+    el.textContent = plainError(code);
+    code = String(code || "");
+    if (code && !ERRORS[code] && code.indexOf("cohort_parse_failed") !== 0) {
+      const c = document.createElement("span"); c.className = "err-code"; c.textContent = "Error code: " + code; el.appendChild(c);
+    }
   }
   const FIXES = {
     FDAAA_801_LATE_REG: "List the trial on ClinicalTrials.gov within 21 days of the first person joining. US law sets this deadline.",
@@ -263,22 +274,29 @@
     PAS_RETENTION_LOW: "Keep at least 85% of patients in follow-up for 5 years. Plan reminders and visit support.",
     EXPLANT_SURVIVAL_LOW: "Fewer than 90% of implants stay in place after 5 years. Look into why implants are removed.",
     RWE_SAFETY_SIGNAL: "Serious problems after sale are higher than in the trial. Review them with your safety team.",
-    UDI_TRACEABILITY_GAP: "Link at least 99% of implants to their device ID record (UDI).",
-    PAS_REPORT_OVERDUE: "Send follow-up study reports to the FDA within 30 days of the due date."
+    UDI_TRACEABILITY_GAP: "Link at least 99% of implants to their unique device ID record (UDI).",
+    PAS_REPORT_OVERDUE: "A follow-up study report is more than 30 days past its due date. Send it to the FDA now."
   };
   function plainFix(v) { const code = String(v).split(":")[0]; return FIXES[code] || "Review this item with your team: " + code.replace(/_/g, " ").toLowerCase() + "."; }
   async function readJson(r) { try { return await r.json(); } catch (_) { return {ok:false, error:"server_error_" + r.status}; } }
 
+  let dlBlocked = false;
+  let lastRunLabel = null;
   function resetResults() {
-    lastResult = null;
+    lastResult = null; dlBlocked = false; lastRunLabel = null;
     $("resultBody").innerHTML = '<p class="muted">No results yet. Run a check above, and your results will show here.</p>';
     $("downloads").hidden = true;
     $("dlStatus").textContent = "";
   }
   function setDlNote() {
-    $("dlNote").textContent = signedInEmail
+    $("pdfBtn").hidden = dlBlocked; $("zipBtn").hidden = dlBlocked;
+    $("dlNote").textContent = dlBlocked
+      ? "Downloads are off for this run. Your file could not be read correctly, so a report would be wrong. Fix the file as shown above, then run the check again."
+      : signedInEmail
       ? "Files cover the most recent run in your private workspace."
-      : "Files cover the most recent run by anyone in this shared workspace. Sign in for a private one.";
+      : "This is a shared workspace. If someone else runs a check after you, the files will hold their run. Sign in for a private workspace.";
+    $("dlFor").hidden = dlBlocked || !lastRunLabel;
+    $("dlFor").innerHTML = lastRunLabel ? "<strong>Report for:</strong> " + esc(lastRunLabel.name) + ", run at " + esc(lastRunLabel.time) : "";
   }
 
   async function init() {
@@ -290,8 +308,8 @@
       $("auth-status").textContent = "You are in the shared demo workspace. Runs here are visible to other visitors.";
       $("runStatus").textContent = "";
     } catch (e) {
-      $("auth-status").textContent = "Could not connect to the server. Check that it is running, then reload the page.";
-      $("runStatus").textContent = "The server is not reachable, so checks cannot run right now.";
+      $("auth-status").textContent = "Could not connect. Wait a minute and reload the page. If it still fails, the demo may be down.";
+      $("runStatus").textContent = "Could not connect, so checks cannot run right now. Wait a minute and reload the page. If it still fails, the demo may be down.";
     }
   }
   function authMode() { return document.querySelector('input[name="authMode"]:checked').value; }
@@ -325,7 +343,7 @@
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(f)});
       const d = await readJson(r);
       if (d.token && d.user) signedIn(d, okMsg(d.user.email));
-      else $("auth-err").textContent = plainError(d.error);
+      else showErr($("auth-err"), d.error);
     } catch (e) {
       $("auth-err").textContent = NET_ERR;
     } finally { btn.disabled = false; }
@@ -404,8 +422,9 @@
       const path = kind === "cohort" ? "/api/trial/upload-cohort" : "/api/trial/orchestrate";
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(body)});
       const d = await readJson(r);
-      if (!d.ok) { statusEl.textContent = plainError(d.error); return; }
+      if (!d.ok) { showErr(statusEl, d.error); return; }
       lastResult = d; lastSource = source;
+      lastRunLabel = {name: String(body.trial_name || ""), time: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})};
       renderResult(d, source);
       statusEl.textContent = "Done. Results are below.";
       $("results").focus();
@@ -436,13 +455,13 @@
         const shown = cols.names.slice(0, 12).map((x) => esc(x)).join(", ") + (cols.names.length > 12 ? ", and " + (cols.names.length - 12) + " more" : "");
         colHtml = '<p><strong>Columns found:</strong> ' + (shown || "none") + '.</p>';
         if (cols.semi) colHtml += '<p><strong>What to do:</strong> your file seems to use semicolons, not commas, between columns. So no column could be read, and every row was counted as qualified. Save it as "CSV (comma separated)" and run the check again.</p>';
-        else if (!cols.eligible) colHtml += '<p><strong>What to do:</strong> no <code>eligible</code> column was found, so every row was counted as qualified. Rename the column that says who qualified to <code>eligible</code>, then run the check again.</p>';
-        else if (!cols.site || !cols.arm) colHtml += '<p class="muted">' + (!cols.site ? 'No <code>site_id</code> column was found, so all rows count as one hospital. ' : '') + (!cols.arm ? 'No <code>arm</code> column was found, so all rows count as one group.' : '') + '</p>';
+        else if (!cols.eligible) colHtml += '<p><strong>What to do:</strong> no <code>eligible</code> or <code>included</code> column was found, so every row was counted as qualified. Rename the column that says who qualified to <code>eligible</code>, then run the check again.</p>';
+        else if (!cols.site || !cols.arm) colHtml += '<p class="muted">' + (!cols.site ? 'No <code>site_id</code> or <code>site</code> column was found, so all rows count as one hospital. ' : '') + (!cols.arm ? 'No <code>arm</code> column was found, so all rows count as one group.' : '') + '</p>';
       }
       const arms = Object.entries(c.arm_counts || {}).map(([k, v]) => esc(prettyArm(k)) + ": " + v).join(", ") || "none";
       const screenOk = c.passed && !colProblem;
       h += card(screenOk, "1. Screening list", colHtml +
-        '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not (the screen-fail rate). The limit this prototype uses is 45%.</p>' +
+        '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not (the screen-fail rate). The limit is 45%, a working number we chose, not a published standard.</p>' +
         '<ul><li>Hospitals with at least one qualified person: ' + c.active_sites + '</li><li>Qualified people by treatment group: ' + arms + '</li></ul>' +
         (c.passed || colProblem ? '' : '<p><strong>What to do:</strong> ' + (c.eligible_subjects === 0 ? 'No one qualified. Check the <code>eligible</code> column uses yes/no or true/false.' : 'Too many people did not qualify. Review your entry rules or how sites pick people to screen.') + '</p>'));
       if (!screenOk) next.push("Screening list");
@@ -450,11 +469,14 @@
     const n = c ? 2 : 1;
     let assume;
     if (c) {
-      assume = '<p>This forecast does not use your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%). It uses a cautious default of ' + e.screen_failure_rate_pct + '%, so the forecast leans late, not early.</p>' +
-        '<p>That default is higher than the 45% limit in check 1 on purpose. Check 1 asks if your list is healthy. The forecast plans for a harder case. It assumes 1.6 people are screened per hospital each month.</p>' +
-        '<p><strong>The forecast uses at least 6 hospitals and 20 people.</strong> Your list had ' + c.active_sites + ' hospitals and ' + c.eligible_subjects + ' qualified people, so it uses ' + e.clinical_sites + ' hospitals and ' + e.target_enrollment + ' people.</p>';
+      assume = '<p>This forecast uses cautious example numbers, not your list, so it may come out late.</p>' +
+        '<details><summary>How this forecast works</summary>' +
+        '<p>It does not use your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%). It assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify. That is a harder case than the 45% limit in check 1, on purpose.</p>' +
+        '<p>It assumes 1.6 people are screened per hospital each month.</p>' +
+        '<p>It uses at least 6 hospitals and 20 people. Your list had ' + c.active_sites + ' hospitals and ' + c.eligible_subjects + ' qualified people, so it uses ' + e.clinical_sites + ' hospitals and ' + e.target_enrollment + ' people.</p>' +
+        '<p class="muted">All of these are working numbers we chose, not published standards.</p></details>';
     } else {
-      assume = '<p class="muted">Assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify. This is a cautious default, so the forecast leans late. It also assumes 1.6 people are screened per hospital each month.</p>';
+      assume = '<p class="muted">Assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify, and 1.6 people screened per hospital each month. These are cautious working numbers we chose, not published standards, so the forecast leans late.</p>';
     }
     h += card(e.passed, n + ". Enrollment forecast",
       '<p>With ' + e.clinical_sites + ' hospitals, the model expects the last of ' + e.target_enrollment + ' people to join by <strong>month ' + e.projected_lpi_month + '</strong>. The target is month ' + e.target_lpi_months + '.</p>' + (c ? '<p class="muted">Month ' + e.target_lpi_months + ' is a fixed example target. To use your own, use the section "Plan a trial without a file".</p>' : '') +
@@ -471,7 +493,7 @@
       '<li>Plain-language summary reading level: grade ' + pf.lay_summary_fk_grade + ' (limit 9)</li>' +
       '<li>Results due ' + pf.results_reporting_months_after_pcd + ' months after main data collection ends (limit 12)</li></ul>';
     const sv = w.surveillance || {};
-    const rweBody = '<p>Checks a follow-up registry the FDA can require once a device is sold (called a Section 522 study).</p><ul>' +
+    const rweBody = '<p>Checks a follow-up registry the US Food and Drug Administration (FDA) can require once a device is sold (a Section 522 study).</p><ul>' +
       '<li>Patients still followed after 5 years: ' + sv.followup_retention_5yr_pct + '% (needs at least 85%)</li>' +
       '<li>Implants still in place after 5 years: ' + sv.explant_free_survival_5yr_pct + '% (needs at least 90%)</li></ul>';
     if (fileRun) {
@@ -492,18 +514,19 @@
     const counted = fileRun ? 2 : (c ? 4 : 3);
     const ok = next.length === 0;
     const heading = ok
-      ? (fileRun ? "Both checks on your file are within the limits this prototype uses." : (c ? "All 4 checks are within limits (2 use fixed example answers)." : "All " + counted + " checks are within the limits this prototype uses."))
+      ? (fileRun ? "Your list passed both checks that use it. Checks 3 and 4 are examples only." : (c ? "All 4 checks are within limits (2 use fixed example answers)." : "All " + counted + " checks are within the limits this prototype uses."))
       : "Needs attention: " + next.length + " of " + counted + " checks are outside the limits this prototype uses.";
     const nextHtml = ok
-      ? '<p><strong>Next steps:</strong></p><ul><li>' + (signedInEmail ? 'Download the PDF report below and share it with your trial manager.' : 'Download the PDF report below and share it with your trial manager. Sign in first if you want to be sure the file is your run.') + '</li><li>Confirm the 21-day registry listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
+      ? '<p><strong>Next steps:</strong></p><ul><li>' + (signedInEmail ? 'Download the PDF report below and share it with your trial manager.' : 'Download the PDF report below and share it with your trial manager. To be sure the file is your run, sign in, run the check again, then download.') + '</li><li>Confirm the 21-day registry listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
       : '<p><strong>Next step:</strong> read the "What to do" notes in ' + next.join(", ") + '. Fix them, then run the check again.</p>';
     const verdict = '<div class="verdict' + (ok ? "" : " hold") + '"><h3>' + heading + '</h3>' + nextHtml + '</div>';
 
     const tech = '<details><summary>Technical data for IT staff</summary>' +
-      '<p class="muted" style="font-size:15px;">Run fingerprint, a code that changes if the saved result is edited: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '...</code></p>' +
+      '<p class="muted" style="font-size:15px;">Check code for this saved result. It changes if the result is edited: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '...</code></p>' +
       '<p class="muted" style="font-size:15px;">Raw server response. Some field names refer to US rules. They are labels in the model, not approvals.</p>' +
       '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("resultBody").innerHTML = verdict + h + tech;
+    dlBlocked = colProblem;
     $("downloads").hidden = false;
     $("dlStatus").textContent = "";
     setDlNote();
@@ -513,12 +536,17 @@
     $("dlStatus").textContent = "Preparing your file...";
     try {
       const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers:{"Authorization":"Bearer "+tok}});
-      if (!r.ok) { const d = await readJson(r); $("dlStatus").textContent = plainError(d.error); return; }
+      if (!r.ok) { const d = await readJson(r); showErr($("dlStatus"), d.error); return; }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       $("dlStatus").textContent = "Done: " + filename + " downloaded.";
+      const cd = r.headers.get("Content-Disposition") || "";
+      const m = cd.match(/filename="neurotrial_(.*?)_(readiness|report_and_data)/);
+      if (m && lastRunLabel && m[1] !== lastRunLabel.name.toLowerCase().replace(/ /g, "_")) {
+        $("dlStatus").textContent += " Note: this file holds a newer run by someone else in the shared workspace, not your trial. Sign in for a private workspace, then run your check again.";
+      }
     } catch (e) {
       $("dlStatus").textContent = "Could not download. " + NET_ERR;
     }

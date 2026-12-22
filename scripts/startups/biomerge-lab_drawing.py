@@ -62,7 +62,7 @@ def biomerge():
     S.callout((0, D * .6, zk + .4), -70, 0, "B", "Skull", "sound passes through", side="left")
     S.callout((2.5, 4.3, top + .2), -110, -16, "C", "Living patch", "engineered cells, soft", state="focus", side="left")
     S.callout((0, D * .6, z0 + .9), -70, 18, "D", "Brain tissue", "", side="left")
-    S.callout((7.5, 1.4, top + 1.6), 40, -10, "E", "Stiff metal wire", "scar forms round it", side="right")
+    S.callout((7.5, 1.4, top + 1.6), 40, -10, "E", "Stiff metal wire", "scar may form round it (not sourced)", side="right")
     S.callout((W + 3.5, 2.5, z0 + 2.4), 40, -20, "F", "Tests in people", "not done; a gap, not a part", state="notrun", side="right")
     return S
 

@@ -15,23 +15,23 @@
     .sans { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; top:0; }
+    .skip { position:absolute; left:-9999px; top:0; display:inline-flex; align-items:center; min-height:44px; }
     .skip:focus { left:12px; top:12px; z-index:50; background:var(--paper); padding:10px 14px; border:2px solid var(--ink); }
 
-    .bar { background:var(--espresso); color:var(--on-espresso); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px; }
+    .bar { background:var(--espresso); color:var(--on-espresso); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 20px; }
     .brand { font-size:18px; font-weight:600; }
     .tag { display:inline-block; border:1px solid var(--peach); color:var(--peach); border-radius:4px; padding:2px 8px; font-size:14px; margin-left:8px; font-family:system-ui,sans-serif; }
     .bar button { min-height:44px; padding:0 14px; background:transparent; color:var(--on-espresso); border:1px solid #7a6656; border-radius:4px; font:600 14px system-ui,sans-serif; cursor:pointer; }
 
-    main { max-width:1000px; margin:0 auto; padding:24px 16px 60px; }
-    h1 { font-size:30px; line-height:1.2; margin:0 0 8px; }
+    main { max-width:1000px; margin:0 auto; padding:36px 20px 72px; }
+    h1 { font-size:32px; line-height:1.2; margin:0 0 12px; letter-spacing:-.01em; max-width:760px; }
     h2 { font-size:22px; margin:0 0 6px; }
     h3 { font-size:18px; margin:18px 0 6px; }
     .lead { font-size:18px; margin:0 0 10px; max-width:720px; }
     .muted { color:var(--muted); }
     .proto { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:10px 14px; margin:12px 0 20px; font-size:15px; }
 
-    .step { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:16px; }
+    .step { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:20px; box-shadow:0 1px 2px rgba(58,46,38,.06); }
     .step-head { display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; }
     .num { flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:var(--espresso); color:var(--on-espresso); display:inline-flex; align-items:center; justify-content:center; font:700 16px system-ui,sans-serif; }
     .step-head p { margin:0; }
@@ -93,21 +93,24 @@
     .side { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:8px; }
     .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:16px; }
     .card h2 { font-size:19px; }
+    .side { align-items:start; }
+    details.acct { margin-top:0; }
+    details.acct summary { font:600 17px system-ui,sans-serif; color:var(--ink); }
     .notice { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 14px; margin-top:20px; font-size:15px; }
     @media (max-width:480px) { h1 { font-size:25px; } .lead { font-size:17px; } .step { padding:14px; } }
-    @media print { .bar, .no-print { display:none !important; } body { background:#fff; } }
+    @media print { .bar, .no-print, .side { display:none !important; } body { background:#fff; } }
   </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="bar no-print">
   <div><span class="brand">NeuroSafety Bench</span><span class="tag">Prototype</span></div>
-  <button type="button" id="printBtn">Print this page</button>
+  <button type="button" id="printBtn" title="For a clean report, use Download PDF report in step 3">Print the page (form and result)</button>
 </header>
 
 <main id="main">
   <h1>Check brain-implant bench readings against basic heat and wear limits</h1>
-  <p class="lead">For implant hardware engineers and regulatory staff: paste bench readings, see which go over common heat and wear limits. <strong>Prototype.</strong></p>
+  <p class="lead">For implant hardware engineers and regulatory staff: paste bench readings, see which go over the heat and wear screening limits this prototype uses.</p>
   <p class="proto sans"><strong>This is a prototype.</strong> It is a quick computer estimate, not a lab test. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else. Real devices still need testing at an accredited lab.</p>
 
   <!-- Step 1 -->
@@ -133,7 +136,7 @@
     <!-- Paste panel -->
     <div id="panel-text">
       <label class="f" for="csvText">Bench log (CSV text: one row per reading, values split by commas)
-        <span class="hint">Columns used: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Temperatures in °C, strain in %. Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more (safety margin 2x means the wire bends only half as much as it can bear). You can copy rows from a spreadsheet; the first row must be the column names.</span></label>
+        <span class="hint">Columns used: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Temperatures in °C, strain in %. You can copy rows from a spreadsheet. The first row must be the column names.</span></label>
       <textarea id="csvText" spellcheck="false" aria-describedby="csvTextErr csvTextWarn"></textarea>
       <div id="csvTextErr" class="err" role="alert"></div>
       <div id="csvTextWarn" class="warn"></div>
@@ -146,7 +149,7 @@
     <!-- File panel -->
     <div id="panel-file" hidden>
       <label class="f" for="benchFile">Bench log file (.csv)
-        <span class="hint">Same columns as the sample: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more (safety margin 2x means the wire bends only half as much as it can bear). Up to 2 MB.</span></label>
+        <span class="hint">Same columns as the sample: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Up to 2 MB.</span></label>
       <input id="benchFile" type="file" accept=".csv,text/csv" aria-describedby="benchFileErr benchFileWarn" />
       <div id="benchFileErr" class="err" role="alert"></div>
       <div id="benchFileWarn" class="warn"></div>
@@ -159,7 +162,7 @@
       <div class="grid2">
         <div>
           <label class="f" for="mField">MRI scanner strength
-            <span class="hint">In tesla (T), the unit of magnet strength.</span></label>
+            <span class="hint">In tesla (T), the unit of magnet strength. Pick the scanner your test used. The 2.0 °C limit is the same for both. Your choice is shown on the result.</span></label>
           <select id="mField"><option value="1.5">1.5 T</option><option value="3.0" selected>3.0 T</option></select>
         </div>
         <div>
@@ -224,7 +227,7 @@
     </div>
 
     <h3>Download a report</h3>
-    <p class="hint">Only your latest run can be downloaded. Guest runs are lost when you close this tab. The PDF is a printable summary. The ZIP holds the PDF plus the raw data and a record code file that shows whether the data was changed later.</p>
+    <p class="hint">Only your latest run can be downloaded. Guest runs are lost when you close this tab. The PDF is a printable summary. The ZIP holds the PDF, the raw data and a record code our team can use to confirm the data has not been changed.</p>
     <div class="row">
       <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
       <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
@@ -235,10 +238,18 @@
   </section>
 
   <div class="side">
-    <section class="card" aria-labelledby="acctH">
-      <h2 id="acctH">Account (optional)</h2>
-      <p class="sans hint" id="authStatus">You are in a private guest space for this browser tab. Guest runs are lost when you close this tab. Signing up keeps your runs on our server, but this prototype can only show and download the latest run you make before you leave the page. A list of saved runs is not built yet. Runs you made as a guest are not moved.</p>
-      <p class="sans hint"><strong>Sign-in is a prototype too: do not use a real work password.</strong></p>
+    <section class="card" aria-labelledby="priceH">
+      <h2 id="priceH">Prices we are considering (not for sale)</h2>
+      <ul class="plain sans">
+        <li><strong>Pro</strong>: $699 a month, for up to 8 team members. <em>Example price, not live.</em></li>
+        <li><strong>Enterprise</strong>: $2,499 a month, for up to 40 team members. <em>Example price, not live.</em></li>
+      </ul>
+      <p class="sans hint">Paying is not built yet. The prototype is free to try.</p>
+    </section>
+    <details class="card acct">
+      <summary id="acctH">Account (optional, adds nothing yet)</summary>
+      <p class="sans hint" id="authStatus">You do not need an account. Guest runs stay in this tab until you close it.</p>
+      <p class="sans hint"><strong>Sign-in is a prototype. Do not use a real work password. Signing in clears the result on screen.</strong></p>
       <form id="authForm" novalidate>
         <label class="f" for="email">Email</label>
         <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailErr" />
@@ -252,19 +263,11 @@
         </div>
         <div id="authMsg" class="status" role="status" aria-live="polite"></div>
       </form>
-    </section>
-    <section class="card" aria-labelledby="priceH">
-      <h2 id="priceH">Prices we are considering (not for sale)</h2>
-      <ul class="plain sans">
-        <li><strong>Pro</strong>: $699 a month, 8 people. <em>Example price, not live.</em></li>
-        <li><strong>Enterprise</strong>: $2,499 a month, 40 people. <em>Example price, not live.</em></li>
-      </ul>
-      <p class="sans hint">Paying is not built yet. The prototype is free to try.</p>
-    </section>
+    </details>
   </div>
 
-  <div class="notice"><strong>What this tool can and cannot tell you</strong>: NeuroSafety Bench does quick computer checks (no lab work) for MRI wire-tip heating, wire wear and wireless charger heat. Testing at an accredited medical-device lab is still required. The limits used are common screening values, not a full standard.</div>
-  <p class="sans hint">Truth-in-Evidence Charter (our own rule for this page): we only claim what this prototype has checked.</p>
+  <div class="notice"><strong>What this tool can and cannot tell you</strong>: NeuroSafety Bench does quick computer checks (no lab work) for MRI wire-tip heating, wire wear and wireless charger heat. Testing at an accredited medical-device lab is still required. The limits are screening limits picked for this prototype (2.0 °C, 41 °C, 0.35 % flex, 2x margin). Their source is not checked here. They are not a full standard.</div>
+  <p class="sans hint">Anything this prototype did not check is marked "Not checked" or listed as not checked. We call this rule our Truth-in-Evidence Charter.</p>
 </main>
 
 <script>
@@ -317,11 +320,20 @@
   $("csvText").addEventListener("input", function () { checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
 
   // Indexes (into COLS) of columns not named in the header row.
+  // A column that is named but blank in every row counts as missing too,
+  // because the server would read the blanks as 0 (or 37 °C for skin).
   function missingIdx(text) {
-    var first = String(text || "").trim().split(/\r?\n/)[0] || "";
-    var head = first.split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var lines = String(text || "").trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    var head = (lines[0] || "").split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var rows = lines.slice(1).map(function (l) { return l.split(","); });
     var out = [];
-    COLS.forEach(function (c, i) { if (!c.names.some(function (n) { return head.indexOf(n) >= 0; })) out.push(i); });
+    COLS.forEach(function (c, i) {
+      var has = c.names.some(function (n) {
+        var j = head.indexOf(n);
+        return j >= 0 && rows.some(function (cells) { return (cells[j] || "").trim() !== ""; });
+      });
+      if (!has) out.push(i);
+    });
     return out;
   }
 
@@ -344,10 +356,12 @@
       }
     }
     setErr(input, errEl, "");
-    var missing = COLS.filter(function (c) { return found.indexOf(c) < 0; });
+    var missing = missingIdx(text).map(function (i) { return COLS[i]; });
     if (missing.length) {
-      warnEl.textContent = (missing.length > 1 ? "Missing columns: " : "Missing column: ") + missing.map(function (m) { return m.label; }).join("; ") +
-        ". We could not check this reading, so its row will show \"Not checked\". Add the column to get a full result.";
+      warnEl.textContent = (missing.length > 1 ? "Missing or empty columns: " : "Missing or empty column: ") + missing.map(function (m) { return m.label; }).join("; ") +
+        ". We could not check this reading, so its row will show \"Not checked\". Add the column with numbers to get a full result.";
+    } else if (/(^|,)\s*(,|$)/m.test(lines.slice(1).join("\n"))) {
+      warnEl.textContent = "Some cells are blank. Blank cells count as 0 (or 37 °C for skin), so fill them in if you can.";
     }
     return true;
   }
@@ -516,7 +530,7 @@
     if (gone(3)) flexBad = false;
     var fatBad = !gone(3) && (!fat.passed || flexBad);
     function res(bad) { return bad ? "Over the limit" : "\u2713 Within limit"; }
-    function cell(i, bad, val) { return gone(i) ? ["not measured", "Not checked: column missing"] : [val, res(bad)]; }
+    function cell(i, bad, val) { return gone(i) ? ["not measured", "Not checked: column missing or empty"] : [val, res(bad)]; }
     var c0 = cell(0, rfBad, rf != null ? rf + " °C" : "not known");
     var c1 = cell(1, skinBad, skin != null ? skin + " °C" : "not known");
     var c2 = cell(2, coilBad, coil != null ? coil + " °C" : "not known");
@@ -525,7 +539,7 @@
       ["Wire tip warming in MRI", c0[0], "2.0 °C or less", c0[1], "Scanner radio waves can heat the wire tip (called RF heating)."],
       ["Charger skin temperature", c1[0], "41.0 °C or less", c1[1], "Skin under the charger must not get hot enough to burn."],
       ["Implant coil warming while charging", c2[0], "2.0 °C or less", c2[1], "The coil inside the head must not heat nearby tissue."],
-      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Pasted logs and files: wire flex must be 0.35 % or less and the safety margin 2x or more." : "Safety margin 2x or more"), c3[1], "Margin = how far below the breaking point the wire flexes. 2x means it flexes half as much as it can bear."]
+      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Flex 0.35 % or less, and margin 2x or more" : "Margin 2x or more"), c3[1], "Margin = how far below the breaking point the wire flexes. 2x means it flexes half as much as it can bear."]
     ];
     var hold = !d.hardware_safe;
     var msgs = [];
@@ -548,17 +562,18 @@
     var h = "";
     var missNote = miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing from your log, so " + (miss.length === 1 ? "that check was" : "those checks were") + " not done.";
     h += '<div class="verdict ' + (hold ? "hold" : "ok") + '">' +
-         (hold ? "Not passed: some readings are over the limit" : partly ? "Partly checked: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "\u2713 Done: all readings are within the screening limits") +
-         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." + (partly ? " " + missNote : "") : partly ? "The readings you gave are within the limits. " + missNote : "This is a good sign, not proof of safety. Lab testing is still needed.") + '</small></div>';
+         (hold ? "Not passed: at least one check is over its limit" : partly ? "Partly checked: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "\u2713 Passed: all readings are within the screening limits") +
+         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." + (partly ? " " + missNote : "") : partly ? "The readings you gave are within the limits. " + missNote + " Magnet pull, seal leaks, bend radius and charger speed were not checked either." : "This is a good sign, not proof of safety. Magnet pull, seal leaks, bend radius and charger speed were not checked. Lab testing is still needed.") + '</small></div>';
     h += '<p class="sans">Device: <strong>' + esc(mri.device_name || $("deviceName").value) + '</strong>' +
          (bench ? " · " + bench.sample_count + (bench.sample_count === 1 ? " reading" : " readings") + " checked (highest value used)" : " · typed peak values") +
          ' · MRI at ' + esc(mri.field_strength_tesla || 3) + ' T</p>';
-    h += '<div class="tbl-wrap"><table><caption class="sans hint" style="text-align:left;caption-side:top;padding-bottom:6px;">Each check compares your highest reading with a common screening limit.</caption><thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th><th scope="col">Why it matters</th></tr></thead><tbody>';
+    h += '<div class="tbl-wrap"><table><caption class="sans hint" style="text-align:left;caption-side:top;padding-bottom:6px;">Each check compares your highest reading with a screening limit picked for this prototype (source not checked here).</caption><thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th><th scope="col">Why it matters</th></tr></thead><tbody>';
     rows.forEach(function (r) {
       h += '<tr><td data-label="Check"><strong>' + esc(r[0]) + '</strong></td><td data-label="Your value">' + esc(r[1]) + '</td><td data-label="Limit">' + esc(r[2]) +
            '</td><td data-label="Result" class="res"' + (r[3].indexOf("Over") === 0 ? ' style="color:var(--rust)"' : "") + '>' + esc(r[3]) + '</td><td data-label="Why it matters">' + esc(r[4]) + '</td></tr>';
     });
     h += '</tbody></table></div>';
+    if (bench && !gone(3)) h += '<p class="sans hint">How the wire wear check works for logs: the wire passes if it stretches 0.35 % or less on each bend. It must also have a safety margin of 2x or more. A 2x margin means it bends only half as far as it can bear.</p>';
     h += '<h3>What to do next</h3><ul class="plain sans">';
     if (partly) h += "<li>Add the missing " + (miss.length === 1 ? "column" : "columns") + " (" + esc(miss.map(function (i) { return COLS[i].label; }).join("; ")) + ") and run the check again.</li>";
     if (hold) {
@@ -569,9 +584,9 @@
       h += "<li>Plan the real tests at an accredited lab. This tool does not replace them.</li>";
     }
     h += "</ul>";
-    h += '<p class="sans hint">Some parts of the model are not taken from your data. Magnet pull, seal leaks, bend radius and charger speed use fixed example values that pass.' +
+    h += '<p class="sans hint">Magnet pull, seal leaks, bend radius and charger speed are not checked. The tool fills in example values that pass, so this result says nothing about them.' +
          (s !== "manual" ? " File and pasted logs assume 3.0 T, MP35N wire and a 10-year life." : "") + '</p>';
-    h += '<details><summary>Show the raw data (for developers)</summary><p class="sans hint">Record code (for checking later that this result was not altered): <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span>. It is a prototype check, not legal proof.</p><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
+    h += '<details><summary>Show the raw data (for developers)</summary><p class="sans hint">Record code (our team can use it to confirm the data has not been changed): <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span>. It is a prototype check, not legal proof.</p><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
     $("results").innerHTML = h;
   }
 

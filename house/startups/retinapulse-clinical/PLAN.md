@@ -27,7 +27,7 @@ Each electrical pulse must also be balanced, so no charge builds up in the tissu
 
 | Who | What they need |
 |---|---|
-| Patients | People with advanced AMD or retinitis pigmentosa who can no longer read letters. They want to read and move around more easily. The first version is only for reading while sitting down. It is not for walking around. |
+| Patients | People with advanced AMD or retinitis pigmentosa who can no longer read letters. They want to read and move around more easily. The first glasses, if ever built, would be only for reading while sitting down. They would not be for walking around. |
 | Clinicians | Retina surgeons who place the chip. Low-vision therapists who tune the glasses and train patients. |
 | Buyers | University eye surgery centres and low-vision clinics. They need the hospital payment to cover the kit and the training. |
 | Test monitors | People who run and check tests in people. They need signed, locked electronic records. |
@@ -40,7 +40,7 @@ All parts are planned. None is built.
 |---|---|
 | Camera glasses | A small camera films the scene. The glasses beam the picture as near-infrared light, just beyond what eyes can see. |
 | Chip under the retina | Works like a tiny solar panel. It turns the light into small electrical pulses. It has no wires or battery inside the eye. |
-| Safety checks | Software inside the glasses and clinic tools. It keeps light power and heat under safety limits, and keeps pulses balanced. |
+| Safety checks | Software inside the glasses and clinic tools. It would keep light power and heat under safety limits, and keep pulses balanced (planned, not built). |
 | Clinic tuning software | Lets a therapist adjust brightness and contrast for each patient, and track reading scores. |
 | Test records software | Keeps signed, locked records of every visit in a test in people. It aims to meet the US rules for electronic records, called Part 11. |
 
@@ -95,9 +95,13 @@ If the chip is not found at step 2, see "Chip not found" in the table below.
 2. **Press the round button to start.** A voice says "Starting. Reading setting." One short buzz.
 3. **Read.** Look at the page. Press the square button to switch setting. A voice says "Large print setting" or "Reading setting".
 4. **Brighter or dimmer.** Hold the square button down. A press shorter than 1 second switches setting. A hold of 1 second or more changes brightness.
-   While held, it goes one step brighter each second, saying "Brighter" with a buzz. Let go to keep that level.
-   At the top it says "This is the brightest your therapist set". The next steps then go down, saying "Dimmer".
-   At the bottom it says "This is the dimmest your therapist set", and the steps go up again.
+   In plain words for the patient: "Hold square. It gets brighter each second. Let go when it looks right. If it is already as bright as it goes, holding makes it dimmer."
+   The brightness rule, in four states (the page uses the same rule):
+   1. Start of hold: one step brighter each second, saying "Brighter" with a buzz. If already at the top, one step dimmer, saying "Dimmer".
+   2. Reaching the top: it says "This is the brightest your therapist set". If still held, it steps dimmer.
+   3. Reaching the bottom: it says "This is the dimmest your therapist set". If still held, it steps brighter.
+   4. Letting go: the level stays where it is.
+   How many steps the range has is not known yet. The therapist sets the top and bottom.
    The 1-second hold and 1-second step are our planning guesses, not measured.
 5. **Stop when you choose.** Press the round button. A voice says "Stopped. Press round to start again." One short buzz.
 6. **Help.** Press the ridged button. A voice reads the last message again, then the clinic number, then the eye emergency words.
@@ -107,9 +111,9 @@ A stop the patient chose gives one short buzz and no reason. A fault stop gives 
 Rule for every day: "Use me sitting down to read. Take me off before you walk around."
 
 **Eye emergency words.** The help button and the printed sheet both say:
-"If your eye hurts, looks red, you see flashes, or your sight suddenly gets worse, take the glasses off. Call [emergency eye number] now, day or night."
-The clinic sets that number at the first visit. Our proposal is that it reaches the hospital's on-call eye doctor at night.
-Whether each clinic can staff a night line is not known yet. The glasses never judge an eye emergency themselves.
+"If your eye hurts, looks red, you see flashes, or your sight suddenly gets worse, take the glasses off. Call [number your clinic sets] now, day or night. If no one answers, call your local emergency number."
+The clinic sets that number at the first visit. The voice reads out the real number, not the words in brackets. Our proposal is that it reaches the hospital's on-call eye doctor at night.
+Whether each clinic can staff a night line is not known yet. The last line, "call your local emergency number", is our proposal; no clinic has agreed it yet. The glasses never judge an eye emergency themselves.
 
 **The carer's part.** The carer cannot change settings.
 
@@ -136,7 +140,7 @@ The operation itself, though, carries a risk to the sight the patient still has.
 | Glasses cannot reach the chip | "Signal lost. Look straight ahead. I am trying again. If you cannot look straight ahead, press round to stop." | Retries for about 10 seconds, then says "Stopped. Press round to try again. If this keeps happening, please call your clinic." |
 | Battery low | "Battery low. About 15 minutes left. Put me on the charger soon." | At empty: "Battery empty. Stopping now. Stopping the glasses does not stop your own sight working." The glasses stop sending light. |
 | Light too strong for safety | "I turned the light down to keep your eye safe." | Power drops at once. The event is logged for the therapist. |
-| Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. If the patient presses round before then, they hear "Still cooling down. About N minutes left." N is the minutes left. The light stays off. After cooling: "I have cooled down. Press round to start." |
+| Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. If the patient presses round before then, they hear "Still cooling down. About 3 minutes left." The real minutes left are spoken. The light stays off. After cooling: "I have cooled down. Press round to start." |
 | Something unknown | "Something is not working. Stopping now. Stopping the glasses does not stop your own sight working. Please call your clinic." | Light stops. The clinic sees the error when the glasses next connect at the clinic. |
 
 The 15-minute, 10-second and 5-minute values are our planning guesses, not measured. In every case the glasses fail quiet: no light, so no stimulation.
@@ -183,7 +187,10 @@ It names the mismatch, such as a wrong batch or an expired date. Surgery cannot 
 2. **Kit and payment summary.** Kit price, expected hospital payment and the gap. Action: "Request a quote".
 3. **Handover.** The screen says "Quote request sent. We will reply by email within 5 working days." The 5 days is our planning goal.
 
-**When something goes wrong.** If a signature fails: "Not signed. Your work is saved. Try again." The record stays open and flagged.
+**When something goes wrong.**
+
+- If a signature fails: "Not signed. Your work is saved. Try again." The record stays open and flagged.
+- If a quote request fails to send: "Not sent. Your request is saved. Try again." The "Request a quote" button stays on screen with the same details filled in.
 
 ### Accessibility for the real users
 
@@ -223,7 +230,7 @@ It names the mismatch, such as a wrong batch or an expired date. Surgery cannot 
 - Our light and heat safety check: a computer model that tests glasses settings against eye safety limits.
 - Our pulse balance check: a computer model that checks each pulse leaves no charge behind.
 - Test records software that aims to meet the US Part 11 rules for electronic records.
-- Paper designs of the patient, surgeon and therapist screens, to be tested with real users for clarity (section 4 lists the tests).
+- Paper designs of the patient, surgeon and therapist screens, to be tested with real users for clarity (section 4 lists the tests). No screen drawings exist yet; section 4 gives the screens as written steps.
 
 **Out**
 - Our own chip and glasses. They wait until the models are reviewed and a chip maker is chosen.
@@ -238,7 +245,7 @@ A chip in the eye is in the highest-risk group of devices. The US regulator (FDA
 2. **Bench and animal tests.** Prove the chip is sealed, safe to leave in the body, and stays cool.
 3. **A small test in people.** This needs permission from the US regulator (FDA) first.
 4. **Humanitarian Device Exemption.** A US route for devices that help small groups of patients. It needs proof of safety and likely benefit. It is only for conditions that affect few people in the US each year. Advanced AMD is common, so whether our patient group would qualify is not known yet.
-5. **Premarket approval later.** The other route, or a later one: the full US route for high-risk devices. Either route can lead to approval on its own; both are not needed. It needs stronger proof that the device works.
+5. **Premarket approval, the full route.** This is the full US route for high-risk devices. It is an alternative to step 4, not an extra step after it. It needs stronger proof that the device works.
 6. **Europe.** A CE Mark is the sale mark in Europe. Our notes name it as a possible route.
 
 **Evidence it needs.** Seal and body-safety tests, heat tests, long-term ageing tests, and pulse balance tests.
@@ -257,9 +264,9 @@ Breakthrough means the FDA may review it faster. Humanitarian Use Device means i
 
 | Item | Status | Label |
 |---|---|---|
-| A similar chip helped people with AMD read letters, in a 2025 published study | Known | Public record |
-| Science Corp's larger test of that chip had 38 people at European eye centres | Known | Public record |
-| Science Corp's earlier US test had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Public record |
+| In a 2025 published study of a similar chip (38 people), most of the people checked at 12 months read more letters; some had serious side effects | Known | Public record |
+| The larger test of Science Corp's PRIMA chip had 38 people at European eye centres | Known | Public record |
+| An earlier US test of the PRIMA chip had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Public record |
 | Patent crowding for chip seals, the most crowded of three patent areas we scored: 76 out of 100 (100 is most crowded) | Our estimate | Our calculation |
 | Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Our estimate | Our calculation |
 | Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Our estimate | Our calculation |

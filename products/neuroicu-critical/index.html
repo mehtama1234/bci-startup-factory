@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroICU Care Desk (prototype): check a bedside brain-monitor setup</title>
+  <title>NeuroICU Care Desk (prototype): check a rapid brain-monitor (EEG) device</title>
   <style>
     :root {
       --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
@@ -43,8 +43,9 @@
     button { min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
     button.primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
     button[disabled] { opacity:.6; cursor:wait; }
-    .verdict { border:2px solid var(--ink); border-radius:6px; padding:12px 14px; margin-bottom:14px; background:#fff; }
-    .verdict.hold { border:3px double var(--hold); background:var(--hold-wash); }
+    .verdict { border:1px solid var(--line); border-left:6px solid var(--espresso); border-radius:6px; padding:14px 16px; margin-bottom:14px; background:var(--sand); }
+    .verdict.pass h3 { color:var(--espresso); }
+    .verdict.hold { border:3px double var(--hold); border-left-width:3px; background:var(--hold-wash); }
     .verdict p { margin:4px 0 0; }
     .checks { list-style:none; padding:0; margin:0 0 14px; display:grid; gap:10px; }
     .check { border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:var(--page); }
@@ -67,6 +68,8 @@
     .src { display:block; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); margin-top:4px; font-style:italic; }
     .fixed { margin:8px 0 0; font-size:14px; font-family:system-ui,sans-serif; color:var(--muted); }
     .fixed ul { margin:4px 0 0; }
+    details.fixed > summary { color:var(--ink); }
+    details.fixed p { margin:4px 0 0; }
     .nums { margin:6px 0 0; padding-left:20px; }
     #status { font-family:system-ui,sans-serif; font-size:15px; font-weight:600; margin:0 0 10px; }
     #status:empty { display:none; }
@@ -83,7 +86,7 @@
   </header>
 
   <main id="main">
-    <h1>See which parts of a quick bedside brain-monitor setup need testing first</h1>
+    <h1>Check a rapid brain-monitor (EEG) device against planning limits before a trial</h1>
     <p class="lede">For hospital ICU (intensive care unit) teams and home care teams who are judging a rapid EEG (brain-wave recording) device. Use it before a device trial to see which areas need testing first.</p>
     <p class="proto"><strong>This is a prototype.</strong> It compares the numbers you type against fixed rule-of-thumb limits. It does not read real brain signals. It is not cleared or approved by the FDA or any other regulator.</p>
 
@@ -97,6 +100,7 @@
       <section class="card" id="check" aria-labelledby="form-h">
         <h2 id="form-h">Step 1: Your device numbers</h2>
         <p class="hint" style="margin-bottom:12px;"><strong>Every limit on this page is a planning guess, not a clinical standard.</strong> The form is filled with a passing example. You can run it as it is. All five fields are required.</p>
+        <p class="hint" id="unknown-note" style="margin-bottom:12px;">If you don't know a number, keep the example number. The result will then only show how the check works, not how your device does.</p>
         <form id="form" novalidate>
           <div class="field">
             <label for="dev">Device name</label>
@@ -108,44 +112,45 @@
             <label for="set">Bedside setup time, in minutes</label>
             <span class="hint" id="set-h">From opening the kit to a clean brain-wave signal. Range 0.5 to 60. Planning limit (our guess, not a clinical standard): 6 minutes or less.</span>
             <span class="inwrap"><input id="set" type="number" inputmode="decimal" step="0.1" min="0.5" max="60" value="4.2" required aria-describedby="set-h set-s set-e" /><span class="unit" aria-hidden="true">min</span></span>
-            <span class="src" id="set-s">From the maker's study report or your own timed trial at the bedside. If you don't know, keep the example number. The result will then only show how the check works, not how your device does.</span>
+            <span class="src" id="set-s">From the maker's study report or your own timed trial at the bedside.</span>
             <span class="err" id="set-e" aria-live="polite"></span>
           </div>
           <div class="field">
             <label for="sens">Silent seizure detection rate, in %</label>
             <span class="hint" id="sens-h">Share of non-convulsive seizures (seizures with no visible shaking) the device catches. Range 0 to 100. Planning limit (our guess, not a clinical standard): 90% or more.</span>
             <span class="inwrap"><input id="sens" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="94" required aria-describedby="sens-h sens-s sens-e" /><span class="unit" aria-hidden="true">%</span></span>
-            <span class="src" id="sens-s">From the maker's study report, checked against a neurologist's full EEG review. If you don't know, keep the example number. The result will then only show how the check works, not how your device does.</span>
+            <span class="src" id="sens-s">From the maker's study report, checked against a neurologist's full EEG review.</span>
             <span class="err" id="sens-e" aria-live="polite"></span>
           </div>
           <div class="field">
             <label for="tlx">Staff workload score, 0 to 100</label>
             <span class="hint" id="tlx-h">NASA-TLX, a standard survey of how hard a task feels. Higher means harder. Planning limit (our guess, not a clinical standard): 65 or less.</span>
-            <span class="inwrap"><input id="tlx" type="number" inputmode="decimal" step="1" min="0" max="100" value="42" required aria-describedby="tlx-h tlx-s tlx-e" /><span class="unit" aria-hidden="true">of 100</span></span>
-            <span class="src" id="tlx-s">From a NASA-TLX survey filled in by your nurses after using the device. If you don't know, keep the example number. The result will then only show how the check works, not how your device does.</span>
+            <span class="inwrap"><input id="tlx" type="number" inputmode="decimal" step="1" min="0" max="100" value="42" required aria-describedby="tlx-h tlx-s tlx-e" /><span class="unit" aria-hidden="true">out of 100</span></span>
+            <span class="src" id="tlx-s">From a NASA-TLX survey filled in by your nurses after using the device.</span>
             <span class="err" id="tlx-e" aria-live="polite"></span>
           </div>
           <div class="field">
             <label for="don">Home caregiver fitting time, in minutes</label>
             <span class="hint" id="don-h">Time for a family carer to put the headset on. Range 0.5 to 60. Planning limit (our guess, not a clinical standard): 5 minutes or less.</span>
             <span class="inwrap"><input id="don" type="number" inputmode="decimal" step="0.1" min="0.5" max="60" value="2.8" required aria-describedby="don-h don-s don-e" /><span class="unit" aria-hidden="true">min</span></span>
-            <span class="src" id="don-s">From timing a few family carers at home or in a practice session. If you don't know, keep the example number. The result will then only show how the check works, not how your device does.</span>
+            <span class="src" id="don-s">From timing a few family carers at home or in a practice session.</span>
             <span class="err" id="don-e" aria-live="polite"></span>
           </div>
-          <div class="fixed" id="fixed-note"><strong>Also checked with example values you cannot change yet (planning limits, our guesses):</strong>
+          <details class="fixed" id="fixed-note"><summary>See the 10 example values we also check (you cannot change these yet)</summary>
+            <p>Each limit is a planning guess, not a clinical standard.</p>
             <ul>
               <li>False alarms: 0.25 an hour (limit 0.5 or fewer)</li>
               <li>Nurses fitting it right first time: 96% (limit 90% or more)</li>
-              <li>Brain-wave tiredness ratio over a shift: 1.12 (limit 1.35 or less). This shows how far brain waves drift toward a tired pattern; 1.0 means no change.</li>
+              <li>Sign of staff tiredness in brain-wave readings over a shift (example, not measured): 12% above normal (limit 35% above normal)</li>
               <li>Drop in performance over 4 hours: 5.4% (limit 10% or less)</li>
               <li>Automatic rest breaks: on (must be on)</li>
               <li>Carers fitting it right first time: 97.5% (limit 95% or more)</li>
-              <li>Headset shift allowed before signal loss: 12 mm (limit 8 mm or more)</li>
+              <li>How far the headset can slip before the signal drops: 12 mm (limit 8 mm or more)</li>
               <li>Home uptime over 30 days: 98.4% (limit 97% or more)</li>
-              <li>Time to fix it remotely: 8.5 minutes (limit 15 or less)</li>
-              <li>Meets the home-use electrical safety standard: assumed yes</li>
+              <li>Time for support staff to fix it over the internet: 8.5 minutes (limit 15 or less)</li>
+              <li>Home-use electrical safety standard: not tested (this example assumes it is met)</li>
             </ul>
-          </div>
+          </details>
           <p class="hint" id="privacy" style="margin-top:12px;"><strong>Before you press Run check:</strong> your device name and numbers are saved on this demo server. The team running the pilot can see them. Do not type confidential device names.</p>
           <div class="btns">
             <button type="submit" class="primary" id="run">Step 2: Run check</button>
@@ -177,7 +182,7 @@
         <div class="card">
           <h3>Hospital System (planned)</h3>
           <p class="price">$2,599 a month <span class="hint" style="display:inline;">example price, not live</span></p>
-          <p>Up to 50 staff across several units, with a saved history of checks.</p>
+          <p>Up to 50 staff across several units. Saved history of checks: planned, not built yet.</p>
           <p class="hint">Sign-up: not built yet.</p>
         </div>
       </div>
@@ -270,7 +275,7 @@
       if (!passed) {
         body += "<ul>" + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul><p><strong>Next:</strong> " + esc(next) + "</p>";
       }
-      body += '<p class="fixed">Also checked with example values you cannot change yet: ' + esc(fixed) + "</p>";
+      body += '<details class="fixed"><summary>See the example values also checked here (you cannot change these yet)</summary><p>' + esc(fixed) + "</p></details>";
       return '<li class="check' + (passed ? "" : " hold") + '"><h3>' + esc(title) + ' <span class="badge">' + badge + '</span></h3><p class="hint">' + esc(what) + "</p>" + body + "</li>";
     }
 
@@ -280,14 +285,26 @@
       h.scrollIntoView({ block:"start", behavior:"smooth" });
     }
 
+    // Plain words for the brain-wave tiredness ratio (1.0 means normal).
+    function tiredText(r) {
+      var pct = Math.round((Number(r) - 1) * 100);
+      if (pct === 0) return "no change from normal";
+      return Math.abs(pct) + "% " + (pct > 0 ? "above" : "below") + " normal";
+    }
+    // True when all four typed numbers are still the passing example.
+    function isExample(p) {
+      return p.setup_to_signal_minutes === Number(PASS.set) && p.ncse_sensitivity_pct === Number(PASS.sens) &&
+        p.nasa_tlx_score_0_100 === Number(PASS.tlx) && p.caregiver_donning_minutes === Number(PASS.don);
+    }
+
     function render(d, p) {
-      var ready = !!d.care_ready;
+      var ready = !!d.care_ready, ex = isExample(p);
       var fails = [d.icu_eeg.passed, d.cognitive_load.passed, d.home_caregiver.passed].filter(function (x) { return !x; }).length;
       var erg = d.cognitive_load.ergonomics || {}, met = d.home_caregiver.metrics || {};
       var fa = d.icu_eeg.false_alarms_per_hour != null ? d.icu_eeg.false_alarms_per_hour : 0.25;
-      var html = '<div class="verdict' + (ready ? "" : " hold") + '"><h3>' + (ready ? "&#10003; " + esc(p.device_name) + " passed this prototype check: all three areas are within the planning limits" : "&#10007; " + esc(p.device_name) + " does not meet " + fails + " of 3 planning limits") + "</h3>" +
+      var html = '<div class="verdict' + (ready ? " pass" : " hold") + '"><h3>' + (ready ? (ex ? "&#10003; Example numbers only: this shows how the check works, not how a real device does" : "&#10003; " + esc(p.device_name) + " passed this prototype check in all 3 areas") : "&#10007; " + esc(p.device_name) + " is outside the planning limits in " + fails + " of 3 areas") + "</h3>" +
         "<p>" + (ready
-          ? "Your numbers, plus the fixed example values, meet every planning limit in this prototype. Next, test these numbers with real staff and patients. This result is not a clinical sign-off."
+          ? (ex ? "The four numbers above are still the passing example, so this is not a result for " + esc(p.device_name) + ". Type your device's own numbers to check it. " : "Your 4 numbers plus 10 fixed example values meet every planning limit in this prototype. Next, confirm these numbers in a supervised device trial run by your clinical team. ") + "Home electrical safety was not tested; it is assumed here. This result is not a clinical sign-off."
           : "Look at the items marked \u201c\u2717 Limit not met\u201d below. Test those areas first, then run the check again.") + "</p></div>";
       html += '<ul class="checks">';
       html += checkHtml("ICU brain-monitor setup", "Setup speed and silent seizure detection.", d.icu_eeg.passed,
@@ -298,14 +315,14 @@
       html += checkHtml("Staff workload", "How hard the device feels to use over a long shift.", d.cognitive_load.passed,
         [numLine("Workload score", p.nasa_tlx_score_0_100, "out of 100", 65, "max")],
         d.cognitive_load.violations.map(plainCog),
-        "brain-wave tiredness ratio " + (erg.theta_alpha_fatigue_ratio != null ? erg.theta_alpha_fatigue_ratio : 1.12) + " (how far brain waves drift toward a tired pattern; 1.0 means no change; limit 1.35 or less), drop in performance over 4 hours " +
+        "sign of staff tiredness in brain-wave readings over a shift (example, not measured) " + tiredText(erg.theta_alpha_fatigue_ratio != null ? erg.theta_alpha_fatigue_ratio : 1.12) + " (limit 35% above normal), drop in performance over 4 hours " +
           (erg.endurance_4hr_perf_drop_pct != null ? erg.endurance_4hr_perf_drop_pct : 5.4) + "% (limit 10% or less), automatic rest breaks on.",
         "Ask the maker if screens and alarms can be made simpler. Then have your nurses repeat the workload survey and run the check again.");
       html += checkHtml("Home caregiver fitting", "How quickly a family carer can put it on.", d.home_caregiver.passed,
         [numLine("Fitting", p.caregiver_donning_minutes, "minutes", 5, "max")],
         d.home_caregiver.violations.map(plainHome),
         "carers fitting it right first time " + (met.caregiver_first_try_success_pct != null ? met.caregiver_first_try_success_pct : 97.5) + "% (limit 95% or more), home uptime over 30 days " +
-          (met.home_30day_uptime_pct != null ? met.home_30day_uptime_pct : 98.4) + "% (limit 97% or more), headset shift allowed 12 mm, remote fix time 8.5 minutes, home safety standard assumed met.",
+          (met.home_30day_uptime_pct != null ? met.home_30day_uptime_pct : 98.4) + "% (limit 97% or more), how far the headset can slip before the signal drops 12 mm, time for support staff to fix it over the internet 8.5 minutes, home safety standard not tested, assumed met for this example.",
         "Ask the maker for a picture guide or an easier headset. Give carers a practice session, time them again, then run the check again.");
       html += "</ul>";
       html += '<p class="hint">As noted above the button, your device name and numbers are saved on this demo server. You cannot look up past checks yet (not built yet).</p>';
@@ -315,7 +332,7 @@
       ["icu_eeg", "cognitive_load", "home_caregiver"].forEach(function (k) { if (raw[k] && typeof raw[k].verdict === "string") raw[k].verdict += " (prototype planning check only, not a clinical or safety result)"; if (raw[k] && Array.isArray(raw[k].violations)) raw[k].violations = raw[k].violations.map(function (t) { return t + " (internal planning wording, not a clinical standard)"; }); });
       html += "<details><summary>Show the raw data (for engineers)</summary><p>Codes and texts below are the checker's internal output. Words like \u201cceiling\u201d, \u201cfloor\u201d, \u201ccap\u201d and \u201cthreshold\u201d are internal planning wording, not clinical standards. \u201cIn-silico\u201d means computer-only: nothing was tested on people. Fields ending in sha256 or id are record labels for the demo server. They say nothing about the device.</p><pre>" + esc(JSON.stringify(raw, null, 2)) + "</pre></details>";
       resultEl.innerHTML = html;
-      statusEl.textContent = ready ? "Result ready: passed this prototype check, all 3 areas are within the planning limits." : "Result ready: " + p.device_name + " does not meet " + fails + " of 3 planning limits.";
+      statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real device result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 areas.") : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 areas.";
       focusResult();
     }
 

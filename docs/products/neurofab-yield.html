@@ -34,7 +34,7 @@
     <li><span class="hk-sr">The problem</span></li>
     <li><span class="hk-sr">How it works</span></li>
     <li><span class="hk-sr">Known and not known</span></li>
-    <li><span class="hk-sr">First version</span></li>
+    <li><span class="hk-sr">What the prototype does today</span></li>
     <li><span class="hk-sr">Open questions</span></li>
   </ol>
 </nav>
@@ -45,11 +45,12 @@
       <div class="hk-board__top">
         <div>
           <p class="hk-kicker"><span>Software prototype</span><span>Chip quality checks</span></p>
-          <h1 id="nf-h" class="hk-board__head">NeuroFab Yield: <em>should this batch of chips be held?</em></h1>
+          <h1 id="nf-h" class="hk-board__head">NeuroFab Yield: <em>should this wafer of chips be held?</em></h1>
         </div>
       </div>
       <p class="hk-lede">It checks a wafer's chip test results and says hold, or ready for QA (quality assurance) review. It is for quality staff at teams that make brain-implant chips.</p>
-      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
+      <p><b>Status as of December 2026.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
+      <p><b>Not ready to release chips.</b> Blank cells count as passes, three of its four checks are simulated, and its cited US rule is out of date.</p>
       <p>NeuroForge OS is the name of a set of twenty brain-device software prototypes; this is number 8. No contact address has been published yet.</p>
       <p><b>Not for hospitals or clinicians:</b> it does not touch patients or implanted devices.</p>
       <div class="hk-panel__acts">
@@ -62,14 +63,14 @@
         <h2 id="pb-h" class="hk-panel__sub">The problem, as a quality lead might say it <span>· our guess, not an interview</span></h2>
       </div>
       <p>"Every wafer comes back from testing as a long table. Each chip on it has its own numbers."</p>
-      <p>"Before a batch moves on, someone has to read that table and decide. Then we write it up for our records."</p>
+      <p>"Before a wafer moves on, someone has to read that table and decide. Then we write it up for our records."</p>
     </section>
 
     <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
       <div class="hk-panel__head">
         <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the prototype does today</span></h2>
       </div>
-      <p>A wafer is the thin silicon disc that chips are cut from. Each chip on it is called a die.</p>
+      <p>A wafer is the thin silicon disc that chips are cut from. Each chip on it is called a die. A production batch can hold many wafers; the tool checks one wafer at a time, not a whole batch.</p>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Load the test results</b><span>A CSV file (a plain text table with commas), one die per row. An example wafer of 20 dies comes ready.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the check</b><span>The server counts the dies that pass. It compares that share with a yield floor of 70%.</span></div></li>
@@ -88,28 +89,32 @@
       <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no chip team has used it</span></dd></div>
     </dl>
     <p>These are draft settings chosen by the builders, not taken from any standard or customer. Nobody outside the team has agreed them.</p>
-    <p>The server applies both limits itself and also reads the file's pass column. A die passes only if both say pass; if they disagree, the die fails. One exception: a blank cell counts as a pass (see <a href="#known">What is known and what is not known yet</a>).</p>
+    <p>The server applies both limits itself and also reads the file's pass column. A die passes only if both say pass; if they disagree, the die fails. One exception: a blank resistance, leakage or pass cell is treated as met (see <a href="#known">What is known and what is not known yet</a>).</p>
+    <p>Source of this description: the builders' own reading of the code. Nobody outside the team has checked it.</p>
 
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
       <div class="hk-panel__head">
         <h2 id="kn-h" class="hk-panel__sub">What is known and what is not known yet <span>· gaps shown as gaps</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The die count is real arithmetic</b><span>The share of passing dies comes straight from your file.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The die count is real arithmetic</b><span>The share of passing dies is worked out from your file, using the limits above.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Other checks use fixed numbers</b><span>Three more checks are simulated: they always use the same example numbers, never your file.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank cells count as passes</b><span>A blank cell is counted as a pass, which can raise the yield. This needs fixing before real use.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank cells count as passes</b><span>A blank resistance, leakage or pass cell is treated as met, which can raise the yield. This needs fixing before real use.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b><span>Not known yet. No chip maker or quality team has reviewed them.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save teams time?</b><span>Not known yet. It has not been tried with real users.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can it release a batch?</b><span>No. Real cleanroom measurements and a QA (quality assurance) sign-off are still needed.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Cited US rule is out of date</b><span>The report names a US rule that was replaced in February 2026. The evidence and its source are in the next fold, titled with the same words.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can it release chips?</b><span>No. Real cleanroom measurements and a QA (quality assurance) sign-off are still needed.</span></div></li>
       </ol>
+      <details class="hk-fold"><summary><span>Cited US rule is out of date: the evidence</span></summary><div class="hk-fold__body">
+      <p><span class="hk-pill">Public record</span> The report cites 21 CFR 820.184 (CFR means Code of Federal Regulations). That was the old US rule on device history records, the file kept for each batch.</p>
+      <p>The US Food and Drug Administration (FDA) published a new quality rule on 2 February 2024. It took effect on 2 February 2026 and replaced the old Part 820 sections.</p>
+      <p>So the report cites a rule that no longer exists in that form; this needs fixing.</p>
+      <p>Source: the FDA final rule <a href="https://www.federalregister.gov/documents/2024/02/02/2024-01709/medical-devices-quality-system-regulation-amendments">Medical Devices; Quality System Regulation Amendments</a>, Federal Register, 2 February 2024.</p></div></details>
       <details class="hk-fold"><summary><span>The three simulated checks</span></summary><div class="hk-fold__body"><ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Cleanroom dust</b><span>A dust count for the clean room where chips are made, against a set limit.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Chip power</b><span>How much power the implant's signal chip would use, worked out for a chip that reads 2,048 signals. These are example numbers.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Parts supply</b><span>Whether the parts list has backup suppliers, and months of battery stock held in reserve.</span></div></li>
-      </ol>
-      <p><span class="hk-pill">Public record</span> The report cites 21 CFR 820.184 (CFR means Code of Federal Regulations). Until 2 February 2026, that was the US rule on device history records, the file kept for each batch.</p>
-      <p>On that date the US Food and Drug Administration (FDA) changed its quality rule, replacing the old Part 820 sections. So the report cites a rule that no longer exists in that form; this needs fixing.</p>
-      <p>Source: the FDA final rule <a href="https://www.federalregister.gov/documents/2024/02/02/2024-01709/medical-devices-quality-system-regulation-amendments">Medical Devices; Quality System Regulation Amendments</a>, Federal Register, 2 February 2024.</p></div></details>
+      </ol></div></details>
     </section>
 
     <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
@@ -119,10 +124,10 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Wafer check</b><span>Upload a test table, or use the example, and get hold, or ready for QA review.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Take-away files</b><span>A PDF summary and a ZIP pack for the latest check.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Accounts</b><span>Optional. Sign up and log in. Each account's checks are kept under its own team code, apart from the shared demo. Not independently tested.</span></div></li>
-        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Payments, links to factory systems, and batch history audits.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Accounts: privacy not yet tested</b><span>Optional. Sign up and log in. The builders' reading of the code is that each account's checks are stored under its own team code. Whether other accounts can see them is not yet confirmed by testing.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Payments, links to factory systems, and a saved history of past checks that auditors can review.</span></div></li>
       </ol>
-      <p><span class="hk-pill">Teaching picture</span> Possible prices, not decided and not on sale. Example price, not live: $999 a month for up to 10 people, or $3,499 a month for up to 50.</p>
+      <p><span class="hk-pill">Teaching picture</span> Example price, not live or decided: $999 a month for up to 10 people, or $3,499 a month for up to 50.</p>
     </section>
   </div>
 

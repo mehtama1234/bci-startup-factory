@@ -37,6 +37,12 @@
     @media (max-width: 860px) { .nd-grid { grid-template-columns: 1fr; } }
     label, .nd-label { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 10px 0 4px; }
     .nd-help { color: var(--nd-muted); font-size: 15px; margin: 0 0 8px; }
+    .nd-status { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--nd-line); border-radius: 4px; margin: 4px 0 8px; background: #fffdf9; }
+    .nd-status > div { padding: 8px 12px; }
+    .nd-status > div + div { border-left: 1px solid var(--nd-line); }
+    .nd-status__h { margin: 0 0 2px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--nd-ink); }
+    .nd-status__w { margin: 0; font-size: 15px; line-height: 1.7; }
+    .nd-status code { font-size: 14px; margin-right: 6px; white-space: nowrap; }
     textarea { width: 100%; min-height: 180px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--nd-border); border-radius: 4px; background: #fffdf9; color: var(--nd-ink); resize: vertical; }
     textarea[aria-invalid="true"] { border: 3px solid var(--nd-rust); background: #fbefe6; }
     input[type="file"] { font-size: 15px; min-height: 44px; max-width: 100%; padding: 8px 0; }
@@ -68,11 +74,19 @@
     #resHead:focus-visible { outline: 3px solid var(--nd-ink); outline-offset: 2px; }
     .nd-tip { font-size: 15px; margin: 6px 0 0; color: var(--nd-muted); }
     .nd-result { border: 1.5px dashed var(--nd-border); background: var(--nd-sand); border-radius: 6px; padding: 14px; min-height: 120px; }
-    .nd-result.is-ok { border: 2px solid var(--nd-ink); background: #fffdf9; }
     .nd-result.is-stale { border: 1.5px dashed var(--nd-ink); background: var(--nd-sand); }
-    .nd-result.is-hold { border: 4px double var(--nd-ink); background: #fffdf9; }
-    .nd-result.is-check { border: 3px dashed var(--nd-ink); background: #fffdf9; }
+    .nd-result.is-ok { border: 2px solid var(--nd-espresso); border-left-width: 8px; background: #fffdf9; }
+    .nd-result.is-hold { border: 2px solid var(--nd-rust); border-left-width: 8px; background: #fbefe6; }
+    .nd-result.is-check { border: 2px dashed var(--nd-border); border-left: 8px solid var(--nd-border); background: #f6ead6; }
+    .nd-result.is-error { border: 2px dotted var(--nd-muted); background: #ebe6df; }
     .nd-verdict { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+    .nd-result.is-ok .nd-verdict, .nd-result.is-hold .nd-verdict, .nd-result.is-check .nd-verdict, .nd-result.is-error .nd-verdict { display: flex; gap: 10px; align-items: flex-start; }
+    .nd-result .nd-verdict::before { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: 1px; border-radius: 50%; font-family: system-ui, sans-serif; font-size: 18px; font-weight: 800; line-height: 1; box-sizing: border-box; }
+    .nd-result.is-ok .nd-verdict::before { content: "\2713"; background: var(--nd-espresso); color: var(--nd-cream); }
+    .nd-result.is-hold .nd-verdict::before { content: "\2016"; background: var(--nd-rust); color: #fbf7f0; }
+    .nd-result.is-check .nd-verdict::before { content: "?"; background: #fffdf9; color: var(--nd-ink); border: 2px solid var(--nd-border); }
+    .nd-result.is-error .nd-verdict::before { content: "!"; background: transparent; color: var(--nd-ink); border: 2px dotted var(--nd-ink); border-radius: 6px; }
+    .nd-kind { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nd-muted); margin: 0 0 4px; }
     .nd-result p { margin: 6px 0; }
     .nd-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; margin: 10px 0; }
     .nd-facts dt { font-weight: 700; font-family: system-ui, sans-serif; }
@@ -84,6 +98,8 @@
     ul.nd-list { margin: 6px 0; padding-left: 20px; }
     ul.nd-list li { margin: 4px 0; }
     .nd-foot { border-top: 1px solid var(--nd-line); padding-top: 14px; margin-top: 24px; font-size: 15px; color: var(--nd-muted); }
+    .nd-foot-link { margin: 4px 0 0; font-size: 15px; }
+    .nd-foot-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--nd-muted); }
     .nd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media print { .nd-bar, .nd-row, .nd-skip { display: none !important; } }
   </style>
@@ -96,7 +112,6 @@
       <nav class="nd-nav" aria-label="Main">
         <a href="landing">Overview</a>
         <a href="./" aria-current="page">Try the check</a>
-        <a href="deck">Pitch deck</a>
         <a href="whitepaper">Technical notes</a>
       </nav>
     </div>
@@ -104,14 +119,18 @@
 
   <main id="main">
     <h1>Check a brain-data consent log before you share it</h1>
-    <p class="nd-lead"><span class="nd-tag">Prototype · use the examples or made-up rows only</span> For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em> (it takes about a second).</p>
-    <p class="nd-note"><strong>Use the examples or made-up rows only.</strong> Do not paste a real consent log. This prototype is a studio idea. It has not been tested with real data teams. We only say what we have tested.</p>
+    <p class="nd-lead"><span class="nd-tag">Prototype</span> For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em> (it takes about a second).</p>
+    <p class="nd-note"><strong>Use the examples or made-up rows only.</strong> Do not paste a real consent log. This is an early test version made by a small startup team. It has not been tested with real data teams.</p>
 
     <div class="nd-grid">
       <section class="nd-card" aria-labelledby="s1">
         <h2 id="s1"><span class="nd-step" aria-hidden="true">1</span>Add your consent log</h2>
         <p class="nd-help">One row per recording, as a CSV (comma-separated) list. The first line holds the column names. You need a column called <code>status</code>.</p>
-        <p class="nd-help">A status of <code>fail</code>, <code>error</code>, <code>rejected</code> or <code>denied</code> blocks sharing. <code>pass</code>, <code>yes</code> and <code>consented</code> are clear. Any other word, or a blank, does not block sharing, but the tool cannot clear it. Those rows get a &ldquo;Check needed&rdquo; result.</p>
+        <div class="nd-status" role="group" aria-label="Which status words count">
+          <div><p class="nd-status__h">Blocks sharing</p><p class="nd-status__w"><code>fail</code> <code>error</code> <code>rejected</code> <code>denied</code></p></div>
+          <div><p class="nd-status__h">Clear</p><p class="nd-status__w"><code>pass</code> <code>yes</code> <code>consented</code></p></div>
+        </div>
+        <p class="nd-help">Any other word, or a blank, gets a &ldquo;Check needed&rdquo; result. You must check those rows yourself.</p>
         <div class="nd-row" role="group" aria-label="Examples">
           <button type="button" class="nd-btn" id="exOk">Load example: all clear</button>
           <button type="button" class="nd-btn" id="exHold">Load example: one problem</button>
@@ -129,10 +148,10 @@
       <div>
         <section class="nd-card" aria-labelledby="s2">
           <h2 id="s2"><span class="nd-step" aria-hidden="true">2</span>Run the check</h2>
-          <p class="nd-help">It takes about a second. Each run gets an ID code. You cannot see past runs here yet.</p>
-          <p class="nd-help">Your browser gets its own demo workspace, so your report is your own. Other testers use the same demo server. Use the examples or made-up rows only. Do not paste a real consent log.</p>
+          <p class="nd-help">It takes about a second. Each check gets a reference code, shown in the PDF.</p>
+          <p class="nd-help">Your results are saved on a shared test server and linked to this browser. Other testers cannot open them.</p>
           <button type="button" class="nd-btn nd-btn-main" id="runBtn">Run the check</button>
-          <p class="nd-tip" id="connTip" role="status">Connecting to the demo workspace…</p>
+          <p class="nd-tip" id="connTip" role="status">Getting ready…</p>
         </section>
 
         <section class="nd-card" aria-labelledby="s3">
@@ -145,7 +164,6 @@
           <p class="nd-help" id="dlHelp">Run a check first. Then you can save it as a report.</p>
           <div class="nd-row">
             <button type="button" class="nd-btn" id="pdfBtn" disabled aria-describedby="dlHelp">Download PDF report</button>
-            <button type="button" class="nd-btn" id="zipBtn" disabled aria-describedby="dlHelp">Technical files (for IT)</button>
           </div>
           <p class="nd-err" id="dlErr" role="alert"></p>
         </section>
@@ -159,12 +177,13 @@
         <li>It does not remove personal details from data. It does not replace a privacy review under HIPAA (the US health privacy law).</li>
         <li>It does not replace ethics board (IRB) approval or a signed data use agreement.</li>
         <li>It only reads the <code>status</code> column. Checking consent scope or expiry dates is planned, not built yet.</li>
-        <li>Sign-up and team accounts are not built yet. Each browser gets its own demo workspace on a shared demo server.</li>
-        <li>Payments are not built yet. Planned plans: Pro $799 a month, Enterprise $2,999 a month. These are example prices, not live.</li>
+        <li>Sign-up and team accounts are not built yet. Your results are saved on a shared test server and linked to this browser. Other testers cannot open them.</li>
+        <li>Payments are not built yet. Example prices, not live: Pro $799 a month, Enterprise $2,999 a month.</li>
       </ul>
     </section>
 
-    <p class="nd-foot">NeuroData Co-Op is a prototype from a venture studio. Results here are not legal or medical advice. Whether real teams need this is not known yet. Our Truth-in-Evidence Charter means we only say what we have tested.</p>
+    <p class="nd-foot">NeuroData Co-Op is an early test version from a small startup team. Results here are not legal or medical advice. Whether real teams need this is not known yet. Our Truth-in-Evidence Charter is our own rule: we only claim what we have tested.</p>
+    <p class="nd-foot-link"><a href="deck">For investors: our business plan slides</a></p>
   </main>
 
   <script src="/ui/signal-desk.js"></script>
@@ -254,9 +273,9 @@
       function setResult(cls, html) { result.className = "nd-result" + (cls ? " " + cls : ""); result.innerHTML = html; }
       function setDownloads(on) {
         if (!on) lastRun = null;
-        $("pdfBtn").disabled = !on; $("zipBtn").disabled = !on; $("dlErr").textContent = "";
+        $("pdfBtn").disabled = !on; $("dlErr").textContent = "";
         $("dlHelp").textContent = on
-          ? "The PDF report is the only file you need. It is a one-page summary in the same words as this page. The technical files are for your IT team. They use older wording: they say \u201cSigned\u201d and \u201cPASS\u201d. They are not signed. \u201cPASS\u201d only means no row had a blocking status, even if this page says \u201cCheck needed\u201d. Use the PDF report."
+          ? "The PDF report is a one-page summary in the same words as this page."
           : "Run a check first. Then you can save it as a report.";
       }
       function focusResult() { var h = $("resHead"); if (h) h.focus(); }
@@ -265,9 +284,9 @@
         provide_csv_text: "The server got an empty list. Paste your list and try again.",
         empty_csv: "The server found column names but no rows. Add at least one row.",
         missing_status_column: NO_STATUS,
-        unauthorized: "The demo workspace session ended. Reload the page to start a new one.",
+        unauthorized: "Your session ended. Reload the page to start again.",
         payload_too_large_max_10mb: "The file is over 10 MB. Split it into smaller files.",
-        network: "Could not reach the demo workspace. Check your connection and press Run the check again."
+        network: "Could not reach the test server. Check your connection and press Run the check again."
       };
 
       async function readJson(resp) {
@@ -290,16 +309,16 @@
       var lastInfoIdName = "", lastInfoHasDonor = false, lastInfoHasScope = false;
 
       async function connect() {
-        $("connTip").textContent = "Connecting to the demo workspace…";
+        $("connTip").textContent = "Getting ready…";
         runBtn.disabled = true;
         try {
           var resp = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: workspaceId(), actor: "dev@neurodata-coop.io", role: "founder" }) });
           var d = await readJson(resp);
           tok = (resp.ok && d.token) || "";
         } catch (_) { tok = ""; }
-        if (tok) { $("connTip").textContent = "Connected to your demo workspace."; validate(); }
+        if (tok) { $("connTip").textContent = "Ready."; validate(); }
         else {
-          $("connTip").innerHTML = "Could not reach the demo workspace. Check your connection, then try again. <button type=\"button\" class=\"nd-btn\" id=\"retryBtn\">Try again</button>";
+          $("connTip").innerHTML = "Could not get ready. Check your connection, then try again. <button type=\"button\" class=\"nd-btn\" id=\"retryBtn\">Try again</button>";
           $("retryBtn").addEventListener("click", connect);
         }
       }
@@ -318,8 +337,8 @@
         runBtn.disabled = false;
         if (!r.ok || !r.data || !r.data.ok) {
           var code = (r.data && r.data.error) || "unknown";
-          var msg = ERR[code] || "Something went wrong on the demo server. Check your connection, then press Run the check again.";
-          setResult("is-hold", "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">The check did not run</p><p>" + esc(msg) + "</p>" +
+          var msg = ERR[code] || "Something went wrong on the test server. Check your connection, then press Run the check again.";
+          setResult("is-error", "<p class=\"nd-kind\">Error, not a result</p><p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">The check did not run</p><p>" + esc(msg) + "</p>" +
             (ERR[code] ? "" : "<p class=\"nd-small\">Error code for support: " + esc(code) + "</p>"));
           if (code === "missing_status_column") { $("csvErr").textContent = NO_STATUS; csvEl.setAttribute("aria-invalid", "true"); }
           focusResult();
@@ -334,8 +353,8 @@
         if (r.data.passed && info.unknownCount) {
           state = "is-check";
           html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: " + plural(info.unknownCount, "row has", "rows have") + " a status the tool does not know</p>" +
-            "<p>No row has a blocking status. But a blank or unknown status is not a sign of consent, so the tool cannot clear these rows.</p>" + unknownBlock +
-            "<p><strong>Next:</strong> confirm consent for these rows and fix their status. Then run the check again.</p>";
+            "<p><strong>These rows are not cleared. Do not share them until you confirm consent.</strong> No row has a blocking status, but a blank or unknown status is not proof of consent.</p>" + unknownBlock +
+            "<p><strong>Next:</strong> confirm consent for these rows and fix their status. Then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
         } else if (r.data.passed) {
           state = "is-ok";
           html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">No blocking status found</p>" +
@@ -346,10 +365,10 @@
           html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Hold: do not share yet</p>" +
             "<p>" + bad + " of " + total + " rows " + (bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.</p>";
           if (info.flagged.length) html += "<h3>Rows that block sharing</h3>" + rowsTable(info.flagged, "Rows that block sharing");
-          html += unknownBlock + "<p><strong>Next:</strong> remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.</p>";
+          html += unknownBlock + "<p><strong>Next:</strong> remove these recordings from the share. If you think a status is wrong, check the signed consent form, fix the status, then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
         }
-        html += "<dl class=\"nd-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows blocking</dt><dd>" + bad + "</dd></dl>" +
-          "<details class=\"nd-tech\"><summary>Show technical details</summary><dl class=\"nd-facts\"><dt>Run ID</dt><dd class=\"nd-mono\">" + esc(r.data.run_id) + "</dd>" +
+        html += "<dl class=\"nd-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows that block sharing</dt><dd>" + bad + "</dd></dl>" +
+          "<details class=\"nd-tech\"><summary>Show technical details</summary><dl class=\"nd-facts\"><dt>Reference code</dt><dd class=\"nd-mono\">" + esc(r.data.run_id) + "</dd>" +
           "<dt>Fingerprint</dt><dd class=\"nd-mono\">" + esc(r.data.receipt_sha256) + "</dd></dl>" +
           "<p class=\"nd-tip\">The fingerprint (a SHA-256 hash) is a code made from this result. It is not a digital signature. There is no way to check a fingerprint here yet.</p></details>";
         setResult(state, html);
@@ -371,10 +390,10 @@
         para("NeuroData Co-Op. Prototype. Use the examples or made-up rows only.", 10, false); y -= 10;
         var check = run.passed && run.info.unknownCount > 0;
         para(check ? "Result: Check needed: " + plural(run.info.unknownCount, "row has", "rows have") + " a status the tool does not know" : run.passed ? "Result: No blocking status found" : "Result: Hold: do not share yet", 15, true); y -= 4;
-        para(check ? "No row has a blocking status. But a blank or unknown status is not a sign of consent, so the tool cannot clear these rows." : run.passed ? "All " + run.total + " rows have a clear status. The tool only checked the status column." : run.bad + " of " + run.total + " rows " + (run.bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.", 10, false);
+        para(check ? "These rows are not cleared. Do not share them until you confirm consent. A blank or unknown status is not proof of consent." : run.passed ? "All " + run.total + " rows have a clear status. The tool only checked the status column." : run.bad + " of " + run.total + " rows " + (run.bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.", 10, false);
         if (run.info.unknownCount) para("Warning: " + unknownText(run.info), 10, true);
         y -= 8;
-        [["Rows checked", run.total], ["Rows that block sharing", run.bad], ["Checked on", run.at.toISOString().replace("T", " ").slice(0, 16) + " UTC"], ["Run ID", run.runId]].forEach(function (kv) {
+        [["Rows checked", run.total], ["Rows that block sharing", run.bad], ["Checked on", run.at.toISOString().replace("T", " ").slice(0, 16) + " UTC"], ["Reference code", run.runId]].forEach(function (kv) {
           text(kv[0] + ":", 10, true); text(String(kv[1]), 10, false, 210); y -= 16;
         });
         text("Fingerprint (SHA-256 hash, not a signature):", 10, true); y -= 14; text(run.sha, 8.5, false); y -= 20;
@@ -393,7 +412,7 @@
           y -= 8;
         }
         text("Next", 12, true); y -= 16;
-        para(check ? "Confirm consent for the rows with a blank or unknown status and fix their status. Then run the check again." : run.passed ? "This is a practice result. Do not use it in a real sharing request." : "Remove these recordings from the share, or confirm consent with the donor. Then update the list and run the check again.", 10, false);
+        para(check ? "Confirm consent for the rows with a blank or unknown status and fix their status. Then run the check again. This is a practice result. Do not use it in a real sharing request." : run.passed ? "This is a practice result. Do not use it in a real sharing request." : "Remove these recordings from the share. If you think a status is wrong, check the signed consent form, fix the status, then run the check again. This is a practice result. Do not use it in a real sharing request.", 10, false);
         y -= 8;
         text("What this check does not do", 12, true); y -= 16;
         para("It only reads the status column. It does not open brain recordings, remove personal details, or check consent scope or expiry dates. It does not replace a HIPAA privacy review, IRB (ethics board) approval or a data use agreement.", 10, false);
@@ -420,19 +439,11 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
       }
 
-      /* Checks the reply, so an error body is never saved as a file. */
-      async function fetchZip(name) {
-        var resp = await fetch("/api/export.zip", { headers: { Authorization: "Bearer " + tok } });
-        if (!resp.ok) throw new Error("download_failed_" + resp.status);
-        saveBlob(await resp.blob(), name);
-      }
-
       async function download(kind) {
         $("dlErr").textContent = "";
         if (!lastRun) return;
         try {
-          if (kind === "pdf") saveBlob(buildPdf(lastRun), "neurodata-coop_consent_check.pdf");
-          else await fetchZip("neurodata-coop_technical_files.zip");
+          saveBlob(buildPdf(lastRun), "neurodata-coop_consent_check.pdf");
         } catch (_) { $("dlErr").textContent = "The download did not start. Run the check again, then retry."; }
       }
 
@@ -456,7 +467,6 @@
       });
       runBtn.addEventListener("click", run);
       $("pdfBtn").addEventListener("click", function () { download("pdf"); });
-      $("zipBtn").addEventListener("click", function () { download("zip"); });
 
       loadExample(EX_OK);
       connect();

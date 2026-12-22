@@ -82,6 +82,9 @@
     .plan { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; background: var(--page); }
     .boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
     ul { padding-left: 22px; }
+    .gaps { font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+    .gaps li { margin: 4px 0; }
+    .warn { font-family: system-ui, sans-serif; font-size: 15px; color: var(--ink); background: var(--sand); border-left: 3px solid var(--rust); border-radius: 4px; padding: 10px 12px; margin: 8px 0 12px; }
     .sd-chip[aria-pressed="true"] { background: #4a3c32; }
     .loaded { font-family: system-ui, sans-serif; font-size: 15px; margin: 6px 0 0; }
     .loaded:empty { display: none; }
@@ -103,7 +106,7 @@
 
 <main id="main" class="wrap">
   <span class="tag">Prototype · not a medical device · not cleared by the FDA</span>
-  <h1 data-plain="Check your brain-computer interface decoder's trial log in one minute" data-tech="NeuroDecoder Cloud: closed-loop BCI decoder eval CSV audit">Check your brain-computer interface decoder's trial log in one minute</h1>
+  <h1 data-plain="Check your brain-computer interface decoder's trial log in four steps" data-tech="NeuroDecoder Cloud: closed-loop BCI decoder eval CSV audit">Check your brain-computer interface decoder's trial log in four steps</h1>
   <p class="lead">For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log and see if it meets our prototype limits.</p>
   <p class="muted">This is an early studio prototype. Results come partly from your file and partly from a simulator. They are not clinical evidence.</p>
 
@@ -144,7 +147,7 @@
         <tbody>
           <tr><td><code>trial_id</code></td><td>A name for each trial</td><td>Any text</td></tr>
           <tr><td><code>latency_ms</code></td><td>Delay from brain signal to output</td><td>Milliseconds, 0 to 1000</td></tr>
-          <tr><td><code>target_hit</code></td><td>Did the user reach the target?</td><td><code>true</code> or <code>false</code> (also yes/no, 1/0)</td></tr>
+          <tr><td><code>target_hit</code> (or <code>hit</code>)</td><td>Did the user reach the target?</td><td><code>true</code> or <code>false</code> (also yes/no, 1/0). Any other word counts as a miss.</td></tr>
           <tr><td><code>bitrate_bps</code></td><td>Information sent per second</td><td>Bits per second, 0 to 100</td></tr>
           <tr><td><code>wer_pct</code></td><td>Word error rate: share of words decoded wrong</td><td>Percent, 0 to 100</td></tr>
         </tbody>
@@ -171,19 +174,24 @@
   <section class="card" id="step4" aria-labelledby="h-step4">
     <h2 id="h-step4"><span class="num" aria-hidden="true">4</span>Download a report</h2>
     <p>Both files describe the most recent check in your workspace. Run a check first.</p>
-    <p class="hint">The report does not mark stand-in values. If step 3 says a stand-in value was used, the report may still say the log meets the limits.</p>
-    <p class="hint">The PDF uses some technical terms, such as Fitts throughput (a cursor speed score). Some of its figures come from fixed example inputs, such as the speaking speed of 72 words a minute.</p>
+    <p id="standWarn" class="warn" role="status" aria-live="polite" hidden>Your latest check used a stand-in value. The PDF will still say it meets the limits. Do not share it as a pass.</p>
     <button type="button" class="btn" id="btnPdf">Download PDF report</button>
     <button type="button" class="btn" id="btnZip">Download ZIP bundle</button>
     <p id="dlStatus" class="hint" role="status" aria-live="polite"></p>
-    <p class="hint">The ZIP holds the PDF, the raw numbers, and a fingerprint list. A fingerprint (not a signature) is a SHA-256 hash: a code that changes if any byte changes. If you keep this code, you can later check that the file still matches it. It does not prove who made the file. Neither file is an FDA document.</p>
+    <h3 id="h-gaps">What the report does not show</h3>
+    <ul class="gaps" aria-labelledby="h-gaps">
+      <li>Stand-in values. The PDF can say a check meets the limits even when step 3 says it used one. The history list marks this only for your latest check.</li>
+      <li>Plain words. The PDF uses some technical terms, such as Fitts throughput (a cursor speed score).</li>
+      <li>Your data alone. Some PDF figures use fixed example inputs, such as a speaking speed of 72 words a minute.</li>
+      <li>Who made it. The ZIP adds a fingerprint list. <span data-plain="A fingerprint is a code that changes if the file changes at all." data-tech="A fingerprint is a SHA-256 hash: it changes if any byte of the file changes.">A fingerprint is a code that changes if the file changes at all.</span> It is not a signature. There is no tool on this page to check it yet.</li>
+      <li>FDA status. Neither file is an FDA document.</li>
+    </ul>
   </section>
 
   <section class="card" aria-labelledby="h-history">
     <h2 id="h-history">Recent checks in this workspace</h2>
     <p class="hint" id="historyNote">Without an account, this browser gets its own demo workspace. Other visitors do not see these checks.</p>
     <div id="history"><p class="muted">Your checks will appear here.</p></div>
-    <p class="hint">This list does not mark checks that used a stand-in value. Such a check can show as meeting the limits.</p>
     <p class="hint">Checks are saved on the prototype server. We have not set a time limit for keeping them yet. You cannot delete checks yet.</p>
   </section>
 
@@ -217,7 +225,8 @@
   </section>
 
   <div class="boundary">
-    <strong>What this prototype is and is not</strong> (our Truth-in-Evidence Charter): NeuroDecoder Cloud is a prototype. It runs software-only (<em>in-silico</em>) checks. It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.
+    <strong>What this prototype is and is not:</strong> NeuroDecoder Cloud is a prototype. <span data-plain="It runs software-only checks." data-tech="It runs software-only (in-silico) checks.">It runs software-only checks.</span> It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.
+    <p class="hint" style="margin:8px 0 0;">This box follows our Truth-in-Evidence Charter, our own rules for saying only what we can back up.</p>
   </div>
 </main>
 
@@ -230,9 +239,13 @@
   var demoTok = "";
   var lastRunOk = false;
   var historyCount = -1;
+  var lastStand = false;
+  var lastRunFailed = false;
   var $ = function (id) { return document.getElementById(id); };
 
   var LIMITS = { p95: 40, hit: 85, wer: 20, speech: 15 };
+  // Words the server reads as a hit or a miss. Anything else counts as a miss.
+  var HIT_WORDS = ["1", "true", "yes", "y", "hit", "0", "false", "no", "n", "miss"];
   var COLS = ["trial_id", "latency_ms", "target_hit", "bitrate_bps", "wer_pct"];
   var RANGES = { latency_ms: [0, 1000, "milliseconds"], bitrate_bps: [0, 100, "bits per second"], wer_pct: [0, 100, "percent"] };
 
@@ -299,7 +312,7 @@
     var missing = ["latency_ms", "bitrate_bps", "wer_pct"].filter(function (c) { return head.indexOf(c) < 0; });
     if (missing.length) out.warnings.push("Missing column" + (missing.length > 1 ? "s" : "") + ": " + missing.join(", ") + ". The server will use a stand-in value, so that part of the result is not about your data.");
     if (!hitCol) out.warnings.push("Missing column: target_hit. The hit rate will count as 0%, so the check will not pass.");
-    var outOfRange = [], empties = [], emptyCount = 0, filled = {};
+    var outOfRange = [], empties = [], emptyCount = 0, filled = {}, badHits = [], badHitMore = 0;
     var checkCols = Object.keys(RANGES).concat(hitCol ? [hitCol] : []);
     for (var i = 1; i < lines.length; i++) {
       var cells = lines[i].split(",");
@@ -314,7 +327,11 @@
           continue;
         }
         filled[key] = (filled[key] || 0) + 1;
-        if (key === hitCol) continue;
+        if (key === hitCol) {
+          if (HIT_WORDS.indexOf(raw.toLowerCase()) < 0 && badHits.length < 3) badHits.push("Line " + (i + 1) + ": " + key + " is \"" + raw + "\". Use true or false. This trial counts as a miss.");
+          else if (HIT_WORDS.indexOf(raw.toLowerCase()) < 0) badHitMore++;
+          continue;
+        }
         var v = Number(raw);
         if (!isFinite(v)) { out.error = "Line " + (i + 1) + ": \"" + raw + "\" in " + key + " is not a number. Use digits only, like 18.5."; return out; }
         var r = RANGES[key];
@@ -322,6 +339,7 @@
       }
     }
     if (empties.length) out.warnings.push(empties.join(" ") + (emptyCount > empties.length ? " There are " + (emptyCount - empties.length) + " more empty cells." : ""));
+    if (badHits.length) out.warnings.push(badHits.join(" ") + (badHitMore ? " There are " + badHitMore + " more cells like this." : ""));
     if (outOfRange.length) out.warnings.push("Some values look unusual: " + outOfRange.join("; ") + ". The check will still run.");
     if (lines.length - 1 < 10) out.warnings.push("Only " + (lines.length - 1) + " trial" + (lines.length === 2 ? "" : "s") + ". With fewer than 10 trials the slow-case latency figure is not reliable.");
     out.trials = lines.length - 1;
@@ -379,14 +397,16 @@
     var fixes = [], seen = {};
     function addFix(text) { if (!seen[text]) { seen[text] = 1; fixes.push(esc(text)); } }
     if (latStand) addFix("Add your delay numbers in a latency_ms column, then run the check again.");
-    else if (!latOk) addFix("Make the slowest trials faster, under " + LIMITS.p95 + " ms. Ask your engineer where the delay comes from.");
-    if (!hitOk) addFix("Raise the target hit rate to " + LIMITS.hit + "% or more. Tune the decoder again using recent sessions.");
+    else if (!latOk) addFix("Make the slowest trials faster, under " + LIMITS.p95 + " ms. Ask the person who builds the decoder to find where the delay comes from.");
+    if (!hitOk) addFix("Raise the target hit rate to " + LIMITS.hit + "% or more. Ask the person who trains the decoder to retrain it on recent sessions.");
     if (werStand) addFix("Add your word error rates in a wer_pct column, then run the check again.");
-    else if (!werOk) addFix("Bring word error rate to " + LIMITS.wer + "% or lower. More recorded speech for training, or a better word-prediction tool, may help.");
-    else if (speechFailed) addFix("Bring word error rate to " + LIMITS.speech + "% or lower to pass the speech check. More recorded speech for training, or a better word-prediction tool, may help.");
+    else if (!werOk) addFix("Bring word error rate to " + LIMITS.wer + "% or lower. Ask the person who trains the decoder to add more recorded speech or a better word-prediction tool.");
+    else if (speechFailed) addFix("Bring word error rate to " + LIMITS.speech + "% or lower to pass the speech check. Ask the person who trains the decoder to add more recorded speech or a better word-prediction tool.");
     if (d.closed_loop_cursor && !d.closed_loop_cursor.passed && latOk && !latStand) addFix("Cursor control simulation: at your delay, the simulated cursor hit targets too rarely or too slowly.");
+    var exampleFails = [];
     sims.forEach(function (s) {
       if (!s[3] || s[3].passed) return;
+      if (s[4]) { exampleFails.push(s[0]); return; }
       (s[3].violations || []).forEach(function (v) {
         var code = String(v).split(":")[0].trim();
         var plain = VIOLATIONS.hasOwnProperty(code) ? VIOLATIONS[code] : s[0] + " did not pass. Press Show technical terms to see the reason.";
@@ -403,12 +423,12 @@
     var standNames = (latStand ? ["delay (latency_ms)"] : []).concat(werStand ? ["word error rate (wer_pct)"] : []);
     if (anyStand) msg = "Your file has no values for " + standNames.join(" or ") + ". The server put in a stand-in number, so this result cannot say your trials meet the limits.";
     else if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every prototype limit. Next, download the report in step 4 and share it with your team.";
-    else if (fileOk && speechFailed) msg = "Your file meets every limit, but the simulator's speech check did not pass (its limit is " + LIMITS.speech + "%). See below.";
-    else if (fileOk) msg = "Your file meets every limit, but a simulator check did not pass. See below.";
+    else if (fileOk && speechFailed) msg = "The simulator's speech check did not pass. Its limit is " + LIMITS.speech + "%, stricter than the file limit. See below.";
+    else if (fileOk) msg = "See the simulator table below for the check that did not pass.";
     else msg = "Your " + esc(ev.trial_count) + " trials miss at least one limit. See what to fix below, change the log, and run the check again.";
 
     var h = "";
-    h += '<div class="verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Done: meets all prototype limits" : (anyStand ? "\u2717 Not complete: part of this result is a stand-in value" : "\u2717 Not yet: misses at least one prototype limit")) + "</strong>";
+    h += '<div class="verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Meets our prototype limits (not a clinical or FDA result)" : (anyStand ? "\u2717 Not complete: part of this result is a stand-in value" : (fileOk ? "\u2717 Not yet: your file meets every limit, but a simulator check did not pass" : "\u2717 Not yet: misses at least one prototype limit"))) + "</strong>";
     h += "<p style=\"margin:6px 0 0;\">" + msg + "</p></div>";
 
     h += '<h3>From your file</h3><div class="table-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">Your result</th><th scope="col">Prototype limit</th><th scope="col">Status</th></tr></thead><tbody>';
@@ -432,10 +452,21 @@
     h += "</tbody></table></div>";
 
     h += "<h3>What to do next</h3>";
-    h += fixes.length ? "<ul>" + fixes.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" : "<p>Nothing to fix. Download the report in step 4.</p>";
-    h += '<p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> If you keep this code, you can later check that the saved result still matches it. It does not prove who made the file.</p>";
+    if (fixes.length) h += "<ul>" + fixes.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>";
+    else if (!exampleFails.length) h += "<p>Nothing to fix. Download the report in step 4.</p>";
+    else h += "<p>Nothing in your log needs fixing.</p>";
+    if (exampleFails.length) h += "<p>" + esc(exampleFails.join(" and ")) + (exampleFails.length > 1 ? " use" : " uses") + " fixed example inputs, so changing your log will not change " + (exampleFails.length > 1 ? "them" : "it") + ". Tell the prototype team.</p>";
+    h += '<p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> This code changes if the saved result changes at all. There is no tool on this page to check it yet. It does not prove who made the file.</p>";
     h += "<details><summary>Show the raw server answer (JSON)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = h;
+    setStand(anyStand);
+  }
+
+  function setStand(on) {
+    lastStand = !!on;
+    lastRunFailed = false;
+    $("standWarn").hidden = !lastStand;
+    $("dlStatus").textContent = "";
   }
 
   function loadHistory() {
@@ -446,10 +477,10 @@
       var rows = (d.history || []).slice(0, 5);
       if (!rows.length) { $("history").innerHTML = '<p class="muted">No checks yet in this workspace. Run one in step 2.</p>'; return; }
       var h = '<div class="table-scroll"><table><thead><tr><th scope="col">Decoder</th><th scope="col">When</th><th scope="col">Result</th></tr></thead><tbody>';
-      rows.forEach(function (r) {
+      rows.forEach(function (r, i) {
         var when = r.created_at ? new Date(typeof r.created_at === "number" ? r.created_at * 1000 : r.created_at) : null;
         var whenTxt = when && !isNaN(when) ? when.toLocaleString() : esc(r.created_at || "");
-        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td class=\"status\" style=\"white-space:normal\">" + (r.passed ? "\u2713 Meets limits" : "\u2717 Does not meet limits") + "</td></tr>";
+        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td class=\"status\" style=\"white-space:normal\">" + (!r.passed ? "\u2717 Did not pass every check" : (i === 0 && lastRunOk && lastStand ? "Used a stand-in value, so not a real pass" : "\u2713 Passed every check")) + "</td></tr>";
       });
       h += "</tbody></table></div><p class=\"hint\">Showing up to 5 recent checks in this workspace.</p>";
       $("history").innerHTML = h;
@@ -469,7 +500,7 @@
     api("/api/decoder/upload-eval", { method: "POST", body: { filename: fname, model_name: name, eval_csv: $("csvText").value } })
       .then(function (d) {
         if (!d.ok) {
-          lastRunOk = false;
+          lastRunOk = false; setStand(false);
           $("result").innerHTML = '<div class="err" role="alert">' + esc(plainError(d.error)) + "</div>";
           $("runStatus").textContent = "The check did not run.";
           return;
@@ -482,6 +513,9 @@
         loadHistory();
       })
       .catch(function () {
+        var hadEarlier = lastRunOk || historyCount > 0;
+        lastRunOk = false; lastRunFailed = hadEarlier;
+        $("dlStatus").textContent = hadEarlier ? "Your last check did not run. The download will describe your earlier check." : "";
         $("result").innerHTML = '<div class="err" role="alert">Could not reach the server. Check your connection and press Run the check again.</div>';
         $("runStatus").textContent = "The check did not run.";
       })
@@ -492,14 +526,15 @@
     var st = $("dlStatus");
     if (!tok) { st.textContent = "Still connecting to the server. Try again in a moment."; return; }
     if (!lastRunOk && historyCount === 0) { st.textContent = plainError("no_benchmark_runs_found"); return; }
-    st.textContent = "Preparing " + filename + "\u2026";
+    var pre = (lastRunFailed ? "Your last check did not run. The download will describe your earlier check. " : "") + (lastStand ? "Reminder: your latest saved check used a stand-in value, so do not share this file as a pass. " : "");
+    st.textContent = pre + "Preparing " + filename + "\u2026";
     fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { st.textContent = plainError(d.error || ("http_" + r.status)); });
       return r.blob().then(function (blob) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        st.textContent = "Done. " + filename + " is downloading." + (lastRunOk ? "" : " It describes the latest check in this workspace.");
+        st.textContent = pre + "Done. " + filename + " is downloading." + (lastRunOk || lastRunFailed ? "" : " It describes the latest check in this workspace.");
       });
     }).catch(function () { st.textContent = "Could not reach the server. Try again."; });
   }
@@ -521,7 +556,7 @@
     api(action === "register" ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: { email: email, password: pwd } }).then(function (d) {
       if (d.token) {
         tok = d.token;
-        lastRunOk = false; historyCount = -1;
+        lastRunOk = false; historyCount = -1; setStand(false);
         $("authStatus").textContent = (action === "register" ? "Account created. " : "Signed in. ") + "Your checks are now saved under " + (d.user && d.user.email ? d.user.email : email) + ".";
         $("pwd").value = "";
         setSignedIn(true);
@@ -534,7 +569,7 @@
 
   function signOut() {
     tok = demoTok;
-    lastRunOk = false; historyCount = -1;
+    lastRunOk = false; historyCount = -1; setStand(false);
     $("email").value = ""; $("pwd").value = ""; $("authErr").textContent = "";
     $("authStatus").textContent = "Signed out. You are back in the demo workspace for this browser.";
     setSignedIn(false);

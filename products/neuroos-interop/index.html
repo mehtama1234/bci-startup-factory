@@ -33,6 +33,7 @@
     @media (max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } }
     .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; min-width:0; }
     .card + .card { margin-top:18px; }
+    .layout > .card + .card { margin-top:0; }
     ol.steps { margin:0 0 14px; padding-left:22px; }
     ol.steps li { margin-bottom:4px; }
     fieldset { border:0; padding:0; margin:0 0 14px; min-width:0; }
@@ -49,18 +50,42 @@
     .btn { min-height:44px; padding:8px 16px; border-radius:6px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
     .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
     .btn[disabled] { opacity:.6; cursor:wait; }
-    .status { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 14px; }
+    .status { border:1px solid var(--line); border-left:4px solid var(--espresso); background:var(--sand); border-radius:6px; padding:12px 14px; }
+    .preview { border:1px solid var(--line); border-radius:8px; background:#fffdf9; padding:16px 18px; }
+    .preview-lead { font-weight:600; margin-bottom:12px; }
+    .preview ol { list-style:none; margin:0 0 14px; padding:0; counter-reset:pv; }
+    .preview li { counter-increment:pv; display:grid; grid-template-columns:32px minmax(0,1fr); gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+    .preview li:first-child { border-top:0; }
+    .preview li::before { content:counter(pv); width:30px; height:30px; border-radius:50%; border:1.5px solid var(--espresso); display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-weight:600; font-size:15px; }
+    .preview li strong { display:block; }
+    .preview li span { color:var(--muted); font-size:15px; }
+    .preview-foot { margin:0; padding-top:12px; border-top:1px solid var(--line); }
+    .status-note { display:inline-block; margin:4px 0 0; padding:6px 12px; border:1px solid var(--line); border-left:4px solid var(--rust); background:var(--paper); border-radius:6px; font-size:15px; max-width:760px; }
     .verdict { border-radius:6px; padding:12px 14px; margin-bottom:12px; background:var(--paper); }
     .verdict.hold { border:4px double var(--ink); background:var(--sand); }
     .verdict strong { font-size:19px; display:block; }
     table { width:100%; border-collapse:collapse; font-size:15px; margin:8px 0 12px; }
     th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { font-size:14px; color:var(--muted); }
-    td.res { white-space:nowrap; font-weight:700; }
+    td.res { white-space:nowrap; }
+    .chip { display:inline-block; font-size:14px; font-weight:700; line-height:1.3; padding:3px 10px; border-radius:999px; color:var(--ink); white-space:nowrap; }
+    .chip-pass { background:var(--ink); color:var(--paper); border:2px solid var(--ink); }
+    .chip-fail { background:var(--paper); border:2px solid var(--ink); }
+    .chip-fail::before { content:"\00D7\00A0"; }
+    .chip-pass::before { content:"\2713\00A0"; }
+    .chip-untested { background:transparent; border:2px dashed var(--control); color:var(--muted); }
+    .verdict .chip { margin-bottom:8px; }
+    caption { text-align:left; }
+    .runline p { margin:0; }
+    .runnote { margin-top:6px; }
+    .plans-card { margin-top:22px; }
+    .plan { border:1px solid var(--line); border-top:3px solid var(--espresso); border-radius:6px; padding:16px 18px; background:#fffdf9; }
+    .plans-foot { margin-top:12px; }
     .table-wrap { overflow-x:auto; max-width:100%; }
     .table-wrap table { min-width:480px; }
     .runline { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
     .verdict.partly { border:2px solid var(--ink); }
+    .stale { margin-bottom:12px; font-weight:600; }
     #res-h { scroll-margin-top:16px; }
     #res-h:focus { outline:3px solid var(--ink); outline-offset:4px; }
     .swipe { display:none; }
@@ -72,7 +97,7 @@
     code { font-family:var(--mono); font-size:14px; word-break:break-all; }
     .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
     .price { font-size:22px; font-weight:700; margin:4px 0 0; }
-    .boundary { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:14px 16px; margin-top:22px; }
+    .boundary { border:1px solid var(--line); border-top:3px solid var(--espresso); background:var(--sand); border-radius:6px; padding:14px 16px; margin-top:22px; }
     @media (max-width:480px) { h1 { font-size:26px; } .lead { font-size:17px; } main { padding:18px 14px 48px; } .card { padding:14px; } }
   </style>
 </head>
@@ -84,9 +109,10 @@
 </header>
 <main>
   <section class="hero" aria-labelledby="title">
-    <h1 id="title">Check if your brain-computer interface bridge is fast enough for phones and computers</h1>
+    <h1 id="title">Check your brain-computer interface bridge&rsquo;s timing against our working limits</h1>
     <p class="lead">A bridge is the software that turns decoded brain signals into mouse or switch input.</p>
-    <p class="lead">For software teams that link a brain-computer interface (BCI) to iOS, macOS, Windows or headsets. This is an early prototype: it compares your numbers to fixed limits. It does not test real devices. Not for patients or clinicians: this is a developer tool.</p>
+    <p class="lead">For software teams that link a brain-computer interface (BCI) to iOS, macOS, Windows or headsets. It is a developer tool, not for patients or clinicians.</p>
+    <p class="status-note"><strong>Status:</strong> early prototype. It compares your numbers to fixed limits and does not test real devices.</p>
   </section>
 
   <div class="layout">
@@ -97,7 +123,8 @@
         <li>Enter the two timing numbers you measured.</li>
         <li>Press <strong>Run check</strong> and read the result.</li>
       </ol>
-      <p class="muted">The form is filled with an example, so you can press Run check straight away. Each run is stored on a demo server the NeuroOS Interop team can see, but you cannot look up past runs yet. Your runs are linked to this browser only. Another browser or a cleared browser starts fresh. Do not enter private data.</p>
+      <p class="muted"><strong>Do not enter private data.</strong> Each run is saved on a demo server the NeuroOS Interop team can see, and you cannot look runs up later yet.</p>
+      <p class="muted">The form is filled with an example, so you can press Run check straight away.</p>
 
       <form id="form" novalidate>
         <fieldset>
@@ -113,13 +140,13 @@
           <legend>Step 2. Your numbers</legend>
           <div class="field">
             <label for="jit">Clock jitter, in milliseconds</label>
-            <span class="hint" id="jit-h">How much the timing of your brain-signal timestamps wobbles between devices. If you do not have this number, ask the engineer who measured your system. Usually measured with Lab Streaming Layer (LSL), a common tool for syncing lab data. Limit: 1.0 ms or less. Enter 0 to 50.</span>
+            <span class="hint" id="jit-h">If you do not have this number, ask the engineer who measured your system. Lower is better: it means your devices agree on the time. Limit: 1.0 ms or less. Enter 0 to 50.</span>
             <input id="jit" type="text" inputmode="decimal" autocomplete="off" value="0.35" aria-describedby="jit-h jit-e" />
             <div class="err" id="jit-e" aria-live="polite"></div>
           </div>
           <div class="field">
             <label for="lat">Input delay, in milliseconds</label>
-            <span class="hint" id="lat-h">Time from a decoded intent to the cursor or switch moving on screen. It goes through the system's HID (human interface device) input, like a mouse would. Limit: 15 ms or less. Enter 0 to 1000.</span>
+            <span class="hint" id="lat-h">If you do not have this number, ask the engineer who measured your system. Lower is better: the cursor reacts sooner. It is the time from a decoded intent to the cursor moving. Limit: 15 ms or less. Enter 0 to 1000.</span>
             <input id="lat" type="text" inputmode="decimal" autocomplete="off" value="8.2" aria-describedby="lat-h lat-e" />
             <div class="err" id="lat-e" aria-live="polite"></div>
           </div>
@@ -135,8 +162,8 @@
           <legend>Step 3. Run it</legend>
           <div class="btns">
             <button type="submit" class="btn btn-primary" id="run">Run check</button>
-            <button type="button" class="btn" id="ex-pass">Fill a passing example</button>
-            <button type="button" class="btn" id="ex-fail">Fill a failing example</button>
+            <button type="button" class="btn" id="ex-pass">Fill an example inside the limits</button>
+            <button type="button" class="btn" id="ex-fail">Fill an example over the limits</button>
           </div>
         </fieldset>
       </form>
@@ -146,40 +173,49 @@
       <h2 id="res-h" tabindex="-1">Result</h2>
       <p id="res-summary" class="visually-hidden" aria-live="polite"></p>
       <div id="result">
-        <div class="status">No check run yet. Press <strong>Run check</strong> to see a result for the example numbers.</div>
+        <div class="preview">
+          <p class="preview-lead">No check run yet. Your result will show three things:</p>
+          <ol>
+            <li><div><strong>A verdict</strong><span>Inside or over our working limits, in one line.</span></div></li>
+            <li><div><strong>A table of checks</strong><span>Your two numbers next to each limit, plus two safety items.</span></div></li>
+            <li><div><strong>What to do next</strong><span>Plain steps, and a run ID to quote if something looks wrong.</span></div></li>
+          </ol>
+          <p class="preview-foot muted">Press <strong>Run check</strong> to see the result for the example numbers.</p>
+        </div>
       </div>
     </section>
   </div>
 
-  <section class="card" aria-labelledby="plans-h" style="margin-top:22px;">
+  <section class="card plans-card" aria-labelledby="plans-h">
     <h2 id="plans-h">Pricing (planned)</h2>
     <p>Paying is not built yet. These are example prices, not live. Nobody can buy this today.</p>
     <div class="plans">
-      <div class="card" style="margin:0;">
+      <div class="plan">
         <h3>Team (planned)</h3>
         <p class="price">$599 a month</p>
         <p class="muted">Example price, not live. Up to 10 people. The timing check above. Saved history of runs: planned, not built yet.</p>
       </div>
-      <div class="card" style="margin:0;">
+      <div class="plan">
         <h3>Platform (planned)</h3>
         <p class="price">$2,299 a month</p>
         <p class="muted">Example price, not live. Up to 50 people. Planned: checks in your build pipeline and reports you can share with partners. Not built yet.</p>
       </div>
     </div>
-    <p style="margin-top:12px;">Sign-up and contact are not built yet.</p>
+    <p class="plans-foot">Sign-up and contact are not built yet.</p>
   </section>
 
   <!-- Truth-in-Evidence Charter: the limits below are what this prototype does not do. -->
   <section class="boundary" aria-labelledby="lim-h">
     <h2 id="lim-h">What this prototype does not do</h2>
-    <p>We list plainly what this prototype does not test. Our Truth-in-Evidence Charter means we only claim what the prototype has shown.</p>
+    <p>Here is what this prototype does not test.</p>
     <ul>
       <li>It does not connect to your device or measure anything. It only compares the numbers you type to fixed limits.</li>
-      <li>It is not a certification. Selling an input device usually needs real tests, such as Apple MFi (Made for iPhone) or Bluetooth HID approval.</li>
+      <li>It is not a certification. Selling an input device usually needs official approvals, such as Apple's Made for iPhone (MFi) program or Bluetooth's approval for input devices.</li>
       <li>IEEE P2731 is a draft standard for shared BCI terms and data formats. This tool does not check your files against it yet.</li>
       <li>It does not test for security holes. Two safety checks are not asked for yet and are assumed to pass (see the result).</li>
       <li>Whether these limits suit real users is not known yet.</li>
     </ul>
+    <p class="muted">This list follows our Truth-in-Evidence Charter: our own rule to say only what this prototype has actually shown.</p>
   </section>
 </main>
 
@@ -197,6 +233,15 @@
   })();
   var $ = function (id) { return document.getElementById(id); };
   var resultEl = $("result");
+  var hasResult = false;
+
+  function markStale() {
+    if (!hasResult || $("stale")) return;
+    var n = document.createElement("div");
+    n.className = "status stale"; n.id = "stale"; n.setAttribute("role", "status");
+    n.innerHTML = "You changed the numbers. Press <strong>Run check</strong> again to update this result.";
+    resultEl.insertBefore(n, resultEl.firstChild);
+  }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
@@ -240,43 +285,43 @@
     return {name:name, jit:jit, lat:lat, os:os};
   }
 
-  function yes(b) { return b ? "Passes" : "Fails"; }
+  function yes(b) { return b ? '<span class="chip chip-pass">Passes</span>' : '<span class="chip chip-fail">Fails</span>'; }
 
   function render(d, v) {
     var a = d.neural_os_interop || {};
     var viol = Array.isArray(a.violations) ? a.violations.join(" ") : "";
     var jitOk = viol.indexOf("LSL_JITTER_HIGH") === -1, latOk = viol.indexOf("HID_LATENCY_HIGH") === -1;
     var over = (jitOk ? 0 : 1) + (latOk ? 0 : 1);
-    var head, body, cls;
+    var head, body, cls, mark;
     if (over === 0) {
-      cls = "partly";
-      head = "Timing looks OK; safety not checked";
-      body = "Your 2 timing numbers are inside the limits. 2 safety checks were not tested.";
+      cls = "partly"; mark = '<span class="chip chip-untested">Partly checked</span>';
+      head = "Timing inside our working limits; safety not checked";
+      body = "Your 2 timing numbers are inside our working limits. This is not a test of real devices, and it is not an approval. 2 safety checks were not tested.";
     } else {
-      cls = "hold";
-      head = "Not fast enough yet: " + over + " of 2 timing checks " + (over === 1 ? "is" : "are") + " over the limit";
+      cls = "hold"; mark = '<span class="chip chip-fail">Over the limits</span>';
+      head = "Over our working limits: " + over + " of 2 timing checks";
       body = "See what to do next below. 2 safety checks were not tested.";
     }
-    var html = '<div class="verdict ' + cls + '"><strong>' + head + '</strong>' + body + '</div>';
+    var html = '<div class="verdict ' + cls + '">' + mark + '<strong>' + head + '</strong>' + body + '</div>';
     html += '<p class="muted swipe">The table is wide. Swipe sideways to see all of it.</p>';
-    html += '<div class="table-wrap" role="region" aria-label="Results table" tabindex="0"><table><caption class="muted" style="text-align:left;">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</caption>' +
+    html += '<div class="table-wrap" role="region" aria-label="Results table" tabindex="0"><table><caption class="muted">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</caption>' +
       '<thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
       '<tr><td>Clock jitter</td><td>' + esc(v.jit) + ' ms</td><td>1.0 ms or less</td><td class="res">' + yes(jitOk) + '</td></tr>' +
       '<tr><td>Input delay</td><td>' + esc(v.lat) + ' ms</td><td>15 ms or less</td><td class="res">' + yes(latOk) + '</td></tr>' +
-      '<tr><td>Apps see only decoded intent, never raw brain signal</td><td colspan="2">Not asked yet. Counted as yes for now; check it yourself.</td><td class="res">Not tested</td></tr>' +
-      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">Not asked yet. Counted as yes for now; check it yourself.</td><td class="res">Not tested</td></tr>' +
+      '<tr><td>Other apps get only the chosen action (such as &ldquo;click&rdquo;), never your raw brain signals</td><td colspan="2">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</td><td class="res"><span class="chip chip-untested">Not tested</span></td></tr>' +
+      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</td><td class="res"><span class="chip chip-untested">Not tested</span></td></tr>' +
       '</tbody></table></div>';
     html += '<p class="muted">The limits are the NeuroOS Interop team\'s working assumptions, not taken from a published standard.</p>';
     html += "<h3>What to do next</h3><ul>";
-    if (!jitOk) html += "<li>Clock jitter is too high. Check that all devices share one clock source, then measure again.</li>";
-    if (!latOk) html += "<li>Input delay is too high. Look for buffering or extra processing between the decoder and the system input, then measure again.</li>";
+    if (!jitOk) html += "<li>Clock jitter is too high. Ask your engineer to check that all devices share one clock, then send you new numbers.</li>";
+    if (!latOk) html += "<li>Input delay is too high. Ask your engineer to look for delays between the decoder and the cursor, then send you new numbers.</li>";
     if (over === 0) html += "<li>Confirm these numbers on real devices. This prototype only compares the numbers you typed.</li>";
     html += "<li>Check the two safety items yourself. This prototype does not test them yet.</li>";
     html += "<li>Quote the run ID below if you report a problem with this run.</li></ul>";
     var rid = d.project_id || "", rc = String(d.receipt_sha256 || "").slice(0, 12);
-    html += '<div class="runline"><p class="muted" style="margin:0;">Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
+    html += '<div class="runline"><p class="muted">Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
       (rid ? '<button type="button" class="btn" id="copy-rid">Copy run ID</button><span id="copy-msg" class="muted" role="status"></span>' : '') + '</div>';
-    html += '<p class="muted">Each run is stored on a demo server the NeuroOS Interop team can see, but you cannot look up past runs yet. Your runs are linked to this browser only. Another browser or a cleared browser starts fresh. Do not enter private data.</p>';
+    html += '<p class="muted runnote">' + (rid ? 'This is the only code you need. An engineer receipt code is inside the technical answer. ' : '') + 'This run is saved on the demo server. You cannot look it up later yet.</p>';
     html += '<details><summary>Show the full technical answer (JSON)</summary>' +
       (rc ? '<p class="muted">Receipt code: <code>' + esc(rc) + '</code> (first 12 characters)</p>' : '') +
       '<p class="muted">The receipt code is a fingerprint (SHA-256, a standard checksum) of this result. A way to check it later is not built yet.</p>' +
@@ -284,6 +329,7 @@
       '<p class="muted">passed and verdict also count the 2 untested safety checks and the IEEE P2731 check as yes. They are not a real pass.</p>' +
       '<pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     resultEl.innerHTML = html;
+    hasResult = true;
     $("res-summary").textContent = head.replace(/&[a-z#0-9]+;\s*/g, "") + ". " + body;
     var cb = $("copy-rid");
     if (cb) cb.addEventListener("click", function () {
@@ -303,7 +349,8 @@
   }
 
   function showError(msg) {
-    resultEl.innerHTML = '<div class="verdict hold"><strong>Could not run the check</strong>' + esc(msg) + '</div><button type="button" class="btn" id="retry">Try again</button>';
+    hasResult = false;
+    resultEl.innerHTML = '<div class="verdict hold"><span class="chip chip-untested">Not run</span><strong>Could not run the check</strong>' + esc(msg) + '</div><button type="button" class="btn" id="retry">Try again</button>';
     $("res-summary").textContent = "Could not run the check. " + msg;
     $("retry").addEventListener("click", run);
     showResult();
@@ -313,6 +360,7 @@
     var v = validate();
     if (!v) { resultEl.innerHTML = '<div class="status">Some fields need fixing first. Look for &ldquo;Fix this&rdquo; under the form fields.</div>'; $("res-summary").textContent = ""; return; }
     var btn = $("run");
+    hasResult = false;
     btn.disabled = true; btn.textContent = "Checking...";
     resultEl.innerHTML = '<div class="status">Checking your numbers. This takes a second or two.</div>';
     $("res-summary").textContent = "Checking your numbers.";
@@ -328,7 +376,7 @@
       var r = await send();
       if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
       var d = await r.json().catch(function () { return null; });
-      if (r.status >= 400 && r.status < 500) { showError("The server did not accept these numbers (code " + r.status + "). Check the fields and run again."); return; }
+      if (r.status >= 400 && r.status < 500) { showError("Something about this run was refused (code " + r.status + "). Press Try again. If it fails again, reload the page."); return; }
       if (!r.ok || !d || !d.ok) { showError("The server had a problem (code " + r.status + "). Wait a moment and try again."); return; }
       render(d, v);
     } catch (e) {
@@ -338,7 +386,8 @@
     }
   }
 
-  function fill(name, jit, lat, os) { $("br").value = name; $("jit").value = jit; $("lat").value = lat; $("os").value = os; ["br","jit","lat","os"].forEach(function (i) { setErr(i, ""); }); $("run").focus(); }
+  function fill(name, jit, lat, os) { $("br").value = name; $("jit").value = jit; $("lat").value = lat; $("os").value = os; ["br","jit","lat","os"].forEach(function (i) { setErr(i, ""); }); markStale(); $("run").focus(); }
+  $("form").addEventListener("input", markStale);
   $("ex-pass").addEventListener("click", function () { fill("Example-Bridge-A", "0.35", "8.2", "4"); });
   $("ex-fail").addEventListener("click", function () { fill("Slow-Test-Bridge", "1.8", "22", "2"); });
   $("form").addEventListener("submit", function (e) { e.preventDefault(); run(); });

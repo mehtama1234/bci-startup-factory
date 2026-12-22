@@ -100,7 +100,7 @@ def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "Within screening limits (prototype)" if passed else "Hold: over a screening limit"
+    verdict = "Passed: readings are within the screening limits (prototype)" if passed else "Not passed: at least one check is over its limit"
     bench = res.get("bench_telemetry") or {}
     mri = res.get("mri_rf") or {}
     fatigue = res.get("lead_fatigue") or {}
@@ -122,7 +122,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         ("Wire tip warming in MRI (limit 2.0 C)", f"{lab.get('rf_tip_delta_t_c', '?')} C: {res_txt(not mri.get('passed', True))}"),
         ("Charger skin temperature (limit 41.0 C)", f"{link.get('skin_surface_temp_c', '?')} C: {res_txt(skin_bad)}"),
         ("Implant coil warming (limit 2.0 C)", f"{link.get('implant_coil_delta_t_c', '?')} C: {res_txt(coil_bad)}"),
-        (f"Wire wear over {mech.get('target_service_years', 10)} years (margin 2x)", f"margin {mech.get('fatigue_safety_factor', '?')}x: {res_txt(not fatigue.get('passed', True))}"),
+        (
+            f"Wire wear, {mech.get('target_service_years', 10)} years ("
+            + ("flex 0.35 %, margin 2x" if bench else "margin 2x") + ")",
+            f"margin {mech.get('fatigue_safety_factor', '?')}x: "
+            + res_txt(not fatigue.get("passed", True) or (bool(bench) and float(bench.get("peak_cyclic_strain_pct") or 0) > 0.35)),
+        ),
     ]
     findings: List[str] = []
     for v in (mri.get("violations") or []) + (fatigue.get("violations") or []) + (wireless.get("violations") or []):
@@ -133,10 +138,10 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
             f"skin {bench.get('peak_skin_surface_temp_c')} C, wire flex {bench.get('peak_cyclic_strain_pct')} %; flex limit 0.35 %)."
         )
     if not findings:
-        findings.append("No reading went over the screening limits used by this prototype.")
+        findings.append("No reading went over the screening limits picked for this prototype (source not checked here).")
         if bench:
-            findings.append("A column missing from a bench log counts as zero (or 37 C for skin), so its row was not really checked. Make sure all four columns were in the log.")
-    findings.append("Magnet pull, seal leaks, bend radius and charger speed use fixed example values, not your data.")
+            findings.append("A column missing or blank in a bench log counts as zero (or 37 C for skin), so its row was not really checked. Make sure all four columns were in the log.")
+    findings.append("Magnet pull, seal leaks, bend radius and charger speed are not checked. Example values that pass are filled in.")
     findings.append("Not cleared or approved by the FDA or anyone else. This is not a lab test.")
 
     pdf = build_branded_pdf(

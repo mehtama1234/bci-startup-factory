@@ -133,9 +133,10 @@ def _plain_checks(run_result: Dict[str, Any]) -> List[Tuple[str, str, bool, str]
     rows.append(("Stop time (pass: 100 ms or less)", kill_txt, kill_ok, "Bring the stop time down to 100 ms or less."))
     del_ok = not any(v.startswith("DATA_ERASURE") for v in viol)
     rows.append(("Deletion time (pass: 72 hours or less)", f"{dele} hours", del_ok, "Shorten the deletion promise to 72 hours or less."))
-    ex_ok = not any(str(v).startswith("UNDERFUNDED") for v in (exp.get("violations") or []))
     need = float(exp.get("required_escrow_usd") or 0)
     have = float(exp.get("escrow_reserve_usd") or 0)
+    # Compare the amounts directly, so a fund that is a little short never reads as a pass.
+    ex_ok = have >= need and not any(str(v).startswith("UNDERFUNDED") for v in (exp.get("violations") or []))
     rows.append((f"Removal fund (needed: ${need:,.0f})", f"${have:,.0f}", ex_ok, f"Add ${max(0.0, need - have):,.0f} to the removal fund."))
     return rows
 

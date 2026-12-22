@@ -43,7 +43,7 @@ def fit_path():
     for i in range(6):
         S.box(7.4, 3.2, z0 + i * .16, 1.2, 1.2, .12, key=9 + i * .01)
 
-    # F: the result and the report: a PDF and a ZIP pack with a check code
+    # F: the result and the report: a PDF report, and a ZIP pack with a check code
     S.sub("report")
     S.line((8.8, 2.1, z0 + .3), (11.6, 2.1, z0 + .3), "dash", key=10)
     S.shadow(11.6, .8, 3.0, 2.6, .7, .7)
@@ -61,7 +61,7 @@ def fit_path():
     S.callout((8.0, .6, z0 + .9), -120, 55, "C", "Wire wear", "fixed example number", side="below", phone=False)
     S.callout((8.0, 2.2, z0 + .7), 10, -80, "D", "MRI heating", "fixed example number", side="above", phone=False)
     S.callout((8.0, 3.8, z0 + .9), -20, 95, "E", "Six checklist items", "a fixed list, same every case", side="below")
-    S.callout((14.0, 2.4, z0 + .9), 60, -70, "F", "Result and report", "PDF and ZIP with a check code", side="above", phone=False)
+    S.callout((14.0, 2.4, z0 + .9), 60, -70, "F", "Result and report", "PDF report; ZIP with a check code", side="above", phone=False)
     S.callout((18.0, 2.1, z0 + 1.2), 50, 40, "G", "Several sites, patient model", "not built yet; a gap", state="notrun", side="right")
     return S
 

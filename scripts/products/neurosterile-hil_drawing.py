@@ -61,8 +61,8 @@ def desk_check():
     S.line((15.8, 2.3, z0 + .4), (17.4, 2.3, z0 + .4), "dash", key=7.9)
 
     S.callout((.4, 2.0, z0 + 2.4), -40, -20, "A", "Typed plan", "six entries", side="left")
-    S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Sterile and pack check", "six fixed limits", side="above")
-    S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Battery wear check", "three fixed limits", side="below")
+    S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Sterile and pack check", "six limits; five use our inputs", side="above")
+    S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Battery wear check", "three limits; two use our numbers", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass", state="focus", side="above")
     S.callout((14.7, 2.3, z0 + .7), 30, 60, "E", "Saved record", "with a fingerprint code", side="below")
     S.callout((18.6, 2.3, z0 + 1.0), 40, -40, "F", "Real lab tests", "not run here; a gap", state="notrun", side="right")

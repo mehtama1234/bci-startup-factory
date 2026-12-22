@@ -1,4 +1,4 @@
-"""Standalone Product #25: NeuroTMS Clinic (studio prototype) — rule checks for a TMS and home tDCS plan. Not a medical device."""
+"""Standalone Product #25: NeuroTMS Clinic (prototype by NeuroForge OS) — rule checks for a TMS and home tDCS plan. Not a medical device."""
 from __future__ import annotations
 
 import os

@@ -9,8 +9,8 @@
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control: #8f7d69; --ink: #2b2622; --muted: #5a5047;
       --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --on-espresso: #f3ede2;
-      --serif: "Source Serif 4", Georgia, serif;
-      --sans: "IBM Plex Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+      --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
       --mono: ui-monospace, "JetBrains Mono", monospace;
     }
     * { box-sizing: border-box; }
@@ -29,7 +29,9 @@
     header.hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
     h1 { font-family: var(--serif); font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
     .lede { font-size: 18px; margin: 0 0 10px; max-width: 760px; }
-    .proto { display: inline-block; background: var(--sand); border: 1.5px dashed var(--control); border-radius: 6px; padding: 8px 12px; font-size: 15px; max-width: 760px; }
+    .proto { position: relative; display: block; background: var(--paper); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 12px 4px 12px 0; font-size: 15px; max-width: 760px; margin: 14px 0 0; }
+    .proto-tag { display: table; margin: 0 0 6px; padding: 2px 9px; background: var(--espresso); color: var(--on-espresso); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     h2 { font-family: var(--serif); font-size: 24px; margin: 0 0 6px; }
     h3 { font-size: 17px; margin: 0 0 6px; }
     .muted { color: var(--muted); }
@@ -38,7 +40,7 @@
     .half-note { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--ink); background: rgba(58,46,38,.05); }
     .caution { margin-top: 4px; font-size: 15px; border-left: 3px solid var(--ink); padding-left: 8px; }
     h3.sub { font-size: 16px; margin: 14px 0 0; padding-top: 6px; }
-    .summary-line { margin: 4px 0 0; }
+    .receipt > .copy-note { display: block; margin-top: 6px; }
     #res-h:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -52,6 +54,7 @@
     .field { margin-bottom: 12px; }
     label { display: block; font-weight: 600; font-size: 15px; }
     .hint { display: block; color: var(--muted); font-size: 14px; margin: 2px 0 4px; }
+    .hint strong { color: var(--ink); font-weight: 600; }
     .inrow { display: flex; align-items: center; gap: 8px; }
     .unit { font-size: 15px; color: var(--muted); min-width: 3.5em; }
     input[type="text"], input[type="number"] { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 16px; font-family: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--control); border-radius: 4px; }
@@ -67,18 +70,37 @@
     .btn-primary:hover { background: var(--rust-dark); }
     .btn[disabled] { opacity: 0.6; cursor: wait; }
 
-    .status { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 14px; }
-    .verdict { border: 2px solid var(--ink); background: #fff; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
-    .verdict.is-block { border: 4px double var(--ink); }
-    .verdict p { margin: 4px 0 0; }
-    .verdict strong { font-size: 18px; }
+    .status { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--control); border-radius: 0 6px 6px 0; padding: 12px 14px; }
+    .status::before { content: ""; flex: 0 0 10px; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; border: 2px solid var(--control); }
+    .status.is-busy::before { background: var(--control); animation: pulse 1.1s ease-in-out infinite; }
+    .status.is-problem { border-left-color: var(--rust); }
+    .status.is-problem::before { border-color: var(--rust); background: var(--rust); }
+    .status > div { min-width: 0; }
+    @keyframes pulse { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .status.is-busy::before { animation: none; } }
+    .verdict { position: relative; background: #fff; border: 1px solid var(--line); border-left: 8px solid var(--ink); border-radius: 0 6px 6px 0; padding: 14px 16px 14px 18px; margin: 12px 0; }
+    .verdict.is-block { border-left-color: var(--rust); background: #fbf3ee; }
+    .verdict.is-caution { border-left: 8px double var(--ink); background: var(--sand); }
+    .verdict-head { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--serif); font-size: 22px; line-height: 1.25; font-weight: 700; }
+    .verdict.is-block .verdict-head { color: var(--rust-dark); }
+    .v-icon { flex: 0 0 32px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-family: var(--sans); font-size: 18px; font-weight: 800; background: var(--ink); color: var(--paper); }
+    .verdict.is-pass .v-icon { font-size: 14px; letter-spacing: -.02em; }
+    .verdict.is-block .v-icon { background: var(--rust); border-radius: 4px; }
+    .verdict.is-caution .v-icon { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+    .verdict ul { list-style: none; margin: 10px 0 0; padding: 0; }
+    .verdict li { margin: 4px 0 0; padding-left: 14px; border-left: 2px solid var(--line); }
+    .verdict .v-next { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
     ul.rules { list-style: none; margin: 0 0 12px; padding: 0; }
-    ul.rules li { border-bottom: 1px solid var(--line); padding: 10px 0; }
-    .mark { display: inline-block; min-width: 7.5em; font-weight: 700; }
-    .mark.over { text-decoration: underline; text-decoration-thickness: 2px; }
+    ul.rules li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .mark { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px 4px 0; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); }
+    .mark.over { background: var(--rust); border-color: var(--rust); color: #fff; border-radius: 4px; }
+    .mark.untested { border-style: dashed; border-color: var(--control); background: var(--sand); color: var(--ink); font-weight: 600; }
     .rule-meta { font-size: 14px; color: var(--muted); }
     .next { margin-top: 4px; font-size: 15px; }
-    .receipt { font-size: 14px; word-break: break-all; }
+    .receipt { font-size: 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+    .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; }
+    .code-row code { font-family: var(--mono); font-size: 15px; background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; }
+    .copy-note { font-size: 14px; color: var(--muted); }
     details { margin-top: 10px; }
     summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
     pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: var(--mono); font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
@@ -90,9 +112,11 @@
     .plan { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
     .price { font-size: 22px; font-weight: 700; margin: 2px 0; }
     .plan ul { padding-left: 20px; margin: 8px 0; }
-    .notbuilt { display: inline-block; border: 1.5px dashed var(--control); background: var(--sand); padding: 8px 12px; border-radius: 4px; font-size: 15px; }
+    .notbuilt { display: inline-block; padding: 8px 12px; font-size: 15px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--paper) 0 8px, var(--sand) 8px 10px); }
+    .nb-tag { display: inline-block; margin-right: 8px; padding: 0 7px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1px solid var(--control); border-radius: 3px; }
     section { margin-top: 26px; }
-    .boundary { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 14px 16px; }
+    .nb-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    .boundary { background: var(--paper); border: 1px solid var(--line); border-top: 4px double var(--ink); border-radius: 0 0 6px 6px; padding: 18px 20px; }
     .boundary ul { margin: 6px 0 0; padding-left: 20px; }
   </style>
 </head>
@@ -104,8 +128,9 @@
     <header class="hero">
       <h1>Check an AR speech headset and VR rehab setup against simple rules</h1>
       <p class="lede">For teams building brain-signal speech boards in AR glasses, and clinics planning VR rehab. Enter a few numbers and see which rules pass.</p>
+      <p class="lede-small">A brain-signal speech board lets someone spell by looking at blinking letters while a cap reads their brain signal. If you only run a VR rehab clinic, you can skip that half.</p>
       <p class="lede-small">AR = see-through smart glasses. VR = a headset that fills your view. FES = small electric pulses that move muscles.</p>
-      <p class="proto"><strong>Prototype.</strong> This is an early, untested idea. The rules are rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a href="#pilot">Who this is for and how to give feedback</a>.</p>
+      <p class="proto"><span class="proto-tag">Prototype</span>This is an early, untested idea. The rules are rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a href="#pilot">Who this is for and how to give feedback</a>.</p>
     </header>
 
     <div class="layout">
@@ -131,14 +156,14 @@
             <legend>AR speech board (talking by looking at letters)</legend>
             <div class="field">
               <label for="hz">Flicker rate of the on-screen letters</label>
-              <span class="hint" id="hz-hint">Letters blink at a set rate, and the brain signal follows it. Rates of 14 to 26 Hz (blinks per second) can trigger seizures in some people. This screen cannot test flicker safety yet, so avoid 14 to 26 Hz whatever the result says. Allowed: 1 to 100.</span>
+              <span class="hint" id="hz-hint"><strong>Avoid 14 to 26 Hz: it may trigger seizures in some people.</strong> This screen cannot test flicker safety, so avoid that range whatever the result says. Hz means blinks per second. This is a rough rule of thumb; source not checked here. Allowed: 1 to 100.</span>
               <div class="inrow"><input id="hz" type="number" inputmode="decimal" step="0.5" min="1" max="100" value="34" aria-describedby="hz-hint hz-err" /><span class="unit">Hz</span></div>
               <span class="where">Where do I find this number? In the speech board software settings, often called "stimulus frequency" or "SSVEP frequency".</span>
               <p class="err" id="hz-err" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="wpm">Typing speed</label>
-              <span class="hint" id="wpm-hint">How fast a user can spell with the board. The rule wants at least 12. Allowed: 0 to 60.</span>
+              <span class="hint" id="wpm-hint">How fast a user can spell with the board. The rule wants at least 12, a rough rule of thumb (source not checked here). Allowed: 0 to 60.</span>
               <div class="inrow"><input id="wpm" type="number" inputmode="decimal" step="1" min="0" max="60" value="24" aria-describedby="wpm-hint wpm-err" /><span class="unit">words per minute</span></div>
               <span class="where">Where do I find this number? Time a user spelling a short sentence, or check the maker's test report.</span>
               <p class="err" id="wpm-err" aria-live="polite"></p>
@@ -149,7 +174,7 @@
             <legend>VR rehab clinic</legend>
             <div class="field">
               <label for="vr">VR screen delay</label>
-              <span class="hint" id="vr-hint">Time from a head turn to the picture moving. Measured in ms (thousandths of a second). Over 20 ms can make people feel sick. Allowed: 1 to 100.</span>
+              <span class="hint" id="vr-hint">Time from a head turn to the picture moving. Measured in ms (thousandths of a second). Over 20 ms may make people feel sick. This is a rough rule of thumb; source not checked here. Allowed: 1 to 100.</span>
               <div class="inrow"><input id="vr" type="number" inputmode="decimal" step="0.5" min="1" max="100" value="14.5" aria-describedby="vr-hint vr-err" /><span class="unit">ms</span></div>
               <span class="where">Where do I find this number? On the headset spec sheet, listed as "motion-to-photon latency".</span>
               <p class="err" id="vr-err" aria-live="polite"></p>
@@ -173,9 +198,9 @@
 
       <section class="card" aria-labelledby="res-h" style="margin-top:0">
         <h2 id="res-h" tabindex="-1">Your result</h2>
-        <p class="summary-line" id="summary" aria-live="polite" role="status"></p>
+        <p class="sr-only" id="summary" aria-live="polite" role="status"></p>
         <div id="result">
-          <p class="status" id="status">No result yet. Press <strong>Run the check</strong> to see one. </p>
+          <div class="status" id="status"><div>No result yet. Press <strong>Run the check</strong> to see one.</div></div>
         </div>
       </section>
     </div>
@@ -183,14 +208,15 @@
     <section aria-labelledby="fixed-h">
       <h2 id="fixed-h">Values this screen keeps fixed</h2>
       <p class="muted">The check also uses these example values. You cannot change them here yet. They are guesses, not measured.</p>
+      <p class="muted">The payment, build cost and profit margin rows only matter to teams building the speech device. Clinic staff can ignore them.</p>
       <table>
         <thead><tr><th scope="col">Value</th><th scope="col">Example used</th><th scope="col">Rule</th></tr></thead>
         <tbody>
-          <tr><td>Flicker depth (how strongly letters blink)</td><td>22%</td><td>Flicker only fails above 30% depth. So at 22%, the rule cannot fail here. A rate of 14 to 26 Hz is marked as a risky rate instead.</td></tr>
-          <tr><td>Eye-tracking plus brain-signal delay</td><td>85 ms</td><td>Must be 120 ms or less</td></tr>
-          <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td rowspan="2">Device profit margin must be 60% or more</td></tr>
+          <tr><td>Flicker depth (how strongly letters blink)</td><td>22%</td><td>This screen does not check flicker safety. At the fixed 22% depth the check always shows a pass, so ignore that pass and avoid 14 to 26 Hz.</td></tr>
+          <tr><td>Eye-tracking plus brain-signal delay</td><td>85 ms</td><td>Must be 120 ms or less (rough rule of thumb; source not checked here)</td></tr>
+          <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td rowspan="2">Device profit margin must be 60% or more (our own rough target)</td></tr>
           <tr><td>Cost to build one device</td><td>$1,950</td></tr>
-          <tr><td>Noise cleaned from brain signal during muscle stimulation (FES)</td><td>26 dB (dB = how much noise is removed; higher is better)</td><td>Must be 18 dB or more</td></tr>
+          <tr><td>Noise cleaned from brain signal during muscle stimulation (FES)</td><td>26 dB (dB = how much noise is removed; higher is better)</td><td>Must be 18 dB or more (rough rule of thumb; source not checked here)</td></tr>
         </tbody>
       </table>
     </section>
@@ -210,7 +236,7 @@
           <ul><li>Up to 40 users</li><li>Several clinics in one account: not built yet</li><li>Billing exports: not built yet</li></ul>
         </div>
       </div>
-      <p class="notbuilt" style="margin-top:12px">Checkout: not built yet.</p>
+      <p class="notbuilt" style="margin-top:12px"><span class="nb-tag">Not built yet</span>Checkout.</p>
     </section>
 
     <section aria-labelledby="pilot-h" id="pilot">
@@ -220,13 +246,13 @@
       <h3>What a pilot involves</h3>
       <p>You try the check with your own numbers and tell us what was unclear. It takes about ten minutes (our estimate). No patient data is needed. Please do not enter patient names.</p>
       <h3>How to give feedback</h3>
-      <p class="notbuilt">"Tell us what confused you" form: not built yet. For now, tell the person who invited you to the pilot.</p>
+      <p class="notbuilt"><span class="nb-tag">Not built yet</span>A "Tell us what confused you" form. For now, tell the person who invited you to the pilot.</p>
       <h3>Your saved results</h3>
       <p>Each check is saved with a result code. Results from everyone on this demo are stored together in one shared demo account.</p>
       <p>We save the device name, the four numbers you enter and the result. This page does not show them to other pilot users. The demo team can see them, and so can anyone with technical access to the demo account. So do not enter anything private.</p>
-      <ul>
-        <li>Your past checks: not built yet.</li>
-        <li>Delete my results: not built yet.</li>
+      <ul class="nb-list">
+        <li class="notbuilt"><span class="nb-tag">Not built yet</span>Your past checks.</li>
+        <li class="notbuilt"><span class="nb-tag">Not built yet</span>Delete my results.</li>
       </ul>
     </section>
 
@@ -240,7 +266,7 @@
         </ul>
       </div>
     </section>
-  <p class="muted" style="font-size:14px">Writing rules for this page: Truth-in-Evidence Charter.</p>
+  <p class="muted" style="font-size:14px">This page follows our Truth-in-Evidence Charter. It is our own writing rule: we only claim what we have checked, and we mark guesses as guesses.</p>
 </main>
 
   <script>
@@ -284,10 +310,10 @@
     }
 
     function say(t) { $("summary").textContent = t; }
-    function showStatus(html) { say(""); $("result").innerHTML = '<div class="status">' + html + "</div>"; }
+    function showStatus(html, kind) { say(""); $("result").innerHTML = '<div class="status' + (kind ? " is-" + kind : "") + '"><div>' + html + "</div></div>"; }
     function showError(msg) {
       say("The check did not run.");
-      $("result").innerHTML = '<div class="status"><p style="margin:0 0 8px"><strong>The check did not run.</strong> ' + esc(msg) + '</p><p style="margin:0 0 8px">If it keeps happening, tell the person who invited you to the pilot. See <a href="#pilot">For pilot users</a>.</p><button type="button" class="btn" id="retry">Try again</button></div>';
+      $("result").innerHTML = '<div class="status is-problem"><div><p style="margin:0 0 8px"><strong>The check did not run.</strong> ' + esc(msg) + '</p><p style="margin:0 0 8px">If it keeps happening, tell the person who invited you to the pilot. See <a href="#pilot">For pilot users</a>.</p><button type="button" class="btn" id="retry">Try again</button></div></div>';
       $("retry").addEventListener("click", run);
     }
 
@@ -299,13 +325,43 @@
       tok = j.token;
     }
 
-    function ruleRow(title, value, limit, failMsgs, caution) {
+    function ruleRow(title, value, limit, failMsgs) {
       var failed = failMsgs.length > 0, info = failed ? CODES[failMsgs[0].code] : null;
-      var mark = failed ? "&#10007; Over limit" : caution ? "! Risky rate (not tested here)" : title === "Flicker rate" ? "&#10003; Outside the 14 to 26 Hz range (not tested for safety)" : "&#10003; Within limit";
-      return '<li><span class="mark ' + (failed || caution ? "over" : "") + '">' + mark + "</span> <strong>" + esc(title) + "</strong>" +
-        '<div class="rule-meta">Your value: ' + esc(value) + ". Limit: " + esc(limit) + ".</div>" +
-        (failed ? '<div class="next">' + esc(info.plain) + " <strong>Next:</strong> " + esc(info.next) + "</div>" : "") +
-        (!failed && caution ? '<div class="caution"><strong>Careful:</strong> ' + esc(caution) + "</div>" : "") + "</li>";
+      var mark = failed ? '<span class="mark over"><span aria-hidden="true">&#10007;</span> Over limit</span>' : '<span class="mark"><span aria-hidden="true">&#10003;</span> Within limit</span>';
+      return "<li>" + mark + "<strong>" + esc(title) + "</strong>" +
+        '<div class="rule-meta">Your value: ' + esc(value) + ". Limit: " + esc(limit) + " (rough rule of thumb; source not checked here).</div>" +
+        (failed ? '<div class="next">' + esc(info.plain) + " <strong>Next:</strong> " + esc(info.next) + "</div>" : "") + "</li>";
+    }
+
+    function flickerRow(xr, risky) {
+      var note = risky
+        ? "Your rate is inside the 14 to 26 Hz range. Rates there may trigger seizures in some people (rough rule of thumb; source not checked here). Move it below 14 or above 26."
+        : "Your rate is outside 14 to 26 Hz. That does not make it safe. This screen cannot test flicker safety.";
+      return '<li><span class="mark untested">Not tested</span><strong>Flicker rate</strong>' +
+        '<div class="rule-meta">Your value: ' + esc(xr.ssvep_flicker_hz) + " Hz at a fixed " + esc(xr.flicker_modulation_pct) + "% depth. This screen does not check flicker safety. At that fixed depth the check always passes, so ignore that pass.</div>" +
+        '<div class="' + (risky ? "caution" : "next") + '">' + (risky ? "<strong>Careful:</strong> " : "") + esc(note) + "</div></li>";
+    }
+
+    function shortCode(c) { return c.length > 12 ? c.slice(0, 12) : c; }
+
+    function copyCode(full, btn) {
+      var note = $("copy-note");
+      function done(ok) {
+        if (ok) { note.textContent = "Copied the full code."; return; }
+        var c = document.querySelector(".code-row code");
+        c.textContent = full; c.style.wordBreak = "break-all";
+        var range = document.createRange(); range.selectNodeContents(c);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        note.textContent = "Could not copy automatically. The full code is now shown and selected, so copy it by hand.";
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(full).then(function () { done(true); }, function () { done(false); });
+      } else {
+        var t = document.createElement("textarea"); t.value = full; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(t); done(ok);
+      }
     }
 
     function render(d) {
@@ -314,28 +370,33 @@
       function by(code) { return all.filter(function (x) { return x.code === code; }); }
       var FIXED = ["XR_FUSION_LATENCY_HIGH", "DMEPOS_MARGIN_THIN", "FES_EEG_CONTAMINATION"];
       var nFixed = all.filter(function (x) { return FIXED.indexOf(x.code) >= 0; }).length;
-      var n = all.length - nFixed;
       var hzv = Number(xr.ssvep_flicker_hz), risky = hzv >= 14 && hzv <= 26;
-      var flickerNote = risky ? "This rate is in the 14 to 26 Hz seizure-risk range. This screen cannot test flicker safety, so do not treat it as safe." : "";
-      var nAr = by("IEEE_1789_PHOTOSENSITIVE_RISK").length + by("AAC_THROUGHPUT_LOW").length;
+      var nAr = by("AAC_THROUGHPUT_LOW").length;
       var nVr = by("VR_CYBERSICKNESS_RISK").length + by("CLINIC_ROI_BOTTLENECK").length;
-      var halves = "AR speech board: " + nAr + " over. VR rehab clinic: " + nVr + " over.";
-      var fixedLine = nFixed === 0 ? "The 3 fixed example rules also pass." : nFixed + " of the 3 fixed example rules " + (nFixed === 1 ? "is" : "are") + " over the limit.";
-      var summary, head;
-      if (n === 0 && nFixed === 0) {
-        if (risky) {
-          summary = "Check your flicker rate (AR speech board): it is in the 14 to 26 Hz seizure-risk range. The other rules you can change pass. " + fixedLine;
-          head = '<div class="verdict"><strong>' + esc(summary) + '</strong><p>See the flicker note below. Next: test with real users, because these are only rough limits.</p></div>';
-        } else {
-          summary = "Done: all 4 rules you can change pass. " + fixedLine;
-          head = '<div class="verdict"><strong>&#10003; ' + esc(summary) + '</strong><p>Next: test with real users, because these are only rough limits.</p></div>';
-        }
+      var nTest = nAr + nVr;
+      var fixedLine = nFixed === 0 ? "The 3 example rules we filled in pass." : nFixed + " of the 3 example rules we filled in " + (nFixed === 1 ? "is" : "are") + " over the limit.";
+      var flickLine = risky ? "Flicker rate: not tested here, and your rate is in the 14 to 26 Hz risk range." : "Flicker rate: not tested here, so do not treat it as safe.";
+      var kind, icon, headline, lines, next;
+      if (nTest > 0 || nFixed > 0) {
+        kind = "is-block"; icon = "&#10007;";
+        headline = nTest > 0 ? "Not ready: " + nTest + " of 3 rules over the limit" : "Not ready: " + nFixed + " example " + (nFixed === 1 ? "rule" : "rules") + " over the limit";
+        lines = ["AR speech board: " + nAr + " over. VR rehab clinic: " + nVr + " over.", flickLine, fixedLine];
+        next = "Each failing rule below says what to change. Edit the numbers and run again.";
+      } else if (risky) {
+        kind = "is-caution"; icon = "!";
+        headline = "Check your flicker rate first";
+        lines = ["All 3 rules this screen can test pass.", flickLine, fixedLine];
+        next = "Next: change the flicker rate, then test with real users. These are only rough limits.";
       } else {
-        summary = "Not ready: " + n + " of the 4 rules you can change " + (n === 1 ? "is" : "are") + " over the limit. " + halves + " " + (risky ? "Your flicker rate is also in the seizure-risk range. " : "") + fixedLine;
-        head = '<div class="verdict is-block"><strong>' + esc(summary) + '</strong><p>Each failing rule below says what to change. Edit the numbers and run again.</p></div>';
+        kind = "is-pass"; icon = "3/3";
+        headline = "All 3 testable rules pass";
+        lines = ["Typing speed, VR screen delay and patients per therapist are within the limits.", flickLine, fixedLine];
+        next = "Next: test with real users, because these are only rough limits.";
       }
+      var summary = headline + ". " + lines.join(" ");
+      var head = '<div class="verdict ' + kind + '"><p class="verdict-head"><span class="v-icon" aria-hidden="true">' + icon + "</span>" + esc(headline) + "</p><ul>" +
+        lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + '</ul><p class="v-next">' + esc(next) + "</p></div>";
       var rows = [
-        ruleRow("Flicker rate", xr.ssvep_flicker_hz + " Hz at " + xr.flicker_modulation_pct + "% depth (depth is fixed)", "avoid 14 to 26 Hz (this screen cannot fail it, because depth is fixed at 22%)", by("IEEE_1789_PHOTOSENSITIVE_RISK"), flickerNote),
         ruleRow("Typing speed", xr.typing_speed_wpm + " words per minute", "12 or more", by("AAC_THROUGHPUT_LOW")),
         ruleRow("VR screen delay", vr.vr_motion_to_photon_ms + " ms", "20 ms or less", by("VR_CYBERSICKNESS_RISK")),
         ruleRow("Patients per therapist", vr.patients_per_therapist, "2 or more", by("CLINIC_ROI_BOTTLENECK"))
@@ -345,10 +406,16 @@
         ruleRow("Device profit margin", xr.dme_gross_margin_pct + "% (from guessed cost and payment)", "60% or more", by("DMEPOS_MARGIN_THIN")),
         ruleRow("Signal cleaning", vr.fes_artifact_rejection_db + " dB (how much noise is removed; higher is better)", "18 dB or more", by("FES_EEG_CONTAMINATION"))
       ].join("");
-        $("result").innerHTML = head + '<h3 class="sub">Rules you can change</h3><ul class="rules">' + rows + "</ul>" +
-        '<h3 class="sub">Fixed example values (you did not enter these)</h3><ul class="rules">' + fixedRows + "</ul>" +
-        '<p class="receipt"><strong>Saved to the shared demo account.</strong> Results from everyone on this demo are stored together. We saved the device name, your four numbers and the result. The demo team can see them, but this page does not show them to other pilot users. Viewing or deleting past checks is not built yet. Result code: <code>' + esc(d.receipt_sha256 || "not returned") + "</code>. Copy this if you want to mention this check when you give feedback.</p>" +
+      var code = String(d.receipt_sha256 || "");
+      var codeHtml = code
+        ? '<span class="code-row"><span>Result code: <code title="Full code: ' + esc(code) + '">' + esc(shortCode(code)) + '</code></span><button type="button" class="btn" id="copy-code">Copy full code</button><span class="copy-note" id="copy-note" aria-live="polite"></span></span><span class="copy-note">Mention this code when you give feedback about this check.</span>'
+        : "Result code: not returned.";
+      $("result").innerHTML = head + '<h3 class="sub">Rules that use your numbers (3)</h3><ul class="rules">' + rows + "</ul>" +
+        '<h3 class="sub">Not tested here: flicker rate</h3><ul class="rules">' + flickerRow(xr, risky) + "</ul>" +
+        '<h3 class="sub">Example values we filled in (you cannot change these yet)</h3><p class="rule-meta">The profit margin row only matters to teams building the speech device. Clinic staff can ignore it.</p><ul class="rules">' + fixedRows + "</ul>" +
+        '<div class="receipt"><p style="margin:0"><strong>Saved to the shared demo account.</strong> Results from everyone on this demo are stored together. We saved the device name, your four numbers and the result. The demo team can see them, but this page does not show them to other pilot users. Viewing or deleting past checks is not built yet.</p>' + codeHtml + "</div>" +
         '<details><summary>Technical data for developers</summary><p class="rule-meta">Code names in this data, such as IEEE_1789, do not mean the product meets IEEE 1789 or any other standard.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+      if (code) $("copy-code").addEventListener("click", function () { copyCode(code, this); });
       say(summary);
       $("res-h").focus();
       $("res-h").scrollIntoView({ block: "start" });
@@ -356,9 +423,9 @@
 
     async function run(ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
-      if (!validate()) { showStatus("<p style=\"margin:0\">Some numbers need fixing first. Look for the messages marked <strong>Fix</strong> in the form.</p>"); return; }
+      if (!validate()) { showStatus("<p style=\"margin:0\">Some numbers need fixing first. Look for the messages marked <strong>Fix</strong> in the form.</p>", "problem"); return; }
       var btn = $("run"); btn.disabled = true; btn.textContent = "Checking...";
-      showStatus('<p style="margin:0">Checking your numbers...</p>');
+      showStatus('<p style="margin:0">Checking your numbers...</p>', "busy");
       try {
         if (!tok) await getToken();
         var body = JSON.stringify({

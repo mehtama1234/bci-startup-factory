@@ -18,8 +18,8 @@ A soft cap that shines timed pulses of weak light through the head. The aim is t
 brain blood oxygen at the bedside, without surgery.
 
 The method is time-domain functional near-infrared spectroscopy (TD-fNIRS). In plain words: it times each pulse of
-near-infrared light, the kind just past red that the eye cannot see. Light that comes back late has travelled deeper,
-so it is more likely to carry news from the brain than from the scalp.
+near-infrared light, the kind just past red that the eye cannot see. Light that comes back late is more likely to have travelled deeper.
+So it is more likely to carry news from the brain than from the scalp.
 
 ## 2. Who it is for, and the problem
 
@@ -31,14 +31,16 @@ when something is wrong.
 **Buyers.** Neuro intensive care directors and hospital value analysis committees. A value analysis committee is the
 hospital group that decides which products the hospital buys.
 
-**The problem.** These patients can suffer silent drops in brain blood flow. Our data says some of today's options need a hole
+**The problem.** Our notes say these patients can suffer silent drops in brain blood flow, and that such drops can add to
+brain damage. We have not checked this yet.
+Our data says some of today's options need a hole
 drilled in the skull for a probe, or a trip to a scanner. Moving an unstable patient to a scanner carries its own risk.
 Brain oxygen monitors that use light already exist, and our notes name them as the nearest kind of device (section 6).
 No single device has been chosen or checked.
 Whether this cap would do better than them is not known yet.
 
 **Why it is hard.** Near-infrared light scatters heavily in hair and bone. To separate brain blood flow from scalp blood
-flow, the system must time light in picoseconds. A picosecond is a millionth of a millionth of a second.
+flow, our approach is to time light in picoseconds. A picosecond is a millionth of a millionth of a second.
 
 ## 3. The product
 
@@ -64,7 +66,7 @@ then watches the trend during the stay. The cap is thrown away when the stay end
 ## 4. Product UX: screens and steps for each user
 
 Everything in this section is our design proposal. No screen has been built. No nurse, doctor or family has tried it.
-Numbers marked "placeholder" are choices for the first paper prototype. The real values are not known yet.
+Numbers marked "placeholder" are stand-in numbers for the first paper prototype, until they are tested. The real values are not known yet.
 
 ### 4.0 Who uses it, and where
 
@@ -259,7 +261,7 @@ How the monitor links to patient records is not known yet.
 | Used cap | "This cap belongs to another patient or a finished stay. Fit a new cap." | Light will not start |
 | Patient record link down | "Patient record link is down. Readings stay on this monitor for now." | Watching carries on; saving to the record waits |
 | Self-test failed | "Self-test failed. Do not use this monitor. Call technical staff." | Monitor locks; use usual checks |
-| Power loss | Our design proposal: "Power was lost at 03:12. Readings from before this time may be missing." | Keeping readings through power loss is a requirement for the hardware team. Whether it can be met is not known yet |
+| Power loss | Our design proposal: "Power was lost from 03:12 to 03:40. No readings exist for that time." Action: press "Restart the light" | Light stays off until restarted. "Restart the light" leads to the Contact check, then the Light safety check, on the same cap. The starting level stays the same. Keeping readings taken before the power loss is a requirement for the hardware team. Whether it can be met is not known yet |
 
 The drop wording is a draft. What counts as a drop, and how large, is not known yet.
 
@@ -311,7 +313,7 @@ away from the patient's head, not at their ear.
 | Alert words lead staff to check the patient first | Scenario cards with 5 nurses: "The screen says this. What do you do?" |
 | The Shift check works as a nurse-to-nurse handover | Sit in on 3 real shift changes and compare with the paper Shift check |
 | Gloved hands can hit every button | Gloved taps on the tablet prototype; count missed taps |
-| The monitor needs physical buttons, such as "Next", "Back" and "Silence" | Ask the same 5 nurses during the gloved-tap test which keys they reach for |
+| The monitor needs physical buttons, such as "Next" and "Back" | Ask the same 5 nurses during the gloved-tap test which keys they reach for |
 | Families understand the bedside card | Teach-back with 5 lay readers: they read it, then explain it in their own words |
 | Doctors want a Ward view at the central desk | 5 short interviews with neuro intensive care doctors |
 | Buyers want a usage report before outcome data | Add it to the ten buyer interviews already planned (section 8) |
@@ -374,13 +376,22 @@ this as the main barrier to getting paid.
 - A real company, Kernel, sells timed-light headsets for research, not for diagnosis. **Public record.**
 - A real company, Ceribell, makes a quick intensive care brainwave (EEG) system. It is allowed for sale by the US
   regulator (FDA) through several 510(k) clearances: K241589, K251936 and K261101 in the FDA's public 510(k) database
-  (https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241589).
+  (https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K241589,
+  https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K251936 and
+  https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261101).
   **Public record.**
 - Ceribell's multi-centre intensive care study, NCT03534258 on the public US list of tests in people, is marked
   completed. It tests a brainwave device, not a light cap, and is not our study. **Public record.**
 - Our data links three research items, one paper and two conference sessions, and all are lab work only. **Public
-  record.**
+  record.** They are listed in our file docs/atlas_data/literature.json:
+  - "EEG Conformer: Convolutional Transformer for EEG Decoding and Visualization", IEEE TNSRE, 2023
+    (https://doi.org/10.1109/TNSRE.2022.3230250). A brainwave method, not a light cap.
+  - Society for Neuroscience, Neuroscience 2025, neuroengineering track (https://www.sfn.org/meetings/neuroscience-2025).
+  - Cognitive Neuroscience Society 2025 symposium on decoding thought states (https://www.cogneurosociety.org).
+    Same light method, different use.
 - One 2019 lab paper on imaging deep inside the body with sound could one day compete. **Public record.**
+  It is "Ultrasound imaging of gene expression in mammalian cells", Science, 2019
+  (https://doi.org/10.1126/science.aax4804), as listed in docs/atlas_data/literature.json.
 
 **Not known yet:**
 
@@ -398,7 +409,7 @@ this as the main barrier to getting paid.
 - Bedside monitor: $35,000 each. **Teaching picture.**
 - Single-use cap: $220 per intensive care stay. **Teaching picture.**
 - Possible hospital saving: $6,000 to $12,000 per monitored patient. **Teaching picture.**
-- Money to first sale: about $14 million. **Teaching picture.**
+- Money to first sale: about $14 million. An example for teaching, not a budget or a forecast. **Teaching picture.**
 - Time to first sale: about 22 months. **Teaching picture.**
 - Single-use cap supply time: about 10 weeks. **Teaching picture.**
 
@@ -406,7 +417,9 @@ this as the main barrier to getting paid.
 
 - Ceribell's extra Medicare payment for new technology is up to $2,171 per case, from 1 October 2026. Source: the
   Medicare agency's (CMS, Centers for Medicare & Medicaid Services) public page on new technology add-on payments for
-  hospital stays. **Public record.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
+  hospital stays
+  (https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/new-medical-services-and-new-technologies),
+  as listed in docs/atlas_data/regulatory_reimbursement.json. **Public record.** We have not applied for this payment. Whether OptiNeuro ICU could ever qualify is not known yet.
 
 ## 8. Top risks, and a cheap first test for each
 

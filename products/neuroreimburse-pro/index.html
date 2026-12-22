@@ -40,7 +40,7 @@
     h3 { font-size: 17px; margin: 14px 0 6px; }
     .lead { font-size: 18px; max-width: 720px; margin: 0 0 6px; }
     .sub { color: var(--muted); max-width: 720px; margin: 0 0 18px; }
-    ol.steps-intro { font-family: system-ui, sans-serif; font-size: 15px; margin: 0 0 20px; padding-left: 22px; }
+    .steps-intro { font-family: system-ui, sans-serif; font-size: 15px; margin: 0 0 20px; }
 
     .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
     .step-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin-right: 8px; vertical-align: 2px; }
@@ -80,6 +80,7 @@
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
     details { margin-top: 12px; }
     summary { cursor: pointer; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
+    .dev-panel { margin-top: 24px; }
     pre { background: var(--code-bg); color: var(--code-ink); padding: 12px; border-radius: 6px; overflow: auto; font-size: 14px; max-height: 360px; white-space: pre-wrap; word-break: break-word; }
     code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
     .notice { border: 1.5px dashed var(--control-border); background: var(--sand); padding: 12px 16px; border-radius: 6px; font-size: 15px; }
@@ -103,20 +104,15 @@
 <main class="wrap" id="top">
   <span class="tag">Prototype · not for real billing decisions</span>
   <h1>Check a batch of insurance claims for a brain-device procedure</h1>
-  <p class="lead">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid.</p>
+  <p class="lead">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the hospital keeps enough money after buying the device (using the numbers under Advanced).</p>
   <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early prototype made by NeuroForge OS. It is not medical coding advice.</p>
 
-  <ol class="steps-intro">
-    <li>Add your claims (an example is already filled in).</li>
-    <li>Press <strong>Check claims</strong>.</li>
-    <li>Read the plain-English result and what to do next.</li>
-    <li>Download a PDF or ZIP report if you need one.</li>
-  </ol>
+  <p class="steps-intro">Four short steps below. An example is already filled in, so you can press Check claims straight away.</p>
 
   <section class="card" id="main" aria-labelledby="s1">
     <h2 id="s1"><span class="step-num" aria-hidden="true">1</span>Add your claims</h2>
     <p class="hint">One claim per row, as CSV (comma-separated values, like a spreadsheet saved as text). The first row must name the columns.</p>
-    <p class="notice" id="phiWarn"><strong>Do not paste real patient data.</strong> Remove names and dates of birth first. Claim numbers with diagnosis codes can still count as private health information.</p>
+    <p class="notice" id="phiWarn"><strong>Do not paste real patient data.</strong> For real claims, delete the claim_id and icd10_code columns and any names or dates of birth. Only billed_usd, paid_usd and status are needed.</p>
     <details>
       <summary>Which columns do I need?</summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Columns table, scrolls sideways on small screens">
@@ -128,7 +124,7 @@
           <tr><td><code>status</code></td><td>"approved" or "denied". Anything other than denied or rejected (including pending, or blank) counts as approved.</td><td>Recommended</td></tr>
           <tr><td><code>cpt_code</code></td><td>CPT code: the US code for the procedure done</td><td>Optional</td></tr>
           <tr><td><code>payer</code></td><td>Who pays, for example Medicare or a private insurer. Put quotes round a name with a comma, like "Blue Cross, Inc."</td><td>Optional</td></tr>
-          <tr><td><code>icd10_code</code>, <code>claim_id</code></td><td>Diagnosis code and your own claim number</td><td>Optional</td></tr>
+          <tr><td><code>icd10_code</code>, <code>claim_id</code></td><td>Diagnosis code and your own claim number</td><td>Optional. Leave out for real data.</td></tr>
         </tbody>
       </table>
       </div>
@@ -169,7 +165,7 @@
 
   <section class="card" aria-labelledby="s2">
     <h2 id="s2"><span class="step-num" aria-hidden="true">2</span>Check the claims</h2>
-    <p class="hint">Takes about a second. Nothing is sent to any insurer.</p>
+    <p class="hint">Takes about a second. Your claims go to this prototype's server to be checked. Nothing is sent to any insurer. The server keeps the report title, the totals and the counts by insurer and code, but not your claim rows.</p>
     <button type="button" class="btn btn-primary" id="runBtn" onclick="uploadSelected()">Check claims</button>
     <p class="status" id="runStatus" role="status" aria-live="polite"></p>
   </section>
@@ -179,10 +175,6 @@
     <div id="result" tabindex="-1">
       <p class="hint" id="emptyMsg">No result yet. Do steps 1 and 2 above, then your result appears here.</p>
     </div>
-    <details class="no-print">
-      <summary>Show the raw response (for developers)</summary>
-      <pre id="out">Nothing yet.</pre>
-    </details>
   </section>
 
   <section class="card" aria-labelledby="s4">
@@ -195,7 +187,7 @@
 
   <section class="card no-print" aria-labelledby="s5">
     <h2 id="s5">Your account (optional)</h2>
-    <p class="hint" id="auth-status">Until you sign in, your checks are saved to a private demo space for this browser tab only. Sign in to save checks to your account instead. If you reload the page and were not signed in, your last check is still there to download. If you were signed in, sign in again to download.</p>
+    <p class="hint" id="auth-status">You do not need an account. Without one, this browser tab is the only way to reach your checks again. If you sign in, your checks are saved to your account. After you reload the page, sign in again to download them.</p>
     <details>
       <summary>Sign up or sign in</summary>
       <div class="row2">
@@ -220,12 +212,17 @@
     <h2 id="s6">Planned prices (not for sale yet)</h2>
     <p class="hint">Example prices, not live. Billing is not built yet, so you cannot buy anything here.</p>
     <ul class="plain">
-      <li><strong>Market Access Pro</strong>: example price, not live: $799 a month, for up to 8 people.</li>
-      <li><strong>Payer Enterprise</strong>: example price, not live: $2,999 a month, for up to 40 people.</li>
+      <li><strong>Market Access Pro</strong>: $799 a month, for up to 8 people.</li>
+      <li><strong>Payer Enterprise</strong>: $2,999 a month, for up to 40 people.</li>
     </ul>
   </section>
 
-  <div class="notice"><strong>What this prototype can and cannot do (our Truth-in-Evidence Charter):</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator.</div>
+  <div class="notice"><strong>What this prototype can and cannot do:</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator. These limits come from our Truth-in-Evidence Charter, our own written list of honesty rules.</div>
+
+  <details class="no-print dev-panel">
+    <summary>Technical details for developers</summary>
+    <pre id="out">Nothing yet.</pre>
+  </details>
 </main>
 
 <script>
@@ -329,7 +326,7 @@
         hasRun = true; setDownloads();
         $("dlStatus").textContent = "Signed in. The buttons download the most recent check saved to your account.";
         $("authMsg").textContent = "Done. " + verb + " as " + data.user.email + ".";
-        $("auth-status").textContent = "Done: you are " + verb.toLowerCase() + " as " + data.user.email + ". Your checks are now saved to your account instead of this tab's demo space. Checks you ran before signing in are not moved to your account. Press Check claims again to save one there.";
+        $("auth-status").textContent = "Done: you are " + verb.toLowerCase() + " as " + data.user.email + ". New checks now save to your account. Earlier checks stay in this tab, so press Check claims again to save one there.";
       } else {
         $("authMsg").textContent = AUTH_ERRORS[data.error] || ("That did not work (" + (data.error || "unknown error") + "). Please try again.");
       }
@@ -496,7 +493,7 @@
 
   const ISSUE_TEXT = {
     REIMBURSEMENT_VALLEY_OF_DEATH: "There is no permanent procedure code and the device does not qualify for Medicare's fast-track coverage. Insurers may have no clear way to pay.",
-    UNDERWATER_DRG: "The hospital keeps less than $5,000 after buying the device. The $5,000 is an example threshold chosen for this prototype. Hospitals may avoid using it."
+    UNDERWATER_DRG: "The hospital keeps less than $5,000 after buying the device. The $5,000 is an example threshold chosen for this prototype. Hospitals may avoid using the device."
   };
   function issueCode(v) { return String(v).split(":")[0]; }
   function cptText(s) {
@@ -512,6 +509,9 @@
     const claimsOk = c.passed !== false, moneyOk = !(p.violations || []).some((v) => MONEY_CODES.includes(issueCode(v)));
     // The multi-country trial check uses fixed example values, so it does not decide this result.
     const ready = claimsOk && moneyOk;
+    // The money check ran on the made-up Advanced defaults (34,000 device price, 42,000 payment) if these match.
+    const usedDefaults = Math.round((p.total_hospital_reimb_usd || 0) - (p.hospital_headroom_usd || 0)) === 34000 &&
+      Math.round((p.total_hospital_reimb_usd || 0) - (p.cms_ntap_max_addon_usd || 0)) === 42000;
     const pv = p.violations || [];
     const issues = [];
     const over35 = pv.some((v) => issueCode(v) === "PRIOR_AUTH_BOTTLENECK");
@@ -558,16 +558,19 @@
         "<li>Ask a certified medical coder to review before any real use.</li>");
     let head;
     if (ready && noStatus.length) head = "Check your status column: " + noStatus.length + (noStatus.length === 1 ? " claim has" : " claims have") + " no status, so the denial rate may be too low";
-    else if (ready) head = "\u2713 Done: denials at or under the 25% example limit, and the hospital money check passed";
+    else if (ready) head = "\u2713 Passed the prototype's example checks: denials at or under the 25% example limit, and the hospital money check passed" + (usedDefaults ? " using the example device price and payment, not yours" : "");
     else if (!claimsOk) head = c.total_paid_usd > 0 ? "Hold: denial rate above the 25% example limit" : "Hold: insurers paid nothing";
     else head = "Hold: the hospital money check found a problem";
+    const defaultsNote = usedDefaults
+      ? "<div>The hospital money check used the made-up example device price and payment. Enter your own under Advanced in step 1.</div>"
+      : "";
     $("result").innerHTML =
       '<div class="verdict' + (ready && !noStatus.length ? "" : " hold") + '"><strong>' + head + "</strong>" +
-      "<div>Report: " + esc(p.device_name || "this device") + ". The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" +
+      "<div>Report: " + esc(p.device_name || "this device") + ". The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" + defaultsNote +
       "<div>Assumes FDA Breakthrough status and a permanent (Category I) CPT code. Not checked.</div></div>" +
       '<div class="kpis">' +
         '<div class="kpi"><div class="k">Claims checked</div><div class="v">' + (c.claim_count || 0) + "</div></div>" +
-        '<div class="kpi"><div class="k">Denied</div><div class="v">' + (c.denied_claims || 0) + " (" + (c.denial_rate_pct || 0) + '%)</div><div class="x">Example limit: 25% or less (prototype choice, not an industry rule)</div></div>' +
+        '<div class="kpi"><div class="k">Denied</div><div class="v">' + (c.denied_claims || 0) + " (" + (c.denial_rate_pct || 0) + '%)</div><div class="x">Example limit: 25% or less</div></div>' +
         '<div class="kpi"><div class="k">Billed</div><div class="v">' + usd(c.total_billed_usd) + "</div></div>" +
         '<div class="kpi"><div class="k">Paid</div><div class="v">' + usd(c.total_paid_usd) + '</div><div class="x">' + (c.net_realization_pct || 0) + "% of what was billed</div></div>" +
       "</div>" +
@@ -581,9 +584,9 @@
       "<h3>What to do next</h3><ul class=\"plain\">" + next + "</ul>" +
       "<details><summary>More detail: hospital money check</summary><ul class=\"plain\">" +
         "<li>Procedure code: " + esc(cptText(p.cpt_pathway)) + ". A CPT code is the US code for the procedure done.</li>" +
-        "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device), rough estimate: up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This is a simple formula, not the official Medicare calculation. It assumes FDA Breakthrough status, which is not checked here.</li>" +
+        "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device), rough estimate: up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This is a simple formula, not the official Medicare calculation.</li>" +
         "<li>Standard payment for the stay (DRG, the fixed Medicare amount for a type of stay) plus the NTAP estimate: " + usd(p.total_hospital_reimb_usd) + ". Left over after the device price: " + usd(p.hospital_headroom_usd) + ".</li>" +
-        "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify. This also assumes FDA Breakthrough status and is not checked" : "does not qualify on these inputs") + ".</li>" +
+        "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify" : "does not qualify on these inputs") + ".</li>" +
         "<li>Multi-country trial check: not built yet. It does not affect this result.</li>" +
       "</ul></details>" +
       "<details><summary>More detail: claims by insurer and code</summary><ul class=\"plain\">" +

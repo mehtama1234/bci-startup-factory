@@ -1,5 +1,5 @@
 """NeuroForensics CAPA signature drawing: how one case check flows through the prototype.
-A removed implant's test number and date count and a problem seen in patients' devices go into two rule checks. Both must pass for one
+A removed implant's test number and day count and a problem seen in patients' devices go into two rule checks. Both must pass for one
 answer, clear or hold, which is saved with a receipt code. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the single answer. Sending any report to the regulator is not done by the tool, so it is drawn as a ghost."""
 import sys
@@ -65,7 +65,7 @@ def case_flow():
     S.line((16.0, 2.3, z0 + .4), (17.6, 2.3, z0 + .4), "dash", key=7.6)
     S.ghost(17.6, 1.3, z0, 2.4, 2.0, 1.2, key=8)
 
-    S.callout((1.0, .9, z0 + .6), -50, 40, "A", "Removed implant", "one test number and one date count", side="left")
+    S.callout((1.0, .9, z0 + .6), -50, 40, "A", "Removed implant", "one test number and one day count", side="left")
     S.callout((.4, 3.8, z0 + 2.2), -40, -40, "B", "Field problem", "how bad, how likely, how many", side="left")
     S.callout((6.5, 0, z0 + 1.0), 30, -70, "C", "Implant check", "four limits; you type two", side="above")
     S.callout((7.5, 4.7, z0 + 1.1), 50, 60, "D", "Our guess at the recall class", "the FDA makes the real call", side="below")

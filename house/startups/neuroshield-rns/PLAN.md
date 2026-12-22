@@ -111,7 +111,7 @@ An epilepsy nurse sits with the patient and carer. The patient never sets up alo
 |---|---|---|
 | 1. Welcome | "Your implant is listening. You do not need to do anything for it to work." | Next |
 | 2. Listen-only weeks | "For the first weeks it only listens. It does not pulse yet. Your doctor will turn pulses on at a review." | Next |
-| 3. Add a carer | "A carer can log seizures for you. They can also see your past logs and your next review date. They cannot change any setting." The carer uses the app on their own phone, linked to the patient. | Add a carer, or skip |
+| 3. Add a carer | "A carer can log seizures for you. They can also see your past logs and your next review date. They cannot change any setting." The carer uses the app on their own phone, linked to the patient. Not known yet: how the two phones are linked. One idea is a one-time code the nurse shows in clinic. | Add a carer, or skip |
 | 4. Practise a log | A pretend seizure, logged with the nurse watching | Log a practice seizure |
 | 5. Scanner card | The wallet card, with the words below | Put the card in your wallet |
 | 6. Teach back | The nurse asks the patient to explain the card in their own words | Nurse ticks "explained back" |
@@ -155,7 +155,7 @@ Both the patient and any added carer can do this. A carer can change only logs, 
 |---|---|---|
 | 1. Find past logs | On Home, the small "Past logs" link. Or, straight after saving, "Picked the wrong one? Change this log." | Open past logs |
 | 2. Past logs | Each log, newest first, as a time and a kind in words: "Today 14:32. Seizure: not aware." Logs from the last 24 hours show "Change". | Open a log |
-| 3. Change this log | "Change this log? You can change the time or the kind until 14:32 tomorrow. Your doctor will see both the first entry and the change." Below it, a "Remove this log" link. It asks: "Remove this log? Your doctor will see it was removed." Buttons: "Remove" and "Keep this log". | Save the change, or press "Remove" |
+| 3. Change this log | "Change this log? You can change the time or the kind until 14:32 tomorrow. Your doctor will see both the first entry and the change." The time uses the same pickers as "When". The kind uses the same four pictures as "What kind". A "Back" button leaves without saving. Below it, a "Remove this log" link. It asks: "Remove this log? Your doctor will see it was removed." Buttons: "Remove" and "Keep this log". | Save the change, or press "Remove" |
 | 4. Changed | "Changed. Your doctor will see this at your next review." | Done |
 
 After 24 hours, a log shows: "This log can no longer be changed. Tell your doctor at your next review." The same
@@ -169,7 +169,7 @@ The carer uses the app on their own phone, linked to the patient. The lock scree
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Find the button | A large "Seizure now" button on the lock screen widget. If the phone does not allow that, it is the top button on Home. | Press "Seizure now" |
-| 2. Time stamped | "Time stamped: 14:32. Add details later. If it lasts more than 5 minutes, call 911." | (none; the screen can be left) |
+| 2. Time stamped | "Time stamped: 14:32. Add details later. If a seizure lasts more than 5 minutes, or another seizure starts before the person has recovered, call 911." Below it, a small link: "Pressed by mistake? Remove this log." It opens the "Remove this log?" question from "Change this log". | (none; the screen can be left) |
 | 3. Reminder, 1 hour later | "You logged a seizure at 14:32. Add what kind when you are ready." | Add details |
 | 4. What kind | The daily use "What kind" screen, with the time already filled in | Pick one (this saves it) |
 
@@ -213,7 +213,7 @@ Event review works fully by keyboard, so a tired doctor can mark many events qui
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Lead check | Each contact as "reading well", "weak" or "not reading", in large words readable from 2 metres | Confirm the leads |
+| 1. Lead check | Each contact as "reading well", "weak" or "not reading", in large words readable from 2 metres | A nurse outside the sterile area presses "Confirm the leads" at the console. Our untested plan. |
 | 2. Implant check | That the implant hears signals and its pulse check passed | Approve closing the wound |
 | 3. Theatre record | A summary sent to the epilepsy doctor | Send the record |
 
@@ -241,7 +241,7 @@ Scanner staff need no login and no app. The card must make sense in 10 seconds.
 |---|---|---|---|
 | Detector unsure | Doctor | "Unsure: review this event." | No pulse is sent. The event waits for review. |
 | Weak contact | Doctor | "Contact 3 on the strip is not reading well. Pulses through it are paused." | Other contacts keep working. |
-| Pulse check failed | Patient, and doctor | Patient: "Your implant has paused pulses as a safety step. It is still listening. Keep taking your seizure medicines as usual. Call your epilepsy team: [team number]. Out of hours: [on-call number], any time." | The hardware cut-off holds pulses off until a doctor checks. |
+| Pulse check failed | Patient, and doctor | Patient: "Your implant has paused pulses as a safety step. It is still listening. Keep taking your seizure medicines as usual. Call your epilepsy team: [team number]. Out of hours: [on-call number], any time." | The planned hardware cut-off (not built) holds pulses off until a doctor checks. |
 | Scan mode off | Scanner staff | "Do not scan yet. Ask the epilepsy team to switch on scan mode." | No scan until it is confirmed. Switching from afar or in person depends on open question 2. |
 | On-call team does not answer | Scanner staff, at night | Card: "No answer in 15 minutes? Do not scan. Call the hospital switchboard and ask for neurology on call." | The scan waits. Neurology on call is the second route. If switching needs someone in person, the wait may be longer (open question 2). |
 | Setting out of range | Doctor | "This setting is outside the safety limit. It was not sent." | Old settings stay on the implant. |
@@ -264,7 +264,7 @@ Scanner staff need no login and no app. The card must make sense in 10 seconds.
   without a phone.
 - **Tired staff at night.** The scanner card is short, readable in 10 seconds, and needs no login.
 - **Theatre.** Lead check words are large enough to read from 2 metres, by someone wearing gloves who cannot touch
-  the screen.
+  the screen. A nurse outside the sterile area presses "Confirm the leads" at the console.
 
 ### Left out of the first version, on purpose
 
@@ -351,11 +351,11 @@ of data after approval.
 | What | Figure | Label |
 |---|---|---|
 | Time to spot a seizure | 62 thousandths of a second (62 ms) or less, on a computer model only | Our calculation |
-| Scanner heating | Under 0.5 degrees Celsius in a 3 tesla scanner, in our model only | Our calculation |
+| Scanner heating | A rise of under half a degree Celsius near the leads, in a 3 tesla scanner, in our model only | Our calculation |
 | Battery life | 10 years, in our model; no battery has been built | Our calculation |
 | NeuroPace RNS System | Approved by the US regulator (FDA) for adults with focal epilepsy drugs do not control (P100026) | Public record |
 | NeuroPace's later study | Study NCT02403843 followed 324 patients after approval | Public record |
-| NeuroPace's reported result, from a separate review | A review of 150 patients at 8 US epilepsy centres, published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, the median cut in seizures was 82%. | Public record |
+| NeuroPace's reported result, from a separate review | A review of 150 patients at 8 US epilepsy centres, published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, half had their seizures cut by 82% or more. This was a different, approved device, not ours. | Public record |
 | Inbrain Neuroelectronics | Uses graphene. Holds a US regulator (FDA) Breakthrough Device designation for Parkinson's disease, which speeds review; it is not an approval | Public record |
 | Hospital payment group | MS-DRG 023 already covers this kind of skull implant surgery | Public record |
 | Example system price | $42,000 | Teaching picture |
@@ -411,3 +411,5 @@ later.
 5. Which hospital would we approach first for the early test in people? Our notes name UC San Francisco only as a
    possible fit.
 6. How do we compete with more than 10 years of NeuroPace data? Is scanner safety enough of a reason to switch?
+   NeuroPace's current scanner rules: source not checked here.
+7. How is a carer's phone linked to the patient? One idea is a one-time code the nurse shows in clinic. Not known yet.

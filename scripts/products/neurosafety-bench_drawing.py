@@ -51,7 +51,7 @@ def bench_path():
     S.line((15.2, 2.0, z0 + .3), (17.0, 2.0, z0 + .3), "dash", key=10)
     S.ghost(17.0, .7, z0, 2.8, 2.6, 1.6, key=11)
 
-    S.callout((.0, 2.0, z0 + .3), -60, 10, "A", "Bench log", "four readings per row", side="left")
+    S.callout((.0, 2.0, z0 + .3), -60, 10, "A", "Bench log", "up to four readings a row", side="left")
     S.callout((6.6, 3.4, z0 + 1.0), -30, 70, "B", "Server reads it", "keeps the highest values", side="below")
     S.callout((10.5, 2.0, z0 + 1.3), -20, -80, "C", "Three limit checks", "fixed limits; pass or hold", state="focus", side="above")
     S.callout((14.3, 2.0, z0 + 1.8), 40, -60, "D", "Report", "PDF and ZIP", side="above", phone=False)

@@ -1,4 +1,4 @@
-"""PulseDot Neuro's signature drawing: a wearable cap sends power through the skull to a pea-sized node sitting in the
+"""PulseDot Neuro's signature drawing: a wearable cap would send power through the skull to a planned node, which we aim to make pea-sized, sitting in the
 skull just above the dura (the brain's tough outer cover), drawn as layers lifted apart. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the node. The clinic software is not built, so it is a dashed ghost."""
 import sys
@@ -69,16 +69,18 @@ def stack():
 
     S.callout((.6, D * .5, zc + .2), -70, 0, "A", "Wearable cap", "sends power by a magnetic field", side="left")
     S.callout((0, D * .5, zs + .5), -70, 0, "B", "Skull", "bone the power passes through", side="left", phone=False)
-    S.callout((nx - nr, ny + .4, zd + .6), -150, 4, "C", "PulseDot node", "pea-sized; gives small pulses", state="focus", side="left")
+    S.callout((nx - nr, ny + .4, zd + .6), -150, 4, "C", "PulseDot node", "pea-sized is our aim; would give small pulses", state="focus", side="left")
     S.callout((0, D * .5, zd + .12), -70, -14, "D", "Dura", "the brain's tough outer cover", side="left", phone=False)
     S.callout((0, D * .5, zb + .6), -70, 0, "E", "Brain surface", "the area the pulses reach", side="left", phone=False)
     S.callout((W + 5.2, 3.8, z0 + 1.0), 30, 30, "F", "Clinic software", "not built yet; a gap, not a part", state="notrun", side="right")
     return S
 
 
-TITLE = ("A wearable cap sends power through the skull to a pea-sized node sitting just above the brain's outer cover, "
+TITLE = ("A wearable cap would send power through the skull to a planned node we aim to make pea-sized, "
+         "sitting just above the brain's outer cover, "
          "drawn as layers lifted apart, with the clinic software dashed because it is not built")
 CAPTION = "A to E show how our planned parts would stack, not to scale. C is in colour: it is the node. F is not built."
 
 if __name__ == "__main__":
-    print(stack().figure(TITLE, "Teaching picture", 1, CAPTION))
+    # The value already says "not built yet"; the kit's "(not run)" would repeat it.
+    print(stack().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))

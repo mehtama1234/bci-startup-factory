@@ -59,7 +59,7 @@ def check_path():
 
     S.callout((1.2, 2.0, z0 + 1.2), -40, -60, "A", "Real device", "not read yet; a gap, not a part", state="notrun", side="above")
     S.callout((5.4, 2.0, z0 + .3), -80, 40, "B", "Typed numbers", "three test values", side="below")
-    S.callout((10.0, 1.0, z0 + 2.1), -20, -70, "C", "Spinal cord check", "nerve reply timing", side="above")
+    S.callout((10.0, 1.0, z0 + 2.1), -20, -70, "C", "Spinal cord check", "sensor recovery, time in range", side="above")
     S.callout((10.1, 3.3, z0 + 1.6), 30, 95, "D", "Bladder check", "calming delay", side="below", phone=False)
     S.callout((14.6, 2.1, z0 + 1.1), 30, -80, "E", "Limit gate", "pass or fail", state="focus", side="above")
     S.callout((18.7, 2.1, z0 + .9), -10, 85, "F", "Saved record", "with a fingerprint code", side="below")

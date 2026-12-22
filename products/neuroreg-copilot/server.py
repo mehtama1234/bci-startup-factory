@@ -25,6 +25,10 @@ PRICING = [
 ]
 
 CHARTER = "Untested prototype. It checks a parts list against a short, partly made-up example flaw list. It is not a pass or fail you can submit. FDA clearance is not claimed or implied."
+# Short form that fits the two-line PDF footer without being cut off.
+PDF_CHARTER = "Untested prototype. Short, partly made-up flaw list. Not a pass or fail you can submit. FDA clearance is not claimed or implied."
+# The ZIP's full data file carries example settings from shared modules; say so plainly.
+ZIP_CHARTER = CHARTER + " The full data file (audit_result.json) also holds built-in example settings, some marked ready or passed. Nobody checked those settings, and they do not describe your device."
 
 
 def _ver_tuple(v: str) -> Tuple[int, ...]:
@@ -117,7 +121,8 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     passed = bool(run["passed"])
     sbom = res.get("sbom_analysis") or {}
     cyber = res.get("cyber") or {}
-    device = str(sbom.get("device_name") or cyber.get("device_name") or "Implant Device")
+    # cyber.device_name holds the name typed on the screen (or the file name if left blank).
+    device = str(cyber.get("device_name") or sbom.get("device_name") or "Implant Device")
     no_parts = bool(sbom) and int(sbom.get("component_count", 0) or 0) == 0
     if passed:
         verdict = "No known serious flaws in our short list (prototype)"
@@ -166,7 +171,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
         findings=findings,
-        charter_note=CHARTER,
+        charter_note=PDF_CHARTER,
     )
     return pdf, verdict, device
 
@@ -248,7 +253,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
-            charter_note=CHARTER,
+            charter_note=ZIP_CHARTER,
         )
         fname = f"neuroreg_{device.lower().replace(' ', '_')}_dossier.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}

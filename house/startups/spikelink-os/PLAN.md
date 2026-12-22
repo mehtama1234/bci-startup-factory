@@ -15,7 +15,7 @@ mention it, `docs/memos/spikelink-os.html` and `docs/decks/spikelink-os.html`. A
 ## 1. What it is, in one line
 
 A brain implant plan: hair-thin wires in brain tissue, and software that turns brain signals into typing.
-Automatic safety checks would be able to stop the device (planned, not built).
+Planned safety checks, still untested, would stop the device for some faults, such as tissue warming (planned, not built).
 
 ## 2. Who it is for, and the problem
 
@@ -28,6 +28,7 @@ lose the ability to type or speak.
 
 **The problem.** Many existing brain implants lose signal quality over time. Some rely on a connector that sticks out
 through the skull. Setting up a test in people and preparing papers for the US regulator (FDA) takes years.
+The signal loss and the years are our summary. We have not checked a source for either yet.
 
 **Why it is hard.** Three design rules pull against each other:
 
@@ -51,7 +52,7 @@ The channel count and delay are goals from our engineering model (**Our calculat
 - A decoder: software that turns brain signals into commands, such as moving a cursor or picking a letter.
 - The decoder adapts as signals slowly change from day to day (drift). Changes stay inside limits set in advance.
 - Eight automatic safety checks (**Our calculation**) that would stop the device, for example when tissue warms too much.
-- A folder of 14 documents (**Our calculation**) prepared in the form the US regulator (FDA) asks for before a test in people.
+- Our own list of 14 documents (**Our calculation**), laid out the way submissions to the US regulator (FDA) are, for before a test in people.
 
 **How it is used.** A surgeon places the wires and housing in one operation. After healing, a research team tunes the
 decoder with the patient. The patient then uses a screen to type or move a cursor by trying to move.
@@ -69,7 +70,7 @@ below is planned, and every timing is "not known yet" unless stated.
 
 **What the backup board is.** A separate eye-gaze board: a small screen beside the main screen, with its own camera that
 follows the eyes. It does not use the implant, so it works when the implant, decoder or main screen fails. It is always on.
-It offers a few fixed choices: "yes", "no", "Start", "Rest", "Slower", "Resume", "Done", "stop" and "help".
+It offers a few fixed choices: "yes", "no", "Start", "Rest", "Slower", "Resume", "Undo", "Done", "stop" and "help".
 It also offers "I want to stop taking part". "Slower" sits next to "Rest" on the board.
 "The backup board is ready" below means the main screen points to it; nothing has to open.
 
@@ -96,12 +97,12 @@ member or nurse who sits nearby.
 |---|---|---|
 | 1. Daily start | One large status: "Ready", or "Needs a short practice first". How long the practice takes: not known yet. | Start. Start is picked on the backup board or by the carer, since the decoder is not yet tuned that day. |
 | 2. Short practice (if needed) | The moving dot again, with a count of how many rounds are left. | Follow the dot, or skip and use the backup board. |
-| 3. Typing board | Letters, plus three suggested next words. A large "Undo" target sits in the top-left corner and removes the last word. A spoken voice can read the text out. | Pick a letter or word, or "Undo". |
+| 3. Typing board | Letters, plus three suggested next words. A large "Undo" target sits in the top-left corner and removes the last word. "stop" sits in the bottom-left corner and "help" in the bottom-right; both are also on the backup board. A spoken voice can read the text out. | Pick a letter or word, or "Undo". |
 | 4. Rest | A large "Rest" target is always in the same corner, top right, opposite "Undo". It pauses the decoder without switching anything off. To stop a misread picking it, the patient holds the pick for 2 seconds (timing not known yet). | Pick "Rest". To come back, look at "Resume" on the backup board for 2 seconds (timing not known yet). |
-| 5. Done for the day | What was typed is saved. "Who can see your words: not decided yet." The team needs signal data, and words can be worked out from it. | Pick "Done" on the screen or the backup board. The carer switches off. |
+| 5. Done for the day | What was typed is saved. "Who can see your words: not decided yet. Until then, ask your team before typing anything private." The team needs signal data, and words can be worked out from it. | Pick "Done" on the screen or the backup board. The carer switches off. |
 
 **Leaving the study.** "I want to stop taking part" is always on the backup board. Picking it asks once more, then tells
-the carer and the research team. No reason is needed. What happens to the implant if the patient leaves, or the study ends,
+the carer. No reason is needed. Gap: how the research team is told is not designed yet. What happens to the implant if the patient leaves, or the study ends,
 is not known yet. The options would be to leave it in place, switched off, or remove it in a second operation. The
 patient would choose with the team, and the booklet in step 2 would say this.
 
@@ -112,7 +113,7 @@ patient would choose with the team, and the booklet in step 2 would say this.
 | A safety check stops the device | "Paused for safety. You did nothing wrong. A sound is playing to call your carer. Use the backup board. The device stays off until your team checks it in person." | The backup board is ready beside the screen. Only the team can restart the device, in person. |
 | The signal is weak | "Signal is weak today. Try a short practice, or use the backup board." | Both choices are on screen as two large targets. |
 | The screen loses its link | "The screen lost touch with your implant. Your words are saved." | Use the backup board. Typing resumes where it stopped. |
-| The screen misreads often: more than N "Undo" picks in 1 minute (N not known yet) | "The screen is misreading you. Pick Rest, then a short practice." | One "Undo" target removes the last word. "Rest" is also on the backup board, since the decoder is what is failing. |
+| The screen misreads often: more than N "Undo" picks in 1 minute (N not known yet) | "The screen is misreading you. Pick Rest, then a short practice." | One "Undo" target removes the last word. "Undo" and "Rest" are also on the backup board, since the decoder is what is failing. |
 | The patient picks "stop" | "Stopped. The screen is paused. A sound is playing to call your carer." | The decoder pauses at once, the same as Rest; no team is needed. A sound plays at the carer's side. To come back, look at "Resume" on the backup board. |
 | The patient picks "help" | "A sound is playing to call your carer. The screen still works." | Nothing pauses. A sound plays at the carer's side, even if the carer view is closed. |
 | No one answers within N minutes (N not known yet) | "Your carer has not answered yet. The sound is getting louder." | Gap: how a second person or the research team is reached is not designed, so the screen does not promise it. |
@@ -133,7 +134,7 @@ hospital, has not been designed. Until it is, the screens only promise that the 
   - Switch off: ends the day after the patient picks "Done". Action: switch off.
 - A "slow mode" gives more time per choice for tired days. The carer sets it, or the patient picks "Slower" on the backup board, next to "Rest".
 - Low light at night: a dim, warm screen setting, so the patient can rest. The carer sets it, or it starts at a set hour.
-- At night, if the device pauses for safety and the carer is asleep: the screen brightens to show the pause words in large
+- At night, if the device pauses for safety and the carer has not tapped "I'm here": the screen brightens to show the pause words in large
   text. The alert at the carer's side gets louder until someone answers. The backup board stays on.
 
 ### 4.2 Clinician (surgeon and research team)
@@ -159,7 +160,7 @@ The surgeon uses the screens in the operating room. The research team uses them 
 - A decoder update is approved: "Update approved. New settings start at the next session. The old settings are kept and
   can be put back."
 
-**Accessibility.** Works with keyboard only; in surgery the circulating nurse uses it, not the scrubbed surgeon. Readable on
+**Accessibility.** Works with a keyboard alone; in surgery the circulating nurse (the nurse who is not scrubbed in) uses it, not the scrubbed surgeon. Readable on
 a cart screen across an operating room. Status never relies on colour alone. Night shift staff may be tired, so every
 action that restarts the device asks for a second person to confirm.
 
@@ -244,11 +245,12 @@ This is the moment most likely to go wrong, so it gets its own screen.
 
 ## 6. Path to approval, in plain words
 
-The data puts this idea in Class III: the US regulator's (FDA) highest-risk group, for permanent brain implants.
+Our own records (the atlas data) put this idea in Class III: the US regulator's (FDA) highest-risk group, for permanent brain implants.
 
 1. **Bench tests.** Heat, electric charge, sealing and software safety, all tested outside the body.
 2. **Animal tests.** Tests that tissue tolerates the materials, and 90-day and 180-day studies in large animals.
-   These must follow fixed public lab rules (**Public record**). Only a few labs can run them.
+   These must follow the FDA lab rule for animal safety studies: Good Laboratory Practice, US rule 21 CFR 58
+   (**Public record**). Only a few labs can run them (our summary; source not checked here).
 3. **Permission to test in people.** An IDE (investigational device exemption: permission to test an unapproved device in
    people) from the US regulator (FDA).
 4. **A small early test in a few people.** Mainly to check safety.
@@ -265,7 +267,7 @@ self-updating software may change) would be needed for the adapting decoder.
 **Getting paid.** Existing payment routes include a hospital payment group for brain surgery with a major implant
 (MS-DRG 023), and an extra new-technology payment.
 The extra amount is set device by device; one recent device, Ceribell's delirium monitor, won up to $2,171 per case from October 2026 (**Public record**). It is not an implant; it only shows how the add-on works. Source: CMS FY 2027 IPPS final rule page, https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page.
-No lasting Medicare payment category for brain implants of this kind exists yet; that is the main payment hurdle.
+No lasting Medicare payment category for brain implants of this kind exists yet; that is the main payment hurdle (our summary; source not checked here).
 
 ## 7. Known vs not known yet
 
@@ -322,6 +324,7 @@ decoder software updates and support (example price, not live). About $78 millio
 1. Should the first version be the whole implant, or the safety checks and folder offered to existing implant makers?
 2. Wireless link or cable through the skin for the first version?
 3. Cursor and typing first, or speech first?
-4. Which teaching hospital do we approach first, and who makes that contact?
+4. Which teaching hospital do we approach first, and who makes that contact? What we want now is only a talk about hosting the first test in people. That test would come years later, after bench and animal tests.
 5. How do we fund the roughly $78 million picture (**Teaching picture**): grants, investors, or both?
 6. Should "OS" stay in the working name, since it needs explaining every time?
+7. Who can see the patient's typed words? This gap must be closed before any test in people.

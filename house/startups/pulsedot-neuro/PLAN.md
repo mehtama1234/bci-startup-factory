@@ -15,13 +15,13 @@ Sources used: our data files in `docs/atlas_data/`, plus the idea's notes and sl
 
 ## 1. What it is, in one line
 
-A pea-sized brain implant, powered through the skull by a wearable cap, with no neck wires or chest battery.
+A planned brain implant, which we aim to make pea-sized, powered through the skull by a wearable cap, with no neck wires or chest battery.
 
 ## 2. Who it is for, and the problem
 
 **The problem.** Today's brain stimulators run wires under the skin of the neck to a battery in the chest. Those wires
-can break or get infected (Fenoy and Simpson, Journal of Neurosurgery, 2014). Non-rechargeable batteries need surgery to replace every few years;
-rechargeable ones last longer but must be charged often.
+can break or get infected (Fenoy and Simpson, Journal of Neurosurgery, 2014; Public record). Non-rechargeable batteries need surgery to replace every few years;
+rechargeable ones last longer but must be charged often. This is general background; source not checked here.
 
 **Patients.** Our notes name people with severe depression that other treatments have not helped as the first group.
 Source: our idea file (visions/pulsedot-neuro.json) says "treatment-resistant depression". The exact patient group, and how they
@@ -42,7 +42,7 @@ There would also be no chest-battery wires to fracture. These are claims from ou
 
 **Device.**
 
-- **The node.** A pea-sized sealed implant. It would sit in the skull above the dura, the brain's tough outer cover. It would send
+- **The node.** A sealed implant we aim to make pea-sized. It would sit in the skull above the dura, the brain's tough outer cover. It would send
   small electrical pulses to a chosen area on the brain's surface. It would have no battery and no wires into the brain.
 - **The wearable cap.** It would send power to the node through the skull, using a magnetic field. The node would turn that field
   into electricity with a magnetoelectric layer (a material that makes a voltage when a magnetic field squeezes it).
@@ -68,7 +68,8 @@ This is our design proposal. No screen has been built or tried with real users. 
 **Who uses what.**
 
 - **Patient**: the wearable cap, plus a small home tablet we lend. Many patients would have a carer helping.
-- **Carer**: a family member or friend the patient names. They see the same home screens, with the patient's agreement.
+- **Carer**: a family member or friend the patient names. In the first prototype they get a text message with a link to a short web page.
+  That page shows only what the patient allows. It is not an app, and it is not designed yet; a gap.
 - **Psychiatrist and clinic nurse**: the clinic software, on a desktop in the clinic.
 - **Neurosurgeon and theatre nurse**: a surgery checklist screen, plus a test unit that talks to the node during surgery.
 - **Buyer**: a cost and care-plan summary. It is a document and a short screen, not an app.
@@ -97,8 +98,8 @@ with large text, a speaker and a stand. A phone app may come later. Buttons on t
 | 3. Find the implant | the screen searches for the node, then says "Found your implant" in words and by voice | press "Next" |
 | 3a. Implant not found at the clinic | "We cannot find your implant yet. Your nurse will move the cap and try again." | main button for the nurse: "Try again". After three tries: "Call the surgery team"; first use waits for them. Not designed further yet |
 | 4. Try a short session | a 1-minute practice run, with a large "Stop" button and an "I feel unwell" button that always work | press "Stop" or let it finish |
-| 5. Add a carer (optional) | "Would you like someone to see your sessions?" | add a name, or press "Not now" |
-| 6. Who sees what | "Your clinic sees when you do a session, if it ends early, and your mood answers. Your carer sees only what you allow. You can change this at any time." | press "I understand" |
+| 5. Add a carer (optional) | "Would you like someone to see your sessions?" | add a name and phone number, or press "Not now". The entry screen is not designed yet; a gap |
+| 6. Who sees what | "Your clinic sees when you do a session, if it ends early, and your mood answers. Your carer sees only what you allow. You can change this at any time." This promise needs the settings screen, still a gap (see "Settings: who sees what" below) | press "I understand" |
 | 7. Your plan | the session times the psychiatrist set, in words, such as "Once a day, in the morning" | press "Got it" |
 
 The patient leaves with a printed one-page guide. It has the cap pictures, the clinic number, and the plain answers below.
@@ -127,6 +128,10 @@ The planned session length and how often are not known yet. The screens work for
 
 - **Settings: who sees what.** Step 6 of first use and the carer section promise the patient can change what the carer sees,
   or remove a carer, at any time. That needs a settings screen on the tablet. Not designed yet.
+- **Carer entry.** Step 5 asks for the carer's name and phone number, because the invite goes by text message.
+  The screen that takes them is not designed yet.
+- **After "Ask for a nurse visit".** Draft words: "We have asked your clinic for a nurse visit. They will call you by [next working day]."
+  One action: "Close". The clinic's patient list shows "Nurse visit asked: cap not found". Not designed further yet; a gap.
 - **Questions.** The plain answers above, one per screen, behind a "Questions" button. Not designed yet.
 
 ### Patient: when something goes wrong (draft words on screen)
@@ -138,7 +143,7 @@ Words inside square brackets are placeholders or medical wording that psychiatri
 |---|---|---|
 | Cap cannot reach the node | "The cap cannot find your implant. Move the cap as the picture shows, then press Try again." | after three tries, one screen: "Skip today's session. Your clinic will see this by [next working day]. [Missing one day is OK.] Call them if you are worried." Main button: "Skip today". Second button: "Ask for a nurse visit". Words in square brackets need psychiatrists' approval |
 | Cap comes off or slips during a session | "The cap has moved. Your session has paused. Put it back as the picture shows." | if it is not back in [2] minutes, the session ends and counts as stopped early |
-| Heat limit reached | "Your session paused to keep your head cool. This is a normal safety pause. Keep the cap on and rest. It will start again by itself in a few minutes." | if the cap comes off during the pause, the cap-slip rule applies. Back on within [2] minutes, the session goes on; if not, it ends as stopped early. If it pauses three times: the session ends and the clinic is told. Screen: "Your session ended early to keep your head cool. You did nothing wrong. Your clinic will see this." One action: "Close" |
+| Heat limit reached | "Your session paused to keep your head cool. This is a normal safety pause. Keep the cap on and rest. It will start again by itself in a few minutes." That the pause is normal and safe is a design aim, not tested. | if the cap comes off during the pause: "If you take the cap off, put it back within [2] minutes or the session ends early." Back on within [2] minutes, the session goes on; if not, it ends as stopped early. If it pauses three times: the session ends and the clinic is told. Screen: "Your session ended early to keep your head cool. You did nothing wrong. Your clinic will see this." One action: "Close" |
 | Cap battery low, before a session | "The cap needs charging. Put it on the charger. You can start your session after that." | the session cannot start; nothing else changes |
 | Cap battery low, during a session | "The cap battery is low. Your session will stop in [2] minutes. Charge the cap, then finish later today." | the session stops gently and counts as stopped early, not missed |
 | Cap lost or broken | "Your cap is not working. Call your clinic on [clinic number] for a new one. Your implant simply stays quiet without the cap." The quiet implant is a design aim, not tested | no sessions until a new cap arrives; the clinic sees the gap |
@@ -156,8 +161,8 @@ The crisis wording is a draft, and must be checked with psychiatrists and patien
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Invite | a text message: "[Name] has invited you to a care app." It does not name the treatment | accept or decline |
-| 2. Daily view | "Session done today" or "No session yet today", in words | none; read only |
+| 1. Invite | a text message: "[Name] has invited you to a care page." It does not name the treatment. It holds a link | open the link, then accept or decline |
+| 2. Daily view | on a short web page from that link: "Session done today" or "No session yet today", in words. The page is not designed yet; a gap | none; read only |
 | 3. Help mode | not decided: see question 10. If allowed, the same steps as the patient, when the patient asks for help | if allowed, press "Start session" with the patient |
 
 A carer cannot change settings or read mood answers unless the patient agrees. The patient can remove a carer at any time.
@@ -204,6 +209,7 @@ A carer cannot change settings or read mood answers unless the patient agrees. T
 5. **Patient back to clinic, for re-fitting.** If the patient forgets how to place the cap, they press "Show me again" for the video,
    or use the guide's pictures. If the cap is still not found after three tries, the same screen as in the failure table shows.
    Its main button is "Skip today"; its second button is "Ask for a nurse visit".
+   That second button leads to a draft confirmation screen, listed in the gaps above. It is not designed yet.
 6. **Patient to carer.** The patient chooses what the carer sees. The default is "session done or not" only.
 7. **Patient to clinic, every day.** Session results go to the clinic. The patient is never asked to report numbers by hand.
 
@@ -258,7 +264,7 @@ Failure: "Signature did not save. The record is still open. Nothing is lost. Ple
 | "No streaks" feels kinder, not less motivating | show both versions on paper to 5 people with lived experience of depression |
 | The heat-pause message does not frighten people | show it on paper to 5 people and ask what they think is happening |
 | The crisis wording is clear and not frightening | review by 3 psychiatrists and one patient group |
-| The carer invite wording is private enough | show "[Name] has invited you to a care app." to 5 patients and ask if they would send it |
+| The carer invite wording is private enough | show "[Name] has invited you to a care page." to 5 patients and ask if they would send it |
 | Carers want only "session done or not" | interview 5 carers of people with depression |
 | Psychiatrists will read a "needs attention" list daily | a paper patient list shown to 5 psychiatrists and 5 clinic nurses |
 | Surgeons will use the batch check, not skip it | walk 3 theatre nurses through a paper checklist in a mock theatre |
@@ -305,7 +311,7 @@ allowed for sale. **Public record**
 **Known:**
 
 - At least one real, similar implant we know of is in an early test in people: Motif Neurotech's RESONATE study
-  (ClinicalTrials.gov registry number NCT07594483, from our data files). Others may exist. **Public record**
+  (ClinicalTrials.gov registry number NCT07594483, from our data files; source not checked here). Others may exist. **Public record**
 - A 2019 published study (Benabid and others, The Lancet Neurology, doi 10.1016/S1474-4422(19)30321-7) reported that a wireless implant over the dura let one man with paralysis of all four limbs control
   a powered body frame (an exoskeleton). **Public record**
 - A 2022 published study (Chen, Kan, Yu, Yang, Robinson and others, Nature Biomedical Engineering, doi 10.1038/s41551-022-00873-7)
@@ -316,7 +322,7 @@ allowed for sale. **Public record**
 **Our design targets (lines we set, not results):**
 
 - Power margin line: at least 1.25 times the power the node needs. **Our calculation**
-- The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue. **Public record**
+- The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue (US phone rule; source not checked here). **Public record**
 - Head heat line: we chose that same 1.6 limit as our line. The choice is ours. **Our calculation**
 - Brain warming line: under 2.0 °C. **Our calculation**
 

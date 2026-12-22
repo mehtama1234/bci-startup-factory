@@ -130,7 +130,7 @@
           <summary>Optional: business check</summary>
           <p class="hint">Not needed for the copy check. It guesses profit per customer from a shop price and fixed example numbers.</p>
           <label for="price">Shop price per device (US dollars)</label>
-          <span class="hint" id="price-hint">From $1 to $10,000. If you leave this closed, we use $299.</span>
+          <span class="hint" id="price-hint">From $1 to $10,000. Starts at $299. Whatever price is here is used, even when this section is closed.</span>
           <input id="price" name="retail_price_usd" type="number" inputmode="decimal" min="1" max="10000" step="0.01" value="299" aria-describedby="price-hint price-err" required />
           <div class="err" id="price-err" role="alert"></div>
         </details>
@@ -147,14 +147,14 @@
     <h2 id="how-h">How the check works</h2>
     <ul class="plain">
       <li><strong>Copy check.</strong> The US FDA (Food and Drug Administration) lets "general wellness" gadgets skip device rules. That only holds if the ads avoid disease and treatment claims. We search your text for words like "treat", "cure", "diagnose", "ADHD" or "depression".</li>
-      <li><strong>It is a plain word match.</strong> It misses risky phrasing that is not on the list, such as "FDA cleared", "therapy" or "reduces anxiety". We count whole words only. A list word inside a longer word, like "cure" inside "secure", is shown separately.</li>
+      <li><strong>It is a plain word match.</strong> It misses risky phrasing that is not on the list, such as "FDA cleared", "therapy" or "reduces anxiety". We also catch "FDA-approved" written with a hyphen or line break. We count whole words only. A list word inside a longer word, like "cure" inside "secure", is shown separately.</li>
       <li><strong>Optional business check.</strong> We estimate profit per customer from your shop price plus fixed example numbers. Those numbers are listed with each result. You cannot change them yet.</li>
       <li><strong>Saved copy.</strong> We keep a copy of each check on our server. You cannot see or delete past checks yet. How long we keep copies, and who can read them, is not decided yet.</li>
     </ul>
     <details id="wordlist">
       <summary>See the full list of 19 words we look for</summary>
       <ul class="wordlist">
-        <li>cure</li><li>cures</li><li>treat</li><li>treats</li><li>treatment</li><li>diagnose</li><li>diagnoses</li><li>prevent</li><li>alzheimer</li><li>epilepsy</li><li>seizure</li><li>adhd</li><li>depression</li><li>parkinson</li><li>stroke</li><li>ptsd</li><li>autism</li><li>fda approved</li><li>clinically proven to cure</li>
+        <li>cure</li><li>cures</li><li>treat</li><li>treats</li><li>treatment</li><li>diagnose</li><li>diagnoses</li><li>prevent</li><li>Alzheimer's</li><li>epilepsy</li><li>seizure</li><li>ADHD</li><li>depression</li><li>Parkinson's</li><li>stroke</li><li>PTSD</li><li>autism</li><li>FDA approved</li><li>clinically proven to cure</li>
       </ul>
       <p class="muted">Many other medical claims are not on this list. Examples: "FDA cleared", "heals", "therapy", "medical-grade", "reduces anxiety or insomnia", "clinically proven to improve memory".</p>
     </details>
@@ -165,11 +165,11 @@
     <p class="muted">Sign-up and payment are not built yet. Prices below are example prices, not live.</p>
     <div class="plans">
       <div class="plan"><h3>Pro (planned)</h3><p class="price">$499 / month</p><p class="muted">Example price, not live. Up to 10 people. Copy checks and the business check.</p></div>
-      <div class="plan"><h3>Brand team (planned)</h3><p class="price">$1,799 / month</p><p class="muted">Example price, not live. Up to 40 people. Many products at once and exports for your lawyer.</p></div>
+      <div class="plan"><h3>Brand team (planned)</h3><p class="price">$1,799 / month</p><p class="muted">Example price, not live. Up to 40 people. Many products at once (not built yet). Exports for your lawyer (not built yet).</p></div>
     </div>
   </section>
 
-  <p class="boundary"><strong>Limits (our Truth-in-Evidence Charter).</strong> This prototype is not legal or regulatory advice. Ask a regulatory lawyer before you launch. Whether it helps real brands is not known yet.</p>
+  <p class="boundary"><strong>Limits.</strong> This prototype is not legal or regulatory advice. Ask a regulatory lawyer before you launch. Whether it helps real brands is not known yet. If we have not checked something, we say so. This is our Truth-in-Evidence Charter.</p>
 </main>
 
 <script>
@@ -228,13 +228,13 @@
         while (b < copy.length && /[a-z0-9]/i.test(copy[b])) b++;
         // Skip when the longer word is already a whole-word match, like "treat" inside "treatment".
         var covered = whole.some(function (o) { return spans[o].some(function (q) { return q[0] <= a && q[1] >= b; }); });
-        if (!covered) { partial.push({term: t, word: copy.slice(a, b)}); return; }
+        if (!covered) { partial.push({term: copy.slice(i, i + t.length), word: copy.slice(a, b)}); return; }
         i = lower.indexOf(t, b);
       }
     });
-    var allSpans = [];
-    whole.forEach(function (t) { allSpans = allSpans.concat(spans[t]); });
-    return {whole: whole, partial: partial, spans: allSpans};
+    var allSpans = [], shown = {};
+    whole.forEach(function (t) { allSpans = allSpans.concat(spans[t]); shown[t] = copy.slice(spans[t][0][0], spans[t][0][1]); });
+    return {whole: whole, partial: partial, spans: allSpans, shown: shown};
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function money(n) { n = Number(n); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
@@ -297,46 +297,57 @@
     var flagged = c.flagged_terms || [];
     var copyOk = !!c.passed, moneyOk = !!sc.passed;
     var an = analyse(input.marketing_copy, flagged);
-    var n = an.whole.length;
+    // Our server misses "FDA-approved" with a hyphen or line break. Check for it whatever the server says.
+    var fdaHy = [], fre = /(^|[^a-z0-9])(fda[\s\-\u2010-\u2014]+approved)(?=$|[^a-z0-9])/gi, fm;
+    while ((fm = fre.exec(input.marketing_copy)) !== null) {
+      var f0 = fm.index + fm[1].length, f1 = f0 + fm[2].length;
+      if (!an.spans.some(function (q) { return q[0] <= f0 && q[1] >= f1; })) fdaHy.push([f0, f1]);
+      fre.lastIndex = f1;
+    }
+    var n = an.whole.length + (fdaHy.length ? 1 : 0);
     var listLink = ' <button type="button" class="linkbtn" data-open-wordlist>See the full word list</button>';
+    var fdaMiss = copyOk && fdaHy.length > 0;
     var h = [], headline;
-    if (copyOk) headline = "<strong>None of the 19 words on our list were found. This does not mean your copy is safe.</strong>" + listLink;
+    if (fdaMiss) headline = "<strong>Check by hand.</strong> Your text says \u201cFDA approved\u201d with a hyphen, line break or extra space. Our main check misses this form, so we flag it here. Treat it as a flagged phrase." + listLink;
+    else if (copyOk) headline = "<strong>None of the 19 words on our list were found. This does not mean your copy is safe.</strong>" + listLink;
     else if (n) headline = "<strong>Likely needs changes.</strong> Your text has " + n + " word" + (n === 1 ? "" : "s") + " from our list of medical-sounding words. These words usually need changing. A word used in a non-medical sense, like \u201cstroke\u201d in swimming, may be fine." + listLink;
-    else headline = "<strong>Check by hand.</strong> Words from our list appear inside longer words. Other forms of a list word, like \u201ctreating\u201d or \u201ccured\u201d, are just as risky." + listLink;
-    h.push('<div class="verdict' + (copyOk ? "" : " is-risk") + '">' + headline + "</div>");
+    else headline = "<strong>Check by hand.</strong> Words from our list appear inside longer words. Other forms of a list word, like \u201ctreating\u201d or \u201ccured\u201d, are just as risky. Unrelated words, like \u201ccure\u201d inside \u201csecure\u201d, are fine." + listLink;
+    h.push('<div class="verdict' + (copyOk && !fdaMiss ? "" : " is-risk") + '">' + headline + "</div>");
 
-    h.push("<h3>Copy check: " + (copyOk ? "nothing from our list" : n ? "likely needs changes" : "check by hand") + "</h3>");
-    if (copyOk) {
+    h.push("<h3>Copy check: " + (fdaMiss ? "check by hand" : copyOk ? "nothing from our list" : n ? "likely needs changes" : "check by hand") + "</h3>");
+    if (fdaMiss) {
+      h.push("<p>Saying a gadget is \u201cFDA approved\u201d when it is not can bring an FDA warning letter. Remove the phrase unless the FDA really approved it.</p><p><strong>Next:</strong> rewrite that sentence, then check again. Other phrasing can still count as a medical claim, so ask a regulatory lawyer.</p>");
+    } else if (copyOk) {
       h.push("<p>We found no words from our short list. Other phrasing can still count as a medical claim, so ask a regulatory lawyer.</p><p><strong>Next:</strong> keep claims about habits and feelings, like focus or relaxation. Avoid naming diseases or conditions.</p>");
     } else {
       if (n) {
-        h.push("<p>Words like these can make the FDA treat your gadget as a medical device. That needs FDA review before sale, such as a 510(k) clearance (an FDA review that can take months and cost a lot). The FDA may send a warning letter if you skip it.</p>");
+        h.push("<p>Words like these can make the FDA treat your gadget as a medical device. That may need FDA review before sale, called a 510(k). This review can take months and cost a lot. The FDA may send a warning letter if you skip it.</p>");
+        h.push('<p class="note"><strong>About the suggested wording.</strong> Only use a suggestion if your gadget really does this.</p>');
         h.push('<ul class="plain">' + an.whole.map(function (t) {
           var rw = REWRITE[t];
-          return "<li><mark>" + esc(t) + "</mark>: " + esc(TERM_HELP[t] || "Medical-sounding word.") + (rw ? "<br><span class=\"muted\">Safer wording: " + (/^remove/.test(rw) ? esc(rw.charAt(0).toUpperCase() + rw.slice(1)) + "." : "\u201c" + esc(rw) + "\u201d") + "</span>" : "") + "</li>";
-        }).join("") + "</ul>");
-        h.push('<p class="muted">Only use a suggestion if your gadget really does this.</p>');
+          return "<li><mark>" + esc(an.shown[t] || t) + "</mark>: " + esc(TERM_HELP[t] || "Medical-sounding word.") + (rw ? "<br><span class=\"muted\">Possible wording (only if true): " + (/^remove/.test(rw) ? esc(rw.charAt(0).toUpperCase() + rw.slice(1)) + "." : "\u201c" + esc(rw) + "\u201d") + "</span>" : "") + "</li>";
+        }).join("") + (fdaHy.length ? "<li><mark>" + esc(input.marketing_copy.slice(fdaHy[0][0], fdaHy[0][1]).replace(/\s+/g, " ")) + "</mark>: FDA approved, written with a hyphen or line break. Our main check misses this form, so we flag it here. " + esc(TERM_HELP["fda approved"]) + "<br><span class=\"muted\">Possible wording (only if true): Remove it unless the FDA really approved it.</span></li>" : "") + "</ul>");
       }
       if (an.partial.length) {
-        h.push('<p class="note"><strong>Found inside longer words:</strong> ' + an.partial.map(function (p) { return "\u201c" + esc(p.term) + "\u201d inside \u201c" + esc(p.word) + "\u201d"; }).join(", ") + ". Other forms of a list word, like \u201ctreating\u201d, \u201ccured\u201d or \u201cprevention\u201d, are risky in the same way. Only unrelated words, like \u201ccure\u201d inside \u201csecure\u201d, are safe to ignore. They are not counted above.</p>");
+        h.push('<p class="note"><strong>Found inside longer words:</strong> ' + an.partial.map(function (p) { return "\u201c" + esc(p.term) + "\u201d inside \u201c" + esc(p.word) + "\u201d"; }).join(", ") + ". Other forms of a list word, like \u201ctreating\u201d, \u201ccured\u201d or \u201cprevention\u201d, are risky in the same way. Only unrelated words, like \u201ccure\u201d inside \u201csecure\u201d, are safe to ignore." + (n ? " They are not counted above." : "") + "</p>");
       }
-      if (n) h.push("<p><strong>Your text, with flagged words marked:</strong></p><p>" + highlight(input.marketing_copy, an.spans) + "</p>");
+      if (n) h.push("<p><strong>Your text, with flagged words marked:</strong></p><p>" + highlight(input.marketing_copy, an.spans.concat(fdaHy)) + "</p>");
       h.push("<p><strong>Next:</strong> " + (n ? "rewrite each sentence with a marked word, not just the word. Use the suggestions above as a guide. Also remove proof claims like \u201cclinically proven\u201d, which our list does not catch. Then check again." : "rewrite any sentence where a longer word is a form of a list word, like \u201ctreating\u201d. Then check again. Even with no list words, other phrasing can still count as a medical claim.") + "</p>");
     }
 
     h.push('<h3>Optional: business check</h3>');
     h.push('<p class="muted">Not part of the copy check. Based on a shop price of ' + money(input.retail_price_usd) + ".</p>");
-    h.push('<dl class="kv"><dt>Profit on each device sold (price minus parts cost)</dt><dd>' + money(sc.hardware_gross_margin_usd) + '</dd><dt>Estimated money kept per customer over 22 months, before the cost of winning them</dt><dd>' + money(sc.blended_ltv_usd) + '</dd><dt>How many times a customer pays back the cost of winning them (aim for 3 or more)</dt><dd>' + esc(sc.ltv_to_cac_ratio) + "&times;</dd></dl>");
+    h.push('<dl class="kv"><dt>Money left on each device after parts cost (before other costs)</dt><dd>' + money(sc.hardware_gross_margin_usd) + '</dd><dt>Estimated money kept per customer over 22 months, before the cost of winning them</dt><dd>' + money(sc.blended_ltv_usd) + '</dd><dt>How many times a customer pays back the cost of winning them (a common rule of thumb is 3 or more)</dt><dd>' + esc(sc.ltv_to_cac_ratio) + "&times;</dd></dl>");
     if (!moneyOk && (sc.violations || []).length) {
       h.push('<p><strong>Did not pass:</strong></p><ul class="plain">' + sc.violations.map(function (v) {
         if (v.indexOf("UNIT_ECONOMICS_WEAK") === 0) return "<li>Each customer pays back less than 3 times what it costs to win them. Try a higher price.</li>";
-        if (v.indexOf("BOM_TOO_EXPENSIVE") === 0) return "<li>Parts cost is above the $150 target.</li>";
+        if (v.indexOf("BOM_TOO_EXPENSIVE") === 0) return "<li>Parts cost is above our example target of $150 per device. That target is our assumption, not an industry rule.</li>";
         return "<li>" + esc(v) + "</li>";
       }).join("") + "</ul>");
     } else if (moneyOk) {
-      h.push("<p>Done. With these example numbers, each customer pays back at least 3 times what it costs to win them. Real numbers are not known yet.</p>");
+      h.push("<p>With these example numbers, each customer pays back at least 3 times what it costs to win them. Real numbers are not known yet.</p>");
     }
-    h.push('<p class="muted">Fixed example numbers used (not editable yet): parts cost ' + money(sc.bom_cogs_100k_usd || 82) + " per device at 100,000 units, $14.99 monthly subscription kept for 22 months, 82% of subscription revenue kept after fees, $95 to win each customer.</p>");
+    h.push('<p class="muted">Fixed example numbers used (not editable yet): parts cost ' + money(sc.bom_cogs_100k_usd || 82) + " per device at 100,000 units, $14.99 monthly subscription kept for 22 months, 82% of subscription revenue kept after fees, $95 to win each customer, and an example parts-cost target of $150 per device (our assumption).</p>");
 
     h.push('<p class="muted">We keep a copy of each check on our server. You cannot see or delete past checks yet. How long we keep copies, and who can read them, is not decided yet.</p>');
     h.push("<details><summary>Developer details</summary><p class=\"muted\">Record: <code>" + esc(d.project_id || "") + "</code>. Fingerprint code (SHA-256, a tamper check): <code>" + esc((d.receipt_sha256 || "").slice(0, 16)) + "…</code>. Pass or fail labels are removed below, because a word match cannot clear a product.</p><pre>" + esc(JSON.stringify(devData(d), null, 2)) + "</pre></details>");

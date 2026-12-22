@@ -103,14 +103,22 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     if claims_qc:
         # Same heading text as the on-screen result, in the same order of reasons.
         if passed:
-            verdict = "Done: denials at or under the 25% example limit, and the hospital money check passed"
+            # The PDF verdict line holds 64 characters, so keep it short. The rows below give the detail.
+            verdict = "Passed the prototype's example checks"
         elif not claims_qc.get("passed", True):
             verdict = "Hold: denial rate above the 25% example limit" if float(claims_qc.get("total_paid_usd") or 0) > 0 else "Hold: insurers paid nothing"
         else:
             verdict = "Hold: the hospital money check found a problem"
     else:
-        verdict = "Done: no problems found by the simple rules" if passed else "Hold: needs work before sharing"
+        verdict = "Passed the prototype's example checks" if passed else "Hold: needs work before sharing"
 
+    # The money check used the made-up defaults (34,000 device price, 42,000 payment) if these match.
+    total = float(payer.get("total_hospital_reimb_usd") or 0)
+    used_defaults = round(total - float(payer.get("hospital_headroom_usd") or 0)) == 34000 and round(
+        total - float(payer.get("cms_ntap_max_addon_usd") or 0)
+    ) == 42000
+    if passed and used_defaults:
+        verdict = "Passed example checks, using example device price and payment"
     # The money row looks only at money issues. High denials (PRIOR_AUTH_BOTTLENECK) are reported with the claims.
     money_issue = any(
         str(v).split(":")[0] in ("UNDERWATER_DRG", "REIMBURSEMENT_VALLEY_OF_DEATH") for v in (payer.get("violations") or [])
@@ -127,7 +135,8 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
             ("Paid as share of billed", f"{claims_qc.get('net_realization_pct', 0.0)}%"),
         ]
     kpis += [
-        ("Hospital money check", "Needs work" if money_issue else "No problems found"),
+        ("Hospital money check", ("Needs work" if money_issue else "No problems found")
+            + (" (example inputs, not yours)" if used_defaults else "")),
         ("Assumed, not checked", "FDA Breakthrough status, permanent CPT code"),
     ]
 
@@ -154,6 +163,10 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         findings.append(issue_text.get(code, str(v)))
     if not findings:
         findings.append("No problems found by the simple rules in this prototype.")
+    if used_defaults:
+        findings.append(
+            "The hospital money check used the made-up example device price ($34,000) and payment ($42,000), not yours."
+        )
     if claims_qc:
         findings.append("Any claim with a blank or missing status was counted as approved. If your file had some, the denial rate may be too low.")
     findings.append("Ask a certified medical coder to confirm the codes before any real use.")

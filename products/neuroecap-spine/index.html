@@ -46,7 +46,7 @@
     input[aria-invalid="true"] { border:3px double var(--ink); }
     .err { display:block; font-size:14px; font-weight:700; margin-top:4px; }
     .sub { display:block; font-family:system-ui, sans-serif; font-size:14px; color:var(--on-espresso); }
-    .why { font-size:14px; }
+    .why { font-size:14px; display:inline-block; padding:14px 0; margin:-14px 0; }
     .err-sum { border:3px double var(--ink); border-radius:6px; padding:10px 14px; margin:0 0 14px; background:var(--page); font-family:system-ui, sans-serif; font-size:15px; }
     .err-sum:empty { display:none; }
     tr.fixed td { background:var(--sand); color:var(--muted); }
@@ -75,6 +75,10 @@
     @media (max-width:640px) { .plans { grid-template-columns:1fr; } }
     .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:var(--page); }
     .price { font-size:22px; font-weight:700; }
+    .price-note { font-size:14px; font-weight:400; }
+    .verdict-detail { margin:6px 0 0; }
+    .charter-note { margin-top:16px; }
+    .small-note { font-size:14px; }
     .notice { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 16px; font-size:15px; }
     ul { padding-left:20px; }
     @media (max-width:480px) {
@@ -100,7 +104,7 @@
 <main>
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Check spinal cord and bladder stimulator settings against example safety limits</h1>
-    <p class="lead">A prototype checker for engineers and regulatory staff building implanted spine and bladder stimulators. Enter three test numbers and see if they pass.</p>
+    <p class="lead">A prototype checker for engineers and regulatory staff building implanted spine and bladder stimulators. Type a device label and three test numbers, then see if they pass.</p>
     <p class="muted">Not for patients or for choosing a treatment.</p>
     <p class="proto"><strong>This is a prototype.</strong> It compares your numbers with fixed limits written in code. It does not read a real device, and no regulator has reviewed it. <strong>All testers share one record space in this prototype.</strong> Every check is saved automatically, and other testers can see it.</p>
   </section>
@@ -120,19 +124,19 @@
           </li>
           <li>
             <label for="blk">Sensor recovery time after each pulse (microseconds)</label>
-            <span class="hint" id="blk-h">How fast the sensor can listen again after a pulse, so it can catch the nerve's reply (called an ECAP). Limit: 150 or less. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 2000.</span>
+            <span class="hint" id="blk-h">How fast the sensor can listen again after a pulse, so it can catch the nerve's reply (called an ECAP). Example limit: 150 or less. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 2000.</span>
             <input id="blk" type="number" inputmode="decimal" min="0" max="2000" step="any" value="110" aria-describedby="blk-h blk-e" />
             <span class="err" id="blk-e"></span>
           </li>
           <li>
             <label for="win">Time spent in the target range (%)</label>
-            <span class="hint" id="win-h">Share of time the nerve reply stays in its planned range as the patient moves. Limit: 90 or more. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 100.</span>
+            <span class="hint" id="win-h">Share of time the nerve reply stays in its planned range as the patient moves. Example limit: 90 or more. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 100.</span>
             <input id="win" type="number" inputmode="decimal" min="0" max="100" step="any" value="94.2" aria-describedby="win-h win-e" />
             <span class="err" id="win-e"></span>
           </li>
           <li>
             <label for="lat">Bladder calming delay (milliseconds)</label>
-            <span class="hint" id="lat-h">How long the bladder stimulator takes to calm a sudden bladder squeeze. Limit: 500 or less. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 10000.</span>
+            <span class="hint" id="lat-h">How long the bladder stimulator takes to calm a sudden bladder squeeze. Example limit: 500 or less. <a class="why" href="#limits">Where does this limit come from?</a> Allowed entry: 0 to 10000.</span>
             <input id="lat" type="number" inputmode="decimal" min="0" max="10000" step="any" value="180" aria-describedby="lat-h lat-e" />
             <span class="err" id="lat-e"></span>
           </li>
@@ -160,10 +164,10 @@
       <li><strong>Spinal cord stimulator.</strong> It reads the nerve's electrical reply to each pulse and adjusts the next pulse. The check looks at sensor recovery time and time in range.</li>
       <li><strong>Bladder stimulator.</strong> It sits on the third sacral nerve (called S3), which helps control the bladder. The check looks at how fast it calms the bladder muscle.</li>
       <li>Some other values are fixed sample numbers you cannot change yet. These are pulse overshoot, charge balance, wire resistance, battery life and symptom drop. They are made-up sample numbers, not measured results. The result table shows them in grey.</li>
-      <li>Each saved run gets a fingerprint code. This code shows whether the saved record was changed later. A tool to check the code is not built yet.</li>
+      <li>Each saved run gets a fingerprint code. This code is meant to show whether the saved record was changed later. A tool to check the code is not built yet.</li>
     </ul>
     <h3 id="limits">Where do these limits come from?</h3>
-    <p>They are example limits picked by the prototype team. Some are loosely based on published figures. None has been checked against a standard by an expert or regulator. Treat them as placeholders.</p>
+    <p>They are example limits picked by the prototype team. Some are loosely based on published figures (sources not checked here). None has been checked against a standard by an expert or regulator. Treat them as placeholders.</p>
   </section>
 
   <section class="card" aria-labelledby="plans-h">
@@ -172,19 +176,19 @@
     <div class="plans">
       <div class="plan">
         <h3>Spine and Sacral Pro</h3>
-        <p class="price">$899 / month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+        <p class="price">$899 / month <span class="muted price-note">(example price, not live)</span></p>
         <p>Up to 10 people. The three safety checks on this page. Planned, not built yet: checks you can edit for battery life and charge balance.</p>
       </div>
       <div class="plan">
         <h3>Neuromod Enterprise</h3>
-        <p class="price">$3,199 / month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
-        <p>Up to 50 people. Planned: checks for many devices and audit-log exports. Not built yet.</p>
+        <p class="price">$3,199 / month <span class="muted price-note">(example price, not live)</span></p>
+        <p>Up to 50 people. Planned, not built yet: checks for many devices at once, and downloading your saved records.</p>
       </div>
     </div>
   </section>
 
   <div class="notice"><strong>What this tool can and cannot tell you:</strong> this tool only compares typed numbers with limits in software. Real bench tests, clinical studies and regulator review are still needed. It has no customers or measured results yet.</div>
-<p>Our team rule for this page is named the Truth-in-Evidence Charter. It means we say plainly what is built, what is only planned, and what is not known yet.</p>
+<p class="muted charter-note">Our promise on this page: we say plainly what is built, what is only planned, and what is not known yet. This is our team&#39;s own rule, which we call the Truth-in-Evidence Charter. It was not written by any outside body.</p>
 </main>
 
 <script>
@@ -197,14 +201,14 @@
     { id: "lat", name: "Bladder calming delay", min: 0, max: 10000 }
   ];
   var CODES = {
-    ARTIFACT_BLANKING_SLOW: { what: "The sensor recovers too slowly after each pulse, so it may miss the nerve's reply.", next: "Shorten the recovery time to 150 microseconds or less." },
-    THERAPEUTIC_WINDOW_LOW: { what: "The nerve reply leaves its planned range too often as the patient moves.", next: "Adjust how the device corrects itself until the nerve reply stays in range at least 90% of the time." },
-    POSTURAL_SHOCK_RISK: { what: "Stimulation may jump too high when the patient coughs or bends.", next: "Lower the overshoot to 12% or less." },
-    DC_CHARGE_IMBALANCE: { what: "The pulses do not balance their electric charge, which can harm tissue.", next: "Bring the charge balance error to 1% or less." },
-    INHIBITION_TOO_SLOW: { what: "The bladder stimulator calms a sudden bladder squeeze too slowly.", next: "Bring the delay to 500 milliseconds or less." },
-    LEAD_MIGRATION_OR_FRACTURE: { what: "The wire resistance suggests the wire has moved or broken.", next: "Check the wire. Resistance should be 250 to 3000 ohms." },
-    IPG_LONGEVITY_SHORT: { what: "The implanted battery would not last long enough.", next: "Aim for at least 10 years." },
-    EFFICACY_BELOW_FDA_RESPONDER: { what: "The sample symptom drop is below half.", next: "Aim for at least a 50% drop in bladder episodes." }
+    ARTIFACT_BLANKING_SLOW: { what: "The sensor recovers too slowly after each pulse, so it may miss the nerve's reply.", next: "Shorten the recovery time to 150 microseconds or less, to meet this prototype's example limit." },
+    THERAPEUTIC_WINDOW_LOW: { what: "The nerve reply leaves its planned range too often as the patient moves.", next: "Adjust how the device corrects itself until the nerve reply stays in range at least 90% of the time, to meet this prototype's example limit." },
+    POSTURAL_SHOCK_RISK: { what: "Stimulation may jump too high when the patient coughs or bends.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 12% or less.", fixed: true },
+    DC_CHARGE_IMBALANCE: { what: "The pulses do not balance their electric charge, which can harm tissue.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 1% or less.", fixed: true },
+    INHIBITION_TOO_SLOW: { what: "The bladder stimulator calms a sudden bladder squeeze too slowly.", next: "Bring the delay to 500 milliseconds or less, to meet this prototype's example limit." },
+    LEAD_MIGRATION_OR_FRACTURE: { what: "The wire resistance suggests the wire has moved or broken.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 250 to 3000 ohms.", fixed: true },
+    IPG_LONGEVITY_SHORT: { what: "The implanted battery would not last long enough.", next: "This is a fixed sample value, so you cannot change it here. To meet this prototype's example limit, it would need at least 10 years.", fixed: true },
+    EFFICACY_BELOW_FDA_RESPONDER: { what: "The sample symptom drop is below half.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is at least a 50% drop in bladder episodes.", fixed: true }
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
@@ -238,7 +242,7 @@
   }
   function row(name, value, unit, limit, ok, fixed) {
     return "<tr" + (fixed ? ' class="fixed"' : "") + "><td>" + name + (fixed ? '<span class="fixnote">Fixed sample value, cannot change yet</span>' : "") + "</td>" +
-      '<td data-label="' + (fixed ? "Sample value" : "Your value") + '">' + esc(value) + " " + unit + '</td><td data-label="Limit">' + limit + '</td><td data-label="Result">' + (ok ? "&#10003; Pass" : "&#10007; Fails") + "</td></tr>";
+      '<td data-label="' + (fixed ? "Sample value" : "Your value") + '">' + esc(value) + " " + unit + '</td><td data-label="Example limit">' + limit + '</td><td data-label="Result">' + (ok ? "&#10003; Pass" : "&#10007; Fails") + "</td></tr>";
   }
   function explain(list) {
     if (!list.length) return "";
@@ -247,14 +251,22 @@
       return info ? "<li>" + info.what + " <strong>Next:</strong> " + info.next + "</li>" : "<li>" + esc(v) + "</li>";
     }).join("") + "</ul>";
   }
+  function failText(all) {
+    var fixedBad = all.filter(function (v) { var c = CODES[v.split(":")[0]]; return c && c.fixed; }).length;
+    var mine = all.length - fixedBad;
+    var t = all.length + " limit" + (all.length === 1 ? " was" : "s were") + " crossed.";
+    if (mine) t += " Change the numbers you typed for the rows marked Fails, then run the check again.";
+    if (fixedBad) t += " " + (fixedBad === 1 ? "One failing row is a grey fixed sample value" : fixedBad + " failing rows are grey fixed sample values") + ". You cannot change " + (fixedBad === 1 ? "it" : "them") + " here.";
+    return t;
+  }
   function render(d) {
     var e = d.ecap_scs || {}, s = d.sacral_bci || {};
     var all = (e.violations || []).concat(s.violations || []);
     var ok = !!d.ecap_ready;
-    var html = '<div class="verdict' + (ok ? "" : " fail") + '"><strong>' + (ok ? "&#10003; Passes this prototype&#39;s example limits" : "&#10007; Does not pass") + "</strong><p style=\"margin:6px 0 0;\">" +
+    var html = '<div class="verdict' + (ok ? "" : " fail") + '"><strong>' + (ok ? "&#10003; Passes this prototype&#39;s example limits" : "&#10007; Does not pass this prototype&#39;s example limits") + "</strong><p class=\"verdict-detail\">" +
       (ok ? "Your 3 numbers, and 5 fixed sample numbers, are inside this prototype's limits. Next, test these settings on a bench rig. This tool does not replace that." :
-            all.length + " limit" + (all.length === 1 ? " was" : "s were") + " crossed. Fix the items below, then run the check again.") + "</p></div>";
-    html += '<table class="res"><thead><tr><th scope="col">Item</th><th scope="col">Your value / sample value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
+            failText(all)) + "</p></div>";
+    html += '<table class="res"><thead><tr><th scope="col">Item</th><th scope="col">Your value / sample value</th><th scope="col">Example limit</th><th scope="col">Result</th></tr></thead><tbody>' +
       row("Sensor recovery", e.blanking_recovery_us, "microseconds", "150 or less", Number(e.blanking_recovery_us) <= 150) +
       row("Time in range", e.time_in_ecap_window_pct, "%", "90 or more", Number(e.time_in_ecap_window_pct) >= 90) +
       row("Bladder calming delay", s.detrusor_inhibition_latency_ms, "milliseconds", "500 or less", Number(s.detrusor_inhibition_latency_ms) <= 500) +
@@ -265,7 +277,7 @@
       row("Symptom drop (sample, not measured)", s.urinary_episode_reduction_pct, "%", "50 or more", Number(s.urinary_episode_reduction_pct) >= 50, true) +
       "</tbody></table>";
     html += explain(all);
-    html += '<p class="muted" style="font-size:14px;">Saved as record <span class="mono">' + esc(d.project_id || "not known") + '</span>. Fingerprint code (meant to show if this record is changed later; you cannot check this code yet): <span class="mono">' + esc((d.receipt_sha256 || "").slice(0, 16)) + "&hellip;</span></p>";
+    html += '<p class="muted small-note">Saved as record <span class="mono">' + esc(d.project_id || "not known") + '</span>. Fingerprint code (meant to show if this record is changed later; you cannot check this code yet): <span class="mono">' + esc((d.receipt_sha256 || "").slice(0, 16)) + "&hellip;</span></p>";
     html += '<button type="button" class="btn" id="histbtn">View past checks</button><div id="hist" class="hist" aria-live="polite"></div>';
     html += '<details><summary>Show full technical output</summary><p class="rawnote muted">Raw data for developers. Wording here is not reviewed. Names of companies, rules or standards in it are not claims of approval or fact.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
@@ -291,15 +303,16 @@
       var runs = (d.runs || []).filter(function (x) { return x.tool_name === "neuroecap_spine_suite"; }).slice(0, 10);
       if (!runs.length) { box.innerHTML = '<p class="muted">No past checks saved yet.</p>'; return; }
       box.innerHTML = "<h3>" + (runs.length === 1 ? "Last check" : "Last " + runs.length + " checks") + " (shared by all testers)</h3><ul>" + runs.map(function (x) {
-        return "<li>" + esc(when(x.created_at)) + ' &middot; record <span class="mono">' + esc(x.project_id) + '</span> &middot; fingerprint <span class="mono">' + esc(String(x.receipt_sha256 || "").slice(0, 12)) + "&hellip;</span></li>";
-      }).join("") + '</ul><p class="muted" style="font-size:14px;">Opening or exporting a single record is not built yet.</p>';
+        var res = x.passed === true ? "<strong>&#10003; Passed</strong>" : x.passed === false ? "<strong>&#10007; Did not pass</strong>" : "Result not known";
+        return "<li>" + res + " &middot; " + esc(when(x.created_at)) + ' &middot; record <span class="mono">' + esc(x.project_id) + '</span> &middot; fingerprint <span class="mono">' + esc(String(x.receipt_sha256 || "").slice(0, 12)) + "&hellip;</span></li>";
+      }).join("") + '</ul><p class="muted small-note">Device names are not shown in this list yet. To find your check, match the record code shown under your result. Opening or exporting a single record is not built yet.</p>';
     } catch (err) {
       var m = err && err.message;
       box.innerHTML = '<p><strong>Error:</strong> ' + esc(m && m !== "sign-in" && m.indexOf("Failed to fetch") < 0 ? m : "We could not reach the server. Wait a minute and try again. If it keeps happening, tell the team.") + "</p>";
     }
   }
   function showError(msg, raw) {
-    $("result").innerHTML = '<div class="verdict fail"><strong>The check could not run</strong><p style="margin:6px 0 0;">' + esc(msg) + "</p></div>" +
+    $("result").innerHTML = '<div class="verdict fail"><strong>The check could not run</strong><p class="verdict-detail">' + esc(msg) + "</p></div>" +
       '<button type="button" class="btn" id="retry">Try again</button>' +
       (raw ? '<details><summary>Show full technical output</summary><p class="rawnote muted">Raw data for developers. Wording here is not reviewed.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + "</pre></details>" : "");
     $("retry").addEventListener("click", runECAP);
@@ -323,7 +336,7 @@
       });
       if (r.status === 401) { tok = ""; throw new Error("Your session timed out. Press Try again."); }
       const d = await readJSON(r);
-      if (!r.ok || !d.ok) { var fe = new Error("Your numbers passed the checks on this page, but the server refused them. Press Restore example numbers and run again to see if the tool works. If it keeps happening, tell the team."); fe.raw = d; throw fe; }
+      if (!r.ok || !d.ok) { var fe = new Error("Your entries are filled in correctly, but the server would not accept them. Press Restore example numbers and run again to see if the tool works. If it keeps happening, tell the team."); fe.raw = d; throw fe; }
       render(d);
     } catch (err) {
       var m = err && err.message;

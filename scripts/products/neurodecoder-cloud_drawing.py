@@ -62,7 +62,7 @@ def log_path():
     S.callout((.0, 2.0, z0 + .3), -60, 10, "A", "Trial log", "one trial per row", side="left")
     S.callout((6.6, 3.4, z0 + 1.0), -30, 70, "B", "Server reads it", "delay, hits, word errors", side="below")
     S.callout((10.1, 2.0, z0 + 1.0), -20, -80, "C", "Draft limits", "pass or hold", state="focus", side="above")
-    S.callout((13.6, 2.0, z0 + .9), -10, 80, "D", "Simulated checks", "partly fixed numbers", side="below")
+    S.callout((13.6, 2.0, z0 + .9), -10, 80, "D", "Simulated checks", "two use only fixed numbers", side="below")
     S.callout((17.3, 2.0, z0 + 1.8), 40, -60, "E", "Report", "PDF and ZIP", side="above")
     S.callout((20.6, 2.0, z0 + 1.4), 40, 70, "F", "Study in people", "not done; a gap", state="notrun", side="right")
     return S

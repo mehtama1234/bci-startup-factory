@@ -72,7 +72,7 @@ Five rules run through every screen:
 - One main action per screen, on one large button.
 - No typing at the bedside. The nurse scans or picks from a short list.
 - Every alert uses words, a sound and a shape, never colour alone.
-- The hub never says "no seizure". It says "No flag so far. Doctor review still needed."
+- The hub never says "no seizure" on its own. Only a doctor's signed answer can, and only for one stretch. Before that, it says "No flag so far. Doctor review still needed."
 - The hub never gives treatment advice. A doctor decides.
 
 ### 4.1 Who uses it, and where
@@ -104,7 +104,7 @@ Five rules run through every screen:
 | 4. Band | Band size and "New band" once the pouch code is read | Scan the band pouch |
 | 5. Fit | A head drawing in three numbered picture steps | Tap "Band is on" |
 | 6. Contact check | Each sensor by place, in words: "Left forehead: good" | Press on the sensor the screen names |
-| 7. Recording | Time recorded, "Sent to doctor on duty: waiting" and "No flag so far. Doctor review still needed." | Tap "Mark event" and pick from a list. Tap "Change" on a mark or the reason to fix it. |
+| 7. Recording | Time recorded, "Sent to brain doctor on duty: waiting" and "No flag so far. Doctor review still needed." | Tap "Mark event" and pick from a list. Tap "Change" on a mark or the reason to fix it. |
 | 8. Possible seizure | "Possible seizure at 02:14. Doctor asked at 02:14. This is not a diagnosis." | Tap "Seen". Call your unit's doctor or emergency team if breathing, colour or movement changes, and follow the hospital's own seizure plan. |
 | 9. Doctor's answer | The doctor's signed note, in full, with time and name | Tap "Read", then follow the hospital's own plan |
 | 10. End | A summary for the patient record | Tap "Stop and save". The hub asks "Stop recording for this patient?" with "Yes, stop" and "Keep recording". Then remove and throw away the band. |
@@ -120,11 +120,18 @@ costs more than one weak sensor.
 - Fewer than half the sensors good: "Start anyway" is not offered. The screen says "Too few sensors touching. Fit a
   new band."
 
-**Step 7, always on screen.** A strip at the top reads "Doctor on duty: [number]". It shows on every screen from step
+**From step 2 on, always on screen.** A strip at the top reads "Brain doctor on duty: [number]". It shows on every screen from step
 2 to step 10. The nurse never has to hunt for the number.
+
+**Two doctors, two names.** The brain doctor on duty reads the trace from afar. Your unit's own doctor is the ward
+doctor at the bedside. Every screen names which one it means.
 
 **Step 8, if nobody taps "Seen".** The possible-seizure screen stays on top of every other screen. Its tone repeats
 every 30 seconds. After 3 minutes the tone gets louder. Recording carries on throughout. These times are our proposal.
+
+**Step 8, if the link is down.** The doctor has not been asked, so the screen does not say so. It reads: "Possible
+seizure at 02:14. Brain doctor not reached: link down. Call the brain doctor on duty: [number]. This is not a diagnosis." Once the
+link returns, the hub sends the flag and the screen changes to "Doctor asked at [time]".
 
 **Step 8, a mistaken "Seen".** "Seen" only stops the tone. The flag stays on screen and on the handover
 card, and the doctor is still asked. A mistaken tap cancels nothing.
@@ -177,8 +184,8 @@ not a patient".
 **If no doctor opens the alert.** The waiting time on the alert keeps counting up. At a wait set by each hospital (our proposal; open question 9), two
 things happen at once:
 
-- The alert goes to a backup doctor named at setup: "Not opened by the doctor on duty. Bed 4 waiting 10 minutes."
-- The hub tells the nurse: "No doctor answer yet. Call the doctor on duty: [number]."
+- The alert goes to a backup doctor named at setup: "Not opened by the brain doctor on duty. Bed 4 waiting 10 minutes."
+- The hub tells the nurse: "No brain doctor answer yet. Call the brain doctor on duty: [number]."
 
 The nurse's phone call is the last safety net. The hub never waits in silence.
 
@@ -200,18 +207,19 @@ every 2 minutes until a badge is scanned. Shift times come from the hospital at 
 
 1. **Leaflet.** One plain page: "This band reads brainwaves. It sends nothing into the head." It also says the band is
    one tool, not a promise of a better outcome.
-2. **Bedside card.** Printed on the hub's side: what the band is, and what each sound means. "A beep means a nurse needs
-   to check the band. It does not mean something bad has happened." The card ends: "Ask the nurse for an
+2. **Bedside card.** Printed on the hub's side: what the band is, and what each sound means. "Three rising notes: the hub
+   has flagged a possible seizure, or the doctor has seen one. The nurse and doctor are checking. Two low notes:
+   the nurse needs to check the band or the hub. One soft note: the doctor has replied." The card ends: "Ask the nurse for an
    interpreter." It shows the same line as a picture of a speech bubble.
 3. **Ask a person.** The one action for a family member is to ask the nurse. There is no family screen.
 
-The patient is in a coma and does nothing. Who agrees on the patient's behalf follows each hospital's own rules.
+The patient is in a coma and does nothing. Each hospital's own rules decide who can agree to the test for the patient.
 
 **Skin check under the band.** The hub shows: "Skin check due: lift the band edge and look. Tap 'Skin OK' or 'Skin
 red'." There is no sound; the message waits on screen.
 
 - "Skin OK" logs the time on the handover card.
-- "Skin red" shows: "Skin red logged. Follow the hospital's skin care plan. Tell the doctor on duty: [number]."
+- "Skin red" shows: "Skin red logged. Follow the hospital's skin care plan. Tell your unit's own doctor." This means the ward doctor, not the brain doctor.
 - How often the check comes up is not known yet. Skin tests will set it.
 
 ### 4.7 Hospital buyer and technical staff
@@ -235,8 +243,8 @@ Each message below is our proposed wording, shown on the hub exactly as written.
 | Weak contact | "Left forehead sensor is not touching the skin. Move hair aside and press gently." | Other sensors keep recording; the missing stretch shows as striped |
 | Still weak after 2 tries | "Left forehead still weak. Start anyway, or fit a new band." | "Start anyway" records, the missing stretch shows as striped and the doctor is told |
 | Too much noise | "No check: signal not clear. Recording continues." | A striped stretch the doctor knows is missing, never a calm flat line |
-| Link to doctor lost | "Remote review paused. Recording continues on this hub. Call the doctor on duty: [number]." | The hub stores the recording and sends it when the link returns |
-| No doctor answer | "No doctor answer yet. Call the doctor on duty: [number]." | Shown after a wait set by each hospital (our proposal; open question 9); a backup doctor is alerted too |
+| Link to doctor lost | "Remote review paused. Recording continues on this hub. Call the brain doctor on duty: [number]." | The hub stores the recording and sends it when the link returns |
+| No doctor answer | "No brain doctor answer yet. Call the brain doctor on duty: [number]." | Shown after a wait set by each hospital (our proposal; open question 9); a backup doctor is alerted too |
 | Used or old band | "This band has been used or is out of date. Fit a new band." | The hub will not record on it |
 | Wrong patient | "Wristband does not match this check. Scan again or start a new check." | Shown when the wristband scanned after a pause is not this check's patient. Nothing is sent until the match is fixed. |
 | Battery low | "Battery low. Plug in the hub." | What happens on full power loss is not known yet |
@@ -260,7 +268,7 @@ Each message below is our proposed wording, shown on the hub exactly as written.
 | Sound | When it plays | How it repeats | How it stops |
 |---|---|---|---|
 | Seizure tone: three rising notes | Possible seizure (step 8), and the doctor's answer "Seizure seen" (step 9) | Every 30 seconds, louder after 3 minutes | A nurse taps "Seen", or "Read" for the answer |
-| Check tone: two low notes | Lost signal, lost link, no doctor answer, battery low, still paused, no nurse taken over | Every 2 minutes | A nurse taps the message |
+| Check tone: two low notes | Lost signal, lost link, no doctor answer, battery low, still paused, no nurse taken over | Every 2 minutes | A nurse taps the message. This quiets it for 5 minutes only. If the cause is still there, the tone and message come back every 5 minutes until it is fixed. |
 | Answer tone: one soft note | The doctor's answer "No seizure in this stretch" or "Cannot tell: signal poor" (step 9) | Every minute | A nurse taps "Read" |
 
 The skin check and the end of a check make no sound.

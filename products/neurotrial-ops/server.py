@@ -94,7 +94,7 @@ PLAIN_FIXES = {
     "EXPLANT_SURVIVAL_LOW": "Fewer than 90% of implants stay in place after 5 years. Look into why implants are removed.",
     "RWE_SAFETY_SIGNAL": "Serious problems after sale are higher than in the trial. Review them with your safety team.",
     "UDI_TRACEABILITY_GAP": "Link at least 99% of implants to their device ID record (UDI).",
-    "PAS_REPORT_OVERDUE": "Send follow-up study reports to the FDA within 30 days of the due date.",
+    "PAS_REPORT_OVERDUE": "A follow-up study report is more than 30 days past its due date. Send it to the FDA now.",
 }
 
 
@@ -145,7 +145,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         if int(cohort.get("eligible_subjects") or 0) == 0:
             findings.append("Screening list: no one qualified. Check the eligible column uses yes/no or true/false.")
         else:
-            findings.append(f"Screening list: {cohort.get('screen_fail_rate_pct')}% did not qualify (limit 45%). Review your entry rules or how sites pick people to screen.")
+            findings.append(f"Screening list: {cohort.get('screen_fail_rate_pct')}% did not qualify (limit 45%, a working number we chose). Review your entry rules or how sites pick people to screen.")
     if enroll and not enroll.get("passed", True):
         findings.append(f"Enrollment forecast: {enroll.get('months_slip', 0)} months late. Add hospitals or allow more time.")
     extra = list(ctgov.get("violations") or []) + list(rwe.get("violations") or [])

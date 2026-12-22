@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSpike Edge (prototype): check if a brain-recording setup fits on an implant, wearable or bedside chip</title>
+  <title>NeuroSpike Edge (prototype): check if your probe's channel count fits on an implant, wearable or bedside chip</title>
   <style>
     :root {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
@@ -13,20 +13,20 @@
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); }
-    body { font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
-    .sans { font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; }
+    body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+    .sans { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     a { color: var(--ink); text-underline-offset: 3px; }
     :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
     .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); padding: 12px; z-index: 50; }
     .skip:focus { left: 8px; top: 8px; }
 
     .bar { background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; min-height: 52px; flex-wrap: wrap; }
-    .brand { font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; }
+    .brand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 18px; font-weight: 600; }
     .tag { display: inline-block; border: 1.5px solid var(--on-espresso); border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 600; }
 
     main { max-width: 1040px; margin: 0 auto; padding: 24px 18px 56px; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.2; margin: 0 0 10px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0 0 8px; }
+    h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 32px; line-height: 1.2; margin: 0 0 10px; }
+    h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 24px; margin: 0 0 8px; }
     h3 { font-size: 18px; margin: 0 0 6px; }
     .lead { font-size: 18px; margin: 0 0 8px; max-width: 760px; }
     .muted { color: var(--muted); }
@@ -41,22 +41,29 @@
     ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; }
     label, .step-title { display: block; font-weight: 700; margin-bottom: 4px; }
     .hint { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .fixed { min-height: 44px; display: flex; align-items: center; padding: 8px 12px; border: 1.5px dashed var(--control); border-radius: 4px; background: var(--sand); color: var(--ink); font-size: 16px; }
     input, select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--control); border-radius: 4px; background: #fffdf8; color: var(--ink); font-size: 16px; font-family: inherit; }
     input[aria-invalid="true"] { border: 3px double var(--ink); }
     .err { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
     .err:empty { display: none; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
     .btn-primary:hover { background: var(--rust-dark); }
     .btn[disabled] { opacity: 0.6; cursor: progress; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .status { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 14px; }
-    .verdict { border: 2px solid var(--ink); border-radius: 6px; padding: 14px; background: #fffdf8; margin-bottom: 14px; }
-    .verdict.bad { border: 4px double var(--ink); }
-    .verdict p { margin: 4px 0 0; }
-    .verdict strong.big { font-size: 20px; }
+    .verdict { position: relative; border: 1px solid var(--line); border-left: 6px solid var(--espresso); border-radius: 8px; padding: 18px 20px; background: #f6efe2; margin-bottom: 18px; box-shadow: 0 1px 0 rgba(43,38,34,.06), 0 6px 18px -12px rgba(43,38,34,.35); }
+    .verdict.bad { border-left-color: var(--rust); background: #f7e9dd; }
+    .verdict-head { display: flex; align-items: center; gap: 12px; }
+    .verdict-mark { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: var(--espresso); color: var(--on-espresso); }
+    .verdict.bad .verdict-mark { background: var(--rust); color: #fbf7f0; }
+    .verdict-kicker { display: block; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .verdict p { margin: 10px 0 0; }
+    .verdict strong.big { font-size: 21px; line-height: 1.3; }
+    .verdict .meta { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; font-size: 15px; }
+    .tbl-note { font-size: 14px; color: var(--muted); margin: -8px 0 18px; }
     table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; font-size: 15px; }
     caption { text-align: left; font-weight: 700; font-size: 17px; padding-bottom: 6px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -69,6 +76,8 @@
     pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
     code { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; }
 
+    .runcode { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+    .runcode p { margin: 0 0 8px; }
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: #fffdf8; }
     .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
@@ -93,11 +102,12 @@
 </header>
 
 <main>
-  <h1>Check if your brain-recording setup fits on an implant, wearable or bedside chip</h1>
-  <p class="lead">It estimates whether a brain implant chip, a wearable chip or a bedside computer has enough memory and power to run an AI model.</p>
+  <h1>Check if your probe's channel count fits on an implant, wearable or bedside chip, using a small sample AI model</h1>
+  <p class="lead">It estimates whether a brain implant chip, a wearable chip or a bedside computer has enough memory, speed and power to run an AI model on your probe's data.</p>
+  <p class="lead">Every check uses the same small sample AI model, with about 3.2 million settings learned in training. It does not check your own model yet.</p>
   <p class="lead">For teams who build neural probes and implant chip software. Enter your probe and pick a chip. You get an estimate for each budget.</p>
   <div class="proto sans" role="note">
-    <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions. Next step: write down the run code and any "Over limit" rows to discuss with your chip team.
+    <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions. Next step: take a screenshot of the result, or write down the verdict and any "Over limit" rows, to discuss with your chip team.
   </div>
 
   <div class="layout">
@@ -119,22 +129,16 @@
             <span class="err" id="ch-err" role="alert"></span>
           </li>
           <li>
-            <label for="model">AI model to run on the chip</label>
-            <select id="model" name="model" aria-describedby="model-hint">
-              <option value="NDT3" selected>NDT3 (all models give the same result in this prototype)</option>
-              <option value="POYO">POYO (same result in this prototype)</option>
-              <option value="CBraMod">CBraMod (same result in this prototype)</option>
-              <option value="LaBraM">LaBraM (same result in this prototype)</option>
-              <option value="NeuroFlow-FM">NeuroFlow-FM (same result in this prototype)</option>
-            </select>
-            <span class="hint" id="model-hint">These are pre-trained AI models for brain signals. In this prototype every model is treated as the same small size (3.2 million internal numbers), so the choice does not change the numbers yet. If you are not sure, keep NDT3.</span>
+            <span class="step-title" id="model-t">AI model (fixed for now)</span>
+            <div class="fixed" role="group" aria-labelledby="model-t" aria-describedby="model-hint">Small sample model, about 3.2 million settings</div>
+            <span class="hint" id="model-hint">The settings are stored in a compact 4-bit number format (INT4, whole numbers of 4 bits each) to save memory. Choosing your own model is not built yet.</span>
           </li>
           <li>
             <label for="chip">Target chip</label>
             <select id="chip" name="chip" aria-describedby="chip-hint">
               <option value="IMPLANT_22NM_FDSOI" selected>Implant chip (4 MB, 12 mW)</option>
               <option value="WEARABLE_NPU_5NM">Wearable AI chip (64 MB, 450 mW)</option>
-              <option value="BEDSIDE_ICU_GPU">Bedside computer (very large limits)</option>
+              <option value="BEDSIDE_ICU_GPU">Bedside computer (16,000 MB, 45,000 mW)</option>
             </select>
             <span class="hint" id="chip-hint">MB is megabytes of on-chip memory. mW is milliwatts of power. The brackets show each chip's memory and power limits. The implant chip is the hardest to fit.</span>
           </li>
@@ -161,11 +165,11 @@
   <section class="card" aria-labelledby="how-h">
     <h2 id="how-h">What the check looks at</h2>
     <ul>
-      <li><strong>Spike sorting quality.</strong> Spike sorting groups electrical spikes by the brain cell that fired them. The check looks at mix-ups, how steady each cell stays, and how far the probe drifts.</li>
+      <li><strong>Spike sorting quality.</strong> Spike sorting groups electrical spikes by the brain cell that fired them. The check covers mix-ups, how steady each cell stays, and how far the probe drifts (fixed sample values for now).</li>
       <li><strong>Chip budget.</strong> Does the AI model fit in the chip memory? Does it answer within 20 milliseconds? Does it stay under the power limit and warm tissue by less than 2 °C?</li>
-      <li><strong>Accuracy loss.</strong> Shrinking the model so it fits makes it a little less accurate. The check allows it to get up to 3 points worse (for example, from 90% right to 87% right).</li>
+      <li><strong>Accuracy loss.</strong> Shrinking the model so it fits makes it a little less accurate. The check allows it to get up to 3 points worse (for example, from 90% right to 87% right). This is a fixed sample value for now.</li>
     </ul>
-    <p class="muted">Not built yet: uploading your own recordings, setting your own model size, choosing the number format, and viewing past runs. Today the sorting quality numbers and the accuracy loss are fixed sample values. The channel count and the chip you pick change the chip estimate. The model choice does not.</p>
+    <p class="muted">Not built yet: uploading your own recordings, setting your own model size, choosing the number format, and viewing past runs. Today the sorting quality numbers and the accuracy loss are fixed sample values. Only the channel count and the chip you pick change the chip estimate.</p>
   </section>
 
   <section class="card" aria-labelledby="plans-h">
@@ -189,7 +193,12 @@
 
   <footer class="sans">
     <p><strong>What this is not:</strong> it does not replace detailed chip power analysis, lab tests on a finished chip, or any medical device review. It has no regulatory clearance.</p>
-  <p>We try to say clearly what is built, what is only planned, and what we do not know yet. We call this promise our Truth-in-Evidence Charter. We have not published the full charter yet.</p>
+  <p><strong>Our Truth-in-Evidence Charter:</strong> rules you can check on this page.</p>
+  <ul>
+    <li>Every row marked "Sample value, not measured" is a placeholder, not a result.</li>
+    <li>Rows marked "Not estimated" have no figure from our model yet.</li>
+    <li>Features that are not built yet are named as "Not built yet" or "planned".</li>
+  </ul>
 </footer>
 </main>
 
@@ -203,7 +212,6 @@
   var probe = document.getElementById("probe");
   var ch = document.getElementById("channels");
   var chipSel = document.getElementById("chip");
-  var modelSel = document.getElementById("model");
   var CHIP_NAMES = { IMPLANT_22NM_FDSOI: "implant chip", WEARABLE_NPU_5NM: "wearable AI chip", BEDSIDE_ICU_GPU: "bedside computer" };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -274,6 +282,10 @@
     var memOver = m.passed === false;
     var latOver = c.inference_latency_ms > c.max_latency_ms;
     var powOver = c.inference_power_mw > c.max_power_mw || c.coupled_delta_t_c > 2;
+    var warmTiny = typeof c.coupled_delta_t_c === "number" && c.coupled_delta_t_c > 0 && c.coupled_delta_t_c < 0.001;
+    var warmNA = e.target_silicon === "BEDSIDE_ICU_GPU" || c.coupled_delta_t_c === 0 || typeof c.coupled_delta_t_c !== "number";
+    var warmNote = e.target_silicon === "BEDSIDE_ICU_GPU" ? "Does not apply to this chip" : "Not estimated for this chip yet";
+    var powRough = e.target_silicon === "BEDSIDE_ICU_GPU" ? " Rough formula value. It is not a realistic figure for this kind of computer." : (e.target_silicon === "WEARABLE_NPU_5NM" ? " Rough formula value. It is not a realistic figure for this kind of chip." : "");
     var tips = [];
     if (memOver) tips.push(e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Memory is over: use the wearable chip, or fewer channels." : "Memory is over: use fewer channels.");
     if (latOver) tips.push("Response time is over: use a faster chip.");
@@ -281,35 +293,41 @@
     if (a.passed === false) tips.push("Accuracy loss is over: a less compact number format is needed. Choosing it is not built yet.");
     if (!tips.length) tips.push("Look for \"Over limit\" below.");
     var problems = [].concat(s.violations || [], e.violations || []);
+    var head = function (mark, text) { return "<div class=\"verdict-head\"><span class=\"verdict-mark\" aria-hidden=\"true\">" + mark + "</span><div><span class=\"verdict-kicker\">Prototype estimate, not a chip test</span><strong class=\"big\">" + text + "</strong></div></div>"; };
     var html = "<div class=\"verdict sans" + (ready ? "" : " bad") + "\">" +
       (ready
-        ? "<strong class=\"big\">Estimate: it should fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left. " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Try 10,000 channels" : "Try the implant chip with 10,000 channels") + " to see a result that does not fit.</p>"
-        : "<strong class=\"big\">&#10007; Estimate: it does not fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>" + tips.join(" ") + "</p>") +
-      "<p>Only the channel count and the chip you pick change these numbers. The model choice does not. Response time, power and warming come from a fixed sample model size, not your model. So they do not change with channel count.</p>" +
-      "<p class=\"muted\">Probe: " + esc(s.probe_name || "") + ". Channels: " + fmt(s.channel_count) + ". Model: " + esc(e.nfm_backbone || "") + ".</p></div>";
+        ? head("&#10003;", "Estimate: it should fit the " + esc(chipName)) + "<p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left. " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Try 10,000 channels" : "Try the implant chip with 10,000 channels") + " to see a result that does not fit.</p>"
+        : head("&#10007;", "Estimate: it does not fit the " + esc(chipName)) + "<p>" + tips.join(" ") + "</p>") +
+      "<p>Your probe sends about " + fmt(s.raw_bandwidth_mbps) + " Mbps (megabits per second) of raw data. This is for information only.</p>" +
+      "<p class=\"muted meta\">Probe: " + esc(s.probe_name || "") + ". Channels: " + fmt(s.channel_count) + ". Model: small sample model (about 3.2 million settings).</p></div>";
 
     html += table("Spike sorting quality (fixed sample values in this prototype)", [
       row("Spike mix-ups", "Share of spikes that came too soon after the last one. High means two cells got mixed.", fmt(s.isi_violation_pct) + "%", "1.5% or less", true, SAMPLE),
       row("Cell kept in view", "Share of the recording where each cell is still found.", (typeof s.unit_presence_ratio === "number" ? fmt(Math.round(s.unit_presence_ratio * 100)) : "?") + "% of the recording", "85% or more", true, SAMPLE),
-      row("Probe drift", "How far the probe still seems to move after software corrects for movement, in micrometres (µm, thousandths of a millimetre).", fmt(s.residual_drift_um) + " µm", "15 µm or less", true, SAMPLE),
-      row("Raw data rate", "Data the probe sends per second, in megabits per second (Mbps). Set by your channel count. Shown for information only. It does not affect the result.", fmt(s.raw_bandwidth_mbps) + " Mbps", "No limit set yet", true, "For information, no limit")
+      row("Probe drift", "How far the probe still seems to move after software corrects for movement, in micrometres (µm, thousandths of a millimetre).", fmt(s.residual_drift_um) + " µm", "15 µm or less", true, SAMPLE)
     ]);
     html += table("Chip budget for the AI model", [
       row("Memory", "On-chip memory needed for the model and its working data.", fmt(m.total_sram_mb) + " MB", fmt(m.silicon_sram_limit_mb) + " MB", !!m.passed),
       row("Response time", "Time to process one 20 ms slice of signal, in milliseconds (ms).", fmt(c.inference_latency_ms) + " ms", fmt(c.max_latency_ms) + " ms", c.inference_latency_ms <= c.max_latency_ms),
-      row("Power", "Power the chip uses while running the model, in milliwatts (mW).", fmt(c.inference_power_mw) + " mW", fmt(c.max_power_mw) + " mW", c.inference_power_mw <= c.max_power_mw),
-      row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants. This is a rough estimate, not a measurement.", fmt(c.coupled_delta_t_c) + " °C", "2 °C", c.coupled_delta_t_c <= 2, e.target_silicon === "BEDSIDE_ICU_GPU" ? "Does not apply to this chip" : undefined),
+      row("Power", "Power the chip uses while running the model, in milliwatts (mW)." + powRough, fmt(c.inference_power_mw) + " mW", fmt(c.max_power_mw) + " mW", c.inference_power_mw <= c.max_power_mw),
+      row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants (source not checked here). This is a rough estimate, not a measurement.", warmNA ? "Not estimated" : (warmTiny ? "Less than 0.001 °C (rough estimate)" : fmt(c.coupled_delta_t_c) + " °C"), "2 °C", c.coupled_delta_t_c <= 2, warmNA ? warmNote : undefined),
       row("Accuracy loss", "How much less accurate the model gets when it is shrunk to fit the chip. For example, 90% right becoming 87% right is 3 points.", fmt(a.quantization_drop_pct) + " points", fmt(a.max_allowed_drop_pct) + " points", !!a.passed, SAMPLE)
     ]);
+    html += "<p class=\"tbl-note sans\">Only the channel count and the chip you pick change these numbers. Response time, power and warming come from the fixed sample model, so they do not change with channel count.</p>";
     if (problems.length) {
       html += "<h3 class=\"sans\">Problems found</h3><ul class=\"sans\">" + problems.map(function (p) { return "<li>" + esc(plainProblem(p)) + "</li>"; }).join("") + "</ul>";
     }
-    html += "<p class=\"sans\">Run code: <code>" + esc(d.project_id || "") + "</code>. Write this down to discuss with your chip team. Viewing past runs is not built yet.</p>";
+    html += "<div class=\"runcode sans\"><p>Run code: <code id=\"runCode\">" + esc(d.project_id || "") + "</code></p><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"copyBtn\">Copy run code</button><span id=\"copyMsg\" role=\"status\"></span></div><p class=\"muted\">Quote this code when you send a screenshot to your chip team, so everyone knows which run you mean. Looking up past runs by code is not built yet.</p></div>";
     html += "<details class=\"sans\"><summary>Show the raw data (for developers)</summary>" +
-      "<p><strong>Record code (for audits; you can ignore this):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A SHA-256 code made from this result. If anyone changes the result, the code no longer matches.</p>" +
+      "<p><strong>Tamper-check code (not the run code):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A fingerprint of this stored result. If anyone changes the result, it stops matching.</p>" +
       (problems.length ? "<p><strong>Engine problem codes:</strong></p><ul>" + problems.map(function (p) { return "<li><code>" + esc(String(p).replace(/clinical /g, "")) + "</code></li>"; }).join("") + "</ul>" : "") +
       "<pre>" + esc(JSON.stringify(d, null, 2).replace(/clinical retention limit/g, "retention limit")) + "</pre></details>";
     out.innerHTML = html;
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      var code = document.getElementById("runCode").textContent, msg = document.getElementById("copyMsg");
+      var done = function () { msg.textContent = "Copied."; }, fail = function () { msg.textContent = "Could not copy. Select the code and copy it by hand."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fail); else fail();
+    });
     var h = document.getElementById("res-h");
     h.focus({ preventScroll: true });
     h.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -324,7 +342,7 @@
     if (!validate()) return;
     runBtn.disabled = true; runBtn.textContent = "Checking...";
     out.innerHTML = "<div class=\"status sans\">Checking your setup. This usually takes a second or two.</div>";
-    var body = { probe_name: probe.value.trim(), channel_count: Number(ch.value), nfm_backbone: modelSel.value, target_silicon: chipSel.value };
+    var body = { probe_name: probe.value.trim(), channel_count: Number(ch.value), nfm_backbone: "NDT3", target_silicon: chipSel.value };
     try {
       if (!tok) await getToken();
       var r = await fetch("/api/edge/compile", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
@@ -344,7 +362,7 @@
 
   form.addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
   document.getElementById("resetBtn").addEventListener("click", function () {
-    probe.value = "Example-probe-1536"; ch.value = "1536"; modelSel.value = "NDT3"; chipSel.value = "IMPLANT_22NM_FDSOI";
+    probe.value = "Example-probe-1536"; ch.value = "1536"; chipSel.value = "IMPLANT_22NM_FDSOI";
     setErr(probe, "probe-err", ""); setErr(ch, "ch-err", "");
     out.innerHTML = "<div class=\"status sans\">No result yet. Press \"Run check\" on the example, or change the steps first.</div>";
   });

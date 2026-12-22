@@ -6,6 +6,8 @@
   <title>NeuroFederate (prototype): practice a shared brain-data study without moving raw data</title>
   <style>
     :root, [data-theme="research-light"] {
+      --serif-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+      --serif-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
       --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
@@ -18,22 +20,22 @@
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--serif-text); font-size: 16px; line-height: 1.55; overflow-x: clip; }
     a { color: var(--ink); }
     :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
     .skip { position: absolute; left: -9999px; top: 0; }
-    .skip:focus { left: 8px; top: 8px; z-index: 99; background: var(--paper); padding: 10px 14px; }
+    .skip:focus { left: 8px; top: 8px; z-index: 99; background: var(--paper); padding: 10px 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
     .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 4px 16px; }
-    .sd-brand { font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; }
+    .sd-brand { font-family: var(--serif-display); font-size: 17px; font-weight: 600; }
     .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
     .sd-tools { display: inline-flex; gap: 6px; }
     .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
     .sd-chip:focus-visible { outline-color: var(--peach); }
     main { max-width: 1040px; margin: 0 auto; padding: 24px 18px 56px; }
     .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control-border); background: var(--sand); padding: 2px 10px; border-radius: 4px; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0 0 10px; }
-    h3 { font-family: Fraunces, Georgia, serif; font-size: 19px; margin: 0 0 6px; }
+    h1 { font-family: var(--serif-display); font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
+    h2 { font-family: var(--serif-display); font-size: 24px; margin: 0 0 10px; }
+    h3 { font-family: var(--serif-display); font-size: 19px; margin: 0 0 6px; }
     .lead { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
     .muted { color: var(--muted); }
     .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
@@ -72,7 +74,26 @@
     .oneliner { font-size: 15px; margin: 8px 0 0; }
     .compare th:first-child { width: 40%; }
     .plans .stat h3 { font-size: 17px; }
+    .spaced { margin-top: 18px; }
+    .subhead { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+    .table-caption { text-align: left; caption-side: top; font-size: 14px; color: var(--muted); padding-bottom: 6px; }
+    .takeaway { font-size: 17px; max-width: 760px; margin: 0 0 6px; }
+    .bars { margin: 14px 0 8px; max-width: 640px; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .bar-label { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .bar-track { position: relative; height: 34px; background: var(--sand); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--control-border); }
+    .bar-fill.is-shared { background: var(--rust); }
+    .bar-value { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); padding: 0 6px; border-radius: 3px; }
+    .gain-line { font-size: 17px; margin: 6px 0 10px; }
+    @media (max-width: 480px) { .bar-row { grid-template-columns: 1fr; gap: 4px; } }
     @media print { .sd-bar, .no-print { display: none !important; } html, body { background: #fff !important; color: #000 !important; } }
+    .explain { margin: 6px 0 0; }
+    .explain summary { font-size: 15px; color: var(--ink); }
+    .page-foot { background: var(--sand); border-top: 1px solid var(--line); margin-top: 8px; }
+    .page-foot-inner { max-width: 1040px; margin: 0 auto; padding: 28px 18px 40px; font-size: 15px; color: var(--muted); }
+    .page-foot-inner p { margin: 0 0 8px; max-width: 760px; }
+    .page-foot-inner strong { color: var(--ink); font-family: var(--serif-display); font-size: 17px; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -87,7 +108,8 @@
 <main>
   <span class="tag">Prototype · simulated data only</span>
   <h1>Practice a shared brain-data study without moving anyone's raw data</h1>
-  <p class="lead">For study coordinators and regulatory specialists on research teams that record brain signals at several hospitals. This prototype simulates how a shared computer model could train across sites while each site keeps its raw data. The model is a program that learns to read brain signals.</p>
+  <p class="lead">For study coordinators and regulatory specialists on research teams that record brain signals at several hospitals. This prototype simulates how a shared computer model (a program that learns to read brain signals) could train across sites. Each site keeps its raw data.</p>
+  <p class="takeaway">Use it to see what a shared study would report: whether sharing helps, whether raw data stays put, and whether your enrolment plan includes enough kinds of people.</p>
   <p class="muted">The method is called federated learning: each site trains on its own data and only shares model updates. Nothing here uses real patients or real hospitals.</p>
 
   <section class="card" id="run" aria-labelledby="run-h">
@@ -126,7 +148,9 @@
           <p class="hint" id="plan-hint">Both plans are fixed examples. Pick the second one to see what a failed check looks like. Writing your own plan is not built yet.</p>
         </div>
       </div>
-      <p class="hint">Fixed in this prototype: 8 training rounds and a privacy budget of 2. The privacy budget sets how much the shared updates are blurred to protect patients. 2 is a middle setting: lower numbers mean more privacy. Changing these is not built yet.</p>
+      <p class="hint">Fixed in this prototype: 8 training rounds and a privacy budget of 2.</p>
+      <p class="hint">Changing these is not built yet.</p>
+      <details class="explain"><summary>What is the privacy budget?</summary><p class="hint">It sets how much each site blurs its shared updates to protect patients. Lower numbers mean more blur and more privacy. 2 is a middle setting. Example range (source not checked here): about 0.1, very private, to 10, less private.</p></details>
       <div class="actions">
         <button type="submit" class="btn btn-primary" id="run-btn">Run practice study</button>
         <button type="button" class="btn" id="reset-btn">Reset example</button>
@@ -140,9 +164,9 @@
     <div id="result" hidden></div>
   </section>
 
-  <div class="notice"><strong>Important:</strong> Every number on this page comes from a simulation. It is not a measured result. A real study still needs signed data-sharing agreements, ethics board approval and testing on real people with all skin tones. No regulator has reviewed this tool.</div>
+  <div class="notice"><strong>Important:</strong> Every number on this page comes from a simulation. It is not a measured result. A real study still needs signed data-sharing agreements, ethics board approval and testing on real people with all skin tones. No regulator has reviewed this tool. The numbers are built into the simulation, not learned from real data. Before a real study, talk to your research office.</div>
 
-  <section class="card" aria-labelledby="plans-h" style="margin-top:18px">
+  <section class="card spaced" aria-labelledby="plans-h">
     <h2 id="plans-h">Planned prices (not live)</h2>
     <p>Sign-up and payment are not built yet. You do not need either for this pilot.</p>
     <div class="plans">
@@ -150,8 +174,13 @@
       <div class="stat"><h3>Hospital Network Enterprise</h3><div class="price">$2,899 / month</div><p>Example price, not live. Planned for up to 50 users.</p></div>
     </div>
   </section>
-<p>This page tries to say plainly what is built, what is only planned, and what is not known yet. Internal name for this rule: Truth-in-Evidence Charter.</p>
 </main>
+<footer class="page-foot">
+  <div class="page-foot-inner">
+    <p>This page tries to say plainly what is built, what is only planned, and what is not known yet.</p>
+    <p><strong>Our rule for this page: we never show a simulated number as a real result.</strong> We call this our Truth-in-Evidence Charter.</p>
+  </div>
+</footer>
 <script>
 (function () {
   var tok = "";
@@ -216,7 +245,7 @@
     var gapApplies = !!GAP_MODS[modality];
     var problems = [];
     if (!(p.fem >= T.femMin && p.fem <= T.femMax)) problems.push("Women make up " + p.fem + "% of the plan. The example target is " + T.femMin + "% to " + T.femMax + "%. A real plan would need outreach that reaches more women.");
-    if (p.ur < T.urMin) problems.push("Under-represented groups make up " + p.ur + "%. The example target is at least " + T.urMin + "%.");
+    if (p.ur < T.urMin) problems.push("People from racial and ethnic groups that are often under-represented in studies make up " + p.ur + "%. The example target is at least " + T.urMin + "%.");
     if (gapApplies && p.gap > T.gapMax) problems.push("The signal gap across skin tones is " + p.gap + " dB. The example target is at most " + T.gapMax + " dB.");
     if (!p.home) problems.push("The plan has no home visits for people who cannot travel.");
     if (planId === "balanced" && dv.passed === false && !problems.length) problems.push("The prototype flagged a problem with the example plan. Open the technical details to see it.");
@@ -268,40 +297,50 @@
     var rawOk = Number(f.raw_neural_bytes_exported) === 0;
     var ready = !!d.consortium_ready && pc.passed;
     var h = "";
+    var failText = !pc.passed ? "Read check 3 below to see what failed."
+      : !rawOk ? "Read check 2 below to see what failed."
+      : dv.passed === false ? "The prototype flagged a problem with the example plan. Open the technical details to see it."
+      : "The prototype flagged a problem with the simulated privacy check. Open the technical details to see it.";
     h += '<div class="verdict"><strong>';
-    if (ready) h += "&#10003; Done (simulation): raw data stayed at each site by design, and the example enrolment plan passed.";
+    if (ready) h += "&#10003; Passed (simulation): raw data stayed at each site by design, and the example enrolment plan passed.";
     else if (!pc.passed) h += "Not ready: the example enrolment plan did not pass.";
-    else h += "Not ready: at least one check did not pass.";
+    else if (!rawOk) h += "Not ready: the raw data check did not pass.";
+    else if (dv.passed === false) h += "Not ready: the prototype's own enrolment check did not pass.";
+    else h += "Not ready: the simulated privacy check did not pass.";
     h += "</strong>";
     h += "<p>" + (ready
       ? "In this simulation, " + esc(f.num_sites) + " sites trained one shared model without moving raw brain data."
-      : "Read check 3 below to see what failed.") + "</p>";
+      : failText) + "</p>";
     if (!pc.passed) h += "<p>You cannot change this example plan in the prototype. It is built to fail so you can see what a failed check looks like.</p>";
-    h += '<p class="oneliner">Simulation only. No real patients, hospitals or regulator review.</p>';
-    h += '<p class="oneliner">This shows how the idea would look. The numbers are built into the simulation, not learned from real data. Before a real study your team needs data-sharing agreements and ethics approval. Talk to your research office.</p></div>';
+    h += '<p class="oneliner">Simulation only. No real patients, hospitals or regulator review.</p></div>';
     if (Number(f.num_sites) !== askedSites) h += '<p class="hint">You asked for ' + askedSites + " sites. The prototype used " + esc(f.num_sites) + ".</p>";
 
     h += "<h3>1. Did sharing help?</h3>";
-    h += '<div class="stats">';
-    h += '<div class="stat"><div class="num">' + pct(f.final_federated_accuracy) + "</div><p>Shared model accuracy (simulated). How often the model correctly guesses the intended movement from the brain signal, out of 100 tries.</p></div>";
-    h += '<div class="stat"><div class="num">' + pct(f.final_isolated_local_accuracy) + "</div><p>One site working alone (simulated), for comparison.</p></div>";
-    h += '<div class="stat"><div class="num">' + (gain >= 0 ? "+" : "") + gain.toFixed(1) + " points</div><p>Percentage points better than one hospital alone. In this simulation, more sites always give a bigger gain, because the simulation is built that way.</p></div>";
+    var fedPct = Math.max(0, Math.min(100, Number(f.final_federated_accuracy) * 100));
+    var locPct = Math.max(0, Math.min(100, Number(f.final_isolated_local_accuracy) * 100));
+    var more = Math.round(Math.abs(gain));
+    h += '<div class="bars" role="img" aria-label="Simulated accuracy: shared model ' + pct(f.final_federated_accuracy) + ', one site alone ' + pct(f.final_isolated_local_accuracy) + '.">';
+    h += '<div class="bar-row"><span class="bar-label">Shared model</span><div class="bar-track"><div class="bar-fill is-shared" style="width:' + fedPct.toFixed(1) + '%"></div><span class="bar-value">' + pct(f.final_federated_accuracy) + '</span></div></div>';
+    h += '<div class="bar-row"><span class="bar-label">One site alone</span><div class="bar-track"><div class="bar-fill" style="width:' + locPct.toFixed(1) + '%"></div><span class="bar-value">' + pct(f.final_isolated_local_accuracy) + '</span></div></div>';
     h += "</div>";
+    h += '<p class="gain-line"><strong>The shared model was right about ' + more + (gain >= 0 ? " more" : " fewer") + " times out of 100 than one site alone (simulated).</strong></p>";
+    h += '<p class="hint">In a real study, accuracy would mean how often the model guesses the intended movement correctly. Here it is a built-in number, not a measurement.</p>';
+    h += '<p class="hint">One site alone stays at ' + pct(f.final_isolated_local_accuracy) + ' for ' + esc(MOD_NAMES[f.modality] || f.modality) + ', whatever number of sites you pick. Only the shared model changes. More sites always give a bigger gain, because the simulation is built that way.</p>';
     h += "<p>Recording type: " + esc(MOD_NAMES[f.modality] || f.modality) + ". " + esc(f.rounds_completed) + " training rounds.</p>";
 
     var rh = f.round_history || [];
     if (rh.length) {
-      h += '<h4 style="font-family:system-ui,sans-serif;margin:10px 0 4px">Round by round</h4>';
-      h += '<div class="table-wrap"><table><caption class="hint" style="text-align:left;caption-side:top">Accuracy after each training round (simulated).</caption><thead><tr><th scope="col">Round</th><th scope="col">Shared model</th><th scope="col">One site alone</th></tr></thead><tbody>';
+      h += "<details><summary>Show accuracy round by round</summary>";
+      h += '<div class="table-wrap"><table><caption class="table-caption">Accuracy after each training round (simulated).</caption><thead><tr><th scope="col">Round</th><th scope="col">Shared model</th><th scope="col">One site alone</th></tr></thead><tbody>';
       rh.forEach(function (r) { h += "<tr><td>" + esc(r.round) + "</td><td>" + pct(r.federated_accuracy) + "</td><td>" + pct(r.isolated_local_accuracy) + "</td></tr>"; });
-      h += "</tbody></table></div>";
+      h += "</tbody></table></div></details>";
     }
 
     var cur = { mod: MOD_NAMES[f.modality] || f.modality, sites: f.num_sites, fed: pct(f.final_federated_accuracy), loc: pct(f.final_isolated_local_accuracy), gain: (gain >= 0 ? "+" : "") + gain.toFixed(1), plan: PLAN_NAMES[planId] };
     if (previous) {
-      h += '<h4 style="font-family:system-ui,sans-serif;margin:14px 0 4px">Compare with your previous run</h4>';
+      h += '<h4 class="subhead">Compare with your previous run</h4>';
       h += '<div class="table-wrap"><table class="compare"><thead><tr><th scope="col">Item</th><th scope="col">Previous run</th><th scope="col">This run</th></tr></thead><tbody>';
-      [["Recording type", "mod"], ["Sites", "sites"], ["Shared model", "fed"], ["One site alone", "loc"], ["Gain (percentage points)", "gain"], ["Example plan", "plan"]].forEach(function (row) {
+      [["Recording type", "mod"], ["Sites", "sites"], ["Shared model", "fed"], ["One site alone", "loc"], ["Gain (more right answers out of 100)", "gain"], ["Example plan", "plan"]].forEach(function (row) {
         h += "<tr><th scope=\"row\">" + row[0] + "</th><td>" + esc(previous[row[1]]) + "</td><td>" + esc(cur[row[1]]) + "</td></tr>";
       });
       h += "</tbody></table></div>";
@@ -309,13 +348,13 @@
 
     h += "<h3>2. Did raw data stay at each site?</h3>";
     h += "<p>" + (rawOk ? "&#10003; Yes, 0 bytes moved. By design, this simulation never moves raw data, so this is always 0. It is not a test of a real system." : "No. The simulation reports that some raw data left a site.") + "</p>";
-    h += "<p>Privacy budget (called epsilon): <strong>" + esc(f.dp_epsilon_budget) + "</strong>." + (Number(f.dp_epsilon_budget) === 2 ? " 2 is a middle setting." : "") + " Each site adds random noise to its updates. A lower budget means more noise and stronger privacy, but often lower accuracy.</p>";
+    h += "<p>Privacy budget (called epsilon): <strong>" + esc(f.dp_epsilon_budget) + "</strong>." + (Number(f.dp_epsilon_budget) === 2 ? " 2 is a middle setting." : "") + " Example range (source not checked here): settings often run from about 0.1, very private, to 10, less private. A lower budget means more blur and stronger privacy, but often lower accuracy.</p>";
 
     h += "<h3>3. Does the example enrolment plan include enough kinds of people?</h3>";
     h += "<p>" + (pc.passed ? "&#10003; Yes, the example plan passed." : "No, the example plan did not pass.") + " Plan checked: <strong>" + esc(PLAN_NAMES[planId]) + "</strong>. The targets below are example targets used in this prototype. They are not FDA numbers.</p>";
     h += '<ul class="plain">';
     h += "<li>Women in the plan: " + esc(pc.plan.fem) + "% (example target: " + T.femMin + "% to " + T.femMax + "%).</li>";
-    h += "<li>Under-represented groups: " + esc(pc.plan.ur) + "% (example target: at least " + T.urMin + "%).</li>";
+    h += "<li>People from racial and ethnic groups often under-represented in studies: " + esc(pc.plan.ur) + "% (example target: at least " + T.urMin + "%).</li>";
     if (pc.gapApplies) h += "<li>Signal gap between lightest and darkest skin: " + esc(pc.plan.gap) + " dB (example target: at most " + T.gapMax + " dB). dB means decibels: the difference in signal strength. Smaller is fairer.</li>";
     else h += "<li>Signal gap across skin tones: does not apply to sensors placed on or inside the brain.</li>";
     h += "<li>Home visits for people who cannot travel: " + (pc.plan.home ? "yes" : "no") + ".</li>";

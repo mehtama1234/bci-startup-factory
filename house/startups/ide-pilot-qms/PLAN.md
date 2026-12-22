@@ -42,11 +42,13 @@ Software that ties each safety requirement of a brain device to its lab test and
 - Another note says the software would remove those 12 to 18 months of paperwork. **Teaching picture** (a claim in our notes, not measured).
 - An earlier draft also gave "6 to 12 months". We could not find that figure in our sources, so we dropped it.
 
-**Why it is hard.** Three sets of rules ask for links that show if anything was changed:
+**Why it is hard.** Our reading: three sets of rules ask for links that show if anything was changed. Source not checked here.
+
+The three sets of rules:
 
 - US quality rules for device makers (21 CFR 820). Since 2 February 2026 this is the QMSR (Quality Management System Regulation). It builds in ISO 13485, the international quality standard. **Public record** (the FDA's final rule, US Federal Register, 2 February 2024).
-- An international standard for how medical-device software is built (IEC 62304).
-- US rules for electronic records and signatures (21 CFR Part 11).
+- An international standard for how medical-device software is built (IEC 62304). Source not checked here.
+- US rules for electronic records and signatures (21 CFR Part 11). Source not checked here.
 
 Every requirement must point to a lab test and a named person's sign-off. A change anywhere must show up everywhere.
 
@@ -83,11 +85,12 @@ This whole section is our design proposal. No screen has been built for outside 
 
 **Rules for every screen**
 
-- One main action per screen, shown as the largest button.
+- One main action per screen, shown as the largest button. The one exception is Review: "Sign" and "Send back" are two equal buttons on purpose, so neither is nudged.
 - Status is always in words, never by colour alone. Each gap is a striped box marked "no test yet" or "no sign-off yet".
 - Nothing in the record can be deleted. A change makes a new version, and the old one stays readable.
 - Every screen shows who is signed in and which device program is open.
 - Signing always needs a live connection. A signature is never saved to send later.
+- Every editing screen shows "Last saved at [time]" under its title, so people can see what an outage would cost.
 
 **How a person learns a task has arrived**
 
@@ -115,7 +118,7 @@ Patients and clinicians never see this software. It holds no patient data in the
 | 2. Start a device program | Device working name, where it sits in the body, the rules it must follow | Create device program |
 | 3. Invite the team | Each person's name, email, role (engineer, reviewer or adviser) and what that role can do. The lead must also name a backup lead, who can unpause the lead's account. Invites cannot be sent without one | Send invites |
 | 4. Add requirements | An empty list with one example row, or a spreadsheet to bring in | Add requirement |
-| 5. First trace map | Each requirement as a striped box marked "no test yet"; a count such as "12 gaps" | Assign the first gap |
+| 5. First trace map | Each requirement as a striped box marked "no test yet" or "no sign-off yet"; a count such as "12 gaps" | Assign the first gap |
 | 6. Assign | The gap in plain words, a list of engineers, a due date | Assign to [name] |
 
 **Daily use**
@@ -133,7 +136,17 @@ Patients and clinicians never see this software. It holds no patient data in the
 | 1. Bundle check | The documents, each "ready" or "missing parts", with what is missing. We plan 14, but this is a placeholder: the list is not known yet. The prototype uses 4 stub documents. Requirements fill the requirements list. Attached tests fill the test reports. Signatures fill the sign-off record. Links between them fill the trace map | Build bundle |
 | 2. Sealed bundle | File name, date, who built it, the fingerprint (a code that shows whether the file changed after sealing) | Download bundle |
 | 3. Share with adviser | Who will see it, read only, and the date access ends | Send read-only link |
-| 4. Check a bundle (any time later) | A place to drop a downloaded bundle ZIP; then "Seal intact" or "Seal broken. [file] changed on [date]." | Check bundle |
+| 4. Check a bundle (any time later) | A place to drop a downloaded bundle ZIP; then "Seal intact" or "Seal broken. [file] has changed since sealing. Build a new bundle before sending." | Check bundle |
+
+**Empty and finished screens (exact words)**
+
+| Screen | What the screen shows | The one action |
+|---|---|---|
+| Today, with nothing waiting | "Nothing waiting. No items to sign, nothing sent back, no changes since yesterday." | Open trace map |
+| Trace map with no gaps left | "No gaps left. Every requirement has a test and a sign-off. You can build the bundle." | Build bundle |
+| Sealed bundle (the finish line) | "Done. This bundle is sealed. Any change from now on starts a new version." | Download bundle |
+| My tasks, empty | "No tasks right now. New tasks from [lead's name] will appear here." | None needed |
+| Waiting for me, empty | "Nothing to sign right now. New items will appear here." | None needed |
 
 ### Anyone invited: first sign-in
 
@@ -163,7 +176,7 @@ If the reviewer already has the item open, their screen shows: "[engineer's name
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Waiting for me | Items to sign, with what changed since the last version. A re-check item is marked "Changed since you signed" | Open item |
-| 2. Review | Requirement, test result and engineer's note, side by side. A re-check item also shows the old sign-off | Sign, or send back with a reason |
+| 2. Review | Requirement, test result and engineer's note, side by side. A re-check item also shows the old sign-off | Sign, or send back with a reason (two equal buttons, on purpose) |
 | 3a. Sign | Name, date and time. The meaning of the signature, a fixed choice: "Reviewed" or "Approved". One sentence: "Your company treats this electronic signature like a handwritten one. You are confirming this test shows the requirement is met." This wording is not yet checked against the US electronic records rules (21 CFR Part 11). Password asked again | Confirm signature |
 | 4a. Signed | "Signed by [name] at [time] as [meaning]. This cannot be edited. If you signed by mistake, withdraw it." | Next item |
 | 3b. Send back | The item, and a reason box that must be filled in | Send back to [engineer] |
@@ -194,7 +207,7 @@ Each handover is a named task with a sender, a receiver and a date. The receiver
 |---|---|---|
 | A requirement changed after sign-off | "Needs re-check. This requirement changed after it was signed." | Old sign-off kept in history; bundle blocked until signed again |
 | "Build bundle" pressed while gaps remain | "Not built. 3 documents are missing parts. See list." | Nothing is built; the list of missing parts opens |
-| A downloaded bundle was changed (found on the "Check a bundle" screen) | "Seal broken. [file] changed on [date]. Build a new bundle before sending." | The changed copy is not accepted; the sealed original stays in history and can be downloaded again |
+| A downloaded bundle was changed (found on the "Check a bundle" screen) | "Seal broken. [file] has changed since sealing. Build a new bundle before sending." | The changed copy is not accepted; the sealed original stays in history and can be downloaded again |
 | A lab result file cannot be read | "We could not open this file. Your earlier version is still saved." | Earlier version kept; asks for a new file |
 | The spreadsheet import cannot match columns | "We could not match 2 columns: [names]. Choose what each one holds, or skip it." | Nothing is imported until the columns are matched; the spreadsheet is not changed |
 | Two people edit the same requirement | "[name] saved a change to this requirement at [time]. Your text is kept below. Compare, then save." | Nothing is overwritten; both versions stay in history |
@@ -202,7 +215,7 @@ Each handover is a named task with a sender, a receiver and a date. The receiver
 | Third failed password | "Not signed. Your account is paused after 3 tries. [lead's name] has been told." | Nothing is signed; [lead's name] can unpause the account. If the lead is paused, the backup lead unpauses them. If both are paused: "No one here can unpause this account. Contact your company's system administrator." |
 | The sign-in session times out | Warning first: "You will be signed out in 2 minutes. Your work is saved." Button: "Stay signed in" | Saved work is kept; after signing in again, the same item reopens |
 | The session ends during signing | "Not signed. You were signed out. Sign in again to finish." | Nothing is signed; you can try again after signing in |
-| The connection drops while editing | "Not saved yet. Keep this page open. We will try again." | Work stays on screen and saves when the link returns. If the page is closed anyway, changes since "Last saved at [time]" are lost |
+| The connection drops while editing | "Not saved yet. Last saved at [time]. Keep this page open. We will try again." | Work stays on screen and saves when the link returns. If the page is closed anyway, changes since "Last saved at [time]" are lost |
 | The connection drops while signing | "Not signed. No connection. Try again when online." | Nothing is signed; a signature is never saved to send later |
 | An invite link has expired | "This link has ended. Ask [lead's name] for a new one." | No records shown; the lead sees the request |
 | An invite went to the wrong address | "This invite was cancelled." (after the lead presses "Cancel invite") | No records shown; the lead sends a new invite to the right address |
@@ -218,7 +231,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 - Every action works with a keyboard alone, with a visible focus ring.
 - Every status uses words, so screen-reader and colour-blind users get the same meaning.
-- Striped gap boxes also carry text, such as "no test yet". We will check that the stripes have enough contrast for low vision.
+- Striped gap boxes also carry text, such as "no test yet" or "no sign-off yet". We will check that the stripes have enough contrast for low vision.
 - The trace map lines have a table twin: requirement, test, sign-off, status. Screen-reader and keyboard users read the table.
 - Text can grow to twice its size without content being cut off.
 - Long lists can be filtered to "only gaps" or "only mine", so a tired user sees less.
@@ -231,7 +244,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - **Live links to lab instruments.** Each lab differs. Files are enough to test the main idea.
 - **Electronic sending to the US regulator (FDA).** It adds risk before we know the bundle is right.
 - **Phone app.** Signing and long reviews happen at a desk.
-- **Many device programs in one account.** One device program keeps the first screens simple.
+- **Many device programs for one company.** One device program keeps the first screens simple.
 - **Automatic writing of documents.** Records must come from named people, not be made up by software.
 - **Rules of other countries.** US rules first, to keep one checklist.
 
@@ -246,7 +259,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 | Engineers will write a short note with each result | Watch 5 engineers attach a made-up result; count notes left empty |
 | The error words above are clear | Read each message to 5 users; ask them what they would do next |
 | A team's real requirement spreadsheet can be brought in | Ask 5 quality leads for an anonymised sheet; match its columns to ours on paper |
-| One device program per account is enough at first | Ask 10 quality leads how many device programs they run at once |
+| One device program per company is enough at first | Ask 10 quality leads how many device programs they run at once |
 | People notice new tasks from the in-app count and a short email alert | Clickable mock-up with 5 engineers; add a task while they do other work, and see if they spot it |
 
 ## 5. First version scope
@@ -275,7 +288,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - Another field names a 510(k) review. A 510(k) is a US regulator (FDA) review. It shows a device is like one already allowed for sale.
 - We treat the answer as not known yet. A written opinion from a regulatory adviser comes first.
 
-**What the software must meet either way.** Its electronic records and signatures must meet the US rules for them (21 CFR Part 11).
+**What the software must meet either way.** Its electronic records and signatures must meet the US rules for them (21 CFR Part 11). This is our reading; source not checked here.
 
 **Evidence it would need**
 
@@ -291,13 +304,13 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 **Known**
 
-- The US rules named above exist and are public.
-- Tests in people our data links to this idea, as examples of teams facing this paperwork: 7. This is our data's link only. It is not yet checked against the public list of tests in people, and we cannot yet name the 7 registry numbers. None is ours. None uses this software.
+- 21 CFR 820 (QMSR) is public record. The other two rule sets are named, but their sources are not checked here.
 - An early bundle builder exists in our own code. Only we have tried it, on test data. No outside team has used it.
 
 **Not known yet**
 
 - Whether the software counts as a medical device (our data conflicts).
+- Our data's claim, not checked: it links 7 tests in people to this idea, as examples of teams facing this paperwork. We cannot yet name the 7 registry numbers. None is ours. None uses this software.
 - The list of the 14 documents.
 - Whether a sealed bundle matches what reviewers at the US regulator (FDA) expect.
 - Whether quality leads would trust a new tool with their records.

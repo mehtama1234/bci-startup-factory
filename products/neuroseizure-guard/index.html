@@ -90,10 +90,13 @@
     .mode-opts { display: flex; flex-wrap: wrap; gap: 4px 18px; }
     .mode-opts label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; cursor: pointer; }
     .mode-opts input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
+    .mode-note { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
     .field[hidden], .result-block[hidden] { display: none; }
     .test-line { font-family: "IBM Plex Sans", system-ui, sans-serif; font-weight: 700; font-size: 16px; padding: 8px 12px; border-radius: 6px; margin: 4px 0 6px; }
     .test-line.pass { border: 1.5px solid var(--ink); }
     .test-line.block { border: 2px solid var(--hold); background: var(--hold-wash); }
+    .fp-title { margin: 20px 0 6px; font-size: 16px; }
+    .fp-code { margin: 0 0 6px; }
     .ex { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
     .notice h2 { font-size: 20px; margin: 0 0 6px; }
     .notice p { margin: 0 0 6px; }
@@ -126,7 +129,7 @@
   <section class="hero" aria-labelledby="title">
     <span class="tag">Prototype · not for patient use</span>
     <h1 id="title">Check an implant design against our model's seizure and stroke-rehab limits</h1>
-    <p class="lead">For device engineers. Check a <span data-plain="brain implant that stops seizures" data-tech="responsive neurostimulation (RNS) implant">brain implant that stops seizures</span>, a <span data-plain="nerve stimulator for stroke rehab" data-tech="paired VNS (vagus nerve stimulation) system">nerve stimulator for stroke rehab</span> used with a powered hand brace, or both. Enter a timing and get a plain pass or block in seconds.</p>
+    <p class="lead">For device engineers. Check a <span data-plain="brain implant meant to cut down seizures" data-tech="responsive neurostimulation (RNS) implant">brain implant meant to cut down seizures</span>, a <span data-plain="nerve stimulator for stroke rehab" data-tech="paired VNS (vagus nerve stimulation) system">nerve stimulator for stroke rehab</span> used with a powered hand brace, or both. Enter a timing and get a plain pass or block in seconds.</p>
     <p><strong>If you are a patient, carer or nurse, this tool does not check a real person's device. Ask the care team.</strong></p>
     <p class="muted">This is an early test version made by our team. The checks run on typed-in numbers only. No device, patient or clinic data is involved.</p>
     <p class="muted">All pilot users share one demo workspace. Do not enter real device names.</p>
@@ -148,8 +151,9 @@
         <div class="mode-opts">
           <label><input type="radio" name="mode" value="seizure" /> Seizure implant</label>
           <label><input type="radio" name="mode" value="stroke" /> Stroke-rehab stimulator</label>
-          <label><input type="radio" name="mode" value="both" checked /> Both</label>
+          <label><input type="radio" name="mode" value="both" checked /> Both tests on one design</label>
         </div>
+        <p class="mode-note">Picking one test still saves both. The other test uses its example timing.</p>
       </fieldset>
       <div class="form-grid">
         <div class="field">
@@ -189,7 +193,7 @@
 
   <section class="card" id="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">Limits used</h2>
-    <p>There are two tests. You can run one or both. A test passes only if the design clears every limit in that test.</p>
+    <p>There are two tests. You can run one or both. A test passes only if the design clears every limit in that test. If it breaks any limit, the test is marked blocked. Blocked means the design does not pass this test.</p>
     <div class="table-wrap">
     <table class="checks">
       <thead><tr><th scope="col">What is checked</th><th scope="col">Limit</th><th scope="col">Value used</th></tr></thead>
@@ -216,7 +220,7 @@
       <div class="plan">
         <h3>Pro, for one team</h3>
         <p class="price">$899 a month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p>
-        <ul><li>Up to 10 people</li><li>Seizure and stroke-rehab checks</li><li>A saved fingerprint of every result</li></ul>
+        <ul><li>Up to 10 people</li><li>Seizure and stroke-rehab checks</li><li>A saved record of every result (saved now; checking it for later edits is planned)</li></ul>
       </div>
       <div class="plan">
         <h3>Center, for several clinics</h3>
@@ -236,7 +240,7 @@
     <h2 id="notice-title">Important: this is a model, not a medical test</h2>
     <p>Every result here comes from a computer model fed with typed-in numbers. It is not a clinical test.</p>
     <p>A qualified doctor must review any real design. This product has no FDA (US Food and Drug Administration) or other regulator approval.</p>
-    <p>This page says plainly what is built, what is only planned, and what is not known yet (our Truth-in-Evidence Charter).</p>
+    <p>This page says plainly what is built, what is only planned, and what is not known yet. We call this promise our Truth-in-Evidence Charter. In short: we never claim a result we have not measured. It is not published as a separate page yet.</p>
   </section>
 </main>
 
@@ -313,10 +317,10 @@
     DETECTION_TOO_SLOW: "The device notices seizures too late. Our model's limit is 100 ms.",
     SENSITIVITY_LOW: "The device misses too many seizures. It must catch at least 92 in every 100.",
     FALSE_STIM_EXCESSIVE: "The device stimulates too often when there is no seizure. That is uncomfortable and drains the battery.",
-    BATTERY_LIFE_SHORT: "The battery would run out in under 8 years. That means extra surgery to replace it.",
+    BATTERY_LIFE_SHORT: "The battery would run out in under 8 years. We chose 8 years because replacing the battery means surgery.",
     PLASTICITY_WINDOW_MISS: "The time from the start of the arm movement to the nerve pulse is too long. Our model's limit for the gap is 500 ms.",
-    EXOSKELETON_PINCH_HAZARD: "The hand brace can squeeze too hard. Above 25 N it could hurt a stiff hand.",
-    LOW_DOSAGE: "Too few movements per session to help recovery. Aim for at least 150.",
+    EXOSKELETON_PINCH_HAZARD: "The hand brace can squeeze too hard. Our model's limit is 25 N, set to avoid hurting a stiff hand.",
+    LOW_DOSAGE: "Too few movements per session. Our model's minimum is 150 movements per session.",
     BELOW_MCID: 'The expected gain in arm movement is too small to matter to a patient (<span data-plain="below the smallest gain a patient notices" data-tech="below the MCID, minimal clinically important difference">below the smallest gain a patient notices</span>).',
     SLOW_RELEASE: "The hand brace lets go too slowly in an emergency. It must release within 300 ms."
   };
@@ -354,6 +358,7 @@
       h += "<p><strong>What to do next:</strong> this is a model result only. Test the real hardware on a bench, then ask a qualified doctor to review it.</p>";
     } else {
       h += '<p class="verdict block">&#10007; Blocked. "' + esc(input.device_name) + '" breaks ' + vio.length + (vio.length === 1 ? " limit" : " limits") + " " + whereBad + ".</p>";
+      h += "<p>Blocked means the design does not pass " + (m === "both" ? "at least one of the two tests" : "this test") + ".</p>";
       h += "<p><strong>What this means:</strong></p><ul>";
       codes.forEach(function (c, i) { h += "<li>" + (PLAIN[c] || esc(vio[i])) + "</li>"; });
       h += "</ul><p><strong>What to do next:</strong> ";
@@ -361,7 +366,7 @@
       h += nexts.length ? esc(nexts.join(" ")) : "Change the design and run the check again.";
       h += "</p>";
     }
-    var head = '<div class="table-wrap"><table class="checks"><thead><tr><th scope="col">Check</th><th scope="col">Limit</th><th scope="col">This design</th><th scope="col">Result</th></tr></thead><tbody>';
+    var head = '<div class="table-wrap"><table class="checks"><thead><tr><th scope="col">Check</th><th scope="col">Limit</th><th scope="col">Value used</th><th scope="col">Result</th></tr></thead><tbody>';
     if (doS) {
       h += '<div class="result-block"><h3>Seizure test</h3>' + testLine("Seizure test", sPass, rv.length) + head;
       h += row("Detection time", "100 ms or less", esc(rns.detection_latency_ms) + " ms <span class=\"ex\">your value</span>", !has("DETECTION_TOO_SLOW"));
@@ -376,10 +381,10 @@
       h += row("Hand brace grip force", '25 <span data-plain="N (newtons)" data-tech="N">N (newtons)</span> or less', esc(pl.exoskeleton_max_force_n) + " N", !has("EXOSKELETON_PINCH_HAZARD"), true);
       h += row("Movements per session", "150 or more", esc(pl.rehab_repetitions_per_session), !has("LOW_DOSAGE"), true);
       h += row('Expected <span data-plain="arm-score gain" data-tech="FMA-UE gain (Fugl-Meyer arm score)">arm-score gain</span>', "5 points or more", esc(pl.projected_fma_ue_gain_pts) + " points", !has("BELOW_MCID"), true);
-      h += row("Emergency hand release", "300 ms or less", "150 ms, fixed <span class=\"ex\">example value</span>", !has("SLOW_RELEASE"));
+      h += row("Emergency hand release", "300 ms or less", esc(pl.emergency_release_ms != null ? pl.emergency_release_ms : 150) + " ms", !has("SLOW_RELEASE"), true);
       h += "</tbody></table></div></div>";
     }
-    h += '<p><strong>Saved record.</strong> This run was saved in the shared demo workspace. ' + (m === "both" ? "" : (m === "seizure" ? "The saved record also holds the stroke-rehab test, run with its example timing of 240 ms. " : "The saved record also holds the seizure test, run with its example timing of 62 ms. ")) + 'Its <span data-plain="fingerprint" data-tech="SHA-256 hash (fingerprint)">fingerprint</span> (a code that will no longer match if anyone edits the record) is:<br><code>' + esc(d.receipt_sha256 || "not returned") + "</code></p>";
+    h += '<p><strong>Saved record.</strong> This run was saved in the shared demo workspace. ' + (m === "both" ? "" : (m === "seizure" ? "The saved record also holds the stroke-rehab test, run with its example timing of 240 ms. " : "The saved record also holds the seizure test, run with its example timing of 62 ms. ")) + '</p><h3 class="fp-title">Record <span data-plain="fingerprint" data-tech="SHA-256 hash (fingerprint)">fingerprint</span></h3><p class="fp-code"><code>' + esc(d.receipt_sha256 || "not returned") + '</code></p><p class="muted">If anyone edits the saved record, this code will no longer match. You cannot check this code against the saved record yet. That view is not built.</p>';
     h += '<p class="notbuilt">Viewing past runs: not built yet</p>';
     h += "<details><summary>Show the raw data (for developers)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("resultBody").innerHTML = h;
@@ -408,7 +413,7 @@
       render(d, input, mode);
     } catch (e) {
       var msg = e && e.message === "sign-in"
-        ? "The demo sign-in did not work. Reload the page and try again."
+        ? "The demo sign-in did not work. Reload the page and try again. If it keeps failing, tell your pilot contact (see Pilot contact below)."
         : "Something went wrong on our side. Wait a minute and press Run the check again. If it keeps failing, tell your pilot contact (see Pilot contact below).";
       showStatus(msg, true);
     } finally {

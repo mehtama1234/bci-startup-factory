@@ -70,6 +70,7 @@
     .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
     [data-theme="research-dark"] .btn-primary { color: #2b2622; }
     .btn[disabled] { opacity: 0.6; cursor: wait; }
+    .btn[hidden] { display: none; }
 
     .status { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 14px; font-size: 15px; }
     .verdict { border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
@@ -116,6 +117,7 @@
     }
     @media print {
       .sd-bar, .no-print { display: none !important; }
+      #resBody pre { display: none !important; }
       html, body { background: #fff !important; color: #000 !important; }
       .card, .plan { break-inside: avoid; }
     }
@@ -135,8 +137,9 @@
   <div class="hero">
     <span class="tag sans">Prototype · computer model only</span>
     <h1>Check a rehab or wheelchair design against basic timing and safety rules.</h1>
-    <p class="lead">For teams building brain-controlled rehab devices. This prototype checks three things: arm therapy after stroke, assisted walking after spinal injury, and a self-steering wheelchair.</p>
+    <p class="lead">For teams building brain-controlled rehab devices. This prototype checks three things: arm therapy after stroke, assisted walking after spinal injury, and a brain-steered wheelchair with automatic braking.</p>
     <p class="muted sans" style="font-size:15px;margin:0;">Results come from simple formulas, not from patients. Use them to spot problems early, not to make care decisions.</p>
+    <p class="muted sans" id="saveNote" style="font-size:15px;margin:8px 0 0;">Each check, including the example run when this page opens, is saved on our server. The studio team can see it. Other visitors cannot.</p>
     <ol class="steps sans" aria-label="How to use this page">
       <li><span class="num" aria-hidden="true">1</span><span><strong>Name your design.</strong> Any name you like.</span></li>
       <li><span class="num" aria-hidden="true">2</span><span><strong>Enter your numbers.</strong> An example is filled in for you.</span></li>
@@ -147,7 +150,7 @@
   <div class="layout" id="check">
     <form class="card sans" id="form" novalidate aria-labelledby="formTitle">
       <h2 id="formTitle">Your design</h2>
-      <p class="hint">All fields start with a working example. Change any number, then press "Check design".</p>
+      <p class="hint">All fields start with a working example. Change any number, then press "Check design". All limits are this model's own, not official standards. If you have no measured number, keep the example.</p>
 
       <div class="field">
         <label for="sys"><span class="num" aria-hidden="true" style="width:26px;height:26px;font-size:14px;">1</span> Design name</label>
@@ -163,7 +166,7 @@
         <p class="hint">The device reads the wish to move from the brain, then sends small electric pulses that move the arm muscles (FES, functional electrical stimulation).</p>
         <div class="field">
           <label for="fes">Delay from "try to move" to muscle pulse</label>
-          <span class="help" id="fes-help">Measure from the start of the brain signal to the pulse. Limit used in this model: 200 ms or less (not an official standard). Allowed entry: 10 to 2000 ms (milliseconds). 1000 ms = 1 second.</span>
+          <span class="help" id="fes-help">Measure from the start of the brain signal to the pulse. Limit: 200 ms or less. Allowed entry: 10 to 2000 ms (milliseconds; 1000 ms = 1 second).</span>
           <div class="inputrow"><input id="fes" type="number" inputmode="decimal" value="125" min="10" max="2000" step="any" aria-describedby="fes-help fes-err" /><span class="unit">ms</span></div>
           <span class="err" id="fes-err" aria-live="polite"></span>
         </div>
@@ -180,30 +183,30 @@
         <p class="hint">The device reads the wish to step and triggers stimulation on the spinal cord (EES, epidural spinal stimulation).</p>
         <div class="field">
           <label for="ees">Delay from brain signal to spinal stimulation</label>
-          <span class="help" id="ees-help">Measure from the start of the brain signal to the start of stimulation. Limit used in this model: 80 ms or less (not an official standard). Allowed entry: 1 to 1000 ms.</span>
+          <span class="help" id="ees-help">Measure from the start of the brain signal to the start of stimulation. Limit: 80 ms or less. Allowed entry: 1 to 1000 ms.</span>
           <div class="inputrow"><input id="ees" type="number" inputmode="decimal" value="48" min="1" max="1000" step="any" aria-describedby="ees-help ees-err" /><span class="unit">ms</span></div>
           <span class="err" id="ees-err" aria-live="polite"></span>
         </div>
         <div class="field">
           <label for="walk">Expected gain in walking speed</label>
-          <span class="help" id="walk-help">From your bench test or simulation. If you don't know, keep the example. Measured over a 10 metre walk, in m/s (metres per second). Limit used in this model: 0.15 m/s or more (not an official standard). Allowed entry: 0 to 2 m/s.</span>
+          <span class="help" id="walk-help">From your simulation or an earlier study. If you have no figure, keep the example. Speed over a 10 metre walk, in m/s (metres per second). Limit: 0.15 m/s or more, a commonly cited figure (source not checked here). Allowed entry: 0 to 2 m/s.</span>
           <div class="inputrow"><input id="walk" type="number" inputmode="decimal" value="0.24" min="0" max="2" step="any" aria-describedby="walk-help walk-err" /><span class="unit">m/s</span></div>
           <span class="err" id="walk-err" aria-live="polite"></span>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Self-steering wheelchair</legend>
+        <legend>Brain-steered wheelchair with automatic braking</legend>
         <p class="hint">The user steers with brain signals. Sensors on the chair can brake on their own if something is in the way.</p>
         <div class="field">
           <label for="estop">Time to brake after a stop signal</label>
-          <span class="help" id="estop-help">Measure from the stop signal to the moment the brakes act. Limit used in this model: 250 ms or less (not an official standard). Allowed entry: 10 to 5000 ms.</span>
+          <span class="help" id="estop-help">Measure from the stop signal to the moment the brakes act. Limit: 250 ms or less. Allowed entry: 10 to 5000 ms.</span>
           <div class="inputrow"><input id="estop" type="number" inputmode="decimal" value="140" min="10" max="5000" step="any" aria-describedby="estop-help estop-err" /><span class="unit">ms</span></div>
           <span class="err" id="estop-err" aria-live="polite"></span>
         </div>
         <div class="field">
           <label for="clear">Closest the chair gets to an obstacle</label>
-          <span class="help" id="clear-help">From your bench test or simulation. If you don't know, keep the example. Limit used in this model: 0.35 m or more (not an official standard). Allowed entry: 0 to 5 m.</span>
+          <span class="help" id="clear-help">From your bench test or simulation. Limit: 0.35 m or more. Allowed entry: 0 to 5 m.</span>
           <div class="inputrow"><input id="clear" type="number" inputmode="decimal" value="0.45" min="0" max="5" step="any" aria-describedby="clear-help clear-err" /><span class="unit">metres</span></div>
           <span class="err" id="clear-err" aria-live="polite"></span>
         </div>
@@ -214,6 +217,7 @@
         <button type="submit" class="btn btn-primary" id="runBtn">Check design</button>
         <button type="button" class="btn" id="exampleBtn">Reset to example</button>
         <button type="button" class="btn" id="failBtn">Try an example that fails</button>
+        <button type="button" class="btn" id="undoBtn" hidden>Put my numbers back</button>
       </div>
       <p class="hint" id="formMsg" role="alert" style="margin-top:8px;"></p>
     </form>
@@ -242,7 +246,7 @@
         </ul>
       </div>
       <div class="plan">
-        <h3>Rehab Network (planned)</h3>
+        <h3>Rehab Network Enterprise (planned)</h3>
         <div class="price">$2,799 a month <span class="muted" style="font-size:14px;font-weight:400;">example price, not live</span></div>
         <ul>
           <li>Up to 50 team members across several clinics</li>
@@ -257,7 +261,7 @@
   <div class="notice sans" role="note">
     <strong>What this is and is not:</strong> This is a prototype from a startup studio. Every result comes from simple computer formulas, not from patients or real devices. It is not cleared or approved by the FDA (the US Food and Drug Administration). Any real therapy needs a licensed physical or occupational therapist, clinical trials and regulator review. Whether these rules predict real benefit is not known yet.
   </div>
-  <p class="hint sans" style="margin-top:12px;">Studio name for the honesty rules this page follows: Truth-in-Evidence Charter.</p>
+  <p class="hint sans" style="margin-top:12px;">Truth-in-Evidence Charter: our studio's own rule that every claim on this page must match the evidence. This is not an outside certification.</p>
 </main>
 
 <script>
@@ -289,11 +293,11 @@
     INTENT_SENSITIVITY_LOW: ["The device misses too many real attempts to move (below 80% caught).", "Improve how the device detects the wish to move."],
     MALADAPTIVE_FALSE_TRIGGERS: ["The device fires pulses when the patient did not try to move (above 10%). That can teach the wrong habit.", "Reduce false triggers before more testing."],
     ADHERENCE_LOW: ["Patients are expected to attend fewer than 80% of sessions.", "Make sessions easier to attend, for example at home."],
-    FMA_UE_BELOW_MCID: ["The model expects an arm gain smaller than patients usually notice. That line is 5.25 points on the Fugl-Meyer arm score (a standard 66-point test of arm movement).", "Add sessions per week or shorten the delay to the muscle pulse."],
+    FMA_UE_BELOW_MCID: ["The model expects an arm gain below 5.25 points on the Fugl-Meyer arm score (a standard 66-point test of arm movement). That is a commonly cited figure for the smallest change patients notice (source not checked here).", "Add sessions per week or shorten the delay to the muscle pulse."],
     GAIT_LATENCY_HIGH: ["Spinal stimulation starts too late in the step. This model requires it to start within 80 ms to match the leg's timing.", "Cut the delay to 80 ms or less."],
     GAIT_ASYMMETRY_HIGH: ["Left and right steps differ by more than 5%, the limit this model uses for fall risk.", "Balance the stimulation between both legs."],
     AUTONOMIC_DYSREFLEXIA_TRIP: ["Blood pressure rises more than 20 mmHg. After spinal injury, such spikes can be dangerous.", "Lower stimulation strength and add a blood pressure cut-off."],
-    WALK_GAIN_BELOW_MCID: ["The expected walking speed gain is under 0.15 m/s, the smallest change patients usually notice.", "Review the training plan or stimulation pattern before going further."],
+    WALK_GAIN_BELOW_MCID: ["The expected walking speed gain is under 0.15 m/s. That is a commonly cited figure for the smallest change patients notice (source not checked here).", "Review the training plan or stimulation pattern before going further."],
     FALL_INTERLOCK_OFF: ["There is no automatic stop if the patient starts to fall.", "Add a harness-linked cut-off for stimulation."],
     ESTOP_LATENCY_SLOW: ["The chair takes longer than 250 ms to brake after a stop signal. It could hit something first.", "Speed up the brake path to 250 ms or less."],
     COLLISION_MARGIN_LOW: ["The chair comes closer than 0.35 m to obstacles. That leaves too little room for error.", "Raise the minimum distance the sensors keep to 0.35 m or more."],
@@ -471,8 +475,14 @@
     v.appendChild(el("h3", { tabindex: "-1", id: "verdictTitle" }, headline));
     $("liveStatus").textContent = "Result for " + name + ". " + headline.replace(/^[\u2713\u2715] /, "") + ".";
     v.appendChild(el("p", { "class": "sans", style: "margin:4px 0 0;font-size:15px;" }, d.rehab_ready
-      ? "Your six numbers meet their limits in this model. Nine rows use fixed example values, not your design, so this is not a full check. Now: press Print at the top of the page to keep a copy of this result. Open \"Saved record and raw data\" first if you want the receipt code on your copy. Later: bench tests and a supervised clinical study would be needed."
+      ? "Your six numbers meet their limits in this model. Nine rows use fixed example values, not your design, so this is not a full check."
       : "Some numbers break a limit used in this model. Read the notes below, change those numbers, and press \"Check design\" again."));
+    if (d.rehab_ready) {
+      var next = el("ul", { "class": "fixes sans", style: "margin:8px 0 0;font-size:15px;" });
+      next.appendChild(el("li", null, "Next step: press Print at the top of the page. Your copy includes the receipt code."));
+      next.appendChild(el("li", null, "Later: bench tests and a supervised clinical study would be needed."));
+      v.appendChild(next);
+    }
     body.appendChild(v);
 
     body.appendChild(buildModule("Stroke arm therapy", "Does the timing and number of sessions meet this model's limits for arm recovery?", s.passed, [
@@ -491,7 +501,7 @@
       ["Auto stop if falling", gl.fall_arrest_harness_interlock ? "On" : "Off", "On", "FALL_INTERLOCK_OFF", true]
     ], g.violations));
 
-    body.appendChild(buildModule("Self-steering wheelchair", "Does the chair stop in time and keep a safe distance?", w.passed, [
+    body.appendChild(buildModule("Brain-steered wheelchair with automatic braking", "Does the chair stop in time and keep a safe distance?", w.passed, [
       ["Time to brake", wm.emergency_stop_latency_ms + " ms", "250 ms or less", "ESTOP_LATENCY_SLOW"],
       ["Obstacle distance", wm.min_obstacle_clearance_m + " m", "0.35 m or more", "COLLISION_MARGIN_LOW"],
       ["Indoor top speed", wm.max_indoor_speed_m_s + " m/s", "1.2 m/s or less", "INDOOR_SPEED_HIGH", true],
@@ -503,7 +513,7 @@
 
     var det = el("details", { "class": "sans" });
     det.appendChild(el("summary", null, "Saved record and raw data"));
-    det.appendChild(el("p", null, "Each check, including the example check run when the page opens, is saved under a private test account for this browser only. The receipt code is a fingerprint (SHA-256 hash) of the inputs and results. If anything changes, the code changes. Copy this code if you want a record. Checking a code against a saved result is not built yet."));
+    det.appendChild(el("p", null, "Each check, including the example check run when the page opens, is saved on the studio's server under a test account linked to this browser. Other visitors cannot see it. The studio team can. The receipt code is a fingerprint (SHA-256 hash) of the inputs and results. If anything changes, the code changes. Copy this code if you want a record. Checking a code against a saved result is not built yet."));
     det.appendChild(el("p", null, "Past checks: viewing them is not built yet. Do not enter patient names or patient data."));
     var p2 = el("p", null, "Receipt code: "); p2.appendChild(el("span", { "class": "mono" }, d.receipt_sha256)); det.appendChild(p2);
     var p3 = el("p", null, "Project ID (a code for this saved check): "); p3.appendChild(el("span", { "class": "mono" }, d.project_id)); det.appendChild(p3);
@@ -513,8 +523,19 @@
   }
 
   $("form").addEventListener("submit", runRehab);
-  $("exampleBtn").addEventListener("click", function () { fill(EXAMPLE); markStale(); $("sys").focus(); });
-  $("failBtn").addEventListener("click", function () { fill(FAILING); runRehab(); });
+  // Keep the visitor's own numbers before a preset replaces them, so they can be put back.
+  var saved = null;
+  function snapshot() { var o = {}; Object.keys(EXAMPLE).forEach(function (k) { o[k] = $(k).value; }); return o; }
+  function sameAs(v) { return Object.keys(v).every(function (k) { return String($(k).value).trim() === String(v[k]); }); }
+  function keepMine() {
+    if (sameAs(EXAMPLE) || sameAs(FAILING)) return;
+    saved = snapshot(); $("undoBtn").hidden = false;
+  }
+  $("exampleBtn").addEventListener("click", function () { keepMine(); fill(EXAMPLE); markStale(); if (saved) $("formMsg").textContent = "Example restored. Press \"Put my numbers back\" to get your own numbers again."; $("sys").focus(); });
+  $("failBtn").addEventListener("click", function () { keepMine(); fill(FAILING); runRehab(); if (saved) $("formMsg").textContent = "Your numbers were swapped for a failing example. Press \"Put my numbers back\" to get them again."; });
+  $("undoBtn").addEventListener("click", function () { if (!saved) return; fill(saved); saved = null; $("undoBtn").hidden = true; markStale(); $("formMsg").textContent = "Your numbers are back. Press \"Check design\" to check them."; $("sys").focus(); });
+  // Open the saved record before printing, so the copy carries the receipt code.
+  window.addEventListener("beforeprint", function () { document.querySelectorAll("#resBody details").forEach(function (x) { x.open = true; }); });
   ["sys"].concat(Object.keys(FIELDS)).forEach(function (id) {
     $(id).addEventListener("blur", function () { checkField(id); });
     $(id).addEventListener("input", function () { markStale(); if ($(id).getAttribute("aria-invalid")) checkField(id); });
@@ -522,7 +543,7 @@
 
   (async function init() {
     try { await getToken(); }
-    catch (e) { showStatus("We could not start a session with the server. Check that the app is running, then try again.", function () { location.reload(); }); return; }
+    catch (e) { showStatus("We could not reach the server. Wait a minute, then press \"Try again\". If it keeps failing, the service is down on our side.", function () { location.reload(); }); return; }
     await runRehab();
   })();
 

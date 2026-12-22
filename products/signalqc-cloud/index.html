@@ -20,22 +20,22 @@
       color-scheme: dark;
     }
     * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:Georgia, "Times New Roman", serif; font-size:16px; line-height:1.55; overflow-x:clip; }
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
     .skip { position:absolute; left:-9999px; top:0; background:var(--paper); color:var(--ink); padding:10px 14px; z-index:50; }
     .skip:focus { left:8px; top:8px; }
     .bar { position:sticky; top:0; z-index:40; min-height:52px; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 12px; flex-wrap:nowrap; }
-    .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
+    .brand { font-family:Georgia, "Times New Roman", serif; letter-spacing:-0.005em; font-size:17px; font-weight:600; }
     .brand em { font-style:normal; font-size:14px; font-weight:600; color:var(--peach); margin-left:6px; font-family:system-ui, sans-serif; }
     .tools { display:flex; gap:6px; }
     .chip { min-height:44px; min-width:44px; padding:6px 12px; background:transparent; color:var(--peach); border:1px solid #7a6656; border-radius:4px; font:600 14px system-ui, sans-serif; cursor:pointer; }
     .chip:focus-visible { outline-color:var(--peach); }
     main { max-width:1040px; margin:0 auto; padding:24px 18px 56px; }
     .kicker { font:700 14px system-ui, sans-serif; letter-spacing:0.04em; color:var(--muted); margin:0; }
-    h1 { font-family:Fraunces, Georgia, serif; font-size:34px; line-height:1.2; margin:6px 0 10px; }
-    h2 { font-family:Fraunces, Georgia, serif; font-size:23px; margin:0 0 8px; }
-    h3 { font-family:Fraunces, Georgia, serif; font-size:19px; margin:16px 0 6px; }
+    h1 { font-family:Georgia, "Times New Roman", serif; letter-spacing:-0.005em; font-size:34px; line-height:1.2; margin:6px 0 10px; }
+    h2 { font-family:Georgia, "Times New Roman", serif; letter-spacing:-0.005em; font-size:23px; margin:0 0 8px; }
+    h3 { font-family:Georgia, "Times New Roman", serif; letter-spacing:-0.005em; font-size:19px; margin:16px 0 6px; }
     .lead { font-size:18px; max-width:760px; margin:0 0 8px; }
     .proto { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:10px 14px; max-width:760px; font-size:15px; margin:12px 0 0; }
     .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-top:18px; }
@@ -44,9 +44,11 @@
     .num { width:36px; height:36px; border-radius:50%; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:center; font:700 16px system-ui, sans-serif; }
     [data-theme="research-dark"] .num { background:var(--ink); color:var(--page); }
     .step h3 { margin:4px 0 6px; }
+    .step > div { min-width:0; }
     .hint { color:var(--muted); font-size:15px; margin:4px 0 8px; }
     fieldset { border:0; padding:0; margin:0; }
     legend { font-weight:700; margin-bottom:6px; padding:0; }
+    .sr-legend { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
     .choice { display:flex; align-items:flex-start; gap:10px; min-height:44px; padding:8px 0; cursor:pointer; }
     .choice input { width:22px; height:22px; margin:2px 0 0; flex-shrink:0; accent-color:var(--ink); }
     label.field { display:block; font-weight:700; margin:10px 0 4px; }
@@ -83,6 +85,12 @@
     .plan p { margin:4px 0; }
     ul { padding-left:20px; margin:6px 0; }
     .small { font-size:14px; color:var(--muted); }
+    .filehelp { max-width:640px; }
+    .filehelp ul { margin:2px 0 10px; }
+    .filehelp li { margin:2px 0; }
+    .fh-title { font:700 14px system-ui, sans-serif; color:var(--ink); margin:10px 0 2px; }
+    .note { font-size:15px; color:var(--ink); background:var(--sand); border-left:3px solid var(--control); border-radius:0 4px 4px 0; padding:8px 12px; margin:8px 0; max-width:640px; }
+    .charter { max-width:760px; color:var(--muted); font-size:15px; margin:24px 0 0; padding-top:14px; border-top:1px solid var(--line); }
     @media (max-width:600px) {
       h1 { font-size:27px; }
       .lead { font-size:17px; }
@@ -131,8 +139,25 @@
         </fieldset>
         <div id="fileBox" hidden>
           <label class="field" for="recFile">Recording file</label>
-          <input id="recFile" type="file" accept=".csv,.tsv,.edf" aria-describedby="fileHelp fileErr" />
-          <p class="hint" id="fileHelp">CSV or TSV: first row holds channel names. A first column named time, t, timestamp, time_s or sample is skipped. Values should be in microvolts (µV, millionths of a volt). You need at least two rows of numbers. The sampling rate is not needed for CSV, and mains hum is not checked for CSV. EDF is a standard file format for brain and sleep recordings. For EDF, only the first 4 data blocks (often about the first 4 seconds) are checked. We assume EDF values are stored in µV. Files saved in mV or V will give wrong results. EDF+ annotation channels (notes, not signal) are not skipped yet and may show as problem channels.</p>
+          <input id="recFile" type="file" accept=".csv,.tsv,.edf" aria-describedby="fileHelp fileLimits filePrivacy fileErr" />
+          <div class="hint filehelp" id="fileHelp">
+            <p class="fh-title">CSV or TSV files</p>
+            <ul>
+              <li>The first row holds the channel names.</li>
+              <li>A first column named time, t, timestamp, time_s or sample is skipped.</li>
+              <li>Values should be in microvolts (µV, millionths of a volt).</li>
+              <li>You need at least two rows of numbers.</li>
+              <li>The sampling rate is not needed. Mains hum is not checked.</li>
+            </ul>
+            <p class="fh-title">EDF files</p>
+            <ul>
+              <li>EDF is a standard file format for brain and sleep recordings.</li>
+              <li>Only the start of the file (often about the first 4 seconds) is checked.</li>
+              <li>The rest of the recording is not checked, so a problem later in the file will not show here.</li>
+            </ul>
+          </div>
+          <p class="note" id="fileLimits"><strong>Known limits:</strong> We assume EDF values are stored in µV. Files saved in mV or V will give wrong results. Some EDF files hold text-note channels. These are not skipped yet, so they may show as problem channels.</p>
+          <p class="note" id="filePrivacy"><strong>What happens to your file:</strong> Your file is sent to the prototype server. The result is kept there and may be wiped. For EDF files, the result keeps the first 24 characters of the patient name or ID field in the file header. That text also appears in the ZIP and in the raw server reply. Remove patient names before you upload.</p>
           <p class="hint">Example of a valid CSV: first line <code>time_s,Fp1,Fp2</code>, then lines like <code>0.000,12.3,-8.1</code>.</p>
           <p class="hint"><a id="sampleLink" href="#" download="signalqc_sample_8ch_eeg.csv">Download the sample CSV file</a> to see the full format.</p>
           <p class="err" id="fileErr" role="alert"></p>
@@ -161,7 +186,7 @@
       <div class="num" aria-hidden="true">4</div>
       <div>
         <h3>Download a report (optional)</h3>
-        <p class="hint">Saves the latest check made in this browser tab. Each tab gets its own private demo workspace, so you never get someone else's check. The PDF is a one-page summary. The ZIP holds the PDF, the full result as a data file, and a code for each file that changes if the file is edited (SHA-256). If you keep a copy of it, you can later spot whether a file has changed. It is not a signature and cannot by itself prove who made the report.</p>
+        <p class="hint">Saves the latest check made in this browser tab. Each browser tab gets its own demo workspace, so you will not see another visitor's check. The PDF is a one-page summary. The ZIP also holds the full result and a fingerprint code for each file, so you can later tell if a file was changed. It does not prove who made the report. In the demo workspace, the report lists a demo user (demo@signalqc.example), not you.</p>
         <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
         <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
         <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
@@ -175,9 +200,9 @@
       <li><strong>Typical size</strong> is the RMS (root mean square): how far the signal moves around its average, in µV. Normal resting EEG is usually about 10 to 100 µV.</li>
       <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
       <li><strong>No numbers found</strong> (CSV only) means the column had no readable numbers. It counts as flat.</li>
-      <li><strong>Overloaded</strong> means a value went above 5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
+      <li><strong>Overloaded</strong> means a value went above 5,000 µV or below -5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
       <li><strong>Mains hum</strong> (EDF files only) means 50 Hz or 60 Hz noise from power lines makes up more than about 45% of the channel's signal. Both are checked, but only when the sampling rate is high enough: above 120 Hz for 60 Hz hum, above 100 Hz for 50 Hz hum. Check grounding and cables.</li>
-      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems. EDF files must also have a standard EDF header (version 0).</li>
+      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems. EDF files must also be saved as standard EDF.</li>
     </ul>
     <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
   </section>
@@ -195,7 +220,7 @@
         <p class="err" id="authErr" role="alert"></p>
         <button type="submit" class="btn" data-mode="login">Sign in</button>
         <button type="submit" class="btn" data-mode="register">Create account</button>
-        <p class="status" id="authStatus" role="status" aria-live="polite">You are using a private demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later. You will need to sign in again each time you open the page. There is no list of past checks yet.</p>
+        <p class="status" id="authStatus" role="status" aria-live="polite">You are using a demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later. You will need to sign in again each time you open the page. There is no list of past checks yet.</p>
       </form>
     </details>
   </section>
@@ -204,11 +229,11 @@
     <h2 id="planTitle">Planned prices</h2>
     <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
-      <div class="plan"><h3>Lab</h3><p><strong>$799 a month</strong> (example price, not live)</p><p>Up to 10 people. File checks and PDF or ZIP reports.</p></div>
-      <div class="plan"><h3>Clinical trial</h3><p><strong>$2,999 a month</strong> (example price, not live)</p><p>Up to 50 people. Planned: checks across many sites and an audit trail. Not built yet.</p></div>
+      <div class="plan"><h3>Lab</h3><p><strong>$799 a month</strong></p><p>Up to 10 people. File checks and PDF or ZIP reports.</p></div>
+      <div class="plan"><h3>Clinical trial</h3><p><strong>$2,999 a month</strong></p><p>Up to 50 people. Planned: checks across many sites and an audit trail. Not built yet.</p></div>
     </div>
   </section>
-<p>We mark plainly what is built, what is only planned, and what is not known yet (our Truth-in-Evidence Charter).</p>
+<p class="charter">We follow our own house rule, the Truth-in-Evidence Charter. It means we say plainly what is built, what is only planned, and what is not known yet.</p>
 </main>
 
 <script>
@@ -237,7 +262,8 @@
     code = String(code || "");
     for (var k in ERRORS) { if (code.indexOf(k) !== -1) return ERRORS[k]; }
     if (code.indexOf("recording_parse_failed") === 0) return "The file could not be read. Check it is a CSV of numbers or a real EDF file.";
-    return "Something went wrong (" + code + "). Try again, or try a sample.";
+    if (window.console && console.info) console.info("SignalQC error code (for developers):", code);
+    return "The prototype server had a problem. Try again, or try a sample.";
   }
 
   async function api(method, path, body) {
@@ -301,7 +327,7 @@
   var TODO = {
     "No numbers found": "Check this column holds numbers, then export the file again.",
     "Flat": "Check that the sensor touches the scalp and the lead is plugged in.",
-    "Overloaded": "Re-seat the sensor, add gel, check the amplifier gain.",
+    "Overloaded": "Press the sensor back onto the scalp, add gel, and check the amplifier's sensitivity setting is not too high.",
     "Mains hum": "Move away from power cables; check the ground lead."
   };
   function problemsOf(c) {
@@ -321,14 +347,16 @@
     var ok = !!q.passed;
     var usable = q.usable_channels_pct;
     var named = bad.map(function (c) { return esc(c.channel) + " (" + problemsOf(c).join(", ").toLowerCase() + ")"; });
-    var probLine = named.length ? "<p>Problem channels: " + named.join(", ") + ".</p>" : "";
+    var partial = q.channel_count > chs.length;
+    var gapLine = partial ? "<p>Channels " + (chs.length + 1) + " to " + q.channel_count + " are counted in the percentage but not listed here.</p>" : "";
+    var probLine = named.length ? "<p>Problem channels" + (partial ? " among the first " + chs.length + " shown" : "") + ": " + named.join(", ") + ".</p>" + gapLine : gapLine;
     var html = "";
     if (headerOnly) {
       html += '<div class="verdict unchecked" tabindex="-1" id="verdict"><strong class="vh">Not checked</strong>' +
         "<p>We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.</p></div>";
     } else if (ok) {
-      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Done: the recording looks usable</strong>' +
-        "<p>" + usable + "% of " + q.channel_count + " channels have no problems found.</p>" + probLine +
+      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Passed this prototype check: ' + usable + "% of " + q.channel_count + " channels look usable (pass mark 85% or more)</strong>" +
+        "<p>Usable means no problems were found on that channel.</p>" + probLine +
         "<p>Next: have a trained reviewer look at the recording, then download a report in step 4 if you want one.</p></div>";
     } else if (q.format === "EDF_FULL_16BIT_ADC" && String(q.edf_version) !== "0" && Number(usable) >= 85) {
       html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: the EDF header is not standard</strong>' +
@@ -336,8 +364,9 @@
         "<p>Next: export the file again as standard EDF from your recording software, then check it again.</p></div>";
     } else {
       html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: too many problem channels</strong>' +
-        "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85%.</p>" + probLine +
-        "<p>Next: follow the <strong>What to do</strong> column below, then record again if you can.</p></div>";
+        "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85% or more.</p>" + probLine +
+        "<p>Next: follow the <strong>What to do</strong> column below, then record again if you can.</p>" +
+        (partial ? "<p>The table shows only the first " + chs.length + " channels, so you cannot see every failing channel. Check the later channels in your recording software too.</p>" : "") + "</div>";
     }
     var skippedNotes = chs.filter(function (c) { return Number(c.non_numeric_skipped || 0) > 0; }).map(function (c) {
       var n = Number(c.non_numeric_skipped);
@@ -348,7 +377,7 @@
     }
     if (skippedNotes.length) html += '<ul class="hint">' + skippedNotes.join("") + "</ul>";
     if (q.format === "CSV_MULTICHANNEL_EEG") html += '<p class="hint">Mains hum was not checked, because this is a CSV file. Only flat and overloaded channels were checked.</p>';
-    else if (!headerOnly && chs.length) html += '<p class="hint">Only the first 4 data blocks (often about the first 4 seconds) of this EDF file were checked.</p>';
+    else if (!headerOnly && chs.length) html += '<p class="hint">Only the start of this EDF file (often about the first 4 seconds) was checked. The rest of the recording is not checked, so a problem later in the file will not show here.</p>';
     if (chs.length) {
       html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
       html += '<div class="tablewrap"><table><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px;">' +
@@ -476,7 +505,7 @@
         $("dlStatus").textContent = "Run a check in your new workspace to turn on downloads.";
       } else {
         err.textContent = plainError(res.data.error);
-        $("authStatus").textContent = "Still using a private demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later.";
+        $("authStatus").textContent = "Still using a demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later.";
       }
     } catch (e) {
       err.textContent = "Could not reach the prototype server. Try again.";

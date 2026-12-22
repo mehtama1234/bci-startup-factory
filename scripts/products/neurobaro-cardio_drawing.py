@@ -1,6 +1,6 @@
 """NeuroBaro Cardio signature drawing: how one settings check flows through the prototype.
 Typed numbers go into two rule checks (blood pressure and vagus nerve). Both must pass for one verdict, which is saved with a
-code that changes if the result is edited. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict where both checks must pass.
+code that would stop matching if the result were edited. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict where both checks must pass.
 Real device or patient data is never connected, so it is drawn as a ghost (a gap, not a part)."""
 import sys
 from pathlib import Path
@@ -64,7 +64,7 @@ def check_flow():
     S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Blood pressure check", "four fixed limits", side="above")
     S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Vagus nerve check", "four fixed limits", side="below")
     S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass, or hold", state="focus", side="above")
-    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "a code that changes if edited; not checked yet", side="right")
+    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "a code that would stop matching if edited; not checked yet", side="right")
     S.callout((.2, 5.8, z0 + .5), -20, 50, "F", "Real device data", "not connected; a gap", state="notrun", side="below")
     return S
 

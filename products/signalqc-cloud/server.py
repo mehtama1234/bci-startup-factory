@@ -275,7 +275,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     else:
         findings.append("No recording was uploaded, so no channels were checked.")
     if problems:
-        findings.append("Problem channels: " + ", ".join(problems) + ".")
+        n_all = int(rec_qc.get("channel_count") or 0)
+        n_shown = len(rec_qc.get("channels") or [])
+        if n_all > n_shown:
+            findings.append(f"Problem channels among the first {n_shown} checked here: " + ", ".join(problems) + f". Channels {n_shown + 1} to {n_all} are counted in the percentage but not listed.")
+        else:
+            findings.append("Problem channels: " + ", ".join(problems) + ".")
     findings.append(SIMULATED_NOTE)
 
     pdf = build_branded_pdf(

@@ -52,15 +52,16 @@ def copy_path():
 
     S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Ad copy", "pasted text", side="left")
     S.callout((6.2, 2.1, z0 + 1.4), -20, -80, "B", "Medical-word check", "a plain word match", state="focus", side="above")
-    S.callout((10.4, 3.2, z0 + .8), -90, 70, "C", "Money check", "fixed example numbers", side="below")
+    S.callout((10.4, 3.2, z0 + .8), -90, 70, "C", "Money check", "not about your ad; fixed example numbers", side="below")
     S.callout((14.3, 2.0, z0 + 1.8), 40, -60, "D", "Saved result", "with a change-check code", side="above", phone=False)
     S.callout((18.4, 2.0, z0 + 1.6), 40, 70, "E", "Lawyer review", "still needed; a gap", state="notrun", side="right")
     return S
 
 
 TITLE = ("The path one piece of ad copy takes in NeuroWellness Claims: pasted text, a medical-word check, "
-         "a money check, a saved result and a lawyer review not yet done")
-CAPTION = "A to E follow one piece of ad copy. B is in colour because the word check is the core step. E is a gap."
+         "a money check that does not read the ad, a saved result and a lawyer review not yet done")
+CAPTION = ("A to E follow one piece of ad copy. B is in colour because the word check is the core step. "
+           "C checks your price, not your ad. E is a gap.")
 
 if __name__ == "__main__":
     print(copy_path().figure(TITLE, "Teaching picture", 1, CAPTION))

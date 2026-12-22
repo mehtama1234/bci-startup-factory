@@ -60,7 +60,7 @@ def study_path():
     S.ghost(19.4, .9, z0, 2.4, 2.2, 1.4, key=13)
 
     S.callout((.0, 2.0, z0 + .6), -60, 10, "A", "Sample sites", "raw data stays here", side="left")
-    S.callout((6.3, 2.0, z0 + 1.0), -20, -80, "B", "Noise added", "updates leave, data does not", state="focus", side="above")
+    S.callout((6.3, 2.0, z0 + 1.0), -20, -80, "B", "Noise added", "updates leave, sample data does not (by design)", state="focus", side="above")
     S.callout((10.0, 3.4, z0 + 1.0), -80, 70, "C", "Shared model", "8 rounds of averaging", side="below")
     S.callout((13.7, 2.0, z0 + .8), 20, -70, "D", "Diversity check", "a fixed example plan", side="above", phone=False)
     S.callout((17.3, 2.0, z0 + .6), -50, 90, "E", "Run record", "a tamper-check code", side="below", phone=False)

@@ -23,7 +23,7 @@ The problem (Not sourced: this is a claim from our own idea file, quoted in `doc
 cites no public source for it, and it is not a calculation): stiff metal electrodes placed inside the brain trigger scar tissue. Scar builds within months. The
 recorded brain signal gets weaker as it builds. That can mean repeat surgery to replace a device.
 
-Who it is for, as named in our data (Teaching picture, because these are planned buyers, not customers):
+Who it is for, as named in our data (planned users named in our own data, not customers):
 
 - **Patients.** People who would need a long-lasting brain link, where a repeat operation is a real cost to them. Which
   illness comes first is not known yet.
@@ -48,7 +48,7 @@ Three parts. All are designs, not built hardware.
    go into one filing folder a regulator can audit.
 
 **How it is used (planned).** A surgeon places the patch in an open-skull operation (our own reading of the design: the patch sits under the skull).
-The patient wears or holds the sound reader
+A trained technician holds the sound reader
 over the site for a reading session. The software records every batch, every check and every session. Nothing here has
 been tried in a person.
 
@@ -126,8 +126,8 @@ messages.
 
 | # | Screen | What it shows | Main button (second button) |
 |---|---|---|---|
-| 1 | Waiting for review | Batches asking for release, oldest first | "Open" on a batch |
-| 2 | Gaps and flags first | Only what is missing, flagged or out of range, before anything that passed | "Clear, with a reason" on each item (badge and PIN; the reason is typed and stored) ("Hold, with a reason") |
+| 1 | Waiting for review | Batches asking for release, oldest first. Held sequences and close requests also land here, marked "Held sequence" or "Close requested". Each opens straight to screen 2 | "Open" on a batch |
+| 2 | Gaps and flags first | Only what is missing, flagged or out of range, before anything that passed | "Clear, with a reason" on each item (badge and PIN; the reason is typed and stored) ("Hold, with a reason"). On a close request the main button is "Close the batch, with a reason" (badge and PIN) |
 | 3 | Release decision | One line: "Release batch BM-0412?" with the name of who asked | "Release" (badge and PIN) ("Hold, with a reason") |
 
 "Hold, with a reason" is the same button on both screens. It always needs a typed reason, a badge scan and a PIN.
@@ -144,7 +144,7 @@ checks this choice.
 
 | # | Step | What it shows | Main button |
 |---|---|---|---|
-| 1 | Scan the batch | "Cleared for use" or "Stop. Do not open", in one line | Scan the release card |
+| 1 | Scan the batch | "Cleared for use" or "Stop. Do not open", in one line | Scan the release card. On "Cleared for use", the screen moves to step 2 by itself |
 | 2 | Placement guide | Where the patch goes, and the matching reader spot on a scalp map | "Mark the spot" |
 | 3 | Placement record | Patch code, site, time, who placed it | "Save the record" (badge and PIN) |
 | 4 | Handover sheet | The scalp map and patch code, ready to print or send | "Send to the reading team" |
@@ -153,6 +153,8 @@ checks this choice.
 operation. A placement cannot be booked for a time with no reviewer on the rota.
 
 ### Reading technician and patient or carer (much later)
+
+A plan for many years from now. No clinic, reading or patch exists today, and there is no one to call about this patch.
 
 Reading sessions are planned in a clinic, run by a trained technician. The patient does not need to use their hands or
 their voice.
@@ -209,25 +211,25 @@ Every failure stops forward movement. Nothing is ever shown as passed, zero or n
 | D | Stability out of range | "Held. Protein stability fell below your limit on 12 March." | The scientist's button is "Record a repeat reading" (second button: "Ask a reviewer to close it"). Only a reviewer can close a batch, with "Close the batch, with a reason" (badge and PIN). A closed batch can never be released. It stays in the folder, marked "Closed, not released" |
 | E | Clean-room record missing | "Cannot release. There is no clean-room record for this batch." | Release button stays off. The folder shows the hole |
 | F | Wrong batch scanned in theatre | "Stop. Do not open. This batch is not cleared for use. Call the reviewer on duty: [name], [phone number]." | Placement record is locked. The screen shows the name and number from the rota. If no reviewer answers, the batch is not used. The team waits or uses another cleared batch. There is no override |
-| G | The reader cannot find the patch | "No reading. Move the reader along the marked spot." After three tries: "Stop. Tell the care team." | No signal is drawn. The session is saved as "No reading", never guessed. The patient sees the words in row L |
+| G | The reader cannot find the patch | "No reading. Move the reader along the marked spot." After three tries: "Stop. Tell the care team." | No signal is drawn. The session is saved as "No reading", never guessed. The patient sees the words in row M |
 | H | The software is offline | "Saved on this device only. It will send when the connection is back." In theatre: "Offline. We cannot confirm this batch. Do not open." | The batch cannot be released until the record has sent. In theatre, "Scan the batch" never shows "Cleared for use" offline. The team waits for the connection |
 | I | The batch label will not scan | "Label not read. Scan again, or type the batch code." | Typing is allowed. The code is typed twice and must match. The record marks it "Typed, not scanned" |
 | J | Spreadsheet import has errors, at first use | "3 rows could not be imported. Nothing from those rows was saved." | Good rows are imported. Each bad row is listed with its reason in words. Fix and import only those rows |
 | K | Sign-in fails, or the tablet times out | "Badge not recognised. Scan again, or ask your lab lead to add you." After ten minutes with no use: "Signed out. Your work is saved as a draft." | Nothing is signed without a badge and PIN. Drafts wait on "Today" |
-| R | A wrong or forgotten PIN | "PIN not accepted. Nothing has been signed. Try again." After three wrong PINs in a row: "PIN locked. Ask your lab lead to reset it. Nothing has been signed." | The badge cannot sign until the lab lead resets the PIN with their own badge and PIN. The person sets a new PIN at next sign-in. Work waits as a draft |
-| L | A reading fails or is stopped (patient screen) | "We could not get a reading today. A missed reading can happen. On its own it does not mean you are unwell. The technician will explain what happens next." | Shown on "Session done" instead of "Reading saved". The technician explains it in person and gives the next visit date |
-| M | A reviewer holds a batch | On the scientist's "Today", at the top: "Held by the reviewer: clean-room run 2 is not signed. Fix this, then send it back." | After the fix, the main button is "Send back to the reviewer" |
-| N | The release card is lost or will not scan in theatre | "Card not read. Type the batch code from the label." If the code cannot be confirmed: "Stop. Do not open. We cannot confirm this batch." | A typed code gets the same cleared check. With no confirmation, the batch is not opened. The reviewer can print a new card |
-| O | Wrong person at reading check-in | "Not a match. This wristband is not for patch BM-0412. Do not start." | The reading stays locked. The technician checks name and date of birth with the care team |
-| P | The patient asks to stop mid-reading | Patient screen: "We have stopped. Thank you. Stopping is always fine." | The session is saved as "Stopped at the patient's request". Nothing is guessed from the part read |
-| Q | The audit export fails | "Export did not finish. Nothing was saved. Try again." | No half-made folder is kept. The folder can still be read on screen |
+| L | A wrong or forgotten PIN | "PIN not accepted. Nothing has been signed. Try again." After three wrong PINs in a row: "PIN locked. Ask your lab lead to reset it. Nothing has been signed." | The badge cannot sign until the lab lead resets the PIN with their own badge and PIN. The person sets a new PIN at next sign-in. Work waits as a draft |
+| M | A reading fails or is stopped (patient screen) | "We could not get a reading today. A missed reading can happen. On its own it does not mean you are unwell. The technician will explain what happens next." | Shown on "Session done" instead of "Reading saved". The technician explains it in person and gives the next visit date |
+| N | A reviewer holds a batch | On the scientist's "Today", at the top: "Held by the reviewer: clean-room run 2 is not signed. Fix this, then send it back." | After the fix, the main button is "Send back to the reviewer" |
+| O | The release card is lost or will not scan in theatre | "Card not read. Type the batch code from the label." If the code cannot be confirmed: "Stop. Do not open. We cannot confirm this batch." | A typed code gets the same cleared check. With no confirmation, the batch is not opened. The reviewer can print a new card |
+| P | Wrong person at reading check-in | "Not a match. This wristband is not for patch BM-0412. Do not start." | The reading stays locked. The technician checks name and date of birth with the care team |
+| Q | The patient asks to stop mid-reading | Patient screen: "We have stopped. Thank you. Stopping is always fine." | The session is saved as "Stopped at the patient's request". Nothing is guessed from the part read |
+| R | The audit export fails | "Export did not finish. Nothing was saved. Try again." | No half-made folder is kept. The folder can still be read on screen |
 
 The dates, names, numbers and batch code above are made-up examples (Teaching picture).
 
 ### Accessibility for the real users
 
-- **Scientists in clean-room gloves.** Large targets, at least 44 pixels across. Routine steps work by scanning labels
-  and badges, not typing. A shared bench tablet, not a personal phone. The PIN keypad has large keys.
+- **Scientists in clean-room gloves.** Large targets, at least 44 pixels across. PIN keys at least 64 pixels across. Routine steps work by scanning labels
+  and badges, not typing. A shared bench tablet, not a personal phone. The PIN keypad has large keys, as above.
 - **The theatre team.** The surgeon never touches the screen. One line per step. Capital letters at least
   2 centimetres tall, readable from two metres by a nurse under bright lights.
 - **Patients who may have weak hands, low vision or tire quickly.** No step needs the patient's hands or voice. A
@@ -288,7 +290,7 @@ reading. A sound reader test rig.
 **Out.** Any use in a person. Any claim of a medical benefit. Hospital billing. A built, sterile, regulator-grade
 manufacturing line. Any named illness as the first target.
 
-Why (Teaching picture): our data says early income, before any patient use, could come from selling the checking and
+Why (Our calculation, untested): our data says early income, before any patient use, could come from selling the checking and
 screening work. No buyer has agreed to this.
 
 ## 6. Path to approval, in plain words
@@ -299,7 +301,7 @@ This idea sits in the hardest lane, because it is both a living thing and a devi
   combination product. The US regulator, the FDA (Food and Drug Administration), would review it as both a device and
   a living or biological product. Such mixed products usually go in as one application, led by one part of the FDA.
   Two sets of rules, one application.
-- **Precedent** (Our calculation, same planning file): our file notes that no living brain device has yet been approved
+- **Precedent** (a claim in our planning file, source not checked here): our file notes that no living brain device has yet been approved
   by the US regulator (FDA) on this lane. The earliest step is an early feedback meeting with the regulator, before any application.
 - **Typical length and cost on this lane** (Our calculation, from the same planning file): about 8.5 years to
   clearance and about 95 million US dollars of evidence cost. These are typical figures for this kind of product, not
@@ -325,7 +327,7 @@ people. Then, much later, an approval application.
   Those are the proteins this idea relies on. Thin sheets laid on the brain surface are also in a crowded zone.
 - Design-around note on file (Our calculation): avoid hooked mechanical needles that push a thread into tissue. Favour
   surface placement without cutting the brain's covering.
-- Supply chain (Teaching picture, planning estimates, not vendor quotes): the animal safety laboratory slot is the
+- Supply chain (Our calculation, planning estimates, not vendor quotes): the animal safety laboratory slot is the
   slowest step at about 22 weeks. Sound transducer arrays take about 16 weeks. A transducer is the part that turns
   electricity into sound.
 - Science on file (Public record): 2 supporting sources, neither clinic-ready. One is Farhadi, Ho, Sawyer, Bourdeau and

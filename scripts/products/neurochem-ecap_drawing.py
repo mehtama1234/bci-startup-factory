@@ -70,7 +70,8 @@ def check_flow():
 
 TITLE = ("How one NeuroChem Safety Check runs: four typed numbers, sensor checks, gene and light checks, "
          "a pass or hold, a saved record, and an unbuilt export")
-CAPTION = "Steps A to E are built. F, exporting a review pack, is not built yet."
+CAPTION = "Steps A to E are built, checked only by NeuroForge OS with no outside review. F, a review pack export, is not built yet."
 
 if __name__ == "__main__":
-    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))
+    # The value already says "not built yet"; the kit's "(not run)" would repeat it.
+    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))

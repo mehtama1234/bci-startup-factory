@@ -5,23 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroTMS Clinic (prototype): check a TMS and home tDCS plan against safety limits</title>
   <style>
+    /* Only system fonts: the server's content policy blocks web fonts, so we name only fonts that really render. */
     :root {
+      --serif:"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
       --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
       --ink:#2b2622; --muted:#544a41; --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2;
       --hold:#7c2d23; --hold-wash:#f4e1d8;
     }
     * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:var(--serif); font-size:16px; line-height:1.55; overflow-x:clip; }
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
     .skip { position:absolute; left:-9999px; top:0; background:var(--paper); padding:10px 14px; z-index:50; }
     .skip:focus { left:8px; top:8px; }
     .bar { background:var(--espresso); color:var(--on-espresso); padding:10px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-    .brand { font-family:Fraunces, Georgia, serif; font-size:18px; font-weight:600; }
+    .brand { font-family:var(--serif); font-size:18px; font-weight:700; letter-spacing:0.01em; }
     .bar .tag { font-family:ui-monospace, monospace; font-size:14px; border:1px solid #8f7d69; border-radius:4px; padding:4px 10px; }
     main { max-width:1100px; margin:0 auto; padding:24px 18px 56px; }
-    h1 { font-family:Fraunces, Georgia, serif; font-size:32px; line-height:1.2; margin:0 0 8px; }
-    h2 { font-family:Fraunces, Georgia, serif; font-size:22px; margin:0 0 10px; }
+    h1 { font-family:var(--serif); font-weight:700; font-size:34px; line-height:1.2; letter-spacing:-0.01em; margin:0 0 12px; }
+    h2 { font-family:var(--serif); font-weight:700; font-size:23px; line-height:1.25; margin:0 0 12px; }
     h3 { font-size:18px; margin:0 0 6px; }
     .lede { font-size:18px; max-width:760px; margin:0 0 10px; }
     .muted { color:var(--muted); }
@@ -64,6 +66,18 @@
     dl.gloss dt { font-weight:700; }
     dl.gloss dd { margin:0; }
     @media (max-width:500px) { dl.gloss { grid-template-columns:1fr; } dl.gloss dd { margin-bottom:6px; } }
+    .callout { border-left:4px solid var(--rust); background:var(--sand); border-radius:0 6px 6px 0; padding:12px 14px; margin:0 0 18px; }
+    .callout p { margin:0; }
+    .callout p + p { margin-top:6px; }
+    .gap-top { margin:10px 0 0; }
+    .verdict p { margin:10px 0 0; }
+    .price-note { font-size:14px; font-weight:400; }
+    .break { word-break:break-all; }
+    .check-row { display:flex; align-items:center; gap:10px; min-height:44px; margin-top:6px; }
+    .check-row input { width:22px; height:22px; margin:0; accent-color:var(--rust); flex:none; }
+    .check-row label { font-weight:400; padding:10px 0; cursor:pointer; }
+    input:disabled { background:var(--sand); color:var(--muted); cursor:not-allowed; }
+    footer p { margin:8px 0 0; }
     footer { max-width:1100px; margin:0 auto; padding:0 18px 40px; font-size:14px; color:var(--muted); }
   </style>
 </head>
@@ -75,10 +89,10 @@
 </header>
 <main>
   <h1>Check a TMS and home tDCS treatment plan against safety limits</h1>
-  <p class="lede">For clinic teams who plan brain stimulation for depression. Type a name and three numbers to get a plain pass or stop, with the reason. Use it when a patient has clinic TMS sessions and also a home tDCS device. If the patient has no home tDCS device, type 0 for the home tDCS current. If you do not use neuronavigation, keep 1.2 mm, and know that the targeting check then tells you nothing.</p>
+  <p class="lede">For clinic teams who plan brain stimulation for depression, when a patient has clinic TMS sessions and may also use a home tDCS device. Type a name and a few numbers. You get a plain pass, or a list of limits to compare with your usual check.</p>
   <div class="proto">
-    <strong>This is a studio prototype.</strong> It runs simple rule checks on numbers you type. It does not see a patient, a scan or a device. It is not cleared or approved by the FDA (US Food and Drug Administration) or any regulator. A qualified doctor must make every treatment decision.
-    <p style="margin:8px 0 0;"><strong>What to do in this pilot:</strong> try it on a plan you have already checked the usual way. Do not change any patient's care because of this result.</p>
+    <strong>This is a prototype from NeuroForge OS, the small team that built it.</strong> It runs simple rule checks on numbers you type. It does not see a patient, a scan or a device. It is not cleared or approved by the FDA (US Food and Drug Administration) or any regulator. A qualified doctor must make every treatment decision.
+    <p class="gap-top"><strong>What to do in this pilot:</strong> try it on a plan you have already checked the usual way. Do not change any patient's care because of this result.</p>
   </div>
 
   <div class="layout" id="check">
@@ -89,28 +103,36 @@
         <li>Press <strong>Check this plan</strong>.</li>
         <li>Read the result on the right (below on a phone).</li>
       </ol>
+      <div class="callout" role="note" aria-labelledby="privacy-h">
+        <p id="privacy-h"><strong>Before you type: other people can see what you check</strong></p>
+        <p>Do not type a patient's name or any details that identify a patient. Every result you check is saved on our test server. The team that built this, and other people trying this demo, can see it.</p>
+      </div>
       <form id="form" novalidate>
         <div class="field">
           <label for="sys">Name for this plan</label>
-          <span class="hint" id="sys-h">Any label you like, up to 60 characters. "RapidNav-iTBS" is only an example name. Do not type a patient's name or any details that identify a patient. Results are saved in a shared demo store that the studio team and other people using this demo can reach. You cannot open saved results on this page yet.</span>
+          <span class="hint" id="sys-h">Any label you like, up to 60 characters. "RapidNav-iTBS" is only an example name. No patient names. You cannot open saved results on this page yet.</span>
           <input id="sys" type="text" value="RapidNav-iTBS" maxlength="60" aria-describedby="sys-h sys-e" required />
           <div class="err" id="sys-e"></div>
         </div>
         <div class="field">
           <label for="rmt">TMS strength, as % of resting motor threshold</label>
-          <span class="hint" id="rmt-h">TMS is transcranial magnetic stimulation. The resting motor threshold is the lowest strength that makes a hand muscle twitch. Range 1 to 150. Ceiling: 120%, the studio's simplified reading of the IFCN safety guidance. A clinician has not checked it yet.</span>
+          <span class="hint" id="rmt-h">TMS is transcranial magnetic stimulation. The resting motor threshold is the lowest strength that makes a hand muscle twitch. Range 1 to 150. Ceiling: 120%, our simplified reading of the IFCN safety guidance. A clinician has not checked it yet.</span>
           <input id="rmt" type="number" inputmode="decimal" min="1" max="150" step="1" value="90" aria-describedby="rmt-h rmt-e" required />
           <div class="err" id="rmt-e"></div>
         </div>
         <div class="field">
           <label for="err">Targeting error, in millimetres (mm)</label>
-          <span class="hint" id="err-h">The registration error shown on your neuronavigation screen after you line the head up with the MRI scan. Range 0 to 10 mm. Limit: 2.0 mm.</span>
+          <span class="hint" id="err-h">The registration error shown on your neuronavigation screen after you line the head up with the MRI scan. Range 0 to 10 mm. Limit: 2.0 mm (our own rule, not yet checked against a published source). If you do not use neuronavigation, this check does not apply: tick the box below. The result will mark it as not measured.</span>
           <input id="err" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="1.2" aria-describedby="err-h err-e" required />
           <div class="err" id="err-e"></div>
+          <div class="check-row">
+            <input id="nonav" type="checkbox" />
+            <label for="nonav">We do not use neuronavigation for this patient</label>
+          </div>
         </div>
         <div class="field">
           <label for="ma">Home tDCS current, in milliamps (mA)</label>
-          <span class="hint" id="ma-h">tDCS is a weak direct current through sponges on the scalp, used at home. Range 0 to 4 mA. Limit: 2.5 mA.</span>
+          <span class="hint" id="ma-h">tDCS is a weak direct current through sponges on the scalp, used at home. Range 0 to 4 mA. Limit: 2.5 mA (our own rule, not yet checked against a published source). If the patient has no home tDCS device, type 0. The result will then mark the home checks as not used.</span>
           <input id="ma" type="number" inputmode="decimal" min="0" max="4" step="0.1" value="2.0" aria-describedby="ma-h ma-e" required />
           <div class="err" id="ma-e"></div>
         </div>
@@ -119,7 +141,7 @@
           <button class="btn" type="button" id="reset">Reset example values</button>
         </div>
         <div class="err" id="form-sum" role="alert"></div>
-        <p class="hint" style="margin-top:12px;">Some values are fixed in this prototype: 1,800 pulses per session, 10 sessions a day, 50 minutes between sessions, coil surface 38.5 °C, sponge 35 cm², skin resistance 8.5 kΩ, device noise 52 dB(A), automatic ramp-down on. The home device may run overnight, so its noise is checked too.</p>
+        <p class="hint gap-top">Some values are fixed in this prototype: 1,800 pulses per session, 10 sessions a day, 50 minutes between sessions, coil surface 38.5 °C, sponge 35 cm², skin resistance 8.5 kΩ, device noise 52 dB(A), automatic ramp-down on. The home device may run overnight, so its noise is checked too.</p>
         <p class="hint">These fixed values describe an accelerated plan (10 sessions a day). If your plan differs, the session-gap check does not reflect your plan.</p>
       </form>
     </section>
@@ -149,20 +171,20 @@
     <div class="plans">
       <div class="plan">
         <h3>Clinic Pro</h3>
-        <p class="price">$799 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+        <p class="price">$799 a month <span class="muted price-note">(example price, not live)</span></p>
         <p>Planned: up to 10 staff logins, TMS and home tDCS checks, results you can reopen later.</p>
       </div>
       <div class="plan">
         <h3>Multi-clinic</h3>
-        <p class="price">$2,799 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+        <p class="price">$2,799 a month <span class="muted price-note">(example price, not live)</span></p>
         <p>Planned: up to 50 staff logins, one view across several clinics, export of results.</p>
       </div>
     </div>
   </section>
 </main>
 <footer>
-  NeuroTMS Clinic is a studio prototype. It only compares your numbers with fixed limits. Nobody has tested it with patients yet. Not a medical device.
-<p>Truth-in-Evidence Charter: this page says plainly what is built, what is only planned, and what is not known yet.</p>
+  NeuroTMS Clinic is a prototype from NeuroForge OS, the small team that built it. It only compares your numbers with fixed limits. Nobody has tested it with patients yet. Not a medical device.
+<p>On this page we label what is built, what is planned, and what is not yet known. We call this our Truth-in-Evidence Charter.</p>
 </footer>
 <script>
 (function () {
@@ -188,6 +210,7 @@
   function validate() {
     var firstBad = null, bad = [];
     Object.keys(F).forEach(function (k) {
+      if (k === "err" && $("nonav").checked) { $("err-e").textContent = ""; $("err").setAttribute("aria-invalid", "false"); return; }
       var msg = setErr(k);
       if (msg) bad.push(F[k].label);
       if (msg && !firstBad) firstBad = $(k);
@@ -227,11 +250,11 @@
   }
 
   var RULES = [
-    { code: "IFCN_SEIZURE_RISK", what: "TMS strength is above 120% of motor threshold.", why: "Higher strength raises seizure risk. 120% is the studio's simplified reading of IFCN guidance, not yet checked by a clinician.", next: "Lower the TMS strength to 120% or less." },
+    { code: "IFCN_SEIZURE_RISK", what: "TMS strength is above 120% of motor threshold.", why: "Higher strength raises seizure risk. 120% is our simplified reading of IFCN guidance, not yet checked by a clinician.", next: "Lower the TMS strength to 120% or less." },
     { code: "NEURONAV_MISS", what: "Targeting error is above 2.0 mm.", why: "The pulses may miss the brain area picked on the scan.", next: "Re-register the head to the scan, then check again." },
-    { code: "CURRENT_CAP_EXCEEDED", what: "Home tDCS current is above 2.5 mA.", why: "This is above this prototype's home-use cap (a studio rule, not yet checked against a published source).", next: "Lower the current to 2.5 mA or less." },
+    { code: "CURRENT_CAP_EXCEEDED", what: "Home tDCS current is above 2.5 mA.", why: "This is above this prototype's home-use cap (our own rule, not yet checked against a published source).", next: "Lower the current to 2.5 mA or less." },
     { code: "SCALP_BURN_RISK", what: "Current per square centimetre of sponge is too high.", why: "Too much current through a small sponge can burn the skin.", next: "Lower the current." },
-    { code: "INTER_SESSION_TOO_SHORT", what: "Gap between TMS sessions is under 40 minutes.", why: "Sessions this close together are outside the spacing this prototype allows (a studio rule).", next: "Space sessions at least 40 minutes apart." },
+    { code: "INTER_SESSION_TOO_SHORT", what: "Gap between TMS sessions is under 40 minutes.", why: "Sessions this close together are outside the spacing this prototype allows (our own rule).", next: "Space sessions at least 40 minutes apart." },
     { code: "COIL_THERMAL_CAP", what: "Coil surface is above 41 °C.", why: "A hot coil can burn the scalp.", next: "Let the coil cool, or use a cooled coil." },
     { code: "HIGH_SPONGE_IMPEDANCE", what: "Skin resistance is above 20 kΩ.", why: "Dry sponges raise burn risk.", next: "Wet the sponges and refit them." },
     { code: "NO_AUTO_RAMP_DOWN", what: "Device does not turn current down when a sponge lifts off.", why: "A sudden change can cause flashes of light or a shock.", next: "Use a device with automatic ramp-down." },
@@ -246,18 +269,23 @@
     var tms = d.saint_tms || {}, td = d.home_tdcs || {};
     var all = (tms.violations || []).concat(td.violations || []);
     var ok = !!d.clinic_ready;
+    var noHome = Number(input.current_ma) === 0;
+    var noNav = !!input.no_nav;
+    var NU = "Not used: no home tDCS device";
+    var NN = "Not used: no neuronavigation, so not measured";
+    var fixed = '<p>' + (noHome ? 'Two checks (gap between sessions and coil temperature) use fixed example values, not your patient\'s equipment, so they tell you nothing about this plan. The home tDCS checks were not used, because the current is 0 (see the table).' : 'Five checks use only fixed example values: gap between sessions, coil temperature, skin resistance, device noise and automatic ramp-down. The sponge check uses a fixed 35 cm² sponge size. These tell you nothing about your patient\'s equipment (see the table).') + (noNav ? ' The targeting check was not used, because you do not use neuronavigation.' : '') + '</p>';
     var h = '<div class="verdict' + (ok ? "" : " block") + '">';
     if (ok) {
-      h += '<strong class="big" id="verdict" tabindex="-1">Pass: no limit crossed</strong>The three numbers you typed are inside the limits this prototype knows about. This is not a clinical clearance. A doctor still reviews the plan.<p style="margin:8px 0 0;">Five of the checks use fixed example values, not your patient\'s equipment, so they tell you nothing about this plan (see the table).</p>';
-      h += '<p style="margin:8px 0 0;"><strong>Next:</strong> show this result to the prescribing doctor. You can print this page (Ctrl+P, or Share then Print on a phone).</p>';
+      h += '<strong class="big" id="verdict" tabindex="-1">Pass: no limit crossed</strong>The numbers you typed are inside the limits this prototype knows about. This is not a clinical clearance. A doctor still reviews the plan.' + fixed;
+      h += '<p><strong>Next:</strong> show this result to the prescribing doctor. You can print this page (Ctrl+P, or Share then Print on a phone).</p>';
     } else {
-      h += '<strong class="big" id="verdict" tabindex="-1">Stop: ' + all.length + ' limit' + (all.length === 1 ? "" : "s") + ' crossed</strong>This plan crosses the limits this prototype checks. Do not use this plan. Fix the items below and check again. The prescribing doctor makes the final decision.';
+      h += '<strong class="big" id="verdict" tabindex="-1">Limit crossed: ' + all.length + ' item' + (all.length === 1 ? "" : "s") + ' to compare with your usual check</strong>This plan crosses a limit this prototype checks. Compare this with your usual check. Do not change the patient\'s care because of this result. The prescribing doctor makes the final decision.' + fixed + '<p><strong>Next:</strong> read the list below, compare each item with your usual check, and show this result to the prescribing doctor.</p>';
     }
     h += "</div>";
-    if (input.fmri_nav_error_mm === 1.2) h += '<p class="status"><strong>Note:</strong> the targeting error is still the example value (1.2 mm). If you did not measure it, the targeting check tells you nothing.</p>';
+    if (!noNav && input.fmri_nav_error_mm === 1.2) h += '<p class="status"><strong>Note:</strong> the targeting error is still the example value (1.2 mm). If you do not use neuronavigation, tick the box under that field and check again.</p>';
     if (input.current_ma === 2) h += '<p class="status"><strong>Note:</strong> the home tDCS current is still the example value (2.0 mA). If the patient has no home tDCS device, type 0 and check again.</p>';
     if (!ok) {
-      h += '<h3>What to fix</h3><ul class="checks">';
+      h += '<h3>Which limits were crossed</h3><ul class="checks">';
       all.forEach(function (v) {
         var e = explain(v);
         h += '<li><span class="mark bad">Problem:</span> ' + esc(e.what) + (e.why ? " " + esc(e.why) : "") + '<br><span class="mark">Next step:</span> ' + esc(e.next) + "</li>";
@@ -266,19 +294,19 @@
     }
     h += '<h3>Numbers checked</h3><table><thead><tr><th scope="col">Item</th><th scope="col">Your value</th><th scope="col">Limit</th></tr></thead><tbody>';
     var FX = " (fixed in prototype, not your input)";
-    h += row("TMS strength", tms.intensity_pct_rmt + "%", "120% or less (studio reading of IFCN guidance)");
-    h += row("Targeting error", tms.fmri_nav_error_mm + " mm" + (input.fmri_nav_error_mm === 1.2 ? " (example value, not measured)" : ""), "2.0 mm or less");
-    h += row("Home tDCS current", input.current_ma + " mA", "2.5 mA or less");
-    h += row("Current per cm² of sponge", Number(Number(td.current_density_ma_cm2).toFixed(3)) + " mA per cm²", "0.08 mA per cm² or less");
+    h += row("TMS strength", tms.intensity_pct_rmt + "%", "120% or less (our reading of IFCN guidance)");
+    h += row("Targeting error", noNav ? NN : tms.fmri_nav_error_mm + " mm" + (input.fmri_nav_error_mm === 1.2 ? " (same as the example value; ignore this if you measured it)" : ""), "2.0 mm or less");
+    h += row("Home tDCS current", input.current_ma + " mA" + (noHome ? " (no home device)" : ""), "2.5 mA or less");
+    h += row("Current per cm² of sponge (uses the fixed 35 cm² sponge, not your patient's)", noHome ? NU : Number(Number(td.current_density_ma_cm2).toFixed(3)) + " mA per cm²", "0.08 mA per cm² or less");
     h += row("Gap between TMS sessions" + FX, tms.inter_session_minutes + " minutes", "40 minutes or more");
     h += row("Coil surface temperature" + FX, tms.coil_surface_temp_c + " °C", "41 °C or less");
-    h += row("Skin resistance under the sponges" + FX, td.contact_impedance_kohm + " kΩ", "20 kΩ or less");
-    h += row("Home device noise" + FX, td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less");
-    h += row("Automatic ramp-down if a sponge lifts off" + FX, td.auto_ramp_down_enabled ? "On" : "Off", "Must be on");
+    h += row("Skin resistance under the sponges" + FX, noHome ? NU : td.contact_impedance_kohm + " kΩ", "20 kΩ or less");
+    h += row("Home device noise" + FX, noHome ? NU : td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less");
+    h += row("Automatic ramp-down if a sponge lifts off" + FX, noHome ? NU : (td.auto_ramp_down_enabled ? "On" : "Off"), "Must be on");
     h += row("TMS pulses a day" + FX, Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
     h += "</tbody></table>";
-    h += '<p class="hint" style="margin-top:10px;"><strong>Where these limits come from:</strong> 120% is the studio\'s simplified reading of the IFCN TMS safety guidance (Rossi and others). A clinician has not checked it yet. The other limits are studio rules, not yet checked against a published source.</p>';
-    h += '<p class="hint" style="margin-top:10px;">Stored in the shared demo store as record <code>' + esc(d.project_id || "") + '</code>. Receipt code: <code style="word-break:break-all;">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> (you do not need this now; keep it only if the studio asks for it). Results are saved in a shared demo store that the studio team and other people using this demo can reach. You cannot open saved results on this page yet.</p>';
+    h += '<p class="hint gap-top"><strong>Where these limits come from:</strong> 120% is our simplified reading of the IFCN TMS safety guidance (Rossi and others; source not checked here). A clinician has not checked it yet. The other limits are our own rules, not yet checked against a published source.</p>';
+    h += '<p class="hint gap-top">Saved on our test server as record <code>' + esc(d.project_id || "") + '</code>.' + (noNav ? ' The saved record lists 1.2 mm for targeting error only because the server needs a number. It was not measured.' : '') + ' Receipt code: <code class="break">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> (you do not need this now; keep it only if the team that built this asks for it). Every result you check is saved on our test server. The team that built this, and other people trying this demo, can see it. You cannot open saved results on this page yet.</p>';
     return h;
   }
   function row(a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; }
@@ -296,9 +324,11 @@
     var input = {
       system_name: $("sys").value.trim(),
       intensity_pct_rmt: Number($("rmt").value),
-      fmri_nav_error_mm: Number($("err").value),
+      // Without neuronavigation the server still needs a number, so send the example value; the result marks the check as not measured.
+      fmri_nav_error_mm: $("nonav").checked ? 1.2 : Number($("err").value),
       current_ma: Number($("ma").value)
     };
+    var noNav = $("nonav").checked;
     var btn = $("go");
     btn.disabled = true; btn.textContent = "Checking…";
     show('<p class="status">Checking the plan. This takes a second or two.</p>');
@@ -307,7 +337,7 @@
       var r = await fetch("/api/tms/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(input) });
       if (r.status === 401) { tok = ""; await getToken(); r = await fetch("/api/tms/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(input) }); }
       if (!r.ok) throw new Error("http " + r.status);
-      show(render(await r.json(), input));
+      show(render(await r.json(), { system_name: input.system_name, intensity_pct_rmt: input.intensity_pct_rmt, fmri_nav_error_mm: input.fmri_nav_error_mm, current_ma: input.current_ma, no_nav: noNav }));
       reveal();
     } catch (e) {
       show('<div class="verdict block"><strong class="big" id="verdict" tabindex="-1">The check could not run</strong>The check could not finish. This is a problem on our side, not with your numbers. Wait a minute and press <strong>Check this plan</strong> again. If it still fails, tell the person who invited you to this pilot.</div>');
@@ -316,9 +346,15 @@
       btn.disabled = false; btn.textContent = "Check this plan";
     }
   }
+  $("nonav").addEventListener("change", function () {
+    var off = $("nonav").checked;
+    $("err").disabled = off;
+    if (off) { $("err-e").textContent = ""; $("err").setAttribute("aria-invalid", "false"); if (!document.querySelector("#form [aria-invalid=true]")) $("form-sum").textContent = ""; }
+  });
   $("form").addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
   $("reset").addEventListener("click", function () {
     Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; $(k + "-e").textContent = ""; $(k).setAttribute("aria-invalid", "false"); });
+    $("nonav").checked = false; $("err").disabled = false;
     $("form-sum").textContent = "";
     show('<p class="status">Example values restored. Press <strong>Check this plan</strong> to run them.</p>');
     $("sys").focus();

@@ -86,7 +86,7 @@ def check_flow():
     S.callout((9.6, 2.2, z0 + 1.0), 150, 50, "E", "Pain therapy check", "five draft limits", side="right", phone=False)
     S.callout((8.4, 6.0, z0 + .6), -70, 110, "F", "Child implant check", "five draft limits", side="below", phone=False)
     S.callout((11.9, 1.4, z0 + 1.2), 30, -90, "G", "All three must pass", "one fail blocks the design", state="focus", side="right")
-    S.callout((15.7, 3.5, z0 + .2), 10, 60, "H", "Result", "pass, or problems in plain words", side="below", phone=False)
+    S.callout((15.7, 3.5, z0 + .2), 10, 60, "H", "Result", "pass, or problems against our draft limits, in plain words", side="below", phone=False)
     S.callout((19.4, 1.3, z0 + 1.6), 40, -50, "I", "Saved record", "with a fingerprint receipt", side="right", phone=False)
     S.callout((4.9, -2.5, z0 + 1.0), -40, -85, "J", "Real device data", "not connected; a gap", state="notrun", side="above")
     return S

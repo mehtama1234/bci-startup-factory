@@ -26,7 +26,7 @@ PRICING = [
         "features": [
             "Stroke arm therapy check (computer model, prototype)",
             "Assisted walking timing check (computer model, prototype)",
-            "Self-steering wheelchair check (model limits, not an ISO standard test)",
+            "Brain-steered wheelchair with automatic braking check (model limits, not an ISO standard test)",
         ],
     },
     {

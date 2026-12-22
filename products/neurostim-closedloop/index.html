@@ -44,9 +44,16 @@
     .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
     .status { font-family:system-ui,sans-serif; font-size:15px; padding:12px 14px; border-radius:6px; border:1.5px dashed var(--control); background:var(--sand); }
     .status.error { border:2px solid var(--hold); background:var(--hold-wash); color:var(--hold); }
-    .verdict { border:2px solid var(--ink); border-radius:6px; padding:12px 14px; margin-bottom:12px; background:#fff; }
-    .verdict.hold { border:3px double var(--hold); background:var(--hold-wash); }
+    .verdict { border:2px solid var(--espresso); border-radius:8px; margin-bottom:14px; background:#fff; overflow:hidden; }
+    .verdict.hold { border-color:var(--hold); background:var(--hold-wash); }
+    .verdict-band { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; background:var(--espresso); color:var(--on-espresso); padding:12px 16px; }
+    .verdict.hold .verdict-band { background:var(--hold); color:#fbf7f0; }
+    .verdict-word { font-family:system-ui,sans-serif; font-size:26px; font-weight:800; letter-spacing:.01em; line-height:1.2; }
+    .verdict-sub { font-family:system-ui,sans-serif; font-size:15px; font-weight:600; }
+    .verdict-body { padding:12px 16px 14px; }
+    .verdict-body p { margin:0 0 6px; }
     .verdict strong { font-size:18px; }
+    .record { font-family:system-ui,sans-serif; font-size:14px; color:var(--ink); border-top:1px solid var(--line); padding-top:8px; margin-top:8px !important; overflow-wrap:anywhere; }
     .check { border-top:1px solid var(--line); padding:10px 0; }
     .check ul { margin:6px 0 0; padding-left:20px; }
     .check li { margin-bottom:4px; }
@@ -58,7 +65,9 @@
     .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
     .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:#fff; }
     .price { font-size:22px; font-weight:700; }
-    .note { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 14px; font-size:15px; }
+    .note { border:1.5px dashed var(--control); background:var(--sand); border-radius:8px; padding:18px; font-size:15px; }
+    .note p { margin:0 0 8px; }
+    .note p:last-child { margin-bottom:0; }
     code { font-size:14px; }
     .warn { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; margin:0 0 10px; }
     .choices { display:grid; gap:8px; margin-top:6px; }
@@ -70,6 +79,25 @@
     .fixed ul { margin:0; padding-left:20px; }
     .fixed li { margin-bottom:4px; }
     .subhead { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; margin:4px 0 8px; padding-top:8px; border-top:1px solid var(--line); }
+    .check .rows { list-style:none; margin:8px 0 0; padding:0; }
+    .keep strong { font-size:inherit; }
+    .row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:start; padding:12px 0; border-top:1px solid var(--line); }
+    .row:first-child { border-top:0; }
+    .row-name { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; }
+    .row-vals { grid-column:1 / -1; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); margin:0; }
+    .row-vals b { color:var(--ink); font-weight:600; }
+    .row-fix { grid-column:1 / -1; font-size:15px; margin:4px 0 0; }
+    .row .pill { margin-left:0; white-space:nowrap; }
+    .fixed-tag { font-weight:400; color:var(--muted); font-size:14px; }
+    .tally { font-family:system-ui,sans-serif; font-size:15px; margin:0 0 4px; }
+    .keep { font-family:system-ui,sans-serif; font-size:14px; margin:8px 0 0; padding-top:8px; border-top:1px dashed var(--line); }
+    @media print {
+      .verdict, .verdict-band { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .bar, .skip, #form-h, #form, .note, #plans-h, .plans, .actions, details, .keep, h1, .warn, .lead, .muted, .card[aria-labelledby="how"], .card[aria-labelledby="plans-h"], .card[aria-labelledby="form-h"] { display:none !important; }
+      .layout { display:block; }
+      html, body { background:#fff; }
+      .card { border:0; }
+    }
     #res-h:focus { outline:3px solid var(--ink); outline-offset:4px; }
   </style>
 </head>
@@ -84,7 +112,7 @@
     <h1>Pre-check one brain stimulation design against simple safety limits</h1>
     <p class="warn">Prototype for learning only. Not FDA-cleared. Not for patient care.</p>
     <p class="lead">For device teams designing closed-loop brain stimulators. Pick one therapy, enter a few numbers and see which example safety limits they meet.</p>
-    <p class="muted">Clinicians, carers and regulatory staff can use it to see which safety limits a design is measured against. It does not give advice about any patient.</p>
+    <p class="muted">Clinicians and regulatory staff can use it to see which limits a design is measured against. Readers without technical training can read a result someone else ran, but cannot fill in the form. It does not give advice about any patient.</p>
     <p class="muted">"Closed-loop" means the device reads a brain signal and only stimulates when that signal says it is needed.</p>
 
     <section class="card" aria-labelledby="how">
@@ -147,6 +175,7 @@
 
           <fieldset data-therapy="pain_bci" hidden>
             <legend>Long-term pain therapy</legend>
+            <p class="hint">A device that reads a pain signal in the brain. It stimulates the spinal cord or brain only when it detects pain.</p>
             <div class="field">
               <label for="pain_biomarker_auc">How reliably the device spots pain (0 to 1, higher is better; called AUC)</label>
               <span class="hint" id="pain_biomarker_auc-hint">1 means it is always right; 0.5 is no better than guessing. Limit: at least 0.82.</span>
@@ -213,11 +242,12 @@
     </div>
 
     <section class="note" aria-labelledby="limits-h">
-      <h2 id="limits-h" style="font-size:18px;">What this prototype is and is not</h2>
-      <p style="margin:0 0 6px;">It compares your numbers with fixed example limits on a computer. These limits are not validated clinical limits. It does not test a device, a patient or real data.</p>
-      <p style="margin:0 0 6px;">It is not cleared or approved by the FDA (the US medical device regulator). Any real device still needs doctors, ethics review and FDA review.</p>
-      <p style="margin:0 0 6px;">There is no personal account. All pilot users share one demo space, so anything you enter can be seen by the other pilot users. Do not enter patient names or any other details that could identify a person.</p>
-      <p style="margin:0;">Anything not built yet is marked “not built yet” or “not live”. We call this rule our Truth-in-Evidence Charter.</p>
+      <h2 id="limits-h">What this prototype is and is not</h2>
+      <p>It compares your numbers with fixed example limits on a computer. These limits are not validated clinical limits. It does not test a device, a patient or real data.</p>
+      <p>The example limits were chosen for this prototype. Their sources were not checked here.</p>
+      <p>It is not cleared or approved by the FDA (the US medical device regulator). Any real device still needs doctors, ethics review and FDA review.</p>
+      <p>There is no personal account. All pilot users share one demo space, so anything you enter can be seen by the other pilot users. Do not enter patient names or any other details that could identify a person.</p>
+      <p>Anything not built yet is marked “not built yet” or “not live”. We only describe what the prototype really does. (Our team’s name for this rule is the Truth-in-Evidence Charter.)</p>
     </section>
 
     <section class="card" aria-labelledby="plans-h" style="margin-top:18px;">
@@ -248,25 +278,59 @@
       skull_thickness_mm: { min:0.5, max:15, def:5.2, ex:"5.2", t:"pediatric_rns", name:"Skull thickness" }
     };
     var FAILING = { biomarker_auc:0.74, daily_charge_budget_mc:18, pain_biomarker_auc:0.88, nrs_pain_reduction_pct:22, patient_age_years:9, skull_thickness_mm:3.1 };
+    var FAIL_NOTE = {
+      psych_dbs: ["Mood signal accuracy set to 0.74 and charge per day to 18 mC", "both outside the limits"],
+      pain_bci: ["Expected drop in pain score set to 22%", "below the limit of 30%"],
+      pediatric_rns: ["Skull thickness set to 3.1 mm", "below the limit of 4.0 mm"]
+    };
     var PLAIN = {
-      BIOMARKER_AUC_LOW: ["The mood signal is not accurate enough (below 0.80).", "Improve the signal or the way it is read before testing further."],
-      FALSE_POS_STIM_HIGH: ["The device would stimulate by mistake too often (more than once an hour).", "Tighten when the device decides to stimulate."],
-      DAILY_CHARGE_CAP_EXCEEDED: ["Too much electric charge per day (over 15 mC).", "Lower pulse strength, length or how often it fires."],
+      BIOMARKER_AUC_LOW: ["Mood signal accuracy is below the example limit of 0.80.", "Improve the signal or the way it is read before testing further."],
+      FALSE_POS_STIM_HIGH: ["Mistaken stimulations are above the example limit of 1 per hour.", "Tighten when the device decides to stimulate."],
+      DAILY_CHARGE_CAP_EXCEEDED: ["Electric charge per day is above the example limit of 15 mC.", "Lower pulse strength, length or how often it fires."],
       CIRCADIAN_LOCKOUT_OFF: ["There is no night-time pause on stimulation.", "Add a sleep-time pause."],
       AFFECTIVE_WATCHDOG_OFF: ["There is no separate alarm for unsafe mood swings.", "Add an independent alert to the care team."],
-      PAIN_DECODER_AUC_LOW: ["The pain signal is not accurate enough (below 0.82).", "Improve the pain signal before testing further."],
-      BREAKTHROUGH_FNR_HIGH: ["Too many pain episodes would be missed (over 10%).", "Make the pain detector more sensitive."],
-      NRS_NON_RESPONDER: ["The expected pain drop is too small to matter to patients (below 30%).", "Revisit the therapy settings or who it is for."],
-      OPIOID_SPARING_LOW: ["Painkiller use would not drop enough (below 25%).", "Check whether the design could lower the need for opioids."],
-      PARESTHESIA_BURDEN: ["Patients would feel tingling from the stimulation.", "Add a setting they cannot feel."],
-      SKULL_THIN_RISK: ["The skull is too thin for this implant (below 4.0 mm).", "Look at a smaller implant or a design placed in the chest."],
-      GROWTH_TETHER_RISK: ["The wire has too little spare length for a growing child (below 15 mm).", "Add more slack to the wire."],
-      SEIZURE_DETECT_SLOW: ["Seizures would be spotted too slowly (over 1.5 seconds).", "Speed up seizure detection."],
-      EFFICACY_BELOW_RESPONDER: ["Expected seizure drop is too small (below 50%).", "Revisit the stimulation plan."],
-      SUBPART_D_MISSING: ["Child consent rules or a safety board are missing.", "Set up child assent and a safety monitoring board before any study."]
+      PAIN_DECODER_AUC_LOW: ["Pain signal accuracy is below the example limit of 0.82.", "Improve the pain signal before testing further."],
+      BREAKTHROUGH_FNR_HIGH: ["Missed pain episodes are above the example limit of 10%.", "Make the pain detector more sensitive."],
+      NRS_NON_RESPONDER: ["The expected pain drop is below the example limit of 30%.", "Revisit the therapy settings or who it is for."],
+      OPIOID_SPARING_LOW: ["The drop in painkiller use is below the example limit of 25%.", "Check whether the design could lower the need for opioids."],
+      PARESTHESIA_BURDEN: ["The design has no stimulation setting that patients cannot feel (the example check requires one).", "Add a setting they cannot feel."],
+      SKULL_THIN_RISK: ["The skull thickness is below the example limit of 4.0 mm.", "Look at a smaller implant or a design placed in the chest."],
+      GROWTH_TETHER_RISK: ["Spare wire length is below the example limit of 15 mm.", "Add more slack to the wire."],
+      SEIZURE_DETECT_SLOW: ["Time to spot a seizure is above the example limit of 1.5 seconds.", "Speed up seizure detection."],
+      EFFICACY_BELOW_RESPONDER: ["The expected drop in seizures is below the example limit of 50%.", "Revisit the stimulation plan."],
+      SUBPART_D_MISSING: ["Child consent rules or a safety board are missing.", "Set up the child's own agreement (as well as the parents' consent) and an independent safety board before any study."]
     };
+    // Each row: violation code, name, where the value sits in the result, limit text, unit, fixed or editable.
+    var LIMITS = {
+      psych_dbs: { group:"guardrails", rows:[
+        ["BIOMARKER_AUC_LOW", "Mood signal accuracy (AUC)", "biomarker_auc", "at least 0.80", "", false],
+        ["DAILY_CHARGE_CAP_EXCEEDED", "Electric charge per day", "daily_charge_budget_mc", "15 mC or less", " mC", false],
+        ["FALSE_POS_STIM_HIGH", "Mistaken stimulations", "false_positive_stims_per_hr", "1 per hour or less", " per hour", true],
+        ["CIRCADIAN_LOCKOUT_OFF", "Night-time pause on stimulation", "circadian_sleep_lockout_enabled", "must be on", "on", true],
+        ["AFFECTIVE_WATCHDOG_OFF", "Separate alarm for unsafe mood swings", "hypomania_watchdog_active", "must be on", "on", true]
+      ]},
+      pain_bci: { group:"pain_metrics", rows:[
+        ["PAIN_DECODER_AUC_LOW", "Pain signal accuracy (AUC)", "pain_biomarker_auc", "at least 0.82", "", false],
+        ["NRS_NON_RESPONDER", "Expected drop in pain score", "nrs_pain_reduction_pct", "at least 30%", "%", false],
+        ["BREAKTHROUGH_FNR_HIGH", "Missed pain episodes", "breakthrough_fnr_pct", "10% or less", "%", true],
+        ["OPIOID_SPARING_LOW", "Drop in strong painkiller (opioid) use", "opioid_mme_reduction_pct", "at least 25%", "%", true],
+        ["PARESTHESIA_BURDEN", "A stimulation setting patients cannot feel", "sub_perception_paresthesia_free", "must be on", "on", true]
+      ]},
+      pediatric_rns: { group:"pediatric_metrics", rows:[
+        ["SKULL_THIN_RISK", "Skull thickness", "skull_thickness_mm", "at least 4.0 mm", " mm", false],
+        ["GROWTH_TETHER_RISK", "Spare wire length for growth", "lead_growth_slack_mm", "at least 15 mm", " mm", true],
+        ["SEIZURE_DETECT_SLOW", "Time to spot a seizure", "seizure_detection_latency_s", "1.5 seconds or less", " seconds", true],
+        ["EFFICACY_BELOW_RESPONDER", "Expected drop in seizures", "median_seizure_reduction_pct", "at least 50%", "%", true],
+        ["SUBPART_D_MISSING", "Child consent rules and a safety board", "subpart_d_assent_and_dsmb_active", "must be in place", "in place", true]
+      ]}
+    };
+    function showVal(v, unit) {
+      if (typeof v === "boolean") return v ? unit : (unit === "in place" ? "not in place" : "off");
+      if (v === undefined || v === null) return "not reported";
+      return String(v) + unit;
+    }
     var CHECKS = { psych_dbs:"Mood therapy (DBS)", pain_bci:"Long-term pain therapy", pediatric_rns:"Child epilepsy implant (RNS)" };
-    var tok = "", lastResult = null;
+    var tok = "", lastResult = null, failFilled = false;
     var $ = function (id) { return document.getElementById(id); };
 
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -335,30 +399,54 @@
 
     function render(d, t) {
       var r = d[t] || {}, ok = r.passed === true, v = r.violations || [];
-      var h = '<div class="verdict' + (ok ? "" : " hold") + '"><strong>' + esc(CHECKS[t]) + ": " +
-        (ok ? "&#10003; Within the example limits (this is not a safety approval)" : "Hold: at least one limit was not met") + "</strong><p style=\"margin:6px 0 0;\">" +
-        (ok ? "This only means your numbers are inside the example limits. Next step: review the design with your clinical and safety team." :
-              "Read the items below. Change the design, then run the check again.") + "</p>" +
-        '<p style="margin:6px 0 0;">This is not advice about any patient. Talk to the care team about a real patient.</p></div>';
-      h += '<div class="check">';
-      if (ok) h += '<p class="hint" style="margin:0;">All limits in this check were met, including the fixed values listed in step 1.</p>';
-      else {
-        h += "<h3>What did not meet its limit</h3><ul>";
-        v.forEach(function (line) {
-          var code = String(line).split(":")[0], p = PLAIN[code];
-          h += "<li>" + (p ? esc(p[0]) + " <em>For the design team:</em> " + esc(p[1]) : esc(line)) + "</li>";
-        });
-        h += "</ul>";
-      }
+      var spec = LIMITS[t], vals = r[spec.group] || {}, codes = {};
+      v.forEach(function (line) { codes[String(line).split(":")[0]] = true; });
+      var typed = spec.rows.filter(function (row) { return !row[5]; }), assumed = spec.rows.filter(function (row) { return row[5]; });
+      var typedMissed = typed.filter(function (row) { return codes[row[0]]; }).length;
+      var assumedMissed = assumed.filter(function (row) { return codes[row[0]]; }).length;
+      var inputs = (lastResult && lastResult.inputs) || {};
+      var when = new Date().toLocaleString(undefined, { dateStyle:"medium", timeStyle:"short" });
+      var h = '<div class="verdict' + (ok ? "" : " hold") + '">' +
+        '<div class="verdict-band"><span class="verdict-word">' + (ok ? "&#10003; Within limits" : "Hold") + '</span>' +
+        '<span class="verdict-sub">' + esc(CHECKS[t]) + " · example limits only</span></div>" +
+        '<div class="verdict-body"><p><strong>' +
+        (ok ? "Within the example limits (this is not a safety approval)" : "At least one limit was not met") + "</strong></p><p>" +
+        (ok ? "This only means every value below is inside its example limit. Some rows use assumed values, not your data. Next step: review the design with your clinical and safety team." :
+              "Look for the rows marked Not met below. Change the design, then run the check again.") + "</p>" +
+        "<p>This is not advice about any patient. Talk to the care team about a real patient.</p>" +
+        '<p class="record">Design: ' + esc(inputs.program_name || "not named") + " · Checked: " + esc(when) + " · Record ID: " + esc(d.project_id || "unknown") + " · Prototype, example limits only</p>" +
+        '<p class="keep">To keep a copy, take a screenshot of this box and the list below, or press <strong>Print or save a readable copy</strong>.</p></div></div>';
+      h += '<div class="check"><h3>Every limit in this check</h3>';
+      var tally = typed.length === 1
+        ? (typedMissed ? "The 1 number you entered did not meet its limit." : "The 1 number you entered met its limit.")
+        : (typed.length - typedMissed) + " of " + typed.length + " numbers you entered met the limits" + (typedMissed ? ", " + typedMissed + " did not." : ".");
+      if (assumed.length) tally += " " + assumed.length + (assumed.length === 1 ? " more value is" : " more values are") + " assumed by the prototype, not measured" + (assumedMissed ? " (" + assumedMissed + " of them did not meet the limit)." : ".");
+      h += '<p class="tally">' + tally + "</p>";
+      h += '<ul class="rows">';
+      spec.rows.forEach(function (row) {
+        var bad = !!codes[row[0]], p = PLAIN[row[0]];
+        h += '<li class="row"><span class="row-name">' + esc(row[1]) + (row[5] ? ' <span class="fixed-tag">(fixed for now)</span>' : "") + "</span>" +
+          '<span class="pill' + (bad ? " hold" : "") + '">' + (bad ? "Not met" : "&#10003; Met") + "</span>" +
+          '<p class="row-vals">' + (row[5] ? "Assumed value (not your data): <b>" : "Your value: <b>") + esc(showVal(vals[row[2]], row[4])) + "</b> · Limit: <b>" + esc(row[3]) + "</b></p>";
+        if (bad && p) h += '<p class="row-fix">' + esc(p[0]) + " <em>For the design team:</em> " + esc(p[1]) + "</p>";
+        h += "</li>";
+      });
+      h += "</ul>";
+      v.forEach(function (line) {
+        var code = String(line).split(":")[0];
+        if (!spec.rows.some(function (row) { return row[0] === code; })) h += '<p class="row-fix">' + esc(PLAIN[code] ? PLAIN[code][0] : line) + "</p>";
+      });
+      if (t === "pediatric_rns") h += '<p class="hint">Age the design is for: ' + esc(r.patient_age_years != null ? r.patient_age_years + " years" : "not reported") + ". Saved with the result only. No limit is checked on it yet.</p>";
       h += "</div>";
-      h += '<div class="actions"><button type="button" class="btn" id="download">Download this result (a JSON data file for your technical team)</button></div>';
-      h += '<p class="hint">Viewing past checks is not built yet. To keep a copy you can read, take a screenshot. You can also copy or download it. A copy is kept in the shared demo space, which other pilot users can see.</p>';
+      h += '<div class="actions"><button type="button" class="btn" id="print">Print or save a readable copy</button><button type="button" class="btn" id="download">Download data file (for your technical team)</button></div>';
+      h += '<p class="hint">Viewing past checks is not built yet. A copy is kept in the shared demo space, which other pilot users can see.</p>';
       h += "<details><summary>Show full technical result</summary>" +
         '<p class="hint">Record ID: <code>' + esc(d.project_id || "unknown") + "</code></p>" +
         '<p class="hint">Fingerprint (a code you can compare later to spot changes to this result; called SHA-256): <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "none") + "</code></p>" +
         '<p class="hint">The raw output below also lists the other two therapies, run with example values. Words such as "clinical floor" are names for the example limits, not validated clinical limits. A field named \"therapy_safe\" only means all three example checks were within the example limits. Words ending in \"PASS\" mean one check was within its example limits. Neither means the design is safe.</p>' +
         "<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
       $("result").innerHTML = h;
+      $("print").addEventListener("click", function () { window.print(); });
       $("download").addEventListener("click", function () {
         var blob = new Blob([JSON.stringify(lastResult, null, 2)], { type:"application/json" });
         var a = document.createElement("a");
@@ -400,23 +488,41 @@
       }
     }
 
+    var STALE = "Your numbers or therapy choice changed. Press <strong>Run pre-check</strong> again to update this result.";
+    function markStale() {
+      if (!$("result").querySelector(".verdict")) return;
+      lastResult = null;
+      showStatus(STALE);
+    }
+
     function fill(values) {
       Object.keys(values).forEach(function (k) { $(k).value = values[k]; setErr(k, ""); });
     }
 
     $("form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
-    document.querySelectorAll('input[name="therapy"]').forEach(function (r) { r.addEventListener("change", showTherapy); });
+    document.querySelectorAll('input[name="therapy"]').forEach(function (r) { r.addEventListener("change", function () {
+      markStale(); showTherapy();
+      if (failFilled && FAIL_NOTE[therapy()]) { var b = FAIL_NOTE[therapy()]; showStatus("Failing example. " + b[0] + " (" + b[1] + "). Press <strong>Run pre-check</strong> to see how a Hold result reads."); }
+    }); });
     $("fail-example").addEventListener("click", function () {
-      fill(FAILING);
-      showStatus(therapy() ? "Failing example filled in. Press <strong>Run pre-check</strong> to see how a Hold result reads."
-        : "Failing example filled in. Choose a therapy in step 1, then press <strong>Run pre-check</strong> to see how a Hold result reads.");
+      var had = !!$("result").querySelector(".verdict");
+      fill(FAILING); failFilled = true;
+      var t = therapy(), lead = had ? "Your numbers changed, so the old result was removed. " : "";
+      if (t) {
+        var bad = FAIL_NOTE[t];
+        showStatus(lead + "Failing example filled in. " + bad[0] + " (" + bad[1] + "). Press <strong>Run pre-check</strong> to see how a Hold result reads.");
+      } else {
+        showStatus(lead + "Failing example filled in for all three therapies. Choose a therapy in step 1 to see which numbers are outside the limits, then press <strong>Run pre-check</strong>.");
+      }
     });
     $("reset").addEventListener("click", function () {
+      var had = !!$("result").querySelector(".verdict");
+      failFilled = false;
       var v = {}; Object.keys(FIELDS).forEach(function (k) { v[k] = FIELDS[k].def; }); fill(v);
-      showStatus("Example numbers restored. Press <strong>Run pre-check</strong> to see the result.");
+      showStatus((had ? "Your numbers changed, so the old result was removed. " : "") + "Example numbers restored. Press <strong>Run pre-check</strong> to see the result.");
     });
     Object.keys(FIELDS).forEach(function (id) {
-      $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setErr(id, ""); });
+      $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setErr(id, ""); failFilled = false; markStale(); });
     });
     showTherapy();
   </script>

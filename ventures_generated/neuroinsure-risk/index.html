@@ -40,6 +40,8 @@
     .num { width: 36px; height: 36px; border-radius: 50%; background: var(--espresso); color: var(--cream); display: inline-flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 16px; }
     .step h3 { margin-top: 5px; }
     .help { color: var(--muted); font-size: 15px; margin: 4px 0 8px; max-width: 64ch; }
+    .foot { max-width: 1040px; margin: 8px auto 48px; padding: 20px 16px 0; border-top: 1px solid var(--edge); color: var(--ink); font-size: 15px; }
+    .foot p { max-width: 70ch; margin: 0; }
     .warn { color: var(--ink); background: var(--sand); border-left: 4px solid var(--edge); padding: 8px 12px; font-size: 15px; margin: 6px 0 10px; max-width: 64ch; border-radius: 4px; }
     .help.caution { color: var(--ink); background: var(--sand); border-left: 4px solid var(--edge); padding: 8px 12px; font-size: 15px; margin: 6px 0 10px; max-width: 64ch; border-radius: 4px; }
     label { font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; display: block; margin-bottom: 4px; }
@@ -64,7 +66,7 @@
     .kv span { display: block; font-size: 14px; color: var(--muted); font-family: system-ui, sans-serif; }
     .kv strong { font-size: 20px; }
     .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; }
-    .empty { border: 1.5px dashed var(--edge); background: var(--sand); padding: 14px; border-radius: 4px; }
+    .empty { border: 1px solid var(--edge); background: transparent; padding: 14px; border-radius: 4px; color: var(--ink); }
     details { margin-top: 12px; }
     summary { cursor: pointer; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
     pre { background: #fffdf9; border: 1px solid var(--line); padding: 10px; border-radius: 4px; font-size: 14px; overflow-x: auto; max-width: 100%; }
@@ -104,8 +106,8 @@
 
 <main id="main">
   <h1>Check an implant test log before you insure a trial</h1>
-  <p class="lead">For insurers who cover clinical trials of brain implants. Paste the implant's bench-test results, and the tool checks whether at least 90% of tests passed. The 90% mark is an example set by the studio, not an insurance or FDA standard.</p>
-  <p class="proto"><strong>Prototype.</strong> This is a studio idea, not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. This page follows our Truth-in-Evidence Charter: it describes only what the tool really does today.</p>
+  <p class="lead">For insurers who cover clinical trials of brain implants. Paste the implant's bench-test results, and the tool checks whether at least 90% of tests passed. The 90% mark is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
+  <p class="proto"><strong>Prototype.</strong> This is an early test version built by a small product team, not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. This page describes only what the tool really does today.</p>
 
   <section class="card" aria-labelledby="taskTitle">
     <h2 id="taskTitle">Check a test log in three steps</h2>
@@ -144,12 +146,12 @@
           <div id="result" class="result" aria-live="polite">
             <div class="empty">No check yet. Press <strong>Check the results</strong> in step 2 and the result appears here.</div>
           </div>
+          <div class="warn" id="pdfWarn" hidden><p style="margin:0;">The PDF uses older labels. PASS means it meets the 90% mark and HOLD means it does not. Ignore any "21 CFR Part 11" (a US rule on electronic records) or "Signed" label: those are not true yet. Tell your actuary before you send it.</p></div>
           <div class="row noprint" style="margin-top:14px;">
             <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
-            <button type="button" class="btn" id="zipBtn" disabled>Download ZIP: report, result data and tamper-check codes</button>
+            <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
           </div>
-          <p class="warn" id="pdfWarn"><strong>Before you share the PDF:</strong> it still uses older labels. VERIFIED_PASS means it meets the 90% example pass mark. HOLD_FAIL_CLOSED means it is below it. The PDF also says "21 CFR Part 11". That is a US rule on electronic records, in the Code of Federal Regulations (CFR). The label is not true yet, so ignore it.</p>
-          <p class="help" id="dlNote">The downloads unlock after your first check. They hold the latest check in this workspace. In the shared demo, that may be another visitor's check. The ZIP holds the PDF report, the check result as a data file, a short summary, and a tamper-check code for each file.</p>
+          <p class="help" id="dlNote">The downloads unlock after your first check. They hold the latest check in this workspace, which may be another visitor's in the shared demo. The ZIP holds the PDF report, the check's basic details (number, time, pass or hold) as a data file, a short summary, and a tamper-check code for each file. It does not hold the pass rate or the failed tests yet.</p>
           <p class="err" id="dlErr" role="alert"></p>
         </div>
       </li>
@@ -163,8 +165,8 @@
         <li>We count the rows and the failed rows.</li>
         <li>Pass rate = passed rows ÷ all rows.</li>
         <li>At 90% or more, the log meets the pass mark. Below 90%, it does not.</li>
-        <li>The 90% pass mark is an example set by the studio, not an insurance or FDA standard.</li>
-        <li>Each check gets a check number and a tamper-check code (a SHA-256 code). If anyone edits the saved result, it will no longer match this code. You cannot check a code in this tool yet.</li>
+        <li>The 90% pass mark is an example we chose, not an insurance or FDA standard.</li>
+        <li>Each check gets a check number and a tamper-check code. If anyone edits the saved result, it will no longer match this code. Keep this code with the report. We cannot check it in this tool yet.</li>
         <li>The check number names one check. Quote it when you share the report.</li>
       </ul>
     </div>
@@ -193,10 +195,17 @@
   </section>
 </main>
 
+<footer class="foot">
+  <p><strong>Truth-in-Evidence Charter.</strong> Our rule: this page describes only what the tool does today and lists what is not built yet.</p>
+</footer>
+
 <script src="/ui/signal-desk.js"></script>
 <script>
   var tok = "";
-  var hasRun = false;
+  var hasRun = false, lastRunId = "";
+  function shareCheck() {
+    return "Before you share the PDF, check that its check number is " + lastRunId + ". If it is not, someone else in the shared demo ran a newer check, so run yours again.";
+  }
   var FAIL_WORDS = ["fail", "error", "rejected", "denied"];
   var EX_PASS = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,flex cycle 1M,pass\nT03,Lead A,seal leak,pass\nT04,Lead B,flex cycle 1M,pass\nT05,Lead B,seal leak,fail\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,pass\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass\nT11,Lead D,seal leak,pass\nT12,Lead D,heat soak,pass";
   var EX_HOLD = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,seal leak,fail\nT03,Lead A,heat soak,pass\nT04,Lead B,flex cycle 1M,error\nT05,Lead B,seal leak,pass\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,fail\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass";
@@ -312,13 +321,13 @@
     html += "<h3>What to do next</h3><p>" + (unsure
       ? "Change the status word to fail for any row that failed. Then check the log again. Share the report only after that."
       : ok
-      ? "Download the PDF report and share it with your actuary for review. Quote the check number when you share the report."
-      : "Look at the failed tests below. Ask the maker to fix or explain them. Then check the new log.") + "</p>";
+      ? "Download the PDF report and keep this page's result with it. The PDF does not list the pass rate or the failed tests yet. Quote the check number when you share it."
+      : "Look at the failed tests below. Ask the maker to fix or explain them. Then check the new log. If you share the PDF, keep this page's result with it, because the PDF does not list the failed tests yet.") + "</p>";
     if (local && local.failed && local.failed.length) {
       html += "<h3>Failed tests</h3><ul class=\"plain\">" + local.failed.slice(0, 20).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") +
         (local.failed.length > 20 ? "<li>…and " + (local.failed.length - 20) + " more</li>" : "") + "</ul>";
     }
-    html += '<p class="help">Check number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Tamper-check code (an edited result will no longer match it; checking codes is not built yet): <span class="mono">' + esc(sha) + "</span></p>";
+    html += '<p class="help">Check number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Tamper-check code: <span class="mono">' + esc(sha) + "</span><br />Keep this code with the report. We cannot check it in this tool yet.</p>";
     html += "<details><summary>Show the raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(data, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     return Boolean(unsure);
@@ -345,11 +354,12 @@
       }
       if (r.ok && r.data.ok) {
         var unsure = showResult(r.data, local);
-        hasRun = !unsure;
+        hasRun = !unsure; lastRunId = String(r.data.run_id || "");
+        $("pdfWarn").hidden = Boolean(unsure);
         $("pdfBtn").disabled = unsure; $("zipBtn").disabled = unsure; $("dlErr").textContent = "";
         if (unsure) {
           $("dlNote").textContent = "The downloads are off for this check. The PDF would say it passed, because unclear status words count as passes. Fix the rows named above, then check again.";
-        } else $("dlNote").textContent = "Downloads hold the latest check in this workspace. In the shared demo, that may be another visitor's check if they ran one after you. Check that the check number in the report matches yours: " + (r.data.run_id || "") + ". The ZIP holds the PDF report, the result data, a short summary and the tamper-check codes."; $("dlErr").textContent = "";
+        } else $("dlNote").textContent = shareCheck() + " The ZIP holds the PDF report, the check's basic details (number, time, pass or hold), a short summary and the tamper-check codes. It does not hold the pass rate or the failed tests yet."; $("dlErr").textContent = "";
       } else if ((r.status === 401 || r.status === 403) && !everConnected) {
         showError("We could not connect to the demo workspace. Reload the page or try again in a minute.");
       } else if (r.status === 401 || r.status === 403) {
@@ -392,7 +402,7 @@
       var url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      $("dlNote").textContent = "Done: the " + label + " was downloaded as " + filename + ".";
+      $("dlNote").textContent = "Done: the " + label + " was downloaded as " + filename + ". " + shareCheck();
     } catch (e) {
       $("dlErr").textContent = "The " + label + " did not download. Press the button again. If it still fails, run the check again first.";
     } finally {
@@ -403,7 +413,7 @@
   $("zipBtn").addEventListener("click", function () { if (hasRun) download("zip", "neuroinsure-risk_bundle.zip", this, "ZIP file"); });
 
   SignalDesk.mountAuthBar("#authHost", { onAuth: function (t, u) {
-    if (t) { tok = t; everConnected = true; hasRun = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+    if (t) { tok = t; everConnected = true; hasRun = false; $("pdfWarn").hidden = true; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
       $("dlNote").textContent = "You switched workspace. Run a check here to unlock the downloads.";
       $("connStatus").textContent = "Using your account" + (u && u.email ? " (" + u.email + ")" : "") + ". You can run the check."; $("runBtn").disabled = false; }
     else {

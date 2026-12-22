@@ -26,7 +26,7 @@ PRICING = [
     {"id": "venolink_coe", "name": "Center-of-Excellence License", "price_usd_mo": 2500, "seats": 25, "features": ["Several hospital sites (planned, not built yet)", "Patient vein model (planned, not built yet)", "Engineering support (planned, not built yet)", "Example price, not live"]},
 ]
 
-CHARTER = "Prototype. VenoLink Clinical Suite runs computer-only (in-silico) vein sizing, 10-year wear and 3T MRI heating screen checks. Not FDA cleared or approved. Radiologist review, IRB approval and an FDA IDE are still required before any human use."
+CHARTER = "Prototype. VenoLink Clinical Suite checks vein size and 10-year wire wear with simple computer models. It compares an MRI heating number with a limit; it does not calculate heating. Not FDA cleared or approved. Radiologist review, IRB approval and an FDA IDE are still required before any human use."
 
 
 def _parse_vessels_csv(csv_text: str) -> Dict[str, Any]:
@@ -109,6 +109,13 @@ def _plain_mri(mri: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _plain_fatigue(fat: Dict[str, Any]) -> Dict[str, Any]:
+    """The wear model is a screen check only, so its verdict must not read like a 10-year pass."""
+    out = dict(fat)
+    out["verdict"] = "MODEL_SCREEN_WITHIN_LIMIT" if out.get("passed") else "MODEL_SCREEN_HOLD"
+    return out
+
+
 def _num_in(text: str) -> str:
     m = re.search(r"\(([0-9.]+)", text)
     if not m:
@@ -127,7 +134,7 @@ def _plain_finding(v: Any) -> str:
     if code == "FATIGUE_SF_LOW":
         return f"The wires may wear out before 10 years: safety margin {n} times, needs 2 or more."
     if code == "ASTM_F2182_RF_HEATING_FAIL":
-        return f"The stent tip may get too warm in a 3 tesla MRI scan: {n} C, limit 2.0 C."
+        return f"The tip heating number given is above the limit: {n} C, limit 2.0 C. This is a comparison, not a heating calculation."
     return "One built-in model check is outside its limit. See the raw results in the ZIP pack."
 
 
@@ -149,12 +156,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         ("Vein size and shape (from your table)", (f"{vessel.get('segment_count', 0)} segments, narrowest {vessel.get('min_lumen_diameter_mm', 0)} mm, {vessel.get('max_stenosis_pct', 0):g}% narrowed") if vessel else "No vein data in this run"),
         ("Vein check result", ("Within limits" if vessel.get("passed") else "Hold") if vessel else "Not run"),
         ("10-year wire wear (model only)", "Within limit" if fat.get("passed") else "Hold"),
-        ("3 tesla MRI heating (model only)", "Within limit" if mri.get("passed") else "Hold"),
+        ("3 tesla MRI heating (number compared with the limit, not calculated)", "Within limit" if mri.get("passed") else "Hold"),
         ("Study planning checklist", "Not built yet. Nothing here uses it."),
     ]
     findings: List[str] = []
     if not vessel:
-        findings.append("This run used the wear and heating models only. It has no vein measurements.")
+        findings.append("This run used the wear and heating checks only. It has no vein measurements.")
     elif not vessel.get("passed", True):
         findings.append(f"Hold: the vein is outside the planned stent limits. Narrowest {vessel.get('min_lumen_diameter_mm')} mm (needs 2.4 or more), widest {vessel.get('max_lumen_diameter_mm')} mm (limit 6.0), most narrowing {vessel.get('max_stenosis_pct')}% (limit 35), sharpest bend {vessel.get('max_tortuosity_deg')} degrees (limit 65).")
     for v in (fat.get("violations") or []) + (mri.get("violations") or []):
@@ -165,7 +172,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
     pdf = build_branded_pdf(
         title="VenoLink screen check - Prototype, not for patient care",
-        subtitle="Computer-only check of vein size, 10-year wire wear and 3 tesla MRI heating. Not a diagnosis.",
+        subtitle="Computer check of vein size and 10-year wire wear, plus a 3 tesla MRI heating number compared with a limit. Not a diagnosis.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -183,6 +190,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             assembly_name="VenoLink-Stent-16",
             peak_cyclic_strain_pct=float(body.get("peak_cyclic_strain_pct", 0.22)),
         )
+        fat = _plain_fatigue(fat)
         mri = verify_mri_rf_conditional(
             device_name="VenoLink-Stent-16",
             rf_tip_delta_t_c=float(body.get("rf_tip_delta_t_c", 1.15)),
@@ -206,6 +214,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             return 400, {"ok": False, "error": f"vessels_parse_failed: {exc}"}
 
         fat = verify_lead_mech_fatigue(assembly_name="VenoLink-Stent-16", peak_cyclic_strain_pct=0.22)
+        fat = _plain_fatigue(fat)
         mri = verify_mri_rf_conditional(device_name="VenoLink-Stent-16", rf_tip_delta_t_c=1.15)
         mri = _plain_mri(mri)
         e2e = _placeholder_e2e("VenoLink Stent-16")

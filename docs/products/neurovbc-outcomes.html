@@ -45,16 +45,16 @@
       <div class="hk-board__top">
         <div>
           <p class="hk-kicker"><span>Software prototype</span></p>
-          <h1 id="vb-h" class="hk-board__head">NeuroVBC Outcomes: <em>a quick count of whether enough rehab goals were met.</em></h1>
+          <h1 id="vb-h" class="hk-board__head">NeuroVBC Outcomes: <em>a quick count of whether enough rehab milestone records are marked passed.</em></h1>
         </div>
       </div>
-      <p class="hk-lede">VBC means value-based contract: the payer pays only when patients reach agreed goals. Rehab here means recovery care after a brain or nerve injury. This tool is for device makers with such a contract (a guess; not yet decided). Paste patient milestone checks and see whether at least 85% passed.</p>
+      <p class="hk-lede">Paste patient milestone checks and see whether at least 85% passed. VBC means value-based care: some or all of the payment depends on patients reaching agreed goals. Rehab here means recovery care after a brain or nerve injury. The tool is meant for device makers with such a contract (a guess; not yet decided).</p>
       <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
-      <p>NeuroForge OS is the project that built this and other software prototypes. Sense.Silicon is the guide that describes it.</p>
+      <p><b>Who is describing it.</b> NeuroForge OS built this prototype. Sense.Silicon, this guide, is run by the same team. So this is the builders describing their own work, not a neutral review.</p>
+      <p><b>You cannot try or buy this yet; this page shows what it would do.</b> The test server is not open to visitors, test accounts are not handed out, and there is no way to ask for a pilot.</p>
       <div class="hk-panel__acts">
-        <a class="hk-btn" href="../explore.html">Go to the Explore page</a>
+        <a class="hk-btn" href="../explore.html">See other prototypes on the Explore page</a>
       </div>
-      <p>Want to try it? There is no way to ask for a pilot yet. The test server is not open to visitors yet, and test accounts are not handed out.</p>
     </section>
 
     <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
@@ -73,12 +73,13 @@
         <h2 id="how-h" class="hk-panel__sub">How NeuroVBC Outcomes works, in three steps <span>· built as a prototype</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Add the milestone records</b><span>Paste a table as CSV (comma-separated values) or load a file. It needs a column called status, with one milestone check per row. If that column is missing, every row counts as passed and no error shows. A file over 10 MB is refused with an error.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Add the milestone records</b><span>Paste a table as CSV (comma-separated values) or load a file. It needs a column called status, with one milestone check per row. A missing status column is a marked gap; see <a href="#gap-status">the known and not known list</a>. A file over 10 MB is refused with an error.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Check against the 85% rate</b><span>A row fails only if its status is fail, error, rejected or denied. Capital letters do not matter, so FAIL also fails. Any other status passes, even a blank one or a different spelling such as failed.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and save the result</b><span>It shows whether the batch meets the rate. In the prototype, the builders can download a PDF report and a ZIP bundle of the latest result.</span></div></li>
       </ol>
       <p>85% is a fixed example written into the code, not taken from a real contract.</p>
-      <p>Each saved result gets a fingerprint, a SHA-256 code. If you keep the code, you can later check that a saved result still matches it. It does not prove who made the result or when, and it is not a legal signature.</p>
+      <p>Each saved result gets a fingerprint, a SHA-256 code (a 64-character code worked out from the result). The prototype has a step that works the code out again and compares the two. Only the builders can run that step, so no outside check is possible yet. The code does not prove who made the result or when, and it is not a legal signature.</p>
+      <p><b>Source.</b> Every rule and feature in this section: read from the builders' code; not tested by anyone outside the builders.</p>
     </section>
 
     <section id="drawing" aria-labelledby="dr-h">
@@ -93,6 +94,7 @@
         <div><dt>Largest file</dt><dd><b class="hk-fig">10 MB</b><span>the largest file one check accepts</span></dd></div>
       </dl>
       <p>These are the rules written into the prototype's code. The 85% floor is an example, not from a real contract. Changing it is not built yet.</p>
+      <p><b>Source.</b> Read from the builders' code; not tested by anyone outside the builders.</p>
     </section>
 
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
@@ -103,12 +105,13 @@
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>It only counts rows</b><span>It counts passed and failed rows in a file. It does not judge whether a patient really improved.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It does not confirm outcomes: a clinician must</b><span>The count is only as good as the records. A clinician must confirm each patient outcome.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>It does not settle payment</b><span>The payer and provider still settle payment under their own contract.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A missing status column passes every row</b><span>If the file has no column called status, every row counts as passed and no error shows. A team should check the column name first.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank rows count as passed</b><span>A missing status is treated as a pass. A team should check its file for gaps first.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Other spellings count as passed</b><span>A status spelled differently, such as failed or pending, counts as a pass. So does "no".</span></div></li>
+        <li id="gap-status" data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>A missing status column can pass every row</b><span>The prototype's screen stops a file with no status column. But a file sent straight to its server counts every row as passed, with no error.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank rows count as passed</b><span>A missing status is treated as a pass. The screen warns about it, but still counts it.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Other spellings count as passed</b><span>A status spelled differently, such as failed or pending, counts as a pass. So does "no". The screen warns, but still counts them.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Real contracts and payers</b><span>Not tested with any. Whether a payer would accept this count is not known yet.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Its value to teams</b><span>Not known yet. Nobody outside the builders has used it.</span></div></li>
       </ol>
+      <p><b>Source.</b> How the count behaves: read from the builders' code; not tested by anyone outside the builders.</p>
       <p>Do not upload real patient data. Remove names, emails, phone numbers, birth dates and record numbers first.</p>
     </section>
 
@@ -119,9 +122,10 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Batch check</b><span>Paste or load records and see if the batch meets 85%. Two example batches are built in.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Report and bundle</b><span>A PDF report and a ZIP bundle for the latest check.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Workspaces</b><span>A shared demo workspace, or a test account that keeps a team's results apart. Neither is open to visitors yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Workspaces</b><span>A shared demo workspace, or a test account meant to keep a team's results apart (not tested outside the builders). Neither is open to visitors yet.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Paying, a floor other than 85%, real patient data, and any role in settling payments.</span></div></li>
       </ol>
+      <p><b>Source.</b> This list: read from the builders' code; not tested by anyone outside the builders.</p>
       <p>Example prices, not live: $899 a month for up to 10 people, or $3,199 a month for up to 50. The builders set these as placeholders. They are not tested with any buyer, and nobody can buy this.</p>
     </section>
   </div>
@@ -149,13 +153,13 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Teaching picture</b><span>a drawing, not a real result. Used on the drawing of a batch's path.</span></div></li>
       </ol>
-      <p>The 85%, 4 and 10 MB figures are rules read from the prototype's code.</p>
+      <p>Every behaviour on this page is read from the builders' code. That covers the 85%, 4 and 10 MB figures, the fingerprint, capital letters, the example batches and the test accounts. None has been tested by anyone outside the builders.</p>
     </section>
 
     <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
       <h2 id="oq-h" class="hk-panel__sub">Open questions for the builders <span>· not decided yet</span></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should blank rows, or a file with no status column, pass?</b><span>Today both count as passes. Should they count as fails, or stop the check?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should blank rows, or a file with no status column, pass?</b><span>Today blank rows count as passes everywhere. A file with no status column passes when sent straight to the server; see <a href="#gap-status">the marked gap</a>. Should they count as fails, or stop the check?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who sets the floor?</b><span>Contracts may use rates other than 85%. Should each team set its own?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which buyer first?</b><span>Device makers, payers, or care networks? Each would need different reports.</span></div></li>
       </ol>

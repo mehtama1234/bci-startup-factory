@@ -22,7 +22,7 @@ from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "diligence_founder", "name": "Founder Desk", "price_usd_mo": 399, "seats": 3, "features": ["Example price, not live: payment is not built yet", "Cap table (CSV) and cash summary checks", "Simulation of cash to first human study (500 trials, example model)", "PDF memo and ZIP bundle"]},
+    {"id": "diligence_founder", "name": "Founder Desk", "price_usd_mo": 399, "seats": 3, "features": ["Example price, not live: payment is not built yet", "Cap table (CSV) and cash summary checks", "Simulation of cash to a first study in people (500 trials, example model)", "PDF memo and ZIP bundle"]},
     {"id": "diligence_fund", "name": "Fund or hospital team", "price_usd_mo": 1499, "seats": 20, "features": ["Example price, not live: payment is not built yet", "Hospital cost and payment check (fixed example payment values)", "Many deals in one place (planned, not built yet)", "Comparison with other startups (not built yet)"]},
 ]
 
@@ -92,11 +92,11 @@ def _parse_dataroom_json(raw: Any) -> Dict[str, Any]:
 
 
 _PLAIN_ISSUES = [
-    ("HOSPITAL_UNDERWATER", "Hospitals would lose money on each case, so a hospital buying committee would likely say no. Next: test a lower device price."),
+    ("HOSPITAL_UNDERWATER", "With the example hospital payment and costs, hospitals would lose money on each case, so a hospital buying committee would likely say no. Next: test a lower device price."),
     ("COE_BREAKEVEN_HIGH", "A hospital would need too many cases a year to cover its set-up cost. Next: test a lower device price."),
-    ("PRIOR_AUTH_SLA_BREACH", "Insurer approval would take longer than the 14-day target."),
-    ("APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal."),
-    ("MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after costs. Next: test a higher price or ask about costs."),
+    ("PRIOR_AUTH_SLA_BREACH", "Insurer approval would take longer than the 14-day target (based on example insurer figures, not this startup's)."),
+    ("APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal (based on example insurer figures, not this startup's)."),
+    ("MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after example making costs. Next: test a higher price or ask about costs."),
     ("GRANT_LEVERAGE_LOW", "Grants are under 20% of cash plus grants. Next: ask about public grant plans."),
     ("RUNWAY_SHORT", "Cash may run out before FDA permission to start a first study in people, with less than 3 months to spare. Next: ask about the next raise."),
     ("FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next funding round. This is a fixed guess, not taken from the cap table."),
@@ -129,10 +129,10 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     file_label = {"CAP_TABLE_CSV": "Cap table (who owns shares)", "DATAROOM_JSON": "Cash summary"}.get(str(fmt), "Typed-in numbers")
     kpis = [
         ("Startup checked", startup),
-        ("Workspace / person", f"{run['tenant_id']} / {run['actor']}"),
+        ("Workspace", "Shared demo workspace" if str(run["tenant_id"]) == "vac_demo" else str(run["actor"])),
         (file_label, _ok(upload.get("passed", True))),
         ("Hospital money check (example values)", _ok(coe.get("passed"))),
-        ("Runway to FDA permission to test in people", _ok(vc.get("passed"))),
+        ("Runway to FDA permission to start a first study in people", _ok(vc.get("passed"))),
         ("Possible futures tried (context only)", str(mc.get("trials", 500))),
     ]
     findings: List[str] = []

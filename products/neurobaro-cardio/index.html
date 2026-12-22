@@ -71,6 +71,13 @@
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
     .price { font-size: 20px; font-weight: 700; margin: 4px 0; }
+    .price-note { font-size: 14px; font-weight: 400; color: var(--muted); }
+    .table-caption { text-align: left; padding-bottom: 6px; color: var(--muted); }
+    .small-note { font-size: 15px; }
+    .more { margin-top: 14px; }
+    .about { margin: 0 0 4px; max-width: 760px; }
+    .about p { margin: 0 0 8px; color: var(--muted); }
+    .about summary { font-size: 15px; }
     ul { padding-left: 20px; margin: 6px 0; }
     .notice { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
     @media (max-width: 480px) {
@@ -97,10 +104,14 @@
 </header>
 
 <main>
-  <h1>Check the expected effects of planned heart-nerve stimulator settings against the prototype's built-in limits</h1>
-  <p class="lede">For engineering teams building blood-pressure and vagus-nerve stimulators. This is an untested prototype that runs simple rule checks on numbers you type. It does not use patient data.</p>
-  <p class="topnote">Not tested on devices or people. Not approved by the FDA (US regulator).</p>
-  <p class="muted" id="background">Background: a baroreflex stimulator sends small electrical pulses to pressure sensors in a neck artery to lower blood pressure. A vagus-nerve stimulator sends pulses along a nerve that can slow the heart. Both can push blood pressure or heart rate too low.</p>
+  <h1>Check planned stimulator effects against example safety limits</h1>
+  <p class="lede">For engineering teams building blood-pressure and vagus-nerve stimulators. Type the expected effects of your planned heart-nerve stimulator settings. This untested prototype checks them against simple built-in rules. It does not use patient data.</p>
+  <p class="topnote">Not tested on devices or people. Not approved by the FDA (US regulator). The limits are example values a heart doctor has not checked yet.</p>
+  <details class="about" id="background">
+    <summary>What does the stimulator do?</summary>
+    <p>A baroreflex stimulator sends small electrical pulses to pressure sensors in a neck artery. This lowers blood pressure.</p>
+    <p>A vagus-nerve stimulator sends pulses along a nerve that can slow the heart. Both can push blood pressure or heart rate too low.</p>
+  </details>
 
   <div class="layout">
     <section class="card" id="check" aria-labelledby="checkTitle">
@@ -120,16 +131,16 @@
           <p class="err" id="devErr"></p>
         </div>
         <div class="field">
-          <label for="bp">Largest expected drop in top blood pressure (mmHg)</label>
+          <label for="bp">Largest expected drop in top-number (systolic) blood pressure, in mmHg</label>
           <p class="hint">mmHg means millimetres of mercury, the usual blood-pressure unit. <a href="#background">What does the stimulator do?</a></p>
           <input type="number" id="bp" value="18" min="0" max="100" step="0.5" inputmode="decimal" aria-describedby="bpHint bpErr" />
-          <p class="hint" id="bpHint">How far systolic (top-number) pressure may fall when stimulation starts. Range 0 to 100. The prototype's limit is 35 mmHg or less. This limit is an example value. A heart doctor has not checked it yet.</p>
+          <p class="hint" id="bpHint">How far systolic (top-number) pressure may fall when stimulation starts. Range 0 to 100. The prototype's limit is 35 mmHg or less (example limit, not clinically checked).</p>
           <p class="err" id="bpErr"></p>
         </div>
         <div class="field">
           <label for="hr">Lowest expected heart rate during stimulation (beats per minute)</label>
           <input type="number" id="hr" value="56" min="20" max="200" step="1" inputmode="numeric" aria-describedby="hrHint hrErr" />
-          <p class="hint" id="hrHint">Range 20 to 200. The prototype's floor is 45 beats per minute or more. This floor is an example value. A heart doctor has not checked it yet.</p>
+          <p class="hint" id="hrHint">Range 20 to 200. The prototype's floor is 45 beats per minute or more (example limit, not clinically checked).</p>
           <p class="err" id="hrErr"></p>
         </div>
         <div class="row">
@@ -138,18 +149,18 @@
           <button type="button" class="btn" id="exUnsafe">Fill failing example</button>
         </div>
       </form>
-      <details style="margin-top:14px;">
+      <details class="more">
         <summary>Other settings the prototype uses (fixed for now)</summary>
         <p>These come from built-in example values. Changing them on this screen is not built yet. These six example values are within limits, so only the two numbers you type can change the result.</p>
         <ul>
-          <li>Lowest top blood pressure: 104 mmHg (limit: 90 or more).</li>
-          <li>Timing error against breathing: 28 ms (limit: 80 ms or less).</li>
+          <li>Lowest top-number (systolic) blood pressure: 104 mmHg (limit: 90 or more).</li>
+          <li>Timing error against breathing: 28 milliseconds (limit: 80 milliseconds or less). This is how far the pulses are out of step with breathing.</li>
           <li>Pausing stimulation if a dangerous heart rhythm is detected: on (must be on).</li>
           <li>Nerve cuff size compared with nerve size: about 1.29 times (allowed: 1.15 to 1.60).</li>
           <li>Share of stimulation reaching pain fibres: 6.5% (limit: 15% or less).</li>
           <li>Share of time stimulation is on: 10% (limit: 35% or less).</li>
         </ul>
-        <p>The lowest top blood pressure stays at 104 mmHg even if you type a large drop. The prototype does not link these two numbers yet.</p>
+        <p>The lowest top-number blood pressure stays at 104 mmHg even if you type a large drop. The prototype does not link these two numbers yet.</p>
       </details>
     </section>
 
@@ -167,26 +178,26 @@
     <div class="plans">
       <div class="plan">
         <h3>Cardio-Neuro Pro</h3>
-        <div class="price">$899 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></div>
+        <div class="price">$899 a month <span class="price-note">(example price, not live)</span></div>
         <ul><li>Up to 10 team members</li><li>Blood-pressure and vagus-nerve checks shown above</li><li>A reference code for each check. Checking a code is not built yet.</li></ul>
       </div>
       <div class="plan">
         <h3>Vascular Enterprise</h3>
-        <div class="price">$3,199 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></div>
+        <div class="price">$3,199 a month <span class="price-note">(example price, not live)</span></div>
         <ul><li>Up to 50 team members</li><li>Planned: study paperwork packs for several sites</li><li>Planned: signed record exports. Not built yet.</li></ul>
       </div>
     </div>
   </section>
 
   <div class="notice">
-    <strong>Important: what this prototype is not.</strong> This prototype only compares typed numbers with fixed rule limits. It has not been tested on devices or people. It has no FDA (US regulator) clearance or approval. A heart doctor and a regulator must review any real device. The limits themselves are example values and have not been checked by a clinician.
+    <strong>Before you rely on a result.</strong> This prototype only compares typed numbers with fixed example limits. A heart doctor and a regulator must review any real device.
   </div>
 </main>
 <footer id="feedback" class="no-print">
   <h2>Pilot feedback</h2>
   <p>Questions or problems? Tell the person who invited you to this pilot. A feedback form is not built yet.</p>
   <p class="muted">All pilot users share one demo account, so do not type real device or company names.</p>
-<p class="muted">We mark clearly what is built, what is only planned, and what is not known yet (Truth-in-Evidence Charter).</p>
+<p class="muted">Truth-in-Evidence Charter: our promise to mark clearly what is built, what is only planned, and what is not known yet.</p>
 </footer>
 
 <script>
@@ -225,7 +236,7 @@
 
   var PLAIN = {
     ORTHOSTATIC_SYNCOPE_RISK: "Blood pressure may drop too fast. People can faint when standing up.",
-    HYPOTENSION_FLOOR_BREACH: "Top blood pressure may go too low to feed organs well.",
+    HYPOTENSION_FLOOR_BREACH: "Top-number (systolic) blood pressure may go too low to feed organs well.",
     RSA_PHASE_DESYNC: "Pulses are badly timed against breathing.",
     ARRHYTHMIA_INTERLOCK_MISSING: "Stimulation does not pause during a dangerous heart rhythm.",
     CUFF_SIZING_HAZARD: "The nerve cuff is the wrong size and could squeeze the nerve's blood supply.",
@@ -249,22 +260,21 @@
     var bpOk = input.systolic_bp_drop_mmhg <= 35, hrOk = input.min_heart_rate_bpm >= 45;
     var all = (b.violations || []).concat(v.violations || []);
     var verdict = d.cardio_safe
-      ? '<div class="verdict"><strong>&#10003; Passed: all limits met</strong><p>The expected effects you entered for ' + esc(input.device_name) + ' stay inside every limit this prototype checks. This is not proof the device is safe. Next step: keep these numbers and ask your clinical team to review them. Print this page and take it to your clinical or regulatory reviewer with the device\'s test data.</p></div>'
-      : '<div class="verdict fail"><strong>&#10007; Not passed: ' + all.length + ' limit' + (all.length === 1 ? '' : 's') + ' crossed</strong><p>At least one expected effect for ' + esc(input.device_name) + ' is outside the prototype\'s limits. Next step: change the device\'s stimulation plan, work out the new expected value, then run the check again. Typing a different number without changing the device does not make it safer.</p></div>';
-    var rows = '<table class="stack"><caption class="muted" style="text-align:left;padding-bottom:6px;">The two values you entered</caption><thead><tr><th scope="col">Expected effect</th><th scope="col">You entered</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
-      '<tr><td data-label="Expected effect">Drop in top blood pressure</td><td data-label="You entered">' + esc(input.systolic_bp_drop_mmhg) + ' mmHg</td><td data-label="Limit">35 or less</td><td data-label="Result" class="res' + (bpOk ? '' : ' bad') + '">' + (bpOk ? '&#10003; OK' : '&#10007; Too high') + '</td></tr>' +
+      ? '<div class="verdict"><strong>Within the example limits (not a safety approval)</strong><p>Both expected effects you entered for ' + esc(input.device_name) + ' are within the example limits. The other 6 checks used fixed built-in values, not your device\'s data, so they always pass for now.</p><p>Note: a large drop does not yet lower the 104 mmHg floor check.</p><p>This is not proof the device is safe. Next step: print this page and take it, with the device\'s test data, to your clinical or regulatory reviewer.</p></div>'
+      : '<div class="verdict fail"><strong>Outside the example limits: ' + all.length + ' limit' + (all.length === 1 ? '' : 's') + ' crossed</strong><p>At least one expected effect for ' + esc(input.device_name) + ' is outside the prototype\'s limits. Next step: change the device\'s stimulation plan, work out the new expected value, then run the check again. Typing a different number without changing the device does not make it safer.</p></div>';
+    var rows = '<table class="stack"><caption class="table-caption">The two values you entered</caption><thead><tr><th scope="col">Expected effect</th><th scope="col">You entered</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
+      '<tr><td data-label="Expected effect">Drop in top-number (systolic) blood pressure</td><td data-label="You entered">' + esc(input.systolic_bp_drop_mmhg) + ' mmHg</td><td data-label="Limit">35 or less</td><td data-label="Result" class="res' + (bpOk ? '' : ' bad') + '">' + (bpOk ? '&#10003; OK' : '&#10007; Too high') + '</td></tr>' +
       '<tr><td data-label="Expected effect">Lowest heart rate</td><td data-label="You entered">' + esc(input.min_heart_rate_bpm) + ' beats per minute</td><td data-label="Limit">45 or more</td><td data-label="Result" class="res' + (hrOk ? '' : ' bad') + '">' + (hrOk ? '&#10003; OK' : '&#10007; Too low') + '</td></tr>' +
       '</tbody></table>';
     var probs = "";
     if (all.length) {
       probs = '<h3>What went wrong, in plain words</h3><ul>' + all.map(function (s) {
         var code = String(s).split(":")[0];
-        return '<li>' + esc(PLAIN[code] || s) + '</li>';
+        return '<li>' + (PLAIN[code] ? esc(PLAIN[code]) : "Another limit was crossed. Open \u2018Show full technical output\u2019 below for details.") + '</li>';
       }).join("") + '</ul>';
     }
-    var receipt = '<p style="font-size:15px;">Saved on the demo server (internal ID: <span class="code">' + esc(d.project_id) + '</span>). You do not need this ID. Viewing past checks is not built yet.</p>' +
-      '<p style="font-size:15px;">Reference code to quote if you report this result (use this one, not the internal ID): <span class="code">' + esc(d.receipt_sha256) + '</span>. Checking this code is not built yet.</p>';
-    var raw = '<details><summary>Show full technical output</summary><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    var receipt = '<p class="small-note">Reference code to quote if you report this result: <span class="code">' + esc(d.receipt_sha256) + '</span>. Checking this code is not built yet.</p>';
+    var raw = '<details><summary>Show full technical output</summary><p class="small-note">Saved on the demo server under internal ID <span class="code">' + esc(d.project_id) + '</span>. You do not need this ID. Viewing past checks is not built yet.</p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("result").innerHTML = verdict + rows + probs + receipt + raw;
     setPrint(true);
   }
@@ -315,6 +325,7 @@
   $("exSafe").addEventListener("click", function () { fill(18, 56); });
   $("exUnsafe").addEventListener("click", function () { fill(42, 40); });
   $("printBtn").addEventListener("click", function () { window.print(); });
+  document.querySelector('a[href="#background"]').addEventListener("click", function () { $("background").open = true; });
 </script>
 </body>
 </html>

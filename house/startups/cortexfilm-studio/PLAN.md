@@ -9,7 +9,7 @@ measured in a person. **Teaching picture** means example figures for planning, n
 
 ## 1. What it is, in one line
 
-A film thinner than a hair rests on the brain surface during surgery and helps the team map speech and movement areas.
+A planned film, with a target thickness thinner than a hair, would rest on the brain surface during surgery. It would help the team map speech and movement areas.
 
 ## 2. Who it is for, and the problem
 
@@ -73,9 +73,9 @@ The same rule covers "Hand over". If the incoming person has not signed off, the
 | 3. Cart check | Cable, power and recording, each marked "ready" or "not ready" | Run the check |
 | 4. Film check | Each contact point as touching (solid) or not touching (hatched), with a count | Press "Film ready" |
 | 5. Photo | The camera view of the film on the brain | Take the photo, so the map lines up with the brain |
-| 6. Live map | Activity under each contact, drawn on the photo | Mark an area and name it from a short list |
+| 6. Live map | Activity under each contact, drawn on the photo, and a "Film moved" button | Mark an area and name it from a short list |
 | 7. Map check | Each mark in a list, for reading aloud to the surgeon | Press "Surgeon agreed", saved with the time |
-| 8. Film out | A box: "Film lifted and counted out by the scrub nurse" | Tick it with the nurse |
+| 8. Film out | A box: "Film lifted and counted out by the scrub nurse", and a button: "Film not whole" | Tick it with the nurse, or press "Film not whole" |
 | 9. Report | Marks, photo, time log; marked "draft" until signed | The specialist signs; then the surgeon signs |
 
 **Step 1, when the pack will not scan.** The screen says: "Pack not read. Type the batch number from the label."
@@ -132,6 +132,7 @@ The scrub nurse is the nurse who keeps the sterile kit and counts every item in 
 |---|---|---|
 | 1. Pack label | Large words: "Single use. Sterile. Use by [date]." | Open the pack and hand the film to the surgeon |
 | 2. Count card in the pack | "Film in" and "Film out" boxes, like the swab count | Tick "Film out" when the film is lifted, and tell the specialist |
+| 3. Film not whole | The card says: "Piece missing? Do not tick. Tell the surgeon. Search as for a swab." | Tell the surgeon and the specialist; tick only when every piece is found |
 
 ### 4.4 Patient and family (never see a screen)
 
@@ -146,8 +147,10 @@ The scrub nurse is the nurse who keeps the sterile kit and counts every item in 
 
 - "During your operation, the team may lay a thin plastic film on the surface of your brain."
 - "It records the brain's own signals. It helps the team find the areas for speech and movement."
-- "The team plans to take it all out before your operation ends. The scrub nurse checks it comes out whole, as with a swab."
+- "The team plans to take it all out before your operation ends. The scrub nurse checks it comes out whole, as with a swab. If any piece is missing, the team searches for it before closing, as they would for a swab, and your surgeon will tell you."
 - "What can go wrong for you: not known yet. This film has not been tested in people."
+- "If this film is used before it is allowed for sale, it will be part of a research study. You will be asked separately if you want to take part."
+- "The usual risks of your brain operation still apply. Your surgeon will explain them."
 - "Ask your surgeon any question before you decide."
 - "A photo of your brain's surface, taken during the operation, is kept in your medical record."
 - "If the film stops working, the team maps the usual way and your operation goes on."
@@ -193,6 +196,7 @@ These are planned screens, our design proposal, not built.
 | The software restarts | "The program restarted. Your 3 marks are saved. Nothing after 10:42 was kept." | Carry on from the saved marks |
 | The pack is past its use-by date | "This film is past its use-by date. Do not use it. Open a new pack." | A new pack; the case cannot start with the old one |
 | Film not counted out | "Film not counted out. Check with the scrub nurse before you sign." | The report stays a draft until the box is ticked |
+| Film not whole | "Film not whole. Do not close. Tell the surgeon and the scrub nurse." | The report stays a draft until the nurse confirms every piece is found. The surgeon leads the search; the scrub nurse checks the pieces |
 | The cart is not ready | "Cart not ready: power. Fix it, then run the check again." The item that failed is named. | Run the check again, or stop and map the usual way; surgery is not held up |
 | The pack will not scan | "Pack not read. Type the batch number from the label." | Type the batch number by hand |
 | The pack is the wrong product | "This is not a film pack for this system. Do not use it." | A correct pack; the case cannot start with this one |
@@ -210,13 +214,13 @@ Times and counts above are examples. Every message names what happened, what sti
 
 ### 4.8 Accessibility for the real users
 
-- **Surgeon, sterile and two to three metres away:** never needs touch; very large text on the wall view; marks in words.
+- **Surgeon, sterile and up to three metres away:** never needs touch; very large text on the wall view; marks in words.
 - **Specialist, in long cases in a dim theatre:** a dark view; large buttons that work with gloves; every action works by keyboard.
 - **No time-outs that clear work.** A tired specialist late in a long case cannot lose marks by waiting.
 - **Colour-blind and low vision:** maps use patterns and words, never colour alone. Text can be made larger.
 - **Sound:** one distinct tone per alarm type, always with words on screen. Sound is never the only signal.
   The alarm types with a tone: cable loose, too few contacts, film may have moved, too much noise, program restarted,
-  film not counted out. One lost contact and an out-of-date pack have no tone, to avoid alarm fatigue (staff tuning out constant alarms).
+  film not counted out, film not whole. One lost contact and an out-of-date pack have no tone, to avoid alarm fatigue (staff tuning out constant alarms).
 - **Scrub nurse:** the pack label uses large words, not symbols alone.
 - **Patient and family:** plain leaflet, a large-print version, a read-aloud version, and an interpreter where needed. Other languages are planned.
 - **Patient after surgery:** the summary also goes to family or a carer, with a read-aloud version, and can be asked for again.
@@ -240,7 +244,7 @@ Times and counts above are examples. Every message names what happened, what sti
 |---|---|
 | Specialists can check the film quickly with the solid and hatched dots | A clickable mock-up with recorded example data, tried by 5 specialists |
 | Specialists read hatched "No signal here" as missing, not as zero | Show 5 specialists still screens and ask what each dot means |
-| The error messages in 4.7 lead to the right next step | Show the 9 messages on cards to 5 specialists; ask what they would do next |
+| The error messages in 4.7 lead to the right next step | Show the 13 messages on cards to 5 specialists; ask what they would do next |
 | Specialists notice when the film has moved | Shift a printed photo under a paper map; see if 5 specialists press "Film moved" |
 | The three mark names (plus the Keep clear flag) are enough | Ask 5 specialists to name the areas in 3 recorded example cases using only the list |
 | The buttons work with gloved hands | 5 specialists in surgical gloves tap through a tablet mock-up; count missed taps |
@@ -264,11 +268,14 @@ Times and counts above are examples. Every message names what happened, what sti
    sale. The data lists this step as Class II, the middle-risk group. This is our plan, not a result.
 2. **Nearest match:** Precision Neuroscience's Layer 7-T temporary film is allowed for sale by the US regulator (FDA),
    for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category). *Public record.*
-3. **Evidence the review needs:** bench tests for bending, current leaks and corrosion in warm salt water. Proof the
+3. **Evidence we expect the review to need:** bench tests for bending, current leaks and corrosion in warm salt water. Proof the
    materials do not harm tissue. Sterility, electrical safety, software checks, and usability tests with surgical teams.
    An early advice meeting with the US regulator (FDA) would come first.
+   Whether the FDA will also ask for tests in people is not known yet.
 4. **Later long-term implant:** it would need leave from the US regulator (FDA) to test in people (an IDE). Then
    comes the strictest route for high-risk devices (a PMA, Class III). The data names this move as the biggest money bottleneck.
+
+When the film would first be used in a patient is not known yet. It cannot be used in patients until the FDA allows it for sale or approves a study.
 
 ## 7. Known vs not known yet
 
@@ -282,9 +289,11 @@ Times and counts above are examples. Every message names what happened, what sti
 - Published studies show surface electrodes (grids) can read speech signals. For example, a 2025 study in one trial volunteer streamed
   brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Public record.*
 - Hospitals already get paid for brain mapping during surgery, under payment codes 95829 and 95961. *Public record.*
+  95829 covers recording from the brain surface. 95961 covers mapping with small currents, which this film may not do (open question 1).
 
 **Not known yet**
 
+- When the film would first be used in a patient.
 - Whether insurers accept those codes for our film. Our plan to use them is an assumption, not checked with insurers.
 - Whether our film survives handling in surgery (no film has been made).
 - Signal quality in a real brain (no test in people).
@@ -302,7 +311,7 @@ Times and counts above are examples. Every message names what happened, what sti
 | Very few factories can make it; example wait 18 weeks (*Teaching picture*) | Order small sample batches from two factories early |
 | Surgical teams do not change habits | Interviews, then a mock operation with a model brain and the cart |
 | Crowded patents on contacts and materials; rough crowding score 86 out of 100 (*Our calculation*) | A paid patent search before the design is fixed |
-| Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |
+| Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue. Source: Card and colleagues, New England Journal of Medicine, DOI (lasting web address) 10.1056/NEJMoa2314132 (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |
 | Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside. Source: Yuan and colleagues, IEEE Transactions on Biomedical Engineering (IEEE is an engineers' body), DOI (lasting web address) 10.1109/TBME.2025.3612200 (*Public record*) | Follow such studies each quarter |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
@@ -319,6 +328,7 @@ Money, all *Teaching picture*, not sales:
 
 - $4,500 per film, and a $25,000 software licence per cart.
 - $12.0 million needed before a first sale, and 18 months to a first sale in our model.
+  This example leaves out the FDA review time after the file is sent, so a first sale would come later.
 - $46 million yearly revenue example after five years.
 
 ## 10. Open questions for the owner
@@ -328,7 +338,7 @@ Money, all *Teaching picture*, not sales:
 3. Which factory, and at what cost per film?
 4. Does the 510(k) match to K242618 hold for our film's size, thickness and contact spacing?
 5. When, if ever, do we start the long-term implant plan, and how is it paid for separately?
-6. Which hospitals would host the first usability tests? None has been asked.
+6. Which hospitals would host the first screen tests? A screen test means surgeons, signal specialists and scrub nurses try printed or mock screens in a mock theatre. No patients and no film are involved. None has been asked.
 7. How many contacts must touch before the map counts as reliable? This sets the "too few contacts" message.
 8. Does the cart's screen double as the wall view, or does the theatre's own wall screen show it? The prototype assumes the theatre's wall screen (see 4).
 9. Should the report go into the hospital record system directly, or as a printed and scanned page at first?
