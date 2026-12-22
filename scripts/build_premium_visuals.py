@@ -26,7 +26,12 @@ def _block(name: str, body: str) -> str:
     return f"<!-- pw:{name}:start -->{body}<!-- pw:{name}:end -->"
 
 
+def _css_block(name: str, body: str) -> str:
+    return f"/* pw:{name}:start */{body}/* pw:{name}:end */"
+
+
 def _strip(txt: str, name: str) -> str:
+    txt = re.sub(rf"\s*/\* pw:{name}:start \*/.*?/\* pw:{name}:end \*/", "", txt, flags=re.S)
     return re.sub(rf"\s*<!-- pw:{name}:start -->.*?<!-- pw:{name}:end -->", "", txt, flags=re.S)
 
 
@@ -418,7 +423,7 @@ def build_index(startups: list) -> None:
     txt = re.sub(r'\n\s*<span class="hub-meta">.*?</span></span>', "", txt, flags=re.S)
     txt = txt.replace(' pw-gridlines"', '"')
     txt = _ensure_css(txt)
-    txt = _insert_before(txt, "  </style>", _block("index-css", INDEX_CSS))
+    txt = _insert_before(txt, "  </style>", _css_block("index-css", INDEX_CSS))
 
     # 1) Architectural gridlines in the espresso hero band
     txt = txt.replace('<section class="sd-espresso-band" style="border-top:4px solid var(--rust);">',
@@ -551,12 +556,281 @@ def build_whitepaper(reg: dict, startups: list) -> None:
     p.write_text(txt, encoding="utf-8")
 
 
+# ------------------------------------------------------------------------------------------------
+# Workbench "Pass / Fail limits" strips (numbers copied from each page's own gate logic)
+# ------------------------------------------------------------------------------------------------
+# (label, limit text, scale max, limit value, direction 'max' = stay under / 'min' = stay over, unit, what happens, icon)
+BENCH_LIMITS = {
+    "BCI_ASIC_FLOORPLANNER.html": ("Four limits every chip design must pass", [
+        ("Total heat power", "≤ 35 mW", 70, 35, "max", "mW", "Brain tissue would warm past 2.0 °C.", "thermometer"),
+        ("Electronic hiss", "≤ 4.0 µVrms", 8, 4.0, "max", "µVrms", "Noise drowns out single neurons.", "pulse"),
+        ("Radio data rate", "≤ 24 Mbps", 48, 24, "max", "Mbps", "The wireless link cannot keep up.", "wifi"),
+        ("Chip area", "≤ 25 mm²", 50, 25, "max", "mm²", "Too big to fit the sealed implant.", "cpu"),
+    ]),
+    "BCI_PHYSICS_SAFETY_BENCH.html": ("Four body-safety limits checked on every change", [
+        ("Tissue warming", "≤ 2.0 °C", 4, 2.0, "max", "°C", "International implant heat law is broken.", "thermometer"),
+        ("Charge per pulse area", "≤ 30 µC/cm²", 60, 30, "max", "µC/cm²", "Pulses can damage nearby tissue.", "bolt"),
+        ("MRI heating (SAR)", "≤ 3.2 W/kg", 6.4, 3.2, "max", "W/kg", "The patient cannot safely get a head MRI.", "scan"),
+        ("Battery life", "≥ 16 hours", 32, 16, "min", "h", "The device dies before the day ends.", "battery"),
+    ]),
+    "BCI_REIMBURSEMENT_PAYER.html": ("Three limits insurers and hospitals apply", [
+        ("Cost per healthy year gained", "≤ $150k", 300, 150, "max", "$k", "Insurers usually decline coverage.", "scale"),
+        ("Time to a national billing code", "≤ 36 months", 72, 36, "max", "mo", "Hospitals wait too long to be paid.", "calendar"),
+        ("Prior-approval denial risk", "≤ 30%", 60, 30, "max", "%", "Too many patients get turned away.", "shield-alert"),
+    ]),
+    "BCI_DECODER_DRIFT_LAB.html": ("The one limit a home-use decoder must hold", [
+        ("Accuracy on day 365", "≥ 75%", 100, 75, "min", "%", "Patients cannot rely on it at home.", "line-chart"),
+    ]),
+    "BCI_CYBER_PRIVACY_AUDITOR.html": ("The FDA security gate", [
+        ("Mandatory security controls missing", "0 allowed", 6, 0.15, "max", "", "FDA can refuse to even review the filing (Section 524B).", "shield-check"),
+    ]),
+    "BCI_CLINICAL_OR_LIFECYCLE.html": ("Three limits hospitals check before saying yes", [
+        ("Total operating-room time", "≤ 120 min", 240, 120, "max", "min", "Surgery costs more than the hospital is paid.", "clock"),
+        ("Seal survival at 5 years", "≥ 90%", 100, 90, "min", "%", "Too many devices fail inside the body.", "shield"),
+        ("Removal fund per patient", "≥ $15,000", 30, 15, "min", "$k", "No money set aside to take the device out safely.", "briefcase"),
+    ]),
+    "BCI_HEAD_TO_HEAD.html": ("What this comparison lines up", [
+        ("Surgical depth", "0–100", 100, 50, "none", "", "0 means nothing implanted; 100 means inside brain tissue.", "layers"),
+        ("Signal clarity", "0–100", 100, 50, "none", "", "How much brain detail the device can read.", "pulse"),
+        ("Evidence stage", "4 steps", 100, 50, "none", "", "Concept, sold without a medical claim, in human studies, or cleared.", "verified"),
+    ]),
+}
+
+
+def _limit_scale(mx: float, lim: float, direction: str) -> str:
+    W, H = 200, 26
+    x = W * lim / mx
+    if direction == "none":
+        return (f'<svg class="pw-svg" viewBox="0 0 {W} {H}" aria-hidden="true"><rect class="track" x="0" y="8" width="{W}" height="8" rx="4"/>'
+                f'<rect class="span" x="0" y="8" width="{W / 2}" height="8" rx="4" style="fill-opacity:.35"/></svg>')
+    safe = f'<rect class="span" x="0" y="8" width="{x:.1f}" height="8" rx="4"/>' if direction == "max" else f'<rect class="span" x="{x:.1f}" y="8" width="{W - x:.1f}" height="8" rx="4"/>'
+    return (f'<svg class="pw-svg" viewBox="0 0 {W} {H}" aria-hidden="true"><rect class="track" x="0" y="8" width="{W}" height="8" rx="4"/>{safe}'
+            f'<line class="limit" x1="{x:.1f}" y1="2" x2="{x:.1f}" y2="22" style="stroke-dasharray:none;stroke-width:2.5"/></svg>')
+
+
+def limits_strip(title: str, rows: list) -> str:
+    cards = []
+    for lab, txt, mx, lim, direction, _unit, fail, icon in rows:
+        legend = "" if direction == "none" else ('<span class="pw-lim-key">coffee = pass zone · rust line = limit</span>')
+        cards.append(
+            f'<div class="pw-lim">{P.ico(icon, "")}<div class="pw-lim-body"><span class="pw-lim-lab">{P.esc(lab)}</span>'
+            f'<b class="pw-lim-val">{P.esc(txt)}</b>{_limit_scale(mx, lim, direction)}'
+            f'<span class="pw-lim-fail">{"If crossed: " if direction != "none" else ""}{P.esc(fail)}</span></div></div>'
+        )
+    return (
+        f'<section class="pw-limits" aria-label="{P.esc(title)}"><p class="pw-sub">{P.ico("check-box", "")} {P.esc(title)}</p>'
+        f'<div class="pw-lim-grid" style="--n:{len(rows)}">{"".join(cards)}</div>'
+        + ('<p class="pw-note" style="margin-top:6px;">Coffee = pass zone · rust line = the limit. Every result below turns into a plain pass or fail against these numbers.</p>' if rows[0][4] != "none" else "")
+        + "</section>"
+    )
+
+
+def build_workbenches() -> None:
+    for name, (title, rows) in BENCH_LIMITS.items():
+        p = DOCS / name
+        txt = p.read_text(encoding="utf-8")
+        txt = _strip(txt, "limits")
+        txt = _ensure_css(txt)
+        band = txt.index("sd-espresso-band", txt.index("<main"))
+        end = txt.index("</section>", band) + len("</section>")
+        txt = txt[:end] + "\n\n    " + _block("limits", limits_strip(title, rows)) + txt[end:]
+        p.write_text(txt, encoding="utf-8")
+
+
+# ------------------------------------------------------------------------------------------------
+# Atlas white paper: sibling-edition parity with the First Principles paper
+# ------------------------------------------------------------------------------------------------
+WAVES = [  # figures as printed in the paper's own Chapter 7 ladder
+    ("Wave 1 · fast cash", "5 startups · bill existing hospital codes", 6, 22, 42.5),
+    ("Wave 2 · De Novo / humanitarian", "2 startups · clinic and eye-center scale", 34, 54, 56.0),
+    ("Wave 3 · permanent implants", "8 implants · partners, grants and M&A", 58, 96, 528.0),
+]
+
+ATLAS_CSS = """
+    /* premium-wow sibling-edition parity */
+    .wp-toc-rail { position: sticky; top: 56px; z-index: 30; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px;
+      padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; box-shadow: 0 4px 12px rgba(20,16,13,0.06); }
+    .wp-toc-rail a { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 4px 9px;
+      border-radius: 999px; background: var(--sand); border: 1px solid var(--line); }
+    .wp-toc-rail a:hover { border-color: var(--pw-c600); }
+    .wp-toc-rail a.is-next { margin-left: auto; background: var(--pw-c900); color: var(--pw-cream); border-color: var(--pw-c900); }
+    .wp-chapter > .wp-h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wp-copy-sec { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--sand); color: var(--muted);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .wp-copy-sec:hover { border-color: var(--pw-c600); color: var(--ink); }
+    .pw-figcap { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--font-label); font-size: 13px; color: var(--muted); }
+    .pw-figcap b { color: var(--ink); }
+    .pw-quote { margin: 18px 0; padding: 6px 0 6px 22px; border-left: 3px solid var(--rust); font-family: var(--font-display); font-size: 23px;
+      line-height: 1.35; color: var(--ink); max-width: 46ch; }
+    .pw-quote cite { display: block; margin-top: 6px; font-family: var(--font-mono); font-style: normal; font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+    .wp-chapter { scroll-margin-top: 110px; }
+    @media print {
+      @page { margin: 0.6in; }
+      .wp-copy-sec, .wp-toc-rail { display: none !important; }
+      .wp-chapter svg, .pw-figcap, .pw-quote, table { break-inside: avoid; page-break-inside: avoid; }
+      .wp-chapter { box-shadow: none !important; }
+      a { color: inherit !important; text-decoration: none !important; }
+    }
+"""
+
+QUOTES = {
+    "ch-1": ("Building a brain device is hard for four simple physical reasons, not because software is missing.", "CHAPTER 1"),
+    "ch-10": ("A sound business must still make money on the real Year 1–3 treated cohort, not the headline number.", "CHAPTER 10"),
+}
+
+
+def ladder_svg() -> str:
+    W, L, R, T, rh = 860, 300, 110, 30, 62
+    x0, x1 = 0, 100
+
+    def x(m: float) -> float:
+        return L + (W - L - R) * (m - x0) / (x1 - x0)
+
+    H = T + rh * len(WAVES) + 30
+    mx = max(w[4] for w in WAVES)
+    out = [f'<svg class="pw-svg" viewBox="0 0 {W} {H}" role="img" aria-label="Three-wave cash ladder: when each wave reaches revenue and how much capital it needs">']
+    for m in range(0, 97, 24):
+        out.append(f'<line class="grid" x1="{x(m):.1f}" y1="{T - 8}" x2="{x(m):.1f}" y2="{H - 26}"/><text class="tick" x="{x(m):.1f}" y="{H - 10}" text-anchor="middle">{"start" if m == 0 else f"month {m}"}</text>')
+    out.append(f'<text class="bar-src" x="{L}" y="{T - 14}">WHEN EACH WAVE REACHES MARKET</text><text class="bar-src" x="{W}" y="{T - 14}" text-anchor="end">CAPITAL NEEDED</text>')
+    prev = None
+    for i, (name, sub, a, b, cap) in enumerate(WAVES):
+        y = T + i * rh
+        cls = "span-rust" if i == 0 else ("span" if i == 2 else "bar-alt")
+        out.append(f'<text class="bar-name" x="0" y="{y + 16}">{P.esc(name)}</text><text class="bar-src" x="0" y="{y + 32}">{P.esc(sub)}</text>')
+        out.append(f'<rect class="track" x="{x(0):.1f}" y="{y + 4}" width="{x(100) - x(0):.1f}" height="26" rx="3"/>')
+        out.append(f'<rect class="{cls}" x="{x(a):.1f}" y="{y + 4}" width="{x(b) - x(a):.1f}" height="26" rx="3"><title>{P.esc(name)}: months {a}–{b}</title></rect>')
+        out.append(f'<text x="{x(a) + 8:.1f}" y="{y + 21}" style="fill:var(--pw-cream);font-size:11px;font-weight:700;">{a}–{b} mo</text>')
+        if prev is not None:
+            out.append(f'<path d="M{x(prev[0]):.1f},{prev[1] + 30} L{x(prev[0]):.1f},{y + 17} L{x(a) - 4:.1f},{y + 17}" style="fill:none;stroke:var(--pw-c400);stroke-width:1.2;stroke-dasharray:3 3"/>')
+        prev = (b, y)
+        cw = (R - 52) * (cap / mx)
+        out.append(f'<rect class="bar" x="{W - R + 10:.1f}" y="{y + 9}" width="{max(3, cw):.1f}" height="16" rx="2"/>')
+        out.append(f'<text class="bar-val" x="{W}" y="{y + 22}" text-anchor="end">${cap:g}M</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def build_atlas_whitepaper() -> None:
+    p = DOCS / "BCI_ATLAS_WHITEPAPER.html"
+    txt = p.read_text(encoding="utf-8")
+    for n in ("atlas-css", "atlas-rail", "figcap", "quote", "atlas-js", "atlas-cloud", "ladder", "figx"):
+        txt = _strip(txt, n)
+    txt = _ensure_css(txt)
+    txt = txt.replace("</a>\n      <a href=\"BCI_PLAIN_GLOSSARY.html\">", "</a>\n      <a href=\"BCI_PLAIN_GLOSSARY.html\">", 1)
+    txt = re.sub(r"(columns\.svg'\);\" aria-hidden=\"true\"></span>) 19 Decks</a>", r"\1 44 Decks</a>", txt)
+    txt = _insert_before(txt, "  </style>", _css_block("atlas-css", ATLAS_CSS))
+
+    # chapter ids from their headings
+    def add_id(m: re.Match) -> str:
+        if "id=" in m.group(0):
+            return m.group(0)
+        rest = txt[m.end(): m.end() + 600]
+        h = re.search(r'<h2 class="wp-h2">(\d+)\.', rest)
+        if h:
+            return m.group(0)[:-1] + f' id="ch-{h.group(1)}">'
+        if "Before Chapter 1" in rest:
+            return m.group(0)[:-1] + ' id="ch-0">'
+        return m.group(0)
+    txt = re.sub(r'<section class="wp-chapter"(?: style="[^"]*")?>', add_id, txt)
+
+    rail = (
+        '<nav class="wp-toc-rail no-print" aria-label="Quick-jump white paper chapters">'
+        '<span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:700;">JUMP TO:</span>'
+        '<a href="#ch-0">6 Basic Facts</a><a href="#ch-1">1. The Problem</a><a href="#ch-2">2. Market</a><a href="#ch-3">3. Patents</a>'
+        '<a href="#ch-5">5. Human Data</a><a href="#ch-6">6. FDA &amp; Pay</a><a href="#ch-7">7. 3-Wave Ladder</a><a href="#ch-10">10. Real Patient Numbers</a>'
+        '<a class="is-next" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html#sec-horizon">2026–2031 Horizon →</a></nav>'
+    )
+    hero_end = txt.index("</section>", txt.index('<section class="wp-chapter sd-espresso-band"')) + len("</section>")
+    txt = txt[:hero_end] + "\n\n    " + _block("atlas-rail", rail) + txt[hero_end:]
+
+    # pull quotes after the first paragraph of selected chapters
+    for cid, (q, cite) in QUOTES.items():
+        k = txt.index(f'id="{cid}"')
+        pend = txt.index("</p>", k) + len("</p>")
+        txt = txt[:pend] + _block("quote", f'<blockquote class="pw-quote">{P.esc(q)}<cite>{cite}</cite></blockquote>') + txt[pend:]
+
+    # 3-wave cash ladder figure right after the chapter-7 diagram
+    k = txt.index('id="ch-7"')
+    send = txt.index("</svg>", k) + len("</svg>")
+    lad = f'<div style="margin-top:16px;">{ladder_svg()}</div>'
+    txt = txt[:send] + _block("ladder", lad) + txt[send:]
+
+    # extra figures where they explain the chapter text
+    startups = _load("startups.json")["startups"]
+    reg = _load("regulatory_reimbursement.json")
+    def art(img: str, cap: str) -> str:
+        return (f'<figure class="pw-hero pw-atlas-art" style="margin-top:16px;"><img src="sd-kit/illustrations/{img}" alt="{P.esc(cap)}" '
+                f'width="1344" height="756" loading="lazy" decoding="async" /><figcaption><b>FIG.</b><span>{P.esc(cap)}</span></figcaption></figure>')
+    extras = {
+        "ch-2": '<div class="pw-card" style="margin-top:16px;">' + P.scatter_2x2(startups, link_prefix="", link_dir="memos/", width=640, height=440, svg_id="pw-atlas-sc")
+                + '<ul class="pw-legend"><li><span class="pw-key pw-key--ours"></span>15 studio concepts</li><li><span class="pw-key pw-key--peer"></span>23 real-world companies</li></ul></div>',
+        "ch-6": '<div class="pw-card" style="margin-top:16px;">' + gantt_svg(reg, startups) + GANTT_LEGEND + "</div>",
+        "ch-9": art("course_06_titanium_mri_seal.jpg", "A watertight titanium and ceramic capsule: years after surgery, the seal decides whether the electronics still work."),
+        "ch-12": art("course_04_soft_threads_scar.jpg", "Why signals change: a stiff needle builds scar tissue around itself, while thin flexible threads move with the brain."),
+        "ch-13": art("course_02_chip_heat_wall.jpg", "Life outside the lab: an MRI scan, a hot day or a security scanner all add heat or current to a coin-sized implant."),
+    }
+    for cid, body in extras.items():
+        k = txt.index(f'id="{cid}"')
+        h2e = txt.index("</h2>", k)
+        pend = txt.index("</p>", h2e) + len("</p>")
+        txt = txt[:pend] + _block("figx", body) + txt[pend:]
+
+    # number every figure (diagrams and illustrations) in reading order; skip anything inside <script>
+    scripts = [(m.start(), m.end()) for m in re.finditer(r"<script\b.*?</script>", txt, flags=re.S)]
+    def in_script(i: int) -> bool:
+        return any(a <= i < b for a, b in scripts)
+    marks = []
+    for m in re.finditer(r"<svg\b[^>]*>", txt):
+        if in_script(m.start()) or 'aria-hidden="true"' in m.group(0):
+            continue
+        lab = re.search(r'aria-label="([^"]+)"', m.group(0))
+        if lab:
+            label = lab.group(1)
+        else:
+            t = re.search(r"<title[^>]*>(.*?)</title>", txt[m.end(): m.end() + 400])
+            label = t.group(1) if t else ""
+        marks.append((m.start(), "svg", label))
+    for m in re.finditer(r'<figure class="pw-hero pw-atlas-art"', txt):
+        marks.append((m.start(), "art", ""))
+    marks.sort()
+    out, pos, n = [], 0, 0
+    for start, kind, label in marks:
+        if start < pos:
+            continue
+        n += 1
+        if kind == "svg":
+            end = txt.index("</svg>", start) + len("</svg>")
+            out.append(txt[pos:end])
+            out.append(_block("figcap", f'<p class="pw-figcap"><b>Figure {n}.</b> {label}</p>'))
+            pos = end
+        else:
+            end = txt.index("</figure>", start) + len("</figure>")
+            out.append(txt[pos:start] + txt[start:end].replace("<b>FIG.</b>", f"<b>Figure {n}.</b>"))
+            pos = end
+    out.append(txt[pos:])
+    txt = "".join(out)
+
+    js = (
+        "<script>(function(){document.querySelectorAll('section.wp-chapter[id] > h2.wp-h2').forEach(function(h2){"
+        "var id=h2.parentElement.id;var b=document.createElement('button');b.type='button';b.className='wp-copy-sec no-print';b.textContent='Copy Link';"
+        "b.addEventListener('click',function(){var url=location.origin+location.pathname+'#'+id;"
+        "if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).catch(function(){});"
+        "b.textContent='Copied!';setTimeout(function(){b.textContent='Copy Link';},1800);});h2.appendChild(b);});})();</script>"
+    )
+    txt = _insert_before(txt, "</body>", _block("atlas-js", js))
+    if "sense-cloud.js" not in txt:
+        txt = _insert_before(txt, "</body>", _block("atlas-cloud", '<script src="sd-kit/sense-cloud.js" defer></script>'))
+    p.write_text(txt, encoding="utf-8")
+
+
 def main() -> int:
     startups = _load("startups.json")["startups"]
     reg = _load("regulatory_reimbursement.json")
     build_index(startups)
     build_platform(reg, startups)
     build_whitepaper(reg, startups)
+    build_workbenches()
+    build_atlas_whitepaper()
     print(json.dumps({"status": "PASS", "pages": ["index.html", "BCI_PLATFORM_SOLUTION.html", "BCI_FIRST_PRINCIPLES_WHITEPAPER.html"]}, indent=2))
     return 0
 

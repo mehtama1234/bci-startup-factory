@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="sd-kit/fonts.css" />
   <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <link rel="stylesheet" href="sd-kit/premium-wow.css" />
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.58; }
@@ -52,6 +53,17 @@
     .cm-pill.rust { background: #9a4a22; }
     .cm-status { font-family: var(--font-mono); font-size: 12px; color: var(--rust); min-height: 18px; }
     @media (max-width: 920px) { .cm-grid { grid-template-columns: 1fr; } }
+    .cm-avatars { display: flex; flex-direction: column; gap: 6px; }
+    .cm-member { display: flex; align-items: center; gap: 10px; }
+    .cm-mono { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--pw-cream); background: var(--pw-c700); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--line-strong); }
+    .cm-mono.r1 { background: var(--pw-c500); } .cm-mono.r2 { background: var(--pw-c400); } .cm-mono.r3 { background: var(--pw-c600); }
+    .cm-member b { display: block; font-family: var(--font-label); font-size: 13px; color: var(--ink); }
+    .cm-member small { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .cm-role { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--muted); }
+    .cm-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+    .cm-filter-row input { flex: 1 1 200px; min-height: 36px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--field); color: var(--ink); font-size: 13.5px; }
+    .cm-filter-row .pw-chips { margin: 0; }
+    .cm-share { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 6px; background: var(--paper); }
   </style>
 </head>
 <body>
@@ -148,6 +160,10 @@
               <button type="button" class="cm-btn" id="btn-invite-member">Send Invite</button>
             </div>
             <div class="cm-status" id="inv-status" aria-live="polite" style="margin-top:4px;"></div>
+            <div class="cm-share">
+              <button type="button" class="cm-btn" id="btn-copy-invite-link"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/link.svg');mask-image:url('sd-kit/icons/link.svg');" aria-hidden="true"></span> Share Workspace Invite Link</button>
+              <div class="pw-note" id="invite-link-status" aria-live="polite">Copies a link that opens this page with your team name already filled in on the sign-up form.</div>
+            </div>
           </div>
         </div>
         <form id="auth-form" class="cm-form">
@@ -178,7 +194,18 @@
             <a class="cm-btn cm-btn--rust" style="text-decoration:none;" href="BCI_ASIC_FLOORPLANNER.html">New Chip Run &rarr;</a>
           </div>
         </div>
+        <div class="cm-filter-row" role="search">
+          <input id="runs-filter" type="search" placeholder="Filter saved runs by title, team or ID" aria-label="Filter saved runs" />
+          <div class="pw-chips" role="group" aria-label="Filter by tool">
+            <button type="button" class="pw-chip is-active" data-runtool="all" aria-pressed="true">All</button>
+            <button type="button" class="pw-chip" data-runtool="silicon" aria-pressed="false">Silicon</button>
+            <button type="button" class="pw-chip" data-runtool="reimbursement" aria-pressed="false">Payer</button>
+            <button type="button" class="pw-chip" data-runtool="physics" aria-pressed="false">Physics</button>
+          </div>
+        </div>
+        <div class="pw-card" id="runs-chart-wrap" style="margin-bottom:10px;display:none;"><p class="pw-sub">Your team's saved runs by tool</p><div id="runs-chart"></div></div>
         <div id="runs-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <p class="pw-note" id="runs-filter-empty" style="display:none;">No saved runs match this filter.</p>
       </div>
     </section>
 
@@ -253,6 +280,7 @@
             document.getElementById("auth-signed-in").style.display = "block";
             document.getElementById("auth-user-name").textContent = u.name + " (" + u.org_name + ")";
             document.getElementById("auth-user-meta").textContent = u.email + " · Role: " + u.role;
+            window.__cmOrg = u.org_name || "";
             refreshOrgMembers();
             updateChecklist(true, null);
             return;
@@ -286,11 +314,70 @@
           var r = await window.SenseCloud.api("/api/v1/org/members", { method: "GET" });
           if (r.status === 200 && r.data && r.data.ok) {
             el.innerHTML = (r.data.members || []).map(function (m) {
-              return '<div>&bull; ' + esc(m.name) + ' (' + esc(m.email) + ') &middot; ' + esc(m.role) + '</div>';
+              var nm = String(m.name || m.email || "?");
+              var ini = nm.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("") || "?";
+              var hue = nm.split("").reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) % 4;
+              return '<div class="cm-member"><span class="cm-mono r' + hue + '" aria-hidden="true">' + esc(ini) + '</span>'
+                + '<span><b>' + esc(m.name) + '</b><small>' + esc(m.email) + '</small></span><span class="cm-role">' + esc(m.role) + '</span></div>';
             }).join("") || "No members yet.";
+            el.className = "cm-avatars";
           }
         } catch (_) {}
       }
+
+      var runTool = "all";
+      function applyRunFilter() {
+        var q = ((document.getElementById("runs-filter") || {}).value || "").trim().toLowerCase();
+        var items = document.querySelectorAll("#runs-list .cm-item");
+        var shown = 0;
+        items.forEach(function (it) {
+          var ok = (runTool === "all" || it.getAttribute("data-tool") === runTool) && (!q || (it.getAttribute("data-text") || "").indexOf(q) !== -1);
+          it.style.display = ok ? "" : "none";
+          if (ok) shown++;
+        });
+        var emp = document.getElementById("runs-filter-empty");
+        if (emp) emp.style.display = (items.length && !shown) ? "block" : "none";
+      }
+      function renderRunsChart(runs) {
+        var wrap = document.getElementById("runs-chart-wrap"), box = document.getElementById("runs-chart");
+        if (!wrap || !box) return;
+        var counts = {};
+        runs.forEach(function (r) { counts[r.tool_id] = (counts[r.tool_id] || 0) + 1; });
+        var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+        if (!keys.length) { wrap.style.display = "none"; return; }
+        var max = counts[keys[0]], W = 460, L = 120, rh = 24;
+        var svg = '<svg class="pw-svg" viewBox="0 0 ' + W + ' ' + (keys.length * rh + 6) + '" role="img" aria-label="Saved runs by tool">';
+        keys.forEach(function (k, i) {
+          var y = 4 + i * rh, w = (W - L - 34) * counts[k] / max;
+          svg += '<text class="bar-name" x="0" y="' + (y + 13) + '">' + esc(k) + '</text>'
+            + '<rect class="' + (i === 0 ? 'accent' : 'bar') + '" x="' + L + '" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="14" rx="2"></rect>'
+            + '<text class="bar-val" x="' + (L + w + 6).toFixed(1) + '" y="' + (y + 14) + '">' + counts[k] + '</text>';
+        });
+        box.innerHTML = svg + '</svg>';
+        wrap.style.display = "";
+      }
+      document.addEventListener("input", function (e) { if (e.target && e.target.id === "runs-filter") applyRunFilter(); });
+      document.querySelectorAll("[data-runtool]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          runTool = b.getAttribute("data-runtool");
+          document.querySelectorAll("[data-runtool]").forEach(function (x) { var on = x === b; x.classList.toggle("is-active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+          applyRunFilter();
+        });
+      });
+      (function () {
+        var qp = new URLSearchParams(location.search), join = qp.get("join");
+        var orgIn = document.getElementById("au-org");
+        if (join && orgIn && !orgIn.value) orgIn.value = join.slice(0, 120);
+        var btn = document.getElementById("btn-copy-invite-link");
+        if (btn) btn.addEventListener("click", function () {
+          var org = String(window.__cmOrg || "").trim();
+          var url = location.origin + location.pathname + (org ? "?join=" + encodeURIComponent(org) : "");
+          var st = document.getElementById("invite-link-status");
+          function done(ok) { if (st) st.textContent = ok ? "Link copied: " + url : "Copy this link: " + url; }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        });
+      })();
 
       async function refreshRuns() {
         var el = document.getElementById("runs-list");
@@ -305,7 +392,7 @@
           }
           el.innerHTML = runs.map(function (run) {
             var href = (TOOL_LINKS[run.tool_id] || "BCI_ASIC_FLOORPLANNER.html") + "?run=" + encodeURIComponent(run.id);
-            return '<div class="cm-item">'
+            return '<div class="cm-item" data-tool="' + esc(run.tool_id) + '" data-text="' + esc((run.title + ' ' + run.org_name + ' ' + run.id).toLowerCase()) + '">'
               + '<div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span class="cm-pill">' + esc(run.tool_id.toUpperCase()) + '</span>'
               + (run.is_public === false ? '<span class="cm-pill rust">PRIVATE ORG</span>' : '')
               + (run.verdict ? '<span class="cm-pill rust">' + esc(run.verdict) + '</span>' : '') + '</div>'
@@ -314,6 +401,8 @@
               + '<a class="cm-btn cm-btn--rust" style="text-decoration:none;" href="' + href + '">Open Run &rarr;</a>'
               + '</div>';
           }).join("");
+          renderRunsChart(runs);
+          applyRunFilter();
         } catch (_) {
           el.innerHTML = '<div style="padding:14px;background:var(--sand);border-radius:6px;font-size:13.5px;color:var(--muted);">Start the local gateway (<code>python run_neuroforge.py</code>) to view shared backend runs.</div>';
         }

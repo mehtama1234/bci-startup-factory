@@ -373,3 +373,65 @@ def action_footer(s: dict, prefix: str = "../") -> str:
         f'<a class="pw-act" href="{prefix}BCI_COMMUNITY_HUB.html">{ico("team", prefix)} Save &amp; Share in Team Workspace →</a>'
         "</nav>"
     )
+
+
+# --------------------------------------------------------------------------------------
+# Generic building blocks for slide visuals
+# --------------------------------------------------------------------------------------
+def hbar(rows: Sequence[Tuple[str, float, str]], title: str, fmt=lambda v: f"{v:g}", accent: int = -1, width: int = 620, label_w: int = 230) -> str:
+    """rows: (label, value, note). Coffee bars; the row at index `accent` is the single rust highlight."""
+    rh = 30 if any(r[2] for r in rows) else 24
+    H = rh * len(rows) + 8
+    mx = max((r[1] for r in rows), default=1) or 1
+    sc = (width - label_w - 70) / mx
+    out = [f'<svg class="pw-svg" viewBox="0 0 {width} {H}" role="img" aria-label="{esc(title)}">']
+    for i, (lab, v, note) in enumerate(rows):
+        y = 4 + i * rh
+        cls = "accent" if i == accent else ("bar" if i % 2 == 0 else "bar-alt")
+        out.append(f'<text class="bar-name" x="0" y="{y + 13}">{esc(lab)}</text>')
+        if note:
+            out.append(f'<text class="bar-src" x="0" y="{y + 25}">{esc(note)}</text>')
+        out.append(f'<rect class="{cls}" x="{label_w}" y="{y + 2}" width="{max(2, v * sc):.1f}" height="15" rx="2"><title>{esc(lab)}: {esc(fmt(v))}</title></rect>')
+        out.append(f'<text class="bar-val" x="{label_w + max(2, v * sc) + 6:.1f}" y="{y + 14}">{esc(fmt(v))}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def flow(steps: Sequence[Tuple[str, str]], title: str, width: int = 720, accent: int = -1) -> str:
+    """Left-to-right boxes joined by arrows. steps: (heading, small text)."""
+    n = len(steps)
+    gap = 26
+    bw = (width - gap * (n - 1)) / n
+    H = 92
+    out = [f'<svg class="pw-svg" viewBox="0 0 {width} {H}" role="img" aria-label="{esc(title)}">']
+    for i, (h, sub) in enumerate(steps):
+        x = i * (bw + gap)
+        fill = "var(--rust)" if i == accent else "var(--pw-c700)" if i == n - 1 else "var(--paper)"
+        tc = "var(--pw-cream)" if (i == accent or i == n - 1) else "var(--ink)"
+        sc = "var(--pw-c100)" if (i == accent or i == n - 1) else "var(--muted)"
+        out.append(f'<rect x="{x:.1f}" y="6" width="{bw:.1f}" height="80" rx="6" style="fill:{fill};stroke:var(--pw-c700);stroke-width:1.2"/>')
+        out.append(f'<text x="{x + 12:.1f}" y="32" style="fill:{tc};font-family:var(--font-display);font-size:14px;font-weight:700;">{esc(h)}</text>')
+        words, line, lines = sub.split(), "", []
+        maxc = max(10, int((bw - 20) / 6.6))
+        for w in words:
+            if len(line) + len(w) + 1 > maxc:
+                lines.append(line); line = w
+            else:
+                line = (line + " " + w).strip()
+        lines.append(line)
+        for j, ln in enumerate(lines[:3]):
+            out.append(f'<text x="{x + 12:.1f}" y="{52 + j * 13}" style="fill:{sc};font-size:10.5px;">{esc(ln)}</text>')
+        if i < n - 1:
+            ax = x + bw + 4
+            out.append(f'<path d="M{ax:.1f},46 L{ax + gap - 8:.1f},46" style="stroke:var(--pw-c500);stroke-width:1.5;fill:none"/><path d="M{ax + gap - 10:.1f},41 L{ax + gap - 4:.1f},46 L{ax + gap - 10:.1f},51 Z" style="fill:var(--pw-c500)"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def money_amount(txt: str) -> Optional[float]:
+    """First $ amount in a string, in $M (e.g. '$3.7B' -> 3700, '$207.3M' -> 207.3)."""
+    m = re.search(r"\$\s?([\d.,]+)\s?([MB])", txt or "")
+    if not m:
+        return None
+    v = float(m.group(1).replace(",", ""))
+    return v * 1000 if m.group(2) == "B" else v

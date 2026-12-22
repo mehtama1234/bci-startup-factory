@@ -183,3 +183,19 @@ Before concluding, run **all 4 verification gates** from `C:\Users\mehta\.gemini
    git commit -m "feat(premium-wow): rich SVG charts, 2.5D artwork parity across all 38 startups, and executive UX polish"
    git -c http.sslBackend=openssl push origin main
    ```
+
+---
+
+## 5. Premium Visual Layer — How to Regenerate (added by the Premium Wow pass)
+
+All new visuals are generated from `docs/atlas_data/*.json` and are idempotent (re-running gives byte-identical pages). Injected blocks sit between `<!-- pw:NAME:start/end -->` markers in HTML and `/* pw:NAME:start/end */` markers inside `<style>`.
+
+```bash
+python scripts/enhance_startup_pages.py   # 38 memos + 38 company decks: 2.5D hero, 2x2 position chart, scorecard, 2026-2031 outlook, action footer
+python scripts/build_premium_visuals.py   # landing page, platform guide, both white papers, 7 workbench limit strips
+python scripts/enhance_master_decks.py    # 4 static master decks: per-slide visuals + speaker notes (N)
+```
+
+- Shared styles: `docs/sd-kit/premium-wow.css` (coffee scale `--pw-c900 … --pw-c100`, rust reserved for one accent per chart).
+- Shared SVG builders: `scripts/premium_svg.py` (scatter, scorecard, outlook, hbar, flow).
+- Community Hub and Pricing additions (run filter, member monograms, invite link, savings estimator) are edited in place in those two pages.
