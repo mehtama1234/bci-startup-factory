@@ -109,3 +109,4 @@ on `/explore` with the same assertions, and checks that the home page links to i
 | 17 | 7 | 8 | 7.5 | identity split into guide line and "who we are"; counts before drawing; trial tile says 13 of 23 |
 | 18 | 7 | 8 | 7.5 | Public record narrowed to official papers, trial list, studies; "None" tile; drawing heading |
 | 19 | 8 | 8 | 8 | trust key before drawing on phone and top of side; pill scoped to 23 and 22; 2 °C limit named (ISO 14708-1); phone drawing shows its words |
+| 20 | 8 | 8 | 7 | Public record pill limited to the 22 tests; list may miss tests; tests linked to (not run by) companies; ideas untested in people, animals or lab |
