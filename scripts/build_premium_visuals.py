@@ -394,7 +394,7 @@ def landscape_section(startups: list) -> str:
         "<script>(function(){"
         f"var D={data};var svg=document.getElementById('pw-land-svg');var card=document.getElementById('pw-land-card');if(!svg||!card)return;"
         "function e(s){return String(s||'').replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
-        "function show(id){var r=D[id];if(!r)return;svg.querySelectorAll('a.is-sel').forEach(function(x){x.classList.remove('is-sel');});var sa=svg.querySelector('a[data-id="'+id+'"]');if(sa)sa.classList.add('is-sel');card.innerHTML='<p class=\"pw-sub\">'+(r.cohort==='ours'?'NeuroForge studio concept':'Real-world company')+'</p>'"
+        "function show(id){var r=D[id];if(!r)return;svg.querySelectorAll('a.is-sel').forEach(function(x){x.classList.remove('is-sel');});var sa=svg.querySelector('a[data-id='+JSON.stringify(id)+']');if(sa)sa.classList.add('is-sel');card.innerHTML='<p class=\"pw-sub\">'+(r.cohort==='ours'?'NeuroForge studio concept':'Real-world company')+'</p>'"
         "+'<h3>'+e(r.name)+'</h3><dl><dt>TYPE</dt><dd>'+e(r.label)+'</dd><dt>DEPTH</dt><dd>'+r.x+' / 100</dd><dt>CLARITY</dt><dd>'+r.y+' / 100</dd>'"
         "+'<dt>FDA PATH</dt><dd>'+e(r.path)+'</dd></dl><p class=\"pw-note\" style=\"margin:0;\">'+e(r.why)+'</p>'"
         "+'<div class=\"pw-actions\" style=\"margin-top:auto;\"><a class=\"pw-act pw-act--primary\" href=\"memos/'+r.id+'.html\">Open memo →</a><a class=\"pw-act\" href=\"decks/'+r.id+'.html\">Open deck →</a></div>';}"

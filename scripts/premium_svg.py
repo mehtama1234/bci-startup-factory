@@ -128,12 +128,12 @@ def scatter_2x2(
     parts.append(f'<text class="axt" transform="translate(13 {T + ph / 2:.1f}) rotate(-90)" text-anchor="middle">Signal clarity →</text>')
     q = [
         (X(3), Y(97), "start", "CLEAR SIGNAL · NO SURGERY"),
-        (X(97), Y(97), "end", "CLEAR SIGNAL · DEEP SURGERY"),
+        (X(53), Y(97), "start", "CLEAR SIGNAL · DEEP SURGERY"),
         (X(3), Y(3) - 4, "start", "WEAK SIGNAL · NO SURGERY"),
         (X(97), Y(3) - 4, "end", "WEAK SIGNAL · DEEP SURGERY"),
     ]
     fc = next((s["coordinates_2x2"] for s in startups if s["id"] == focus_id), None)
-    corners = [(0, 100), (100, 100), (0, 0), (100, 0)]
+    corners = [(0, 100), (68, 100), (0, 0), (100, 0)]
     for (x, y, anchor, label), (cx0, cy0) in zip(q, corners):
         if fc and abs(fc["invasiveness_0_to_100"] - cx0) < 30 and abs(fc["signal_bandwidth_0_to_100"] - cy0) < 14:
             continue  # keep the highlighted company's label readable
