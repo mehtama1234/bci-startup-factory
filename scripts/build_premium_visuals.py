@@ -679,6 +679,14 @@ QUOTES = {
 }
 
 
+CAPTION_PLAIN = {
+    "Three-wave cash flow ladder": "Simpler devices that earn money sooner help pay for the long implant programs.",
+    "Three-wave cash ladder": "When each wave starts earning, and how much money it needs first.",
+    "10-year brain implant lifecycle": "What happens to an implant over ten years, from surgery to its first upgrade.",
+    "Honest patient funnel": "Why a million possible patients becomes far fewer real ones in the first years.",
+}
+
+
 def ladder_svg() -> str:
     W, L, R, T, rh = 860, 300, 110, 30, 62
     x0, x1 = 0, 100
@@ -737,7 +745,7 @@ def build_atlas_whitepaper() -> None:
         '<nav class="wp-toc-rail no-print" aria-label="Quick-jump white paper chapters">'
         '<span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:700;">JUMP TO:</span>'
         '<a href="#ch-0">6 Basic Facts</a><a href="#ch-1">1. The Problem</a><a href="#ch-2">2. Market</a><a href="#ch-3">3. Patents</a>'
-        '<a href="#ch-5">5. Human Data</a><a href="#ch-6">6. FDA &amp; Pay</a><a href="#ch-7">7. 3-Wave Ladder</a><a href="#ch-10">10. Real Patient Numbers</a>'
+        '<a href="#ch-5">5. Human Trials</a><a href="#ch-6">6. FDA &amp; Payment</a><a href="#ch-7">7. Three Waves</a><a href="#ch-10">10. Real Patient Numbers</a>'
         '<a class="is-next" href="BCI_FIRST_PRINCIPLES_WHITEPAPER.html#sec-horizon">2026–2031 Horizon →</a></nav>'
     )
     hero_end = txt.index("</section>", txt.index('<section class="wp-chapter sd-espresso-band"')) + len("</section>")
@@ -751,7 +759,7 @@ def build_atlas_whitepaper() -> None:
 
     # 3-wave cash ladder figure right after the chapter-7 diagram
     k = txt.index('id="ch-7"')
-    send = txt.index("</svg>", k) + len("</svg>")
+    send = txt.index("</svg>", txt.index("</h2>", k)) + len("</svg>")
     lad = f'<div style="margin-top:16px;">{ladder_svg()}</div>'
     txt = txt[:send] + _block("ladder", lad) + txt[send:]
 
@@ -781,7 +789,7 @@ def build_atlas_whitepaper() -> None:
         return any(a <= i < b for a, b in scripts)
     marks = []
     for m in re.finditer(r"<svg\b[^>]*>", txt):
-        if in_script(m.start()) or 'aria-hidden="true"' in m.group(0):
+        if in_script(m.start()) or 'aria-hidden="true"' in m.group(0) or 'pw-spot' in m.group(0):
             continue
         lab = re.search(r'aria-label="([^"]+)"', m.group(0))
         if lab:
@@ -789,6 +797,9 @@ def build_atlas_whitepaper() -> None:
         else:
             t = re.search(r"<title[^>]*>(.*?)</title>", txt[m.end(): m.end() + 400])
             label = t.group(1) if t else ""
+        for pre, plain in CAPTION_PLAIN.items():
+            if label.startswith(pre):
+                label = plain
         marks.append((m.start(), "svg", label))
     for m in re.finditer(r'<figure class="pw-hero pw-atlas-art"', txt):
         marks.append((m.start(), "art", ""))

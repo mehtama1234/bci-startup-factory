@@ -194,7 +194,12 @@ All new visuals are generated from `docs/atlas_data/*.json` and are idempotent (
 python scripts/enhance_startup_pages.py   # 38 memos + 38 company decks: 2.5D hero, 2x2 position chart, scorecard, 2026-2031 outlook, action footer
 python scripts/build_premium_visuals.py   # landing page, platform guide, both white papers, 7 workbench limit strips
 python scripts/enhance_master_decks.py    # 4 static master decks: per-slide visuals + speaker notes (N)
+python scripts/plain_headings_pass.py     # plain-English headings + doubled-word cleanup (run after the generators)
+python scripts/insert_spot_art.py         # hand-drawn spot illustrations beside chapter headings and on every master-deck slide
 ```
+
+- Hand-drawn illustration and icon library: `scripts/spot_art.py` (17 drawings, 16 line icons, coloured only by CSS so dark mode follows).
+- Heading rule: every heading must make sense read alone, in everyday words, with no acronyms or insider terms. Add new rewrites to `HEADINGS` / `SUB_EXACT` in `plain_headings_pass.py`.
 
 - Shared styles: `docs/sd-kit/premium-wow.css` (coffee scale `--pw-c900 … --pw-c100`, rust reserved for one accent per chart).
 - Shared SVG builders: `scripts/premium_svg.py` (scatter, scorecard, outlook, hbar, flow).

@@ -52,12 +52,12 @@ def visuals() -> dict:
     V_["thermal"] = (V.thermal_svg(), "A 1,024-channel implant: raw radio fails the ~35 mW heat limit; compressing on the chip passes.")
     for cid in ("icu", "vein"):
         c = next(c for c in V.HOSPITAL_CASES if c["id"] == cid)
-        V_[f"wf-{cid}"] = (V.waterfall_svg(c), f"{c['name']}: what the hospital keeps per patient ({c['codes']}). illustrative_commercial_model.")
+        V_[f"wf-{cid}"] = (V.waterfall_svg(c), f"{c['name']}: what the hospital keeps per patient ({c['codes']}). Example numbers, not real sales.")
     rows = sorted(((l["name"], l["crowdedness_score_0_to_100"], f'{l["white_space_score_0_to_100"]}/100 open room') for l in pat), key=lambda r: -r[1])
-    V_["patents"] = (P.hbar(rows, "Patent crowding by technology layer", fmt=lambda v: f"{v:g}/100", accent=0), "Patent crowding by technology layer (0–100). The most crowded layer is marked in rust.")
+    V_["patents"] = (P.hbar(rows, "Patent crowding by technology layer", fmt=lambda v: f"{v:g}/100", accent=0), "How crowded each technology area is with other companies' patents (0 to 100). The most crowded is marked.")
     mods = Counter(t.get("modality_label") or t["modality"] for t in tri)
     rows = [(k, v, "") for k, v in mods.most_common(8)]
-    V_["trials"] = (P.hbar(rows, "Verified human trials by device type", accent=0), f"{len(tri)} verified ClinicalTrials.gov studies, grouped by device type.")
+    V_["trials"] = (P.hbar(rows, "Verified human trials by device type", accent=0), f"{len(tri)} real human trials from the US government trial register, grouped by kind of device.")
     rd = Counter(e.get("translation_readiness", "unknown") for e in lit)
     rows = [(k.replace("_", " ").capitalize(), v, "") for k, v in rd.most_common()]
     V_["science"] = (P.hbar(rows, "Science readiness of linked papers", accent=0), f"{len(lit)} linked papers by how close they are to the clinic.")
@@ -80,7 +80,9 @@ def visuals() -> dict:
     codes.sort(key=lambda r: -r[1])
     V_["codes"] = (P.hbar(codes[:7], "Existing billing codes and how many companies use them", accent=0, label_w=250), "Existing US billing codes, by how many atlas companies already use or plan to use each.")
     tiers = Counter(p["evidence_tier"] for s in S for p in s.get("provenance", []))
-    V_["tiers"] = (P.hbar([(k, v, "") for k, v in tiers.most_common()], "Evidence records by tier", accent=-1, label_w=260), "Every record in the atlas carries one evidence tier, so facts and models never mix.")
+    TIER_PLAIN = {"verified_primary_public": "Public records", "verified_local_repo": "Checked in our own files",
+                  "in_silico_engineering_model": "Computer model", "illustrative_commercial_model": "Example business numbers"}
+    V_["tiers"] = (P.hbar([(TIER_PLAIN.get(k, k), v, "") for k, v in tiers.most_common()], "Evidence records by tier", accent=-1, label_w=260), "Every record in the atlas carries one evidence tier, so facts and models never mix.")
     V_["sdk"] = (P.flow([("9 JSON files", "atlas_data: companies, trials, patents, pay"), ("Python SDK", "zero-dependency CLI and library"), ("MCP server", "8 JSON-RPC tools for AI agents"), ("111 pages", "decks, memos, labs and papers")], "How the data reaches every page and tool"),
                 "One set of data files feeds the CLI, the MCP server and every page.")
     V_["hash"] = (P.flow([("Edit data", "a change to any atlas JSON file"), ("SHA-256", "hash recorded in atlas_manifest.json"), ("verify", "CLI recomputes every hash"), ("Pass or stop", "any mismatch blocks the release")], "How silent data drift is caught", accent=3),
