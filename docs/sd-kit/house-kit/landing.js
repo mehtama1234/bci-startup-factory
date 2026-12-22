@@ -38,7 +38,7 @@
     if (end && fab) {
       fab.classList.add("hk-appbar__icon", "lp-docked");
       fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span>';
-      fab.setAttribute("aria-label", "Search pages and companies, Control K");
+      fab.setAttribute("aria-label", "Search pages and companies (keys: Ctrl and K)");
       end.insertBefore(fab, $("#nsThemeBtn"));
     }
     var slot = $("[data-lp-primer]"), pf = $(".scmd-primer-fab");
@@ -57,7 +57,7 @@
     },
     clinician: {
       summary: "See the tests in people listed in public records, how hospitals are paid, and how long each operation takes.",
-      links: [["Does the hospital make money?", "BCI_CAPITAL_HOSPITAL_ROI.html"], ["The hospital slide show", "decks/hospital-acquirer-deck.html"], ["Notes on all 38 companies and ideas", "memos/index.html"]]
+      links: [["Does the hospital make money?", "BCI_CAPITAL_HOSPITAL_ROI.html"], ["The hospital slide show", "decks/hospital-acquirer-deck.html"], ["Notes on all 23 companies and 15 ideas", "memos/index.html"]]
     },
     newcomer: {
       summary: "No background needed. Start with the plain word list, then walk down the five places in the drawing.",
@@ -99,22 +99,21 @@
   function half(x) { var v = Math.round(x * 2) / 2; return v % 1 ? v.toFixed(1) : String(v); }
   function renderOut() {
     var mw = Number(powerEl.value) || 28, dt = mw * active.heat, over = dt > 2.0;
-    powerVal.textContent = mw + " mW";
+    powerVal.textContent = mw + " milliwatts";
     var lo = dt * 0.6, hi = dt * 1.4;
-    var verdict = over ? (lo > 2 ? "Over limit across the whole range" : "Over limit at the middle figure") : (hi > 2 ? "Under limit at the middle figure" : "Under limit across the whole range");
+    var cross = lo <= 2 && hi > 2;
+    var verdict = over ? (cross ? "Over limit at our best guess" : "Over limit even at our lowest guess") : (cross ? "Under limit at our best guess" : "Under limit even at our highest guess");
     out.setAttribute("data-state", over ? "over" : "ok");
     out.innerHTML = '<p class="lp-out__k">' + esc(active.name) + " at " + mw + " milliwatts</p>"
       + '<div class="lp-out__head"><span class="lp-out__dt">Warms roughly ' + half(lo) + " to " + half(hi) + " °C</span>"
       + '<span class="hk-flag lp-verdict">' + verdict + "</span></div>"
-      + '<p class="lp-out__say">' + (over
-        ? (lo > 2 ? "The whole range is above the 2 °C line. A real device would likely need to use less power." : "The middle figure is above the 2 °C line, but the range crosses it. It could be either side.")
-        : (hi > 2 ? "The middle figure is below the 2 °C line, but the range crosses it. It could be either side." : "The whole range is below the 2 °C line.")) + (hi > 1 ? " It may pass the stricter 1 °C line." : "") + " That is not a safety result; only tests on a real device can show it." + "</p>"
-      + '<p class="lp-out__fine">How we work it out: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts at this depth. We show a wide range, from a little over half to almost one and a half times that, because the sum is rough. A rough figure from our own calculation, not a measurement. It leaves out device size, how often it runs and blood flow."
-        + (active.id === "scalp" ? " Devices on the scalp are not implants; the line is shown for comparison." : active.id === "skull" ? " Ultrasound warms tissue in a different way, so treat this row as a loose comparison only." : "") + "</p>"
-      + '<dl class="lp-kv">'
-      + "<div><dt>A real company at this depth</dt><dd>" + esc(active.peer) + ", for comparison only. Its approval status does not apply to our ideas.</dd></div>"
-      + "</dl>"
-      + '<p class="lp-out__links">Our own idea at this depth, not tested in people: ' + esc(active.matchName) + '. <a href="memos/' + active.match + '.html">Read about it</a> · <a href="decks/' + active.match + '.html">see its slides</a></p>';
+      + '<p class="lp-out__say">' + (cross ? "The range crosses the 2 °C line, so it could be either side."
+        : over ? "All of the range is above the 2 °C line. A real device would need less power."
+        : "All of the range is below the 2 °C line.") + (hi > 1 ? " It may pass the stricter 1 °C line." : "") + " Only tests on a real device can show if it is safe.</p>"
+      + '<p class="lp-out__fine">Our rough rule: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts here. The rule and the 40 per cent band either side are our own choices, not from a published study. They leave out size, use and blood flow."
+        + (active.id === "scalp" ? " Scalp devices are not implants; the line is for comparison." : active.id === "skull" ? " Sound warms tissue in another way, so this row is a loose guide." : "") + "</p>"
+      + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". Whether it is approved says nothing about our ideas.</p>"
+      + '<p class="lp-out__links">Our idea at this depth: ' + esc(active.matchName) + ' (a working name). <a href="memos/' + active.match + '.html">Read about it</a></p>';
   }
   if (layersEl) layersEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-wb-layer]");
@@ -147,8 +146,8 @@
     cmos_afe: "A brain-recording chip", noninvasive_eeg: "Sensors on the scalp", biohybrid: "Living cells joined to a device",
     "td-fnirs": "Light shone through the scalp", retinal: "An implant behind the eye", endovascular: "A sensor inside a blood vein",
     wireless_me: "A wireless implant above the brain", closed_loop_rns: "An implant that stops seizures early",
-    bioelectronic_vns: "A nerve stimulator in the neck", bbb_fus: "Sound waves that help medicine reach the brain",
-    rapid_icu_eeg: "A quick scalp headband for intensive care", directional_dbs: "A deep brain stimulator", spinal_bci: "A brain-to-spine link"
+    bioelectronic_vns: "A device that sends small pulses to a neck nerve", bbb_fus: "Sound waves that help medicine reach the brain",
+    rapid_icu_eeg: "A quick scalp headband for very sick hospital patients", directional_dbs: "A device that sends small pulses deep in the brain", spinal_bci: "A brain-to-spine link"
   };
   var all = [], input = $("#ns-search"), results = $("#ns-search-results"), count = $("#sr-count");
   function renderSearch() {
@@ -158,7 +157,7 @@
       var blob = [s.name, s.modality_label, PLAIN[s.modality] || "", s.stage_summary, s.cohort, (s.playbook && s.playbook.problem_solved) || ""].join(" ").toLowerCase();
       return blob.indexOf(q) !== -1;
     });
-    count.textContent = q ? hits.length + " of " + all.length : all.length + " in all";
+    count.textContent = q ? hits.length + " of " + all.length : "23 + 15";
     if (!q) {   /* before typing: three real companies and three of our ideas */
       hits = hits.filter(function (s) { return s.cohort !== "ours"; }).slice(0, 3).concat(hits.filter(function (s) { return s.cohort === "ours"; }).slice(0, 3));
     }

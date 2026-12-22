@@ -74,8 +74,8 @@ def depths():
     return S
 
 
-TITLE = "Five places a brain device can sit, from the scalp down to brain tissue, drawn as separate layers"
-CAPTION = "A to E are places in the head. F shows that none of our ideas has been tested in people."
+TITLE = "Five places in the head a brain device can sit, from the scalp down to brain tissue, drawn as separate layers"
+CAPTION = "A to E are places in the head. Some of our ideas sit elsewhere, such as the eye. F shows none of our ideas has been tested in people."
 
 if __name__ == "__main__":
     print(depths().figure(TITLE, "Teaching picture", 1, CAPTION))

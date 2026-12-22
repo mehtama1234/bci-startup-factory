@@ -24,18 +24,18 @@ TOOLS = [
     ("learn", "BCI_ALL_CONCEPTS_STARTUPS_5WHYS.html", "The basics in one list", "Six plain facts, the rules every device must meet, and all 23 companies and 15 ideas."),
     ("learn", "BCI_FIRST_PRINCIPLES_COURSE.html", "Brain devices from scratch", "An eight-part course with drawings and short quizzes. No background needed."),
     ("learn", "BCI_ATLAS_WHITEPAPER.html", "The full written report", "Every place in the head, every test in people and the hospital costs, to read or print."),
-    ("learn", "BCI_FIRST_PRINCIPLES_WHITEPAPER.html", "The hard limits, a second report", "Heat, signal, surgery and money: what nature and hospitals allow."),
+    ("learn", "BCI_FIRST_PRINCIPLES_WHITEPAPER.html", "The hard limits, a second report", "Heat, how clearly a device reads the brain, surgery and money."),
     ("learn", "decks/conference-big-picture-deck.html", "The conference talk", "A slide show for a room, with speaker notes."),
     ("learn", "BCI_PLATFORM_SOLUTION.html", "What this site does", "A four-step tour of how the tools fit together."),
-    ("labs", "BCI_PHYSICS_SAFETY_BENCH.html", "Heat, electric current and MRI scanner safety", "Rough estimates, before anything is built, for whether a device could stay within the body's limits."),
+    ("labs", "BCI_PHYSICS_SAFETY_BENCH.html", "Heat, electric current and hospital scanner safety", "Rough estimates, before anything is built, for whether a device could stay within the body's limits."),
     ("labs", "BCI_ASIC_FLOORPLANNER.html", "Design a brain-recording chip", "Choose a chip's size and get our rough estimate of whether it could stay cool enough in the head."),
     ("labs", "BCI_CAPITAL_HOSPITAL_ROI.html", "Does the hospital make money?", "Follow one surgery's money: what the hospital is paid and what it spends."),
     ("labs", "BCI_REIMBURSEMENT_PAYER.html", "Will insurers pay?", "Check which treatments insurers already pay for, and what each insurer asks for."),
     ("labs", "BCI_FDA_TRIAL_PLANNER.html", "Steps to US approval (FDA)", "See the US regulator's review steps, the papers it needs and the hospitals that test new devices."),
     ("labs", "BCI_VENTURE_GRADER.html", "Grade a company idea", "Score an idea against our own seven checks and download the result."),
-    ("labs", "BCI_DECODER_DRIFT_LAB.html", "Does brain reading last a year?", "See how reading gets worse as the body heals around a device, and how often it needs adjusting."),
+    ("labs", "BCI_DECODER_DRIFT_LAB.html", "Does brain reading last a year?", "Our model of how reading gets worse as the body heals around a device, and how often it needs re-setting."),
     ("labs", "BCI_CYBER_PRIVACY_AUDITOR.html", "Hacking and privacy checks", "Check each wireless and internet link, and what the regulator asks for."),
-    ("labs", "BCI_CLINICAL_OR_LIFECYCLE.html", "Surgery and device removal", "Time an operation and see how long a closed, watertight device lasts in the body."),
+    ("labs", "BCI_CLINICAL_OR_LIFECYCLE.html", "Surgery and device removal", "Time an operation and see our estimate of how long a sealed device lasts in the body."),
     ("dealroom", "BCI_INTELLIGENCE_ATLAS.html", "Map of all 38 companies and ideas", "Each one placed by depth, with charts, tests in people and money over time."),
     ("dealroom", "BCI_HEAD_TO_HEAD.html", "Compare two or three companies", "Put companies side by side and share the link."),
     ("dealroom", "decks/index.html", "Slide shows and company notes", "A slide show and a short written note for each company and idea, plus six overviews."),
@@ -46,9 +46,9 @@ TOOLS = [
     ("dealroom", "BCI_90DAY_LAUNCH_PLANNER.html", "First three months plan", "A plan for the first three months, with the delays most likely to push it back."),
     ("enterprise", "BCI_COMMUNITY_HUB.html", "Team workspaces", "Save a run, share it by link and see what your team changed."),
     ("enterprise", "BCI_PRICING_PILOT.html", "Prices and free trial", "Plans, a free trial of this site, and how much funding we are asking for."),
-    ("enterprise", "BCI_DEVELOPER_MCP_CONSOLE.html", "Use our data in your own programs", "Run the same checks from code, and check the data has not been altered."),
+    ("enterprise", "BCI_DEVELOPER_MCP_CONSOLE.html", "Use our data in your own programs", "For programmers: connect your own software to our data, and check nobody changed it."),
 ]
-GROUP = {"learn": "Learn", "labs": "Try it", "dealroom": "Companies", "enterprise": "Team"}
+GROUP = {"learn": "Learn", "labs": "Try it", "dealroom": "Business", "enterprise": "For teams"}
 
 
 def tool_rows():
