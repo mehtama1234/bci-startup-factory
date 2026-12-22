@@ -65,7 +65,7 @@ def insight_panel(s, startups, profiles, codes, heading_tag="h2", for_deck=False
         '<div class="pw-grid">'
         f'<div class="pw-card"><p class="pw-sub">Industry position · 38 companies</p>{sc}{legend}</div>'
         f'<div class="pw-card"><p class="pw-sub">Five-part diligence scorecard</p>{P.scorecard_svg(rows)}'
-        '<p class="pw-note">Dashed bars come from computer models, not human data. Position scores are this atlas\'s analyst estimates '
+        '<p class="pw-note">Light latte bars come from computer models, not human data. Position scores are this atlas\'s analyst estimates '
         "from public device descriptions.</p></div>"
         "</div>"
         f'<p class="pw-sub" style="margin-top:16px;">2026–2031 outlook · what to watch, not a forecast</p>'

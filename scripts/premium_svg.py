@@ -283,8 +283,8 @@ def scorecard_svg(rows: Sequence[dict], width: int = 380) -> str:
         out.append(f'<text class="bar-name" x="{lx}" y="{y + 12}">{esc(r["name"])}</text>')
         out.append(f'<text class="bar-src" x="{lx + bw}" y="{y + 12}" text-anchor="end">{esc(TIER_LABEL.get(r["tier"], r["tier"]))}</text>')
         out.append(f'<rect class="bar-bg" x="{lx}" y="{y + 18}" width="{bw}" height="12" rx="2"/>')
-        cls = "bar" if i % 2 == 0 else "bar-alt"
-        dash = ' stroke-dasharray="3 2" fill-opacity="0.55"' if sim else ""
+        cls = "bar-sim" if sim else ("bar" if r["tier"] != "atlas" else "bar-alt")
+        dash = ""
         out.append(f'<rect class="{cls}" x="{lx}" y="{y + 18}" width="{bw * v / 100:.1f}" height="12" rx="2"{dash}><title>{esc(r["name"])}: {v}/100 · {esc(r["note"])}</title></rect>')
         out.append(f'<text class="bar-val" x="{width}" y="{y + 29}" text-anchor="end">{v}</text>')
         out.append(f'<text class="bar-src" x="{lx}" y="{y + 43}">{esc(r["note"])}</text>')
