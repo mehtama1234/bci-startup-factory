@@ -111,3 +111,6 @@ on `/explore` with the same assertions, and checks that the home page links to i
 | 19 | 8 | 8 | 8 | trust key before drawing on phone and top of side; pill scoped to 23 and 22; 2 °C limit named (ISO 14708-1); phone drawing shows its words |
 | 20 | 8 | 8 | 7 | Public record pill limited to the 22 tests; list may miss tests; tests linked to (not run by) companies; ideas untested in people, animals or lab |
 | 21 | 7 | 8.5 | 8 | tab bar names match header (Start, Search); pill text names who keeps the test list; surgery sentence fixed for A and B; D caption says no product shown; FDA spelled out |
+| 22 | 7 | 8 | 8 | B corrected (helmet or skull implant); "brain devices" defined; paid line moved out of the conflict sentence; caption describes the drawing |
+
+Stopped after round 22: since round 17 scores sit between 7 and 8.5, and new readers began asking to undo earlier readers' fixes (for example where the trust key sits). The bar of 9 from every reader is not met. Open for the owner: the company's name in "Who we are" (site is Sense.Silicon; data files say NeuroForge OS); whether the 22 tests should count university-run studies for the company; a trust label for company-website facts.
