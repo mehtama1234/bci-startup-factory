@@ -71,7 +71,7 @@ def depths():
 
 
 TITLE = "Five places in the head a brain device can sit, from the scalp down to brain tissue, drawn as separate layers"
-CAPTION = "A to E are places in the head. D is in colour because it is the example place we use on the Explore page."
+CAPTION = "A to E are places in the head. D is in colour only because the Explore page uses it as its example. The drawing shows no real or planned product."
 
 if __name__ == "__main__":
     print(depths().figure(TITLE, "Teaching picture", 1, CAPTION))

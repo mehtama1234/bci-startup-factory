@@ -24,7 +24,7 @@ def heat():
     S.halo((4.5, 3.1, top), 2.6)
     S.callout((5.3, 3.8, top + .5), 70, -20, "A", "Device", "uses power", state="focus", side="right")
     S.callout((7.0, 3.1, top), 60, 40, "B", "Warm area", "our rough estimate", side="right")
-    S.callout((0, D * .5, z + 1.1), -60, 0, "C", "Brain tissue", "blood carries some heat away", side="left")
+    S.callout((0, D * .5, z + 1.1), -60, 0, "C", "Brain tissue", "our rule leaves out blood flow", side="left")
     return S
 
 
