@@ -9,6 +9,11 @@ import html
 import re
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+try:
+    import honest_labels as H
+except ImportError:  # imported as scripts.premium_svg
+    from scripts import honest_labels as H
+
 STARTUPS_REL = "atlas_data/startups.json"
 
 
@@ -149,7 +154,7 @@ def scatter_2x2(
         cls = "dot-ours" if s["cohort"] == "ours" else "dot-peer"
         r = 5.5 if focus_id else 7
         who = "NeuroForge studio concept" if s["cohort"] == "ours" else "Real-world company"
-        tip = f"{s['name']} · {who} · {s.get('modality_label', '')} · depth {c['invasiveness_0_to_100']}, clarity {c['signal_bandwidth_0_to_100']} · {s.get('regulatory_pathway', '')}"
+        tip = f"{s['name']} · {who} · {s.get('modality_label', '')} · depth {c['invasiveness_0_to_100']}, clarity {c['signal_bandwidth_0_to_100']} · {H.route_label(s)}"
         parts.append(
             f'<a href="{link_prefix}{link_dir}{s["id"]}.html" data-id="{esc(s["id"])}" data-cohort="{s["cohort"]}" aria-label="{esc(s["name"])}">'
             f'<circle class="{cls}" cx="{cx:.1f}" cy="{cy:.1f}" r="{r}"><title>{esc(tip)}</title></circle></a>'
@@ -184,7 +189,7 @@ _IN_HUMANS = re.compile(r"IDE|Clinical|Trial|EFS|First-in-Human|Feasibility|Expl
 PATH_SPEED = {"nonmed": 90, "510k": 75, "de_novo": 60, "hde_pma": 45, "pma_class_iii": 30, "combo_cdrh_cber": 15}
 PATH_PLAIN = {
     "nonmed": "no medical claim, so no FDA device review",
-    "510k": "FDA 510(k): show it matches a device already cleared",
+    "510k": "FDA 510(k): show it matches a device already on the market",
     "de_novo": "FDA De Novo: new low-to-moderate risk device",
     "hde_pma": "Humanitarian path for rare conditions",
     "pma_class_iii": "FDA PMA: the full high-risk implant review",
@@ -300,12 +305,12 @@ def outlook(s: dict, stage: str, kind: str) -> List[Tuple[str, str, str]]:
         plans = {
             "510k": [
                 ("Bench and usability tests", "Finish lab and human-factors testing, then hold an FDA pre-submission meeting."),
-                ("510(k) filing and decision", "File against a cleared device that does the same job; FDA review typically takes months, not years."),
+                ("Planned 510(k) filing", "If the tests hold, file against a device already on the market that does the same job; FDA review typically takes months, not years."),
                 ("First hospital sales", "Sell into hospitals under billing codes that already exist."),
             ],
             "de_novo": [
                 ("Small feasibility study", "Run a short study in a few dozen people to show the device is safe and does what it claims."),
-                ("De Novo request", "Ask FDA to create a new device category, since no cleared device does the same job."),
+                ("Planned De Novo request", "If the study holds, ask FDA to create a new device category, since no device on the market does the same job."),
                 ("First payer decisions", "Start with cash-pay and research sites while insurers decide on coverage."),
             ],
             "hde_pma": [

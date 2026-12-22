@@ -13,6 +13,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+try:  # imported as scripts.export_diligence_memo (gateway, build_static_atlas_site) or run directly
+    from scripts import honest_labels as H
+except ImportError:  # pragma: no cover - direct "python scripts/export_diligence_memo.py" run
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import honest_labels as H  # type: ignore
+
 FACTORY_ROOT = Path(__file__).resolve().parents[1]
 ATLAS_DIR = FACTORY_ROOT / "atlas_data"
 
@@ -51,19 +57,24 @@ def render_memo_markdown(startup_id: str) -> Optional[str]:
     reg = d.get("regulatory_summary", {})
     cap = d.get("capital_summary", {})
 
+    ours = H.is_ours(s)
     lines = [
         f"# 6-Layer BCI Diligence Memo: {s['name']}",
         f"- **Cohort:** {'Our 15 (NeuroForge OS)' if s['cohort'] == 'ours' else 'Real-World BCI Peer'}",
         f"- **Modality:** {s['modality_label']} (`{s['modality']}`)",
-        f"- **Regulatory Path:** {s.get('regulatory_pathway', '')}",
-        f"- **Stage Summary:** {s.get('stage_summary', '')}",
+        f"- **{H.LBL_ROUTE if ours else 'Regulatory Path'}:** {H.route_text(s)}",
+        f"- **{H.LBL_STAGE if ours else 'Stage Summary'}:** {s.get('stage_summary', '')}",
+    ]
+    if ours:
+        lines.append(f"- **{H.PRODUCT_PAGE_TEXT}:** ../startups/{s['id']}.html")
+    lines += [
         "",
         "## 1. Plain-English Business Playbook",
         f"- **Problem Solved:** {pb.get('problem_solved', '')}",
         f"- **Why It Is Hard:** {pb.get('why_hard', '')}",
         f"- **Unique Value:** {pb.get('unique_value', '')}",
-        f"- **Target Buyer:** {pb.get('target_buyer', '')} — {pb.get('why_care_and_buyer', '')}",
-        f"- **Monetization:** {pb.get('monetization', '')}",
+        f"- **Target Buyer:** {pb.get('target_buyer', '')} — {H.LBL_BENEFIT + ': ' if ours else ''}{pb.get('why_care_and_buyer', '')}",
+        f"- **{H.LBL_MONEY if ours else 'Monetization'}:** {pb.get('monetization', '')}",
         f"- **Distribution Channels:** {', '.join(pb.get('distribution_channels', []))}",
         "",
         "## 2. Patent Exposure & Design-Around Alert",
@@ -85,13 +96,13 @@ def render_memo_markdown(startup_id: str) -> Optional[str]:
         lines.append("- No direct NCT trial linked yet for this modality.")
     lines += [
         "",
-        "## 5. FDA Pathway, CMS Billing & Hospital ROI",
-        f"- **Nearest Precedent:** {reg.get('nearest_fda_precedent', '')}",
-        f"- **Target Billing Codes:** {', '.join(reg.get('target_billing_codes', [])) or 'N/A (see peer filings)'}",
-        f"- **Hospital ROI Driver:** {reg.get('hospital_roi_driver_plain', '')}",
+        "## 5. " + ("Planned FDA Route, Billing Codes & Intended Hospital Benefit" if ours else "FDA Pathway, CMS Billing & Hospital ROI"),
+        f"- **{H.LBL_PRECEDENT if ours else 'Nearest Precedent'}:** {reg.get('nearest_fda_precedent', '')}",
+        f"- **{'Billing Codes It Plans to Use' if ours else 'Target Billing Codes'}:** {', '.join(reg.get('target_billing_codes', [])) or 'N/A (see peer filings)'}",
+        f"- **{H.LBL_BENEFIT if ours else 'Hospital ROI Driver'}:** {reg.get('hospital_roi_driver_plain', '')}",
         "",
         "## 6. Capital Efficiency & Strategic Acquirers",
-        f"- **Capital Note:** {cap.get('capital_note_plain', '')}",
+        f"- **{H.LBL_CAP_NOTE if ours else 'Capital Note'}:** {cap.get('capital_note_plain', '')}",
         "",
         "---",
         f"**Truth-in-Evidence Notice:** {payload['truth_in_evidence_notice']}",
@@ -112,6 +123,16 @@ def render_memo_html(startup_id: str) -> Optional[str]:
     ct = d.get("clinical_trials_summary", {})
     reg = d.get("regulatory_summary", {})
     cap = d.get("capital_summary", {})
+    ours = H.is_ours(s)
+    product_link_html = (
+        f'\n      <p style="margin:8px 0 0;"><a href="../startups/{e(s["id"])}.html" style="color:var(--peach);font-weight:700;">{e(H.PRODUCT_PAGE_TEXT)}</a></p>'
+        if ours else ""
+    )
+    trials_heading = "4. Other Companies&#x27; Clinical Trials (Benchmarks)" if ours else "4. Benchmark Clinical Trials"
+    route_html = (
+        f'\n        <p><strong>{e(H.LBL_ROUTE)}:</strong> {e(H.route_text(s, reg.get("fda_pathway_name") or s.get("regulatory_pathway", "")))}</p>'
+        if ours else ""
+    )
 
     trials_html = "".join(
         f'<li><a href="{e(t["clinicaltrials_url"])}" target="_blank" rel="noopener noreferrer">'
@@ -124,10 +145,10 @@ def render_memo_html(startup_id: str) -> Optional[str]:
         f'<span class="memo-badge">{e(c)}</span>' for c in reg.get("target_billing_codes", [])
     ) or '<span class="memo-badge">Observed peer commercial track</span>'
 
+    # Our ideas: the development budget is shown only as a labelled example; no sales or yearly-income figure is shown.
     cap_metrics = (
-        f'<p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> ${e(str(cap.get("seed_to_first_revenue_usd_m")))}M '
-        f'&middot; <strong>Clinical Risk:</strong> {e(str(cap.get("clinical_risk_0_to_100")))}/100 '
-        f'&middot; <strong>Est. 5-Yr ARR Target:</strong> ${e(str(cap.get("peak_5yr_arr_illustrative_usd_m")))}M</p>'
+        f'<p><strong>{e(H.LBL_BUDGET)}:</strong> about ${e(str(cap.get("seed_to_first_revenue_usd_m")))}M '
+        f'&middot; <strong>Clinical Risk:</strong> {e(str(cap.get("clinical_risk_0_to_100")))}/100</p>'
         if cap.get("seed_to_first_revenue_usd_m") is not None
         else f'<p><strong>Market Status:</strong> {e(str(cap.get("market_status", "")))} &middot; <strong>Headline Capital:</strong> {e(str(cap.get("headline_capital", "")))}</p>'
     )
@@ -180,10 +201,10 @@ def render_memo_html(startup_id: str) -> Optional[str]:
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">{'OUR 15 · NEUROFORGE' if s['cohort'] == 'ours' else 'REAL-WORLD PEER'}</span>
         <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">{e(s['modality_label'])}</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">{e(s.get('regulatory_pathway', ''))}</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">{e(H.route_label(s))}</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">{e(s['name'])} &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--on-espresso-muted);">{e(s.get('stage_summary', ''))}</p>
+      <p style="margin:0;color:var(--on-espresso-muted);">{(f'<strong>{e(H.LBL_STAGE)}:</strong> ' if ours else '') + e(s.get('stage_summary', ''))}</p>{product_link_html}
       <div class="sd-kf-grid" style="margin-bottom:0;">
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{e(str(pat.get('max_crowdedness_0_to_100')))}/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">{e(str(pat.get('max_white_space_0_to_100')))}/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
@@ -197,8 +218,8 @@ def render_memo_html(startup_id: str) -> Optional[str]:
         <div><strong>Problem Solved:</strong><p>{e(pb.get('problem_solved', ''))}</p></div>
         <div><strong>Why It Is Hard:</strong><p>{e(pb.get('why_hard', ''))}</p></div>
         <div><strong>Unique Value:</strong><p>{e(pb.get('unique_value', ''))}</p></div>
-        <div><strong>Target Buyer &amp; Impact:</strong><p>{e(pb.get('target_buyer', ''))} &mdash; {e(pb.get('why_care_and_buyer', ''))}</p></div>
-        <div><strong>Monetization:</strong><p>{e(pb.get('monetization', ''))}</p></div>
+        <div><strong>{'Target Buyer &amp; Intended Value' if ours else 'Target Buyer &amp; Impact'}:</strong><p>{e(pb.get('target_buyer', ''))} &mdash; {(e(H.LBL_BENEFIT) + ': ') if ours else ''}{e(pb.get('why_care_and_buyer', ''))}</p></div>
+        <div><strong>{e(H.LBL_MONEY) if ours else 'Monetization'}:</strong><p>{e(pb.get('monetization', ''))}</p></div>
         <div><strong>Distribution:</strong><ul>{''.join(f'<li>{e(c)}</li>' for c in pb.get('distribution_channels', []))}</ul></div>
       </div>
     </section>
@@ -218,21 +239,21 @@ def render_memo_html(startup_id: str) -> Optional[str]:
 
     <section class="memo-grid">
       <div class="memo-card">
-        <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
+        <h2 class="memo-h2">{trials_heading}</h2>
         <ul>{trials_html}</ul>
       </div>
       <div class="memo-card">
-        <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
-        <p><strong>Precedent:</strong> {e(str(reg.get('nearest_fda_precedent', '')))}</p>
-        <p>{codes_html}</p>
-        <p>{e(str(reg.get('hospital_roi_driver_plain', '')))}</p>
+        <h2 class="memo-h2">{'5. Planned FDA Route &amp; Billing Codes' if ours else '5. FDA Pathway &amp; CMS Billing'}</h2>{route_html}
+        <p><strong>{e(H.LBL_PRECEDENT) if ours else 'Precedent'}:</strong> {e(str(reg.get('nearest_fda_precedent', '')))}</p>
+        <p>{(e('Billing codes it plans to use') + ': ') if ours else ''}{codes_html}</p>
+        <p>{(f'<strong>{e(H.LBL_BENEFIT)}:</strong> ') if ours else ''}{e(str(reg.get('hospital_roi_driver_plain', '')))}</p>
       </div>
     </section>
 
     <section class="memo-card">
       <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
       {cap_metrics}
-      <p>{e(str(cap.get('capital_note_plain', '')))}</p>
+      <p>{(f'<strong>{e(H.LBL_CAP_NOTE)}:</strong> ') if ours else ''}{e(str(cap.get('capital_note_plain', '')))}</p>
     </section>
 
     <div class="memo-notice">

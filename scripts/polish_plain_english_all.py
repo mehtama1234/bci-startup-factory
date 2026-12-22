@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import sys
 from typing import List, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -56,7 +57,7 @@ REPLACEMENTS: List[Tuple[str, str]] = [
     (r"\bQALY\b", "5-year patient health-value"),
     (r"\bICER\b", "health-value"),
     # Physics, biology, silicon & AI terms
-    (r"\bISO 14708-3\b", "international implant heat-safety law (max +2 °C)"),
+    (r"\bISO 14708-3\b", "international implant heat-safety standard (max +2 °C)"),
     (r"\bShannon k <= 1\.5\b", "safe electric-charge tissue limits"),
     (r"\bShannon k ≤ 1\.5\b", "safe electric-charge tissue limits"),
     (r"\bShannon safety limits\b", "safe electric-charge tissue limits"),
@@ -146,7 +147,16 @@ def scrub_markdown(raw: str) -> str:
     return "".join(parts)
 
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import page_scope  # noqa: E402
+
+
 def main() -> int:
+    only = page_scope.only_arg(sys.argv[1:])
+    if only is not None:
+        html_targets = page_scope.scoped_pages(only)
+        md_targets: List[pathlib.Path] = []
+        return _scrub(html_targets, md_targets)
     html_targets = (
         sorted((ROOT / "docs" / "decks").glob("*.html"))
         + sorted((ROOT / "docs" / "memos").glob("*.html"))
@@ -165,6 +175,10 @@ def main() -> int:
         and ".pytest_cache" not in p.parts
     )
 
+    return _scrub(html_targets, md_targets)
+
+
+def _scrub(html_targets, md_targets) -> int:
     changed_html = 0
     for p in html_targets:
         old = p.read_text(encoding="utf-8", errors="ignore")

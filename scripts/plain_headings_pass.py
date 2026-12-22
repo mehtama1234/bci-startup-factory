@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -299,9 +300,15 @@ def rewrite_js(txt: str, counter: list) -> str:
     return txt
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page_scope  # noqa: E402
+
+
 def main() -> int:
     changed, heads, dbl = [], [0], 0
-    for p in DOCS.rglob("*.html"):
+    only = page_scope.only_arg(sys.argv[1:])
+    pages = DOCS.rglob("*.html") if only is None else page_scope.scoped_pages(only)
+    for p in pages:
         t0 = p.read_text(encoding="utf-8")
         t = t0
         for old, new in DOUBLED:

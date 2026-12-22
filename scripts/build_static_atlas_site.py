@@ -33,15 +33,18 @@ ATLAS_FILES = (
 )
 
 
-def build_static_site() -> int:
+def build_static_site(memos_only: bool = False) -> int:
+    """memos_only=True re-renders the 38 memo pages only: no data sync, no memos/index.html, no manifest write
+    (scripts/enhance_startup_pages.py re-hashes the memos into atlas_manifest.json at the end of the chain)."""
     src_dir = FACTORY_ROOT / "atlas_data"
     dst_data = FACTORY_ROOT / "docs" / "atlas_data"
     dst_memos = FACTORY_ROOT / "docs" / "memos"
     dst_data.mkdir(parents=True, exist_ok=True)
     dst_memos.mkdir(parents=True, exist_ok=True)
 
-    for fname in ATLAS_FILES:
-        shutil.copyfile(src_dir / fname, dst_data / fname)
+    if not memos_only:
+        for fname in ATLAS_FILES:
+            shutil.copyfile(src_dir / fname, dst_data / fname)
 
     startups = json.loads((src_dir / "startups.json").read_text(encoding="utf-8"))["startups"]
     links_ours, links_peers = [], []
@@ -61,6 +64,10 @@ def build_static_site() -> int:
             links_ours.append(item)
         else:
             links_peers.append(item)
+
+    if memos_only:
+        print(f"[OK] Re-rendered {len(startups)} static memos in docs/memos/ (memos only)")
+        return 0
 
     index_html = f"""<!doctype html>
 <html lang="en" data-theme="research-light">
@@ -156,4 +163,4 @@ def build_static_site() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(build_static_site())
+    raise SystemExit(build_static_site(memos_only="--memos-only" in sys.argv[1:]))

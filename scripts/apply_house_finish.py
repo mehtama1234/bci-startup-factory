@@ -7,15 +7,22 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 MARK = re.compile(r'\s*<link rel="stylesheet" href="[./]*sd-kit/house-finish\.css" data-hf />')
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page_scope  # noqa: E402
+
+
 def main() -> int:
     n = gw = 0
-    for p in sorted(DOCS.rglob("*.html")):
+    only = page_scope.only_arg(sys.argv[1:])
+    pages = sorted(DOCS.rglob("*.html")) if only is None else page_scope.scoped_pages(only)
+    for p in pages:
         rel = p.relative_to(DOCS)
         if rel.name.startswith("_") or "</head>" not in (t0 := p.read_text(encoding="utf-8")):
             continue

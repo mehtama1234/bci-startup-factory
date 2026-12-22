@@ -14,7 +14,7 @@ its slide show (`docs/decks/optineuro-icu.html`). Anything else is marked "not k
 
 ## 1. What it is, in one line
 
-A soft cap that shines safe, timed pulses of light through the head. The aim is to let an intensive care team watch
+A soft cap that shines timed pulses of weak light through the head. The aim is to let an intensive care team watch
 brain blood oxygen at the bedside, without surgery.
 
 The method is time-domain functional near-infrared spectroscopy (TD-fNIRS). In plain words: it times each pulse of
@@ -179,7 +179,7 @@ this as the main barrier to getting paid.
 - A real company, Ceribell, makes a quick intensive care brainwave (EEG) system. It is allowed for sale by the US
   regulator (FDA) through several 510(k) clearances. **Public record.**
 - Ceribell's multi-centre intensive care study, NCT03534258 on the public US list of tests in people, is marked
-  completed. It is not our study. **Public record.**
+  completed. It tests a brainwave device, not a light cap, and is not our study. **Public record.**
 - Our data links three research items, one paper and two conference sessions, and all are lab work only. **Public
   record.**
 - One 2019 lab paper on imaging deep inside the body with sound could one day compete. **Public record.**
