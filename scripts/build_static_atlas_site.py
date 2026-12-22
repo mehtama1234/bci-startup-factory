@@ -126,8 +126,8 @@ def build_static_site() -> int:
     # Compute deterministic SHA-256 provenance manifest across all 8 canonical JSONs + 38 static memos
     atlas_hashes = {}
     for fname in ATLAS_FILES:
-        src_sha = hashlib.sha256((src_dir / fname).read_bytes()).hexdigest()
-        dst_sha = hashlib.sha256((dst_data / fname).read_bytes()).hexdigest()
+        src_sha = hashlib.sha256((src_dir / fname).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        dst_sha = hashlib.sha256((dst_data / fname).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         assert src_sha == dst_sha, f"Static parity mismatch on {fname}"
         atlas_hashes[fname] = src_sha
 
