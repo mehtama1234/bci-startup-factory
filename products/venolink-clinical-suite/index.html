@@ -3,32 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VenoLink Clinical Suite — Endovascular Stent-16 Portal</title>
+  <title>VenoLink Clinical Suite (prototype) — vein fit check for a planned brain-signal stent</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
       --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
       --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --input: #ffffff;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
@@ -36,271 +18,701 @@
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
       --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
       --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --input: #3b2f28;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 60; }
+    .skip:focus { left: 8px; top: 8px; }
+
+    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 16px; flex-wrap: wrap; }
+    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); margin-left: 6px; font-size: 14px; }
+    .sd-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #eadfcf; text-decoration: none; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; }
+    .sd-nav a:hover { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
+    .sd-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--peach); border: 1px solid #7a6656; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+    .eyebrow { font-family: system-ui, sans-serif; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.15; margin: 6px 0 10px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 23px; margin: 0 0 10px; line-height: 1.25; }
+    h3 { font-size: 18px; margin: 16px 0 8px; }
+    .lead { font-size: 19px; max-width: 760px; margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .proto { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; margin: 14px 0 22px; font-size: 15px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; margin-right: 8px; vertical-align: middle; }
+    .steps-list { margin: 0 0 6px; padding-left: 22px; }
+    .steps-list li { margin-bottom: 4px; }
+    dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 0; font-size: 15px; }
+    dl.terms dt { font-weight: 700; }
+    dl.terms dd { margin: 0; }
+    @media (max-width: 560px) { dl.terms { grid-template-columns: 1fr; } dl.terms dd { margin-bottom: 8px; } }
+
+    fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px 12px; margin: 0 0 14px; }
+    legend { font-weight: 700; padding: 0 6px; }
+    .choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; cursor: pointer; }
+    .choice input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--ink); flex-shrink: 0; }
+    label.field { display: block; font-weight: 700; margin: 12px 0 4px; }
+    .hint { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; font-weight: 400; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, input[type="file"] {
+      width: 100%; max-width: 100%; min-height: 44px; padding: 9px 11px; border: 1.5px solid var(--control-border); border-radius: 5px; background: var(--input); color: var(--ink); font-size: 16px; font-family: system-ui, sans-serif;
+    }
+    textarea { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 14px; min-height: 130px; resize: vertical; white-space: pre; overflow-x: auto; }
+    [aria-invalid="true"] { border-color: var(--hold) !important; border-width: 2px !important; }
+    .err { color: var(--hold); font-weight: 700; font-size: 15px; margin: 6px 0 0; }
+    .err:empty { display: none; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 5px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .sd-btn:hover { background: var(--sand); }
+    .sd-btn[disabled] { opacity: .55; cursor: not-allowed; }
     .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    .sd-btn-primary:hover { background: var(--rust-dark); }
+    [data-theme="research-dark"] .sd-btn-primary { color: #2b2622; }
+
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-family: system-ui, sans-serif; font-size: 14px; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; background: var(--sand); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+
+    .status { font-family: system-ui, sans-serif; font-size: 15px; padding: 10px 14px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--sand); margin-top: 12px; }
+    .status:empty { display: none; }
+    .status.is-error { border: 2px solid var(--hold); background: var(--hold-wash); color: var(--hold); font-weight: 700; }
+    .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; background: var(--paper); margin-bottom: 14px; }
+    .verdict.is-hold { border: 3px double var(--hold); background: var(--hold-wash); }
+    .verdict h3 { margin: 0 0 6px; font-size: 20px; }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
+    .tag.hold { border: 2px solid var(--hold); color: var(--hold); background: var(--hold-wash); }
+    .tag.fixed { border-style: dashed; color: var(--muted); border-color: var(--control-border); font-weight: 600; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+    pre { background: #231f1c; color: #f3ede2; padding: 14px; border-radius: 6px; overflow: auto; font-size: 14px; max-height: 360px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
+    .plan h3 { margin-top: 0; }
+    .notice { border-left: 4px solid var(--ink); padding: 12px 16px; background: var(--sand); font-size: 15px; border-radius: 0 6px 6px 0; }
+    .why { display: block; font-size: 14px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .warn { border-left: 4px solid var(--ink); background: var(--sand); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 15px; margin: 12px 0 0; }
+    .preview caption { text-align: left; font-weight: 700; padding: 0 0 6px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 700px) { .sd-bar { position: static; } }
+    @media (max-width: 560px) {
+      h1 { font-size: 28px; }
+      .lead { font-size: 17px; }
+      .wrap { padding: 18px 14px 48px; }
+      .card { padding: 14px; }
+      .sd-btn { width: 100%; }
+    }
     @media print {
       .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      html, body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+      .card { break-inside: avoid; }
     }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Venolink Clinical Suite <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #4</div>
-    <h1 data-plain="VenoLink Clinical Suite" data-tech="VenoLink Clinical Suite · Verified Engineering Desk">VenoLink Clinical Suite</h1>
-    <p class="lead">Upload a real Superior Sagittal Sinus venogram / CT vessel-sizing <code>.csv</code> to verify Stent-16 lumen envelope, stenosis, tortuosity, 10-year fatigue, and 3.0T MRI RF safety — then export a branded PDF 1.4 Pre-IDE report or SHA-256 signed ZIP pack.</p>
-
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="nir@hospitalcoe.org" placeholder="clinician@hospital.org" />
-      <input id="pwd" type="password" value="VenoLink!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Venogram Vessel-Sizing CSV</h3>
-        <input id="vesselFile" type="file" accept=".csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Verify Venogram CSV</button>
-        <button class="btn" onclick="uploadSampleVessels()">Load Sample SSS Venogram CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/venolink/export.pdf', 'venolink_pre_ide_report.pdf')">Download PDF 1.4 Pre-IDE Report</button>
-          <button class="btn" onclick="downloadFile('/api/venolink/export.zip', 'venolink_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Center-of-Excellence · $2,500 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">25 seats · Unlimited venogram sizing uploads, patient digital twins &amp; signed Pre-IDE dossiers.</p>
-        <button class="btn btn-primary" onclick="checkout('venolink_pilot')">Hospital Pilot ($0/mo)</button>
-        <button class="btn" onclick="checkout('venolink_coe')">CoE License ($2,500/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Endovascular Sizing &amp; Pre-IDE Output</h3>
-      <pre id="out">Authenticating clinical portal...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> VenoLink Clinical Suite runs deterministic <em>in-silico</em> venogram sizing, 10-year fatigue, and 3T MRI RF checks; neurointerventional radiology review, IRB approval, and FDA IDE clearance remain required.</div>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="sd-bar no-print">
+  <a class="sd-brand" href="#top">VenoLink Clinical Suite <em>prototype</em></a>
+  <nav class="sd-nav" aria-label="On this page">
+    <a href="#try">Try it</a>
+    <a href="#results">Results</a>
+    <a href="#downloads">Downloads</a>
+    <a href="#plans">Plans</a>
+    <a href="#limits">What it cannot tell you</a>
+  </nav>
+  <div class="sd-tools">
+    <button type="button" class="sd-chip" data-sd-jargon aria-pressed="false">Show technical terms</button>
+    <button type="button" class="sd-chip" data-sd-theme-toggle>Dark mode</button>
+    <button type="button" class="sd-chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"veno_live", actor:"nir@hospitalcoe.org", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleVessels();
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow" id="top">NeuroForge studio idea · prototype · not for patient care</p>
+  <h1 data-plain="VenoLink Clinical Suite" data-tech="VenoLink Clinical Suite · Stent-16 vessel sizing">VenoLink Clinical Suite</h1>
+  <p class="lead">Checks whether a brain vein is the right size and shape for a planned brain-signal stent. It is for device engineers and clinical researchers. This is an untested prototype.</p>
+  <p><strong>Not for patients or families:</strong> this does not tell you whether a person should get a stent. Ask the care team.</p>
+
+  <div class="proto" role="note">
+    <strong>What this is.</strong> The planned device, called Stent-16, is a mesh tube placed inside a large vein on top of the brain. It would carry 16 sensors that pick up brain signals. It is not built or tested yet. This tool runs simple screen checks on your numbers. It does not diagnose anyone, and nothing here is FDA cleared or approved.
+  </div>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How it works, in three steps</h2>
+    <ol class="steps-list">
+      <li><strong>Pick your vein data.</strong> An example case is already filled in, so you can skip straight to step 2.</li>
+      <li><strong>Run the check.</strong> It takes a second or two.</li>
+      <li><strong>Read the result</strong> and, if you want, download a PDF report or a ZIP pack.</li>
+    </ol>
+    <details>
+      <summary>Words used on this page</summary>
+      <dl class="terms">
+        <dt>Venogram</dt><dd>An X-ray or CT scan that shows the veins, usually with a dye.</dd>
+        <dt>SSS</dt><dd>Superior sagittal sinus. The large vein that runs front to back along the top of the brain.</dd>
+        <dt>Lumen diameter</dt><dd>The inside width of the vein, in millimetres (mm).</dd>
+        <dt>Stenosis</dt><dd>How much the vein is narrowed, as a percent (%).</dd>
+        <dt>Tortuosity</dt><dd>How sharply the vein bends, in degrees (°).</dd>
+        <dt>CSV file</dt><dd>A plain table saved as text, with commas between columns. Any spreadsheet app can save one.</dd>
+        <dt>IDE</dt><dd>Investigational Device Exemption. The FDA permission needed before a device can be tested in people in the US.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section class="card" id="try" aria-labelledby="try-h">
+    <h2 id="try-h"><span class="step-num" aria-hidden="true">1</span>Pick your vein data</h2>
+    <form id="caseForm" novalidate>
+      <fieldset>
+        <legend>Where should the numbers come from?</legend>
+        <label class="choice"><input type="radio" name="source" value="example" checked /> <span><strong>Example case</strong> (4 vein segments, already filled in below)</span></label>
+        <label class="choice"><input type="radio" name="source" value="file" /> <span><strong>My own CSV file</strong> from a venogram or CT measurement</span></label>
+      </fieldset>
+
+      <div id="fileBox" hidden>
+        <label class="field" for="vesselFile">CSV file
+          <span class="hint">Pick a .csv file. Its contents will appear in the box below so you can check them.</span>
+        </label>
+        <input id="vesselFile" type="file" accept=".csv,text/csv" aria-describedby="fileErr" />
+        <p class="err" id="fileErr" role="alert"></p>
+      </div>
+
+      <label class="field" for="caseName">Case label
+        <span class="hint">A short made-up label, such as Example-case-1. Do not include names, dates of birth or diagnoses. Optional.</span>
+      </label>
+      <input id="caseName" type="text" maxlength="60" value="Example-case-1" autocomplete="off" aria-describedby="caseErr" />
+      <p class="err" id="caseErr" role="alert"></p>
+
+      <div class="table-wrap" id="previewBox" aria-live="polite"></div>
+
+      <details id="csvEdit">
+        <summary>Advanced: edit the numbers as text</summary>
+        <label class="field" for="csvText">Vein measurements as text (CSV)
+          <span class="hint">One line per vein segment, with commas between the numbers. The table above updates as you type.</span>
+        </label>
+        <textarea id="csvText" spellcheck="false" aria-describedby="csvErr"></textarea>
+        <details id="csvHelp">
+          <summary>What columns the file needs</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Column name</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Planned stent limit</th></tr></thead>
+              <tbody>
+                <tr><td><code>segment_id</code></td><td>Your label for the segment</td><td>text</td><td>none</td></tr>
+                <tr><td><code>vessel_name</code></td><td>Which vein it is</td><td>text</td><td>none</td></tr>
+                <tr><td><code>lumen_diameter_mm</code></td><td>Inside width of the vein</td><td>mm</td><td>2.4 to 6.0</td></tr>
+                <tr><td><code>stenosis_pct</code></td><td>How much it is narrowed</td><td>%</td><td>35 or less</td></tr>
+                <tr><td><code>tortuosity_deg</code></td><td>How sharply it bends</td><td>degrees</td><td>65 or less</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted">The first two columns are optional. The last three are needed for every row. The first line must hold the column names.</p>
+          <button type="button" class="sd-btn" id="dlSample">Download the example CSV</button>
+        </details>
+      </details>
+      <p class="err" id="csvErr" role="alert"></p>
+
+      <h2 style="margin-top:22px;"><span class="step-num" aria-hidden="true">2</span>Run the check</h2>
+      <div class="row">
+        <button type="submit" class="sd-btn sd-btn-primary" id="runBtn">Check this case</button>
+        <button type="button" class="sd-btn" id="resetBtn">Put the example back</button>
+      </div>
+      <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="card" id="results" aria-labelledby="res-h" tabindex="-1">
+    <h2 id="res-h"><span class="step-num" aria-hidden="true">3</span>Your result</h2>
+    <div id="resultBody">
+      <p class="muted" id="resultEmpty">No result yet. Press <strong>Check this case</strong> above. The example case gives a result straight away.</p>
+    </div>
+  </section>
+
+  <section class="card" id="downloads" aria-labelledby="dl-h">
+    <h2 id="dl-h">Download the report</h2>
+    <p>These files cover your most recent check. They are draft study notes, not an FDA submission. Nothing in them is signed.</p>
+    <div class="row">
+      <button type="button" class="sd-btn" id="pdfBtn" disabled onclick="downloadFile('/api/venolink/export.pdf', 'venolink_prototype_screen_check.pdf')">Download PDF report</button>
+      <button type="button" class="sd-btn" id="zipBtn" disabled onclick="downloadFile('/api/venolink/export.zip', 'venolink_prototype_screen_check.zip')">Download ZIP pack</button>
+    </div>
+    <p class="hint" style="margin-top:8px;">The ZIP pack holds the PDF, the raw results, and a SHA-256 fingerprint. The fingerprint is a code that changes if any byte of the record changes. It is not a signature.</p>
+    <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The buttons turn on after that.</p>
+  </section>
+
+  <section class="card" aria-labelledby="adv-h">
+    <h2 id="adv-h">Optional: try other wear and heating numbers</h2>
+    <p>The vein check above uses fixed example numbers for stent wear and MRI heating. Here you can change those two numbers and see what the models say.</p>
+    <form id="modelForm" novalidate>
+      <label class="field" for="strain">Peak bending strain of the wires, in percent
+        <span class="hint">How much the wires stretch with each heartbeat. Example: 0.22. Allowed: 0.01 to 2.0. Above 0.325 the result is Hold (not OK).</span>
+      </label>
+      <input id="strain" type="number" inputmode="decimal" step="0.01" min="0.01" max="2" value="0.22" aria-describedby="strainErr" />
+      <p class="err" id="strainErr" role="alert"></p>
+
+      <label class="field" for="rfTemp">Heating at the stent tip in a 3 tesla MRI scanner, in °C
+        <span class="hint">How much warmer the tip gets during a scan. Example: 1.15. Allowed: 0 to 10. Above 2.0 the result is Hold (not OK).</span>
+      </label>
+      <input id="rfTemp" type="number" inputmode="decimal" step="0.05" min="0" max="10" value="1.15" aria-describedby="rfErr" />
+      <p class="err" id="rfErr" role="alert"></p>
+
+      <p class="warn" id="modelWarn"><strong>Before you run this:</strong> this run replaces your vein check as the record in the downloads, and it has no vein data. Download your vein check report first if you need it.</p>
+      <div class="row"><button type="submit" class="sd-btn" id="modelBtn" aria-describedby="modelWarn">Run wear and heating models</button></div>
+      <p class="status" id="modelStatus" role="status" aria-live="polite"></p>
+      <div id="modelResult"></div>
+    </form>
+  </section>
+
+  <section class="card no-print" aria-labelledby="acct-h">
+    <h2 id="acct-h">Account (optional)</h2>
+    <p id="auth-status" class="muted" role="status">You are using a private demo session for this browser. You do not need an account to try the check.</p>
+    <details>
+      <summary>Sign up or sign in</summary>
+      <form id="authForm" novalidate>
+        <label class="field" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@hospital.org" aria-describedby="emailErr" />
+        <p class="err" id="emailErr" role="alert"></p>
+        <label class="field" for="pwd">Password
+          <span class="hint">At least 8 characters.</span>
+        </label>
+        <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" />
+        <p class="err" id="pwdErr" role="alert"></p>
+        <div class="row">
+          <button type="button" class="sd-btn" onclick="registerUser()">Create account</button>
+          <button type="button" class="sd-btn" onclick="loginUser()">Sign in</button>
+        </div>
+        <p class="status" id="authMsg" role="status" aria-live="polite"></p>
+      </form>
+    </details>
+  </section>
+
+  <section class="card" id="plans" aria-labelledby="plans-h">
+    <h2 id="plans-h">Planned plans</h2>
+    <p>Prices are examples, not live. Payment is not built yet, so there is nothing to buy here.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Hospital pilot</h3>
+        <p><strong>$0 a month</strong> <span class="muted">(example price, not live)</span></p>
+        <p>Up to 10 people. Vein CSV checks, wear and MRI heating models, PDF report and ZIP pack. These parts work in this prototype.</p>
+      </div>
+      <div class="plan">
+        <h3>Center-of-excellence licence</h3>
+        <p><strong>$2,500 a month</strong> <span class="muted">(example price, not live)</span></p>
+        <p>Up to 25 people. Planned extras: several hospital sites, a patient model, and engineering support. These extras are not built yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Truth-in-Evidence Charter -->
+  <section class="card" id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What this prototype cannot tell you</h2>
+    <div class="notice">VenoLink Clinical Suite runs simple computer-only (<em>in-silico</em>) checks of vein size, 10-year wear and 3 tesla MRI heating. The results are not measured on any device or patient. A specialist radiologist must review real scans. Any human study would need ethics board (IRB) approval and an FDA IDE first. Nothing here is FDA cleared or approved.</div>
+  </section>
+</main>
+
+<script>
+  let tok = "";
+  let hasRun = false;
+  const $ = (id) => document.getElementById(id);
+  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+  const SAMPLE_CSV = [
+    "segment_id,vessel_name,lumen_diameter_mm,tortuosity_deg,stenosis_pct",
+    "SEG-1,SSS_Anterior_Motor,3.4,18.0,8.0",
+    "SEG-2,SSS_Mid_Motor,4.1,24.0,12.0",
+    "SEG-3,SSS_Posterior_Motor,4.6,22.0,6.0",
+    "SEG-4,Transverse_Sinus_Entry,5.2,35.0,10.0"
+  ].join("\n");
+  const LIMITS = { dMin: 2.4, dMax: 6.0, sten: 35, tort: 65 };
+  const DEFAULT_CASE = "Example-case-1";
+  const COL_WORDS = { lumen_diameter_mm: "inside width (lumen_diameter_mm)", stenosis_pct: "narrowing (stenosis_pct)", tortuosity_deg: "bend (tortuosity_deg)" };
+
+  const ERR_WORDS = {
+    unauthorized: "The demo session has ended. Reload the page to start a new one.",
+    provide_vessels_csv: "The measurements box is empty. Add some rows or use the example.",
+    no_venolink_runs_to_export: "There is no check to export yet. Run a check first.",
+    invalid_credentials: "That email and password do not match an account.",
+    email_already_registered: "An account with that email already exists. Try Sign in instead.",
+    invalid_json: "The page sent something the server could not read. Reload and try again."
+  };
+  const FALLBACK_ERR = "Something went wrong on our side. Try again, or press Put the example back.";
+  function plainVesselError(detail) {
+    let m;
+    if ((m = /^row_(\d+)_blank_(\w+)$/.exec(detail))) return "Row " + m[1] + " has a blank " + (COL_WORDS[m[2]] || m[2]) + ". Fill in every number.";
+    if ((m = /^row_(\d+)_not_a_number_(\w+)$/.exec(detail))) return "Row " + m[1] + ": the " + (COL_WORDS[m[2]] || m[2]) + " is not a plain number. Use numbers like 3.4, without quotes or units.";
+    if ((m = /^missing_column_(\w+)$/.exec(detail))) return "The first line is missing the column name " + m[1] + ". See \"What columns the file needs\".";
+    if (detail === "vessels_csv_has_no_rows") return "There are column names but no rows of numbers. Add at least one vein segment.";
+    return "The server could not read the measurements. Check that every number is a plain number, like 3.4.";
+  }
+  function plainError(code) {
+    if (!code) { console.warn("VenoLink: empty error code"); return FALLBACK_ERR; }
+    if (ERR_WORDS[code]) return ERR_WORDS[code];
+    const c = String(code);
+    if (c.startsWith("vessels_parse_failed")) return plainVesselError(c.replace(/^vessels_parse_failed:\s*/, "").trim());
+    if (/password/i.test(c)) return "That password is too weak. Use at least 8 characters.";
+    if (/email/i.test(c)) return "That email address does not look right.";
+    console.warn("VenoLink server error code:", c);
+    return FALLBACK_ERR;
+  }
+  function setStatus(el, text, isError) {
+    el.textContent = text || "";
+    el.classList.toggle("is-error", Boolean(isError));
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  async function readJson(r) { try { return await r.json(); } catch (_) { return { ok: false, error: "bad_response_" + r.status }; } }
+
+  /* Each browser gets its own demo space, so one visitor never downloads another visitor's case. */
+  function demoTenant() {
+    const fresh = () => "veno_demo_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+    try {
+      let id = localStorage.getItem("venolink_demo_tenant");
+      if (!id || !/^veno_demo_[0-9a-f]{16}$/.test(id)) { id = fresh(); localStorage.setItem("venolink_demo_tenant", id); }
+      return id;
+    } catch (_) { return fresh(); }
+  }
+  const DEMO_TENANT = demoTenant();
+  async function getDemoToken() {
+    const r = await fetch(BASE + "/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: DEMO_TENANT, actor: "demo@venolink.example", role: "founder" }) });
+    const d = await readJson(r);
+    if (!d.token) throw new Error(d.error || "no_token");
+    tok = d.token;
+  }
+
+  async function init() {
+    $("csvText").value = SAMPLE_CSV;
+    renderPreview();
+    setStatus($("runStatus"), "Connecting to the demo server…");
+    try {
+      await getDemoToken();
+      setStatus($("runStatus"), "Ready. The example case is filled in. Press Check this case.");
+    } catch (e) {
+      setStatus($("runStatus"), "Could not reach the demo server. Check your connection, then reload the page.", true);
     }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+  }
+
+  /* ---------- account ---------- */
+  function authFieldsOk() {
+    const email = $("email").value.trim(), pwd = $("pwd").value;
+    let ok = true;
+    const emailBad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    $("emailErr").textContent = emailBad ? "Enter an email address, like name@hospital.org." : "";
+    $("email").setAttribute("aria-invalid", emailBad ? "true" : "false");
+    const pwdBad = pwd.length < 8;
+    $("pwdErr").textContent = pwdBad ? "The password needs at least 8 characters." : "";
+    $("pwd").setAttribute("aria-invalid", pwdBad ? "true" : "false");
+    if (emailBad || pwdBad) ok = false;
+    return ok;
+  }
+  async function authCall(path, verb) {
+    if (!authFieldsOk()) { setStatus($("authMsg"), "Please fix the fields marked above.", true); return; }
+    setStatus($("authMsg"), verb + "…");
+    try {
+      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("email").value.trim(), password: $("pwd").value }) });
+      const d = await readJson(r);
+      if (d.token) {
+        tok = d.token;
+        $("auth-status").textContent = "Signed in as " + d.user.email + ". New checks are saved to this account.";
+        setStatus($("authMsg"), "Done. You are signed in as " + d.user.email + ".");
+        hasRun = false; toggleDownloads();
+      } else {
+        setStatus($("authMsg"), plainError(d.error), true);
+      }
+    } catch (e) {
+      setStatus($("authMsg"), "Could not reach the server. Check your connection and try again.", true);
     }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+  }
+  async function registerUser() { await authCall("/api/auth/register", "Creating your account"); }
+  async function loginUser() { await authCall("/api/auth/login", "Signing you in"); }
+
+  /* ---------- CSV checks in the browser ---------- */
+  function validateCsv(text) {
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length);
+    if (!lines.length) return "The measurements box is empty. Add rows, or press Put the example back.";
+    const head = lines[0].split(",").map((h) => h.trim().toLowerCase());
+    const di = head.indexOf("lumen_diameter_mm") >= 0 ? head.indexOf("lumen_diameter_mm") : head.indexOf("diameter_mm");
+    const si = head.indexOf("stenosis_pct"), ti = head.indexOf("tortuosity_deg");
+    const missing = [];
+    if (di < 0) missing.push("lumen_diameter_mm");
+    if (si < 0) missing.push("stenosis_pct");
+    if (ti < 0) missing.push("tortuosity_deg");
+    if (missing.length) return "The first line is missing these column names: " + missing.join(", ") + ". See \"What columns the file needs\".";
+    if (lines.length < 2) return "There are column names but no rows of numbers. Add at least one vein segment.";
+    const checks = [
+      [di, "inside width (lumen_diameter_mm)", 0.5, 20, "mm"],
+      [si, "narrowing (stenosis_pct)", 0, 100, "%"],
+      [ti, "bend (tortuosity_deg)", 0, 180, "degrees"]
+    ];
+    for (let i = 1; i < lines.length; i++) {
+      const cells = lines[i].split(",").map((c) => c.trim());
+      for (const [idx, name, lo, hi, unit] of checks) {
+        const raw = cells[idx];
+        if (raw === undefined || raw === "") return "Row " + (i + 1) + " has no " + name + ". Fill in every number.";
+        const v = Number(raw);
+        if (!Number.isFinite(v)) return "Row " + (i + 1) + ": the " + name + " value \"" + raw + "\" is not a number. Use plain numbers like 3.4.";
+        if (v < lo || v > hi) return "Row " + (i + 1) + ": the " + name + " of " + v + " " + unit + " is outside the possible range of " + lo + " to " + hi + ". Check the units.";
+      }
     }
-    async function uploadSelected() {
-      const f = document.getElementById("vesselFile").files[0];
-      if (!f) { alert("Select a .csv file first, or click Load Sample SSS Venogram CSV."); return; }
-      const txt = await f.text();
-      const r = await fetch("/api/venolink/upload-vessels", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, vessels_csv:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    return "";
+  }
+  function renderPreview() {
+    const box = $("previewBox");
+    const lines = $("csvText").value.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length);
+    if (lines.length < 2) { box.innerHTML = '<p class="muted">No rows to show yet. Pick a file, or press Put the example back.</p>'; return; }
+    const head = lines[0].split(",").map((h) => h.trim().toLowerCase());
+    const col = (n) => head.indexOf(n);
+    const di = col("lumen_diameter_mm") >= 0 ? col("lumen_diameter_mm") : col("diameter_mm");
+    const idx = [col("segment_id"), col("vessel_name"), di, col("stenosis_pct"), col("tortuosity_deg")];
+    const rows = lines.slice(1, 51).map((l) => { const c = l.split(",").map((x) => x.trim()); return idx.map((i) => (i >= 0 && c[i] !== undefined && c[i] !== "") ? c[i] : "blank"); });
+    let h = '<table class="preview"><caption>Your vein numbers' + (lines.length > 51 ? " (first 50 rows)" : "") + '</caption><thead><tr>';
+    h += '<th scope="col">Segment</th><th scope="col">Vein</th>';
+    h += '<th scope="col"><span data-plain="Width (mm)" data-tech="Lumen diameter (mm)">Width (mm)</span></th>';
+    h += '<th scope="col"><span data-plain="Narrowing (%)" data-tech="Stenosis (%)">Narrowing (%)</span></th>';
+    h += '<th scope="col"><span data-plain="Bend (°)" data-tech="Tortuosity (°)">Bend (°)</span></th></tr></thead><tbody>';
+    rows.forEach((r) => { h += "<tr>" + r.map((x) => "<td>" + esc(String(x).replace(/_/g, " ")) + "</td>").join("") + "</tr>"; });
+    h += "</tbody></table>";
+    box.innerHTML = h;
+    if (window.sdApplyJargon) window.sdApplyJargon();
+  }
+  function setFieldError(input, errEl, msg) {
+    errEl.textContent = msg;
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  /* ---------- run the vein check ---------- */
+  async function runCheck(ev) {
+    if (ev) ev.preventDefault();
+    const csv = $("csvText").value;
+    const csvMsg = validateCsv(csv);
+    setFieldError($("csvText"), $("csvErr"), csvMsg);
+    const name = $("caseName").value.trim();
+    const nameMsg = name && !/^[A-Za-z0-9 _.\-]+$/.test(name) ? "Use only letters, numbers, spaces, dashes, dots or underscores." : "";
+    setFieldError($("caseName"), $("caseErr"), nameMsg);
+    if (csvMsg || nameMsg) {
+      setStatus($("runStatus"), "Please fix the problem marked above, then press Check this case again.", true);
+      if (csvMsg) $("csvEdit").open = true;
+      (csvMsg ? $("csvText") : $("caseName")).focus();
+      return;
     }
-    async function uploadSampleVessels() {
-      const csv = [
-        "segment_id,vessel_name,lumen_diameter_mm,tortuosity_deg,stenosis_pct",
-        "SEG-1,SSS_Anterior_Motor,3.4,18.0,8.0",
-        "SEG-2,SSS_Mid_Motor,4.1,24.0,12.0",
-        "SEG-3,SSS_Posterior_Motor,4.6,22.0,6.0",
-        "SEG-4,Transverse_Sinus_Entry,5.2,35.0,10.0"
-      ].join("\n");
-      const r = await fetch("/api/venolink/upload-vessels", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"case_014_sss_venogram.csv", patient_case:"Case-014-ALS", vessels_csv:csv})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    if (!tok) {
+      try { await getDemoToken(); } catch (e) { setStatus($("runStatus"), "Could not reach the demo server. Check your connection, then reload the page.", true); return; }
     }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
+    const btn = $("runBtn");
+    btn.disabled = true; btn.textContent = "Checking…";
+    setStatus($("runStatus"), "Checking your case…");
+    const isFile = document.querySelector('input[name="source"]:checked').value === "file";
+    const f = $("vesselFile").files[0];
+    const filename = isFile && f ? f.name : "example_case_1.csv";
+    const payload = { filename: filename, vessels_csv: csv };
+    if (name) payload.patient_case = name;
+    try {
+      const r = await fetch(BASE + "/api/venolink/upload-vessels", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(payload) });
+      const d = await readJson(r);
+      if (!r.ok || !d.ok) {
+        setStatus($("runStatus"), plainError(d.error), true);
+      } else {
+        hasRun = true; toggleDownloads();
+        renderResult(d, name || filename.replace(/\.csv$/i, ""));
+        setStatus($("runStatus"), "Done. Your result is below.");
+        $("results").focus();
+      }
+    } catch (e) {
+      setStatus($("runStatus"), "Could not reach the server. Check your connection and try again.", true);
+    } finally {
+      btn.disabled = false; btn.textContent = "Check this case";
+    }
+  }
+
+  function plainModelReason(x) {
+    const t = String(x), code = t.split(":")[0].trim().toUpperCase();
+    const m = /\(([0-9.]+)/.exec(t), n = m ? String(Number(m[1])) : "";
+    if (code === "FATIGUE_SF_LOW") return "The wires may wear out before 10 years: safety margin " + n + " times, needs 2 or more.";
+    if (code === "ASTM_F2182_RF_HEATING_FAIL") return "The stent tip may get too warm in a 3 tesla MRI scan: " + n + " °C, limit 2.0 °C.";
+    console.warn("VenoLink unmapped model code:", t);
+    return "One built-in model check is outside its limit. The raw results are under Technical details.";
+  }
+  function J(plain, tech) { return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(tech) + '">' + esc(plain) + '</span>'; }
+  function tag(pass) { return pass ? '<span class="tag">&#10003; Within limit</span>' : '<span class="tag hold">Hold</span>'; }
+
+  function renderResult(d, caseLabel) {
+    const v = d.vessel_sizing || {}, fat = d.lead_fatigue_10yr || {}, mri = d.mri_3t_rf || {}, e2e = d.e2e_readiness || {};
+    const fm = fat.mechanics || {}, ml = mri.mri_labeling || {};
+    const ready = Boolean(d.clinical_ready);
+    const veinPass = Boolean(v.passed);
+    const reasons = [];
+    if (v.min_lumen_diameter_mm < LIMITS.dMin) reasons.push("The narrowest segment is " + v.min_lumen_diameter_mm + " mm wide. The planned stent needs at least " + LIMITS.dMin + " mm.");
+    if (v.max_lumen_diameter_mm > LIMITS.dMax) reasons.push("The widest segment is " + v.max_lumen_diameter_mm + " mm. The planned stent fits up to " + LIMITS.dMax + " mm.");
+    if (v.max_stenosis_pct > LIMITS.sten) reasons.push("One segment is " + v.max_stenosis_pct + "% narrowed. The limit is " + LIMITS.sten + "%.");
+    if (v.max_tortuosity_deg > LIMITS.tort) reasons.push("One segment bends " + v.max_tortuosity_deg + "°. The limit is " + LIMITS.tort + "°.");
+    (fat.violations || []).concat(mri.violations || []).forEach((x) => reasons.push(plainModelReason(x)));
+
+    let html = '<div class="verdict' + (ready ? "" : " is-hold") + '">';
+    if (ready) {
+      html += '<h3>&#10003; ' + J("Fits the planned stent limits on screen", "Within Stent-16 sizing envelope (in-silico screen)") + '</h3>';
+      html += '<p>For <strong>' + esc(caseLabel) + '</strong>, all ' + esc(v.segment_count) + ' vein segments fall inside the Stent-16 size and shape limits. The other screen checks also passed.</p>';
+      html += '<p><strong>What to do next:</strong> ask a specialist radiologist to confirm the measurements on the real scan. Then keep the PDF report with your study notes.</p>';
+    } else {
+      html += '<h3>' + J("Hold: does not fit the planned stent limits", "Hold: outside Stent-16 sizing envelope (in-silico screen)") + '</h3>';
+      if (reasons.length) {
+        html += '<p>For <strong>' + esc(caseLabel) + '</strong>, ' + (reasons.length === 1 ? "this check is" : "these checks are") + ' outside the limits:</p>';
+        html += '<ul>' + reasons.map((x) => "<li>" + esc(x) + "</li>").join("") + '</ul>';
+      } else {
+        html += '<p>For <strong>' + esc(caseLabel) + '</strong>, the server marked this case as Hold but did not say why. Look at the table below, then run the check again.</p>';
+      }
+      html += '<p><strong>What to do next:</strong> re-check the measurements on the scan. If they are right, this vein is likely not a candidate for the planned stent.</p>';
+    }
+    html += '</div>';
+
+    const why = (t) => '<span class="why">' + t + '</span>';
+    html += '<h3>Check by check</h3><div class="table-wrap"><table><thead><tr><th scope="col">' + J("Check", "Parameter") + '</th><th scope="col">' + J("Your value", "Measured") + '</th><th scope="col">' + J("Limit", "Screen envelope") + '</th><th scope="col">Result</th></tr></thead><tbody>';
+    html += '<tr><td>' + J("Narrowest inside width", "Min lumen diameter") + why("If the vein is narrower than " + LIMITS.dMin + " mm, the stent may not open fully.") + '</td><td>' + esc(v.min_lumen_diameter_mm) + ' mm</td><td>' + LIMITS.dMin + ' mm or more</td><td>' + tag(v.min_lumen_diameter_mm >= LIMITS.dMin) + '</td></tr>';
+    html += '<tr><td>' + J("Widest inside width", "Max lumen diameter") + why("If the vein is wider than " + LIMITS.dMax + " mm, the stent may not press on the wall and could move.") + '</td><td>' + esc(v.max_lumen_diameter_mm) + ' mm</td><td>' + LIMITS.dMax + ' mm or less</td><td>' + tag(v.max_lumen_diameter_mm <= LIMITS.dMax) + '</td></tr>';
+    html += '<tr><td>' + J("Most narrowing", "Max stenosis") + why("A vein narrowed by more than " + LIMITS.sten + "% may block blood flow around the stent.") + '</td><td>' + esc(v.max_stenosis_pct) + '%</td><td>' + LIMITS.sten + '% or less</td><td>' + tag(v.max_stenosis_pct <= LIMITS.sten) + '</td></tr>';
+    html += '<tr><td>' + J("Sharpest bend", "Max tortuosity") + why("A bend sharper than " + LIMITS.tort + "° makes the stent hard to place and may kink it.") + '</td><td>' + esc(v.max_tortuosity_deg) + '°</td><td>' + LIMITS.tort + '° or less</td><td>' + tag(v.max_tortuosity_deg <= LIMITS.tort) + '</td></tr>';
+    html += '</tbody></table></div>';
+
+    html += '<h3>Checks that use fixed example numbers</h3>';
+    html += '<p class="muted">These two do not come from your file. The prototype uses the same built-in numbers every time. Use the optional section below to try other wear and heating numbers.</p>';
+    html += '<div class="table-wrap"><table><thead><tr><th scope="col">' + J("Check", "Parameter") + '</th><th scope="col">What it means</th><th scope="col">Result</th></tr></thead><tbody>';
+    html += '<tr><td>' + J("10-year wear", "10-yr cyclic fatigue") + '</td><td>Wires bend ' + esc(fm.peak_cyclic_strain_pct) + '% per heartbeat. The model gives a safety margin of ' + esc(fm.fatigue_safety_factor) + ' times. It needs 2 or more.' + why("If the margin is low, the wires could break inside the vein over the years.") + '</td><td>' + tag(fat.passed) + ' <span class="tag fixed">example input</span></td></tr>';
+    html += '<tr><td>' + J("MRI heating (3 tesla)", "3T RF tip heating (ΔT)") + '</td><td>The stent tip warms by ' + esc(ml.rf_tip_delta_t_c) + ' °C in the model. The limit is 2.0 °C.' + why("Too much heat during a scan could harm the vein wall or brain tissue nearby.") + '</td><td>' + tag(mri.passed) + ' <span class="tag fixed">example input</span></td></tr>';
+    html += '</tbody></table></div>';
+    html += '<p class="hint" style="margin-top:8px;">A project planning list is not built yet. It is left out of this result.</p>';
+
+    html += '<details class="tech"><summary>Technical details</summary>';
+    html += '<p class="hint">Run fingerprint (SHA-256): <code>' + esc(d.receipt_sha256 || "not given") + '</code>. Keep it to show later that this record has not changed. It is not a signature.</p>';
+    html += '<details><summary>Show the raw server reply (for engineers)</summary><pre id="out">' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    html += '</details>';
+    $("resultBody").innerHTML = html;
+    if (window.sdApplyJargon) window.sdApplyJargon();
+  }
+
+  /* ---------- optional models ---------- */
+  function numField(input, errEl, lo, hi, label) {
+    const raw = input.value.trim();
+    let msg = "";
+    if (raw === "") msg = "Enter a number for " + label + ".";
+    else if (!Number.isFinite(Number(raw))) msg = "Use a plain number, like 0.22.";
+    else if (Number(raw) < lo || Number(raw) > hi) msg = "Use a number from " + lo + " to " + hi + ".";
+    setFieldError(input, errEl, msg);
+    return msg ? null : Number(raw);
+  }
+  async function runModels(ev) {
+    ev.preventDefault();
+    const s = numField($("strain"), $("strainErr"), 0.01, 2, "the bending strain");
+    const t = numField($("rfTemp"), $("rfErr"), 0, 10, "the tip heating");
+    if (s === null || t === null) { setStatus($("modelStatus"), "Please fix the number marked above.", true); return; }
+    if (!tok) { try { await getDemoToken(); } catch (e) { setStatus($("modelStatus"), "Could not reach the demo server. Reload the page.", true); return; } }
+    const btn = $("modelBtn"); btn.disabled = true;
+    setStatus($("modelStatus"), "Running the models…");
+    try {
+      const r = await fetch(BASE + "/api/venolink/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ peak_cyclic_strain_pct: s, rf_tip_delta_t_c: t }) });
+      const d = await readJson(r);
+      if (!r.ok || !d.ok) { setStatus($("modelStatus"), plainError(d.error), true); return; }
+      const fat = d.lead_fatigue_10yr || {}, mri = d.mri_3t_rf || {};
+      const sf = (fat.mechanics || {}).fatigue_safety_factor;
+      let h = '<div class="verdict' + (fat.passed && mri.passed ? "" : " is-hold") + '">';
+      h += '<p><strong>Wear:</strong> safety margin ' + esc(sf) + ' times (needs 2 or more). ' + (fat.passed ? "&#10003; Within limit." : "Hold. The wires may wear out before 10 years in this model.") + '</p>';
+      h += '<p><strong>MRI heating:</strong> ' + esc(t) + ' °C (limit 2.0 °C). ' + (mri.passed ? "&#10003; Within limit." : "Hold. The tip may get too warm during a 3 tesla scan in this model.") + '</p>';
+      h += '<p class="muted">Model only. Real bench tests would be needed. The downloads now cover this run, which has no vein data. Run the vein check again to download a report with vein data.</p></div>';
+      $("modelResult").innerHTML = h;
+      hasRun = true; toggleDownloads();
+      setStatus($("modelStatus"), "Done. The downloads now cover this model run.");
+    } catch (e) {
+      setStatus($("modelStatus"), "Could not reach the server. Check your connection and try again.", true);
+    } finally { btn.disabled = false; }
+  }
+
+  /* ---------- downloads ---------- */
+  function toggleDownloads() {
+    $("pdfBtn").disabled = !hasRun; $("zipBtn").disabled = !hasRun;
+    setStatus($("dlStatus"), hasRun ? "Ready. The files cover your most recent check." : "Run a check first. The buttons turn on after that.");
+  }
+  async function downloadFile(path, filename) {
+    const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+    setStatus($("dlStatus"), "Preparing your file…");
+    try {
+      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { "Authorization": "Bearer " + tok } });
+      if (!r.ok) { const d = await readJson(r); setStatus($("dlStatus"), plainError(d.error), true); return; }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus($("dlStatus"), "Done. Your browser is saving " + filename + ".");
+    } catch (e) {
+      setStatus($("dlStatus"), "Could not download the file. Check your connection and try again.", true);
     }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (venolink-clinical-suite)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
+  }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll('input[name="source"]').forEach((r) => r.addEventListener("change", () => {
+    const isFile = document.querySelector('input[name="source"]:checked').value === "file";
+    $("fileBox").hidden = !isFile;
+    if (!isFile) { $("csvText").value = SAMPLE_CSV; renderPreview(); $("caseName").value = DEFAULT_CASE; setFieldError($("csvText"), $("csvErr"), ""); }
+    else { setStatus($("runStatus"), "Pick your CSV file. Until you do, the example numbers stay in the box."); }
+  }));
+  $("vesselFile").addEventListener("change", async () => {
+    const f = $("vesselFile").files[0];
+    setFieldError($("vesselFile"), $("fileErr"), "");
+    if (!f) return;
+    if (!/\.csv$/i.test(f.name)) { setFieldError($("vesselFile"), $("fileErr"), "That file is not a .csv file. Save it from your spreadsheet as CSV and try again."); return; }
+    if (f.size > 1000000) { setFieldError($("vesselFile"), $("fileErr"), "That file is larger than 1 MB. A vein table should be much smaller."); return; }
+    $("csvText").value = await f.text();
+    renderPreview();
+    $("caseName").value = f.name.replace(/\.csv$/i, "").slice(0, 60);
+    const msg = validateCsv($("csvText").value);
+    setFieldError($("csvText"), $("csvErr"), msg);
+    if (msg) $("csvEdit").open = true;
+    setStatus($("runStatus"), msg ? "The file loaded, but it has a problem. See the note under the table." : "File loaded. Check the numbers, then press Check this case.", Boolean(msg));
+  });
+  $("csvText").addEventListener("input", renderPreview);
+  $("csvText").addEventListener("input", () => { if ($("csvText").getAttribute("aria-invalid") === "true") setFieldError($("csvText"), $("csvErr"), validateCsv($("csvText").value)); });
+  $("caseForm").addEventListener("submit", runCheck);
+  $("modelForm").addEventListener("submit", runModels);
+  $("resetBtn").addEventListener("click", () => {
+    document.querySelector('input[name="source"][value="example"]').checked = true;
+    $("fileBox").hidden = true; $("vesselFile").value = "";
+    $("csvText").value = SAMPLE_CSV; $("caseName").value = DEFAULT_CASE; renderPreview();
+    setFieldError($("csvText"), $("csvErr"), ""); setFieldError($("caseName"), $("caseErr"), "");
+    setStatus($("runStatus"), "The example case is back in the box.");
+  });
+  $("dlSample").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([SAMPLE_CSV + "\n"], { type: "text/csv" }));
+    const a = document.createElement("a"); a.href = url; a.download = "venolink_example_case.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  init();
+</script>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+  (function () {
+    var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
+    function getTheme() {
+      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
+      return "research-light";
+    }
+    function setTheme(t) {
+      var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Light mode" : "Dark mode"; });
+    }
+    function setJargon(isTech) {
+      techMode = Boolean(isTech);
+      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Show plain words" : "Show technical terms"; b.setAttribute("aria-pressed", techMode ? "true" : "false"); });
+      applyJargon();
+    }
+    function applyJargon() {
+      document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) { el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain"); });
+    }
+    window.sdApplyJargon = applyJargon;
+    setTheme(getTheme());
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "research-dark" ? "research-light" : "research-dark"); });
+    });
+    document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  })();
 </script>
 </body>
 </html>

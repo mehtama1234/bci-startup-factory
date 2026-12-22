@@ -3,304 +3,572 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroTrial Ops — Multi-Center BCI Enrollment &amp; FDA 522 SaaS</title>
+  <title>NeuroTrial Ops: check a brain-implant trial screening list (prototype)</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
+    [data-theme="research-dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; }
+    .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; }
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    .sd-bar { position: sticky; top: 0; z-index: 40; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 2px 16px; }
+    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Georgia, serif; font-size: 17px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); margin-left: 6px; font-size: 14px; }
+    .sd-nav { display: flex; flex-wrap: wrap; gap: 2px; }
+    .sd-nav a, .sd-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #efe5d6; background: transparent; border: 0; text-decoration: none; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .sd-nav a:hover, .sd-chip:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .sd-bar :focus-visible { outline-color: var(--peach); }
+
+    main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+    .eyebrow { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--muted); margin: 0; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 4px 0 8px; }
+    h2 { font-size: 23px; margin: 0 0 6px; }
+    h3 { font-size: 18px; margin: 0 0 6px; }
+    .lead { font-size: 18px; max-width: 720px; margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    section, main { scroll-margin-top: 64px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+    .warn { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 14px; margin: 0 0 18px; font-size: 15px; }
+    .steps { list-style: none; padding: 0; margin: 12px 0 0; counter-reset: s; }
+    .steps > li { counter-increment: s; position: relative; padding: 0 0 18px 44px; }
+    .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; }
+    .steps > li > h3 { line-height: 30px; }
+    label, .lbl { display: block; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; margin: 8px 0 4px; }
+    .hint { display: block; font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"] { width: 100%; max-width: 420px; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--control-border); border-radius: 6px; background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 16px; }
+    input[type="file"] { font-family: system-ui, sans-serif; font-size: 15px; min-height: 44px; max-width: 100%; }
+    input[aria-invalid="true"] { border: 2.5px solid var(--ink); }
+    .err { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--ink); margin: 4px 0 0; }
+    .err:empty { display: none; }
+    .err::before { content: "Fix: "; }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    .choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; }
+    .choice input { width: 22px; height: 22px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; margin: 4px 8px 4px 0; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; font-size: 16px; }
+    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
+    .btn[disabled] { opacity: .55; cursor: not-allowed; }
+    .status { font-family: system-ui, sans-serif; font-size: 15px; margin: 8px 0 0; min-height: 1.5em; }
+    code { font-family: ui-monospace, monospace; font-size: 14px; background: var(--sand); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+
+    .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; margin: 0 0 16px; background: var(--paper); }
+    .verdict.hold { border: 4px double var(--ink); background: var(--sand); }
+    .verdict p { margin: 4px 0 0; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .check { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 14px; }
+    .check.hold { border-top-style: double; border-top-width: 5px; background: var(--sand); }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 4px; margin-bottom: 6px; }
+    .check.hold .tag { border-style: dashed; }
+    .check p, .check ul { margin: 6px 0; font-size: 15px; }
+    .check ul { padding-left: 20px; }
+    table { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 14px; margin-top: 6px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; text-align: left; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; }
+    pre { background: #231f1c; color: #f3ede2; padding: 12px; border-radius: 6px; overflow: auto; font-size: 14px; max-height: 360px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 18px; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
+    .plan ul { padding-left: 20px; margin: 6px 0; font-size: 15px; }
+    .notice { border-left: 3px solid var(--ink); padding: 10px 14px; background: var(--sand); font-size: 15px; }
+    .check.example { border-top: 3px dotted var(--control-border); }
+    .tag-ex { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .subhead { font-size: 18px; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .site-foot { max-width: 980px; margin: 0 auto; padding: 0 18px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-family: system-ui, sans-serif; font-size: 15px; }
+    .site-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-weight: 600; }
+    .verdict ul { margin: 6px 0 0; padding-left: 20px; }
+    @media (max-width: 700px) { .sd-bar { position: static; } }
+    @media (max-width: 480px) { h1 { font-size: 27px; } .lead { font-size: 17px; } main { padding: 18px 14px 50px; } .steps > li { padding-left: 40px; } }
+    @media print { .sd-bar, .site-foot, .no-print { display: none !important; } html, body { background: #fff !important; color: #000 !important; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurotrial Ops <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #5</div>
-    <h1 data-plain="NeuroTrial Ops" data-tech="NeuroTrial Ops · Verified Engineering Desk">NeuroTrial Ops</h1>
-    <p class="lead">Upload a real multi-center screening cohort <code>.csv</code> to audit screen-fail rates, LPI enrollment forecasts, ClinicalTrials.gov PRS, and FDA Section 522 RWE compliance — then export a branded PDF 1.4 report or SHA-256 signed DSMB ZIP dossier.</p>
+<a class="skip" href="#run">Skip to the check</a>
+<header class="sd-bar no-print">
+  <a class="sd-brand" href="#top">NeuroTrial Ops <em>prototype</em></a>
+  <nav class="sd-nav" aria-label="On this page">
+    <a href="#run">Check</a><a href="#results">Results</a><a href="#plan">Plan</a><a href="#account">Account</a>
+  </nav>
+</header>
 
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="clinops@venolink.io" placeholder="clinops@sponsor.io" />
-      <input id="pwd" type="password" value="TrialOps!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
+<main id="top">
+  <p class="eyebrow">NeuroForge studio · prototype, not tested in a real trial</p>
+  <h1>NeuroTrial Ops</h1>
+  <p class="lead">For clinical operations teams running brain-implant trials: check a screening list, see a rough enrollment forecast, and download a summary report. This is an untested prototype.</p>
+  <p class="warn"><strong>Please use made-up data only.</strong> Do not upload real patient records. The demo workspace is shared with other visitors, so others could see your runs.</p>
 
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Multi-Center Screening Cohort CSV</h3>
-        <input id="cohortFile" type="file" accept=".csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Audit Uploaded Cohort CSV</button>
-        <button class="btn" onclick="uploadSampleCohort()">Load Sample 8-Site Cohort CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/trial/export.pdf', 'neurotrial_readiness_report.pdf')">Download PDF 1.4 Report</button>
-          <button class="btn" onclick="downloadFile('/api/trial/export.zip', 'neurotrial_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
+  <section class="card" id="run" aria-labelledby="run-h">
+    <h2 id="run-h">Run a check</h2>
+    <p class="muted">The example list is already picked. Press "Run the check" to get a result in a few seconds.</p>
+    <ol class="steps">
+      <li>
+        <h3>Name the trial</h3>
+        <label for="trialName">Trial name <span class="hint">Shown on the report. 2 to 80 characters. The example name is made up.</span></label>
+        <input id="trialName" type="text" value="Example Trial A (made-up)" maxlength="80" aria-describedby="trialName-err" />
+        <p class="err" id="trialName-err" aria-live="polite"></p>
+      </li>
+      <li>
+        <h3>Choose a screening list</h3>
+        <p class="muted" style="margin:0 0 4px;font-size:15px;">A screening list has one row per person checked for the trial, and says if they qualified.</p>
+        <fieldset>
+          <legend class="lbl">Which list?</legend>
+          <label class="choice"><input type="radio" name="src" value="sample" checked /> <span>Example list: 32 made-up people at 8 hospitals (sites). Most qualify.</span></label>
+          <label class="choice"><input type="radio" name="src" value="sample_bad" /> <span>Example list with problems: 32 made-up people, and half do not qualify. Shows what "Needs attention" looks like.</span></label>
+          <label class="choice"><input type="radio" name="src" value="file" /> <span>My own CSV file (a spreadsheet saved as comma-separated text)</span></label>
+        </fieldset>
+        <div id="fileBox" hidden>
+          <label for="cohortFile">CSV file <span class="hint">Up to 2 MB. Needs a header row. Columns used: <code>site_id</code>, <code>arm</code> (treatment group), <code>eligible</code> (yes or no). Other columns are ignored.</span></label>
+          <input id="cohortFile" type="file" accept=".csv,text/csv" aria-describedby="cohortFile-err" />
+          <p class="err" id="cohortFile-err" aria-live="polite"></p>
+          <p class="hint">If there is no <code>eligible</code> column, every row counts as eligible.</p>
         </div>
-      </div>
-      <div class="card">
-        <h3>Trial Ops Pro · $799 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">10 seats · Unlimited cohort CSV audits, CT.gov PRS packs &amp; signed PDF/ZIP DSMB dossiers.</p>
-        <button class="btn btn-primary" onclick="checkout('trialops_pro')">Trial Ops Pro ($799/mo)</button>
-        <button class="btn" onclick="checkout('trialops_enterprise')">Enterprise ($2,999/mo)</button>
-      </div>
-    </div>
+        <button type="button" class="btn" id="sampleDl">Download the chosen example as CSV</button>
+      </li>
+      <li>
+        <h3>Run the check</h3>
+        <button type="button" class="btn btn-primary" id="runBtn">Run the check</button>
+        <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+      </li>
+    </ol>
+  </section>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Clinical Trial Telemetry &amp; Account Output</h3>
-      <pre id="out">Authenticating clinical ops workspace...</pre>
+  <section class="card" id="results" aria-labelledby="res-h" tabindex="-1">
+    <h2 id="res-h">Results</h2>
+    <div id="resultBody"><p class="muted">No results yet. Run a check above, and your results will show here.</p></div>
+    <div id="downloads" hidden>
+      <h3 style="margin-top:16px;">Download</h3>
+      <p class="muted" id="dlNote" style="font-size:15px;margin:0 0 4px;">Files cover the most recent run by anyone in this shared workspace. Sign in for a private one.</p>
+      <button type="button" class="btn" id="pdfBtn">PDF report</button>
+      <button type="button" class="btn" id="zipBtn">ZIP: report plus raw data (not a signed or official record)</button>
+      <p class="status" id="dlStatus" role="status" aria-live="polite"></p>
     </div>
+  </section>
 
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroTrial Ops runs deterministic <em>in-silico</em> cohort screening, CT.gov PRS, and FDA 522 RWE models; IRB approval, DSMB charter sign-off, and FDA IDE clearance remain required.</div>
-  </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"trial_live", actor:"clinops@venolink.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleCohort();
+  <section class="card" id="plan" aria-labelledby="plan-h">
+    <h2 id="plan-h">Plan a trial without a file</h2>
+    <p class="muted">Try "what if" numbers before you have a screening list. The values below are a filled example. You will see a forecast month and 3 checks in Results.</p>
+    <details>
+      <summary>Show the planning form</summary>
+      <form id="planForm" novalidate>
+        <h3 class="subhead" style="border-top:0;padding-top:0;">Trial planning</h3>
+        <div class="form-grid">
+          <div><label for="p_target">People to enroll <span class="hint">Whole number, 5 to 500</span></label><input id="p_target" type="number" min="5" max="500" step="1" value="40" aria-describedby="p_target-err" /><p class="err" id="p_target-err" aria-live="polite"></p></div>
+          <div><label for="p_sites">Hospitals (sites) <span class="hint">Whole number, 1 to 60</span></label><input id="p_sites" type="number" min="1" max="60" step="1" value="8" aria-describedby="p_sites-err" /><p class="err" id="p_sites-err" aria-live="polite"></p></div>
+          <div><label for="p_lpi">Target month for last person enrolled <span class="hint">Months from start, 1 to 48</span></label><input id="p_lpi" type="number" min="1" max="48" step="1" value="18" aria-describedby="p_lpi-err" /><p class="err" id="p_lpi-err" aria-live="polite"></p></div>
+          <div><label for="p_reg">Days from first person enrolled to registry listing <span class="hint">Days, 0 to 365. Model limit: 21</span></label><input id="p_reg" type="number" min="0" max="365" step="1" value="7" aria-describedby="p_reg-err" /><p class="err" id="p_reg-err" aria-live="polite"></p></div>
+          <div><label for="p_fk">Reading level of the plain-language summary <span class="hint">US school grade, 1 to 20. Model limit: 9</span></label><input id="p_fk" type="number" min="1" max="20" step="0.1" value="7.8" aria-describedby="p_fk-err" /><p class="err" id="p_fk-err" aria-live="polite"></p></div>
+        </div>
+        <h3 class="subhead">After the device is sold (optional)</h3>
+        <p class="hint" style="margin:0 0 4px;">These apply once the device is on sale, not to trial planning. Keep the example values if you are not there yet.</p>
+        <div class="form-grid">
+          <div><label for="p_comm">Patients in the after-sale follow-up registry <span class="hint">People, 0 to 100000</span></label><input id="p_comm" type="number" min="0" max="100000" step="1" value="240" aria-describedby="p_comm-err" /><p class="err" id="p_comm-err" aria-live="polite"></p></div>
+          <div><label for="p_ret">Patients still followed after 5 years <span class="hint">Percent, 0 to 100. Model limit: at least 85</span></label><input id="p_ret" type="number" min="0" max="100" step="0.1" value="89.5" aria-describedby="p_ret-err" /><p class="err" id="p_ret-err" aria-live="polite"></p></div>
+          <div><label for="p_exp">Implants still in place after 5 years <span class="hint">Percent, 0 to 100. Model limit: at least 90</span></label><input id="p_exp" type="number" min="0" max="100" step="0.1" value="94.2" aria-describedby="p_exp-err" /><p class="err" id="p_exp-err" aria-live="polite"></p></div>
+        </div>
+        <p class="hint">Uses the trial name from step 1.</p>
+        <button type="submit" class="btn btn-primary" id="planBtn">Run the plan</button>
+        <p class="status" id="planStatus" role="status" aria-live="polite"></p>
+      </form>
+    </details>
+  </section>
+
+  <section class="card" id="account" aria-labelledby="acc-h">
+    <h2 id="acc-h">Account (optional)</h2>
+    <p class="muted" id="auth-status" role="status" aria-live="polite">Connecting to the shared demo workspace...</p>
+    <details id="authBox">
+      <summary>Sign up or sign in for a private workspace</summary>
+      <form id="authForm" novalidate>
+        <fieldset>
+          <legend class="lbl">What do you want to do?</legend>
+          <label class="choice"><input type="radio" name="authMode" value="login" checked /> <span>Sign in to my account</span></label>
+          <label class="choice"><input type="radio" name="authMode" value="register" /> <span>Create a new account</span></label>
+        </fieldset>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="auth-err" />
+        <label for="pwd">Password <span class="hint" id="pwd-hint">At least 8 characters</span></label>
+        <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwd-hint auth-err" />
+        <p class="err" id="auth-err" aria-live="polite"></p>
+        <button type="submit" class="btn" id="authBtn">Sign in</button>
+      </form>
+    </details>
+    <button type="button" class="btn" id="signOutBtn" hidden>Sign out and return to the shared demo</button>
+  </section>
+
+  <section class="card" id="plans" aria-labelledby="plans-h">
+    <h2 id="plans-h">Plans</h2>
+    <p><strong>Example prices, not live.</strong> Payments are not built yet, and nobody can buy this today.</p>
+    <div class="plans">
+      <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · 10 seats</p><ul><li>Screening list checks</li><li>Registry listing check</li><li>PDF and ZIP downloads</li></ul></div>
+      <div class="plan"><h3>Multi-Center Enterprise</h3><p>$2,999 a month (example price, not live) · 50 seats</p><ul><li>Everything in Pro</li><li>Private database: planned, not built yet</li><li>Signed audit records: planned, not built yet</li></ul></div>
+    </div>
+  </section>
+
+  <p class="notice"><strong>Truth-in-Evidence Charter:</strong> This prototype runs computer models only (in silico). It does not replace ethics board (IRB) approval, a safety board (DSMB) charter, or FDA permission to test a device (an IDE). Results have not been checked against real trials.</p>
+</main>
+<footer class="site-foot no-print" aria-label="More">
+  <a href="#plans">Plans (example prices, not live)</a>
+  <button type="button" class="btn" data-sd-theme-toggle>Warm dark</button>
+  <button type="button" class="btn" data-sd-print>Print</button>
+</footer>
+
+<script>
+  let tok = "";
+  let lastResult = null;
+  let lastSource = "sample";
+  let signedInEmail = "";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  // One shared base for every call, so the page works at the root and under /p/<slug>/.
+  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+  const api = (path) => BASE + path;
+
+  const ERRORS = {
+    provide_cohort_csv: "The file was empty. Choose a CSV file with a header row and at least one person.",
+    unauthorized: "Your session ended. Reload the page and try again.",
+    invalid_credentials: "That email and password do not match. Check them, or create an account.",
+    email_already_registered: "That email already has an account. Choose \"Sign in to my account\" instead.",
+    invalid_email: "Enter a full email address, like name@example.com.",
+    password_too_short_min_8: "Use a password with at least 8 characters.",
+    no_trial_runs_to_export: "There is nothing to download yet. Run a check first.",
+    invalid_json: "The page sent bad data. Reload the page and try again."
+  };
+  const NET_ERR = "Could not reach the server. Try again.";
+  function plainError(code) {
+    code = String(code || "");
+    if (ERRORS[code]) return ERRORS[code];
+    if (code.indexOf("cohort_parse_failed") === 0) {
+      if (code.indexOf("no_rows") >= 0) return "The file has a header but no people in it. Add at least one row.";
+      return "We could not read that file as CSV. Save it from your spreadsheet as \"CSV (comma separated)\" and try again.";
     }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+    return "Something went wrong (" + code + "). Try again, or use the example list.";
+  }
+  const FIXES = {
+    FDAAA_801_LATE_REG: "List the trial on ClinicalTrials.gov within 21 days of the first person joining. US law sets this deadline.",
+    PRS_OUTCOMES_INCOMPLETE: "Write down the main safety and benefit measures, and when each is measured.",
+    DSMB_INDEPENDENCE_FAIL: "Most voting members of the safety board must be independent of the sponsor.",
+    FDAAA_801_LATE_RESULTS: "Plan to post results within 12 months of the end of main data collection.",
+    LAY_SUMMARY_COMPLEX: "Rewrite the plain-language summary so a US grade 9 reader can follow it. Use shorter words and sentences.",
+    PAS_RETENTION_LOW: "Keep at least 85% of patients in follow-up for 5 years. Plan reminders and visit support.",
+    EXPLANT_SURVIVAL_LOW: "Fewer than 90% of implants stay in place after 5 years. Look into why implants are removed.",
+    RWE_SAFETY_SIGNAL: "Serious problems after sale are higher than in the trial. Review them with your safety team.",
+    UDI_TRACEABILITY_GAP: "Link at least 99% of implants to their device ID record (UDI).",
+    PAS_REPORT_OVERDUE: "Send follow-up study reports to the FDA within 30 days of the due date."
+  };
+  function plainFix(v) { const code = String(v).split(":")[0]; return FIXES[code] || "Review this item with your team: " + code.replace(/_/g, " ").toLowerCase() + "."; }
+  async function readJson(r) { try { return await r.json(); } catch (_) { return {ok:false, error:"server_error_" + r.status}; } }
+
+  function resetResults() {
+    lastResult = null;
+    $("resultBody").innerHTML = '<p class="muted">No results yet. Run a check above, and your results will show here.</p>';
+    $("downloads").hidden = true;
+    $("dlStatus").textContent = "";
+  }
+  function setDlNote() {
+    $("dlNote").textContent = signedInEmail
+      ? "Files cover the most recent run in your private workspace."
+      : "Files cover the most recent run by anyone in this shared workspace. Sign in for a private one.";
+  }
+
+  async function init() {
+    try {
+      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"trial_live", actor:"demo-visitor@example.com", role:"founder"})});
+      const d = await readJson(r);
+      if (!d.token) throw new Error(d.error || "no token");
+      tok = d.token;
+      $("auth-status").textContent = "You are in the shared demo workspace. Runs here are visible to other visitors.";
+      $("runStatus").textContent = "";
+    } catch (e) {
+      $("auth-status").textContent = "Could not connect to the server. Check that it is running, then reload the page.";
+      $("runStatus").textContent = "The server is not reachable, so checks cannot run right now.";
     }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+  }
+  function authMode() { return document.querySelector('input[name="authMode"]:checked').value; }
+  function syncAuthMode() {
+    const reg = authMode() === "register";
+    $("pwd").setAttribute("autocomplete", reg ? "new-password" : "current-password");
+    $("authBtn").textContent = reg ? "Sign up" : "Sign in";
+    $("auth-err").textContent = "";
+  }
+  function authFields() {
+    const email = $("email").value.trim(), pwd = $("pwd").value;
+    if (!email || email.indexOf("@") < 1) { $("auth-err").textContent = ERRORS.invalid_email; $("email").setAttribute("aria-invalid", "true"); $("email").focus(); return null; }
+    $("email").removeAttribute("aria-invalid");
+    if (pwd.length < 8) { $("auth-err").textContent = ERRORS.password_too_short_min_8; $("pwd").setAttribute("aria-invalid", "true"); $("pwd").focus(); return null; }
+    $("pwd").removeAttribute("aria-invalid");
+    $("auth-err").textContent = "";
+    return {email, password: pwd};
+  }
+  function signedIn(d, msg) {
+    tok = d.token; signedInEmail = d.user.email;
+    $("auth-status").textContent = msg;
+    $("pwd").value = "";
+    $("authBox").open = false;
+    $("signOutBtn").hidden = false;
+    resetResults(); setDlNote();
+  }
+  async function authCall(path, okMsg) {
+    const f = authFields(); if (!f) return;
+    const btn = $("authBtn"); btn.disabled = true;
+    try {
+      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(f)});
+      const d = await readJson(r);
+      if (d.token && d.user) signedIn(d, okMsg(d.user.email));
+      else $("auth-err").textContent = plainError(d.error);
+    } catch (e) {
+      $("auth-err").textContent = NET_ERR;
+    } finally { btn.disabled = false; }
+  }
+  function registerUser() { return authCall("/api/auth/register", (em) => "Done: signed up as " + em + ". Your new runs are private to this account."); }
+  function loginUser() { return authCall("/api/auth/login", (em) => "Done: signed in as " + em + ". Your new runs are private to this account."); }
+  async function signOut() {
+    tok = ""; signedInEmail = "";
+    $("signOutBtn").hidden = true;
+    resetResults(); setDlNote();
+    $("auth-status").textContent = "Signing out...";
+    await init();
+    $("auth-status").textContent = tok ? "Signed out. You are back in the shared demo workspace." : $("auth-status").textContent;
+  }
+
+  function sampleCsv(withProblems) {
+    const lines = ["subject_id,site_id,age,arm,eligible,baseline_score"];
+    for (let i = 1; i <= 32; i++) {
+      const site = "SITE-0" + (((i - 1) % 8) + 1);
+      const arm = i % 2 === 0 ? "Active_Implant" : "Control_SOC";
+      const elig = withProblems ? (Math.ceil(i / 2) % 2 === 0 ? "false" : "true") : (i % 7 === 0 ? "false" : "true");
+      lines.push(`SUB-${String(i).padStart(3,"0")},${site},${42 + (i % 25)},${arm},${elig},${(20 + (i % 15)).toFixed(1)}`);
     }
-    async function uploadSelected() {
-      const f = document.getElementById("cohortFile").files[0];
-      if (!f) { alert("Select a .csv file first, or click Load Sample 8-Site Cohort CSV."); return; }
-      const txt = await f.text();
-      const r = await fetch("/api/trial/upload-cohort", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, cohort_csv:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    return lines.join("\n");
+  }
+  function prettyArm(k) {
+    return String(k).replace(/_/g, " ").replace(/\bSOC\b/g, "(standard care)").replace(/\s+/g, " ").trim();
+  }
+  function setErr(id, msg) {
+    const el = $(id), e = $(id + "-err");
+    if (e) e.textContent = msg || "";
+    if (el) { if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); }
+    return !msg;
+  }
+  function trialName() {
+    const v = $("trialName").value.trim();
+    return setErr("trialName", v.length < 2 ? "Enter a trial name of at least 2 characters." : "") ? v : null;
+  }
+
+  async function runCheck() {
+    const name = trialName();
+    if (!name) { $("trialName").focus(); $("runStatus").textContent = "Fix the trial name first."; return; }
+    $("runStatus").textContent = "";
+    const src = document.querySelector('input[name="src"]:checked').value;
+    let csv = "", filename = "example_cohort.csv";
+    if (src === "file") {
+      const f = $("cohortFile").files[0];
+      if (!f) { setErr("cohortFile", "Choose a CSV file, or pick an example list."); $("cohortFile").focus(); return; }
+      if (f.size > 2 * 1024 * 1024) { setErr("cohortFile", "That file is over 2 MB. Use a smaller file."); return; }
+      csv = await f.text(); filename = f.name;
+      if (!csv.trim()) { setErr("cohortFile", "That file is empty."); return; }
+      setErr("cohortFile", "");
+    } else {
+      csv = sampleCsv(src === "sample_bad");
+      if (src === "sample_bad") filename = "example_cohort_with_problems.csv";
     }
-    async function uploadSampleCohort() {
-      let lines = ["subject_id,site_id,age,arm,eligible,baseline_score"];
-      for (let i = 1; i <= 32; i++) {
-        const site = "SITE-0" + (((i - 1) % 8) + 1);
-        const arm = i % 2 === 0 ? "Active_Implant" : "Control_SOC";
-        const elig = i % 7 === 0 ? "false" : "true";
-        lines.push(`SUB-${String(i).padStart(3,"0")},${site},${42 + (i % 25)},${arm},${elig},${(20 + (i % 15)).toFixed(1)}`);
-      }
-      const r = await fetch("/api/trial/upload-cohort", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"venolink_pivotal_cohort.csv", trial_name:"VenoLink Pivotal IDE", cohort_csv:lines.join("\n")})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    await postAndShow("cohort", {filename, trial_name: name, cohort_csv: csv}, $("runBtn"), $("runStatus"), "Checking your list...", src);
+  }
+  async function postAndShow(kind, body, btn, statusEl, loadingMsg, source) {
+    if (!tok) { statusEl.textContent = "Not connected to the server yet. Reload the page and try again."; return; }
+    btn.disabled = true; statusEl.textContent = loadingMsg;
+    try {
+      const path = kind === "cohort" ? "/api/trial/upload-cohort" : "/api/trial/orchestrate";
+      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(body)});
+      const d = await readJson(r);
+      if (!d.ok) { statusEl.textContent = plainError(d.error); return; }
+      lastResult = d; lastSource = source;
+      renderResult(d, source);
+      statusEl.textContent = "Done. Results are below.";
+      $("results").focus();
+      $("results").scrollIntoView({behavior: "smooth", block: "start"});
+    } catch (e) {
+      statusEl.textContent = NET_ERR;
+    } finally { btn.disabled = false; }
+  }
+
+  function tag(ok) { return ok ? "Within limits ✓" : "Needs attention ✗"; }
+  function card(ok, title, bodyHtml) {
+    return '<article class="check' + (ok ? "" : " hold") + '"><span class="tag">' + tag(ok) + '</span><h3>' + title + '</h3>' + bodyHtml + '</article>';
+  }
+  function exampleCard(title, bodyHtml) {
+    return '<article class="check example"><span class="tag-ex">Example only, not from your file</span><h3>' + title + '</h3>' + bodyHtml + '</article>';
+  }
+  function renderResult(d, source) {
+    const c = d.cohort_qc, e = d.enrollment || {}, g = d.ctgov_prs || {}, w = d.rwe_522 || {};
+    const fileRun = source === "file";
+    const next = [];
+    let h = '<div class="checks">';
+
+    if (c) {
+      const arms = Object.entries(c.arm_counts || {}).map(([k, v]) => esc(prettyArm(k)) + ": " + v).join(", ") || "none";
+      h += card(c.passed, "1. Screening list",
+        '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not (the screen-fail rate). The limit this prototype uses is 45%.</p>' +
+        '<ul><li>Hospitals with at least one qualified person: ' + c.active_sites + '</li><li>Qualified people by treatment group: ' + arms + '</li></ul>' +
+        (c.passed ? '' : '<p><strong>What to do:</strong> ' + (c.eligible_subjects === 0 ? 'No one qualified. Check the <code>eligible</code> column uses yes/no or true/false.' : 'Too many people did not qualify. Review your entry rules or how sites pick people to screen.') + '</p>'));
+      if (!c.passed) next.push("Screening list");
     }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
+    const n = c ? 2 : 1;
+    let assume;
+    if (c) {
+      assume = '<p>This forecast ignores your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%) and uses ' + e.screen_failure_rate_pct + '%. It assumes 1.6 people are screened per hospital each month.</p>' +
+        '<p><strong>The forecast uses at least 6 hospitals and 20 people.</strong> Your list had ' + c.active_sites + ' hospitals and ' + c.eligible_subjects + ' qualified people, so it uses ' + e.clinical_sites + ' hospitals and ' + e.target_enrollment + ' people.</p>';
+    } else {
+      assume = '<p class="muted">Assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify, and 1.6 people are screened per hospital each month.</p>';
+    }
+    h += card(e.passed, n + ". Enrollment forecast",
+      '<p>With ' + e.clinical_sites + ' hospitals, the model expects the last of ' + e.target_enrollment + ' people to join by <strong>month ' + e.projected_lpi_month + '</strong>. The target is month ' + e.target_lpi_months + '.</p>' +
+      '<p>You would need to screen about ' + e.total_patients_to_screen + ' people.</p>' +
+      (e.passed ? '' : '<p><strong>What to do:</strong> the forecast is ' + e.months_slip + ' months late. Add hospitals or allow more time.</p>') +
+      assume +
+      (e.curve && e.curve.length ? '<details><summary>Month by month</summary><table><thead><tr><th scope="col">Month</th><th scope="col">Hospitals open</th><th scope="col">People enrolled</th></tr></thead><tbody>' +
+        e.curve.map((p) => '<tr><td>' + p.month + '</td><td>' + p.active_sites + '</td><td>' + p.cumulative_enrolled + '</td></tr>').join("") + '</tbody></table></details>' : ''));
+    if (!e.passed) next.push("Enrollment forecast");
+
+    const pf = g.prs_fields || {};
+    const regBody = '<p>Checks the listing on ClinicalTrials.gov, the US public list of trials.</p><ul>' +
+      '<li>Listed ' + pf.days_from_fpi_to_registration + ' days after the first person joined (limit 21)</li>' +
+      '<li>Plain-language summary reading level: grade ' + pf.lay_summary_fk_grade + ' (limit 9)</li>' +
+      '<li>Results due ' + pf.results_reporting_months_after_pcd + ' months after main data collection ends (limit 12)</li></ul>';
+    const sv = w.surveillance || {};
+    const rweBody = '<p>Checks a follow-up registry the FDA can require once a device is sold (called a Section 522 study).</p><ul>' +
+      '<li>Patients still followed after 5 years: ' + sv.followup_retention_5yr_pct + '% (needs at least 85%)</li>' +
+      '<li>Implants still in place after 5 years: ' + sv.explant_free_survival_5yr_pct + '% (needs at least 90%)</li></ul>';
+    if (fileRun) {
+      h += exampleCard((n + 1) + ". Trial registry listing", regBody + '<p class="muted">Uses fixed example answers, so it is left out of the result above.</p>');
+      h += exampleCard((n + 2) + ". After-sale follow-up study", rweBody + '<p class="muted">Uses fixed example answers, so it is left out of the result above.</p>');
+    } else {
+      h += card(g.passed, (n + 1) + ". Trial registry listing", regBody +
+        (c ? '<p class="muted">Uses fixed example answers.</p>' : '') +
+        ((g.violations || []).length ? '<p><strong>What to do:</strong></p><ul>' + g.violations.map((v) => '<li>' + esc(plainFix(v)) + '</li>').join("") + '</ul>' : ''));
+      if (!g.passed) next.push("Trial registry listing");
+      h += card(w.passed, (n + 2) + ". After-sale follow-up study", rweBody +
+        (c ? '<p class="muted">Uses fixed example answers.</p>' : '') +
+        ((w.violations || []).length ? '<p><strong>What to do:</strong></p><ul>' + w.violations.map((v) => '<li>' + esc(plainFix(v)) + '</li>').join("") + '</ul>' : ''));
+      if (!w.passed) next.push("After-sale follow-up study");
+    }
+    h += '</div>';
+
+    const counted = fileRun ? 2 : (c ? 4 : 3);
+    const ok = next.length === 0;
+    const heading = ok
+      ? (fileRun ? "Both checks on your file are within the limits this prototype uses." : "All " + counted + " checks are within the limits this prototype uses.")
+      : "On hold: " + next.length + " of " + counted + (next.length === 1 ? " checks needs attention." : " checks need attention.");
+    const nextHtml = ok
+      ? '<p><strong>Next steps:</strong></p><ul><li>Download the PDF report below and share it with your trial manager.</li><li>Confirm the 21-day registry listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
+      : '<p><strong>Next step:</strong> read the "What to do" notes in ' + next.join(", ") + '. Fix them, then run the check again.</p>';
+    const verdict = '<div class="verdict' + (ok ? "" : " hold") + '"><h3>' + heading + '</h3>' + nextHtml + '</div>';
+
+    const tech = '<details><summary>Technical data for IT staff</summary>' +
+      '<p class="muted" style="font-size:15px;">Run fingerprint, a code that changes if the saved result is edited: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '...</code></p>' +
+      '<p class="muted" style="font-size:15px;">Raw server response. Some field names refer to US rules. They are labels in the model, not approvals.</p>' +
+      '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    $("resultBody").innerHTML = verdict + h + tech;
+    $("downloads").hidden = false;
+    $("dlStatus").textContent = "";
+    setDlNote();
+  }
+
+  async function downloadFile(path, filename) {
+    $("dlStatus").textContent = "Preparing your file...";
+    try {
+      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers:{"Authorization":"Bearer "+tok}});
+      if (!r.ok) { const d = await readJson(r); $("dlStatus").textContent = plainError(d.error); return; }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("dlStatus").textContent = "Done: " + filename + " downloaded.";
+    } catch (e) {
+      $("dlStatus").textContent = "Could not download. " + NET_ERR;
     }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+  }
+
+  function num(id, min, max, whole, label) {
+    const raw = $(id).value.trim(), v = Number(raw);
+    let msg = "";
+    if (raw === "" || !isFinite(v)) msg = "Enter a number for " + label + ".";
+    else if (whole && !Number.isInteger(v)) msg = "Use a whole number.";
+    else if (v < min || v > max) msg = "Use a number from " + min + " to " + max + ".";
+    return setErr(id, msg) ? v : null;
+  }
+  async function runPlan(ev) {
+    ev.preventDefault();
+    const name = trialName();
+    const vals = {
+      target_enrollment: num("p_target", 5, 500, true, "people to enroll"),
+      clinical_sites: num("p_sites", 1, 60, true, "hospitals"),
+      target_lpi_months: num("p_lpi", 1, 48, true, "target month"),
+      days_from_fpi_to_registration: num("p_reg", 0, 365, true, "days"),
+      lay_summary_fk_grade: num("p_fk", 1, 20, false, "reading level"),
+      enrolled_commercial_patients: num("p_comm", 0, 100000, true, "patients"),
+      followup_retention_5yr_pct: num("p_ret", 0, 100, false, "percent followed"),
+      explant_free_survival_5yr_pct: num("p_exp", 0, 100, false, "percent in place")
+    };
+    const bad = Object.keys(vals).find((k) => vals[k] === null);
+    if (!name || bad) {
+      $("planStatus").textContent = !name ? "Enter a trial name in step 1 first." : "Fix the fields marked above, then try again.";
+      const first = document.querySelector('#planForm [aria-invalid="true"]') || (!name && $("trialName"));
+      if (first) first.focus();
+      return;
     }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurotrial-ops)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
-<script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+    await postAndShow("plan", Object.assign({trial_name: name}, vals), $("planBtn"), $("planStatus"), "Running your plan...", "plan");
+  }
+
+  document.querySelectorAll('input[name="src"]').forEach((r) => r.addEventListener("change", () => {
+    $("fileBox").hidden = document.querySelector('input[name="src"]:checked').value !== "file";
+    setErr("cohortFile", "");
+  }));
+  document.querySelectorAll('input[name="authMode"]').forEach((r) => r.addEventListener("change", syncAuthMode));
+  $("authForm").addEventListener("submit", (ev) => { ev.preventDefault(); if (authMode() === "register") registerUser(); else loginUser(); });
+  $("signOutBtn").addEventListener("click", signOut);
+  $("cohortFile").addEventListener("change", () => setErr("cohortFile", ""));
+  $("trialName").addEventListener("input", () => setErr("trialName", ""));
+  $("runBtn").addEventListener("click", runCheck);
+  $("planForm").addEventListener("submit", runPlan);
+  $("pdfBtn").addEventListener("click", () => downloadFile('/api/trial/export.pdf', 'neurotrial_readiness_report.pdf'));
+  $("zipBtn").addEventListener("click", () => downloadFile('/api/trial/export.zip', 'neurotrial_report_and_data.zip'));
+  $("sampleDl").addEventListener("click", () => {
+    const bad = document.querySelector('input[name="src"]:checked').value === "sample_bad";
+    const url = URL.createObjectURL(new Blob([sampleCsv(bad) + "\n"], {type: "text/csv"}));
+    const a = document.createElement("a"); a.href = url; a.download = bad ? "example_screening_list_with_problems.csv" : "example_screening_list.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  syncAuthMode();
+  init();
+  (function () {
+    var KEY = "sd_theme";
+    function setTheme(t) {
+      var next = t === "research-dark" ? "research-dark" : "research-light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+    }
+    var saved = "research-light";
+    try { var v = localStorage.getItem(KEY); if (v === "research-dark" || v === "dark") saved = "research-dark"; } catch (_) {}
+    setTheme(saved);
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+    });
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  })();
 </script>
 </body>
 </html>

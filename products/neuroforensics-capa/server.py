@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 799,
         "seats": 10,
         "features": [
-            "21 CFR 820.198 Explant SEM/EIS Failure Analysis Auditor",
-            "21 CFR Part 7 Field Recall & 806 Health Hazard Triage",
-            "30-Day CAPA Root-Cause & Effectiveness SLA Tracking",
+            "Removed-implant (explant) EIS check against fixed limits (prototype)",
+            "First-sort recall class and Part 806 report hint (prototype, not a legal decision)",
+            "CAPA deadline tracking (planned, not built yet)",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 2899,
         "seats": 50,
         "features": [
-            "Unlimited Explant Forensics & Field Vigilance Dossiers",
-            "Dedicated PostgreSQL RLS & MDR/FDA MedWatch Exports",
-            "21 CFR Part 11 SHA-256 Vigilance Audit Receipts",
+            "Larger case limits (planned, not built yet)",
+            "Separate database per company and FDA report exports (planned, not built yet)",
+            "Signed audit records (planned, not built yet; not Part 11 validated)",
         ],
     },
 ]

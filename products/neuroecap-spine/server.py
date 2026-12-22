@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "Closed-Loop ECAP Blanking & Postural Window Stability",
-            "Sacral S3 Detrusor Inhibition Latency & Impedance Gate",
-            "15-Year Rechargeable IPG & Charge-Balance Verification",
+            "Prototype check: sensor recovery time and time in target range (spinal stimulator)",
+            "Prototype check: bladder calming delay (sacral S3 stimulator)",
+            "Planned, not built yet: checks you can edit for battery life and charge balance",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 3199,
         "seats": 50,
         "features": [
-            "Multi-Device SCS & Sacral Clinical QA Packs",
-            "Dedicated PostgreSQL RLS & FDA PMA Exports",
-            "21 CFR Part 11 SHA-256 Neuromodulation Receipts",
+            "Planned, not built yet: checks for many devices at once",
+            "Planned, not built yet: separate record space for each team",
+            "Planned, not built yet: record export with fingerprint codes (not reviewed by any regulator)",
         ],
     },
 ]
@@ -51,7 +51,7 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/ecap/verify":
-        device = str(body.get("device_name", "EvokeShield-ECAP16"))
+        device = str(body.get("device_name", "Example-Stimulator-1"))
         ecap = verify_ecap_closed_loop_scs(
             device_name=device,
             blanking_recovery_us=float(body.get("blanking_recovery_us", 110.0)),
@@ -69,7 +69,7 @@ def _handle_api(
             actor,
             "neuroecap_spine_suite",
             body,
-            {"ecap_ready": ecap_ready, "ecap_scs": ecap, "sacral_bci": sacral},
+            {"ecap_ready": ecap_ready, "passed": ecap_ready, "ecap_scs": ecap, "sacral_bci": sacral},
         )
         store.record_usage(tid, actor, "ecap_spine_verify", 1)
         return 200, {

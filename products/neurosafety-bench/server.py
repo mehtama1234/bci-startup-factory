@@ -1,4 +1,4 @@
-"""Standalone Product #6: NeuroSafety Bench — MRI RF Heating, 10-Yr Lead Fatigue, Bench Telemetry CSV Upload & Wireless Thermal SaaS."""
+"""Standalone Product #6: NeuroSafety Bench (prototype). Screening sums for MRI wire tip warming, wire wear and wireless charger heat."""
 from __future__ import annotations
 
 import csv
@@ -23,29 +23,48 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "safety_pro",
-        "name": "Hardware Verification Pro",
+        "name": "Pro (example price, not live)",
         "price_usd_mo": 699,
         "seats": 8,
         "features": [
-            "Real MRI RF / Thermal / Fatigue Bench CSV Upload",
-            "ISO/TS 10974 1.5T/3.0T & 10-Year Lead Fatigue",
-            "Branded PDF 1.4 & SHA-256 Signed DHF ZIP Exports",
+            "Bench log upload (CSV) and typed peak values",
+            "Four screening checks: MRI wire tip warming, charger skin heat, coil warming, wire wear",
+            "PDF screening summary and data bundle (ZIP) downloads",
         ],
     },
     {
         "id": "safety_enterprise",
-        "name": "Foundry Enterprise",
+        "name": "Enterprise (example price, not live)",
         "price_usd_mo": 2499,
         "seats": 40,
         "features": [
-            "Unlimited Hardware Revisions & DHF Sign-Offs",
-            "Dedicated PostgreSQL RLS & CI Gate Webhooks",
-            "21 CFR Part 11 SHA-256 Verification Receipts",
+            "Everything in Pro, for up to 40 people",
+            "Separate database per customer (not built yet)",
+            "Build-system hooks to run checks automatically (not built yet)",
         ],
     },
 ]
 
-CHARTER = "NeuroSafety Bench runs deterministic in-silico MRI RF heating, cyclic lead fatigue, and IEC 60601-1 wireless thermal verification; accredited ISO/IEC 17025 lab testing remains required."
+CHARTER = (
+    "Prototype screening sums only, no lab work. Not cleared or approved by the FDA or anyone else. "
+    "Testing at a lab accredited to test medical devices (ISO/IEC 17025) is still needed."
+)
+
+# Plain sentences for each over-limit code, matching the web page.
+PLAIN = {
+    "ASTM_F2182_RF_HEATING_FAIL": "The wire tip warmed more than 2.0 C in the MRI test. Scanner radio waves could heat tissue near the tip.",
+    "IEC60601_SKIN_BURN_RISK": "The charger got hotter than 41 C where it touches skin. That can burn skin during long contact.",
+    "ISO14708_COIL_HEATING": "The implanted coil warmed more than 2.0 C while charging. That may harm nearby tissue.",
+    "FATIGUE_SF_LOW": "The wire flexes too much to be sure it will last the planned life. It may crack over time.",
+}
+
+
+def _plain(v: Any) -> str:
+    text = str(v)
+    code = text.split(":")[0].strip()
+    if code in PLAIN:
+        return PLAIN[code]
+    return text.split(":", 1)[1].strip() if ":" in text and code.isupper() else text
 
 
 def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
@@ -81,32 +100,46 @@ def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "HARDWARE_DHF_SAFE" if passed else "HARDWARE_SAFETY_HOLD"
+    verdict = "Within screening limits (prototype)" if passed else "Hold: over a screening limit"
     bench = res.get("bench_telemetry") or {}
     mri = res.get("mri_rf") or {}
     fatigue = res.get("lead_fatigue") or {}
     wireless = res.get("wireless_charging") or {}
-    device = str(mri.get("device_name") or "Implant Hardware")
+    device = str(mri.get("device_name") or "Implant hardware")
+    lab = mri.get("mri_labeling") or {}
+    mech = fatigue.get("mechanics") or {}
+    link = wireless.get("thermal_link") or {}
+    wv = [str(v) for v in (wireless.get("violations") or [])]
+    skin_bad = any(v.startswith("IEC60601_SKIN") for v in wv)
+    coil_bad = any(v.startswith("ISO14708_COIL") for v in wv)
+
+    def res_txt(bad: bool) -> str:
+        return "Over the limit" if bad else "Within limit"
 
     kpis = [
-        ("Implant Assembly", device),
-        ("Tenant / Verification Eng", f"{run['tenant_id']} / {run['actor']}"),
-        ("Bench Telemetry Upload", f"{bench.get('sample_count', 0)} pts · RF +{bench.get('peak_rf_tip_delta_t_c', 0)} C · Skin {bench.get('peak_skin_surface_temp_c', 37)} C" if bench else "Standard Parametric Bench"),
-        ("ISO/TS 10974 MRI RF", "PASS" if mri.get("passed") else "HOLD"),
-        ("10-Yr Lead Fatigue", "PASS" if fatigue.get("passed") else "HOLD"),
-        ("IEC 60601-1 Wireless Thermal", "PASS" if wireless.get("passed") else "HOLD"),
+        ("Device", device),
+        ("Readings", f"{bench.get('sample_count', 0)} rows from a bench log (highest used)" if bench else "Typed peak values"),
+        ("Wire tip warming in MRI (limit 2.0 C)", f"{lab.get('rf_tip_delta_t_c', '?')} C: {res_txt(not mri.get('passed', True))}"),
+        ("Charger skin temperature (limit 41.0 C)", f"{link.get('skin_surface_temp_c', '?')} C: {res_txt(skin_bad)}"),
+        ("Implant coil warming (limit 2.0 C)", f"{link.get('implant_coil_delta_t_c', '?')} C: {res_txt(coil_bad)}"),
+        (f"Wire wear over {mech.get('target_service_years', 10)} years (margin 2x)", f"margin {mech.get('fatigue_safety_factor', '?')}x: {res_txt(not fatigue.get('passed', True))}"),
     ]
     findings: List[str] = []
-    if bench and not bench.get("passed", True):
-        findings.append(f"Uploaded bench telemetry exceeded ceiling (RF +{bench.get('peak_rf_tip_delta_t_c')} C, Skin {bench.get('peak_skin_surface_temp_c')} C, Strain {bench.get('peak_cyclic_strain_pct')}%).")
     for v in (mri.get("violations") or []) + (fatigue.get("violations") or []) + (wireless.get("violations") or []):
-        findings.append(str(v))
+        findings.append(_plain(v))
+    if bench and not bench.get("passed", True) and not findings:
+        findings.append(
+            f"A bench reading went over the upload limit (wire tip +{bench.get('peak_rf_tip_delta_t_c')} C, "
+            f"skin {bench.get('peak_skin_surface_temp_c')} C, wire flex {bench.get('peak_cyclic_strain_pct')} %; flex limit 0.35 %)."
+        )
     if not findings:
-        findings.append("All ISO/TS 10974 MRI RF heating, 10-year lead fatigue, and IEC 60601-1 wireless thermal checks passed.")
+        findings.append("All four readings were within the screening limits used by this prototype.")
+    findings.append("Magnet pull, seal leaks, bend radius and charger speed use fixed example values, not your data.")
+    findings.append("Not cleared or approved by the FDA or anyone else. This is not a lab test.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroSafety Bench — Hardware Verification & DHF Report ({device})",
-        subtitle="ISO/TS 10974 MRI RF Heating, Cyclic Lead Fatigue & IEC 60601-1 Wireless Thermal Audit",
+        title="NeuroSafety Bench: Screening summary (prototype, not a lab test)",
+        subtitle="Screening sums for MRI wire tip warming, wire wear and wireless charger heat",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -207,7 +240,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_safety_runs_to_export"}
         pdf, _verdict, device = _build_pdf_for_run(run)
-        fname = f"neurosafety_{device.lower().replace(' ', '_')}_dhf_report.pdf"
+        fname = f"neurosafety_{device.lower().replace(' ', '_')}_screening_summary.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/safety/export.zip":
@@ -217,14 +250,14 @@ def _handle_api(
         pdf, verdict, device = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="neurosafety-bench",
-            title=f"NeuroSafety Bench DHF Dossier — {device}",
+            title=f"NeuroSafety Bench data bundle (prototype) - {device}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurosafety_{device.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neurosafety_{device.lower().replace(' ', '_')}_data_bundle.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None

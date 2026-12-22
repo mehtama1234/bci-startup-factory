@@ -1,4 +1,5 @@
-"""Standalone Product #28: NeuroMicro CNS Microrobotics & Directional DBS OS — Magnetic Navigation & VTA Steering SaaS."""
+"""Standalone Product #28: NeuroMicro (prototype). Compares four typed numbers for a brain micro-robot plan and a
+directional DBS lead setting with fixed rule-of-thumb limits. It does not navigate, steer or simulate anything."""
 from __future__ import annotations
 
 import os
@@ -23,9 +24,9 @@ PRICING = [
         "price_usd_mo": 1199,
         "seats": 10,
         "features": [
-            "Magnetically-Guided CNS Micro-Robot Shear & Retrieval Gate",
-            "Directional Segmented DBS VTA Overlap & Spillover Guard",
-            "MICC Current-Balance & Therapeutic Window Verifier",
+            "Micro-robot speed and tracking-error limit check (prototype)",
+            "Directional DBS target coverage and spill limit check (prototype)",
+            "Saved history of runs (planned, not built yet)",
         ],
     },
     {
@@ -34,9 +35,9 @@ PRICING = [
         "price_usd_mo": 3999,
         "seats": 50,
         "features": [
-            "Multi-Center Stereotactic & Microrobotic Dossiers",
-            "Dedicated PostgreSQL RLS & FDA IDE Exports",
-            "21 CFR Part 11 SHA-256 Deep-Brain Safety Receipts",
+            "Shared records across several research sites (planned, not built yet)",
+            "Separate database per customer (planned, not built yet)",
+            "Export of results (planned, formats not decided yet)",
         ],
     },
 ]
@@ -51,7 +52,7 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/micro/verify":
-        robot_name = str(body.get("robot_name", "Bionaut-M1"))
+        robot_name = str(body.get("robot_name", "Demo-Robot-1"))
         micro = verify_cns_microrobot_delivery(
             robot_name=robot_name,
             propulsion_speed_mm_s=float(body.get("propulsion_speed_mm_s", 1.2)),
@@ -87,7 +88,7 @@ def _handle_api(
 def build_server(host: str = "0.0.0.0", port: int = 8328, data_dir: Path | None = None):
     return build_standalone_product_server(
         product_slug="neuromicro-robot",
-        product_name="NeuroMicro CNS Microrobotics & Directional DBS OS",
+        product_name="NeuroMicro (prototype): safety-limit check for brain micro-robots and directional DBS",
         pricing_tiers=PRICING,
         ui_html_path=PRODUCT_DIR / "index.html",
         api_handler=_handle_api,
@@ -100,5 +101,5 @@ def build_server(host: str = "0.0.0.0", port: int = 8328, data_dir: Path | None 
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8328"))
     srv = build_server(port=p)
-    print(f"NeuroMicro CNS Microrobotics & Directional DBS OS live on http://127.0.0.1:{p}/")
+    print(f"NeuroMicro prototype (safety-limit check) running on http://127.0.0.1:{p}/")
     srv.serve_forever()

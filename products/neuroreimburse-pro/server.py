@@ -26,9 +26,9 @@ PRICING = [
         "price_usd_mo": 799,
         "seats": 8,
         "features": [
-            "Real CPT/ICD-10 Payer Claims Batch CSV Upload",
-            "CMS CPT Cat I/III, NTAP & TCET Reimbursement Modeler",
-            "Branded PDF 1.4 & SHA-256 Signed Payer ZIP Dossiers",
+            "Prototype: claims CSV check (denial rate and amount paid)",
+            "Prototype: rough hospital payment estimate (example inputs)",
+            "Prototype: PDF summary and ZIP pack with a checksum",
         ],
     },
     {
@@ -37,14 +37,14 @@ PRICING = [
         "price_usd_mo": 2999,
         "seats": 40,
         "features": [
-            "Multi-Region Commercial Launch Packs",
-            "Dedicated PostgreSQL RLS & Payer Dossier Exports",
-            "SHA-256 Signed Health-Economics Audit Trail",
+            "Planned, not built yet: reports for more than one country",
+            "Planned, not built yet: a separate database per customer",
+            "Planned, not built yet: a full history of every check",
         ],
     },
 ]
 
-CHARTER = "NeuroReimburse & Payer OS runs deterministic in-silico CPT/ICD-10 claims batch audits, CMS NTAP/TCET modeling, and global harmonization checks; certified medical coding and payer contract verification remain required."
+CHARTER = "This prototype runs simple fixed rules on the data you give it. It is not tested with real hospitals or insurers. A certified medical coder must confirm any result."
 
 
 def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
@@ -90,32 +90,59 @@ def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
 
 
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
+    """Plain-English one-page summary. Uses the same wording as the on-screen result."""
     res = run["result"]
-    passed = bool(run["passed"])
-    verdict = "MARKET_ACCESS_READY" if passed else "MARKET_ACCESS_HOLD"
     claims_qc = res.get("claims_audit") or {}
     payer = res.get("payer_coding") or {}
-    global_harm = res.get("global_harmonization") or {}
     device = str(payer.get("device_name") or "Neurotech Implant")
+    # The multi-country trial check runs on fixed example values, so it does not decide the result.
+    passed = bool(claims_qc.get("passed", True)) and bool(payer.get("passed", True))
+    if claims_qc:
+        verdict = "Done: denial rate within the 25% example limit" if passed else "Hold: needs work before sharing"
+    else:
+        verdict = "Done: no problems found by the simple rules" if passed else "Hold: needs work before sharing"
 
     kpis = [
-        ("Device / Therapy", device),
-        ("Tenant / Access Lead", f"{run['tenant_id']} / {run['actor']}"),
-        ("Claims Batch Audit", f"{claims_qc.get('claim_count', 0)} claims · {claims_qc.get('denial_rate_pct', 0.0)}% denial · {claims_qc.get('net_realization_pct', 0.0)}% realization" if claims_qc else "Standard CMS NTAP/TCET Model"),
-        ("CMS CPT / LCD / NTAP", "PASS" if payer.get("passed") else "HOLD"),
-        ("Global Multi-Region", "PASS" if global_harm.get("passed") else "HOLD"),
+        ("Report title", device),
     ]
+    if claims_qc:
+        kpis += [
+            ("Claims checked", str(claims_qc.get("claim_count", 0))),
+            ("Denied", f"{claims_qc.get('denied_claims', 0)} ({claims_qc.get('denial_rate_pct', 0.0)}%)"),
+            ("Example limit for denials", "25% or less (prototype choice, not a rule)"),
+            ("Billed / paid (US dollars)", f"${claims_qc.get('total_billed_usd', 0):,.0f} / ${claims_qc.get('total_paid_usd', 0):,.0f}"),
+            ("Paid as share of billed", f"{claims_qc.get('net_realization_pct', 0.0)}%"),
+        ]
+    kpis += [
+        ("Hospital money check", "No problems found" if payer.get("passed") else "Needs work"),
+        ("Assumed, not checked", "FDA Breakthrough status, permanent CPT code"),
+    ]
+
+    issue_text = {
+        "REIMBURSEMENT_VALLEY_OF_DEATH": "There is no permanent procedure code and no Medicare fast-track coverage. Insurers may have no clear way to pay.",
+        "UNDERWATER_DRG": "The hospital keeps less than $5,000 after buying the device. Hospitals may avoid using it.",
+    }
     findings: List[str] = []
-    if claims_qc and not claims_qc.get("passed", True):
-        findings.append(f"Claims batch denial rate ({claims_qc.get('denial_rate_pct')}%) exceeded 25% ceiling or zero paid claims.")
-    for v in (payer.get("violations") or []) + (global_harm.get("violations") or []):
-        findings.append(str(v))
+    denial_over_limit = bool(claims_qc) and not claims_qc.get("passed", True)
+    if denial_over_limit:
+        if float(claims_qc.get("total_paid_usd") or 0) > 0:
+            findings.append(f"{claims_qc.get('denial_rate_pct')}% of claims were denied. That is above the 25% example limit.")
+        else:
+            findings.append("Insurers paid nothing on these claims.")
+    for v in payer.get("violations") or []:
+        code = str(v).split(":")[0]
+        if code == "PRIOR_AUTH_BOTTLENECK":
+            if not denial_over_limit:
+                findings.append("More than 35% of claims were denied.")
+            continue
+        findings.append(issue_text.get(code, str(v)))
     if not findings:
-        findings.append("All CPT/ICD-10 claims batch audits, CMS NTAP/TCET coding checks, and global harmonization gates passed.")
+        findings.append("No problems found by the simple rules in this prototype.")
+    findings.append("Ask a certified medical coder to confirm the codes before any real use.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroReimburse & Payer OS — Market Access & Claims Dossier ({device})",
-        subtitle="CPT/ICD-10 Claims Audit, CMS NTAP/TCET Modeling & Global Payer Harmonization",
+        title=f"Prototype - not for real billing decisions: {device}",
+        subtitle="NeuroReimburse claims check summary. Simple example rules on your data. Not cleared by the FDA.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -216,7 +243,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_reimbursement_runs_to_export"}
         pdf, _verdict, device = _build_pdf_for_run(run)
-        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_dossier.pdf"
+        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_report.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/reimburse/export.zip":
@@ -226,14 +253,14 @@ def _handle_api(
         pdf, verdict, device = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="neuroreimburse-pro",
-            title=f"NeuroReimburse & Payer OS Dossier — {device}",
+            title=f"Prototype - not for real billing decisions: NeuroReimburse report for {device}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_report.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None

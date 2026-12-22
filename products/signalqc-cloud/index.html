@@ -3,342 +3,494 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignalQC Cloud · Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP QC SaaS</title>
+  <title>SignalQC Cloud (prototype) · Check an EEG recording for bad channels</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1180px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:18px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:820px; margin:0; }
-    .authbar { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .authbar input { width:200px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .btn { padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:12.5px; margin-right:6px; margin-top:4px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
+      --control:#8f7d69; --ink:#2b2622; --muted:#5a5047;
+      --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2; --peach:#e3b98f;
+      --bar:#8f7d69; --warn-wash:#f4e1d8; --focus:#2b2622;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+    [data-theme="research-dark"] {
+      --page:#3b2f28; --paper:#46382f; --sand:#30261f; --line:#5a4a3e;
+      --control:#b3a291; --ink:#f3ece1; --muted:#dccfbe;
+      --rust:#e3b98f; --espresso:#30261f; --on-espresso:#f3ede2; --peach:#e3b98f;
+      --bar:#b3a291; --warn-wash:#4a2a22; --focus:#f3ece1;
       color-scheme: dark;
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    * { box-sizing:border-box; }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    a { color:var(--ink); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    .skip { position:absolute; left:-9999px; top:0; background:var(--paper); color:var(--ink); padding:10px 14px; z-index:50; }
+    .skip:focus { left:8px; top:8px; }
+    .bar { position:sticky; top:0; z-index:40; min-height:52px; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 12px; flex-wrap:nowrap; }
+    .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
+    .brand em { font-style:normal; font-size:14px; font-weight:600; color:var(--peach); margin-left:6px; font-family:system-ui, sans-serif; }
+    .tools { display:flex; gap:6px; }
+    .chip { min-height:44px; min-width:44px; padding:6px 12px; background:transparent; color:var(--peach); border:1px solid #7a6656; border-radius:4px; font:600 14px system-ui, sans-serif; cursor:pointer; }
+    .chip:focus-visible { outline-color:var(--peach); }
+    main { max-width:1040px; margin:0 auto; padding:24px 18px 56px; }
+    .kicker { font:700 14px system-ui, sans-serif; letter-spacing:0.04em; color:var(--muted); margin:0; }
+    h1 { font-family:Fraunces, Georgia, serif; font-size:34px; line-height:1.2; margin:6px 0 10px; }
+    h2 { font-family:Fraunces, Georgia, serif; font-size:23px; margin:0 0 8px; }
+    h3 { font-family:Fraunces, Georgia, serif; font-size:19px; margin:16px 0 6px; }
+    .lead { font-size:18px; max-width:760px; margin:0 0 8px; }
+    .proto { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:10px 14px; max-width:760px; font-size:15px; margin:12px 0 0; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-top:18px; }
+    .step { display:grid; grid-template-columns:40px 1fr; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+    .step:first-of-type { border-top:0; padding-top:4px; }
+    .num { width:36px; height:36px; border-radius:50%; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:center; font:700 16px system-ui, sans-serif; }
+    [data-theme="research-dark"] .num { background:var(--ink); color:var(--page); }
+    .step h3 { margin:4px 0 6px; }
+    .hint { color:var(--muted); font-size:15px; margin:4px 0 8px; }
+    fieldset { border:0; padding:0; margin:0; }
+    legend { font-weight:700; margin-bottom:6px; padding:0; }
+    .choice { display:flex; align-items:flex-start; gap:10px; min-height:44px; padding:8px 0; cursor:pointer; }
+    .choice input { width:22px; height:22px; margin:2px 0 0; flex-shrink:0; accent-color:var(--ink); }
+    label.field { display:block; font-weight:700; margin:10px 0 4px; }
+    input[type=email], input[type=password], input[type=file] { width:100%; max-width:420px; min-height:44px; padding:8px 10px; border:1.5px solid var(--control); border-radius:4px; background:var(--page); color:var(--ink); font:inherit; font-size:16px; }
+    input[type=file] { padding:8px; }
+    input:disabled { opacity:0.6; }
+    .err { color:var(--ink); background:var(--warn-wash); border-left:4px solid var(--ink); padding:6px 10px; margin:6px 0; font-size:15px; max-width:640px; }
+    .err:empty { display:none; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:600 15px system-ui, sans-serif; cursor:pointer; margin:4px 8px 4px 0; }
+    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
+    [data-theme="research-dark"] .btn-primary { color:#2b2622; }
+    .btn:disabled { opacity:0.55; cursor:not-allowed; }
+    .status { font-size:15px; margin:8px 0 0; min-height:1.5em; }
+    .verdict { border:2px solid var(--ink); border-radius:6px; padding:12px 14px; margin:8px 0 12px; background:var(--page); }
+    .verdict.review { border-style:double; border-width:4px; background:var(--warn-wash); }
+    .verdict strong.vh { font-size:19px; display:block; margin-bottom:4px; }
+    .verdict p { margin:4px 0; }
+    .verdict.unchecked { border-style:dashed; background:var(--sand); }
+    td.todo { min-width:200px; }
+    code { font:14px ui-monospace, monospace; background:var(--sand); padding:1px 4px; border-radius:3px; overflow-wrap:anywhere; }
+    .tablewrap { overflow-x:auto; max-width:100%; }
+    table { border-collapse:collapse; width:100%; font-size:15px; }
+    th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font-family:system-ui, sans-serif; font-size:14px; }
+    td.n { font-family:ui-monospace, monospace; white-space:nowrap; }
+    .meter { height:10px; background:var(--sand); border-radius:3px; margin-top:4px; min-width:60px; }
+    .meter span { display:block; height:100%; background:var(--bar); border-radius:3px; }
+    .meter.bad span { background:var(--ink); background-image:repeating-linear-gradient(45deg, transparent 0 3px, var(--page) 3px 5px); }
+    details { margin-top:10px; }
+    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; }
+    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font:14px/1.45 ui-monospace, monospace; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+    .plan { border:1px solid var(--line); border-radius:6px; padding:12px; background:var(--page); }
+    .plan p { margin:4px 0; }
+    ul { padding-left:20px; margin:6px 0; }
+    .small { font-size:14px; color:var(--muted); }
+    @media (max-width:600px) {
+      h1 { font-size:27px; }
+      .lead { font-size:17px; }
+      .step { grid-template-columns:1fr; gap:6px; }
+      main { padding:18px 14px 48px; }
+      .card { padding:14px; }
+      .brand em { display:none; }
+      .chip { padding:6px 10px; }
+    }
     @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .bar, .no-print { display:none !important; }
+      html, body { background:#fff !important; color:#000 !important; }
     }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Signalqc Cloud <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Flagship Customer SaaS #2 · SignalQC Cloud · Port 8302</div>
-      <h1 data-plain="Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC" data-tech="Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC · Verified Engineering Desk">Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC</h1>
-      <p class="sub">Upload real multi-channel EEG/iEEG CSV or EDF recordings, inspect per-channel RMS, flatline &amp; saturation metrics alongside BIDS/NWB drift &amp; Pharma CDx checks, and download a branded PDF report or signed ZIP dossier.</p>
-    </div>
-
-    <div class="authbar">
-      <strong style="font-size:12.5px;">Account:</strong>
-      <input id="email" placeholder="lab@neuropharma.io" value="lab@neuropharma.io" />
-      <input id="pwd" type="password" placeholder="Password (min 8 chars)" value="SignalQC2026!" />
-      <button class="btn" onclick="registerUser()">Sign Up</button>
-      <button class="btn btn-primary" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="font-size:12px;color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Real EEG Recording (.csv / .edf)</h3>
-        <input id="recFile" type="file" accept=".csv,.tsv,.edf" />
-        <button class="btn btn-primary" onclick="uploadSelectedRec()">Upload &amp; Run Signal QC</button>
-        <button class="btn" onclick="uploadSampleCsv()">Generate &amp; Upload 8-Ch EEG CSV</button>
-      </div>
-      <div class="card">
-        <h3>2. Download Signed QC Reports</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">Export your latest clinical signal QC run as a branded PDF 1.4 report or SHA-256 signed ZIP bundle.</p>
-        <button class="btn btn-primary" onclick="downloadFile('/api/qc/export.pdf', 'signalqc_report.pdf')">Download Branded PDF</button>
-        <button class="btn" onclick="downloadFile('/api/qc/export.zip', 'signalqc_dossier.zip')">Download Signed ZIP Dossier</button>
-      </div>
-      <div class="card">
-        <h3>Lab Cloud · $799 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">10 seats · Real CSV/EDF upload QC, BIDS/NWB drift &amp; PDF/ZIP exports.</p>
-        <button class="btn btn-primary" onclick="checkout('signalqc_lab')">Start Lab Checkout (Stripe)</button>
-        <button class="btn" onclick="checkout('signalqc_pharma')">Pharma ($2,999/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Channel RMS &amp; Integrity Profile (Signal Desk SVG)</h3>
-      <div id="svgChart" style="min-height:110px;">Run an EEG CSV or EDF upload to render per-channel RMS bars...</div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Signal QC Output &amp; Account Telemetry</h3>
-      <pre id="out">Authenticating clinical QC workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> SignalQC Cloud runs deterministic <em>in-silico</em> channel-integrity, BIDS/NWB drift, and biomarker QC; clinical neurophysiologist review remains required.</div>
+<a class="skip" href="#main">Skip to the main task</a>
+<header class="bar no-print">
+  <span class="brand">SignalQC Cloud <em>Prototype</em></span>
+  <div class="tools">
+    <button type="button" class="chip" id="themeBtn" aria-pressed="false">Dark mode</button>
+    <button type="button" class="chip" id="printBtn">Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"qc_live", actor:"lab@neuropharma.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleCsv();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelectedRec() {
-      const f = document.getElementById("recFile").files[0];
-      if (!f) { alert("Select a .csv or .edf file first, or click Generate & Upload 8-Ch EEG CSV."); return; }
-      let payload = {filename: f.name};
-      if (f.name.toLowerCase().endsWith(".edf")) {
-        const buf = new Uint8Array(await f.arrayBuffer());
-        let bin = ""; for (let i = 0; i < Math.min(buf.length, 512); i++) bin += String.fromCharCode(buf[i]);
-        payload.edf_base64 = btoa(bin);
-      } else {
-        payload.csv_text = await f.text();
-      }
-      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(payload)});
-      const d = await r.json();
-      renderChannelSvg(d);
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    function renderChannelSvg(d) {
-      const chs = (d && d.recording_qc && d.recording_qc.channels) || [];
-      const host = document.getElementById("svgChart");
-      if (!chs.length || !host) return;
-      const maxRms = Math.max(1, ...chs.map(c => Number(c.rms_uv || 0)));
-      const bars = chs.map((c, i) => {
-        const x = 16 + i * 74;
-        const h = Math.max(6, Math.round((Number(c.rms_uv || 0) / maxRms) * 70));
-        const bad = c.flatline || c.saturated || c.line_noise_flag;
-        const fill = bad ? "#7c2d23" : "#9a4a22";
-        return `<rect x="${x}" y="${86 - h}" width="46" height="${h}" rx="4" fill="${fill}" />` +
-               `<text x="${x + 23}" y="102" text-anchor="middle" font-size="11" fill="#2b2622" font-family="monospace">${c.channel}</text>` +
-               `<text x="${x + 23}" y="${82 - h}" text-anchor="middle" font-size="10" fill="#5a4b41" font-family="monospace">${Number(c.rms_uv||0).toFixed(1)}</text>`;
-      }).join("");
-      host.innerHTML = `<svg viewBox="0 0 ${Math.max(400, 24 + chs.length * 74)} 114" style="width:100%;max-height:140px;">${bars}</svg>`;
-    }
-    async function uploadSampleCsv() {
-      let lines = ["time_s,Fp1,Fp2,C3,C4,P3,P4,O1,O2"];
-      for (let i = 0; i < 64; i++) {
-        const t = (i / 256).toFixed(4);
-        const row = [t];
-        for (let c = 0; c < 8; c++) row.push((18 * Math.sin(2 * Math.PI * 10 * (i / 256) + c * 0.4) + 2.5 * Math.cos(i * 0.7)).toFixed(2));
-        lines.push(row.join(","));
-      }
-      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"sub-01_ses-day90_8ch_eeg.csv", csv_text:lines.join("\n")})});
-      const d = await r.json();
-      renderChannelSvg(d);
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (signalqc-cloud)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+</header>
+
+<main id="main">
+  <p class="kicker">Studio prototype · not a medical device</p>
+  <h1>Check an EEG recording for bad channels in under a minute.</h1>
+  <p class="lead">For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat, overloaded or noisy.</p>
+  <p class="proto"><strong>Prototype.</strong> This tool has not been tested with real labs. It is not cleared or approved by the FDA (the US medical device regulator). Do not use it for patient care. A trained reviewer should still check every recording.</p>
+
+  <section class="card" aria-labelledby="taskTitle">
+    <h2 id="taskTitle">Check a recording</h2>
+    <p class="hint">A clean sample is already chosen. Press <strong>Run the check</strong> to see a result straight away.</p>
+
+    <div class="step">
+      <div class="num" aria-hidden="true">1</div>
+      <div>
+        <h3>Choose a recording</h3>
+        <fieldset>
+          <legend class="sr-legend">Which recording do you want to check?</legend>
+          <label class="choice"><input type="radio" name="src" value="clean" checked /> <span><strong>Clean sample</strong>: 8 channels, a quarter of a second of made-up EEG.</span></label>
+          <label class="choice"><input type="radio" name="src" value="bad" /> <span><strong>Sample with problems</strong>: 8 channels, one flat and one overloaded, so you can see a failing result.</span></label>
+          <label class="choice"><input type="radio" name="src" value="file" /> <span><strong>My own file</strong> (.csv, .tsv or .edf, up to 10 MB)</span></label>
+        </fieldset>
+        <div id="fileBox" hidden>
+          <label class="field" for="recFile">Recording file</label>
+          <input id="recFile" type="file" accept=".csv,.tsv,.edf" aria-describedby="fileHelp fileErr" />
+          <p class="hint" id="fileHelp">CSV or TSV: first row holds channel names. A first column named time, t, timestamp, time_s or sample is skipped. Values should be in microvolts (µV, millionths of a volt). You need at least two rows of numbers. The sampling rate is not needed for CSV, and mains hum is not checked for CSV. EDF is a standard file format for brain and sleep recordings.</p>
+          <p class="hint">Example of a valid CSV: first line <code>time_s,Fp1,Fp2</code>, then lines like <code>0.000,12.3,-8.1</code>.</p>
+          <p class="hint"><a id="sampleLink" href="#" download="signalqc_sample_8ch_eeg.csv">Download the sample CSV file</a> to see the full format.</p>
+          <p class="err" id="fileErr" role="alert"></p>
         </div>
       </div>
-    </section></div>
+    </div>
+
+    <div class="step">
+      <div class="num" aria-hidden="true">2</div>
+      <div>
+        <h3>Run the check</h3>
+        <button type="button" class="btn btn-primary" id="runBtn">Run the check</button>
+        <p class="status" id="runStatus" role="status" aria-live="polite">Connecting to the prototype server…</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num" aria-hidden="true">3</div>
+      <div>
+        <h3>Read the result</h3>
+        <div id="result"><p class="hint">No result yet. Run the check in step 2 and the result will appear here.</p></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num" aria-hidden="true">4</div>
+      <div>
+        <h3>Download a report (optional)</h3>
+        <p class="hint">Saves the latest check made in this browser tab. Each tab gets its own demo workspace, so you never get someone else's check. The PDF is a one-page summary. The ZIP holds the PDF, the raw result and a fingerprint (a SHA-256 hash) that changes if anyone edits the result.</p>
+        <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
+        <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
+        <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="howTitle">
+    <h2 id="howTitle">How the check decides</h2>
+    <ul>
+      <li><strong>Typical size</strong> is the RMS (root mean square): how far the signal moves around its average, in µV. Normal resting EEG is usually about 10 to 100 µV.</li>
+      <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
+      <li><strong>No numbers found</strong> (CSV only) means the column had no readable numbers. It counts as flat.</li>
+      <li><strong>Overloaded</strong> means a value went above 5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
+      <li><strong>Mains hum</strong> (EDF files only) means strong 50 Hz or 60 Hz noise from power lines. Both are checked, so labs on either mains supply get a warning. Check grounding and cables.</li>
+      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems.</li>
+    </ul>
+    <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
+  </section>
+
+  <section class="card" aria-labelledby="acctTitle">
+    <h2 id="acctTitle">Account (optional)</h2>
+    <p class="hint">You are using a demo workspace. You do not need an account to try the check. Accounts live only on this prototype server and may be wiped.</p>
+    <details>
+      <summary>Sign up or sign in</summary>
+      <form id="authForm" novalidate>
+        <label class="field" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@lab.example" aria-describedby="authErr" />
+        <label class="field" for="pwd">Password (at least 8 characters)</label>
+        <input id="pwd" type="password" autocomplete="current-password" minlength="8" aria-describedby="authErr" />
+        <p class="err" id="authErr" role="alert"></p>
+        <button type="submit" class="btn" data-mode="login">Sign in</button>
+        <button type="submit" class="btn" data-mode="register">Create account</button>
+        <p class="status" id="authStatus" role="status" aria-live="polite">You are using the shared demo. Sign in to keep your checks private.</p>
+      </form>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="planTitle">
+    <h2 id="planTitle">Planned plans</h2>
+    <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
+    <div class="plans">
+      <div class="plan"><h3>Lab</h3><p><strong>$799 a month</strong> (example price, not live)</p><p>Up to 10 people. File checks and PDF or ZIP reports.</p></div>
+      <div class="plan"><h3>Clinical trial</h3><p><strong>$2,999 a month</strong> (example price, not live)</p><p>Up to 50 people. Planned: checks across many sites and an audit trail. Not built yet.</p></div>
+    </div>
+  </section>
+<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
+(function () {
+  var tok = "";
+  var base = location.pathname.startsWith("/p/") ? location.pathname.replace(/\/$/, "") : "";
+  var MAX_BYTES = 10 * 1024 * 1024;
+  var $ = function (id) { return document.getElementById(id); };
+  var runBtn = $("runBtn"), runStatus = $("runStatus"), resultBox = $("result");
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var ERRORS = {
+    provide_csv_text_or_edf_base64: "The file was empty. Choose a file with data in it.",
+    csv_requires_header_and_samples: "The file needs a row of channel names and at least two rows of numbers.",
+    no_signal_channels_found: "No channel columns were found. Put channel names in the first row.",
+    edf_header_too_short_min_256_bytes: "This EDF file is too short to read. It may be damaged or not really EDF.",
+    unauthorized: "Your session ran out. Reload the page and try again.",
+    no_qc_runs_to_export: "There is nothing to download yet. Run a check first.",
+    invalid_email: "Enter a full email address, like you@lab.example.",
+    password_too_short_min_8: "The password needs at least 8 characters.",
+    email_already_registered: "That email already has an account. Use Sign in instead.",
+    invalid_credentials: "That email and password do not match. Check them and try again."
+  };
+  function plainError(code) {
+    code = String(code || "");
+    for (var k in ERRORS) { if (code.indexOf(k) !== -1) return ERRORS[k]; }
+    if (code.indexOf("recording_parse_failed") === 0) return "The file could not be read. Check it is a CSV of numbers or a real EDF file.";
+    return "Something went wrong (" + code + "). Try again, or try a sample.";
+  }
+
+  async function api(method, path, body) {
+    var h = {"Content-Type": "application/json"};
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    var r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method: method, headers: h, body: body ? JSON.stringify(body) : undefined});
+    var d = {};
+    try { d = await r.json(); } catch (_) { d = {ok: false, error: "bad_server_reply"}; }
+    return {status: r.status, data: d};
+  }
+
+  function sampleCsv(withProblems) {
+    var lines = ["time_s,Fp1,Fp2,C3,C4,P3,P4,O1,O2"];
+    for (var i = 0; i < 64; i++) {
+      var row = [(i / 256).toFixed(4)];
+      for (var c = 0; c < 8; c++) {
+        var v = 18 * Math.sin(2 * Math.PI * 10 * (i / 256) + c * 0.4) + 2.5 * Math.cos(i * 0.7);
+        if (withProblems && c === 2) v = 0;
+        if (withProblems && c === 6) v = v * 400;
+        row.push(v.toFixed(2));
       }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+      lines.push(row.join(","));
+    }
+    return lines.join("\n");
+  }
+
+  function bytesToB64(buf) {
+    var out = "", CH = 0x8000;
+    for (var i = 0; i < buf.length; i += CH) out += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+    return btoa(out);
+  }
+
+  function selectedSource() { return document.querySelector('input[name="src"]:checked').value; }
+
+  document.querySelectorAll('input[name="src"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      var isFile = selectedSource() === "file";
+      $("fileBox").hidden = !isFile;
+      $("fileErr").textContent = "";
+      if (isFile) $("recFile").focus();
+    });
+  });
+  $("recFile").addEventListener("change", function () { $("fileErr").textContent = ""; });
+
+  async function buildPayload() {
+    var src = selectedSource();
+    if (src === "clean") return {filename: "sample_clean_8ch_eeg.csv", csv_text: sampleCsv(false)};
+    if (src === "bad") return {filename: "sample_with_problems_8ch_eeg.csv", csv_text: sampleCsv(true)};
+    var f = $("recFile").files[0];
+    if (!f) throw new Error("Choose a file first, or pick one of the samples above.");
+    var name = f.name.toLowerCase();
+    if (!/\.(csv|tsv|edf)$/.test(name)) throw new Error("This file type is not supported. Use a .csv, .tsv or .edf file.");
+    if (f.size === 0) throw new Error("This file is empty. Choose a file with data in it.");
+    if (f.size > MAX_BYTES) throw new Error("This file is " + (f.size / 1048576).toFixed(1) + " MB. The prototype takes files up to 10 MB.");
+    if (name.endsWith(".edf")) return {filename: f.name, edf_base64: bytesToB64(new Uint8Array(await f.arrayBuffer()))};
+    var text = await f.text();
+    if (name.endsWith(".tsv")) text = text.replace(/\t/g, ",");
+    return {filename: f.name, csv_text: text};
+  }
+
+  var TODO = {
+    "No numbers found": "Check this column holds numbers, then export the file again.",
+    "Flat": "Check that the sensor touches the scalp and the lead is plugged in.",
+    "Overloaded": "Re-seat the sensor, add gel, check the amplifier gain.",
+    "Mains hum": "Move away from power cables; check the ground lead."
+  };
+  function problemsOf(c) {
+    var p = [];
+    if (c.no_numbers) p.push("No numbers found");
+    else if (c.flatline) p.push("Flat");
+    if (c.saturated) p.push("Overloaded");
+    if (c.line_noise_flag) p.push("Mains hum");
+    return p;
+  }
+
+  function renderResult(d) {
+    var q = d.recording_qc || {};
+    var chs = q.channels || [];
+    var bad = chs.filter(function (c) { return problemsOf(c).length; });
+    var headerOnly = q.format === "EDF_BINARY_HEADER";
+    var ok = !!q.passed;
+    var usable = q.usable_channels_pct;
+    var named = bad.map(function (c) { return esc(c.channel) + " (" + problemsOf(c).join(", ").toLowerCase() + ")"; });
+    var probLine = named.length ? "<p>Problem channels: " + named.join(", ") + ".</p>" : "";
+    var html = "";
+    if (headerOnly) {
+      html += '<div class="verdict unchecked" tabindex="-1" id="verdict"><strong class="vh">Not checked</strong>' +
+        "<p>We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.</p></div>";
+    } else if (ok) {
+      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Done: the recording looks usable</strong>' +
+        "<p>" + usable + "% of " + q.channel_count + " channels have no problems found.</p>" + probLine +
+        "<p>Next: carry on with your analysis, or download a report in step 4.</p></div>";
+    } else {
+      html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: too many problem channels</strong>' +
+        "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85%.</p>" + probLine +
+        "<p>Next: follow the <strong>What to do</strong> column below, then record again if you can.</p></div>";
+    }
+    var skippedNotes = chs.filter(function (c) { return Number(c.non_numeric_skipped || 0) > 0; }).map(function (c) {
+      var n = Number(c.non_numeric_skipped);
+      return "<li>" + n + (n === 1 ? " value" : " values") + " in column " + esc(c.channel) + (n === 1 ? " was not a number and was" : " were not numbers and were") + " skipped.</li>";
+    });
+    if (skippedNotes.length) html += '<ul class="hint">' + skippedNotes.join("") + "</ul>";
+    if (chs.length) {
+      html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
+      html += '<div class="tablewrap"><table><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px;">' +
+        "Each channel" + (q.channel_count > chs.length ? " (first " + chs.length + " of " + q.channel_count + " shown)" : "") +
+        '</caption><thead><tr><th scope="col">Channel</th><th scope="col">Typical size (µV)</th><th scope="col">Result</th><th scope="col">What to do</th></tr></thead><tbody>';
+      chs.forEach(function (c) {
+        var p = problemsOf(c);
+        var rms = Number(c.rms_uv || 0);
+        var w = Math.max(2, Math.min(100, Math.round(rms)));
+        var size = c.no_numbers ? "none" : rms.toFixed(1);
+        html += "<tr><td class=\"n\">" + esc(c.channel) + '</td><td class="n">' + size +
+          '<div class="meter' + (p.length ? " bad" : "") + '" aria-hidden="true"><span style="width:' + w + '%"></span></div></td><td>' +
+          (p.length ? "<strong>" + p.join(", ") + "</strong>" : "&#10003; OK") + '</td><td class="todo">' +
+          (p.length ? p.map(function (x) { return TODO[x]; }).join(" ") : "Nothing needed.") + "</td></tr>";
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      html += "</tbody></table></div>";
+    }
+    html += "<details><summary>Not built yet: drift and biomarker checks</summary>" +
+      '<p class="hint">The server also has a data drift check and a biomarker reliability check. Both use fixed example numbers, not your file. Real versions are planned.</p>' +
+      "<p>Drift check: Not run on your file.<br>Biomarker check: Not run on your file.</p></details>";
+    html += "<details><summary>Raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    resultBox.innerHTML = html;
+  }
+
+  async function runCheck() {
+    $("fileErr").textContent = "";
+    var payload;
+    try { payload = await buildPayload(); }
+    catch (e) { $("fileErr").textContent = e.message; runStatus.textContent = "Not run. Fix the problem above and try again."; return; }
+    runBtn.disabled = true;
+    runStatus.textContent = "Checking " + payload.filename + "…";
+    try {
+      var res = await api("POST", "/api/qc/upload-recording", payload);
+      if (!res.data.ok) {
+        var msg = plainError(res.data.error);
+        if (selectedSource() === "file") $("fileErr").textContent = msg;
+        runStatus.textContent = "The check could not finish. " + msg;
+        return;
+      }
+      renderResult(res.data);
+      runStatus.textContent = "Done. Checked " + payload.filename + ". The result is in step 3.";
+      $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
+      $("dlStatus").textContent = "Ready. Downloads will hold your latest check from this browser tab.";
+      var v = $("verdict"); if (v) v.focus({preventScroll: false});
+    } catch (e) {
+      runStatus.textContent = "Could not reach the prototype server. Check your connection and press Run the check again.";
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+  runBtn.addEventListener("click", runCheck);
+
+  async function download(path, fallbackName, btn) {
+    btn.disabled = true;
+    $("dlStatus").textContent = "Preparing the file…";
+    try {
+      var r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      if (!r.ok) {
+        var d = {}; try { d = await r.json(); } catch (_) {}
+        $("dlStatus").textContent = plainError(d.error || ("http_" + r.status));
+        return;
+      }
+      var cd = r.headers.get("Content-Disposition") || "";
+      var m = cd.match(/filename="([^"]+)"/);
+      var blob = await r.blob();
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = m ? m[1] : fallbackName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      $("dlStatus").textContent = "Done. Your browser saved " + a.download + ".";
+    } catch (e) {
+      $("dlStatus").textContent = "The download failed. Check your connection and try again.";
+    } finally { btn.disabled = false; }
+  }
+  $("pdfBtn").addEventListener("click", function () { download("/api/qc/export.pdf", "signalqc_report.pdf", this); });
+  $("zipBtn").addEventListener("click", function () { download("/api/qc/export.zip", "signalqc_bundle.zip", this); });
+
+  var lastMode = "login";
+  document.querySelectorAll("#authForm button[type=submit]").forEach(function (b) {
+    b.addEventListener("click", function () { lastMode = b.getAttribute("data-mode");
+      $("pwd").setAttribute("autocomplete", lastMode === "register" ? "new-password" : "current-password"); });
+  });
+  $("authForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var email = $("email").value.trim(), pwd = $("pwd").value, err = $("authErr");
+    err.textContent = "";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = ERRORS.invalid_email; $("email").focus(); return; }
+    if (pwd.length < 8) { err.textContent = ERRORS.password_too_short_min_8; $("pwd").focus(); return; }
+    $("authStatus").textContent = lastMode === "register" ? "Creating your account…" : "Signing in…";
+    try {
+      var res = await api("POST", lastMode === "register" ? "/api/auth/register" : "/api/auth/login", {email: email, password: pwd});
+      if (res.data.token) {
+        tok = res.data.token;
+        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your checks are now kept in your own workspace.";
+        $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlStatus").textContent = "Run a check in your new workspace to turn on downloads.";
+      } else {
+        err.textContent = plainError(res.data.error);
+        $("authStatus").textContent = "Still using the demo. Sign in to keep your checks private.";
+      }
+    } catch (e) {
+      err.textContent = "Could not reach the prototype server. Try again.";
+    }
+  });
+
+  // Each browser tab gets its own demo workspace, so downloads never show another visitor's check.
+  function demoTenant() {
+    var key = "signalqc_demo_tenant", t = "";
+    try { t = sessionStorage.getItem(key) || ""; } catch (_) {}
+    if (!/^qc_demo_[a-z0-9]{8,}$/.test(t)) {
+      var rnd = "";
+      try { var a = new Uint8Array(8); crypto.getRandomValues(a); a.forEach(function (x) { rnd += x.toString(16).padStart(2, "0"); }); }
+      catch (_) { rnd = Math.random().toString(36).slice(2, 14); }
+      t = "qc_demo_" + rnd;
+      try { sessionStorage.setItem(key, t); } catch (_) {}
+    }
+    return t;
+  }
+  $("sampleLink").href = "data:text/csv;charset=utf-8," + encodeURIComponent(sampleCsv(false));
+
+  async function init() {
+    runBtn.disabled = true;
+    try {
+      var res = await api("POST", "/api/auth/token", {tenant_id: demoTenant(), actor: "demo@signalqc.example", role: "founder"});
+      if (!res.data.token) throw new Error("no token");
+      tok = res.data.token;
+      runStatus.textContent = "Ready. Press Run the check.";
+    } catch (e) {
+      runStatus.innerHTML = 'Could not connect to the prototype server. <button type="button" class="btn" id="retryBtn">Try again</button>';
+      $("retryBtn").addEventListener("click", init);
+      return;
+    }
+    runBtn.disabled = false;
+  }
+
+  var THEME_KEY = "sd_theme";
+  function setTheme(t) {
+    var dark = t === "research-dark";
+    document.documentElement.setAttribute("data-theme", dark ? "research-dark" : "research-light");
+    try { localStorage.setItem(THEME_KEY, dark ? "research-dark" : "research-light"); } catch (_) {}
+    $("themeBtn").setAttribute("aria-pressed", dark ? "true" : "false");
+    $("themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+  }
+  var saved = "research-light"; try { saved = localStorage.getItem(THEME_KEY) || saved; } catch (_) {}
+  setTheme(saved === "dark" ? "research-dark" : saved);
+  $("themeBtn").addEventListener("click", function () {
+    setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark");
+  });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+
+  init();
+})();
 </script>
 </body>
 </html>

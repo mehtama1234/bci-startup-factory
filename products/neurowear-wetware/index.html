@@ -1,282 +1,479 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud · Wearable, Photonics &amp; Organoid SaaS</title>
+  <title>NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips</title>
+  <!-- Truth-in-Evidence Charter: a prototype desk check. Limits are the team's own rules of thumb, not a standard. Not cleared or approved by any regulator. -->
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    :root {
+      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
+      --control:#8f7d69; --ink:#2b2622; --muted:#574c43; --rust:#9a4a22;
+      --espresso:#3a2e26; --on-espresso:#f3ede2; --hold:#8b2e1f; --hold-wash:#f4e1d8;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html, body { margin:0; background:var(--page); color:var(--ink); font-family:Georgia,"Source Serif 4",serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    a { color:var(--ink); }
+    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+    .skip { position:absolute; left:-9999px; }
+    .skip:focus { left:12px; top:12px; background:var(--paper); padding:10px 14px; z-index:50; }
+    .bar { position:sticky; top:0; z-index:20; background:var(--espresso); color:var(--on-espresso); padding:12px 18px; font-family:system-ui,sans-serif; font-size:15px; font-weight:600; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+    .bar .proto { border:1.5px dashed var(--on-espresso); border-radius:4px; padding:0 8px; font-size:14px; }
+    .wrap { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
+    .badge { display:inline-block; border:1.5px dashed var(--control); background:var(--sand); color:var(--ink); border-radius:4px; padding:2px 10px; font-family:system-ui,sans-serif; font-size:14px; font-weight:700; }
+    h1 { font-size:32px; line-height:1.2; margin:10px 0 8px; }
+    @media (max-width:520px) { h1 { font-size:27px; } }
+    h2 { font-size:23px; margin:0 0 8px; }
+    h3 { font-size:19px; margin:0 0 6px; }
+    .lead { font-size:18px; max-width:760px; margin:0 0 6px; }
+    .muted { color:var(--muted); }
+    .steps { margin:14px 0 22px; padding-left:22px; max-width:760px; }
+    .steps li { margin-bottom:4px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr); gap:18px; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; min-width:0; }
+    fieldset { border:1px solid var(--line); border-radius:6px; padding:12px 14px 4px; margin:0 0 14px; min-width:0; }
+    fieldset[hidden] { display:none; }
+    legend { font-weight:700; font-size:17px; padding:0 6px; }
+    .fs-note { margin:0 0 10px; font-size:14px; color:var(--muted); }
+    .field { margin-bottom:12px; }
+    label { display:block; font-family:system-ui,sans-serif; font-size:15px; font-weight:600; }
+    .hint { display:block; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); font-weight:400; }
+    input[type=text], input[type=number], input:not([type]) { width:100%; min-height:44px; padding:8px 10px; margin-top:4px; border-radius:4px; border:1.5px solid var(--control); background:#fff; color:var(--ink); font-size:16px; font-family:system-ui,sans-serif; }
+    input[aria-invalid="true"] { border:2px solid var(--hold); }
+    .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; padding-bottom:10px; }
+    .choice { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 12px; border:1.5px solid var(--control); border-radius:4px; background:#fff; cursor:pointer; font-weight:600; }
+    .choice input { width:20px; height:20px; margin:0; accent-color:var(--ink); flex:none; }
+    .choice:has(input:checked) { border:2px solid var(--ink); background:var(--sand); }
+    .err { color:var(--hold); font-family:system-ui,sans-serif; font-size:14px; font-weight:600; margin-top:4px; }
+    .err:empty { display:none; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+    @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+    .btn { min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
+    /* No opacity: keeps 'Checking…' at full contrast (about 6.5:1) on rust. */
+    .btn[disabled] { cursor:progress; border-style:dashed; border-color:var(--ink); }
+    .btn-small { min-height:44px; padding:6px 12px; font-size:14px; }
+    .status { font-family:system-ui,sans-serif; font-size:15px; padding:12px 14px; border-radius:6px; border:1.5px dashed var(--control); background:var(--sand); }
+    .status.is-error { border:2px solid var(--hold); background:var(--hold-wash); }
+    .status ul { margin:6px 0 0; padding-left:20px; }
+    .status li a { display:inline-block; min-height:32px; padding:4px 0; }
+    .notice { font-family:system-ui,sans-serif; font-size:14px; border-left:4px solid var(--ink); background:var(--sand); padding:8px 12px; margin:12px 0 0; }
+    .verdict { border-top:3px solid var(--ink); padding-top:10px; margin:0 0 12px; }
+    .verdict.hold { border-top:3px double var(--hold); }
+    .verdict h3:focus { outline:3px solid var(--ink); outline-offset:3px; }
+    .verdict p { margin:4px 0; }
+    .assumed { margin:6px 0 0; padding-left:20px; font-size:15px; }
+    .part { border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:10px; background:#fff; }
+    .part.hold { border:2px solid var(--hold); background:var(--hold-wash); }
+    .part p { margin:0 0 4px; }
+    .tag { font-family:system-ui,sans-serif; font-weight:700; font-size:14px; }
+    .part ul { margin:6px 0 0; padding-left:20px; font-size:15px; }
+    .part li { margin-bottom:8px; }
+    .jump { display:inline-flex; align-items:center; min-height:44px; font-family:system-ui,sans-serif; font-weight:600; }
+    .receipt { margin:12px 0 0; font-family:system-ui,sans-serif; font-size:14px; }
+    .receipt code { display:block; background:var(--page); border:1px solid var(--line); border-radius:4px; padding:6px 8px; font-size:14px; word-break:break-all; margin:4px 0 6px; }
+    details { margin-top:10px; font-family:system-ui,sans-serif; font-size:14px; }
+    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
+    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
+    .price { font-size:22px; font-weight:700; margin:4px 0; }
+    .boundary { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 16px; margin-top:22px; font-size:15px; }
+    section { margin-top:26px; }
+    dl { margin:0; } dt { font-weight:700; margin-top:8px; } dd { margin:0; }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurowear Wetware <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #16 · NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud · Port 8316</div>
-      <h1 data-plain="Wrist sEMG Wearables, SiN Optrode Photonics &amp; Organoid Wetware Cloud" data-tech="Wrist sEMG Wearables, SiN Optrode Photonics &amp; Organoid Wetware Cloud · Verified Engineering Desk">Wrist sEMG Wearables, SiN Optrode Photonics &amp; Organoid Wetware Cloud</h1>
-      <p class="sub">Built for consumer neural-wristband teams, optogenetic photonics engineers, and wetware biocomputing labs. Verify wrist sEMG gesture accuracy &amp; sweat-drift, SiN optrode photothermal budgets, and organoid MEA perfusion &amp; ISSCR ethics with SHA-256 receipts.</p>
-    </div>
+  <a class="skip" href="#check">Skip to the check</a>
+  <header class="bar"><span>NeuroWear Lab Check</span> <span class="proto">Prototype</span></header>
+  <main class="wrap">
+    <span class="badge">Prototype · not tested with real labs</span>
+    <h1>Check an early lab design against simple safety and quality limits</h1>
+    <p class="lead">For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type in your bench numbers and see which limits you meet.</p>
+    <p class="muted">Limits are the team's own rules of thumb, not taken from a standard. It is a desk check only. It does not replace bench tests, animal or human studies, or ethics review.</p>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Frontier Dev Pro</h3>
-        <div class="price">$699 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · Wrist sEMG, SiN optrode photothermal &amp; organoid MEA perfusion audits.</p>
-        <button class="btn btn-primary" onclick="checkout('frontier_pro')">Start Pro Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>BioCompute Enterprise</h3>
-        <div class="price">$2,499 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">40 seats · Unlimited QA batches, ISSCR ethics exports &amp; PostgreSQL RLS.</p>
-        <button class="btn" onclick="checkout('frontier_enterprise')">Start Enterprise Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live Frontier Lab Runner</h3>
-        <label>Platform Name</label>
-        <input id="plat" value="FrontierLab-v4" />
-        <div class="row">
-          <div><label>sEMG Accuracy (%)</label><input id="acc" type="number" step="0.1" value="96.4" /></div>
-          <div><label>MEA Viable Days</label><input id="days" type="number" value="60" /></div>
-        </div>
-        <button class="btn btn-primary" onclick="runFrontier()">Run sEMG + Optrode + Wetware Audit</button>
-      </div>
-    </div>
+    <h2 id="how">How it works</h2>
+    <ol class="steps">
+      <li>Pick the design you are checking. Example numbers are already filled in.</li>
+      <li>Change the numbers to match your own bench results.</li>
+      <li>Press <strong>Run the check</strong>. Each part shows Meets limits or Needs work, with what to fix.</li>
+    </ol>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Frontier Verification Output &amp; Checkout Telemetry</h3>
-      <pre id="out">Authenticating frontier lab workspace...</pre>
-    </div>
+    <div class="layout" id="check">
+      <form class="card" id="form" novalidate aria-labelledby="form-h">
+        <h2 id="form-h">Your numbers</h2>
 
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroWear sEMG, Optrode &amp; Wetware Lab Cloud computes deterministic <em>in-silico</em> wearable, photonics, and wetware safety gates; wet-lab viability assays, optical bench measurements, and ISSCR/IRB oversight remain mandatory.</div>
-  </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"frontier_live", actor:"lab@biocompute.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await runFrontier();
-    }
-    async function runFrontier() {
-      const r = await fetch("/api/frontier/verify", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
-        body:JSON.stringify({
-          platform_name:document.getElementById("plat").value,
-          gesture_accuracy_pct:Number(document.getElementById("acc").value || 96.4),
-          viable_firing_days:Number(document.getElementById("days").value || 60)
-        })
-      });
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"lab@biocompute.io"})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurowear-wetware)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+        <fieldset id="pick">
+          <legend>Which design are you checking?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="design" value="semg_wrist" checked /> Wristband</label>
+            <label class="choice"><input type="radio" name="design" value="optrode_photonics" /> Light probe</label>
+            <label class="choice"><input type="radio" name="design" value="organoid_wetware" /> Organoid chip</label>
+            <label class="choice"><input type="radio" name="design" value="all" /> All three</label>
           </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="plat">Design name <span class="hint">Letters, numbers, spaces, dots, dashes and underscores. Up to 60 characters.</span></label>
+          <input id="plat" type="text" name="platform_name" value="My wristband test 1" maxlength="60" aria-describedby="plat-err" />
+          <div class="err" id="plat-err" aria-live="polite"></div>
+        </div>
+
+        <fieldset id="fs-semg_wrist" data-part="semg_wrist">
+          <legend>Wristband (sEMG)</legend>
+          <p class="fs-note">sEMG means surface electromyography: reading muscle signals through the skin at the wrist.</p>
+          <div class="two">
+            <div class="field">
+              <label for="acc">Gesture accuracy (%) <span class="hint">0 to 100. Limit: 94 or more.</span></label>
+              <input id="acc" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="96.4" aria-describedby="acc-err" />
+              <div class="err" id="acc-err" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="lat">Delay from wrist gesture to the device responding (ms) <span class="hint">Milliseconds, 0 to 1000. Limit: 30 or less.</span></label>
+              <input id="lat" type="number" inputmode="decimal" step="0.1" min="0" max="1000" value="18" aria-describedby="lat-err" />
+              <div class="err" id="lat-err" aria-live="polite"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="fs-optrode_photonics" data-part="optrode_photonics" hidden>
+          <legend>Light probe (optrode)</legend>
+          <p class="fs-note">An optrode is an implanted probe that carries light into brain tissue through a thin glass-like channel.</p>
+          <div class="two">
+            <div class="field">
+              <label for="loss">Light loss (dB per cm) <span class="hint">Decibels lost per centimetre, 0 to 50. Limit: 3.5 or less.</span></label>
+              <input id="loss" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="1.8" aria-describedby="loss-err" />
+              <div class="err" id="loss-err" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="heat">Tissue warming (°C) <span class="hint">Peak rise in degrees Celsius, 0 to 10. Limit: 1.5 or less.</span></label>
+              <input id="heat" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.82" aria-describedby="heat-err" />
+              <div class="err" id="heat-err" aria-live="polite"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="fs-organoid_wetware" data-part="organoid_wetware" hidden>
+          <legend>Organoid chip (MEA)</legend>
+          <p class="fs-note">An organoid is a small lab-grown cluster of brain cells. The MEA (microelectrode array) is the chip that records it.</p>
+          <div class="two">
+            <div class="field">
+              <label for="po2">Oxygen in the feed (mmHg) <span class="hint">Oxygen pressure, 0 to 200. Limit: 40 or more.</span></label>
+              <input id="po2" type="number" inputmode="decimal" step="0.1" min="0" max="200" value="54" aria-describedby="po2-err" />
+              <div class="err" id="po2-err" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="days">Days of healthy firing <span class="hint">Whole days, 0 to 3650. Limit: 30 or more.</span></label>
+              <input id="days" type="number" inputmode="numeric" step="1" min="0" max="3650" value="60" aria-describedby="days-err" />
+              <div class="err" id="days-err" aria-live="polite"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="fs-note" id="fixed-note"></p>
+        <p class="notice" id="demo-note"><strong>Demo only.</strong> Do not enter confidential numbers. Runs are saved on this demo server, and the team running the pilot can see them.</p>
+        <div class="btns">
+          <button type="submit" class="btn btn-primary" id="run">Run the check</button>
+          <button type="button" class="btn" id="reset">Reset example numbers</button>
+        </div>
+      </form>
+
+      <section class="card" id="results" role="region" aria-labelledby="res-h" style="margin-top:0;">
+        <h2 id="res-h">Result</h2>
+        <div id="res-body" aria-live="polite">
+          <p class="status">No result yet. Press <strong>Run the check</strong> to see one. The example numbers are all inside the limits.</p>
+        </div>
+      </section>
+    </div>
+
+    <p class="muted" id="contact" style="font-size:15px;"><strong>Pilot contact:</strong> the person on the studio team who sent you this link. A support inbox is not built yet.</p>
+
+    <section aria-labelledby="plans-h">
+      <h2 id="plans-h">Possible future pricing (not for sale)</h2>
+      <p class="muted">These are example prices, not live. You cannot buy anything here. Checkout is not built yet.</p>
+      <div class="plans">
+        <div class="card">
+          <h3>Team (planned)</h3>
+          <p class="price">$699 a month <span class="hint">example price, not live</span></p>
+          <p>Up to 10 people. All three checks.</p>
+        </div>
+        <div class="card">
+          <h3>Large lab (planned)</h3>
+          <p class="price">$2,499 a month <span class="hint">example price, not live</span></p>
+          <p>Up to 40 people. Batch checks and data exports, planned.</p>
         </div>
       </div>
-    </section></div>
-<script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
+    </section>
+
+    <div class="boundary">
+      <strong>What this is not.</strong> The limits are the team's own rules of thumb, typed into code. They are not taken from a standard. They are not cleared or approved by any regulator. Real use still needs bench tests, lab assays and ethics board review. Whether these limits suit your design is not known yet.
+    </div>
+  </main>
+
+  <script>
+    var tok = "";
+    var FIELDS = [
+      { id:"acc",  part:"semg_wrist",        key:"gesture_accuracy_pct",     min:0, max:100,  def:96.4, name:"Gesture accuracy", unit:"%",  limit:94,  dir:"min", fmt:function(v){ return v + "%"; } },
+      { id:"lat",  part:"semg_wrist",        key:"gesture_to_os_latency_ms", min:0, max:1000, def:18,   name:"Delay from wrist gesture to the device responding", short:"Delay", unit:"ms", limit:30, dir:"max", fmt:function(v){ return v + " ms"; } },
+      { id:"loss", part:"optrode_photonics", key:"waveguide_loss_db_per_cm", min:0, max:50,   def:1.8,  name:"Light loss", unit:"dB per cm", limit:3.5, dir:"max", fmt:function(v){ return v + " dB per cm"; } },
+      { id:"heat", part:"optrode_photonics", key:"peak_tissue_delta_t_c",    min:0, max:10,   def:0.82, name:"Tissue warming", unit:"°C", limit:1.5, dir:"max", fmt:function(v){ return v + " °C"; } },
+      { id:"po2",  part:"organoid_wetware",  key:"perfusion_po2_mmhg",       min:0, max:200,  def:54,   name:"Oxygen in the feed", short:"Oxygen", unit:"mmHg", limit:40, dir:"min", fmt:function(v){ return v + " mmHg"; } },
+      { id:"days", part:"organoid_wetware",  key:"viable_firing_days",       min:0, max:3650, def:60,   name:"Days of healthy firing", short:"Healthy firing", unit:"days", limit:30, dir:"min", whole:true, fmt:function(v){ return v + " days"; } }
+    ];
+    // Checks the server runs with fixed example values that always pass. Editing them is not built yet.
+    var FIXED = {
+      semg_wrist: [
+        ["Sweat effect on accuracy", "2.1% drop (limit 4% or less)"],
+        ["Battery life", "20 hours (limit 16 hours or more)"],
+        ["Skin safety of the dry electrodes", "assumed safe"]
+      ],
+      optrode_photonics: [
+        ["Light source efficiency", "18.5% (limit 12% or more)"],
+        ["Light leak between probe shanks", "-26.5 dB (limit -20 dB or less)"]
+      ],
+      organoid_wetware: [
+        ["Dead tissue in the organoid centre", "4.2% (limit 10% or less)"],
+        ["Feedback loop delay", "22 ms (limit 50 ms or less)"],
+        ["Ethics consent", "assumed given: ethics board review and donor consent"]
+      ]
+    };
+    // Plain-language text for each rule code. 'field' links a code to the input it comes from.
+    var PLAIN = {
+      SEMG_ACC_LOW: { field:"acc", text:"Gesture accuracy is too low.", next:"Retrain the gesture model or add more electrodes, then test again." },
+      SEMG_LATENCY_HIGH: { field:"lat", text:"The delay from wrist to device is too long. Users may feel lag.", next:"Speed up signal processing or the wireless link." },
+      SWEAT_DRIFT_EXCESSIVE: { text:"Accuracy drops too much when the skin is sweaty.", next:"Test electrode materials that cope with sweat." },
+      BATTERY_LIFE_SHORT: { text:"Battery lasts under 16 hours.", next:"Cut power use or fit a bigger battery." },
+      SKIN_IRRITATION_FAIL: { text:"The dry electrodes were marked as not skin safe.", next:"Change the electrode material and retest." },
+      WAVEGUIDE_LOSS_HIGH: { field:"loss", text:"Too much light is lost along the probe.", next:"Improve the light channel or shorten it." },
+      MICROLED_WPE_LOW: { text:"The tiny light sources waste too much power as heat.", next:"Use more efficient light sources." },
+      OPTRODE_THERMAL_HIGH: { field:"heat", text:"Brain tissue warms too much. That can harm cells.", next:"Lower light power, use shorter pulses, or spread the light out." },
+      OPTICAL_CROSSTALK_HIGH: { text:"Light leaks between neighbouring probe shanks.", next:"Add more shielding between shanks." },
+      HYPOXIA_RISK: { field:"po2", text:"The organoid gets too little oxygen.", next:"Raise oxygen in the feed or the flow rate." },
+      NECROTIC_CORE_HIGH: { text:"Too much of the organoid's centre is dead tissue.", next:"Grow smaller organoids or improve the feed." },
+      LONGEVITY_SHORT: { field:"days", text:"The organoid fires for too few days.", next:"Improve culture conditions to keep cells healthy longer." },
+      PLASTICITY_LAG_HIGH: { text:"Feedback to the organoid is slower than 50 ms.", next:"Speed up the stimulate-and-record loop." },
+      ISSCR_ETHICS_FAIL: { text:"Ethics oversight or donor consent is marked as missing.", next:"Get ethics board review and documented donor consent first." }
+    };
+    var PARTS = [
+      { key:"semg_wrist", title:"Wristband" },
+      { key:"optrode_photonics", title:"Light probe" },
+      { key:"organoid_wetware", title:"Organoid chip" }
+    ];
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    function $(id) { return document.getElementById(id); }
+    function setBody(html) { $("res-body").innerHTML = html; }
+    function round(n) { return Math.round(n * 100) / 100; }
+    function fieldById(id) { return FIELDS.filter(function (f) { return f.id === id; })[0]; }
+
+    function chosen() {
+      var r = document.querySelector('input[name="design"]:checked');
+      var v = r ? r.value : "all";
+      return v === "all" ? PARTS.map(function (p) { return p.key; }) : [v];
+    }
+    function activeFields() { var c = chosen(); return FIELDS.filter(function (f) { return c.indexOf(f.part) >= 0; }); }
+    function fixedList(parts) { var out = []; parts.forEach(function (k) { out = out.concat(FIXED[k]); }); return out; }
+
+    function updateChoice() {
+      var c = chosen();
+      PARTS.forEach(function (p) { $("fs-" + p.key).hidden = c.indexOf(p.key) < 0; });
+      var names = fixedList(c).map(function (x) { return x[0].toLowerCase(); });
+      $("fixed-note").textContent = "Other checks for this design (" + names.join(", ") + ") use fixed example values that assume you pass. Editing them is not built yet.";
+    }
+
+    function showError() {
+      setBody('<p class="status is-error"><strong>The check did not finish.</strong> Your numbers are kept. Press Try again. If it fails twice, tell the pilot contact named below the form.</p><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div>');
+      $("retry").addEventListener("click", run);
+      $("retry").focus();
+    }
+
+    function validate() {
+      var body = {}, bad = [];
+      var name = $("plat").value.trim();
+      var nameErr = "";
+      if (!name) nameErr = "Please give the design a name.";
+      else if (!/^[A-Za-z0-9 ._-]{1,60}$/.test(name)) nameErr = "Use only letters, numbers, spaces, dots, dashes and underscores.";
+      $("plat-err").textContent = nameErr;
+      $("plat").setAttribute("aria-invalid", nameErr ? "true" : "false");
+      if (nameErr) bad.push({ id:"plat", name:"Design name" });
+      body.platform_name = name;
+      var act = activeFields();
+      FIELDS.forEach(function (f) {
+        var el = $(f.id), msg = "";
+        if (act.indexOf(f) >= 0) {
+          var raw = el.value.trim(), v = Number(raw);
+          if (raw === "" || isNaN(v)) msg = "Please enter a number.";
+          else if (v < f.min || v > f.max) msg = "Enter a number from " + f.min + " to " + f.max + " " + f.unit + ".";
+          else if (f.whole && Math.floor(v) !== v) msg = "Enter a whole number of days.";
+          if (msg) bad.push({ id:f.id, name:f.name }); else body[f.key] = v;
         }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
+        $(f.id + "-err").textContent = msg;
+        el.setAttribute("aria-invalid", msg ? "true" : "false");
+      });
+      return bad.length ? { bad:bad } : { body:body };
+    }
+
+    // Each browser gets its own demo space, so pilot users do not share one store.
+    function demoTenant() {
+      var id = "";
+      try { id = localStorage.getItem("nw_demo_tenant") || ""; } catch (e) {}
+      if (!id) {
+        id = "neurowear_demo_" + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem("nw_demo_tenant", id); } catch (e) {}
       }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
+      return id;
+    }
+
+    async function getToken() {
+      var r = await fetch("/api/auth/token", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ tenant_id:demoTenant(), actor:"pilot-user@demo.invalid", role:"founder" }) });
+      var j = await r.json();
+      if (!r.ok || !j.token) throw new Error("token");
+      tok = j.token;
+    }
+
+    function passLine(f, v) {
+      var lbl = f.short || f.name;
+      var spare = round(f.dir === "max" ? f.limit - v : v - f.limit);
+      var lim = "Limit " + f.fmt(f.limit) + (f.dir === "max" ? " or less." : " or more.");
+      var amt = f.unit === "%" ? spare + " points" : f.fmt(spare);
+      var room = f.dir === "max" ? " You have " + amt + " to spare." : " You are " + amt + " above it.";
+      return lbl + " " + f.fmt(v) + ". " + lim + room;
+    }
+
+    function partHtml(p, data, sent) {
+      var d = data[p.key] || {};
+      var vs = d.violations || [];
+      var pass = !!d.passed;
+      var h = '<div class="part' + (pass ? "" : " hold") + '"><h4 style="font-size:18px;margin:0 0 6px;">' + p.title + ' · <span class="tag">' + (pass ? "&#10003; Meets limits" : "Needs work") + '</span></h4>';
+      var pf = FIELDS.filter(function (f) { return f.part === p.key; });
+      if (pass) {
+        pf.forEach(function (f) { h += '<p>' + esc(passLine(f, sent[f.key])) + '</p>'; });
+      } else {
+        h += '<ul>';
+        vs.forEach(function (v) {
+          var code = String(v).split(":")[0];
+          var pl = PLAIN[code];
+          if (!pl) { h += '<li>' + esc(v) + '</li>'; return; }
+          h += '<li><strong>' + esc(pl.text) + '</strong> ';
+          if (pl.field) {
+            var f = fieldById(pl.field);
+            h += 'You entered ' + esc(f.fmt(sent[f.key])) + '. Limit ' + esc(f.fmt(f.limit)) + (f.dir === "max" ? " or less." : " or more.") + ' Next step: ' + esc(pl.next) + '<br><a class="jump" href="#' + f.id + '" data-focus="' + f.id + '">Change this number</a>';
+          } else {
+            h += 'Next step: ' + esc(pl.next) + ' <em>This uses a fixed example value. Editing it is not built yet.</em>';
+          }
+          h += '</li>';
         });
+        h += '</ul>';
+        // Show passing numbers in a failing part too, so users see the whole picture.
+        pf.forEach(function (f) {
+          var ok = f.dir === "max" ? sent[f.key] <= f.limit : sent[f.key] >= f.limit;
+          if (ok) h += '<p style="margin-top:6px;">' + esc(passLine(f, sent[f.key])) + '</p>';
+        });
+      }
+      return h + '</div>';
+    }
+
+    function render(data, sent, parts) {
+      var shown = PARTS.filter(function (p) { return parts.indexOf(p.key) >= 0; });
+      var fails = shown.filter(function (p) { return !(data[p.key] || {}).passed; }).length;
+      var ready = fails === 0;
+      var nNums = FIELDS.filter(function (f) { return parts.indexOf(f.part) >= 0; }).length;
+      var fixed = fixedList(parts);
+      var incl = [];
+      if (parts.indexOf("organoid_wetware") >= 0) incl.push("ethics consent");
+      if (parts.indexOf("semg_wrist") >= 0) incl.push("skin safety");
+      var fixedSentence = fixed.length + " other checks used fixed example values that assume you pass" + (incl.length ? ", including " + incl.join(" and ") : "") + ". Check those yourself.";
+      var h = '<div class="verdict' + (ready ? "" : " hold") + '"><h3 id="verdict-h" tabindex="-1">';
+      if (ready) h += "&#10003; Meets limits: your " + nNums + " numbers are inside the limits";
+      else h += "Needs work: " + fails + " of " + shown.length + (shown.length === 1 ? " part misses" : " parts miss") + " a limit";
+      h += '</h3>';
+      if (ready) h += '<p>The ' + nNums + ' numbers you entered are inside the limits. ' + esc(fixedSentence) + '</p>';
+      else h += '<p>Fix the items marked below, change the numbers, and run the check again. ' + esc(fixedSentence) + '</p>';
+      h += '<p style="margin-top:8px;"><strong>Fixed example values (not checked against your design):</strong></p><ul class="assumed">';
+      fixed.forEach(function (x) { h += '<li>' + esc(x[0]) + ': ' + esc(x[1]) + '</li>'; });
+      h += '</ul>';
+      if (ready) h += '<p style="margin-top:8px;">Next, confirm your numbers with real bench tests and ethics review.</p>';
+      h += '</div>';
+      shown.forEach(function (p) { h += partHtml(p, data, sent); });
+      h += '<div class="receipt"><dl><dt>Run number</dt><dd>' + esc(data.project_id || "not given") + '</dd>';
+      h += '<dt>Receipt code</dt><dd><code id="receipt">' + esc(data.receipt_sha256 || "not given") + '</code>';
+      h += '<button type="button" class="btn btn-small" id="copy">Copy receipt code</button> <span id="copy-msg" role="status"></span></dd></dl>';
+      h += '<p class="muted">The receipt code is a fingerprint (SHA-256 hash) of this result. If the result changes later, the code will not match. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. The team running the pilot can also see them.</p></div>';
+      h += '<details><summary>Technical data for engineers (codes not reviewed)</summary><p>Some codes below name standards or safety caps. No standards testing was done.</p><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+      setBody(h);
+      $("copy").addEventListener("click", function () {
+        var txt = $("receipt").textContent;
+        var done = function () { $("copy-msg").textContent = "Copied."; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { $("copy-msg").textContent = "Copy did not work. Select the code and copy it by hand."; });
+        else $("copy-msg").textContent = "Copy is not available here. Select the code and copy it by hand.";
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
+      $("verdict-h").focus();
+    }
+
+    async function post(body) {
+      return fetch("/api/frontier/verify", { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer " + tok}, body:JSON.stringify(body) });
+    }
+
+    async function run(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var v = validate();
+      if (v.bad) {
+        var h = '<div class="status is-error" id="fixlist" tabindex="-1"><strong>Some numbers need fixing.</strong> Fix:<ul>';
+        v.bad.forEach(function (b) { h += '<li><a href="#' + b.id + '" data-focus="' + b.id + '">' + esc(b.name) + '</a></li>'; });
+        setBody(h + '</ul></div>');
+        $("fixlist").focus();
+        return;
+      }
+      var body = v.body, parts = chosen();
+      var btn = $("run");
+      btn.disabled = true; btn.textContent = "Checking…";
+      setBody('<p class="status" role="status">Checking your numbers. This takes a second or two.</p>');
+      try {
+        if (!tok) await getToken();
+        var r = await post(body);
+        if (r.status === 401) { tok = ""; await getToken(); r = await post(body); }
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok || !j.ok) throw new Error("server");
+        btn.disabled = false; btn.textContent = "Run the check";
+        render(j, body, parts);
+      } catch (e) {
+        showError();
+      } finally {
+        btn.disabled = false; btn.textContent = "Run the check";
+      }
+    }
+
+    // Links in results and the fix list move focus to the matching input.
+    $("res-body").addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-focus]");
+      if (!a) return;
+      e.preventDefault();
+      var el = $(a.getAttribute("data-focus"));
+      if (el) { el.scrollIntoView({ block:"center" }); el.focus(); }
+    });
+
+    document.querySelectorAll('input[name="design"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        updateChoice();
+        var nm = $("plat").value.trim();
+        if (/^My (wristband|light probe|organoid chip|design) test 1$/.test(nm)) $("plat").value = defaultName();
       });
-    })();
-</script>
+    });
+    function defaultName() {
+      var c = chosen();
+      if (c.length > 1) return "My design test 1";
+      return { semg_wrist:"My wristband test 1", optrode_photonics:"My light probe test 1", organoid_wetware:"My organoid chip test 1" }[c[0]];
+    }
+
+    $("form").addEventListener("submit", run);
+    $("reset").addEventListener("click", function () {
+      $("plat").value = defaultName();
+      FIELDS.forEach(function (f) { $(f.id).value = f.def; $(f.id + "-err").textContent = ""; $(f.id).setAttribute("aria-invalid", "false"); });
+      $("plat-err").textContent = ""; $("plat").setAttribute("aria-invalid", "false");
+      setBody('<p class="status">Example numbers are back. Press <strong>Run the check</strong> to see the result.</p>');
+    });
+    updateChoice();
+  </script>
 </body>
 </html>

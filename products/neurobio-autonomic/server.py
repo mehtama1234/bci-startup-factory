@@ -1,4 +1,4 @@
-"""Standalone Product #17: NeuroBio Autonomic & Bioelectronic Medicine OS — Vagal/Organ Interface & IEC 60601 EMC SaaS."""
+"""Standalone Product #17: NeuroBio Autonomic — prototype desk check for nerve-stimulation implant designs (not a medical device, not an IEC test)."""
 from __future__ import annotations
 
 import os
@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 799,
         "seats": 10,
         "features": [
-            "Closed-Loop Vagal / Baroreflex / Splenic Organ Safety Gate",
-            "Nerve Cuff Ischemia & Bradycardia Interlock Verification",
-            "IEC 60601-1-2 EMC/ESD & Defibrillator Shock Protection",
+            "Planned (prototype): desk check of nerve stimulation duty cycle and cuff pressure",
+            "Planned (prototype): heart-rate drop and side-effect rules of thumb, not a clinical test",
+            "Planned (prototype): compares static and radio test levels you enter with common test levels; not an IEC test or certificate",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 2899,
         "seats": 40,
         "features": [
-            "Multi-Organ Bioelectronic DHF Verification Packs",
-            "Dedicated PostgreSQL RLS & FDA Pre-Sub Exports",
-            "21 CFR Part 11 SHA-256 Autonomic Safety Receipts",
+            "Planned, not built yet: checks for more than one organ or nerve",
+            "Planned, not built yet: separate database per team and export of results",
+            "Prototype run codes (SHA-256 hash) to identify a run; not a compliance or tamper-proof record",
         ],
     },
 ]

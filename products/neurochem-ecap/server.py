@@ -19,27 +19,54 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "neurochem_pro",
-        "name": "Frontier Bio Pro",
+        "name": "Research team",
         "price_usd_mo": 999,
         "seats": 10,
         "features": [
-            "Chronic FSCV Dopamine/Serotonin Biofouling & LOD Auditor",
-            "Optogenetic / Sonogenetic AAV Biodistribution & NAb Gate",
-            "Photothermal Irradiance & Anodic Etch Safety Verification",
+            "Dopamine sensor checks: signal kept over 90 days and smallest level detected (prototype)",
+            "Gene therapy checks: gene outside the target and virus dose (prototype)",
+            "Light checks: light strength and tissue heating (prototype)",
         ],
     },
     {
         "id": "neurochem_enterprise",
-        "name": "Translational Enterprise",
+        "name": "Larger program",
         "price_usd_mo": 3499,
         "seats": 40,
         "features": [
-            "Multi-Program Gene-BCI & Neurochemical IND Packs",
-            "Dedicated PostgreSQL RLS & FDA CBER/CDRH Exports",
-            "21 CFR Part 11 SHA-256 Translational Safety Receipts",
+            "Up to 40 people and several programs (planned)",
+            "Export packs to help prepare regulator submissions (not built yet)",
+            "Tamper-evident audit records for each check (not built yet)",
         ],
     },
 ]
+
+
+# Plain-English input checks. Each entry: body key, label, unit, min, max, default.
+_NUMERIC_FIELDS = (
+    ("sensitivity_retention_90d_pct", "Signal kept after 90 days", "%", 0.0, 100.0, 78.5),
+    ("limit_of_detection_nm", "Smallest dopamine level it can detect", "nM", 0.1, 1000.0, 12.0),
+    ("off_target_biodistribution_pct", "Gene showing up outside the target", "%", 0.0, 100.0, 0.35),
+    ("optical_irradiance_mw_mm2", "Light strength", "mW/mm²", 0.0, 100.0, 4.2),
+)
+
+
+def _read_inputs(body: Dict[str, Any]) -> Tuple[Dict[str, float] | None, str]:
+    """Return (values, "") or (None, plain error message)."""
+    out: Dict[str, float] = {}
+    for key, label, unit, lo, hi, default in _NUMERIC_FIELDS:
+        raw = body.get(key, default)
+        msg = f"{label} must be a number from {lo:g} to {hi:g} {unit}."
+        if isinstance(raw, bool):
+            return None, msg
+        try:
+            val = float(raw)
+        except (TypeError, ValueError):
+            return None, msg
+        if val != val or val < lo or val > hi:
+            return None, msg
+        out[key] = val
+    return out, ""
 
 
 def _handle_api(
@@ -51,16 +78,21 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/neurochem/verify":
-        program = str(body.get("program_name", "DopaOpto-v2"))
+        program = str(body.get("program_name", "DopaOpto-v2")).strip()
+        if not program or len(program) > 60:
+            return 400, {"ok": False, "error": "Program name must be 1 to 60 characters."}
+        vals, err = _read_inputs(body)
+        if vals is None:
+            return 400, {"ok": False, "error": err}
         fscv = verify_neurochemical_fscv(
             sensor_name=f"{program}-FSCV",
-            sensitivity_retention_90d_pct=float(body.get("sensitivity_retention_90d_pct", 78.5)),
-            limit_of_detection_nm=float(body.get("limit_of_detection_nm", 12.0)),
+            sensitivity_retention_90d_pct=vals["sensitivity_retention_90d_pct"],
+            limit_of_detection_nm=vals["limit_of_detection_nm"],
         )
         gene = audit_opto_sono_gene_safety(
             program_name=f"{program}-AAV",
-            off_target_biodistribution_pct=float(body.get("off_target_biodistribution_pct", 0.35)),
-            optical_irradiance_mw_mm2=float(body.get("optical_irradiance_mw_mm2", 4.2)),
+            off_target_biodistribution_pct=vals["off_target_biodistribution_pct"],
+            optical_irradiance_mw_mm2=vals["optical_irradiance_mw_mm2"],
         )
         translational_safe = bool(fscv["passed"] and gene["passed"])
         proj = store.create_project(tid, actor, program, "neurochem-optogene", "FSCV / AAV Optogenetics", 16)

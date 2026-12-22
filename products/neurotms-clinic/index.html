@@ -1,282 +1,326 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroTMS &amp; SAINT Clinic OS · Accelerated fMRI-TMS &amp; Home tDCS SaaS</title>
+  <title>NeuroTMS Clinic (prototype): check a TMS and home tDCS plan against safety limits</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    :root {
+      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
+      --ink:#2b2622; --muted:#544a41; --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2;
+      --hold:#7c2d23; --hold-wash:#f4e1d8;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    a { color:var(--ink); }
+    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+    .skip { position:absolute; left:-9999px; top:0; background:var(--paper); padding:10px 14px; z-index:50; }
+    .skip:focus { left:8px; top:8px; }
+    .bar { background:var(--espresso); color:var(--on-espresso); padding:10px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { font-family:Fraunces, Georgia, serif; font-size:18px; font-weight:600; }
+    .bar .tag { font-family:ui-monospace, monospace; font-size:14px; border:1px solid #8f7d69; border-radius:4px; padding:4px 10px; }
+    main { max-width:1100px; margin:0 auto; padding:24px 18px 56px; }
+    h1 { font-family:Fraunces, Georgia, serif; font-size:32px; line-height:1.2; margin:0 0 8px; }
+    h2 { font-family:Fraunces, Georgia, serif; font-size:22px; margin:0 0 10px; }
+    h3 { font-size:18px; margin:0 0 6px; }
+    .lede { font-size:18px; max-width:760px; margin:0 0 10px; }
+    .muted { color:var(--muted); }
+    .proto { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 14px; margin:14px 0 22px; max-width:820px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:18px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+    @media (max-width:820px) { .layout { grid-template-columns:1fr; } h1 { font-size:26px; } }
+    ol.steps { margin:0 0 14px; padding-left:22px; }
+    ol.steps li { margin-bottom:4px; }
+    .field { margin-bottom:14px; }
+    label { display:block; font-weight:700; font-size:16px; }
+    .hint { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
+    input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; font-size:16px; border:1.5px solid var(--control); border-radius:4px; background:#fffdf9; color:var(--ink); margin-top:6px; font-family:inherit; }
+    input[aria-invalid=true] { border-color:var(--hold); border-width:2px; }
+    .err { color:var(--hold); font-size:14px; font-weight:700; margin-top:4px; min-height:0; }
+    .err:empty { display:none; }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+    .btn { min-height:44px; padding:10px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
+    .btn[disabled] { opacity:.6; cursor:wait; }
+    .status { padding:12px 14px; border-radius:6px; border:1.5px solid var(--line); background:var(--sand); }
+    .verdict { border:2px solid var(--ink); background:var(--paper); border-radius:6px; padding:14px; margin-bottom:12px; }
+    .verdict.block { border:3px double var(--hold); background:var(--hold-wash); }
+    .verdict strong.big { font-size:20px; display:block; margin-bottom:4px; }
+    .checks { list-style:none; padding:0; margin:0 0 12px; }
+    .checks li { border-top:1px solid var(--line); padding:10px 0; }
+    .checks li:first-child { border-top:0; }
+    .mark { font-weight:700; }
+    .mark.bad { color:var(--hold); }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { text-align:left; padding:6px 4px; border-top:1px solid var(--line); vertical-align:top; }
+    th { font-weight:700; }
+    details { margin-top:10px; }
+    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; }
+    pre { background:var(--page); border:1px solid var(--line); border-radius:4px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:var(--page); }
+    .price { font-size:20px; font-weight:700; }
+    dl.gloss { display:grid; grid-template-columns:max-content 1fr; gap:6px 14px; margin:0; }
+    dl.gloss dt { font-weight:700; }
+    dl.gloss dd { margin:0; }
+    @media (max-width:500px) { dl.gloss { grid-template-columns:1fr; } dl.gloss dd { margin-bottom:6px; } }
+    footer { max-width:1100px; margin:0 auto; padding:0 18px 40px; font-size:14px; color:var(--muted); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurotms Clinic <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #25 · NeuroTMS &amp; SAINT Clinic OS · Port 8325</div>
-      <h1 data-plain="Accelerated fMRI-Guided SAINT TMS &amp; Home tDCS Clinic OS" data-tech="Accelerated fMRI-Guided SAINT TMS &amp; Home tDCS Clinic OS · Verified Engineering Desk">Accelerated fMRI-Guided SAINT TMS &amp; Home tDCS Clinic OS</h1>
-      <p class="sub">Built for interventional psychiatry networks and non-invasive neurotherapeutics teams. Verify Rossi/IFCN seizure limits, fMRI neuronavigation RMSE, coil temperature, and home tDCS scalp current density with SHA-256 receipts.</p>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Clinic Pro</h3>
-        <div class="price">$799 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · SAINT iTBS seizure/thermal gates &amp; home tDCS safety verification.</p>
-        <button class="btn btn-primary" onclick="checkout('tms_pro')">Start Pro Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>Multi-Clinic Enterprise</h3>
-        <div class="price">$2,799 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">50 seats · Multi-clinic psychiatry QA, PostgreSQL RLS &amp; 21 CFR Part 11 logs.</p>
-        <button class="btn" onclick="checkout('tms_enterprise')">Start Enterprise Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live TMS &amp; tDCS Runner</h3>
-        <label>TMS System Name</label>
-        <input id="sys" value="RapidNav-iTBS" />
-        <div class="row">
-          <div><label>Intensity (% RMT)</label><input id="rmt" type="number" value="90" /></div>
-          <div><label>fMRI Nav RMSE (mm)</label><input id="err" type="number" step="0.1" value="1.2" /></div>
-        </div>
-        <button class="btn btn-primary" onclick="runTMS()">Run SAINT TMS + Home tDCS Audit</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Clinic Protocol Output &amp; Checkout Telemetry</h3>
-      <pre id="out">Authenticating TMS clinic workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroTMS &amp; SAINT Clinic OS performs deterministic <em>in-silico</em> IFCN TMS and tDCS protocol checks; psychiatrist supervision and FDA 510(k) device clearances remain mandatory.</div>
+<a class="skip" href="#check">Skip to the safety check</a>
+<header class="bar">
+  <span class="brand">NeuroTMS Clinic</span>
+  <span class="tag">Prototype, not for patient care</span>
+</header>
+<main>
+  <h1>Check a TMS and home tDCS treatment plan against safety limits</h1>
+  <p class="lede">For clinic teams who plan brain stimulation for depression. Enter three numbers and get a plain pass or stop, with the reason. Use it when a patient has clinic TMS sessions and also a home tDCS device; if you only use one, keep the example value for the other.</p>
+  <div class="proto">
+    <strong>This is a studio prototype.</strong> It runs simple rule checks on numbers you type. It does not see a patient, a scan or a device. It is not cleared or approved by the FDA (US Food and Drug Administration) or any regulator. A qualified doctor must make every treatment decision.
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"tms_live", actor:"md@tmsclinic.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await runTMS();
-    }
-    async function runTMS() {
-      const r = await fetch("/api/tms/verify", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
-        body:JSON.stringify({
-          system_name:document.getElementById("sys").value,
-          intensity_pct_rmt:Number(document.getElementById("rmt").value || 90),
-          fmri_nav_error_mm:Number(document.getElementById("err").value || 1.2)
-        })
-      });
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"md@tmsclinic.io"})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for tfus: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurotms-clinic)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive tfus cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Headset &amp; acoustic gel pad</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Temporal bone window</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Fluid sound path</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Steered focal cone</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deep tremor circuit</span></button></div>
+
+  <div class="layout" id="check">
+    <section class="card" aria-labelledby="form-h">
+      <h2 id="form-h">Run a safety check</h2>
+      <ol class="steps">
+        <li>Keep the example values, or type your own.</li>
+        <li>Press <strong>Check this plan</strong>.</li>
+        <li>Read the result on the right (below on a phone).</li>
+      </ol>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="sys">Name for this plan</label>
+          <span class="hint" id="sys-h">Any label you like, up to 60 characters. "RapidNav-iTBS" is only an example name. Do not type a patient's name or any details that identify a patient. Everyone using this demo can see saved results.</span>
+          <input id="sys" type="text" value="RapidNav-iTBS" maxlength="60" aria-describedby="sys-h sys-e" required />
+          <div class="err" id="sys-e"></div>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+        <div class="field">
+          <label for="rmt">TMS strength, as % of resting motor threshold</label>
+          <span class="hint" id="rmt-h">TMS is transcranial magnetic stimulation. The resting motor threshold is the lowest strength that makes a hand muscle twitch. Range 1 to 150. Safety ceiling: 120% (IFCN guidance).</span>
+          <input id="rmt" type="number" inputmode="decimal" min="1" max="150" step="1" value="90" aria-describedby="rmt-h rmt-e" required />
+          <div class="err" id="rmt-e"></div>
         </div>
+        <div class="field">
+          <label for="err">Targeting error, in millimetres (mm)</label>
+          <span class="hint" id="err-h">The registration error shown on your neuronavigation screen after you line the head up with the MRI scan. Range 0 to 10 mm. Limit: 2.0 mm.</span>
+          <input id="err" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="1.2" aria-describedby="err-h err-e" required />
+          <div class="err" id="err-e"></div>
+        </div>
+        <div class="field">
+          <label for="ma">Home tDCS current, in milliamps (mA)</label>
+          <span class="hint" id="ma-h">tDCS is a weak direct current through sponges on the scalp, used at home. Range 0 to 4 mA. Limit: 2.5 mA.</span>
+          <input id="ma" type="number" inputmode="decimal" min="0" max="4" step="0.1" value="2.0" aria-describedby="ma-h ma-e" required />
+          <div class="err" id="ma-e"></div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-primary" type="submit" id="go">Check this plan</button>
+          <button class="btn" type="button" id="reset">Reset example values</button>
+        </div>
+        <div class="err" id="form-sum" role="alert"></div>
+        <p class="hint" style="margin-top:12px;">Some values are fixed in this prototype: 1,800 pulses per session, 10 sessions a day, 50 minutes between sessions, coil surface 38.5 °C, sponge 35 cm², skin resistance 8.5 kΩ, device noise 52 dB(A), automatic ramp-down on. The home device may run overnight, so its noise is checked too.</p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="res-h">
+      <h2 id="res-h">Result</h2>
+      <div id="result">
+        <p class="status">No result yet. Press <strong>Check this plan</strong> to run the example.</p>
       </div>
-    </section></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="gl-h">
+    <h2 id="gl-h">Words used on this page</h2>
+    <dl class="gloss">
+      <dt>iTBS</dt><dd>Intermittent theta-burst stimulation. A short burst pattern of TMS pulses. It appears only in the example plan name.</dd>
+      <dt>IFCN</dt><dd>International Federation of Clinical Neurophysiology. It publishes TMS safety guidance.</dd>
+      <dt>kΩ</dt><dd>Kilo-ohms, a unit of electrical resistance. Here it means how well the sponges touch the skin.</dd>
+      <dt>dB(A)</dt><dd>Decibels, a unit of loudness as the human ear hears it.</dd>
+      <dt>Receipt code</dt><dd>A short fingerprint of the stored result. It changes if the stored record is edited later.</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="pl-h">
+    <h2 id="pl-h">Paid versions (not built yet)</h2>
+    <p>Paid plans are not built yet. You cannot buy anything here. Prices are examples only.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Clinic Pro</h3>
+        <p class="price">$799 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+        <p>Planned: up to 10 staff logins, TMS and home tDCS checks, results you can reopen later.</p>
+      </div>
+      <div class="plan">
+        <h3>Multi-clinic</h3>
+        <p class="price">$2,799 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+        <p>Planned: up to 50 staff logins, one view across several clinics, export of results.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  NeuroTMS Clinic is a studio prototype. Rule checks only; no clinical results are known yet. Not a medical device.
+<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+</footer>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."}, {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."}, {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."}, {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
+(function () {
+  var tok = "";
+  var DEFAULTS = { sys: "RapidNav-iTBS", rmt: "90", err: "1.2", ma: "2.0" };
+  var F = {
+    sys: { label: "Name for this plan", check: function (v) { v = v.trim(); if (!v) return "Please type a name for this plan."; if (v.length > 60) return "Please keep the name to 60 characters or fewer."; return ""; } },
+    rmt: { label: "TMS strength", check: num(1, 150, "TMS strength", "%") },
+    err: { label: "Targeting error", check: num(0, 10, "Targeting error", " mm") },
+    ma:  { label: "Home tDCS current", check: num(0, 4, "Home tDCS current", " mA") }
+  };
+  function num(min, max, name, unit) {
+    return function (v) {
+      if (String(v).trim() === "") return "Please enter a number for " + name + ".";
+      var n = Number(v);
+      if (!isFinite(n)) return "Please enter a number, like " + min + ".";
+      if (n < min || n > max) return name + " must be between " + min + unit + " and " + max + unit + ".";
+      return "";
+    };
+  }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function validate() {
+    var firstBad = null, bad = [];
+    Object.keys(F).forEach(function (k) {
+      var msg = setErr(k);
+      if (msg) bad.push(F[k].label);
+      if (msg && !firstBad) firstBad = $(k);
+    });
+    $("form-sum").textContent = bad.length ? "Please fix " + (bad.length === 1 ? "this field: " : "these fields: ") + bad.join(", ") + "." : "";
+    if (firstBad) firstBad.focus();
+    return !firstBad;
+  }
+  function setErr(k) {
+    var msg = F[k].check($(k).value);
+    $(k + "-e").textContent = msg;
+    $(k).setAttribute("aria-invalid", msg ? "true" : "false");
+    return msg;
+  }
+  Object.keys(F).forEach(function (k) {
+    // Show an error when the user moves to another field. Skip it when focus goes to a button,
+    // so the buttons do not jump under the pointer; the submit check covers that case.
+    $(k).addEventListener("blur", function (ev) {
+      var to = ev.relatedTarget;
+      if (to && to.tagName === "INPUT") setErr(k);
+    });
+    // Clear an error as soon as the value becomes valid; new errors show on submit only, so buttons do not jump under the pointer.
+    $(k).addEventListener("input", function () {
+      if ($(k).getAttribute("aria-invalid") === "true" && !F[k].check($(k).value)) {
+        $(k + "-e").textContent = "";
+        $(k).setAttribute("aria-invalid", "false");
+        if (!document.querySelector("#form [aria-invalid=true]")) $("form-sum").textContent = "";
       }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+    });
+  });
+  function show(html) { $("result").innerHTML = html; }
+  // On a phone the result sits below the form, so bring it into view and move focus to the verdict.
+  function reveal() {
+    $("res-h").scrollIntoView({ block: "start" });
+    var v = $("verdict");
+    if (v) v.focus({ preventScroll: true });
+  }
+
+  var RULES = [
+    { code: "IFCN_SEIZURE_RISK", what: "TMS strength is above 120% of motor threshold.", why: "Above this level the risk of a seizure rises.", next: "Lower the TMS strength to 120% or less." },
+    { code: "NEURONAV_MISS", what: "Targeting error is above 2.0 mm.", why: "The pulses may miss the brain area picked on the scan.", next: "Re-register the head to the scan, then check again." },
+    { code: "CURRENT_CAP_EXCEEDED", what: "Home tDCS current is above 2.5 mA.", why: "This is above the cap for use at home without staff present.", next: "Lower the current to 2.5 mA or less." },
+    { code: "SCALP_BURN_RISK", what: "Current per square centimetre of sponge is too high.", why: "Too much current through a small sponge can burn the skin.", next: "Lower the current." },
+    { code: "INTER_SESSION_TOO_SHORT", what: "Gap between TMS sessions is under 40 minutes.", why: "Sessions too close together are outside the tested schedule.", next: "Space sessions at least 40 minutes apart." },
+    { code: "COIL_THERMAL_CAP", what: "Coil surface is above 41 °C.", why: "A hot coil can burn the scalp.", next: "Let the coil cool, or use a cooled coil." },
+    { code: "HIGH_SPONGE_IMPEDANCE", what: "Skin resistance is above 20 kΩ.", why: "Dry sponges raise burn risk.", next: "Wet the sponges and refit them." },
+    { code: "NO_AUTO_RAMP_DOWN", what: "Device does not turn current down when a sponge lifts off.", why: "A sudden change can cause flashes of light or a shock.", next: "Use a device with automatic ramp-down." },
+    { code: "ACOUSTIC_SPL_HIGH", what: "Device noise is above 65 dB(A).", why: "The home device may run overnight, so a loud device may disturb sleep.", next: "Use a quieter device." }
+  ];
+  function explain(v) {
+    for (var i = 0; i < RULES.length; i++) if (v.indexOf(RULES[i].code) === 0) return RULES[i];
+    return { what: v, why: "", next: "Ask the clinic's safety lead to review this item." };
+  }
+
+  function render(d, input) {
+    var tms = d.saint_tms || {}, td = d.home_tdcs || {};
+    var all = (tms.violations || []).concat(td.violations || []);
+    var ok = !!d.clinic_ready;
+    var h = '<div class="verdict' + (ok ? "" : " block") + '">';
+    if (ok) {
+      h += '<strong class="big" id="verdict" tabindex="-1">&#10003; Done: no limit crossed</strong>The three numbers you typed are inside the limits this prototype knows about. This is not a clinical clearance. A doctor still reviews the plan.';
+      h += '<p style="margin:8px 0 0;"><strong>Next:</strong> show this result to the prescribing doctor. You can print this page (Ctrl+P, or Share then Print on a phone).</p>';
+    } else {
+      h += '<strong class="big" id="verdict" tabindex="-1">Stop: ' + all.length + ' limit' + (all.length === 1 ? "" : "s") + ' crossed</strong>Do not use this plan as typed. Fix the items below, then check again. Tell the prescribing doctor and the clinic\'s safety lead.';
+    }
+    h += "</div>";
+    if (!ok) {
+      h += '<h3>What to fix</h3><ul class="checks">';
+      all.forEach(function (v) {
+        var e = explain(v);
+        h += '<li><span class="mark bad">Problem:</span> ' + esc(e.what) + (e.why ? " " + esc(e.why) : "") + '<br><span class="mark">Next step:</span> ' + esc(e.next) + "</li>";
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      h += "</ul>";
+    }
+    h += '<h3>Numbers checked</h3><table><thead><tr><th scope="col">Item</th><th scope="col">Your value</th><th scope="col">Limit</th></tr></thead><tbody>';
+    var FX = " (fixed in prototype, not your input)";
+    h += row("TMS strength", tms.intensity_pct_rmt + "%", "120% or less (IFCN guidance)");
+    h += row("Targeting error", tms.fmri_nav_error_mm + " mm", "2.0 mm or less");
+    h += row("Home tDCS current", input.current_ma + " mA", "2.5 mA or less");
+    h += row("Current per cm² of sponge", Number(Number(td.current_density_ma_cm2).toFixed(3)) + " mA per cm²", "0.08 mA per cm² or less");
+    h += row("Gap between TMS sessions" + FX, tms.inter_session_minutes + " minutes", "40 minutes or more");
+    h += row("Coil surface temperature" + FX, tms.coil_surface_temp_c + " °C", "41 °C or less");
+    h += row("Skin resistance under the sponges" + FX, td.contact_impedance_kohm + " kΩ", "20 kΩ or less");
+    h += row("Home device noise" + FX, td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less");
+    h += row("Automatic ramp-down if a sponge lifts off" + FX, td.auto_ramp_down_enabled ? "On" : "Off", "Must be on");
+    h += row("TMS pulses a day" + FX, Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
+    h += "</tbody></table>";
+    h += '<p class="hint" style="margin-top:10px;"><strong>Where these limits come from:</strong> the 120% ceiling follows the IFCN TMS safety guidance (Rossi and others). The other limits are studio rules, not yet checked against a published source.</p>';
+    h += '<p class="hint" style="margin-top:10px;">Stored in the shared demo store as record <code>' + esc(d.project_id || "") + '</code>. Receipt code: <code style="word-break:break-all;">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> Stored results cannot be viewed or reopened yet (not built yet).</p>';
+    h += '<details><summary>Technical data (for software staff; you can ignore this)</summary><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    return h;
+  }
+  function row(a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; }
+
+  async function getToken() {
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: "tms_demo", actor: "demo@neurotms-clinic.io", role: "founder" }) });
+    if (!r.ok) throw new Error("sign-in");
+    tok = (await r.json()).token;
+  }
+  async function run() {
+    if (!validate()) {
+      show('<p class="status">No result yet. Fix the highlighted field, then press <strong>Check this plan</strong> again.</p>');
+      return;
+    }
+    var input = {
+      system_name: $("sys").value.trim(),
+      intensity_pct_rmt: Number($("rmt").value),
+      fmri_nav_error_mm: Number($("err").value),
+      current_ma: Number($("ma").value)
+    };
+    var btn = $("go");
+    btn.disabled = true; btn.textContent = "Checking…";
+    show('<p class="status">Checking the plan. This takes a second or two.</p>');
+    try {
+      if (!tok) await getToken();
+      var r = await fetch("/api/tms/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(input) });
+      if (r.status === 401) { tok = ""; await getToken(); r = await fetch("/api/tms/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(input) }); }
+      if (!r.ok) throw new Error("http " + r.status);
+      show(render(await r.json(), input));
+      reveal();
+    } catch (e) {
+      show('<div class="verdict block"><strong class="big" id="verdict" tabindex="-1">The check could not run</strong>Our test server did not answer. Wait a minute and press <strong>Check this plan</strong> again. If it still fails, tell the person who invited you to this pilot.</div>');
+      reveal();
+    } finally {
+      btn.disabled = false; btn.textContent = "Check this plan";
+    }
+  }
+  $("form").addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
+  $("reset").addEventListener("click", function () {
+    Object.keys(DEFAULTS).forEach(function (k) { $(k).value = DEFAULTS[k]; $(k + "-e").textContent = ""; $(k).setAttribute("aria-invalid", "false"); });
+    $("form-sum").textContent = "";
+    show('<p class="status">Example values restored. Press <strong>Check this plan</strong> to run them.</p>');
+    $("sys").focus();
+  });
+})();
 </script>
 </body>
 </html>

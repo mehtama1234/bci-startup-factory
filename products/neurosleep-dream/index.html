@@ -3,280 +3,343 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSleep, Apnea &amp; REM Cloud · Hypoglossal Apnea &amp; REM Therapeutics SaaS</title>
+  <title>NeuroSleep · Sleep-apnea stimulator test check (prototype)</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
+    [data-theme="research-dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; }
+    .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; }
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    .sd-bar { position: sticky; top: 0; z-index: 40; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 16px; flex-wrap: wrap; }
+    .sd-brand { color: var(--on-espresso); font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .sd-tools { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .sd-chip { min-height: 44px; min-width: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .sd-chip:focus-visible { outline-color: var(--peach); }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 56px; }
+    .hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); padding: 2px 10px; border-radius: 4px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 23px; margin: 0 0 6px; }
+    h3 { font-family: Fraunces, Georgia, serif; font-size: 19px; margin: 0 0 6px; }
+    .lead { font-size: 18px; max-width: 760px; margin: 0 0 8px; }
+    .muted { color: var(--muted); }
+    .steps-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-family: system-ui, sans-serif; font-size: 15px; }
+    .steps-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); text-decoration: none; font-weight: 600; }
+
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+    .stepnum { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin-right: 8px; vertical-align: 2px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+
+    .field label { display: block; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; }
+    .field .hint { display: block; font-size: 14px; color: var(--muted); margin: 2px 0 4px; }
+    .field input { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 16px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--page); color: var(--ink); }
+    .field input[aria-invalid="true"] { border: 3px double var(--ink); }
+    .err { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; margin: 4px 0 0; min-height: 0; }
+    .err:empty { display: none; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
+    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
+    .btn[disabled] { opacity: 0.6; cursor: progress; }
+
+    .status { font-family: system-ui, sans-serif; font-size: 15px; padding: 10px 12px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 4px; }
+    .verdict { padding: 14px 16px; border-radius: 6px; border: 2px solid var(--ink); background: var(--page); margin-bottom: 12px; }
+    .verdict.no { border: 4px double var(--ink); }
+    .verdict strong.big { font-size: 21px; font-family: Fraunces, Georgia, serif; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    th { font-family: system-ui, sans-serif; font-size: 14px; }
+    td.res { white-space: nowrap; font-weight: 700; font-family: system-ui, sans-serif; }
+    .src { font-size: 14px; color: var(--muted); }
+    @media (max-width: 560px) {
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+      td { border: 0; padding: 2px 0; }
+      td[data-label]::before { content: attr(data-label) ": "; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; }
+      .sd-bar { position: static; }
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 600; }
+    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-all; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
+    .price { font-size: 22px; font-weight: 700; font-family: system-ui, sans-serif; }
+    .notice { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+    ul { padding-left: 20px; margin: 6px 0; }
+    @media print { .sd-bar, .no-print { display: none !important; } html, body { background: #fff; color: #000; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurosleep Dream <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #22 · NeuroSleep, Apnea &amp; REM Cloud · Port 8322</div>
-      <h1 data-plain="Hypoglossal Sleep-Apnea Neurostim &amp; REM Therapeutics Cloud" data-tech="Hypoglossal Sleep-Apnea Neurostim &amp; REM Therapeutics Cloud · Verified Engineering Desk">Hypoglossal Sleep-Apnea Neurostim &amp; REM Therapeutics Cloud</h1>
-      <p class="sub">Built for sleep-apnea neurostimulation companies and closed-loop sleep labs. Verify Sher criteria AHI reduction, inspiratory trigger timing, and REM sleep-architecture preservation with SHA-256 receipts.</p>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Sleep Neuro Pro</h3>
-        <div class="price">$699 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · Hypoglossal apnea AHI/timing &amp; REM sleep BCI preservation audits.</p>
-        <button class="btn btn-primary" onclick="checkout('sleep_pro')">Start Pro Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>Sleep Clinic Enterprise</h3>
-        <div class="price">$2,499 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">50 seats · Multi-lab PSG QA, PostgreSQL RLS &amp; 21 CFR Part 11 logs.</p>
-        <button class="btn" onclick="checkout('sleep_enterprise')">Start Enterprise Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live Sleep Neuro Runner</h3>
-        <label>Sleep Device Name</label>
-        <input id="dev" value="BreatheSync-XII" />
-        <div class="row">
-          <div><label>Baseline AHI</label><input id="bahi" type="number" value="34" /></div>
-          <div><label>Treated AHI</label><input id="tahi" type="number" step="0.5" value="9.5" /></div>
-        </div>
-        <button class="btn btn-primary" onclick="runSleep()">Run Apnea + REM Sleep Audit</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Sleep Therapy Output &amp; Checkout Telemetry</h3>
-      <pre id="out">Authenticating sleep neurotech workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroSleep, Apnea &amp; REM Cloud computes deterministic <em>in-silico</em> sleep-apnea and REM preservation gates; clinical polysomnography and FDA clearance remain mandatory.</div>
+<a class="skip" href="#step1">Skip to the check</a>
+<header class="sd-bar no-print">
+  <a class="sd-brand" href="#top">NeuroSleep <em>prototype</em></a>
+  <div class="sd-tools">
+    <button type="button" class="sd-chip" data-sd-jargon>Show technical title</button>
+    <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+    <button type="button" class="sd-chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"sleep_live", actor:"md@sleepneuro.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await runSleep();
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" aria-labelledby="title">
+    <span class="tag">Prototype · not a medical device · not cleared by any regulator</span>
+    <h1 id="title" data-plain="Check a sleep-apnea nerve stimulator's test numbers in one minute" data-tech="Hypoglossal neurostim AHI and REM-staging gate check">Check a sleep-apnea nerve stimulator's test numbers in one minute</h1>
+    <p class="lead">For engineers at sleep device companies. Type in your before and after numbers. NeuroSleep tells you which common pass rules they meet and what to fix.</p>
+    <p class="lead"><strong>Not for checking a patient's own sleep results.</strong> Ask your sleep clinic for that.</p>
+    <p class="muted">It is a desk tool that does arithmetic on numbers you type. It does not read patient data or replace a sleep study.</p>
+    <ol class="steps-nav no-print" aria-label="Steps">
+      <li><a href="#step1">1. Enter numbers</a></li>
+      <li><a href="#step2">2. Read the result</a></li>
+      <li><a href="#step3">3. Plans (not built yet)</a></li>
+    </ol>
+  </section>
+
+  <section class="card" id="step1" aria-labelledby="h-step1">
+    <h2 id="h-step1"><span class="stepnum" aria-hidden="true">1</span>Enter your test numbers</h2>
+    <p class="muted">An example is filled in. Press <strong>Run check</strong> to see a result, then change the numbers.</p>
+    <form id="sleepForm" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="dev">Device name</label>
+          <span class="hint" id="dev-hint">Any label, 1 to 60 characters. Used to name the saved record.</span>
+          <input id="dev" name="device_name" value="BreatheSync-XII" maxlength="60" aria-describedby="dev-hint dev-err" autocomplete="off" />
+          <p class="err" id="dev-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="bahi">AHI before treatment (events per hour)</label>
+          <span class="hint" id="bahi-hint">AHI means Apnea-Hypopnea Index: breathing stops or shallow breaths per hour of sleep. Range 1 to 150.</span>
+          <input id="bahi" name="baseline_ahi" type="number" inputmode="decimal" min="1" max="150" step="0.1" value="34" aria-describedby="bahi-hint bahi-err" />
+          <p class="err" id="bahi-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="tahi">AHI with the stimulator on (events per hour)</label>
+          <span class="hint" id="tahi-hint">Same measure, with your device switched on. Range 0 to 150.</span>
+          <input id="tahi" name="treated_ahi" type="number" inputmode="decimal" min="0" max="150" step="0.1" value="9.5" aria-describedby="tahi-hint tahi-err" />
+          <p class="err" id="tahi-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="f1">Sleep-stage detector score (0 to 1)</label>
+          <span class="hint" id="f1-hint">How well your device spots REM (dream) sleep, as an F1 score. 1 is perfect. Pass needs 0.80 or more.</span>
+          <input id="f1" name="rem_classifier_f1" type="number" inputmode="decimal" min="0" max="1" step="0.01" value="0.88" aria-describedby="f1-hint f1-err" />
+          <p class="err" id="f1-err" role="alert"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
+        <button type="button" class="btn" id="exPass">Fill a passing example</button>
+        <button type="button" class="btn" id="exFail">Fill a failing example</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" id="step2" aria-labelledby="h-step2">
+    <h2 id="h-step2"><span class="stepnum" aria-hidden="true">2</span>Read the result</h2>
+    <div id="result" aria-live="polite">
+      <p class="status" id="status">Getting a demo session ready. This takes a second.</p>
+    </div>
+    <details id="rawBox" hidden>
+      <summary>Show the raw data this check returned (for developers)</summary>
+      <pre id="out"></pre>
+    </details>
+  </section>
+
+  <section class="card" id="step3" aria-labelledby="h-step3">
+    <h2 id="h-step3"><span class="stepnum" aria-hidden="true">3</span>Plans (sign-up and payment not built yet)</h2>
+    <p>These are example prices, not live. You cannot buy anything here yet.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Team plan</h3>
+        <p class="price">$699 a month <span class="src">(example price, not live)</span></p>
+        <p>Planned: up to 10 people. Runs the stimulator and sleep-stage checks above.</p>
+      </div>
+      <div class="plan">
+        <h3>Clinic plan</h3>
+        <p class="price">$2,499 a month <span class="src">(example price, not live)</span></p>
+        <p>Planned: up to 50 people across several sleep labs. Shared run history and exports are not built yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice"><strong>What this prototype is and is not:</strong> NeuroSleep is an untested studio prototype. It only compares typed-in numbers with fixed rules. It has no customers, no clinical results and no clearance from the FDA (the US medical device regulator) or any other regulator. Real sleep studies and regulatory review are still needed.</div>
+<p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+</main>
+
+<script>
+  var tok = "";
+  var RULES = { minDropPct: 50, maxResidual: 20, minF1: 0.80 };
+  var EXAMPLES = {
+    pass: { dev: "BreatheSync-XII", f1: "0.88", bahi: "34", tahi: "9.5" },
+    fail: { dev: "BreatheSync-XII-v0", f1: "0.72", bahi: "30", tahi: "22" }
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  var isExample = false;
+  function setStatus(html) { $("result").innerHTML = '<p class="status">' + html + '</p>'; }
+
+  async function getToken() {
+    var r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"sleep_live", actor:"demo@neurosleep.example", role:"founder"})});
+    var d = await r.json();
+    if (!r.ok || !d.token) throw new Error("token");
+    tok = d.token;
+  }
+
+  function setErr(id, msg) {
+    $(id + "-err").textContent = msg || "";
+    $(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  function readNum(id, lo, hi, label) {
+    var raw = $(id).value.trim();
+    if (raw === "") { setErr(id, "Please enter " + label + "."); return null; }
+    var n = Number(raw);
+    if (!isFinite(n)) { setErr(id, "Please enter a number, like " + $(id).defaultValue + "."); return null; }
+    if (n < lo || n > hi) { setErr(id, "Please enter a number from " + lo + " to " + hi + "."); return null; }
+    setErr(id, ""); return n;
+  }
+  function validate() {
+    var name = $("dev").value.trim();
+    var ok = true;
+    if (!name) { setErr("dev", "Please give the device a name."); ok = false; } else setErr("dev", "");
+    var f1 = readNum("f1", 0, 1, "a score from 0 to 1");
+    var b = readNum("bahi", 1, 150, "the AHI before treatment");
+    var t = readNum("tahi", 0, 150, "the AHI with the stimulator on");
+    if (f1 === null || b === null || t === null) ok = false;
+    else if (t > b) { setErr("tahi", "This is higher than the before number, so breathing got worse. Check you have not swapped the two boxes."); ok = false; }
+    if (!ok) {
+      var first = document.querySelector('[aria-invalid="true"]');
+      if (first) first.focus();
+      return null;
     }
-    async function runSleep() {
-      const r = await fetch("/api/sleep/verify", {
+    return { device_name: name, baseline_ahi: b, treated_ahi: t, rem_classifier_f1: f1 };
+  }
+
+  function row(name, plain, yourValue, rule, pass, source) {
+    return '<tr><td><strong>' + esc(name) + '</strong><br><span class="src">' + esc(plain) + '</span></td>' +
+      '<td data-label="Value">' + esc(yourValue) + '<br><span class="src">' + esc(source) + '</span></td>' +
+      '<td data-label="Pass rule">' + esc(rule) + '</td>' +
+      '<td class="res" data-label="Result">' + (pass ? '&#10003; Pass' : '&#10007; Not met') + '</td></tr>';
+  }
+
+  function render(d) {
+    var a = d.hypoglossal_apnea || {}, r = d.rem_bci || {};
+    var drop = Number(a.ahi_reduction_pct), resid = Number(a.treated_ahi);
+    var ahiOk = drop >= RULES.minDropPct && resid < RULES.maxResidual;
+    var f1Ok = Number(r.rem_classifier_f1) >= RULES.minF1;
+    var mine = "Your number", fixed = "Fixed sample value (not editable yet)";
+    var rows = [
+      row("Breathing events drop", "AHI falls by half or more and ends below 20. This is a common surgical success rule, often called the Sher criteria.",
+          a.baseline_ahi + " → " + a.treated_ahi + " per hour (" + drop + "% drop)", "50% drop or more, and under 20", ahiOk, mine),
+      row("Sleep-stage detector", "How well the device spots REM (dream) sleep.", String(r.rem_classifier_f1) + " (1.0 = perfect, 0.80 needed)", "0.80 or more", f1Ok, mine),
+      row("Stimulation timing", "Delay between a breath starting and the nerve pulse.", a.inspiratory_trigger_latency_ms + " ms", "120 ms or less", Number(a.inspiratory_trigger_latency_ms) <= 120, fixed),
+      row("Tongue muscle workload", "Share of the night the tongue muscle is being stimulated. Too much tires it out.", "38% of the night", "55% or less", true, fixed),
+      row("Tissue warming", "Temperature rise under the chin near the implant.", a.submental_delta_t_c + " °C", "2.0 °C or less", Number(a.submental_delta_t_c) <= 2, fixed),
+      row("REM sleep kept", "Share of normal dream sleep still intact.", r.rem_architecture_preserved_pct + "%", "85% or more", Number(r.rem_architecture_preserved_pct) >= 85, fixed),
+      row("Night wake-ups", "Brief awakenings per hour.", r.micro_arousals_per_hour + " per hour", "6 or fewer", Number(r.micro_arousals_per_hour) <= 6, fixed)
+    ];
+    var next = [];
+    if (!ahiOk) {
+      if (drop < RULES.minDropPct) next.push("The AHI dropped " + drop + "%. It needs to drop by at least 50%. Look at stimulation strength or which patients respond.");
+      if (resid >= RULES.maxResidual) next.push("The AHI with treatment is " + resid + ". It needs to be below 20 events per hour.");
+    }
+    if (!f1Ok) next.push("The sleep-stage score is " + r.rem_classifier_f1 + ". Raise it to 0.80 or more, for example with more labelled sleep recordings.");
+    var ready = !!d.sleep_ready;
+    if (ready) next.push("Your typed-in numbers meet their rules. Next, confirm them in a real sleep study run by a sleep lab.");
+    var verdict = '<div class="verdict' + (ready ? '' : ' no') + '">' +
+      '<strong class="big">' + (ready ? '&#10003; Passed on paper: ' : '&#10007; Not ready: some rules not met for ') + esc(a.device_name || "") + '</strong>' +
+      '<span>' + (ready ? 'Your 3 typed-in numbers meet their rules. The other 5 rows use fixed sample values, not your device\'s numbers. This is not proof the device works or is safe.' : 'At least one rule is not met. See the rows marked "Not met" below.') + '</span></div>';
+    var label = isExample ? '<p class="status"><strong>Example result (saved as a demo record).</strong> It uses the filled-in example numbers. Change them in step 1 and press Run check.</p>' : '';
+    var html = label + verdict +
+      '<h3>What to do next</h3><ul>' + next.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>' +
+      '<h3>Each rule</h3><table><thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Pass rule</th><th scope="col">Result</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>' +
+      '<p class="src">Saved as record ' + esc(d.project_id || "") + '. Run history: not built yet, so you cannot open saved records here. The record fingerprint is in the raw data box below.</p>';
+    $("result").innerHTML = html;
+  }
+
+  async function runSleep() {
+    var body = validate();
+    if (!body) { setStatus("Some numbers need fixing. See the messages under the boxes above."); return; }
+    var btn = $("runBtn");
+    btn.disabled = true; btn.textContent = "Checking…";
+    setStatus("Checking your numbers…");
+    try {
+      if (!tok) await getToken();
+      var r = await fetch("/api/sleep/verify", {
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
-        body:JSON.stringify({
-          device_name:document.getElementById("dev").value,
-          baseline_ahi:Number(document.getElementById("bahi").value || 34),
-          treated_ahi:Number(document.getElementById("tahi").value || 9.5)
-        })
+        body:JSON.stringify(body)
       });
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      if (r.status === 401) { tok = ""; await getToken(); r = await fetch("/api/sleep/verify", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(body)}); }
+      var ct = r.headers.get("content-type") || "";
+      if (ct.indexOf("application/json") === -1) { setStatus("The checker had a problem on its side (error " + esc(r.status) + "). Try again in a minute."); return; }
+      var d = await r.json();
+      $("out").textContent = JSON.stringify(d, null, 2);
+      $("rawBox").hidden = false;
+      if (!r.ok || !d.ok) { setStatus("The check did not finish (error: " + esc(d.error || r.status) + "). Check your numbers and press Run check again."); return; }
+      render(d);
+      isExample = false;
+    } catch (e) {
+      setStatus("Could not reach the checker. Make sure the NeuroSleep server is running, then press Run check again.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Run check";
     }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"md@sleepneuro.io"})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+  }
+
+  function fill(ex) {
+    Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; setErr(k, ""); });
+    runSleep();
+  }
+  $("sleepForm").addEventListener("submit", function (e) { e.preventDefault(); runSleep(); });
+  $("exPass").addEventListener("click", function () { fill(EXAMPLES.pass); });
+  $("exFail").addEventListener("click", function () { fill(EXAMPLES.fail); });
+
+  (async function init() {
+    try { await getToken(); setStatus('Ready. Press <strong>Run check</strong> in step 1 to see your first result.'); isExample = true; await runSleep(); isExample = false; }
+    catch (e) { setStatus("Could not start a demo session. Make sure the NeuroSleep server is running, then reload this page."); }
+  })();
+
+  (function () {
+    var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
+    function getTheme() {
+      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
+      return "research-light";
     }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for tfus: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurosleep-dream)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive tfus cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Headset &amp; acoustic gel pad</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Temporal bone window</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Fluid sound path</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Steered focal cone</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deep tremor circuit</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
-<script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."}, {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."}, {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."}, {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+    function setTheme(t) {
+      var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+    }
+    function setJargon(isTech) {
+      techMode = !!isTech;
+      document.documentElement.setAttribute("data-sd-jargon", techMode ? "tech" : "plain");
+      document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Show plain title" : "Show technical title"; });
+      document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) { el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain"); });
+    }
+    setTheme(getTheme());
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+    });
+    document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  })();
 </script>
 </body>
 </html>

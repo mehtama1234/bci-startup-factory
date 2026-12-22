@@ -1,4 +1,4 @@
-"""Standalone Product #39: NeuroFederate Privacy & Diversity Cloud — DP-FedAvg Clinical Federation & FDA DEPICT SaaS."""
+"""Standalone Product #39: NeuroFederate prototype. Simulated multi-site (federated) training and an example enrolment-diversity check. Not an FDA tool; no real hospitals take part."""
 from __future__ import annotations
 
 import os
@@ -17,8 +17,8 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "fed_pro", "name": "Consortium Pro", "price_usd_mo": 799, "seats": 10, "features": ["Zero-Raw-Data DP-FedAvg Multi-Hospital Federation", "FDA DEPICT Act Diversity & Fitzpatrick I-VI Parity Gate", "SHA-256 Site Replication Receipts"]},
-    {"id": "fed_enterprise", "name": "Hospital Network Enterprise", "price_usd_mo": 2899, "seats": 50, "features": ["Multi-Institution Federated NFM Training Orchestrator", "Dedicated PostgreSQL RLS & FDA DAP Exports", "21 CFR Part 11 Signed Privacy Ledger"]},
+    {"id": "fed_pro", "name": "Consortium Pro", "price_usd_mo": 799, "seats": 10, "features": ["Zero-Raw-Data DP-FedAvg Multi-Hospital Federation (planned, not built)", "Example enrolment-diversity and skin-tone check, not an FDA rule (planned, not built)", "SHA-256 Site Replication Receipts (planned, not built)"]},
+    {"id": "fed_enterprise", "name": "Hospital Network Enterprise", "price_usd_mo": 2899, "seats": 50, "features": ["Multi-Institution Federated NFM Training Orchestrator (planned, not built)", "Dedicated PostgreSQL RLS & FDA DAP Exports (planned, not built)", "21 CFR Part 11 Signed Privacy Ledger (planned, not built)"]},
 ]
 
 

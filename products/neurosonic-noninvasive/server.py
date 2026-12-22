@@ -20,24 +20,25 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "noninvasive_pro",
-        "name": "Non-Invasive Pro",
+        "name": "Team (example price, not live)",
         "price_usd_mo": 799,
         "seats": 10,
         "features": [
-            "Phased-Array tFUS Skull Aberration & Standing-Wave Audit",
-            "Room-Temp Quantum OPM / Spintronic MEG Noise & Nulling Gate",
-            "Closed-Loop Slow-Wave Sleep (SWS) Phase-Lock & REM Safety",
+            "Planned for up to 10 people",
+            "Focused ultrasound (tFUS) design-number check",
+            "Wearable brain scanner (OPM-MEG) design-number check",
+            "Deep-sleep sound cue (SWS) design-number check",
         ],
     },
     {
         "id": "noninvasive_enterprise",
-        "name": "Frontier Lab Enterprise",
+        "name": "Lab (example price, not live)",
         "price_usd_mo": 2699,
         "seats": 40,
         "features": [
-            "Multi-Modality Non-Invasive Acoustic & Quantum Verification",
-            "Dedicated PostgreSQL RLS & FDA 510(k)/De Novo Exports",
-            "21 CFR Part 11 SHA-256 Frontier Lab Receipts",
+            "Planned for up to 40 people",
+            "Everything in Team",
+            "Report exports for regulator paperwork (not built yet)",
         ],
     },
 ]

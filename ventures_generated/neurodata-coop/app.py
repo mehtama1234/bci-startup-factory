@@ -13,10 +13,10 @@ app = SaaSApp(
     slug="neurodata-coop",
     name="NeuroData Co-Op & Sovereign Biobank OS",
     version="1.0.0",
-    charter_note="NeuroData Co-Op OS runs deterministic in-silico consent-lineage and de-identification verification; HIPAA Safe Harbor/Expert Determination and IRB DUA execution remain required.",
+    charter_note="Consent log check (prototype), not for real patient data. It only counts the status column. It does not remove personal details. You still need a HIPAA privacy review, IRB approval and a data use agreement.",
     pricing_tiers=[
-        {"id": "neurodata-coop_pro", "name": "Pro", "price_usd_mo": 799, "seats": 10, "features": ["Unlimited CSV Uploads", "PDF 1.4 & SHA-256 ZIP Dossiers", "Scoped API Keys, MCP & Webhooks"]},
-        {"id": "neurodata-coop_enterprise", "name": "Enterprise", "price_usd_mo": 2999, "seats": 50, "features": ["PostgreSQL RLS", "21 CFR Part 11 Audit Trail", "Dedicated SLA"]},
+        {"id": "neurodata-coop_pro", "name": "Pro", "price_usd_mo": 799, "seats": 10, "features": ["Example price, not live", "Unlimited consent log checks (planned)", "PDF report and ZIP bundle with a SHA-256 fingerprint (a hash, not a signature)", "API keys and webhooks (planned)"]},
+        {"id": "neurodata-coop_enterprise", "name": "Enterprise", "price_usd_mo": 2999, "seats": 50, "features": ["Example price, not live", "Separate team workspaces (planned, not built yet)", "Audit trail for regulated studies (planned, not built yet)", "Support agreement (planned, not built yet)"]},
     ],
     ui_html_path=APP_DIR / "index.html",
 )
@@ -30,6 +30,9 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
     rows = parse_csv_rows(csv_text)
     if not rows:
         return 400, {"ok": False, "error": "empty_csv"}
+    if "status" not in rows[0]:
+        # Fail closed: without a status column nothing can be checked, so never report "clear".
+        return 400, {"ok": False, "error": "missing_status_column"}
     failed_rows = [r for r in rows if (r.get("status") or "pass").lower() in {"fail", "error", "rejected", "denied"}]
     pass_rate = round(100.0 * (len(rows) - len(failed_rows)) / len(rows), 2)
     passed = pass_rate >= 100.0
@@ -40,7 +43,12 @@ def upload_csv(body: Dict[str, Any], claims: Dict[str, Any], store: TenantStore)
         "pass_rate_pct": pass_rate,
         "pass_floor_pct": 100.0,
         "passed": passed,
-        "findings": [f"Parsed {len(rows)} rows ({pass_rate}% pass rate vs 100.0% floor)."],
+        "findings": [
+            ("Result: Clear to share. " if passed else "Result: Hold: do not share yet. ")
+            + f"{len(rows) - len(failed_rows)} of {len(rows)} rows are clear; {len(failed_rows)} block sharing.",
+            "Blocking statuses: fail, error, rejected, denied. Any other value counts as clear, so check unusual status words yourself.",
+            "Prototype, not for real patient data. The fingerprint is a SHA-256 hash of this result, not a digital signature.",
+        ],
     }
     rec = store.record_run(str(claims["tenant_id"]), str(claims["sub"]), "neurodata-coop_csv_audit", {"rows": len(rows)}, result, passed)
     return 200, {"ok": True, "run_id": rec["run_id"], "receipt_sha256": rec["receipt_sha256"], "passed": passed, "analysis": result}

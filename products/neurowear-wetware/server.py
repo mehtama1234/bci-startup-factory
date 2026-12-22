@@ -24,9 +24,9 @@ PRICING = [
         "price_usd_mo": 699,
         "seats": 10,
         "features": [
-            "High-Density Wrist sEMG Gesture & Sweat-Drift Auditor",
-            "SiN Waveguide / Micro-LED Optrode Photothermal Verifier",
-            "Organoid Wetware MEA Perfusion & ISSCR Ethics Gate",
+            "Wristband desk check: gesture accuracy and delay (prototype)",
+            "Light probe desk check: light loss and tissue warming (prototype)",
+            "Organoid chip desk check: oxygen and lifespan (prototype)",
         ],
     },
     {
@@ -35,9 +35,9 @@ PRICING = [
         "price_usd_mo": 2499,
         "seats": 40,
         "features": [
-            "Unlimited Wearable, Photonics & Wetware QA Batches",
-            "Dedicated PostgreSQL RLS & ISSCR Compliance Exports",
-            "21 CFR Part 11 SHA-256 Frontier Lab Receipts",
+            "Batch checks for all three designs (planned)",
+            "Separate database and data exports (planned)",
+            "Run receipt codes (SHA-256 fingerprint, planned, not a compliance feature)",
         ],
     },
 ]

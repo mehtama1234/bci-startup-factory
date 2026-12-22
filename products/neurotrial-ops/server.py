@@ -1,4 +1,4 @@
-"""Standalone Product #5: NeuroTrial Ops — Multi-Center BCI Enrollment, Cohort CSV Upload, CT.gov PRS & FDA 522 RWE SaaS."""
+"""Standalone Product #5: NeuroTrial Ops prototype. Screening list check, enrollment forecast, registry listing and after-sale follow-up models."""
 from __future__ import annotations
 
 import csv
@@ -27,9 +27,10 @@ PRICING = [
         "price_usd_mo": 799,
         "seats": 10,
         "features": [
-            "Real Multi-Center Screening Cohort CSV Upload",
-            "ClinicalTrials.gov PRS & FDAAA 801 Pack",
-            "Branded PDF 1.4 & SHA-256 Signed DSMB ZIP Exports",
+            "Example price, not live. Payments are not built yet.",
+            "Screening list check from a CSV file (prototype)",
+            "Trial registry listing check (prototype model)",
+            "PDF report and ZIP of report plus raw data (not a signed or official record)",
         ],
     },
     {
@@ -38,14 +39,15 @@ PRICING = [
         "price_usd_mo": 2999,
         "seats": 50,
         "features": [
-            "Unlimited Pivotal IDE & FDA 522 PAS Registries",
-            "Dedicated PostgreSQL RLS & DSMB Exports",
-            "21 CFR Part 11 Signed Audit Receipts",
+            "Example price, not live. Payments are not built yet.",
+            "Everything in Pro",
+            "Private database per customer: planned, not built yet",
+            "Signed audit records: planned, not built yet",
         ],
     },
 ]
 
-CHARTER = "NeuroTrial Ops runs deterministic in-silico multi-center screening, CT.gov PRS, and FDA Section 522 RWE audits; IRB approval, DSMB charter sign-off, and FDA IDE clearance remain required."
+CHARTER = "Prototype. Computer model only, not checked against real trials. This is not an approval. Ethics board (IRB), safety board (DSMB) and FDA device trial (IDE) approvals are still needed."
 
 
 def _parse_cohort_csv(csv_text: str) -> Dict[str, Any]:
@@ -82,35 +84,84 @@ def _parse_cohort_csv(csv_text: str) -> Dict[str, Any]:
     }
 
 
+PLAIN_FIXES = {
+    "FDAAA_801_LATE_REG": "List the trial on ClinicalTrials.gov within 21 days of the first person joining. US law sets this deadline.",
+    "PRS_OUTCOMES_INCOMPLETE": "Write down the main safety and benefit measures, and when each is measured.",
+    "DSMB_INDEPENDENCE_FAIL": "Most voting members of the safety board must be independent of the sponsor.",
+    "FDAAA_801_LATE_RESULTS": "Plan to post results within 12 months of the end of main data collection.",
+    "LAY_SUMMARY_COMPLEX": "Rewrite the plain-language summary so a US grade 9 reader can follow it. Use shorter words and sentences.",
+    "PAS_RETENTION_LOW": "Keep at least 85% of patients in follow-up for 5 years. Plan reminders and visit support.",
+    "EXPLANT_SURVIVAL_LOW": "Fewer than 90% of implants stay in place after 5 years. Look into why implants are removed.",
+    "RWE_SAFETY_SIGNAL": "Serious problems after sale are higher than in the trial. Review them with your safety team.",
+    "UDI_TRACEABILITY_GAP": "Link at least 99% of implants to their device ID record (UDI).",
+    "PAS_REPORT_OVERDUE": "Send follow-up study reports to the FDA within 30 days of the due date.",
+}
+
+
+def _plain_fix(v: Any) -> str:
+    code = str(v).split(":")[0]
+    return PLAIN_FIXES.get(code, "Review this item with your team: " + code.replace("_", " ").lower() + ".")
+
+
+def _limits_word(ok: Any) -> str:
+    return "Within limits" if ok else "Needs attention"
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
-    passed = bool(run["passed"])
-    verdict = "TRIAL_OPS_READY" if passed else "TRIAL_OPS_HOLD"
     cohort = res.get("cohort_qc") or {}
     enroll = res.get("enrollment") or {}
     ctgov = res.get("ctgov_prs") or {}
     rwe = res.get("rwe_522") or {}
-    trial_name = str(enroll.get("trial_name") or ctgov.get("study_title") or "Pivotal IDE Trial")
+    trial_name = str(enroll.get("trial_name") or ctgov.get("study_title") or "Example trial")
+    # For an uploaded file, checks 3 and 4 run on fixed example answers, so they do not count.
+    # The page's built-in example lists send a filename starting with "example_cohort".
+    fname = str((run.get("arguments") or {}).get("filename") or "")
+    if cohort and fname.startswith("example_cohort"):
+        cohort_is_file = False
+    else:
+        cohort_is_file = bool(cohort)
+    if cohort_is_file:
+        passed = bool(cohort.get("passed") and enroll.get("passed"))
+    else:
+        passed = bool(run["passed"])
+    verdict = "Within limits (model result, not an approval)" if passed else "On hold: a check needs attention (model result)"
+    example_only = "Example only, not from your file"
 
     kpis = [
-        ("Clinical Study", trial_name),
-        ("Tenant / Ops Lead", f"{run['tenant_id']} / {run['actor']}"),
-        ("Cohort Screening QC", f"{cohort.get('eligible_subjects', 0)}/{cohort.get('screened_subjects', 0)} eligible ({cohort.get('screen_fail_rate_pct', 0.0)}% fail)" if cohort else "Standard Multi-Center Model"),
-        ("Enrollment LPI Forecast", "PASS" if enroll.get("passed") else "HOLD"),
-        ("CT.gov PRS / FDAAA 801", "PASS" if ctgov.get("passed") else "HOLD"),
-        ("FDA Section 522 RWE", "PASS" if rwe.get("passed") else "HOLD"),
+        ("Trial name", trial_name),
+        ("Run by", str(run["actor"])),
+    ]
+    if cohort:
+        kpis.append(("1. Screening list", f"{cohort.get('eligible_subjects', 0)} of {cohort.get('screened_subjects', 0)} qualified: {_limits_word(cohort.get('passed'))}"))
+    n = 2 if cohort else 1
+    kpis += [
+        (f"{n}. Enrollment forecast", f"Month {enroll.get('projected_lpi_month', '?')} (target {enroll.get('target_lpi_months', '?')}): {_limits_word(enroll.get('passed'))}"),
+        (f"{n + 1}. Trial registry listing", example_only if cohort_is_file else _limits_word(ctgov.get("passed"))),
+        (f"{n + 2}. After-sale follow-up study", example_only if cohort_is_file else _limits_word(rwe.get("passed"))),
     ]
     findings: List[str] = []
     if cohort and not cohort.get("passed", True):
-        findings.append(f"Cohort screen-fail rate ({cohort.get('screen_fail_rate_pct')}%) exceeded 45% threshold or zero eligible subjects.")
-    for v in (enroll.get("violations") or []) + (ctgov.get("violations") or []) + (rwe.get("violations") or []):
-        findings.append(str(v))
+        if int(cohort.get("eligible_subjects") or 0) == 0:
+            findings.append("Screening list: no one qualified. Check the eligible column uses yes/no or true/false.")
+        else:
+            findings.append(f"Screening list: {cohort.get('screen_fail_rate_pct')}% did not qualify (limit 45%). Review your entry rules or how sites pick people to screen.")
+    if enroll and not enroll.get("passed", True):
+        findings.append(f"Enrollment forecast: {enroll.get('months_slip', 0)} months late. Add hospitals or allow more time.")
+    extra = list(ctgov.get("violations") or []) + list(rwe.get("violations") or [])
+    if not cohort_is_file:
+        for v in extra:
+            findings.append(_plain_fix(v))
     if not findings:
-        findings.append("All multi-center cohort screening, LPI enrollment, CT.gov PRS, and FDA 522 RWE checks passed.")
+        findings.append("Every check is within the limits this prototype uses. Share this report with your trial manager.")
+        findings.append("Confirm the 21-day registry listing deadline with your regulatory lead.")
+    if cohort_is_file:
+        findings.append("Checks 3 and 4 use fixed example answers, not your file, so they are left out of the result.")
+    findings.append("This is a model result from a prototype, not a regulatory approval.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroTrial Ops — Pivotal IDE & RWE Readiness Report ({trial_name})",
-        subtitle="Multi-Center Screening Cohort QC, ClinicalTrials.gov PRS & FDA 522 Registry Audit",
+        title=f"NeuroTrial Ops prototype report: {trial_name}",
+        subtitle="Screening list, enrollment forecast, registry listing and after-sale follow-up. Model result only.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -130,7 +181,7 @@ def _handle_api(
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
 
     if method == "POST" and path == "/api/trial/orchestrate":
-        trial_name = str(body.get("trial_name", "VenoLink Pivotal IDE"))
+        trial_name = str(body.get("trial_name", "Example trial (made-up)"))
         target_n = int(body.get("target_enrollment", 40))
         sites = int(body.get("clinical_sites", 8))
         target_lpi = int(body.get("target_lpi_months", 18))
@@ -225,14 +276,14 @@ def _handle_api(
         pdf, verdict, trial_name = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="neurotrial-ops",
-            title=f"NeuroTrial Ops Dossier — {trial_name}",
+            title=f"NeuroTrial Ops report plus raw data (prototype, not a signed or official record): {trial_name}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurotrial_{trial_name.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neurotrial_{trial_name.lower().replace(' ', '_')}_report_and_data.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None

@@ -1,282 +1,342 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroOS Universal Interop Hub · IEEE P2731, OS HID Bridge &amp; Zero-Trust Sandbox SaaS</title>
+  <title>NeuroOS Interop · prototype timing check for brain-computer interface software</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    :root {
+      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
+      --ink:#2b2622; --muted:#574c43; --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2;
+      --serif:"Source Serif 4", Georgia, serif; --sans:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      --mono:ui-monospace, "JetBrains Mono", monospace;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55; overflow-x:clip; }
+    a { color:var(--ink); text-underline-offset:3px; }
+    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+    .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .skip { position:absolute; left:-9999px; top:0; }
+    .skip:focus { left:12px; top:8px; background:var(--paper); padding:10px 14px; z-index:50; }
+    .bar { background:var(--espresso); color:var(--on-espresso); padding:10px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { font-family:var(--serif); font-size:18px; font-weight:600; }
+    .tag { border:1px solid var(--on-espresso); border-radius:4px; padding:2px 8px; font-size:14px; }
+    main { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
+    h1 { font-family:var(--serif); font-size:32px; line-height:1.2; margin:0 0 8px; }
+    h2 { font-family:var(--serif); font-size:24px; margin:0 0 8px; }
+    h3 { font-size:17px; margin:0 0 6px; }
+    p { margin:0 0 10px; }
+    .lead { font-size:18px; max-width:760px; }
+    .muted { color:var(--muted); }
+    .hero { border-bottom:3px double var(--line); padding-bottom:16px; margin-bottom:22px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+    @media (max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; min-width:0; }
+    .card + .card { margin-top:18px; }
+    ol.steps { margin:0 0 14px; padding-left:22px; }
+    ol.steps li { margin-bottom:4px; }
+    fieldset { border:0; padding:0; margin:0 0 14px; min-width:0; }
+    legend { font-weight:700; font-size:16px; margin-bottom:6px; padding:0; }
+    .field { margin-bottom:12px; }
+    label { display:block; font-weight:600; font-size:15px; }
+    .hint { display:block; color:var(--muted); font-size:14px; }
+    input[type=text] { width:100%; min-height:44px; padding:8px 10px; font:inherit; color:var(--ink); background:#fffdf9; border:1.5px solid var(--control); border-radius:6px; margin-top:4px; }
+    input[aria-invalid=true] { border:3px double var(--ink); }
+    .err { color:var(--ink); font-size:14px; font-weight:700; margin-top:4px; }
+    .err:empty { display:none; }
+    .err::before { content:"Fix this: "; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .btn { min-height:44px; padding:8px 16px; border-radius:6px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
+    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
+    .btn[disabled] { opacity:.6; cursor:wait; }
+    .status { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 14px; }
+    .verdict { border-radius:6px; padding:12px 14px; margin-bottom:12px; background:var(--paper); }
+    .verdict.hold { border:4px double var(--ink); background:var(--sand); }
+    .verdict strong { font-size:19px; display:block; }
+    table { width:100%; border-collapse:collapse; font-size:15px; margin:8px 0 12px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font-size:14px; color:var(--muted); }
+    td.res { white-space:nowrap; font-weight:700; }
+    .table-wrap { overflow-x:auto; max-width:100%; }
+    .table-wrap table { min-width:480px; }
+    .runline { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+    .verdict.partly { border:2px solid var(--ink); }
+    #res-h { scroll-margin-top:16px; }
+    #res-h:focus { outline:3px solid var(--ink); outline-offset:4px; }
+    .swipe { display:none; }
+    @media (max-width:560px) { .swipe { display:block; } }
+    ul { margin:0 0 10px; padding-left:20px; }
+    details { margin-top:10px; }
+    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
+    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font-family:var(--mono); font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
+    code { font-family:var(--mono); font-size:14px; word-break:break-all; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
+    .price { font-size:22px; font-weight:700; margin:4px 0 0; }
+    .boundary { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:14px 16px; margin-top:22px; }
+    @media (max-width:480px) { h1 { font-size:26px; } .lead { font-size:17px; } main { padding:18px 14px 48px; } .card { padding:14px; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neuroos Interop <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #20 · NeuroOS Universal Interop Hub · Port 8320</div>
-      <h1 data-plain="IEEE P2731, Native OS HID Bridge &amp; Zero-Trust Intent Sandbox" data-tech="IEEE P2731, Native OS HID Bridge &amp; Zero-Trust Intent Sandbox · Verified Engineering Desk">IEEE P2731, Native OS HID Bridge &amp; Zero-Trust Intent Sandbox</h1>
-      <p class="sub">Built for BCI OS platform teams and assistive ecosystem vendors. Certify IEEE P2731 unified metadata, sub-15 ms iOS/macOS/Windows/XR HID latency, zero-trust raw-stream sandboxing, and offline local-inference fallback with SHA-256 receipts.</p>
-    </div>
+<a class="skip" href="#check">Skip to the check</a>
+<header class="bar">
+  <span class="brand">NeuroOS Interop</span>
+  <span class="tag">Prototype · not a certification</span>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Check if your brain-computer interface bridge is fast enough for phones and computers</h1>
+    <p class="lead">For software teams that link a brain-computer interface (BCI) to iOS, macOS, Windows or headsets. This is an early prototype: it compares your numbers to fixed limits. It does not test real devices. Not for patients or clinicians: this is a developer tool.</p>
+  </section>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Neural OS SDK Pro</h3>
-        <div class="price">$599 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · IEEE P2731 metadata, LSL clock jitter &amp; zero-trust HID sandbox checks.</p>
-        <button class="btn btn-primary" onclick="checkout('os_interop_pro')">Start Pro Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>Platform Ecosystem Enterprise</h3>
-        <div class="price">$2,299 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">50 seats · Cross-vendor SDK certification badges, PostgreSQL RLS &amp; CI gates.</p>
-        <button class="btn" onclick="checkout('os_interop_enterprise')">Start Enterprise Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live Interop Certifier</h3>
-        <label>OS Bridge Name</label>
-        <input id="br" value="NeuroForge-HID-P2731-Bridge" />
-        <div class="row">
-          <div><label>HID Latency (ms)</label><input id="lat" type="number" step="0.5" value="8.2" /></div>
-          <div><label>OS Targets</label><input id="os" type="number" value="4" /></div>
-        </div>
-        <button class="btn btn-primary" onclick="runInterop()">Certify Neural OS Interop</button>
-      </div>
-    </div>
+  <div class="layout">
+    <section class="card" id="check" aria-labelledby="check-h">
+      <h2 id="check-h">Run a timing check</h2>
+      <ol class="steps">
+        <li>Name the bridge you are checking.</li>
+        <li>Enter the two timing numbers you measured.</li>
+        <li>Press <strong>Run check</strong> and read the result.</li>
+      </ol>
+      <p class="muted">The form is filled with an example, so you can press Run check straight away. Runs are stored in a shared demo workspace, so do not enter private data.</p>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed SDK Interop Certification &amp; Checkout Telemetry</h3>
-      <pre id="out">Authenticating Neural OS interop hub...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroOS Universal Interop Hub computes deterministic <em>in-silico</em> IEEE P2731, HID latency, and sandbox readiness checks; hardware-in-the-loop OS certification and security penetration testing remain mandatory.</div>
-  </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"os_live", actor:"sdk@neuroos.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await runInterop();
-    }
-    async function runInterop() {
-      const r = await fetch("/api/interop/certify", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
-        body:JSON.stringify({
-          os_bridge_name:document.getElementById("br").value,
-          hid_bridge_latency_ms:Number(document.getElementById("lat").value || 8.2),
-          supported_os_targets:Number(document.getElementById("os").value || 4)
-        })
-      });
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"sdk@neuroos.io"})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neuroos-interop)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+      <form id="form" novalidate>
+        <fieldset>
+          <legend>Step 1. Your bridge</legend>
+          <div class="field">
+            <label for="br">Bridge name</label>
+            <span class="hint" id="br-h">Any name you will recognise later. 1 to 80 characters.</span>
+            <input id="br" type="text" maxlength="80" value="Example-Bridge-A" aria-describedby="br-h br-e" />
+            <div class="err" id="br-e" aria-live="polite"></div>
           </div>
-        </div>
+        </fieldset>
+        <fieldset>
+          <legend>Step 2. Your numbers</legend>
+          <div class="field">
+            <label for="jit">Clock jitter, in milliseconds</label>
+            <span class="hint" id="jit-h">How much the timestamps on your brain signal drift between devices. Measured with Lab Streaming Layer (LSL), a common tool for syncing lab data. Limit: 1.0 ms or less. Enter 0 to 50.</span>
+            <input id="jit" type="text" inputmode="decimal" autocomplete="off" value="0.35" aria-describedby="jit-h jit-e" />
+            <div class="err" id="jit-e" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="lat">Input delay, in milliseconds</label>
+            <span class="hint" id="lat-h">Time from a decoded intent to the cursor or switch moving on screen. It goes through the system's HID (human interface device) input, like a mouse would. Limit: 15 ms or less. Enter 0 to 1000.</span>
+            <input id="lat" type="text" inputmode="decimal" autocomplete="off" value="8.2" aria-describedby="lat-h lat-e" />
+            <div class="err" id="lat-e" aria-live="polite"></div>
+          </div>
+          <p class="hint">These limits are the studio's working assumptions, not taken from a published standard.</p>
+          <div class="field">
+            <label for="os">Number of operating systems supported (optional)</label>
+            <span class="hint" id="os-h">For example iOS, macOS, Windows and one headset makes 4. Whole number, 1 to 20. Saved with the run only; it does not change the result. Leave it empty if you like.</span>
+            <input id="os" type="text" inputmode="numeric" autocomplete="off" value="4" aria-describedby="os-h os-e" />
+            <div class="err" id="os-e" aria-live="polite"></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Step 3. Run it</legend>
+          <div class="btns">
+            <button type="submit" class="btn btn-primary" id="run">Run check</button>
+            <button type="button" class="btn" id="ex-pass">Fill a passing example</button>
+            <button type="button" class="btn" id="ex-fail">Fill a failing example</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="res-h">
+      <h2 id="res-h" tabindex="-1">Result</h2>
+      <p id="res-summary" class="visually-hidden" aria-live="polite"></p>
+      <div id="result">
+        <div class="status">No check run yet. Press <strong>Run check</strong> to see a result for the example numbers.</div>
       </div>
-    </section></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="plans-h" style="margin-top:22px;">
+    <h2 id="plans-h">Pricing (planned)</h2>
+    <p>Paying is not built yet. These are example prices, not live. Nobody can buy this today.</p>
+    <div class="plans">
+      <div class="card" style="margin:0;">
+        <h3>Team (planned)</h3>
+        <p class="price">$599 a month</p>
+        <p class="muted">Example price, not live. Up to 10 people. The timing check above, with a saved history of runs.</p>
+      </div>
+      <div class="card" style="margin:0;">
+        <h3>Platform (planned)</h3>
+        <p class="price">$2,299 a month</p>
+        <p class="muted">Example price, not live. Up to 50 people. Planned: checks in your build pipeline and reports you can share with partners. Not built yet.</p>
+      </div>
+    </div>
+    <p style="margin-top:12px;">Sign-up and contact are not built yet.</p>
+  </section>
+
+  <!-- Truth-in-Evidence Charter: the limits below are what this prototype does not do. -->
+  <section class="boundary" aria-labelledby="lim-h">
+    <h2 id="lim-h">What this prototype does not do</h2>
+    <ul>
+      <li>It does not connect to your device or measure anything. It only compares the numbers you type to fixed limits.</li>
+      <li>It is not a certification. Selling an input device usually needs real tests, such as Apple MFi (Made for iPhone) or Bluetooth HID approval.</li>
+      <li>IEEE P2731 is a draft standard for shared BCI terms and data formats. This tool does not check your files against it yet.</li>
+      <li>It does not test for security holes. Two safety checks are not asked for yet and are assumed to pass (see the result).</li>
+      <li>Whether these limits suit real users is not known yet.</li>
+    </ul>
+  </section>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
+  var tok = "";
+  var tenant = (function () {
+    var k = "neuroos_demo_ws", t = "";
+    try { t = localStorage.getItem(k) || ""; } catch (e) {}
+    if (!/^os_demo_[a-f0-9]{12}$/.test(t)) {
+      var a = new Uint8Array(6); crypto.getRandomValues(a);
+      t = "os_demo_" + Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      try { localStorage.setItem(k, t); } catch (e) {}
+    }
+    return t;
+  })();
+  var $ = function (id) { return document.getElementById(id); };
+  var resultEl = $("result");
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  async function getToken() {
+    if (tok) return tok;
+    var r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:tenant, actor:"pilot@" + tenant + ".demo", role:"founder"})});
+    if (!r.ok) throw new Error("sign-in");
+    tok = (await r.json()).token || "";
+    if (!tok) throw new Error("sign-in");
+    return tok;
+  }
+
+  function setErr(id, msg) {
+    $(id + "-e").textContent = msg || "";
+    $(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  function readNum(id, min, max, whole, label, ex) {
+    var raw = $(id).value.trim();
+    if (raw === "") { setErr(id, label + " is empty. Enter a number from " + min + " to " + max + "."); return null; }
+    var n = /^[0-9]*[.,]?[0-9]+$|^[0-9]+[.,]$/.test(raw) ? Number(raw.replace(",", ".")) : NaN;
+    if (!isFinite(n)) { setErr(id, "That is not a number. Enter a number from " + min + " to " + max + ", for example " + ex + "."); return null; }
+    if (n < min || n > max) { setErr(id, "Enter a number from " + min + " to " + max + "."); return null; }
+    if (whole && Math.floor(n) !== n) { setErr(id, "Enter a whole number, such as 4."); return null; }
+    setErr(id, ""); return n;
+  }
+
+  function validate() {
+    var name = $("br").value.trim(), ok = true;
+    if (!name) { setErr("br", "Give the bridge a name, so you can tell runs apart."); ok = false; } else setErr("br", "");
+    var jit = readNum("jit", 0, 50, false, "Clock jitter", "0.35");
+    var lat = readNum("lat", 0, 1000, false, "Input delay", "8.2");
+    var os = 4;
+    if ($("os").value.trim() === "") setErr("os", ""); else os = readNum("os", 1, 20, true, "Number of systems", "4");
+    if (jit === null || lat === null || os === null) ok = false;
+    if (!ok) {
+      var first = document.querySelector("[aria-invalid=true]");
+      if (first) first.focus();
+      return null;
+    }
+    return {name:name, jit:jit, lat:lat, os:os};
+  }
+
+  function yes(b) { return b ? "Passes" : "Fails"; }
+
+  function render(d, v) {
+    var a = d.neural_os_interop || {}, c = a.interop_checks || {};
+    var jitOk = c.lsl_clock_jitter_ms <= 1.0, latOk = c.hid_bridge_latency_ms <= 15.0;
+    var over = (jitOk ? 0 : 1) + (latOk ? 0 : 1);
+    var head, body, cls;
+    if (over === 0) {
+      cls = "partly";
+      head = "&#10003; Partly checked";
+      body = "Your 2 timing numbers are inside the limits. 2 safety checks were not tested.";
+    } else {
+      cls = "hold";
+      head = "Not fast enough yet: " + over + " of 2 timing checks " + (over === 1 ? "is" : "are") + " over the limit";
+      body = "See what to do next below. 2 safety checks were not tested.";
+    }
+    var html = '<div class="verdict ' + cls + '"><strong>' + head + '</strong>' + body + '</div>';
+    html += '<p class="muted swipe">The table is wide. Swipe sideways to see all of it.</p>';
+    html += '<div class="table-wrap" role="region" aria-label="Results table" tabindex="0"><table><caption class="muted" style="text-align:left;">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</caption>' +
+      '<thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
+      '<tr><td>Clock jitter</td><td>' + esc(c.lsl_clock_jitter_ms) + ' ms</td><td>1.0 ms or less</td><td class="res">' + yes(jitOk) + '</td></tr>' +
+      '<tr><td>Input delay</td><td>' + esc(c.hid_bridge_latency_ms) + ' ms</td><td>15 ms or less</td><td class="res">' + yes(latOk) + '</td></tr>' +
+      '<tr><td>Apps see only decoded intent, never raw brain signal</td><td colspan="2">Not asked yet. Assumed yes.</td><td class="res">Not tested</td></tr>' +
+      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">Not asked yet. Assumed yes.</td><td class="res">Not tested</td></tr>' +
+      '</tbody></table></div>';
+    html += '<p class="muted">The limits are the studio\'s working assumptions, not taken from a published standard.</p>';
+    html += "<h3>What to do next</h3><ul>";
+    if (!jitOk) html += "<li>Clock jitter is too high. Check that all devices share one clock source, then measure again.</li>";
+    if (!latOk) html += "<li>Input delay is too high. Look for buffering or extra processing between the decoder and the system input, then measure again.</li>";
+    if (over === 0) html += "<li>Confirm these numbers on real devices. This prototype only compares the numbers you typed.</li>";
+    html += "<li>Check the two safety items yourself. This prototype does not test them yet.</li>";
+    html += "<li>Saved run history is not built yet. Copy the run ID if you want to note it yourself.</li></ul>";
+    var rid = d.project_id || "", rc = String(d.receipt_sha256 || "").slice(0, 12);
+    html += '<div class="runline"><p class="muted" style="margin:0;">Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
+      (rid ? '<button type="button" class="btn" id="copy-rid">Copy run ID</button><span id="copy-msg" class="muted" role="status"></span>' : '') + '</div>';
+    if (rc) html += '<p class="muted">Receipt code: <code>' + esc(rc) + '</code> (first 12 characters)</p>';
+    html += '<p class="muted">Runs are stored in a shared demo workspace on this server, under an ID kept for this browser only. Do not enter private data.</p>';
+    html += '<details><summary>Show the full technical answer (JSON)</summary>' +
+      '<p class="muted">The receipt code is a fingerprint (SHA-256, a standard checksum) of this result, so you can tell if it was changed later.</p>' +
+      '<p class="muted">Field names such as interop_certified are internal labels, not a certification. ieee_p2731_compliant is assumed, not checked.</p>' +
+      '<pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    resultEl.innerHTML = html;
+    $("res-summary").textContent = head.replace(/&[a-z#0-9]+;\s*/g, "") + ". " + body;
+    var cb = $("copy-rid");
+    if (cb) cb.addEventListener("click", function () {
+      var msg = $("copy-msg");
+      var done = function () { msg.textContent = "Done: copied."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rid).then(done, function () { msg.textContent = "Could not copy. Select the ID and copy it by hand."; });
+      } else { msg.textContent = "Could not copy. Select the ID and copy it by hand."; }
+    });
+    showResult();
+  }
+
+  function showResult() {
+    var h = $("res-h");
+    h.scrollIntoView({block:"start", behavior:"smooth"});
+    h.focus({preventScroll:true});
+  }
+
+  function showError(msg) {
+    resultEl.innerHTML = '<div class="verdict hold"><strong>Could not run the check</strong>' + esc(msg) + '</div><button type="button" class="btn" id="retry">Try again</button>';
+    $("res-summary").textContent = "Could not run the check. " + msg;
+    $("retry").addEventListener("click", run);
+    showResult();
+  }
+
+  async function run() {
+    var v = validate();
+    if (!v) { resultEl.innerHTML = '<div class="status">Some fields need fixing first. Look for &ldquo;Fix this&rdquo; under the form fields.</div>'; $("res-summary").textContent = ""; return; }
+    var btn = $("run");
+    btn.disabled = true; btn.textContent = "Checking...";
+    resultEl.innerHTML = '<div class="status">Checking your numbers. This takes a second or two.</div>';
+    $("res-summary").textContent = "Checking your numbers.";
+    try {
+      await getToken();
+      var send = function () {
+        return fetch("/api/interop/certify", {
+          method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":"Bearer " + tok},
+          body:JSON.stringify({os_bridge_name:v.name, lsl_clock_jitter_ms:v.jit, hid_bridge_latency_ms:v.lat, supported_os_targets:v.os})
         });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      };
+      var r = await send();
+      if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
+      var d = await r.json().catch(function () { return null; });
+      if (!r.ok || !d || !d.ok) { showError("The server said no (code " + r.status + "). Wait a moment and try again."); return; }
+      render(d, v);
+    } catch (e) {
+      showError(e && e.message === "sign-in" ? "The demo sign-in failed. Reload the page and try again." : "The server could not be reached. Check that the app is running, then try again.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Run check";
+    }
+  }
+
+  function fill(name, jit, lat, os) { $("br").value = name; $("jit").value = jit; $("lat").value = lat; $("os").value = os; ["br","jit","lat","os"].forEach(function (i) { setErr(i, ""); }); $("run").focus(); }
+  $("ex-pass").addEventListener("click", function () { fill("Example-Bridge-A", "0.35", "8.2", "4"); });
+  $("ex-fail").addEventListener("click", function () { fill("Slow-Test-Bridge", "1.8", "22", "2"); });
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
 </script>
 </body>
 </html>

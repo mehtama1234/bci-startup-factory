@@ -13,10 +13,10 @@ app = SaaSApp(
     slug="neurovbc-outcomes",
     name="NeuroRehab Outcome & Value-Based Contract OS",
     version="1.0.0",
-    charter_note="NeuroVBC Outcomes OS runs deterministic in-silico value-based milestone verification; clinical outcomes adjudication and payer contract settlement remain required.",
+    charter_note="Prototype check report: not a signed or compliance record. Untested studio prototype that only counts CSV rows; a clinician must confirm outcomes and payers settle payment. Not for payers.",
     pricing_tiers=[
-        {"id": "neurovbc-outcomes_pro", "name": "Pro", "price_usd_mo": 899, "seats": 10, "features": ["Unlimited CSV Uploads", "PDF 1.4 & SHA-256 ZIP Dossiers", "Scoped API Keys, MCP & Webhooks"]},
-        {"id": "neurovbc-outcomes_enterprise", "name": "Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["PostgreSQL RLS", "21 CFR Part 11 Audit Trail", "Dedicated SLA"]},
+        {"id": "neurovbc-outcomes_pro", "name": "Pro", "price_usd_mo": 899, "seats": 10, "features": ["Unlimited CSV Uploads", "PDF reports & ZIP downloads", "Scoped API Keys, MCP & Webhooks"]},
+        {"id": "neurovbc-outcomes_enterprise", "name": "Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["PostgreSQL RLS", "Change log (planned)", "Support agreement (planned)"]},
     ],
     ui_html_path=APP_DIR / "index.html",
 )

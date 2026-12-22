@@ -1,4 +1,8 @@
-"""Standalone Product #35: NeuroHD-tDCS FEM & OR Workflow Cloud — Multi-Channel E-Field Targeting & OR Time SaaS."""
+"""Standalone Product #35: NeuroHD-tDCS FEM & OR Workflow Cloud (prototype).
+
+Compares two typed numbers (target field strength, added operating-room minutes)
+against fixed rules. It does not run an MRI-based head model (MRI-FEM is planned, not built).
+"""
 from __future__ import annotations
 
 import os
@@ -17,15 +21,15 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "hdtcs_pro", "name": "NeuroMod Modeling Pro", "price_usd_mo": 799, "seats": 10, "features": ["MRI-FEM HD-tCS E-Field Intensity & Focality Auditor", "OR Skin-to-Skin Time, Sterile-Field & Learning-Curve Gate", "SHA-256 Montage & Workflow Receipts"]},
-    {"id": "hdtcs_enterprise", "name": "Academic & Clinical Enterprise", "price_usd_mo": 2699, "seats": 40, "features": ["Multi-Site HD-tCS & OR Human-Factors Dossiers", "Dedicated PostgreSQL RLS & FDA 510(k)/IDE Exports", "21 CFR Part 11 Signed Modeling Ledger"]},
+    {"id": "hdtcs_pro", "name": "NeuroMod Modeling Pro", "price_usd_mo": 799, "seats": 10, "features": ["HD-tCS field strength and focus rule check (MRI-FEM head model: not built yet)", "Added operating-room time check (sterile-field and learning-curve checks: not built yet)", "SHA-256 Montage & Workflow Receipts"]},
+    {"id": "hdtcs_enterprise", "name": "Academic & Clinical Enterprise", "price_usd_mo": 2699, "seats": 40, "features": ["Multi-site HD-tCS and operating-room reports (not built yet)", "Dedicated PostgreSQL RLS (not built yet) & FDA 510(k)/IDE exports (not built yet)", "21 CFR Part 11 signed modeling ledger (not built yet)"]},
 ]
 
 
 def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, Any], store: SQLiteProjectStore) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/hdtcs/verify":
-        system = str(body.get("system_name", "StarMontage-HD32"))
+        system = str(body.get("system_name", "Example-Montage-32"))
         fem = verify_hdtcs_efield_montage(system_name=system, target_efield_v_m=float(body.get("target_efield_v_m", 0.48)))
         or_wf = verify_or_surgical_workflow(procedure_name=f"{system} Deployment", added_or_minutes=float(body.get("added_or_minutes", 34.0)))
         modeling_ready = bool(fem["passed"] and or_wf["passed"])

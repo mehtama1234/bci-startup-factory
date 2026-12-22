@@ -1,4 +1,4 @@
-"""Standalone Product #25: NeuroTMS & SAINT Accelerated Clinic OS — fMRI-Guided iTBS & Home tDCS SaaS."""
+"""Standalone Product #25: NeuroTMS Clinic (studio prototype) — rule checks for a TMS and home tDCS plan. Not a medical device."""
 from __future__ import annotations
 
 import os
@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 799,
         "seats": 10,
         "features": [
-            "SAINT Accelerated iTBS IFCN Seizure & Coil Thermal Gate",
-            "fMRI-to-TMS Neuronavigation RMSE Verification",
-            "Home tDCS Scalp Current Density & Acoustic SPL Audit",
+            "Planned: TMS strength (IFCN guidance) and coil temperature checks",
+            "Planned: neuronavigation targeting error check",
+            "Planned: home tDCS current and device noise checks",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 2799,
         "seats": 50,
         "features": [
-            "Multi-Site Interventional Psychiatry QA Dashboard",
-            "Dedicated PostgreSQL RLS & Payer Protocol Exports",
-            "21 CFR Part 11 SHA-256 TMS/tDCS Safety Receipts",
+            "Planned, not built yet: one view across several clinics",
+            "Planned, not built yet: separate data store per clinic and result exports",
+            "Planned: tamper-evident result receipt codes (no regulatory compliance claimed)",
         ],
     },
 ]
@@ -86,7 +86,7 @@ def _handle_api(
 def build_server(host: str = "0.0.0.0", port: int = 8325, data_dir: Path | None = None):
     return build_standalone_product_server(
         product_slug="neurotms-clinic",
-        product_name="NeuroTMS & SAINT Clinic OS",
+        product_name="NeuroTMS Clinic (prototype)",
         pricing_tiers=PRICING,
         ui_html_path=PRODUCT_DIR / "index.html",
         api_handler=_handle_api,
@@ -99,5 +99,5 @@ def build_server(host: str = "0.0.0.0", port: int = 8325, data_dir: Path | None 
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8325"))
     srv = build_server(port=p)
-    print(f"NeuroTMS & SAINT Clinic OS live on http://127.0.0.1:{p}/")
+    print(f"NeuroTMS Clinic (prototype) live on http://127.0.0.1:{p}/")
     srv.serve_forever()

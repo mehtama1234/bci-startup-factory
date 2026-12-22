@@ -24,9 +24,9 @@ PRICING = [
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "V1 Cortical Visual Prosthesis Phosphene & Seizure Interlock",
-            "Bidirectional S1 Tactile ICMS & M1 Artifact Blanking Audit",
-            "Auditory Cortex / Tinnitus Phase-Lock & Off-Target Safety",
+            "Planned: sight implant rule checks (dots of light, channels pulsed at once)",
+            "Planned: touch implant rule checks (charge per pulse, touch delay)",
+            "Planned: hearing implant rule checks (sound delay)",
         ],
     },
     {
@@ -35,9 +35,9 @@ PRICING = [
         "price_usd_mo": 2999,
         "seats": 40,
         "features": [
-            "Multi-Modality Sensory Restoration Verification Packs",
-            "Dedicated PostgreSQL RLS & FDA Pre-Sub DHF Exports",
-            "21 CFR Part 11 SHA-256 Sensory Safety Receipts",
+            "Planned: sight, touch and hearing rule checks for larger teams",
+            "Planned: exports for design records (formats not decided yet, not built yet)",
+            "Planned: a fingerprint code on each saved result (not a regulatory compliance claim)",
         ],
     },
 ]

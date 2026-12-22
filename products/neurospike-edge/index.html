@@ -1,232 +1,354 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSpike Sorting &amp; Edge AI Cloud · HD-Probe &amp; On-Implant NFM Compiler SaaS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroSpike Edge (prototype): check if a brain-signal setup fits on an implant chip</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; } .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; } .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; } .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
+    :root {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --control: #8f7d69; --ink: #2b2622; --muted: #54493f;
+      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --on-espresso: #f3ede2;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); }
+    body { font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+    .sans { font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); padding: 12px; z-index: 50; }
+    .skip:focus { left: 8px; top: 8px; }
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    .bar { background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; min-height: 52px; flex-wrap: wrap; }
+    .brand { font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; }
+    .tag { display: inline-block; border: 1.5px solid var(--on-espresso); border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 600; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 18px 56px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.2; margin: 0 0 10px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0 0 8px; }
+    h3 { font-size: 18px; margin: 0 0 6px; }
+    .lead { font-size: 18px; margin: 0 0 8px; max-width: 760px; }
+    .muted { color: var(--muted); }
+    .proto { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 14px; margin: 14px 0 22px; font-size: 15px; }
+
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+    ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+    ol.steps > li { counter-increment: s; position: relative; padding-left: 42px; margin-bottom: 16px; }
+    ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; }
+    label, .step-title { display: block; font-weight: 700; margin-bottom: 4px; }
+    .hint { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+    input, select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--control); border-radius: 4px; background: #fffdf8; color: var(--ink); font-size: 16px; font-family: inherit; }
+    input[aria-invalid="true"] { border: 3px double var(--ink); }
+    .err { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
+    .err:empty { display: none; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
+    .btn-primary:hover { background: var(--rust-dark); }
+    .btn[disabled] { opacity: 0.6; cursor: progress; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .status { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 14px; }
+    .verdict { border: 2px solid var(--ink); border-radius: 6px; padding: 14px; background: #fffdf8; margin-bottom: 14px; }
+    .verdict.bad { border: 4px double var(--ink); }
+    .verdict p { margin: 4px 0 0; }
+    .verdict strong.big { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; font-size: 15px; }
+    caption { text-align: left; font-weight: 700; font-size: 17px; padding-bottom: 6px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 14px; color: var(--muted); }
+    td.ok { white-space: nowrap; }
+    td.no { white-space: nowrap; font-weight: 700; text-decoration: underline; }
+    .tbl-wrap { overflow-x: auto; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
+    code { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; }
+
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: #fffdf8; }
+    .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
+    ul { padding-left: 20px; margin: 6px 0; }
+    footer { font-size: 14px; color: var(--muted); margin-top: 24px; }
+    @media (max-width: 600px) {
+      table, tbody, tr, td { display: block; width: 100%; }
+      caption { display: block; width: 100%; }
+      thead { position: absolute; left: -9999px; }
+      tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+      td { border: 0; padding: 3px 0; }
+      td[data-l]::before { content: attr(data-l) ": "; font-weight: 700; color: var(--muted); }
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media (max-width: 480px) { h1 { font-size: 26px; } main { padding: 18px 14px 48px; } .card { padding: 14px; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurospike Edge <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #37 · NeuroSpike Sorting &amp; Edge AI Cloud · Port 8337</div>
-      <h1 data-plain="High-Density Spike Sorting &amp; On-Implant NFM Edge Compiler" data-tech="High-Density Spike Sorting &amp; On-Implant NFM Edge Compiler · Verified Engineering Desk">High-Density Spike Sorting &amp; On-Implant NFM Edge Compiler</h1>
-      <p class="sub">Built for high-density silicon-probe and embedded neural-ASIC firmware teams. Verify ISI cluster purity, zero-drop DMA telemetry, and 22nm FDSOI NFM quantization SRAM/power/latency budgets with SHA-256 receipts.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h3>Edge AI Pro</h3><div class="price">$899 / mo</div><button class="btn btn-primary" onclick="checkout('edge_pro')">Start Pro Checkout (Stripe)</button></div>
-      <div class="card"><h3>Silicon Runtime Enterprise</h3><div class="price">$2,999 / mo</div><button class="btn" onclick="checkout('edge_enterprise')">Start Enterprise Checkout</button></div>
-      <div class="card"><h3>Live Spike &amp; Edge Runner</h3><input id="prb" value="NeuroPixel-384x4" /><button class="btn btn-primary" onclick="runEdge()">Run Spike Sorting + Edge NFM Compiler</button></div>
-    </div>
-    <div class="card" style="margin-bottom:16px;"><h3>Signed Edge Compiler Output</h3><pre id="out">Authenticating...</pre></div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Analytical spike-sorting QA and edge-silicon roofline compiler; does not replace post-layout RTL power sign-off or taped-out silicon benchmarks.</div>
+<a class="skip" href="#run">Skip to the check</a>
+<header class="bar sans">
+  <span class="brand">NeuroSpike Edge</span>
+  <span class="tag">Prototype</span>
+</header>
+
+<main>
+  <h1>Check if your brain-recording setup and AI model fit on an implant chip</h1>
+  <p class="lead">It estimates whether the computer inside a brain implant has enough memory and power to run an AI model.</p>
+  <p class="lead">For teams who build neural probes and implant chip software. Enter your probe and pick a chip. You get an estimate for each budget.</p>
+  <div class="proto sans" role="note">
+    <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions.
   </div>
-  <script>
-    let tok = "";
-    async function init() { const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"edge_live", actor:"fw@neurospike.io", role:"founder"})}); tok = (await r.json()).token; await runEdge(); }
-    async function runEdge() { const r = await fetch("/api/edge/compile", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({probe_name:document.getElementById("prb").value})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    async function checkout(plan_id) { const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"fw@neurospike.io"})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for intracortical: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurospike-edge)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+
+  <div class="layout">
+    <section class="card" id="run" aria-labelledby="run-h">
+      <h2 id="run-h">Run a check</h2>
+      <p class="muted sans">An example is already filled in. Press "Run check" to see a result.</p>
+      <form id="form" novalidate>
+        <ol class="steps sans">
+          <li>
+            <label for="probe">Probe name</label>
+            <input id="probe" name="probe" value="Example-probe-1536" maxlength="80" autocomplete="off" aria-describedby="probe-hint probe-err" />
+            <span class="hint" id="probe-hint">Any label you like, so you can tell runs apart. 1 to 80 characters.</span>
+            <span class="err" id="probe-err" role="alert"></span>
+          </li>
+          <li>
+            <label for="channels">Number of recording channels</label>
+            <input id="channels" name="channels" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1536" aria-describedby="ch-hint ch-err" />
+            <span class="hint" id="ch-hint">Whole number from 1 to 10,000. A channel is one recording site on the probe. This sets the raw data rate and the working memory the chip needs. On the implant chip, more than about 9,830 channels will not fit.</span>
+            <span class="err" id="ch-err" role="alert"></span>
+          </li>
+          <li>
+            <label for="model">AI model to run on the chip</label>
+            <select id="model" name="model" aria-describedby="model-hint">
+              <option value="NDT3" selected>NDT3 (all models give the same result in this prototype)</option>
+              <option value="POYO">POYO (same result in this prototype)</option>
+              <option value="CBraMod">CBraMod (same result in this prototype)</option>
+              <option value="LaBraM">LaBraM (same result in this prototype)</option>
+              <option value="NeuroFlow-FM">NeuroFlow-FM (same result in this prototype)</option>
+            </select>
+            <span class="hint" id="model-hint">These are pre-trained AI models for brain signals. In this prototype every model is treated as the same small size (3.2 million settings), so the choice does not change the numbers yet.</span>
+          </li>
+          <li>
+            <label for="chip">Target chip</label>
+            <select id="chip" name="chip" aria-describedby="chip-hint">
+              <option value="IMPLANT_22NM_FDSOI" selected>Implant chip (4 MB, 12 mW)</option>
+              <option value="WEARABLE_NPU_5NM">Wearable AI chip (64 MB, 450 mW)</option>
+              <option value="BEDSIDE_ICU_GPU">Bedside computer (very large limits)</option>
+            </select>
+            <span class="hint" id="chip-hint">MB is megabytes of on-chip memory. mW is milliwatts of power. The brackets show each chip's memory and power limits. The implant chip is the hardest to fit.</span>
+          </li>
+          <li>
+            <span class="step-title" id="step5">Press "Run check"</span>
+            <span class="hint">The result appears in the Result box. On a phone, the page moves down to it.</span>
+            <div class="row" style="margin-top:8px">
+              <button class="btn btn-primary" id="runBtn" type="submit" aria-describedby="step5">Run check</button>
+              <button class="btn" id="resetBtn" type="button">Reset example</button>
+            </div>
+          </li>
+        </ol>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="res-h">
+      <h2 id="res-h" tabindex="-1">Result</h2>
+      <div id="result" aria-live="polite">
+        <div class="status sans">No result yet. Press "Run check" on the example, or change the steps first.</div>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive intracortical cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; wireless power coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Flush skull bone titanium pocket</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Protective fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Hair-thin flexible threads</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Movement nerve layer</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">What the check looks at</h2>
+    <ul>
+      <li><strong>Spike sorting quality.</strong> Spike sorting groups electrical spikes by the brain cell that fired them. The check looks at mix-ups, how steady each cell stays, and how far the probe drifts.</li>
+      <li><strong>Chip budget.</strong> Does the AI model fit in the chip memory? Does it answer within 20 milliseconds? Does it stay under the power limit and warm tissue by less than 2 °C?</li>
+      <li><strong>Accuracy loss.</strong> Storing a model in a compact 4-bit number format makes it fit, but a little less accurate. The check allows a drop of up to 3 percentage points.</li>
+    </ul>
+    <p class="muted">Not built yet: uploading your own recordings, setting your own model size, choosing the number format, and viewing past runs. Today the sorting quality numbers are fixed sample values. Only the channel count changes the chip estimate.</p>
+  </section>
+
+  <section class="card" aria-labelledby="plans-h">
+    <h2 id="plans-h">Planned plans</h2>
+    <p class="muted sans">Example prices, not live. Sign-up and payment are not built yet.</p>
+    <div class="plans sans">
+      <div class="plan">
+        <h3>Edge Pro (planned)</h3>
+        <div class="price">$899 a month</div>
+        <p class="muted">Example price, not live. For up to 10 people.</p>
+        <ul><li>Spike sorting checks for large probes</li><li>Chip memory, speed and power checks</li><li>A record code for each result</li></ul>
       </div>
-    </section></div>
+      <div class="plan">
+        <h3>Edge Team (planned)</h3>
+        <div class="price">$2,999 a month</div>
+        <p class="muted">Example price, not live. For up to 50 people.</p>
+        <ul><li>Compare several chips side by side</li><li>Run checks from your build system</li><li>Change log for firmware settings</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="sans">
+    <p><strong>What this is not:</strong> it does not replace detailed chip power analysis, lab tests on a finished chip, or any medical device review. It has no regulatory clearance.</p>
+  <p>This page follows our Truth-in-Evidence Charter: it says plainly what is built, what is only planned, and what is not known yet.</p>
+</footer>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."}, {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."}, {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+(function () {
+  "use strict";
+  var tok = "";
+  var form = document.getElementById("form");
+  var runBtn = document.getElementById("runBtn");
+  var out = document.getElementById("result");
+  var probe = document.getElementById("probe");
+  var ch = document.getElementById("channels");
+  var chipSel = document.getElementById("chip");
+  var modelSel = document.getElementById("model");
+  var CHIP_NAMES = { IMPLANT_22NM_FDSOI: "implant chip", WEARABLE_NPU_5NM: "wearable AI chip", BEDSIDE_ICU_GPU: "bedside computer" };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return typeof n === "number" ? n.toLocaleString("en-US", { maximumFractionDigits: 3 }) : esc(n); }
+
+  function setErr(input, errId, msg) {
+    document.getElementById(errId).textContent = msg;
+    if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  }
+  function validate() {
+    var ok = true, first = null;
+    var p = probe.value.trim();
+    if (!p) { setErr(probe, "probe-err", "Please type a probe name, for example Example-probe-1536."); ok = false; first = first || probe; }
+    else setErr(probe, "probe-err", "");
+    var raw = ch.value.trim(), n = Number(raw);
+    if (raw === "" || !Number.isInteger(n) || n < 1 || n > 10000) {
+      setErr(ch, "ch-err", "Please enter a whole number of channels from 1 to 10,000."); ok = false; first = first || ch;
+    } else setErr(ch, "ch-err", "");
+    if (first) first.focus();
+    return ok;
+  }
+
+  // Each browser gets its own demo workspace, so pilot users' runs do not mix.
+  function demoId() {
+    var id = "";
+    try { id = localStorage.getItem("nse_demo_id") || ""; } catch (e) {}
+    if (!/^[a-z0-9]{8,32}$/.test(id)) {
+      id = (window.crypto && crypto.getRandomValues)
+        ? Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("")
+        : Math.random().toString(36).slice(2, 14);
+      try { localStorage.setItem("nse_demo_id", id); } catch (e) {}
+    }
+    return id;
+  }
+  async function getToken() {
+    var id = demoId();
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: "demo-" + id, actor: "demo-user-" + id, role: "engineer" }) });
+    if (!r.ok) throw new Error("sign-in");
+    var d = await r.json();
+    if (!d.token) throw new Error("sign-in");
+    tok = d.token;
+  }
+
+  function row(name, explain, value, limit, pass, note) {
+    var status = note ? "<td data-l=\"Status\">" + note + "</td>"
+      : (pass ? "<td class=\"ok\" data-l=\"Status\">&#10003; Within limit</td>" : "<td class=\"no\" data-l=\"Status\">&#10007; Over limit</td>");
+    return "<tr><td><strong>" + name + "</strong><br><span class=\"muted\">" + explain + "</span></td><td data-l=\"Estimate\">" + value + "</td><td data-l=\"Limit\">" + limit + "</td>" + status + "</tr>";
+  }
+  var SAMPLE = "Sample value, not measured";
+  // Plain sentences for engine problem codes. Raw codes stay in the developer data only.
+  function plainProblem(code) {
+    var c = String(code);
+    if (c.indexOf("EDGE_SRAM_OVERFLOW") === 0) return "The model and its working data need more memory than the chip has.";
+    if (c.indexOf("EDGE_LATENCY_EXCEEDED") === 0) return "The chip is too slow to answer within 20 milliseconds.";
+    if (c.indexOf("EDGE_POWER_OR_THERMAL_EXCEEDED") === 0) return "The chip would use too much power or warm the tissue too much.";
+    if (c.indexOf("QUANTIZATION_ACCURACY_REGRESSION") === 0) return "Shrinking the model loses more than the allowed 3 points of accuracy.";
+    return "A spike sorting value is outside its limit. See the developer data below for details.";
+  }
+  function table(cap, rows) {
+    return "<div class=\"tbl-wrap\"><table class=\"sans\"><caption>" + cap + "</caption><thead><tr><th scope=\"col\">Measure</th><th scope=\"col\">Estimate</th><th scope=\"col\">Limit</th><th scope=\"col\">Status</th></tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+  }
+
+  function render(d) {
+    var s = d.spike_sorting || {}, e = d.edge_nfm || {};
+    var m = e.memory_budget || {}, c = e.compute_and_power || {}, a = e.accuracy_retention || {};
+    var chipName = CHIP_NAMES[e.target_silicon] || "chosen chip";
+    var ready = !!d.edge_ready;
+    var memOver = m.passed === false;
+    var latOver = c.inference_latency_ms > c.max_latency_ms;
+    var powOver = c.inference_power_mw > c.max_power_mw || c.coupled_delta_t_c > 2;
+    var tips = [];
+    if (memOver) tips.push(e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Memory is over: use the wearable chip, or fewer channels." : "Memory is over: use fewer channels.");
+    if (latOver) tips.push("Response time is over: use a faster chip.");
+    if (powOver) tips.push("Power or warming is over: use a chip with a higher power limit.");
+    if (a.passed === false) tips.push("Accuracy loss is over: a less compact number format is needed. Choosing it is not built yet.");
+    if (!tips.length) tips.push("Look for \"Over limit\" below.");
+    var problems = [].concat(s.violations || [], e.violations || []);
+    var html = "<div class=\"verdict sans" + (ready ? "" : " bad") + "\">" +
+      (ready
+        ? "<strong class=\"big\">Estimate: it should fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left.</p>"
+        : "<strong class=\"big\">&#10007; Estimate: it does not fit the " + esc(chipName) + "</strong><p>This is an estimate from a prototype, not a chip test.</p><p>" + tips.join(" ") + "</p>") +
+      "<p>In this prototype, only the channel count changes the chip estimate (the Memory row). Speed, power and warming use fixed sample model settings, so they stay the same.</p>" +
+      "<p class=\"muted\">Probe: " + esc(s.probe_name || "") + ". Channels: " + fmt(s.channel_count) + ". Model: " + esc(e.nfm_backbone || "") + ".</p></div>";
+
+    html += table("Spike sorting quality (fixed sample values in this prototype)", [
+      row("Spike mix-ups", "Share of spikes that came too soon after the last one. High means two cells got mixed.", fmt(s.isi_violation_pct) + "%", "1.5% or less", true, SAMPLE),
+      row("Cell kept in view", "Share of the recording where each cell is still found.", (typeof s.unit_presence_ratio === "number" ? fmt(Math.round(s.unit_presence_ratio * 100)) : "?") + "% of the recording", "85% or more", true, SAMPLE),
+      row("Probe drift", "How far the probe moved, after correction, in micrometres (µm).", fmt(s.residual_drift_um) + " µm", "15 µm or less", true, SAMPLE),
+      row("Raw data rate", "Data the probe sends per second, in megabits per second (Mbps). Set by your channel count.", fmt(s.raw_bandwidth_mbps) + " Mbps", "No limit set yet", true, "For information, no limit")
+    ]);
+    html += table("Chip budget for the AI model", [
+      row("Memory", "On-chip memory needed for the model and its working data.", fmt(m.total_sram_mb) + " MB", fmt(m.silicon_sram_limit_mb) + " MB", !!m.passed),
+      row("Response time", "Time to process one 20 ms slice of signal, in milliseconds (ms).", fmt(c.inference_latency_ms) + " ms", fmt(c.max_latency_ms) + " ms", c.inference_latency_ms <= c.max_latency_ms),
+      row("Power", "Power the chip uses while running the model, in milliwatts (mW).", fmt(c.inference_power_mw) + " mW", fmt(c.max_power_mw) + " mW", c.inference_power_mw <= c.max_power_mw),
+      row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants. This is a rough estimate, not a measurement.", fmt(c.coupled_delta_t_c) + " °C", "2 °C", c.coupled_delta_t_c <= 2),
+      row("Accuracy loss", "Drop in accuracy from storing the model in a compact 4-bit format, in percentage points.", fmt(a.quantization_drop_pct) + " points", fmt(a.max_allowed_drop_pct) + " points", !!a.passed)
+    ]);
+    if (problems.length) {
+      html += "<h3 class=\"sans\">Problems found</h3><ul class=\"sans\">" + problems.map(function (p) { return "<li>" + esc(plainProblem(p)) + "</li>"; }).join("") + "</ul>";
+    }
+    html += "<p class=\"sans\">Saved as run <code>" + esc(d.project_id || "") + "</code>. Viewing past runs is not built yet.</p>";
+    html += "<details class=\"sans\"><summary>Show the raw data (for developers)</summary>" +
+      "<p><strong>Record code (for audits; you can ignore this):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A SHA-256 code made from this result. If anyone changes the result, the code no longer matches.</p>" +
+      (problems.length ? "<p><strong>Engine problem codes:</strong></p><ul>" + problems.map(function (p) { return "<li><code>" + esc(String(p).replace(/clinical /g, "")) + "</code></li>"; }).join("") + "</ul>" : "") +
+      "<pre>" + esc(JSON.stringify(d, null, 2).replace(/clinical retention limit/g, "retention limit")) + "</pre></details>";
+    out.innerHTML = html;
+    var h = document.getElementById("res-h");
+    h.focus({ preventScroll: true });
+    h.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showError(msg) {
+    out.innerHTML = "<div class=\"status sans\" role=\"alert\"><strong>Something went wrong.</strong> " + esc(msg) + "<div class=\"row\" style=\"margin-top:10px\"><button type=\"button\" class=\"btn\" id=\"retryBtn\">Try again</button></div></div>";
+    document.getElementById("retryBtn").addEventListener("click", run);
+  }
+
+  async function run() {
+    if (!validate()) return;
+    runBtn.disabled = true; runBtn.textContent = "Checking...";
+    out.innerHTML = "<div class=\"status sans\">Checking your setup. This usually takes a second or two.</div>";
+    var body = { probe_name: probe.value.trim(), channel_count: Number(ch.value), nfm_backbone: modelSel.value, target_silicon: chipSel.value };
+    try {
+      if (!tok) await getToken();
+      var r = await fetch("/api/edge/compile", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
+      if (r.status === 401) { tok = ""; await getToken(); r = await fetch("/api/edge/compile", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) }); }
+      if (!r.ok) throw new Error("status " + r.status);
+      var d = await r.json();
+      if (!d.ok) throw new Error("bad");
+      render(d);
+    } catch (err) {
+      showError(err && err.message === "sign-in"
+        ? "We could not start a demo session. Check that the server is running, then try again."
+        : "The check did not finish. Check your connection and that the server is running, then try again.");
+    } finally {
+      runBtn.disabled = false; runBtn.textContent = "Run check";
+    }
+  }
+
+  form.addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    probe.value = "Example-probe-1536"; ch.value = "1536"; modelSel.value = "NDT3"; chipSel.value = "IMPLANT_22NM_FDSOI";
+    setErr(probe, "probe-err", ""); setErr(ch, "ch-err", "");
+    out.innerHTML = "<div class=\"status sans\">No result yet. Press \"Run check\" on the example, or change the steps first.</div>";
+  });
+})();
 </script>
 </body>
 </html>

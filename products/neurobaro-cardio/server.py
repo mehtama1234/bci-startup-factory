@@ -17,8 +17,8 @@ from packages.bci_vagus_bioelec import verify_vagus_bioelectronic_therapy
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "baro_pro", "name": "Cardio-Neuro Pro", "price_usd_mo": 899, "seats": 10, "features": ["Carotid Baroreflex Syncope & Arrhythmia Guard", "Vagus Nerve Cuff Sizing & Bradycardia Watchdog", "SHA-256 Autonomic Hemodynamic Receipts"]},
-    {"id": "baro_enterprise", "name": "Vascular Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-Center HF & Hypertension IDE Packs", "Dedicated PostgreSQL RLS & FDA PMA Exports", "21 CFR Part 11 Signed Telemetry Ledger"]},
+    {"id": "baro_pro", "name": "Cardio-Neuro Pro", "price_usd_mo": 899, "seats": 10, "features": ["Carotid Baroreflex Syncope & Arrhythmia Guard", "Vagus Nerve Cuff Sizing & Bradycardia Watchdog", "SHA-256 reference code per saved check (checking a code is planned, not built)"]},
+    {"id": "baro_enterprise", "name": "Vascular Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-Center HF & Hypertension IDE Packs (planned, not built)", "Dedicated PostgreSQL RLS & FDA PMA Exports (planned, not built)", "21 CFR Part 11 Signed Telemetry Ledger (planned, not built)"]},
 ]
 
 

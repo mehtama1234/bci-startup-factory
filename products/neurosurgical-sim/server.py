@@ -1,4 +1,4 @@
-"""Standalone Product #11: NeuroSurgical Robotics & Cadaver Sim — Stereotactic Insertion & Pre-IDE Rehearsal SaaS."""
+"""Standalone Product #11: Neurosurgical Sim (prototype). Compares typed surgery-plan numbers with fixed prototype limits. Not a medical device."""
 from __future__ import annotations
 
 import os
@@ -19,24 +19,24 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "surg_pro",
-        "name": "Surgical Sim Pro",
+        "name": "Team",
         "price_usd_mo": 1199,
         "seats": 10,
         "features": [
-            "Optical-to-MRI Registration RMSE & Vessel Clearance Gate",
-            "Brain-Pulsatility Tracking & Emergency Retraction Audit",
-            "Pre-IDE Human Cadaver Rehearsal & Flush-Fit Ergonomics",
+            "Example price, not live. Price not set yet.",
+            "Compares typed robot accuracy numbers (position error, vessel gap) with fixed prototype limits",
+            "Compares typed cadaver practice numbers (surgeons, time, implant height) with fixed prototype limits",
         ],
     },
     {
         "id": "surg_enterprise",
-        "name": "Hospital CoE Enterprise",
+        "name": "Hospital",
         "price_usd_mo": 3999,
         "seats": 50,
         "features": [
-            "Multi-Surgeon Pre-IDE Cadaver Dossiers",
-            "Dedicated PostgreSQL RLS & OR Training Exports",
-            "21 CFR Part 11 SHA-256 Surgical Verification Receipts",
+            "Example price, not live. Price not set yet.",
+            "Records across many surgeons (planned, not built yet)",
+            "Audit trail of who checked what (planned, not built yet, not validated)",
         ],
     },
 ]

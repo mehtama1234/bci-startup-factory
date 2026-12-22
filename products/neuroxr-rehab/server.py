@@ -1,4 +1,4 @@
-"""Standalone Product #26: NeuroXR Spatial AAC & VR Rehab Cloud — IEEE 1789 AR-BCI & VR/FES Fleet SaaS."""
+"""Standalone Product #26: NeuroXR Spatial AAC & VR Rehab Cloud (prototype). Rough rule-of-thumb checks for AR speech boards and VR rehab setups. Not tested against IEEE 1789 or any other standard."""
 from __future__ import annotations
 
 import os
@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 699,
         "seats": 10,
         "features": [
-            "IEEE 1789 Photosensitive Seizure & AR-EEG Fusion Auditor",
-            "Medicare DMEPOS HCPCS E2510 Margin Calculator",
-            "VR Motion-to-Photon Latency & Multi-Patient Clinic ROI",
+            "Flicker-rate and eye-plus-brain delay check (rough rules of thumb, not IEEE 1789 tested)",
+            "Example device margin estimate (guessed figures, not a real Medicare rate)",
+            "VR screen delay and patients-per-therapist check",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 2399,
         "seats": 40,
         "features": [
-            "Multi-Clinic Spatial AAC & VR/FES Fleet Telemetry",
-            "Dedicated PostgreSQL RLS & DMEPOS Billing Exports",
-            "21 CFR Part 11 SHA-256 Spatial BCI Receipts",
+            "Several clinics in one account: not built yet",
+            "Billing exports: not built yet",
+            "Result codes (a fingerprint of each saved result); no regulatory compliance claimed",
         ],
     },
 ]

@@ -3,307 +3,577 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroVAC &amp; Diligence Desk — Medtech VC &amp; Hospital VAC SaaS</title>
+  <title>NeuroVAC Diligence Desk (prototype): first-pass checks for brain-device startups</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
       --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --code-bg: #231f1c; --code-ink: #f3ede2;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
       --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --on-espresso: #f3ede2; --peach: #e3b98f; --code-bg: #30261f; --code-ink: #f3ece1;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .ui { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 16px; flex-wrap: wrap; }
+    .sd-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; }
     .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
+    .sd-tools { display: inline-flex; align-items: center; gap: 6px; }
+    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .sd-chip:focus-visible { outline-color: var(--peach); }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); padding: 2px 10px; border-radius: 4px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.2; margin: 10px 0 8px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; margin: 0 0 10px; }
+    h3 { font-size: 18px; margin: 0 0 6px; }
+    .lead { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
+    .sub { color: var(--muted); max-width: 760px; margin: 0 0 20px; }
+
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .step { border-top: 1px solid var(--line); padding: 16px 0; }
+    .step:first-child { border-top: 0; padding-top: 4px; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-weight: 700; font-size: 14px; margin-right: 8px; }
+    .hint { color: var(--muted); font-size: 15px; margin: 4px 0 10px; }
+
+    fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+    legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+    .choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--control-border); border-radius: 6px; background: var(--paper); margin-bottom: 8px; cursor: pointer; }
+    .choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex-shrink: 0; }
+    .choice:has(input:checked) { border-color: var(--ink); border-width: 2px; background: var(--sand); }
+    .choice small { display: block; color: var(--muted); font-size: 14px; }
+
+    label.field { display: block; font-weight: 700; margin: 10px 0 4px; }
+    label.field span.unit { font-weight: 400; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; min-height: 44px; padding: 9px 11px; border: 1.5px solid var(--control-border); border-radius: 6px;
+      background: #fff; color: var(--ink); font-family: system-ui, sans-serif; font-size: 16px;
+    }
+    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea { background: #30261f; color: var(--ink); }
+    textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; min-height: 150px; resize: vertical; }
+    input[type="file"] { font-family: system-ui, sans-serif; font-size: 15px; min-height: 44px; max-width: 100%; }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2.5px solid var(--ink); border-style: double; }
+    .err { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); margin: 4px 0 0; }
+    .err:not(:empty)::before { content: "Fix this: "; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin: 4px 8px 4px 0; text-decoration: none; }
+    .btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); font-size: 16px; padding: 10px 20px; }
+    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
+    .btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+    .status { font-family: system-ui, sans-serif; font-size: 15px; padding: 10px 12px; border-radius: 6px; border: 1.5px dashed var(--control-border); background: var(--sand); margin: 10px 0 0; }
+    .status:empty { display: none; }
+    .status.is-error { border: 3px double var(--ink); background: var(--paper); font-weight: 600; }
+
+    .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; background: var(--paper); margin-bottom: 14px; }
+    .verdict.is-hold { border-style: double; border-width: 4px; }
+    .verdict strong.big { font-family: Fraunces, Georgia, serif; font-size: 22px; display: block; margin-bottom: 4px; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .rcard { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--page); }
+    .rcard h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .pill { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
+    .pill.hold { border-style: double; border-width: 3px; }
+    .rcard dl { margin: 8px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; }
+    .rcard dt { color: var(--muted); }
+    .rcard dd { margin: 0; font-weight: 700; text-align: right; font-family: system-ui, sans-serif; }
+    .rcard p { font-size: 15px; margin: 8px 0 0; }
+    table.holders { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+    table.holders th, table.holders td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+    table.holders td:last-child, table.holders th:last-child { text-align: right; }
+    ul.issues { margin: 6px 0 0; padding-left: 20px; }
+    ul.issues li { margin-bottom: 4px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 600; }
+    pre { background: var(--code-bg); color: var(--code-ink); padding: 14px; border-radius: 8px; overflow: auto; font-size: 14px; max-height: 360px; white-space: pre-wrap; word-break: break-word; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .plans ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; }
+    .boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+    .note { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+    .dl-reason { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; margin: 4px 0 6px; }
+    .dl-reason[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    @media (max-width: 480px) { h1 { font-size: 26px; } .wrap { padding: 18px 14px 48px; } .card { padding: 14px; } .btn { width: 100%; margin-right: 0; } }
     @media print {
       .sd-bar, .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+      .card { break-inside: avoid; border-color: #3a2e26 !important; }
     }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurovac Diligence <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #3</div>
-    <h1 data-plain="NeuroVAC &amp; Diligence Desk" data-tech="NeuroVAC &amp; Diligence Desk · Verified Engineering Desk">NeuroVAC &amp; Diligence Desk</h1>
-    <p class="lead">Upload a real venture data-room <code>.json</code> or cap-table <code>.csv</code> to run 500-trial Monte Carlo FIH risk, Hospital MS-DRG + NTAP ROI, and runway audits — then download a branded PDF 1.4 IC Memo or SHA-256 signed ZIP dossier.</p>
-
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="partner@neurovc.io" placeholder="analyst@fund.io" />
-      <input id="pwd" type="password" value="Diligence!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Data-Room JSON or Cap-Table CSV</h3>
-        <input id="drFile" type="file" accept=".json,.csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Run Diligence on File</button>
-        <button class="btn" onclick="uploadSampleCapTable()">Load Sample Cap-Table CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/diligence/export.pdf', 'neurovac_ic_memo.pdf')">Download PDF 1.4 IC Memo</button>
-          <button class="btn" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>VC Fund / Hospital VAC · $1,499 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">20 seats · Unlimited data-room &amp; cap-table uploads, 60-company benchmarks &amp; signed IC memos.</p>
-        <button class="btn btn-primary" onclick="checkout('diligence_founder')">Founder Desk ($399/mo)</button>
-        <button class="btn" onclick="checkout('diligence_fund')">VC / VAC Fund ($1,499/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Diligence Output &amp; Account Telemetry</h3>
-      <pre id="out">Authenticating diligence workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroVAC &amp; Diligence Desk runs deterministic <em>in-silico</em> Monte Carlo, cap-table, and Hospital VAC ROI models; formal legal, financial, and clinical due diligence remain required.</div>
+<header class="sd-bar no-print">
+  <a class="sd-brand" href="./">NeuroVAC <em>Diligence Desk</em></a>
+  <div class="sd-tools">
+    <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
+    <button type="button" class="sd-chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"vac_live", actor:"partner@neurovc.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleCapTable();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelected() {
-      const f = document.getElementById("drFile").files[0];
-      if (!f) { alert("Select a .json or .csv file first, or click Load Sample Cap-Table CSV."); return; }
-      const txt = await f.text();
-      const payload = f.name.toLowerCase().endsWith(".csv")
-        ? {filename:f.name, cap_table_csv:txt}
-        : {filename:f.name, dataroom_json:txt};
-      const r = await fetch("/api/diligence/upload-dataroom", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(payload)});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function uploadSampleCapTable() {
-      const csv = [
-        "shareholder,class,shares,investment_usd",
-        "Dr. A. Patel (Founder),Common,4200000,0",
-        "Dr. M. Chen (Founder),Common,2800000,0",
-        "NeuroFrontier Ventures,Series A Preferred,2000000,18000000",
-        "MedTech Catalyst Fund,Seed Preferred,1000000,6000000"
-      ].join("\n");
-      const r = await fetch("/api/diligence/upload-dataroom", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"venolink_captable.csv", startup_name:"VenoLink Stent-16", cap_table_csv:csv})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurovac-diligence)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+</header>
+<main class="wrap" id="main">
+  <span class="tag">Prototype · example models · not advice</span>
+  <h1>NeuroVAC Diligence Desk</h1>
+  <p class="lead">A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.</p>
+  <p class="sub">It reads a cap table (who owns what) or a short data-room summary. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
+
+  <section class="card" aria-labelledby="task-h">
+    <h2 id="task-h">Check a startup in three steps</h2>
+    <p class="hint">An example cap table is already filled in. Press <strong>Run the check</strong> to see a result now.</p>
+    <ol class="steps">
+      <li class="step">
+        <h3><span class="step-num" aria-hidden="true">1</span>Choose what you have</h3>
+        <p class="hint">Not sure? Use the cap table: a list of who owns shares in the startup.</p>
+        <fieldset>
+          <legend class="sr-only">What you have</legend>
+          <label class="choice"><input type="radio" name="mode" value="csv" checked />
+            <span>A cap table (who owns shares)<small>A spreadsheet (CSV file) of shareholders, share class, shares and money invested.</small></span></label>
+          <label class="choice"><input type="radio" name="mode" value="json" />
+            <span>Just the cash numbers<small>Type in cash, monthly spending and grants. You can also open a data-room summary (JSON file).</small></span></label>
+        </fieldset>
+      </li>
+      <li class="step">
+        <h3><span class="step-num" aria-hidden="true">2</span>Add the startup's numbers</h3>
+        <label class="field" for="drFile">Open a file from your computer <span class="unit">(optional, .csv or .json)</span></label>
+        <input id="drFile" type="file" accept=".json,.csv,text/csv,application/json" aria-describedby="file-err file-note" />
+        <p class="err" id="file-err"></p>
+        <p class="note" id="file-note"></p>
+
+        <div id="csvBox">
+          <label class="field" for="dataText">Cap table <span class="unit">(CSV text: one row per shareholder)</span></label>
+          <p class="hint" id="dataHint">Columns needed: <code>shareholder, class, shares, investment_usd</code>. Founders or "Common" shares count as founder ownership.</p>
+          <textarea id="dataText" spellcheck="false" aria-describedby="dataHint data-err"></textarea>
+          <p class="err" id="data-err"></p>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+        <button type="button" class="btn" id="loadExample">Put the example back</button>
+
+        <div id="fieldsBox">
+          <div class="grid2">
+            <div>
+              <label class="field" for="startupName">Startup name</label>
+              <input id="startupName" type="text" value="VenoLink Stent-16 (example)" maxlength="80" aria-describedby="name-err name-note" />
+              <p class="err" id="name-err"></p>
+              <p class="note" id="name-note"></p>
+            </div>
+            <div>
+              <label class="field" for="modality">Type of brain device</label>
+              <select id="modality" aria-describedby="modality-note">
+                <option value="endovascular" selected>Via a blood vessel (endovascular)</option>
+                <option value="intracortical">Needles in brain (intracortical)</option>
+                <option value="ecog">Sheet on brain surface (ECoG)</option>
+                <option value="wireless_me">Tiny wireless implants</option>
+                <option value="tfus">Focused ultrasound, no surgery</option>
+                <option value="rapid_icu_eeg">Hospital EEG cap (no implant)</option>
+              </select>
+              <p class="note" id="modality-note">Used only in the first-human-study simulation. It does not change the overall result.</p>
+            </div>
+            <div>
+              <label class="field" for="cash">Cash in the bank <span class="unit">($ millions, 0.5 to 500)</span></label>
+              <input id="cash" type="number" inputmode="decimal" min="0.5" max="500" step="0.1" value="28" aria-describedby="cash-err cash-note" />
+              <p class="err" id="cash-err"></p>
+              <p class="note" id="cash-note">Counts in the runway check, which is part of the overall result. Also used in the simulation.</p>
+            </div>
+            <div id="burnWrap">
+              <label class="field" for="burn">Money spent each month <span class="unit">($ millions, 0.05 to 50)</span></label>
+              <input id="burn" type="number" inputmode="decimal" min="0.05" max="50" step="0.05" value="1.2" aria-describedby="burn-err" />
+              <p class="err" id="burn-err"></p>
+            </div>
+            <div>
+              <label class="field" for="grants">Grants that need no shares in return <span class="unit">($ millions, 0 to 200)</span></label>
+              <input id="grants" type="number" inputmode="decimal" min="0" max="200" step="0.1" value="7.5" aria-describedby="grants-err" />
+              <p class="err" id="grants-err"></p>
+            </div>
+            <div>
+              <label class="field" for="asp">Price per device paid by a hospital <span class="unit">($, 1,000 to 500,000)</span></label>
+              <input id="asp" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="38000" aria-describedby="asp-err" />
+              <p class="err" id="asp-err"></p>
+            </div>
           </div>
         </div>
+      </li>
+      <li class="step">
+        <h3><span class="step-num" aria-hidden="true">3</span>Run the check and read the result</h3>
+        <button type="button" class="btn btn-primary" id="runBtn">Run the check</button>
+        <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="res-h" id="results">
+    <h2 id="res-h">Result</h2>
+    <div id="resultBody"><p class="hint">No result yet. Run the check above. It takes a few seconds.</p></div>
+    <h3 style="margin-top:16px;">Download the report</h3>
+    <p class="hint" id="dlScope">Reports cover the most recent check in this workspace. In the shared demo workspace this may be another visitor's check. Sign up to be sure.</p>
+    <p class="dl-reason" id="dlReason">Run the check first to unlock downloads.</p>
+    <button type="button" class="btn" id="pdfBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.pdf', 'neurovac_memo.pdf')">Download PDF memo</button>
+    <button type="button" class="btn" id="zipBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_dossier.zip')">Download ZIP bundle</button>
+    <p class="hint">The ZIP holds the PDF, the raw numbers and a fingerprint (SHA-256 hash). You can note the fingerprint down now and compare it later to spot changes.</p>
+    <p class="status" id="dlStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card no-print" aria-labelledby="acct-h">
+    <h2 id="acct-h">Your workspace</h2>
+    <p id="auth-status" class="hint" role="status" aria-live="polite">Connecting to a demo workspace…</p>
+    <details>
+      <summary>Sign up or sign in to keep your own checks (optional)</summary>
+      <div class="grid2">
+        <div>
+          <label class="field" for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-err" />
+          <p class="err" id="email-err"></p>
+        </div>
+        <div>
+          <label class="field" for="pwd">Password <span class="unit">(at least 8 characters)</span></label>
+          <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwd-err" />
+          <p class="err" id="pwd-err"></p>
+        </div>
       </div>
-    </section></div>
+      <button type="button" class="btn" onclick="registerUser()">Sign up</button>
+      <button type="button" class="btn" onclick="loginUser()">Sign in</button>
+      <p class="status" id="acctMsg" role="status" aria-live="polite"></p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="plans-h">
+    <h2 id="plans-h">Prices (planned, not live)</h2>
+    <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
+    <div class="plans">
+      <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> (example price, not live) · 3 seats</p>
+        <ul><li>Cap table and data-room checks</li><li>PDF memo and ZIP bundle</li></ul></div>
+      <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> (example price, not live) · 20 seats</p>
+        <ul><li>Hospital cost and payment check (fixed example values)</li><li>Many deals in one place (planned)</li><li>Comparison with other startups (not built yet)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="boundary" aria-label="Limits of this prototype">
+    <strong>Limits (our Truth-in-Evidence Charter: the honesty rules we follow).</strong> This is an untested studio prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration).
+  </section>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+  let tok = "";
+  let hasRun = false;
+  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+  const $ = (id) => document.getElementById(id);
+
+  const EXAMPLE_CSV = [
+    "shareholder,class,shares,investment_usd",
+    "Dr. A. Patel (Founder),Common,4200000,0",
+    "Dr. M. Chen (Founder),Common,2800000,0",
+    "Example Series A Fund,Series A Preferred,2000000,18000000",
+    "Example Seed Fund,Seed Preferred,1000000,6000000"
+  ].join("\n");
+  const EXAMPLE_NAME = "VenoLink Stent-16 (example)";
+  const EXAMPLE_FIELDS = {startupName: EXAMPLE_NAME, modality: "endovascular", cash: "28", burn: "1.2", grants: "7.5", asp: "38000"};
+  const ERR_IDS = ["file-err","data-err","name-err","cash-err","burn-err","grants-err","asp-err"];
+
+  const ERRORS = {
+    password_too_short_min_8: "The password needs at least 8 characters.",
+    email_already_registered: "That email already has an account. Try Sign in.",
+    invalid_credentials: "Email or password is wrong. Check both and try again.",
+    unauthorized: "Your session ended. Reload the page to start a new demo workspace.",
+    no_diligence_runs_to_export: "There is no check to report on yet. Run the check first.",
+    provide_dataroom_json_or_cap_table_csv: "Add a cap table or a data-room summary first.",
+    invalid_json: "The request could not be read. Reload the page and try again."
+  };
+  function plainError(code) {
+    if (!code) return "Something went wrong. Try again.";
+    if (ERRORS[code]) return ERRORS[code];
+    if (code.indexOf("cap_table_requires_positive_shares") !== -1) return "The cap table has no shares. Check it has a 'shares' column with numbers above zero.";
+    if (code.indexOf("could not convert") !== -1) return "A number in the file could not be read. Use plain numbers like 4200000, with no commas or $ signs.";
+    if (code.indexOf("dataroom_json_must_be_object") !== -1) return "The summary must be one JSON object in curly brackets { }.";
+    if (code.indexOf("dataroom_parse_failed") !== -1) return "The file could not be read. Check it matches the example layout.";
+    if (code.indexOf("invalid_email") !== -1 || code.indexOf("email") !== -1) return "Enter a full email address, like you@example.com.";
+    return "Something went wrong (" + code + "). Try again.";
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({"Content-Type": "application/json"}, opts.auth && tok ? {"Authorization": "Bearer " + tok} : {});
+    let r;
+    try {
+      r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined});
+    } catch (e) {
+      return {status: 0, data: {ok: false, error: "network"}};
+    }
+    let data = {};
+    try { data = await r.json(); } catch (_) {}
+    return {status: r.status, data};
+  }
+
+  function mode() { return document.querySelector('input[name="mode"]:checked').value; }
+  function fillExampleFields() {
+    Object.keys(EXAMPLE_FIELDS).forEach((id) => { $(id).value = EXAMPLE_FIELDS[id]; });
+    $("name-note").textContent = "";
+  }
+  function setMode(m, fillExample) {
+    const csv = m === "csv";
+    $("csvBox").hidden = !csv;
+    $("burnWrap").hidden = csv;
+    if (fillExample) { if (csv) $("dataText").value = EXAMPLE_CSV; fillExampleFields(); $("file-note").textContent = ""; }
+    clearErr();
+  }
+  function clearErr() {
+    ERR_IDS.forEach((id) => { $(id).textContent = ""; });
+    document.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute("aria-invalid"));
+  }
+  function fieldErr(inputId, errId, msg) { $(errId).textContent = msg; $(inputId).setAttribute("aria-invalid", "true"); return false; }
+  function checkRange(id, errId, lo, hi, label) {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    if (raw === "" || !isFinite(v)) return fieldErr(id, errId, label + " must be a number.");
+    if (v < lo || v > hi) return fieldErr(id, errId, label + " must be between " + lo.toLocaleString() + " and " + hi.toLocaleString() + ".");
+    return true;
+  }
+
+  function validate() {
+    clearErr();
+    let ok = true;
+    if (mode() === "csv") {
+      const txt = $("dataText").value.trim();
+      const lines = txt.split(/\r?\n/).filter((l) => l.trim());
+      if (!txt) ok = fieldErr("dataText", "data-err", "Paste a cap table, open a file, or press Put the example back.");
+      else if (lines.length < 2) ok = fieldErr("dataText", "data-err", "Add a header row and at least one shareholder row.");
+      else if (lines[0].toLowerCase().indexOf("shares") === -1) ok = fieldErr("dataText", "data-err", "The first row must name the columns, including 'shares'.");
+    }
+    if (!$("startupName").value.trim()) ok = fieldErr("startupName", "name-err", "Enter a startup name.");
+    ok = checkRange("cash", "cash-err", 0.5, 500, "Cash") && ok;
+    if (mode() === "json") ok = checkRange("burn", "burn-err", 0.05, 50, "Monthly spending") && ok;
+    ok = checkRange("grants", "grants-err", 0, 200, "Grants") && ok;
+    ok = checkRange("asp", "asp-err", 1000, 500000, "Device price") && ok;
+    if (!ok) { const first = document.querySelector('[aria-invalid="true"]'); if (first) first.focus(); }
+    return ok;
+  }
+
+  const MODALITY_PLAIN = {endovascular: "through a blood vessel", intracortical: "needles into the brain", ecog: "thin sheet on the brain surface", wireless_me: "tiny wireless implants", tfus: "focused ultrasound", rapid_icu_eeg: "hospital EEG cap"};
+  const fmtM = (v) => "$" + Number(v).toLocaleString(undefined, {maximumFractionDigits: 1}) + "M";
+  const fmtUsd = (v) => "$" + Math.round(Number(v)).toLocaleString();
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pill = (ok) => ok ? '<span class="pill">✓ Passes</span>' : '<span class="pill hold">Hold</span>';
+
+  function plainIssue(v) {
+    const s = String(v);
+    const map = [
+      ["HOSPITAL_UNDERWATER", "Hospitals would lose money on each case, so a hospital buying committee would likely say no. Next: test a lower device price."],
+      ["COE_BREAKEVEN_HIGH", "A hospital would need too many cases a year to cover its set-up cost. Next: test a lower device price."],
+      ["PRIOR_AUTH_SLA_BREACH", "Insurer approval would take longer than the 14-day target."],
+      ["APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal."],
+      ["MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after costs. Next: test a higher price or ask about costs."],
+      ["GRANT_LEVERAGE_LOW", "Grants are under 20% of cash plus grants. Next: ask about public grant plans."],
+      ["RUNWAY_SHORT", "Cash may run out before the next FDA step, with less than 3 months to spare. Next: ask about the next raise."],
+      ["FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next round (example assumption, not from your cap table)."],
+      ["BURN_MULTIPLE_HIGH", "Spending is high for the progress made (example assumption)."]
+    ];
+    for (const [k, txt] of map) if (s.indexOf(k) === 0) return txt;
+    return s;
+  }
+
+  function renderResult(d) {
+    const up = d.upload_analysis || {}, mc = d.monte_carlo || {}, coe = d.hospital_coe || {}, vc = d.venture_runway || {};
+    const ec = coe.economics || {}, cm = vc.capital_model || {};
+    const issues = [];
+    if (up.format === "CAP_TABLE_CSV" && !up.passed) issues.push("Founders and common holders own " + up.founder_common_pct + "%, below the 20% floor. Next: ask how founders stay motivated.");
+    if (up.format === "DATAROOM_JSON" && !up.passed) issues.push("Cash and grants last about " + up.implied_runway_months + " months, below the 18-month floor. Next: ask about the next raise or cutting spending.");
+    (coe.violations || []).concat(vc.violations || []).forEach((v) => issues.push(plainIssue(v)));
+
+    let fileCard = "";
+    if (up.format === "CAP_TABLE_CSV") {
+      const rows = (up.top_holders || []).map((h) => "<tr><td>" + esc(h.shareholder) + "</td><td>" + esc(h["class"]) + "</td><td>" + h.ownership_pct + "%</td></tr>").join("");
+      fileCard = '<div class="rcard"><h3>Who owns the company ' + pill(up.passed) + '</h3>' +
+        '<p>Founders and common shares hold <strong>' + up.founder_common_pct + '%</strong>. We look for at least 20%, so founders keep a real stake.</p>' +
+        '<dl><dt>Shareholders</dt><dd>' + up.shareholder_count + '</dd><dt>Total shares</dt><dd>' + Number(up.total_shares).toLocaleString() + '</dd><dt>Money invested</dt><dd>' + fmtUsd(up.total_invested_usd) + '</dd></dl>' +
+        '<table class="holders"><caption class="sr-only">Largest holders</caption><thead><tr><th scope="col">Holder</th><th scope="col">Class</th><th scope="col">Owns</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    } else if (up.format === "DATAROOM_JSON") {
+      fileCard = '<div class="rcard"><h3>Your cash numbers ' + pill(up.passed) + '</h3>' +
+        '<p>At ' + fmtM(up.monthly_burn_usd_m) + ' spent a month, cash plus grants last about <strong>' + up.implied_runway_months + ' months</strong>. We look for at least 18.</p>' +
+        '<dl><dt>Cash</dt><dd>' + fmtM(up.available_cash_usd_m) + '</dd><dt>Grants</dt><dd>' + fmtM(up.non_dilutive_grants_usd_m) + '</dd><dt>Device price</dt><dd>' + fmtUsd(up.device_asp_usd) + '</dd></dl></div>';
+    }
+
+    const mcm = mc.months_to_fih || {}, mcc = mc.cash_to_fih_usd_m || {};
+    const mcCard = '<div class="rcard"><h3>Cash to first human study <span class="pill">For context only, not in result</span></h3>' +
+      '<p>We ran ' + (mc.trials || 500) + ' simulated futures for a device ' + esc(MODALITY_PLAIN[mc.modality] || mc.modality || "") + '. In <strong>' + mc.prob_reach_fih_within_runway_pct + '%</strong> of them, ' + fmtM(mc.available_cash_usd_m) + ' lasts until the first study in people.</p>' +
+      '<dl><dt>Typical time</dt><dd>' + mcm.p50 + ' months</dd><dt>Typical cost</dt><dd>' + fmtM(mcc.p50) + '</dd><dt>Bad case (1 in 10)</dt><dd>' + fmtM(mcc.p90) + '</dd><dt>Extra cash to cover bad case</dt><dd>' + fmtM(mc.recommended_buffer_gap_usd_m) + '</dd></dl>' +
+      '<p>' + (mc.passed ? "Cash covers even the bad case." : "Cash does not cover the bad case. Next: ask how they would raise the gap.") + ' This simulation is not part of the overall result.</p></div>';
+
+    const coeCard = '<div class="rcard"><h3>Hospital money check ' + pill(coe.passed) + '</h3>' +
+      '<p>Would a hospital earn or lose money on each implant? Hospital buying committees (VACs, value analysis committees) look at this first.</p>' +
+      '<dl><dt>Hospital gain per case</dt><dd>' + fmtUsd(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even</dt><dd>' + ec.coe_breakeven_cases_per_yr + '</dd><dt>Startup keeps of price</dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd></dl>' +
+      '<p>Uses your device price. Hospital payment and costs are fixed example values.</p></div>';
+
+    const isCsv = up.format === "CAP_TABLE_CSV";
+    const vcCard = '<div class="rcard"><h3>Runway to next FDA step ' + pill(vc.passed) + '</h3>' +
+      '<p>Runway means the months until the money runs out. We also check how much came from grants.</p>' +
+      '<dl><dt>Months of runway</dt><dd>' + cm.runway_months + '</dd><dt>Spare months after the next FDA step (example: month 20)</dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants</dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
+      '<p>' + (isCsv
+        ? 'Uses your cash and grants. Monthly spending ($0.95M) is a fixed example, because a cap table does not show it.'
+        : 'Uses your cash, grants and monthly spending.') +
+      ' The FDA step timing and founder share after the next round are fixed example values.</p></div>';
+
+    const good = !!d.investable;
+    $("res-h").textContent = "Result for " + (d.__name || up.startup_name || "this startup");
+    $("resultBody").innerHTML =
+      '<div class="verdict' + (good ? "" : " is-hold") + '" tabindex="-1" id="verdict"><strong class="big">' + (good ? "✓ Worth a closer look" : "Hold: issues to ask about") + '</strong>' +
+      (good ? "No problems were found in the file, hospital or runway checks. These use example models, so this is not an investment recommendation. Next: start full legal, financial and clinical review." : "One or more checks did not pass. Next: ask the startup about the points below before going further.") +
+      (issues.length ? '<ul class="issues">' + issues.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "") + "</div>" +
+      '<div class="results-grid">' + fileCard + coeCard + vcCard + mcCard + "</div>" +
+      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Fingerprint (SHA-256): <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "") + '</code></p><pre id="out"></pre></details>';
+    $("out").textContent = JSON.stringify(d, null, 2);
+  }
+
+  async function runCheck() {
+    if (!validate()) {
+      const n = ERR_IDS.filter((id) => $(id).textContent).length;
+      $("runStatus").className = "status is-error";
+      $("runStatus").textContent = (n === 1 ? "One field needs fixing." : n + " fields need fixing.") + " See the notes marked Fix this above.";
+      return;
+    }
+    if (!tok) await getDemoToken();
+    const txt = $("dataText").value.trim();
+    const csv = mode() === "csv";
+    const f = $("drFile").files[0];
+    const fname = (f && f.name) || (csv ? "pasted_captable.csv" : "typed_numbers.json");
+    const name = $("startupName").value.trim();
+    const payload = csv
+      ? {filename: fname, cap_table_csv: txt, startup_name: name, modality: $("modality").value,
+         available_cash_usd_m: Number($("cash").value), non_dilutive_grants_usd_m: Number($("grants").value), device_asp_usd: Number($("asp").value)}
+      : {filename: fname, dataroom_json: {startup_name: name, modality: $("modality").value, available_cash_usd_m: Number($("cash").value),
+         monthly_burn_usd_m: Number($("burn").value), non_dilutive_grants_usd_m: Number($("grants").value), device_asp_usd: Number($("asp").value)}};
+    const btn = $("runBtn");
+    btn.disabled = true; btn.textContent = "Checking…";
+    $("runStatus").className = "status"; $("runStatus").textContent = "Running the check. This takes a few seconds.";
+    const {status, data} = await api("/api/diligence/upload-dataroom", {method: "POST", auth: true, body: payload});
+    btn.disabled = false; btn.textContent = "Run the check";
+    if (status === 0) { $("runStatus").className = "status is-error"; $("runStatus").textContent = "Could not reach the server. Check your connection and press Run the check again."; return; }
+    if (!data.ok) {
+      $("runStatus").className = "status is-error"; $("runStatus").textContent = plainError(data.error);
+      if (status === 400 && csv) { $("data-err").textContent = plainError(data.error); $("dataText").setAttribute("aria-invalid", "true"); }
+      return;
+    }
+    hasRun = true; setDownloads(true);
+    $("runStatus").className = "status"; $("runStatus").textContent = "Done. The result for " + name + " is below.";
+    data.__name = name;
+    renderResult(data);
+    $("verdict").focus({preventScroll: true});
+    $("results").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  async function getDemoToken() {
+    const {data} = await api("/api/auth/token", {method: "POST", body: {tenant_id: "vac_demo", actor: "demo@neurovac.example", role: "founder"}});
+    if (data.token) { tok = data.token; $("auth-status").textContent = "You are in a shared demo workspace. Others may see demo checks. Sign up to keep your own."; }
+    else $("auth-status").textContent = "Could not start a demo workspace. Reload the page to try again.";
+  }
+
+  function checkAcct() {
+    $("email-err").textContent = ""; $("pwd-err").textContent = "";
+    $("email").removeAttribute("aria-invalid"); $("pwd").removeAttribute("aria-invalid");
+    let ok = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())) ok = fieldErr("email", "email-err", "Enter a full email address, like you@example.com.");
+    if ($("pwd").value.length < 8) ok = fieldErr("pwd", "pwd-err", "The password needs at least 8 characters.") && ok;
+    return ok;
+  }
+  async function authCall(path, verb) {
+    if (!checkAcct()) return;
+    const {status, data} = await api(path, {method: "POST", body: {email: $("email").value.trim(), password: $("pwd").value}});
+    if (data.token) {
+      tok = data.token; hasRun = false; setDownloads(false);
+      $("dlScope").textContent = "Reports cover your most recent check in your own workspace.";
+      $("auth-status").textContent = verb + " as " + data.user.email + ". Your checks are now kept in your own workspace.";
+      $("acctMsg").className = "status"; $("acctMsg").textContent = "Done. Run a check to fill your workspace.";
+    } else {
+      $("acctMsg").className = "status is-error";
+      $("acctMsg").textContent = status === 0 ? "Could not reach the server. Try again." : plainError(data.error);
+    }
+  }
+  async function registerUser() { return authCall("/api/auth/register", "Signed up"); }
+  async function loginUser() { return authCall("/api/auth/login", "Signed in"); }
+
+  function setDownloads(on) {
+    $("pdfBtn").disabled = !on; $("zipBtn").disabled = !on; $("dlReason").hidden = on;
+  }
+
+  async function downloadFile(path, filename) {
+    const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+    $("dlStatus").className = "status"; $("dlStatus").textContent = "Preparing the file…";
+    let r;
+    try { r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}}); }
+    catch (e) { $("dlStatus").className = "status is-error"; $("dlStatus").textContent = "Could not reach the server. Try again."; return; }
+    if (!r.ok) {
+      let code = ""; try { code = (await r.json()).error; } catch (_) {}
+      $("dlStatus").className = "status is-error"; $("dlStatus").textContent = plainError(code); return;
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("dlStatus").className = "status"; $("dlStatus").textContent = "Done. " + filename + " is downloading.";
+  }
+
+  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { $("drFile").value = ""; setMode(mode(), true); }));
+  $("loadExample").addEventListener("click", () => { $("drFile").value = ""; setMode(mode(), true); });
+  $("runBtn").addEventListener("click", runCheck);
+  $("drFile").addEventListener("change", async () => {
+    clearErr();
+    const f = $("drFile").files[0];
+    if (!f) return;
+    const n = f.name.toLowerCase();
+    if (!n.endsWith(".csv") && !n.endsWith(".json")) { fieldErr("drFile", "file-err", "Choose a file ending in .csv or .json."); $("drFile").value = ""; return; }
+    if (f.size > 2000000) { fieldErr("drFile", "file-err", "The file is over 2 MB. Use a smaller file."); $("drFile").value = ""; return; }
+    const want = n.endsWith(".csv") ? "csv" : "json";
+    const text = await f.text();
+    let doc = null;
+    if (want === "json") {
+      try { doc = JSON.parse(text); if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw 0; }
+      catch (_) { fieldErr("drFile", "file-err", "This JSON file could not be read. Type the numbers into the boxes below instead."); $("drFile").value = ""; return; }
+    }
+    document.querySelector('input[name="mode"][value="' + want + '"]').checked = true;
+    setMode(want, false);
+    const curName = $("startupName").value.trim();
+    const canName = !curName || curName === EXAMPLE_NAME;
+    if (want === "csv") {
+      $("dataText").value = text;
+      if (canName) { $("startupName").value = f.name.replace(/\.[^.]+$/, ""); $("name-note").textContent = "Name taken from your file name. Change it if needed."; }
+      $("file-note").textContent = "Cap table loaded into the box below.";
+    } else {
+      const map = {cash: ["available_cash_usd_m", "cash_usd_m"], burn: ["monthly_burn_usd_m"], grants: ["non_dilutive_grants_usd_m", "grants_usd_m"], asp: ["device_asp_usd"]};
+      let filled = 0;
+      Object.keys(map).forEach((id) => { for (const k of map[id]) if (doc[k] !== undefined && isFinite(Number(doc[k]))) { $(id).value = String(Number(doc[k])); filled++; break; } });
+      if (doc.modality && MODALITY_PLAIN[doc.modality]) $("modality").value = doc.modality;
+      if (doc.startup_name && canName) { $("startupName").value = String(doc.startup_name).slice(0, 80); $("name-note").textContent = "Name taken from your file. Change it if needed."; }
+      $("file-note").textContent = filled ? "Numbers from your file are filled in below. Check them before you run." : "No known numbers were found in the file. Type them in below.";
+    }
+  });
+
+  setMode("csv", true);
+  getDemoToken();
+</script>
+<script>
+  (function () {
+    var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
+    function getTheme() {
+      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
+      return "research-light";
+    }
+    function setTheme(t) {
+      var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+    }
+    setTheme(getTheme());
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "research-dark" ? "research-light" : "research-dark"); });
+    });
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  })();
 </script>
 </body>
 </html>

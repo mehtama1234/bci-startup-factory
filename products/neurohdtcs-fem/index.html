@@ -1,232 +1,310 @@
 <!doctype html>
 <html lang="en" data-theme="research-light">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroHD-tDCS FEM &amp; OR Workflow Cloud · E-Field Targeting &amp; OR Human Factors SaaS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroHD-tDCS Plan Check (prototype)</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; } .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; } .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; } .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
+      --ink:#2b2622; --muted:#5a5047; --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+    [data-theme="research-dark"] {
+      --page:#3b2f28; --paper:#46382f; --sand:#30261f; --line:#5a4a3e; --control:#b3a291;
+      --ink:#f3ece1; --muted:#dccfbe; --rust:#e3b98f; --espresso:#30261f; --on-espresso:#f3ede2;
       color-scheme: dark;
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    * { box-sizing:border-box; }
+    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
+    a { color:var(--ink); }
+    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+    .skip { position:absolute; left:-9999px; } .skip:focus { left:8px; top:8px; background:var(--paper); color:var(--ink); padding:12px; min-height:44px; z-index:50; }
+    .bar { background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 16px; flex-wrap:wrap; }
+    .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
+    .bar .tools { display:flex; gap:6px; }
+    .chip { min-height:44px; padding:6px 12px; background:transparent; color:var(--on-espresso); border:1px solid #8f7d69; border-radius:4px; font:600 14px system-ui, sans-serif; cursor:pointer; }
+    .chip:focus-visible { outline-color:var(--on-espresso); }
+    main { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
+    .tag { display:inline-block; border:1.5px dashed var(--control); background:var(--sand); color:var(--ink); border-radius:4px; padding:2px 10px; font:600 14px system-ui, sans-serif; }
+    h1 { font-family:Fraunces, Georgia, serif; font-size:32px; line-height:1.2; margin:10px 0 8px; }
+    h2 { font-family:Fraunces, Georgia, serif; font-size:23px; margin:0 0 10px; }
+    h3 { font-family:Fraunces, Georgia, serif; font-size:19px; margin:0 0 6px; }
+    .lead { font-size:18px; max-width:760px; margin:0 0 6px; }
+    .muted { color:var(--muted); }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:18px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:18px; align-items:start; }
+    @media (max-width:820px) { .layout { grid-template-columns:1fr; } h1 { font-size:27px; } }
+    ol.steps { margin:0 0 14px; padding-left:22px; } ol.steps li { margin-bottom:4px; }
+    .field { margin-bottom:16px; }
+    label { display:block; font:600 15px system-ui, sans-serif; margin-bottom:4px; }
+    .hint { font-size:14px; color:var(--muted); margin:0 0 6px; }
+    input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--control); background:var(--page); color:var(--ink); font-size:16px; }
+    input[aria-invalid=true] { border:2px solid var(--ink); border-style:double; border-width:4px; }
+    .err { font:600 14px system-ui, sans-serif; margin:6px 0 0; }
+    .err:empty { display:none; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:6px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:600 15px system-ui, sans-serif; cursor:pointer; }
+    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
+    [data-theme="research-dark"] .btn-primary { color:#2b2622; }
+    .btn[disabled] { opacity:.6; cursor:wait; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; }
+    .verdict { border:2px solid var(--ink); border-radius:8px; padding:14px 16px; margin-bottom:14px; background:var(--page); }
+    .verdict.blocked { border-style:double; border-width:5px; }
+    .verdict p { margin:4px 0 0; }
+    .verdict .word { font:700 20px system-ui, sans-serif; }
+    .checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-bottom:12px; }
+    .check { border:1px solid var(--line); border-radius:8px; padding:12px; background:var(--page); }
+    dl { margin:6px 0 0; display:grid; grid-template-columns:auto auto; gap:2px 12px; font-size:15px; }
+    dt { color:var(--muted); } dd { margin:0; font-weight:600; text-align:right; }
+    ul.problems { margin:8px 0 0; padding-left:20px; }
+    .status { font:600 15px system-ui, sans-serif; padding:10px 12px; border:1.5px dashed var(--control); border-radius:6px; background:var(--sand); }
+    details { margin-top:10px; } summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font:600 15px system-ui, sans-serif; }
+    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font:14px ui-monospace, monospace; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
+    code { font-family:ui-monospace, monospace; font-size:14px; word-break:break-all; }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+    .plan { border:1px solid var(--line); border-radius:8px; padding:12px; background:var(--page); }
+    .price { font:700 20px system-ui, sans-serif; margin:2px 0; }
+    .notice { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 16px; font-size:15px; }
+    .meaning { border:1.5px solid var(--ink); border-radius:8px; padding:12px 14px; margin-bottom:14px; background:var(--paper); }
+    .meaning p { margin:4px 0 0; }
+    .fixed { border:1.5px dashed var(--control); border-radius:8px; padding:12px; background:var(--sand); margin-bottom:12px; }
+    .fixed dd { font-weight:400; }
+    .tagline { font-size:14px; color:var(--muted); font-weight:400; }
+    .save-note { margin-top:10px; }
+    @media print { .bar, .no-print { display:none !important; } html, body { background:#fff; color:#000; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurohdtcs Fem <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #35 · NeuroHD-tDCS FEM &amp; OR Workflow Cloud · Port 8335</div>
-      <h1 data-plain="High-Definition tCS E-Field Targeting &amp; OR Human Factors Cloud" data-tech="High-Definition tCS E-Field Targeting &amp; OR Human Factors Cloud · Verified Engineering Desk">High-Definition tCS E-Field Targeting &amp; OR Human Factors Cloud</h1>
-      <p class="sub">Built for HD-tDCS montage modeling teams and neurosurgical human-factors engineers. Verify MRI-FEM cortical E-field focality, electrode current caps, and OR sterile-field latency with SHA-256 receipts.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h3>NeuroMod Modeling Pro</h3><div class="price">$799 / mo</div><button class="btn btn-primary" onclick="checkout('hdtcs_pro')">Start Pro Checkout (Stripe)</button></div>
-      <div class="card"><h3>Academic &amp; Clinical Enterprise</h3><div class="price">$2,699 / mo</div><button class="btn" onclick="checkout('hdtcs_enterprise')">Start Enterprise Checkout</button></div>
-      <div class="card"><h3>Live HD-tCS &amp; OR Runner</h3><input id="sys" value="StarMontage-HD32" /><button class="btn btn-primary" onclick="runHD()">Run HD-tCS FEM + OR Workflow Audit</button></div>
-    </div>
-    <div class="card" style="margin-bottom:16px;"><h3>Signed Modeling &amp; Workflow Output</h3><pre id="out">Authenticating...</pre></div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Deterministic <em>in-silico</em> E-field montage and OR time-motion modeling; clinical validation and FDA 510(k)/IDE submissions remain mandatory.</div>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar no-print">
+  <span class="brand">NeuroHD-tDCS Plan Check</span>
+  <div class="tools">
+    <button type="button" class="chip" id="themeBtn" aria-pressed="false">Dark theme</button>
+    <button type="button" class="chip" id="printBtn">Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() { const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"hd_live", actor:"fem@starmontage.io", role:"founder"})}); tok = (await r.json()).token; await runHD(); }
-    async function runHD() { const r = await fetch("/api/hdtcs/verify", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({system_name:document.getElementById("sys").value})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    async function checkout(plan_id) { const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"fem@starmontage.io"})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurohdtcs-fem)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+</header>
+
+<main id="main">
+  <section aria-labelledby="title">
+    <span class="tag">Prototype · not for clinical use</span>
+    <h1 id="title">Check two numbers in an HD-tDCS plan against fixed safety rules (prototype)</h1>
+    <p class="lead">For research teams who plan HD-tDCS sessions. HD-tDCS means high-definition transcranial direct current stimulation: weak current through many small scalp electrodes.</p>
+    <p class="muted">You enter a target field strength and the extra operating-room minutes. The tool compares them with fixed rules. It does not look at the electrode layout.</p>
+  </section>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="formTitle">
+      <h2 id="formTitle">Run a check</h2>
+      <ol class="steps">
+        <li>Give the plan a label for your records.</li>
+        <li>Enter the field strength you aim for at the target.</li>
+        <li>Enter the extra operating-room minutes the setup adds.</li>
+        <li>Press <strong>Run check</strong> and read the result.</li>
+      </ol>
+      <p class="hint">A passing example is filled in. You can press Run check straight away.</p>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="sys">1. Montage name (label only)</label>
+          <p class="hint" id="sysHint">A label for your records only. It does not change the result. Up to 80 characters.</p>
+          <input type="text" id="sys" name="system_name" value="Example-Montage-32" maxlength="80" aria-describedby="sysHint sysErr" required />
+          <p class="err" id="sysErr" role="alert"></p>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+        <div class="field">
+          <label for="ef">2. Target field strength (V/m)</label>
+          <p class="hint" id="efHint">V/m means volts per metre. Passes from 0.28 to 2.0 V/m. Below 0.28 the field is either too weak or not focused enough. You may enter 0 to 5 to see what fails.</p>
+          <input type="number" id="ef" name="target_efield_v_m" value="0.48" min="0" max="5" step="0.01" inputmode="decimal" aria-describedby="efHint efErr" required />
+          <p class="err" id="efErr" role="alert"></p>
         </div>
-      </div>
-    </section></div>
+        <div class="field">
+          <label for="orm">3. Added operating-room time (minutes)</label>
+          <p class="hint" id="ormHint">HD-tDCS is mostly used outside surgery. Some research studies set it up in an operating room, for example during brain surgery. Enter the extra minutes this adds. The rule allows up to 45. You may enter 0 to 600.</p>
+          <input type="number" id="orm" name="added_or_minutes" value="34" min="0" max="600" step="1" inputmode="numeric" aria-describedby="ormHint ormErr" required />
+          <p class="err" id="ormErr" role="alert"></p>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="runBtn">4. Run check</button>
+          <button type="button" class="btn" id="resetBtn">Reset and re-run example</button>
+        </div>
+        <p class="hint save-note">Each check is saved on the demo server with a fingerprint. Do not enter patient names.</p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="resTitle">
+      <h2 id="resTitle">Result</h2>
+      <div id="live" aria-live="polite"><p class="status">Connecting to the demo server…</p></div>
+      <div id="result"></div>
+      <div id="tech"></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="rulesTitle">
+    <h2 id="rulesTitle">Rules this prototype uses</h2>
+    <p class="muted">These limits are coded into the prototype. They are a starting point, not a validated safety standard. Only the first three rows use your input.</p>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Field strength at target</td><td>0.25 to 2.0 V/m</td></tr>
+        <tr><td>Focus (your target field ÷ a fixed 0.14 V/m elsewhere)</td><td>at least 2.0 times, so you need 0.28 V/m or more</td></tr>
+        <tr><td>Added operating-room time</td><td>45 minutes or less</td></tr>
+        <tr><td>Current through one electrode</td><td>2.0 mA or less (mA means milliamps). Not checked yet: fixed example value 1.6 mA.</td></tr>
+        <tr><td>Total current</td><td>4.0 mA or less. Not checked yet: fixed example value 3.4 mA.</td></tr>
+        <tr><td>Quick electrode test during surgery</td><td>5 minutes or less. Not checked yet: fixed example value 2.5 min.</td></tr>
+        <tr><td>Sterile-area crossings (cables crossing the germ-free zone around surgery)</td><td>none. Not checked yet: fixed example value 0.</td></tr>
+        <tr><td>Cases before a surgeon is skilled</td><td>6 or fewer. Not checked yet: fixed example value 3.</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px;">The 45-minute limit comes from a rule written for a minimally invasive implant placed through a blood vessel (called "endovascular" in the technical details). It was not written for HD-tDCS. Other fixed values: 8 active electrodes and an example cost of $125 per operating-room minute.</p>
+  </section>
+
+  <section class="card" aria-labelledby="plansTitle">
+    <h2 id="plansTitle">Possible pricing (not for sale)</h2>
+    <p class="muted">Example prices, not live. Sign-up and payment are not built yet.</p>
+    <div class="plans">
+      <div class="plan"><h3>Modeling Pro</h3><p class="price">$799 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 10 seats, field and operating-room time checks, run fingerprints. MRI-based head model: not built yet.</p></div>
+      <div class="plan"><h3>Academic &amp; Clinical</h3><p class="price">$2,699 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 40 seats, several sites, signed record of runs. Regulatory export is an idea, not built.</p></div>
+    </div>
+  </section>
+
+  <div class="notice"><strong>Important:</strong> This is an untested prototype. It runs simple rule checks on two numbers you enter. It does not run an MRI-based head model. It is not cleared or approved by the FDA or any regulator. Do not use it to plan stimulation on people. <span class="muted">(This is the studio's Truth-in-Evidence Charter: we only claim what the prototype does.)</span></div>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+(function () {
+  var tok = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var DEFAULTS = { sys: "Example-Montage-32", ef: "0.48", orm: "34" };
+
+  // Only these rules can fail from user input. The other rules use fixed example values.
+  var PLAIN = {
+    SUBTHRESHOLD_EFIELD: "The field at the target is below 0.25 V/m. It is likely too weak to have an effect. Raise the target field to 0.28 V/m or more.",
+    EXCESSIVE_EFIELD: "The field at the target is above 2.0 V/m. That is past the safety ceiling. Lower the target field to 2.0 V/m or less.",
+    POOR_FOCALITY: "The target gets less than twice the field of nearby areas. In this prototype, raise the target field to 0.28 V/m or more.",
+    OR_TIME_OVERRUN: "The setup adds more than 45 minutes of operating-room time. Lower the added minutes to 45 or fewer."
+  };
+  function code(v) { return String(v).split(":")[0]; }
+  function plain(v) { return PLAIN[code(v)] || ("A rule failed: " + String(v)); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function setLive(html) { $("live").innerHTML = html; }
+  function clearOut() { $("result").innerHTML = ""; $("tech").innerHTML = ""; }
+
+  function validate() {
+    var ok = true, first = null;
+    function fail(input, errEl, msg) { input.setAttribute("aria-invalid", "true"); $(errEl).textContent = msg; ok = false; if (!first) first = input; }
+    function clear(input, errEl) { input.removeAttribute("aria-invalid"); $(errEl).textContent = ""; }
+    var sys = $("sys"), ef = $("ef"), orm = $("orm");
+    clear(sys, "sysErr"); clear(ef, "efErr"); clear(orm, "ormErr");
+    if (!sys.value.trim()) fail(sys, "sysErr", "Please give the plan a label, for example Example-Montage-32.");
+    var e = parseFloat(ef.value);
+    if (ef.value.trim() === "" || isNaN(e)) fail(ef, "efErr", "Please enter a number, for example 0.48.");
+    else if (e < 0 || e > 5) fail(ef, "efErr", "Please enter a number from 0 to 5.");
+    var m = parseFloat(orm.value);
+    if (orm.value.trim() === "" || isNaN(m)) fail(orm, "ormErr", "Please enter a number of minutes, for example 34.");
+    else if (m < 0 || m > 600) fail(orm, "ormErr", "Please enter minutes from 0 to 600.");
+    if (first) first.focus();
+    return ok;
+  }
+
+  async function getToken() {
+    // Demo identity only. "engineer" is the smallest built-in role allowed to run checks.
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: "demo", actor: "demo-user", role: "engineer" }) });
+    var d = await r.json();
+    if (!r.ok || !d.token) throw new Error("token");
+    tok = d.token;
+  }
+
+  function firstFix(codes) {
+    if (codes.indexOf("EXCESSIVE_EFIELD") >= 0) return "First, lower the target field to 2.0 V/m or less.";
+    if (codes.indexOf("SUBTHRESHOLD_EFIELD") >= 0 || codes.indexOf("POOR_FOCALITY") >= 0) return "First, raise the target field to 0.28 V/m or more.";
+    if (codes.indexOf("OR_TIME_OVERRUN") >= 0) return "First, lower the added operating-room time to 45 minutes or fewer.";
+    return "Read the problems below and change that number first.";
+  }
+
+  function render(d) {
+    var f = d.hdtcs_fem || {}, o = d.or_workflow || {};
+    var ready = !!d.modeling_ready;
+    var probs = (f.violations || []).concat(o.violations || []);
+    var n = probs.length;
+    var live = '<div class="verdict' + (ready ? '' : ' blocked') + '">' +
+      '<span class="word">' + (ready ? '&#10003; Passes both checks' : 'Does not pass: ' + n + ' rule' + (n === 1 ? '' : 's') + ' failed') + '</span>' +
+      '<p>' + (ready
+        ? 'The plan labelled <strong>' + esc(f.system_name) + '</strong> stays inside the rules that use your input.'
+        : esc(firstFix(probs.map(code))) + ' Then run the check again.') + '</p></div>' +
+      '<div class="meaning"><strong>What this result means</strong><p>' + (ready
+        ? 'Your planned field strength and added time are inside this prototype\'s limits. This does not show the plan is safe for a person.'
+        : 'At least one of your two numbers is outside this prototype\'s limits. Passing would still not show a plan is safe for a person.') + '</p>' +
+      (ready ? '' : '<p><button type="button" class="btn" id="tryPass">Try the passing example (0.48 V/m, 34 min)</button></p>') + '</div>';
+    setLive(live);
+
+    var html = '<div class="checks">';
+    html += '<div class="check"><h3>Field strength and focus: ' + (f.passed ? 'Passes &#10003;' : 'Fails') + '</h3><dl>' +
+      '<dt>Target field (your input)</dt><dd>' + esc(f.target_efield_v_m) + ' V/m</dd>' +
+      '<dt>Focus ratio (your field ÷ fixed 0.14)</dt><dd>' + esc(f.focality_ratio) + ' times</dd></dl>' +
+      (f.violations && f.violations.length ? '<ul class="problems">' + f.violations.map(function (v) { return '<li>' + esc(plain(v)) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
+    html += '<div class="check"><h3>Operating-room time: ' + (o.passed ? 'Passes &#10003;' : 'Fails') + '</h3><dl>' +
+      '<dt>Added time (your input)</dt><dd>' + esc(o.added_or_minutes) + ' of ' + esc(o.max_or_minutes) + ' min</dd>' +
+      '<dt>Example added cost</dt><dd>$' + Number(o.added_or_cost_usd || 0).toLocaleString("en-US") + '</dd></dl>' +
+      (o.violations && o.violations.length ? '<ul class="problems">' + o.violations.map(function (v) { return '<li>' + esc(plain(v)) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
+    html += '</div>';
+    html += '<div class="fixed"><h3>Not checked yet: fixed example values</h3><p class="hint">These are typed into the prototype. They do not come from your input and cannot fail.</p><dl>' +
+      '<dt>Highest electrode</dt><dd>' + esc(f.max_single_electrode_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Total current</dt><dd>' + esc(f.total_injected_current_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Electrode test</dt><dd>' + esc(o.intraop_impedance_check_minutes) + ' min <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Learning cases</dt><dd>' + esc(o.surgeon_cases_to_proficiency) + ' <span class="tagline">(fixed example, not from your input)</span></dd></dl></div>';
+    html += '<p class="hint">The 45-minute limit uses a rule written for an implant placed through a blood vessel ("endovascular"), not for HD-tDCS. The added cost uses an example rate of $125 per minute. It is not a measured figure.</p>';
+    html += '<p class="hint">Run fingerprint (SHA-256, a code that changes if the saved record is altered):<br><code>' + esc(d.receipt_sha256 || "not returned") + '</code></p>';
+    $("result").innerHTML = html;
+    $("tech").innerHTML = '<details><summary>Technical details (for developers)</summary><p class="hint">The raw server reply. It uses internal codes and wording that are not meant for end users.</p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    var tp = $("tryPass");
+    if (tp) tp.addEventListener("click", function () { fillDefaults(false); run(); });
+  }
+
+  async function run() {
+    if (!validate()) return;
+    var btn = $("runBtn");
+    btn.disabled = true; btn.textContent = "Checking…";
+    clearOut();
+    setLive('<p class="status">Checking your plan…</p>');
+    try {
+      if (!tok) await getToken();
+      var body = { system_name: $("sys").value.trim(), target_efield_v_m: parseFloat($("ef").value), added_or_minutes: parseFloat($("orm").value) };
+      var r = await fetch("/api/hdtcs/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
+      if (r.status === 401) { tok = ""; throw new Error("auth"); }
+      var d = await r.json();
+      if (!r.ok || !d.ok) throw new Error("server");
+      render(d);
+    } catch (e) {
+      setLive('<p class="status">' + (e.message === "auth"
+        ? 'Your demo session expired. Press Run check again to start a new one.'
+        : 'The check did not run. The demo server may be off or unreachable. Make sure it is running, then press Run check again.') + '</p>');
+    } finally {
+      btn.disabled = false; btn.textContent = "4. Run check";
+    }
+  }
+
+  function fillDefaults(withName) {
+    if (withName) $("sys").value = DEFAULTS.sys;
+    $("ef").value = DEFAULTS.ef; $("orm").value = DEFAULTS.orm;
+    ["sys", "ef", "orm"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); $(id + "Err").textContent = ""; });
+  }
+
+  $("form").addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
+  $("resetBtn").addEventListener("click", function () { fillDefaults(true); run(); });
+
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    $("themeBtn").setAttribute("aria-pressed", t === "research-dark" ? "true" : "false");
+    try { localStorage.setItem("sd_theme", t); } catch (_) {}
+  }
+  var saved = null; try { saved = localStorage.getItem("sd_theme"); } catch (_) {}
+  setTheme(saved === "research-dark" || saved === "dark" ? "research-dark" : "research-light");
+  $("themeBtn").addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+
+  run();
+})();
 </script>
 </body>
 </html>

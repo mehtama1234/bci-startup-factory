@@ -1,232 +1,408 @@
 <!doctype html>
 <html lang="en" data-theme="research-light">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroTwin Digital Twin &amp; Arena Cloud · In-Silico Cohort &amp; Benchmark SaaS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroTwin Arena · Prototype patient-group simulator for brain-implant teams</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; } .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; } .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; } .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --control-border: #8f7d69; --ink: #2b2622; --muted: #574c43;
+      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
+      --selected-fill: #f5e6d3;
       color-scheme: light;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
+    [data-theme="research-dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f;
+      --selected-fill: #573f31;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
-    }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    a { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 12px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; }
+    .bar { background: var(--espresso); color: var(--on-espresso); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px; }
+    .brand { font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; }
+    .brand em { font-style: italic; font-weight: 400; color: var(--peach); }
+    .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { min-height: 44px; padding: 6px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+    .chip:focus-visible { outline-color: var(--peach); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 56px; }
+    .hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+    .tag { display: inline-block; font: 700 14px system-ui, sans-serif; border: 1.5px solid var(--ink); border-radius: 4px; padding: 2px 8px; background: var(--paper); }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(28px, 5vw, 38px); line-height: 1.15; margin: 10px 0 8px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 23px; margin: 0 0 8px; }
+    h3 { font-family: Fraunces, Georgia, serif; font-size: 19px; margin: 0 0 6px; }
+    .lead { font-size: 18px; max-width: 760px; margin: 0 0 8px; }
+    .muted { color: var(--muted); }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .cols > * { min-width: 0; }
+    @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+    ol.steps { margin: 0 0 12px; padding-left: 22px; }
+    ol.steps li { margin-bottom: 4px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font: 600 15px system-ui, sans-serif; margin-bottom: 4px; }
+    .hint { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
+    input, select { width: 100%; min-height: 44px; padding: 8px 10px; font: 16px system-ui, sans-serif; color: var(--ink); background: var(--page); border: 1.5px solid var(--control-border); border-radius: 4px; }
+    input[aria-invalid="true"] { border: 3px double var(--ink); }
+    .err { font: 600 14px system-ui, sans-serif; margin: 4px 0 0; }
+    .err:empty { display: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; }
+    .btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
+    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
+    .btn[disabled] { opacity: 0.6; cursor: wait; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .status { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 14px; }
+    .status.is-error { border: 3px double var(--ink); background: var(--paper); }
+    .verdict { font: 700 17px system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 6px; padding: 10px 12px; background: var(--selected-fill); margin: 0 0 12px; }
+    dl.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 0 0 12px; }
+    dl.nums div { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+    dl.nums dt { font: 600 14px system-ui, sans-serif; color: var(--muted); }
+    dl.nums dd { margin: 2px 0 4px; font: 700 22px system-ui, sans-serif; }
+    dl.nums p { margin: 0; font-size: 14px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 600 15px system-ui, sans-serif; }
+    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 14px ui-monospace, monospace; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-all; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .plan { border: 1px solid var(--line); border-radius: 4px; padding: 12px; background: var(--page); }
+    .price { font: 700 20px system-ui, sans-serif; margin: 4px 0; }
+    .notice { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+    .pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font: 600 14px system-ui, sans-serif; cursor: pointer; }
+    .pin[aria-pressed="true"] { background: var(--selected-fill); border: 2px solid var(--ink); }
+    .pin-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font: 14px ui-monospace, monospace; }
+    .tbl-wrap { overflow-x: auto; margin: 0 0 10px; }
+    table.runs { width: 100%; border-collapse: collapse; font: 14px system-ui, sans-serif; }
+    table.runs th, table.runs td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    #res-h:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .caveat { font: 600 14px system-ui, sans-serif; margin: 0 0 12px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media print { .bar, .no-print { display: none !important; } html, body { background: #fff; color: #000; } }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurotwin Arena <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #36 · NeuroTwin Digital Twin &amp; Arena Cloud · Port 8336</div>
-      <h1 data-plain="Longitudinal Virtual-Patient Digital Twin &amp; Modality Arena" data-tech="Longitudinal Virtual-Patient Digital Twin &amp; Modality Arena · Verified Engineering Desk">Longitudinal Virtual-Patient Digital Twin &amp; Modality Arena</h1>
-      <p class="sub">Built for BCI algorithm and translational teams. Simulate 12–36 month virtual patient cohorts with glial encapsulation drift, Kaplan-Meier survival curves, and head-to-head modality arena benchmarks with SHA-256 receipts.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h3>Twin Lab Pro</h3><div class="price">$799 / mo</div><button class="btn btn-primary" onclick="checkout('twin_pro')">Start Pro Checkout (Stripe)</button></div>
-      <div class="card"><h3>Enterprise Arena</h3><div class="price">$2,799 / mo</div><button class="btn" onclick="checkout('twin_enterprise')">Start Enterprise Checkout</button></div>
-      <div class="card"><h3>Live Digital Twin Runner</h3><input id="mod" value="ecog" /><button class="btn btn-primary" onclick="runTwin()">Run Cohort Twin + Arena</button></div>
-    </div>
-    <div class="card" style="margin-bottom:16px;"><h3>Signed Digital Twin &amp; Arena Output</h3><pre id="out">Authenticating...</pre></div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Deterministic <em>in-silico</em> digital twin simulation using literature biophysical priors; not human clinical trial data or FDA clearance.</div>
+<a class="skip" href="#main">Skip to the simulator</a>
+<header class="bar no-print">
+  <span class="brand">NeuroTwin <em>Arena</em></span>
+  <div class="tools">
+    <button type="button" class="chip" data-sd-theme-toggle>Dark theme</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() { const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"twin_live", actor:"sim@neurotwin.io", role:"founder"})}); tok = (await r.json()).token; await runTwin(); }
-    async function runTwin() { const r = await fetch("/api/twin/simulate", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({modality:document.getElementById("mod").value})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    async function checkout(plan_id) { const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"sim@neurotwin.io"})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurotwin-arena)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="tag">Prototype · computer model only</span>
+    <h1>Simulate a made-up group of brain-implant patients over time</h1>
+    <p class="lead">For BCI (brain-computer interface) research teams. Pick an implant type, and this tool estimates how many patients stay free of serious device problems and how well the signal holds up.</p>
+    <p class="muted">"Arena" means you can run several implant types and compare them side by side in a table under your result.</p>
+    <p class="muted">The numbers come from a simple model using rough averages we chose from published papers (sources not listed yet). They are not real patient data and not a clinical result. Nothing here has regulator review or approval.</p>
+  </div>
+
+  <main id="main">
+    <div class="cols">
+      <section class="card" aria-labelledby="run-h">
+        <h2 id="run-h">Run a simulation</h2>
+        <ol class="steps">
+          <li>Pick the implant type.</li>
+          <li>Set how many patients and how many months.</li>
+          <li>Press <strong>Run simulation</strong>. It takes a second or two.</li>
+        </ol>
+        <p class="hint">The form is already filled with an example, so you can press Run straight away.</p>
+        <p class="hint">Demo: all runs go into one shared test account. Do not enter anything private.</p>
+        <form id="twin-form" novalidate>
+          <div class="field">
+            <label for="mod">1. Implant type</label>
+            <select id="mod" name="modality" aria-describedby="mod-hint">
+              <option value="ecog" selected>ECoG: thin sensor sheet laid on the brain surface</option>
+              <option value="intracortical">Intracortical: tiny needles placed into the brain</option>
+              <option value="endovascular">Endovascular: sensor inside a blood vessel (stent)</option>
+              <option value="tfus">tFUS: focused ultrasound from outside the head</option>
+              <option value="fnirs">fNIRS: light sensors on the scalp</option>
+              <option value="optogenetics">Optogenetics: light that controls modified nerve cells</option>
+              <option value="retinal">Retinal: implant at the back of the eye</option>
+            </select>
+            <p class="hint" id="mod-hint">Each type uses its own rough averages for scarring, signal loss and side effects. We took them from published papers, but the sources are not listed yet.</p>
+          </div>
+          <div class="field">
+            <label for="cohort">2a. Number of patients</label>
+            <input id="cohort" name="cohort_size" type="number" inputmode="numeric" min="5" max="200" step="1" value="40" aria-describedby="cohort-hint cohort-err" />
+            <p class="hint" id="cohort-hint">Whole number from 5 to 200. Example: 40.</p>
+            <p class="err" id="cohort-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="months">2b. Follow-up length, in months</label>
+            <input id="months" name="follow_up_months" type="number" inputmode="numeric" min="6" max="36" step="1" value="12" aria-describedby="months-hint months-err" />
+            <p class="hint" id="months-hint">Whole number from 6 to 36. Example: 12 months (one year).</p>
+            <p class="err" id="months-err" role="alert"></p>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" id="run-btn" aria-label="Run simulation">3. Run simulation</button>
+            <button type="button" class="btn" id="reset-btn">Reset to example</button>
+            <button type="button" class="btn" id="warn-btn">Try an example with a warning</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="res-h">
+        <h2 id="res-h" tabindex="-1">Your result</h2>
+        <div id="result" aria-live="polite">
+          <div class="status" id="status">No result yet. Press <strong>Run simulation</strong> to see one.</div>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+        <div id="runs" hidden>
+          <h3 id="runs-h">Your runs</h3>
+          <p class="hint">Compare implant types here. Runs are kept only in this browser tab and clear when you reload.</p>
+          <div class="tbl-wrap"><table class="runs" aria-labelledby="runs-h">
+            <thead><tr><th scope="col">Implant type</th><th scope="col">Patients</th><th scope="col">Months</th><th scope="col">Problem-free at the end</th><th scope="col">Signal kept</th><th scope="col">Result</th></tr></thead>
+            <tbody id="runs-body"></tbody>
+          </table></div>
+          <button type="button" class="btn" id="clear-runs">Clear the table</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="plans-h">
+      <h2 id="plans-h">Plans (not built yet)</h2>
+      <p>Paid plans are planned but checkout is not built yet. You cannot buy anything here today.</p>
+      <div class="plans">
+        <div class="plan"><h3>Twin Lab Pro</h3><p class="price">$799 / month</p><p class="hint">Example price, not live. Up to 10 seats (user accounts).</p></div>
+        <div class="plan"><h3>Enterprise Arena</h3><p class="price">$2,799 / month</p><p class="hint">Example price, not live. Up to 50 seats, larger patient groups.</p></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cut-h" data-sd-cutaway data-sd-selected-layer="4">
+      <h2 id="cut-h">Background: how an ECoG implant is layered (example only)</h2>
+      <p class="muted">A simple drawing to explain the layers. It always shows ECoG, whatever type you pick above. It is not linked to the simulation and does not show any safety test.</p>
+      <button type="button" class="btn" data-sd-jargon aria-pressed="false">Drawing: show technical terms</button>
+      <div class="cols">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
+          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Layered drawing of an ECoG implant, from skin down to brain" data-sd-cutaway-svg></svg>
+          <div class="pins" role="group" aria-label="Pick a layer">
+            <button type="button" class="pin" data-sd-pin="1" aria-pressed="false"><span class="pin-num">1</span><span>Skin and wireless link</span></button>
+            <button type="button" class="pin" data-sd-pin="2" aria-pressed="false"><span class="pin-num">2</span><span>Slot in the skull</span></button>
+            <button type="button" class="pin" data-sd-pin="3" aria-pressed="false"><span class="pin-num">3</span><span>Fluid layer under the brain cover</span></button>
+            <button type="button" class="pin" data-sd-pin="4" aria-pressed="true"><span class="pin-num">4</span><span>Thin sensor sheet</span></button>
+            <button type="button" class="pin" data-sd-pin="5" aria-pressed="false"><span class="pin-num">5</span><span>Speech area of the brain</span></button>
           </div>
         </div>
+        <div>
+          <label for="explode">Spread the layers apart: <span data-sd-explode-val>45%</span></label>
+          <input id="explode" type="range" min="0" max="100" value="45" data-sd-explode style="accent-color:var(--ink);" />
+          <div data-sd-cutaway-info aria-live="polite" style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-top:12px;font-size:15px;"></div>
+        </div>
       </div>
-    </section></div>
+    </section>
+
+    <div class="notice"><h2 style="font-size:19px;">Please read: what these numbers are and are not</h2><p style="margin:0;">This is a prototype. It runs a fixed computer model (an <em>in-silico</em> model, meaning it runs only on a computer). The model uses rough averages from published papers, and the sources are not listed yet. It is not human trial data and has no FDA (US Food and Drug Administration) clearance. Results are planning guesses only.</p><p class="hint">This notice is our Truth-in-Evidence Charter.</p></div>
+  </main>
+</div>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+(function () {
+  var tok = "";
+  /* Starting values match the model's month-0 values in packages/bci_digital_twin/twin.py */
+  var PERF = {
+    intracortical: {unit: "words per minute", start: 62, what: "Speech or typing speed."},
+    ecog: {unit: "words per minute", start: 54, what: "Speech or typing speed."},
+    endovascular: {unit: "bits per second", start: 4.8, what: "How much information the user can send (ITR, information transfer rate). Higher is better."},
+    tfus: {unit: "% drop in symptoms", start: 28, what: "How much symptoms ease. Higher is better."},
+    fnirs: {unit: "% detection accuracy", start: 88, what: "How often the device spots the right brain state (AUROC score: 50 is guessing, 100 is perfect)."},
+    optogenetics: {unit: "eye-chart lines gained", start: 0.35, lines: true, what: "The model works in LogMAR (a vision score). Lower LogMAR means sharper sight, so a LogMAR gain is good. A gain of 0.1 is about one eye-chart line."},
+    retinal: {unit: "extra letters read on an eye chart", start: 15, what: "Letters gained on a standard eye chart (ETDRS chart). Higher is better."}
+  };
+  var NAMES = {intracortical: "Intracortical", ecog: "ECoG", endovascular: "Endovascular", tfus: "tFUS", fnirs: "fNIRS", optogenetics: "Optogenetics", retinal: "Retinal"};
+  var runs = [];
+  var form = document.getElementById("twin-form");
+  var runBtn = document.getElementById("run-btn");
+  var result = document.getElementById("result");
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function showStatus(html, isErr) {
+    result.innerHTML = '<div class="status' + (isErr ? ' is-error' : '') + '" id="status">' + html + '</div>';
+  }
+
+  function checkNum(id, min, max, name) {
+    var el = document.getElementById(id), err = document.getElementById(id + "-err");
+    var raw = el.value.trim(), v = Number(raw), msg = "";
+    if (raw === "") msg = "Please enter the " + name + ".";
+    else if (!Number.isInteger(v)) msg = "Please use a whole number, like " + min * 2 + ".";
+    else if (v < min || v > max) msg = "Please pick a number from " + min + " to " + max + ".";
+    err.textContent = msg;
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    return msg ? null : v;
+  }
+
+  async function getToken() {
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tenant_id: "twin_live", actor: "sim@neurotwin.io", role: "founder" }) });
+    var d = await r.json();
+    if (!r.ok || !d.token) throw new Error("sign-in");
+    tok = d.token;
+  }
+
+  function verdictText(s, m12) {
+    if (s.verdict === "COHORT_TWIN_SAFETY_CONFLICT") return "Safety concern: fewer than 85 in 100 patients stay free of a serious device problem at month " + m12 + ".";
+    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Signal warning: the brain signal fades to below 68% of its starting strength.";
+    return "Done. Looks steady: most patients stay problem-free and the signal holds up.";
+  }
+  function nextStep(s, d) {
+    if (s.verdict === "COHORT_TWIN_SAFETY_CONFLICT") return "Try a different implant type, or check the model's side-effect averages with your clinical team before planning a study.";
+    if (s.verdict === "COHORT_TWIN_DRIFT_WARNING") return "Plan for more frequent recalibration, or compare a type that loses less signal.";
+    return "Try a longer follow-up (for example 36 months) to see if it still holds, or compare another implant type in the table below.";
+  }
+  function fmtPerf(mod, v) {
+    var P = PERF[mod];
+    if (!P) return esc(v) + " (model units)";
+    if (P.lines) return "about " + (Number(v) * 10).toFixed(1) + " " + P.unit;
+    return esc(v) + " " + P.unit;
+  }
+  function renderRuns() {
+    var box = document.getElementById("runs"), body = document.getElementById("runs-body");
+    box.hidden = runs.length === 0;
+    body.innerHTML = runs.map(function (r) {
+      return "<tr><td>" + esc(r.type) + "</td><td>" + r.n + "</td><td>" + r.m + "</td><td>" + esc(r.free) + "%</td><td>" + esc(r.snr) + "%</td><td>" + esc(r.res) + "</td></tr>";
+    }).join("");
+  }
+
+  function render(d, mod, months) {
+    var s = d.digital_twin || {};
+    var P = PERF[mod] || {unit: "model units", start: null, what: ""};
+    var m12 = months < 12 ? months : 12;
+    var safe = Number(s.km_12m_sae_free_pct) >= 85;
+    var startTxt = P.start == null ? "" : " It started at " + fmtPerf(mod, P.start) + ".";
+    result.innerHTML =
+      '<p class="verdict">' + esc(verdictText(s, m12)) + '</p>' +
+      '<p class="caveat">Planning guess from a computer model, not patient data.</p>' +
+      '<dl class="nums">' +
+        '<div><dt>Free of serious device problems at month ' + m12 + '</dt><dd>' + esc(s.km_12m_sae_free_pct) + '%</dd><p>Share of patients with no serious device problem by month ' + m12 + '.</p>' +
+          '<p class="hint">This number can change with follow-up length because of how the model spreads events.</p></div>' +
+        '<div><dt>Free of serious device problems at month ' + esc(months) + '</dt><dd>' + esc(s.km_end_sae_free_pct) + '%</dd><p>' + esc(s.sae_patients) + ' patients had a serious device problem during the period.</p></div>' +
+        '<div><dt>Signal quality kept</dt><dd>' + esc(s.snr_retention_pct) + '%</dd><p>How much of the starting signal quality is left at the end. Higher is better.</p></div>' +
+        '<div><dt>Average performance at the end</dt><dd>' + fmtPerf(mod, s.end_mean_efficacy) + '</dd><p>' + esc(P.what) + esc(startTxt) + '</p></div>' +
+        '<div><dt>Software re-tunings needed</dt><dd>' + esc(s.total_recalibrations) + '</dd><p>Times the software that reads brain signals had to be re-tuned, across all patients.</p></div>' +
+        '<div><dt>Scar-tissue build-up at the end</dt><dd>' + esc(s.end_mean_impedance_kohm) + ' kilo-ohms</dd><p>Electrical resistance at the sensor. It rises as scar tissue forms. Lower is better.</p></div>' +
+      '</dl>' +
+      '<p><strong>Safe enough to keep planning?</strong> ' + (safe ? "Yes" : "No") +
+        '. Yes needs at least 85 in 100 patients free of serious device problems at month ' + m12 + '. This run: ' + esc(s.km_12m_sae_free_pct) + ' in 100.</p>' +
+      '<p><strong>What to do next:</strong> ' + esc(nextStep(s, d)) + '</p>' +
+      '<p class="hint">Saved on the server as run ' + esc(d.project_id) + '. Viewing past runs is not built yet, so note your numbers or use the table below.</p>' +
+      '<p class="hint">Record ID (a code to quote if you report a problem): <span style="word-break:break-all;font-family:ui-monospace,monospace;">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '</span></p>' +
+      '<details><summary>Show full technical output</summary><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    var res = s.verdict === "COHORT_TWIN_SAFETY_CONFLICT" ? "Safety concern" : (s.verdict === "COHORT_TWIN_DRIFT_WARNING" ? "Signal warning" : "Looks steady");
+    runs.push({type: NAMES[mod] || mod, n: Number(document.getElementById("cohort").value), m: months, free: s.km_end_sae_free_pct, snr: s.snr_retention_pct, res: res});
+    renderRuns();
+    document.getElementById("res-h").focus();
+  }
+
+  async function runTwin() {
+    var n = checkNum("cohort", 5, 200, "number of patients");
+    var m = checkNum("months", 6, 36, "number of months");
+    if (n === null || m === null) {
+      showStatus("Please fix the highlighted field, then press Run again.", true);
+      (n === null ? document.getElementById("cohort") : document.getElementById("months")).focus();
+      return;
+    }
+    var mod = document.getElementById("mod").value;
+    runBtn.disabled = true; runBtn.textContent = "Running…"; runBtn.setAttribute("aria-label", "Running simulation");
+    showStatus("Running the simulation for " + n + " patients over " + m + " months…");
+    try {
+      if (!tok) await getToken();
+      var r = await fetch("/api/twin/simulate", { method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+        body: JSON.stringify({ modality: mod, cohort_size: n, follow_up_months: m }) });
+      if (r.status === 401) { tok = ""; throw new Error("sign-in"); }
+      var d = await r.json();
+      if (!r.ok || !d.ok) throw new Error("server");
+      render(d, mod, m);
+    } catch (e) {
+      var why = e && e.message === "sign-in" ? "The demo sign-in did not work." : "The simulation could not run or the server did not answer.";
+      showStatus("<strong>Something went wrong.</strong> " + why + " Please try again in a minute. If it keeps failing, contact the pilot team that gave you this link.", true);
+      document.getElementById("res-h").focus();
+    } finally {
+      runBtn.disabled = false; runBtn.textContent = "3. Run simulation"; runBtn.setAttribute("aria-label", "Run simulation");
+    }
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); runTwin(); });
+  function preset(mod, n, m, msg) {
+    document.getElementById("mod").value = mod;
+    document.getElementById("cohort").value = String(n);
+    document.getElementById("months").value = String(m);
+    ["cohort", "months"].forEach(function (id) { document.getElementById(id + "-err").textContent = ""; document.getElementById(id).setAttribute("aria-invalid", "false"); });
+    showStatus(msg);
+  }
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    preset("ecog", 40, 12, "Form reset to the example. Press <strong>Run simulation</strong> to see a result.");
+  });
+  document.getElementById("warn-btn").addEventListener("click", function () {
+    preset("intracortical", 40, 36, "Form set to Intracortical, 40 patients, 36 months. This example shows a warning. Press <strong>Run simulation</strong> to see it.");
+    runBtn.focus();
+  });
+  document.getElementById("clear-runs").addEventListener("click", function () { runs = []; renderRuns(); document.getElementById("res-h").focus(); });
+
+  /* Theme, plain/technical words, print and the implant drawing */
+  var THEME_KEY = "sd_theme", techMode = false;
+  var LAYERS = [
+    {n: "1", depth: "0 - 4 mm", plain: "Skin and wireless link", tech: "Scalp & sub-galeal coil", why: "Planned: sends signals out through the skin without wires."},
+    {n: "2", depth: "4 - 11 mm", plain: "Slot in the skull", tech: "Titanium burr-hole slot", why: "Planned: a small metal slot that guards the cable where it bends."},
+    {n: "3", depth: "11 - 13 mm", plain: "Fluid layer under the brain cover", tech: "Subdural space", why: "The space under the dura (the tough brain cover) where the sheet lies."},
+    {n: "4", depth: "13 - 14 mm", plain: "Thin sensor sheet", tech: "Polyimide / PtIr ECoG film", why: "A flexible film about 12 microns thick that rests on the brain without piercing it."},
+    {n: "5", depth: "14 - 17 mm", plain: "Speech area of the brain", tech: "Ventral sensorimotor cortex", why: "The brain area that controls the mouth and voice, often used for speech decoding."}
+  ];
+  function setTheme(t) {
+    var next = t === "research-dark" ? "research-dark" : "research-light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Light theme" : "Dark theme"; });
+  }
+  function renderCutaway(root) {
+    var svg = root.querySelector("[data-sd-cutaway-svg]"), info = root.querySelector("[data-sd-cutaway-info]");
+    var slider = root.querySelector("[data-sd-explode]");
+    var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
+    var sep = (Number(slider ? slider.value : 45) / 100) * 20;
+    var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
+    LAYERS.forEach(function (L, idx) {
+      var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55), n = Number(L.n), active = n === sel;
+      var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
+      var stroke = "var(--ink)";
+      out.push('<g aria-hidden="true" data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 3 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="var(--espresso)" stroke="' + (active ? "var(--ink)" : "var(--paper)") + '" stroke-width="' + (active ? 3 : 2) + '"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="14" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="14" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
+    });
+    svg.innerHTML = out.join("");
+    svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
+      g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
+    });
+    root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
+      var k = Number(b.getAttribute("data-sd-pin"));
+      b.setAttribute("aria-pressed", k === sel ? "true" : "false");
+      var L = LAYERS[k - 1]; b.lastElementChild.textContent = techMode ? L.tech : L.plain;
+    });
+    var p = LAYERS[sel - 1] || LAYERS[0];
+    info.innerHTML = '<strong>Layer ' + p.n + ' (' + p.depth + ' deep): ' + esc(techMode ? p.tech : p.plain) + '</strong><div style="margin-top:4px;">' + esc(p.why) + '</div>';
+  }
+  var cut = document.querySelector("[data-sd-cutaway]");
+  try { setTheme(localStorage.getItem(THEME_KEY)); } catch (_) { setTheme("research-light"); }
+  document.querySelector("[data-sd-theme-toggle]").addEventListener("click", function () {
+    setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark");
+  });
+  document.querySelector("[data-sd-jargon]").addEventListener("click", function () {
+    techMode = !techMode;
+    this.setAttribute("aria-pressed", techMode ? "true" : "false");
+    this.textContent = techMode ? "Drawing: show plain words" : "Drawing: show technical terms";
+    renderCutaway(cut);
+  });
+  document.querySelector("[data-sd-print]").addEventListener("click", function () { window.print(); });
+  renderCutaway(cut);
+  var sl = cut.querySelector("[data-sd-explode]");
+  sl.addEventListener("input", function () { cut.querySelector("[data-sd-explode-val]").textContent = sl.value + "%"; renderCutaway(cut); });
+  cut.querySelectorAll("[data-sd-pin]").forEach(function (b) {
+    b.addEventListener("click", function () { cut.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(cut); });
+  });
+})();
 </script>
 </body>
 </html>

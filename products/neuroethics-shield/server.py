@@ -43,23 +43,58 @@ PRICING = [
     },
 ]
 
-CHARTER = "NeuroEthics & Neurorights Shield runs deterministic in-silico EU AI Act Annex III, neurorights privacy, and explant escrow audits; formal legal counsel, DPO sign-off, and IRB review remain required."
+CHARTER = "Untested prototype. A fixed checklist on the numbers given, using studio limits. Not legal advice. A lawyer, DPO and ethics board must still review."
+
+# Number fields a policy file must contain: (field, plain name, min, max, whole number only)
+_NUMBER_FIELDS = (
+    ("human_override_kill_switch_ms", "the stop time", 0.0, 60000.0, False),
+    ("patient_data_deletion_sla_hours", "the deletion time", 0.0, 8760.0, True),
+    ("implanted_patients", "the number of patients", 0.0, 1_000_000.0, True),
+    ("escrow_reserve_usd", "the amount set aside", 0.0, 1e13, False),
+)
+_BOOL_FIELDS = ("neural_data_sale_prohibited", "explicit_biometric_consent")
+_UNCHECKED = "on-device storage, mood-guessing block, technical documents, firmware escrow, safe switch-off, support years"
 
 
 def _parse_policy_json(raw: Any) -> Dict[str, Any]:
+    """Strict parse: every number must be present and in range; yes/no fields must be real JSON true/false.
+
+    Errors are short codes ("missing_number:<field>", "not_true_false:<field>", ...) that the UI turns into plain words.
+    """
     doc = json.loads(raw) if isinstance(raw, str) else raw
     if not isinstance(doc, dict):
         raise ValueError("policy_json_must_be_object")
-    no_sale = bool(doc.get("neural_data_sale_prohibited", False))
-    consent = bool(doc.get("explicit_biometric_consent", False))
-    kill_ms = float(doc.get("human_override_kill_switch_ms", 45.0))
-    del_hrs = int(doc.get("patient_data_deletion_sla_hours", 24))
-    patients = int(doc.get("implanted_patients", 40))
-    escrow = float(doc.get("escrow_reserve_usd", 2_400_000.0))
+    flags: Dict[str, bool] = {}
+    for key in _BOOL_FIELDS:
+        val = doc.get(key, False)
+        if not isinstance(val, bool):
+            raise ValueError(f"not_true_false:{key}")
+        flags[key] = val
+    nums: Dict[str, float] = {}
+    for key, _plain, lo, hi, whole in _NUMBER_FIELDS:
+        if key not in doc or doc[key] is None:
+            raise ValueError(f"missing_number:{key}")
+        val = doc[key]
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or val != val or val in (float("inf"), float("-inf")):
+            raise ValueError(f"not_a_number:{key}")
+        if whole and float(val) != int(val):
+            raise ValueError(f"not_whole_number:{key}")
+        if val < lo or val > hi:
+            raise ValueError(f"out_of_range:{key}")
+        nums[key] = float(val)
+    name = doc.get("product_name", "")
+    if not isinstance(name, str) or not name.strip():
+        name = "Unnamed product"
+    no_sale = flags["neural_data_sale_prohibited"]
+    consent = flags["explicit_biometric_consent"]
+    kill_ms = nums["human_override_kill_switch_ms"]
+    del_hrs = int(nums["patient_data_deletion_sla_hours"])
+    patients = int(nums["implanted_patients"])
+    escrow = nums["escrow_reserve_usd"]
     passed = no_sale and consent and kill_ms <= 100.0 and del_hrs <= 72
     return {
         "format": "NEURORIGHTS_POLICY_JSON",
-        "product_name": str(doc.get("product_name", "VoxStream Speech BCI")),
+        "product_name": name.strip()[:120],
         "neural_data_sale_prohibited": no_sale,
         "explicit_biometric_consent": consent,
         "human_override_kill_switch_ms": kill_ms,
@@ -70,33 +105,70 @@ def _parse_policy_json(raw: Any) -> Dict[str, Any]:
     }
 
 
+def _plain_checks(run_result: Dict[str, Any]) -> List[Tuple[str, str, bool, str]]:
+    """The same rows the screen shows: (short label, your value, passed, fix)."""
+    pol = run_result.get("policy_audit") or {}
+    nr = run_result.get("neurorights_ai_act") or {}
+    exp = run_result.get("explant_escrow") or {}
+    ctr = nr.get("controls") or {}
+    viol = [str(v) for v in (nr.get("violations") or [])]
+    kill = pol.get("human_override_kill_switch_ms", ctr.get("human_override_kill_switch_ms"))
+    dele = pol.get("patient_data_deletion_sla_hours", ctr.get("patient_data_deletion_sla_hours"))
+    rows: List[Tuple[str, str, bool, str]] = []
+    if pol:
+        ns = bool(pol.get("neural_data_sale_prohibited"))
+        co = bool(pol.get("explicit_biometric_consent"))
+        rows.append(("Promise never to sell raw brain data", "Yes" if ns else "No", ns, "Add a clear promise that raw brain data is never sold."))
+        rows.append(("Clear written yes-consent", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
+    else:
+        co = not any(v.startswith("CO_HB24_1058") for v in viol)
+        rows.append(("Clear written yes-consent", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
+    try:
+        kill_ok = float(kill) <= 100.0
+        kill_txt = f"{float(kill):g} ms"
+    except (TypeError, ValueError):
+        kill_ok = not any(v.startswith("EU_AI_ACT_ART14") for v in viol)
+        kill_txt = "not given"
+    rows.append(("Stop time (pass: 100 ms or less)", kill_txt, kill_ok, "Bring the stop time down to 100 ms or less."))
+    del_ok = not any(v.startswith("DATA_ERASURE") for v in viol)
+    rows.append(("Deletion time (pass: 72 hours or less)", f"{dele} hours", del_ok, "Shorten the deletion promise to 72 hours or less."))
+    ex_ok = not any(str(v).startswith("UNDERFUNDED") for v in (exp.get("violations") or []))
+    need = float(exp.get("required_escrow_usd") or 0)
+    have = float(exp.get("escrow_reserve_usd") or 0)
+    rows.append((f"Removal fund (needed: ${need:,.0f})", f"${have:,.0f}", ex_ok, f"Add ${max(0.0, need - have):,.0f} to the removal fund."))
+    return rows
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
-    passed = bool(run["passed"])
-    verdict = "NEURORIGHTS_GOVERNANCE_PASS" if passed else "NEURORIGHTS_COMPLIANCE_HOLD"
     pol = res.get("policy_audit") or {}
     nr = res.get("neurorights_ai_act") or {}
-    exp = res.get("explant_escrow") or {}
-    product = str(pol.get("product_name") or nr.get("product_name") or "Neurotech Device")
+    product = str(pol.get("product_name") or nr.get("product_name") or "Neurotech device")
+    rows = _plain_checks(res)
+    n_fail = sum(1 for r in rows if not r[2])
+    passed = bool(run["passed"]) and n_fail == 0
+    if passed:
+        verdict = f"Passes the {len(rows)} checks this prototype can run"
+    else:
+        verdict = f"Needs work: {max(n_fail, 1)} of {len(rows)} checks failed"
 
-    kpis = [
-        ("Governed Product", product),
-        ("Tenant / DPO", f"{run['tenant_id']} / {run['actor']}"),
-        ("Policy JSON Upload", f"No-Sale={pol.get('neural_data_sale_prohibited')} · Consent={pol.get('explicit_biometric_consent')} · Kill={pol.get('human_override_kill_switch_ms')} ms" if pol else "Standard Policy Profile"),
-        ("EU AI Act & Neurorights", "PASS" if nr.get("passed") else "HOLD"),
-        ("Explant & EOL Escrow", "PASS" if exp.get("passed") else "HOLD"),
-    ]
+    kpis = [("Product", product)]
+    for label, value, ok, _fix in rows:
+        kpis.append((label, f"{value} - {'pass' if ok else 'FAIL'}"))
     findings: List[str] = []
-    if pol and not pol.get("passed", True):
-        findings.append("Uploaded neurorights policy failed mandatory neural-data-sale prohibition, biometric consent, or kill-switch/deletion SLA.")
-    for v in (nr.get("violations") or []) + (exp.get("violations") or []):
-        findings.append(str(v))
-    if not findings:
-        findings.append("All EU AI Act Annex III, Colorado HB24-1058 / CA SB 1223 neurorights, and explant escrow checks passed.")
+    if passed:
+        findings.append("Passes the checks this prototype can run. Not legal approval.")
+    else:
+        for label, value, ok, fix in rows:
+            if not ok:
+                findings.append(f"Failed: {label}. Yours: {value}. Fix: {fix}")
+        findings.append("Not legal approval. Change the policy and run the check again.")
+    findings.append(f"Not checked yet, assumed fine: {_UNCHECKED}.")
+    findings.append("The SHA-256 code below helps you spot changes, if you keep a copy of it.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroEthics & Neurorights Shield — DPO Governance Report ({product})",
-        subtitle="EU AI Act Annex III, Neural Privacy Statutes & Patient Explant Escrow Audit",
+        title=f"Neuroethics Shield (prototype) report: {product}",
+        subtitle="Studio checklist on brain-data privacy and patient-care promises. Not legal advice or legal approval.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,

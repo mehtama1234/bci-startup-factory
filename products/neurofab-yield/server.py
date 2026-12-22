@@ -28,8 +28,8 @@ PRICING = [
         "seats": 10,
         "features": [
             "Real Wafer Die & Electrode Impedance CSV Upload",
-            "ISO Class 5 Cleanroom Yield & Neuromorphic ASIC",
-            "Branded PDF 1.4 & SHA-256 Signed Lot CoA ZIP",
+            "Cleanroom yield & chip power estimates (example values)",
+            "PDF summary & ZIP pack with SHA-256 fingerprints (prototype, not a signed record)",
         ],
     },
     {
@@ -38,18 +38,26 @@ PRICING = [
         "price_usd_mo": 3499,
         "seats": 50,
         "features": [
-            "Unlimited Lot DHR/CoA Traceability Audits",
-            "Dedicated PostgreSQL RLS & MES Webhook Integration",
-            "21 CFR 820.184 SHA-256 Lot Release Receipts",
+            "Batch history audits (planned)",
+            "Dedicated database & factory-system (MES) link (not built yet)",
+            "SHA-256 batch fingerprint receipts (prototype, not a release record)",
         ],
     },
 ]
 
-CHARTER = "NeuroFab Yield & Supply Ops runs deterministic in-silico wafermap yield, neuromorphic ASIC power, and ISO 13485 BOM resilience audits; physical cleanroom metrology and QA lot disposition remain required."
+CHARTER = "Prototype computer estimate only. It does not inspect real wafers and cannot release a batch. Real cleanroom measurements and QA sign-off are still needed. Not FDA cleared or approved."
+
+REQUIRED_COLUMNS = ("impedance_kohm", "leakage_na", "pass_fail")
 
 
 def _parse_wafermap_csv(csv_text: str) -> Dict[str, Any]:
     reader = csv.DictReader(io.StringIO(csv_text.strip()))
+    headers = [str(h or "").strip() for h in (reader.fieldnames or [])]
+    lowered = {h.lower() for h in headers}
+    missing = [c for c in REQUIRED_COLUMNS if c not in lowered and not (c == "pass_fail" and "status" in lowered)]
+    if missing:
+        # Fail closed: never fill a whole missing column with "good" values.
+        raise ValueError("missing_columns:" + "|".join(missing) + ";found:" + "|".join(headers)[:300])
     total_dies = 0
     passed_dies = 0
     impedances: List[float] = []
@@ -85,8 +93,11 @@ def _parse_wafermap_csv(csv_text: str) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "LOT_RELEASE_APPROVED" if passed else "LOT_RELEASE_HOLD"
     wmap = res.get("wafermap_qc") or {}
+    if wmap:
+        # Only the good-die check uses the user's file; the other checks are example values.
+        passed = bool(wmap.get("passed"))
+    verdict = "READY_FOR_QA_REVIEW (prototype estimate, not a release)" if passed else "HOLD (prototype estimate)"
     wafer = res.get("wafer_yield") or {}
     asic = res.get("neuromorphic_asic") or {}
     supply = res.get("supply_resilience") or {}
@@ -94,23 +105,26 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
     kpis = [
         ("Wafer Lot / Device", lot_id),
-        ("Tenant / Fab QA", f"{run['tenant_id']} / {run['actor']}"),
-        ("Uploaded Wafermap", f"{wmap.get('passed_dies', 0)}/{wmap.get('total_dies', 0)} dies ({wmap.get('wafer_die_yield_pct', 0)}% yield)" if wmap else "Standard Cleanroom Yield Model"),
-        ("ISO Class 5 Cleanroom", "PASS" if wafer.get("passed") else "HOLD"),
-        ("Neuromorphic Spike ASIC", "PASS" if asic.get("passed") else "HOLD"),
-        ("ISO 13485 BOM Resilience", "PASS" if supply.get("passed") else "HOLD"),
+        ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
+        ("Good dies (from your file)", f"{wmap.get('passed_dies', 0)}/{wmap.get('total_dies', 0)} dies ({wmap.get('wafer_die_yield_pct', 0)}% yield)" if wmap else "Example yield model (no file)"),
+        ("Cleanroom air (example values)", "PASS" if wafer.get("passed") else "HOLD"),
+        ("Chip power (example values)", "PASS" if asic.get("passed") else "HOLD"),
+        ("Parts supply (example values)", "PASS" if supply.get("passed") else "HOLD"),
     ]
     findings: List[str] = []
     if wmap and not wmap.get("passed", True):
-        findings.append(f"Uploaded wafermap die yield ({wmap.get('wafer_die_yield_pct')}%) below 70% release floor.")
+        findings.append(f"Good-die rate ({wmap.get('wafer_die_yield_pct')}%) is below the 70% limit. Keep this wafer labelled HOLD and tell your QA lead.")
     for v in (wafer.get("violations") or []) + (asic.get("violations") or []) + (supply.get("violations") or []):
-        findings.append(str(v))
+        v = str(v)
+        if wmap and v.startswith("WAFER_YIELD_LOW"):
+            continue  # already reported above from the user's file
+        findings.append(("Example check, not from your file: " + v) if wmap else v)
     if not findings:
-        findings.append("All wafermap die yield, ISO Class 5 cleanroom, neuromorphic ASIC, and BOM resilience checks passed.")
+        findings.append("Computer estimates are within limits. Your QA team must still review and sign off. This is not a release record.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroFab Yield & Supply Ops — 21 CFR 820.184 Lot CoA ({lot_id})",
-        subtitle="Wafermap Die Yield, Cleanroom ISO-5, Neuromorphic ASIC & Dual-Source BOM Audit",
+        title=f"NeuroFab Yield (prototype) - wafer check summary ({lot_id})",
+        subtitle="Prototype, computer estimate, not a release record. Not FDA cleared or approved.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -152,7 +166,7 @@ def _handle_api(
             implant_battery_buffer_months=float(body.get("implant_battery_buffer_months", 9.0)),
         )
         lot_release_ready = bool(wafer["passed"] and asic["passed"] and supply["passed"])
-        proj = store.create_project(tid, actor, f"{device} ({lot_id})", "microfab-asic", "ISO 13485 Lot Release", channels)
+        proj = store.create_project(tid, actor, f"{device} ({lot_id})", "microfab-asic", "Wafer check (prototype estimate)", channels)
         rec = store.record_run(
             tid,
             proj["project_id"],
@@ -187,7 +201,7 @@ def _handle_api(
         asic = verify_neuromorphic_spike_asic(asic_name=f"{device}-ASIC", channel_count=2048, compression_ratio=240.0, power_uw_per_channel=8.5)
         supply = audit_supply_chain_resilience(device_name=device, modality="intracortical", implant_battery_buffer_months=9.0)
         lot_release_ready = bool(wmap["passed"] and wafer["passed"] and asic["passed"] and supply["passed"])
-        proj = store.create_project(tid, actor, f"{device} ({lot_id})", "microfab-upload", "Uploaded Wafermap Lot CoA", 2048)
+        proj = store.create_project(tid, actor, f"{device} ({lot_id})", "microfab-upload", "Uploaded wafer check (prototype estimate)", 2048)
         rec = store.record_run(
             tid,
             proj["project_id"],
@@ -213,7 +227,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_fab_runs_to_export"}
         pdf, _verdict, lot_id = _build_pdf_for_run(run)
-        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_coa.pdf"
+        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_summary.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/fab/export.zip":
@@ -223,14 +237,14 @@ def _handle_api(
         pdf, verdict, lot_id = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="neurofab-yield",
-            title=f"NeuroFab Yield & Supply Ops Lot CoA — {lot_id}",
+            title=f"NeuroFab Yield (prototype) wafer check pack - {lot_id}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_pack.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None

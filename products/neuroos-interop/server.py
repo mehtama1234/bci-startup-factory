@@ -22,9 +22,9 @@ PRICING = [
         "price_usd_mo": 599,
         "seats": 10,
         "features": [
-            "IEEE P2731 Unified BCI Metadata & LSL Clock Jitter Audit",
-            "Native iOS/macOS/Windows/XR HID Bridge Latency Gate",
-            "Zero-Trust Raw Neural Stream Sandbox & Offline Fallback",
+            "LSL clock jitter check against a working limit (prototype)",
+            "HID input delay check against a working limit (prototype)",
+            "Saved run history (planned, not built yet)",
         ],
     },
     {
@@ -33,9 +33,9 @@ PRICING = [
         "price_usd_mo": 2299,
         "seats": 50,
         "features": [
-            "Cross-Vendor BCI SDK Certification Badges",
-            "Dedicated PostgreSQL RLS & CI/CD Interop Gates",
-            "21 CFR Part 11 SHA-256 SDK Compliance Receipts",
+            "Shareable partner reports, not a certification (planned, not built yet)",
+            "Checks in your build pipeline (planned, not built yet)",
+            "SHA-256 result fingerprints (prototype, not a compliance record)",
         ],
     },
 ]

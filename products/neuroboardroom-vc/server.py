@@ -17,16 +17,42 @@ from packages.bci_venture_cap_table_diligence import model_bci_venture_runway
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "board_pro", "name": "Founder Boardroom Pro", "price_usd_mo": 699, "seats": 10, "features": ["Series A/B Cap-Table, Burn-Multiple & NIH/ARPA-H Runway", "Automated Investment Committee (IC) Diligence Memo", "SHA-256 Signed Boardroom Data Room Receipts"]},
-    {"id": "board_enterprise", "name": "Venture Partner Enterprise", "price_usd_mo": 2499, "seats": 50, "features": ["Multi-Portfolio Medtech VC IC Memo & Runway Desk", "Dedicated PostgreSQL RLS & LP Reporting Exports", "21 CFR Part 11 Signed Diligence Ledger"]},
+    {"id": "board_pro", "name": "Founder Boardroom (planned, example price, not live)", "price_usd_mo": 699, "seats": 10, "features": ["Planned: cash runway, grant share and founder ownership check", "Planned: investor memo summary drafted by a computer model (not an investor decision)", "Planned: saved records (not built yet)"]},
+    {"id": "board_enterprise", "name": "Venture Partner (planned, example price, not live)", "price_usd_mo": 2499, "seats": 50, "features": ["Planned: summaries across many startups", "Planned: exports for fund investors (not built yet)", "Planned: separate data storage per fund (not built yet)"]},
 ]
+
+
+# Optional number inputs from the page. Missing or invalid values fall back to the example defaults.
+_RUNWAY_FIELDS = {
+    "equity_raised_usd_m": (float, 0.0, 1000.0),
+    "non_dilutive_grants_usd_m": (float, 0.0, 1000.0),
+    "monthly_net_burn_usd_m": (float, 0.05, 100.0),
+    "months_to_next_fda_milestone": (int, 1, 60),
+    "founder_ownership_post_series_a_pct": (float, 0.0, 100.0),
+    "burn_multiple": (float, 0.0, 10.0),
+}
+
+
+def _runway_inputs(body: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for key, (cast, lo, hi) in _RUNWAY_FIELDS.items():
+        if key not in body or body[key] is None or body[key] == "":
+            continue
+        try:
+            val = cast(float(body[key]))
+        except (TypeError, ValueError):
+            continue
+        if val != val or val < lo or val > hi:
+            continue
+        out[key] = val
+    return out
 
 
 def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, Any], store: SQLiteProjectStore) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/boardroom/memo":
         startup = str(body.get("startup_name", "VenoLink Stent-16"))
-        runway = model_bci_venture_runway(startup_name=startup)
+        runway = model_bci_venture_runway(startup_name=startup, **_runway_inputs(body))
         memo = generate_boardroom_ic_memo(startup_name=startup)
         ic_ready = bool(runway["passed"] and len(memo.get("ic_memo_sha256", "")) == 64)
         proj = store.create_project(tid, actor, startup, "venture-boardroom", "Series A/B IC & Runway", 1)

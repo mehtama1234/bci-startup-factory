@@ -18,7 +18,7 @@ from products._shared_saas import build_standalone_product_server
 
 PRICING = [
     {"id": "seizure_pro", "name": "Epilepsy & Plasticity Pro", "price_usd_mo": 899, "seats": 10, "features": ["Closed-Loop RNS Seizure Latency & 10-Yr Longevity", "Paired-VNS Stroke Plasticity Coupling & Pinch-Force Cap", "SHA-256 Closed-Loop Neurology Receipts"]},
-    {"id": "seizure_enterprise", "name": "Neurology Center Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-Center Epilepsy & Rehab Dossiers", "Dedicated PostgreSQL RLS & FDA PMA Exports", "21 CFR Part 11 Signed Telemetry Ledger"]},
+    {"id": "seizure_enterprise", "name": "Neurology Center Enterprise", "price_usd_mo": 3199, "seats": 50, "features": ["Multi-Center Epilepsy & Rehab Dossiers", "Dedicated PostgreSQL RLS & Regulator Export Files (planned, not built)", "Signed Telemetry Records for Regulators (planned, not built)"]},
 ]
 
 

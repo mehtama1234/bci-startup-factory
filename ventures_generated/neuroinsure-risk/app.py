@@ -13,7 +13,7 @@ app = SaaSApp(
     slug="neuroinsure-risk",
     name="NeuroInsurance & Parametric Liability Desk",
     version="1.0.0",
-    charter_note="NeuroInsurance Risk Desk runs deterministic in-silico implant reliability and parametric loss-ratio modeling; licensed actuarial sign-off and policy binding remain required.",
+    charter_note="Prototype. NeuroInsure Risk Desk only counts failed rows in a test log and compares the pass rate with an example 90% pass mark. It does not model implant reliability or price insurance. A licensed actuary must review any decision.",
     pricing_tiers=[
         {"id": "neuroinsure-risk_pro", "name": "Pro", "price_usd_mo": 999, "seats": 10, "features": ["Unlimited CSV Uploads", "PDF 1.4 & SHA-256 ZIP Dossiers", "Scoped API Keys, MCP & Webhooks"]},
         {"id": "neuroinsure-risk_enterprise", "name": "Enterprise", "price_usd_mo": 3499, "seats": 50, "features": ["PostgreSQL RLS", "21 CFR Part 11 Audit Trail", "Dedicated SLA"]},
