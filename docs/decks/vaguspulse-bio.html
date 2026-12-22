@@ -23,7 +23,7 @@
     html, body {
       margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
       background: var(--page); color: var(--ink);
-      font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+      font-family: var(--font-body); font-size: 16px; line-height: 1.58;
     }
     .pub-top {
       position: sticky; top: 0; z-index: 40;
@@ -68,13 +68,63 @@
     .pub-box h3, .pub-box h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; }
     .pub-box p, .pub-box ul { margin: 0; font-size: 14.5px; }
     .pub-box ul { padding-left: 18px; }
-    @media (max-width: 820px) { .pub-grid-2, .pub-grid-3 { grid-template-columns: 1fr; } }
+    .cover-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); gap: 18px; align-items: start; }
+    .cover-figure {
+      margin: 0; padding: 10px; border-radius: 6px;
+      background: rgba(251, 247, 240, 0.08);
+      border: 1px solid rgba(227, 185, 143, 0.42);
+    }
+    .cover-figure img {
+      width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; display: block;
+      border: 1px solid rgba(227, 185, 143, 0.35);
+    }
+    .cover-figure figcaption {
+      margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--on-espresso-muted);
+    }
+    .chart-frame {
+      margin-top: 14px; padding: 12px 14px; border-radius: 6px;
+      background: #fbf7f0; border: 1px solid #d9cdba; color: #241c17;
+    }
+    .chart-frame-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .chart-frame-title {
+      font-family: var(--font-label); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; color: #241c17;
+    }
+    .chart-frame-sub { font-size: 12px; color: #5a5047; }
+    .chart-frame svg { width: 100%; height: auto; display: block; }
+    .horizon-box {
+      margin-top: 14px; padding: 14px 16px; border-radius: 6px;
+      background: var(--paper); border: 1.5px solid var(--rust);
+      border-left: 5px solid var(--rust);
+    }
+    .horizon-box h4 {
+      margin: 0 0 8px; font-family: var(--font-display); font-size: 17px; color: var(--rust-dark);
+    }
+    .horizon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .horizon-step {
+      padding: 10px 12px; border-radius: 4px; background: var(--sand); border: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .horizon-step strong { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); margin-bottom: 3px; }
+    .deck-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .deck-link-pill {
+      display: inline-block; padding: 5px 10px; border-radius: 4px;
+      border: 1px solid var(--line-strong); background: var(--paper); color: var(--rust-dark);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .deck-link-pill:hover { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    @media (max-width: 820px) {
+      .pub-grid-2, .pub-grid-3, .cover-split, .horizon-grid { grid-template-columns: 1fr; }
+    }
     @media print {
       .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; }
       .pub-box, .wp-chapter, .slide { break-inside: avoid; page-break-inside: avoid; border-color: #3a2e26 !important; }
     }
-    
+
     .deck-shell { max-width: 1080px; margin: 0 auto; padding: 22px 18px 64px; display: flex; flex-direction: column; gap: 20px; }
     .slide {
       background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
@@ -120,7 +170,6 @@
       body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
       .stage-bar { display: none !important; }
     }
-    
   </style>
 </head>
 <body class="stage-mode">
@@ -130,24 +179,302 @@
       <a href="../BCI_ATLAS_WHITEPAPER.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');" aria-hidden="true"></span> White Paper</a>
       <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> 7-Layer Atlas</a>
       <a href="../BCI_KNOWLEDGE_GRAPH.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/flow.svg');mask-image:url('../sd-kit/icons/flow.svg');" aria-hidden="true"></span> Knowledge Graph</a>
+      <a href="../memos/vaguspulse-bio.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/citation.svg');mask-image:url('../sd-kit/icons/citation.svg');" aria-hidden="true"></span> Full Memo</a>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="pub-btn" id="deckModeBtn">Scroll view</button>
       <button type="button" class="pub-btn" id="deckGridBtn"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/layers.svg');mask-image:url('../sd-kit/icons/layers.svg');" aria-hidden="true"></span> Grid (G)</button>
       <button type="button" class="pub-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print PDF</button>
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
+
   <main class="deck-shell">
-    <div class="pub-notice no-print" id="deckIntroBanner"><strong>VagusPulse Bio — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for VagusPulse Bio (ECAP-Guided Bioelectronic Vagus Nerve Stimulator), synced directly from atlas_data/*.json. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
-    <section class="slide slide--cover" id="slide-1"><div><p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · ECAP-GUIDED BIOELECTRONIC VAGUS NERVE STIMULATOR</p><h2 class="slide-h">VagusPulse Bio — Plain-English Executive Brief</h2><p style="font-size:18px;">Biologic drugs for rheumatoid arthritis and Crohn&#x27;s disease cost over $60k/year, suppress the immune system, and stop working for many patients.</p><div class="pub-box" style="margin-top:14px;"><h4>Current Stage &amp; Boundary</h4><p>In-silico epineural cuff perfusion modeling (1.29x ratio), cardiac bradycardia watchdog (&gt;=45 bpm), and &lt;=6.5% off-target C-fiber checks.</p></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 1/8</span></div></section><section class="slide" id="slide-2"><div><p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD &amp; OUR EDGE</p><h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2><div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>Over-stimulating the vagus nerve causes hoarseness or dangerous heart-rate drops, so pulses must stay inside a narrow nerve-fiber activation window.</p></div><div class="pub-box"><h4>Our Unique Advantage</h4><p>Uses closed-loop nerve response (ECAP) dosing and a built-in heart-rate safety watchdog to keep stimulation focused on anti-inflammatory fibers.</p></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 2/8</span></div></section><section class="slide" id="slide-3"><div><p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p><h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2><div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Value</h4><p><strong>Rheumatology, GI &amp; Bioelectronic Medicine Centers</strong> — A one-time implant that avoids lifelong $60k/year immunosuppressant drugs creates compelling long-term savings for health plans and self-insured employers.</p></div><div class="pub-box"><h4>How It Makes Money (Illustrative)</h4><p>Illustrative model: $32k micro-stimulator implant plus $300/month digital dosing and outcomes tracking service.</p><ul style="margin-top:8px;"><li>Specialty rheumatology and inflammatory bowel disease centers</li><li>Self-insured employers and commercial payers seeking biologic drug savings</li><li>ENT and functional neurosurgery implant teams</li></ul></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 3/8</span></div></section><section class="slide" id="slide-4"><div><p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p><h2 class="slide-h">Peers (SetPoint Medical) &amp; Patent Design-Around</h2><div class="pub-grid-2"><div class="pub-box"><h4>Nearest Real-World Peers</h4><p>SetPoint Medical</p></div><div class="pub-box"><h4>Patent Crowdedness &amp; Design-Around</h4><p><strong>Crowdedness:</strong> 78/100 · <strong>Open Space:</strong> 64/100</p><p style="margin-top:6px;">In `patent-landscape-atlas` (`med-closed-loop`), most 2026 filings (including Motif&#x27;s US20260295258A1 and Amber Therapeutics&#x27; WO2026087599A1) stop at software ML adjustment and do NOT claim an independent hardware watchdog or physical power-cutoff interlock.</p></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 4/8</span></div></section><section class="slide" id="slide-5"><div><p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p><h2 class="slide-h">Verified Literature Signals &amp; Benchmark NCT Studies</h2><div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4><p><strong>4</strong> linked tailwinds (<strong>1</strong> clinic-ready) · <strong>0</strong> threats.</p></div><div class="pub-box"><h4>Benchmark ClinicalTrials.gov Studies</h4><ul><li><strong>NCT04539964</strong> (Pivotal RCT (FDA permanent-implant approval Approved)): SetPoint Medical RESET-RA Pivotal — 242 enrolled across US sites (double-blind sham-controlled)</li></ul></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 5/8</span></div></section><section class="slide" id="slide-6"><div><p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p><h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital ROI</h2><div class="pub-grid-2"><div class="pub-box"><h4>FDA Path &amp; Precedent</h4><p><strong>government human safety trial -&gt; Premarket Approval (full multi-year permanent-implant approval)</strong></p><p style="margin-top:6px;">SetPoint Medical permanent-implant approval P240039 (Approved July 30, 2025, RESET-RA NCT04539964)</p></div><div class="pub-box"><h4>Billing Codes &amp; Hospital ROI</h4><p><span class=pub-badge>existing hospital billing code 64568</span><span class=pub-badge>CMS extra Medicare outpatient payment / OPPS Device-Intensive C-APC</span></p><p style="margin-top:6px;">One 45-minute outpatient implant replaces $60k+/year lifetime biologic autoimmune drugs, creating immediate payer savings within 12 months.</p><p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Running a 200+ patient double-blind sham-controlled pivotal trial to win rheumatology guideline adoption.</p></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 6/8</span></div></section><section class="slide" id="slide-7"><div><p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p><h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2><div class="pub-grid-2"><div class="pub-box"><h4>Shared Supply-Chain Nodes</h4><ul><li><strong>Watertight Titanium / Ceramic High-Density Feedthroughs</strong> — 26 weeks lead time (risk 92/100)</li><li><strong>Low-Noise Implantable low-power silicon ASIC Foundry Shuttle (180nm / 65nm)</strong> — 24 weeks lead time (risk 78/100)</li></ul></div><div class="pub-box"><h4>Target US Academic Trial Centers</h4><p>Northwestern Medicine &amp; WVU Rockefeller Neuroscience Institute (Chicago, IL / Morgantown, WV)</p></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 7/8</span></div></section><section class="slide" id="slide-8"><div><p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN &amp; STRATEGIC EXITS</p><h2 class="slide-h">Illustrative Budget, Timeline &amp; Likely Acquirers</h2><div class="pub-grid-2"><div class="pub-box"><h4>Illustrative Capital Plan</h4><p><strong>Seed-to-1st-Revenue:</strong> ~$55.0M · <strong>Est. Months:</strong> 60 mo · <strong>Clinical Risk:</strong> 76/100</p><p style="margin-top:6px;">SetPoint Medical permanent-implant approval P240039 proved a 242-patient RCT unlocks a massive biologic-drug-replacement autoimmune market.</p></div><div class="pub-box"><h4>Likely Strategic Acquirers</h4><p>boston-scientific, livanova</p><p style="margin-top:8px;"><a href="../memos/vaguspulse-bio.html" style="color:var(--rust-dark);font-weight:700;">Open Full 7-Layer Diligence Memo &rarr;</a></p></div></div></div><div class="slide-foot"><span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 8/8</span></div></section>
+    <div class="pub-notice no-print" id="deckIntroBanner">
+      <strong>VagusPulse Bio — 8-Slide Plain-English Deal Deck</strong> — Plain-English brief for VagusPulse Bio (Nerve-Response Vagus Nerve Stimulator), synced from verified Atlas records. Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, <strong>F</strong> for fullscreen, or <strong>Print PDF</strong>.
+    </div>
+
+    <section class="slide slide--cover" id="slide-1">
+      <div>
+        <p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · NERVE-RESPONSE VAGUS NERVE STIMULATOR</p>
+        <h2 class="slide-h">VagusPulse Bio — Plain-English Executive Brief</h2>
+        <div class="cover-split">
+          <div>
+            <p style="font-size:17.5px;margin-top:4px;">
+              Biologic drugs for rheumatoid arthritis and Crohn's disease cost over $60,000 a year, quiet down the whole immune system, and stop working for many patients.
+            </p>
+            <div class="pub-box" style="margin-top:14px;">
+              <h4>Current Stage &amp; Honest Boundary</h4>
+              <p>
+                <strong>In-silico NeuroForge studio model only</strong> — not FDA-cleared, no human clinical trials, and no audited revenue. Modeled engineering gates check nerve-cuff blood flow safety (1.29x margin), automatic heart-rate shutoff (&ge;45 beats/min), and &le;6.5% off-target pain-fiber activation.
+              </p>
+            </div>
+          </div>
+          <figure class="cover-figure">
+            <img src="../sd-kit/illustrations/course_06_titanium_mri_seal.jpg" alt="Watertight titanium implant housing and ceramic wire seals built for safe medical scans" />
+            <figcaption>
+              <strong>Sealed Titanium &amp; Ceramic Housing:</strong> Cutaway concept of a watertight neck-implant case and sealed wire exits designed to protect electronics from body fluid and stay safe during hospital MRI scans.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 1/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-2">
+      <div>
+        <p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD &amp; OUR POSITION</p>
+        <h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Why It Is Actually Hard</h4>
+            <p>Sending too much electricity to the neck's vagus nerve causes hoarse voice or unsafe drops in heart rate, so every pulse must stay inside a narrow nerve-fiber window.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Our Planned Advantage</h4>
+            <p>Reads the nerve's own electrical echo after each pulse (ECAP dosing) and pairs it with a hardwired heart-rate cutoff switch to keep pulses on anti-inflammatory fibers.</p>
+          </div>
+        </div>
+        <div class="chart-frame">
+          <div class="chart-frame-head">
+            <span class="chart-frame-title">2x2 Position &amp; Readiness Map — Surgical Depth vs. Signal Clarity</span>
+            <span class="chart-frame-sub">Studio Coordinates: VagusPulse Bio (50 Depth, 42 Clarity) · SetPoint Medical Peer (48 Depth, 38 Clarity)</span>
+          </div>
+          <svg viewBox="0 0 640 175" role="img" aria-label="2x2 Position and Readiness Chart showing Surgical Depth versus Signal Clarity for VagusPulse Bio at 50 depth and 42 clarity">
+            <rect x="0" y="0" width="640" height="175" rx="6" fill="#fbf7f0" stroke="#d9cdba" stroke-width="1" />
+            <!-- Quadrant backgrounds -->
+            <rect x="78" y="18" width="236" height="62" fill="#f3ede2" />
+            <rect x="314" y="18" width="246" height="62" fill="#ece4d5" />
+            <rect x="78" y="80" width="236" height="62" fill="#f5e6d3" fill-opacity="0.7" />
+            <rect x="314" y="80" width="246" height="62" fill="#f3ede2" />
+            <!-- Gridlines & 2x2 center crosshairs -->
+            <line x1="78" y1="80" x2="560" y2="80" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="314" y1="18" x2="314" y2="142" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
+            <!-- Axes -->
+            <line x1="78" y1="18" x2="78" y2="142" stroke="#241c17" stroke-width="1.6" />
+            <line x1="78" y1="142" x2="560" y2="142" stroke="#241c17" stroke-width="1.6" />
+            <!-- Quadrant corner notes -->
+            <text x="86" y="31" font-size="9.5" fill="#5a5047" font-family="sans-serif">Low surgery · High detail</text>
+            <text x="444" y="31" font-size="9.5" fill="#5a5047" font-family="sans-serif">Brain surgery · Single-cell</text>
+            <text x="86" y="135" font-size="9.5" fill="#6e3214" font-family="sans-serif" font-weight="600">Neck / peripheral window (no skull opening)</text>
+            <text x="442" y="135" font-size="9.5" fill="#5a5047" font-family="sans-serif">Deep brain · Moderate band</text>
+            <!-- Axis labels -->
+            <text x="319" y="164" text-anchor="middle" font-size="10.5" fill="#241c17" font-family="sans-serif" font-weight="700">Surgical Depth (0 = External Skin  ·  50 = Neck Nerve Cuff  ·  100 = Open Brain)</text>
+            <text x="20" y="80" text-anchor="middle" font-size="10.5" fill="#241c17" font-family="sans-serif" font-weight="700" transform="rotate(-90 20 80)">Signal Clarity (0–100)</text>
+            <!-- Scale ticks -->
+            <text x="74" y="145" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">0</text>
+            <text x="74" y="83" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">50</text>
+            <text x="74" y="23" text-anchor="end" font-size="9" fill="#5a5047" font-family="monospace">100</text>
+            <text x="78" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">0</text>
+            <text x="319" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">50</text>
+            <text x="560" y="153" text-anchor="middle" font-size="9" fill="#5a5047" font-family="monospace">100</text>
+            <!-- Context reference points (x = 78 + depth*4.82, y = 142 - clarity*1.24) -->
+            <!-- OptiNeuro ICU (8, 54) -> x=116.6, y=75.0 -->
+            <circle cx="117" cy="75" r="4" fill="#e3b98f" stroke="#241c17" stroke-width="1.2" />
+            <text x="125" y="73" font-size="9.5" fill="#5a5047" font-family="sans-serif">External cap (8, 54)</text>
+            <!-- SpikeLink OS (90, 95) -> x=511.8, y=24.2 -->
+            <circle cx="512" cy="24" r="4" fill="#e3b98f" stroke="#241c17" stroke-width="1.2" />
+            <text x="415" y="27" font-size="9.5" fill="#5a5047" font-family="sans-serif">Brain implant (90, 95)</text>
+            <!-- Peer: SetPoint Medical (48, 38) -> x=309.4, y=94.9 -->
+            <rect x="304" y="90" width="9" height="9" transform="rotate(45 308.5 94.5)" fill="#241c17" stroke="#fbf7f0" stroke-width="1.2" />
+            <text x="297" y="109" text-anchor="end" font-size="10" fill="#241c17" font-family="sans-serif" font-weight="600">SetPoint Medical (48, 38 · Approved Peer)</text>
+            <!-- Focal: VagusPulse Bio (50, 42) -> x=319.0, y=89.9 -->
+            <circle cx="319" cy="90" r="11" fill="#9a4a22" fill-opacity="0.18" stroke="#9a4a22" stroke-width="1.2" />
+            <circle cx="319" cy="90" r="6" fill="#9a4a22" stroke="#fbf7f0" stroke-width="1.6" />
+            <text x="334" y="88" font-size="11" fill="#9a4a22" font-family="sans-serif" font-weight="700">VagusPulse Bio (50, 42)</text>
+            <text x="334" y="101" font-size="9.5" fill="#241c17" font-family="sans-serif">Neck cuff + nerve-echo dosing</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 2/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-3">
+      <div>
+        <p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p>
+        <h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Target Buyer &amp; Value</h4>
+            <p><strong>Rheumatology, Gut-Inflammation &amp; Bioelectronic Centers</strong> — One outpatient implant that replaces lifelong $60,000+/year immune-suppressing drugs creates clear multi-year savings for health plans and self-insured employers.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Illustrative Revenue Model</h4>
+            <p><strong>Planning estimate only (not audited sales):</strong> $32,000 micro-stimulator implant kit plus $300/month digital dosing and patient tracking service.</p>
+            <ul style="margin-top:8px;">
+              <li>Specialty rheumatology and Crohn's / colitis hospital clinics</li>
+              <li>Self-insured employers and health plans seeking biologic drug savings</li>
+              <li>Ear-nose-throat (ENT) and functional neurosurgery implant teams</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 3/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-4">
+      <div>
+        <p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p>
+        <h2 class="slide-h">Real-World Peer (SetPoint Medical) &amp; Patent Design-Around</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Nearest Real-World Peer</h4>
+            <p><strong>SetPoint Medical</strong> — Won FDA permanent-implant approval (PMA P240039) on July 30, 2025 for adults with rheumatoid arthritis using preset daily vagus nerve pulses without closed-loop nerve-echo dosing.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Patent Crowdedness &amp; Design-Around</h4>
+            <p><strong>Crowdedness:</strong> 78/100 · <strong>Open Design-Around Room:</strong> 64/100</p>
+            <ul style="margin-top:6px;">
+              <li>Many 2026 closed-loop filings (Motif US20260295258A1, Amber WO2026087599A1) stop at software adjustment and do not claim an independent hardware heart-rate power-cutoff switch.</li>
+              <li>Using copper/gold induction coils, laser-welded titanium cans, and brazed ceramic wire seals avoids magnetoelectric-film and welded-plastic-slit patents.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 4/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-5">
+      <div>
+        <p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p>
+        <h2 class="slide-h">Verified Research Signals &amp; Benchmark Clinical Study</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Published Science Support vs. Threats</h4>
+            <p><strong>4</strong> supporting research items (<strong>1</strong> clinic-ready, <strong>3</strong> lab-stage) · <strong>0</strong> contradicting threats.</p>
+            <ul style="margin-top:8px;">
+              <li>2026 NANS clinical tracks on nerve-response biomarkers and closed-loop control (clinic-ready)</li>
+              <li>2022–2025 studies on leadless peripheral cuffs and autonomic nerve feedback (lab-stage)</li>
+            </ul>
+          </div>
+          <div class="pub-box">
+            <h4>Benchmark ClinicalTrials.gov Study</h4>
+            <ul>
+              <li><strong>NCT04539964</strong> — SetPoint Medical RESET-RA Pivotal Trial: 242 adults enrolled across US sites in a double-blind sham-controlled study (active vs. inactive control implant) that met its primary goal and led to FDA approval.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 5/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-6">
+      <div>
+        <p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p>
+        <h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital Payback</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>FDA Path &amp; Real-World Precedent</h4>
+            <p><strong>Class III Implant Path: FDA human safety trial permission (IDE) &rarr; full permanent-implant approval (PMA)</strong></p>
+            <p style="margin-top:6px;">Direct precedent: SetPoint Medical PMA P240039, approved July 30, 2025 from the 242-patient RESET-RA trial (NCT04539964).</p>
+          </div>
+          <div class="pub-box">
+            <h4>Billing Codes &amp; Payer Math</h4>
+            <p><span class="pub-badge">CPT 64568 (nerve implant code)</span><span class="pub-badge">CMS OPPS Device-Intensive / TPT</span></p>
+            <p style="margin-top:6px;">One 45-minute outpatient neck procedure replaces $60,000+/year lifelong biologic drugs, creating modeled payer savings within 12 months.</p>
+            <p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Hurdle:</strong> Running a 200+ patient sham-controlled study to win rheumatology society treatment guidelines.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 6/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-7">
+      <div>
+        <p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p>
+        <h2 class="slide-h">Factory Lead Times &amp; Target US Hospital Centers</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Critical Manufacturing Bottlenecks</h4>
+            <ul>
+              <li><strong>Watertight Titanium &amp; Ceramic Wire Seals (Feedthroughs)</strong> — 26 weeks lead time (bottleneck risk 92/100)</li>
+              <li><strong>Low-Noise Implantable Silicon Microchip (180nm / 65nm medical foundry)</strong> — 24 weeks lead time (bottleneck risk 78/100)</li>
+            </ul>
+          </div>
+          <div class="pub-box">
+            <h4>Target US Academic Trial Centers</h4>
+            <p><strong>Northwestern Medicine</strong> (Chicago, IL) &amp; <strong>WVU Rockefeller Neuroscience Institute</strong> (Morgantown, WV)</p>
+            <p style="margin-top:8px;font-size:13.5px;color:var(--muted);">Both academic centers pair functional neck/ENT surgery teams with specialty autoimmune clinics.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 7/8</span>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-8">
+      <div>
+        <p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN, 2026–2031 HORIZON &amp; EXITS</p>
+        <h2 class="slide-h">Illustrative Budget, 3–5 Year Horizon &amp; Likely Acquirers</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Illustrative Capital Plan</h4>
+            <p><strong>Seed-to-1st-Revenue:</strong> ~$55.0M · <strong>Est. Time:</strong> 60 months · <strong>Clinical Risk:</strong> 76/100 · <strong>Illustrative 5-Yr ARR Target:</strong> $120M</p>
+            <p style="margin-top:6px;">SetPoint Medical's PMA P240039 approval showed that a 242-patient randomized trial opens a large autoimmune alternative to biologic drugs.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Likely Strategic Acquirers &amp; Full Dossier</h4>
+            <p><strong>Boston Scientific</strong>, <strong>LivaNova</strong></p>
+            <div class="deck-links">
+              <a class="deck-link-pill" href="../memos/vaguspulse-bio.html">6-Layer Memo &rarr;</a>
+              <a class="deck-link-pill" href="../BCI_HEAD_TO_HEAD.html">Head-to-Head</a>
+              <a class="deck-link-pill" href="../BCI_ASIC_FLOORPLANNER.html">ASIC Floorplanner</a>
+              <a class="deck-link-pill" href="../BCI_REIMBURSEMENT_PAYER.html">Payer ROI Lab</a>
+            </div>
+          </div>
+        </div>
+        <div class="horizon-box">
+          <h4>Next 3–5 Years (2026–2031) Commercial Horizon — VagusPulse Bio</h4>
+          <div class="horizon-grid">
+            <div class="horizon-step">
+              <strong>2026–2027 · Bench &amp; FDA IDE</strong>
+              Lock 26-week titanium-ceramic wire seals and custom chip; finish animal nerve-safety tests and submit FDA human safety study request (IDE).
+            </div>
+            <div class="horizon-step">
+              <strong>2028–2029 · 200+ Patient Trial</strong>
+              Enroll rheumatology and Crohn's patients at Northwestern and WVU to prove ECAP nerve dosing and heart-rate safety against sham control.
+            </div>
+            <div class="horizon-step">
+              <strong>2030–2031 · PMA &amp; Payer Rollout</strong>
+              Seek full Class III permanent approval (PMA), activate CPT 64568 / CMS outpatient billing, and deploy $32k implants + $300/mo dosing service.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>VagusPulse Bio — 8-Slide Plain-English Deal Deck (In-Silico &amp; Illustrative Planning Model)</span>
+        <span>Plain-English First Principles · Provenance Tagged · 8/8</span>
+      </div>
+    </section>
   </main>
+
   <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
     <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
     <span id="slideCounter">Slide 1 / 8</span>
     <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:12.5%"></div></div>
     <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
   </footer>
+
   <script>
   (function () {
     var btn = document.getElementById("pubThemeBtn");
@@ -165,7 +492,7 @@
     }
     sync();
   })();
-</script>
+  </script>
   <script>
     (function () {
       var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));

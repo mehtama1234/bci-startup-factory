@@ -21,16 +21,34 @@
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
     .memo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label); }
     .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; }
+    .memo-top a:hover { text-decoration: underline; }
     .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; }
+    .memo-btn:hover { background: var(--paper); color: var(--ink); }
     .memo-shell { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
     .memo-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
     .memo-h1 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; line-height: 1.15; }
     .memo-h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     .memo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .memo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .memo-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--sand); font-family: var(--font-mono); font-size: 12px; margin-right: 6px; }
     .memo-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
     .memo-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
-    @media (max-width: 720px) { .memo-grid { grid-template-columns: 1fr; } }
+    .memo-fig { margin: 0; background: var(--sand); border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px; }
+    .memo-fig img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; display: block; }
+    .memo-fig figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .memo-svg-wrap { background: #fbf7f0; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 10px; }
+    .memo-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .horizon-step { background: var(--sand); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; font-size: 13.5px; }
+    .horizon-step strong { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--rust-dark); margin-bottom: 4px; }
+    .lab-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .lab-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: var(--sand); border: 1.5px solid var(--line-strong);
+      border-radius: 6px; color: var(--ink); text-decoration: none; font-family: var(--font-label); font-weight: 600; font-size: 14px;
+    }
+    .lab-link:hover { border-color: var(--rust); background: var(--paper); color: var(--rust-dark); }
+    .lab-link span.lab-arrow { font-family: var(--font-mono); color: var(--rust-dark); }
+    @media (max-width: 720px) { .memo-grid, .memo-grid-3, .lab-links { grid-template-columns: 1fr; } }
     @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } .memo-card { break-inside: avoid; border-color: #3a2e26 !important; } }
   </style>
 </head>
@@ -39,6 +57,7 @@
     <div><a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
+      <button type="button" class="memo-btn" id="memoThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="memo-shell">
@@ -46,14 +65,70 @@
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">OUR 15 · NEUROFORGE</span>
         <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Point-of-Care Rapid ICU EEG Headband</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class II (1-to-2-year US safety review Cleared Pathway)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class II (FDA 510(k) Cleared Pathway · 1-to-2-year review)</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">RapidEEG ICU &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--on-espresso-muted);">In-silico 4.2-minute bedside nurse setup simulation with 94% NCSE sensitivity target and &lt;=0.25 false alarms/hour gating.</p>
+      <p style="margin:0;color:var(--on-espresso-muted);">In-silico 4.2-minute bedside nurse setup simulation with 94% silent-seizure sensitivity target and &le;0.25 false alarms/hour gating. (Studio simulation model; not FDA-cleared.)</p>
       <div class="sd-kf-grid" style="margin-bottom:0;">
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">86/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">72/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">4</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Linked Science Tailwinds</div></div>
+      </div>
+    </section>
+
+    <section class="memo-grid">
+      <div class="memo-card" style="border-top:3px solid var(--rust);">
+        <h2 class="memo-h2">Bedside Clinical Setting (2.5D Overview)</h2>
+        <figure class="memo-fig">
+          <img src="../sd-kit/illustrations/course_03_hospital_to_home.jpg" alt="Hospital emergency room and intensive care brain monitoring linked to community care" />
+          <figcaption>Community ERs and ICUs often lack round-the-clock EEG technicians. RapidEEG ICU is modeled as a 5-minute nurse-applied dry headband that feeds remote neurologist review.</figcaption>
+        </figure>
+      </div>
+      <div class="memo-card" style="border-top:3px solid var(--espresso);">
+        <h2 class="memo-h2">5-Dimension Diligence Profile (Verified Studio Metrics)</h2>
+        <div class="memo-svg-wrap">
+          <svg viewBox="0 0 640 155" role="img" aria-label="5-Dimension Diligence Bar Chart for RapidEEG ICU">
+            <rect x="0" y="0" width="640" height="155" rx="6" fill="#fbf7f0" stroke="#8f7d69" stroke-width="1" />
+            <text x="14" y="18" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#241c17" letter-spacing="0.4">5-DIMENSION DILIGENCE PROFILE (DERIVED FROM STUDIO MODEL METRICS, 0–100)</text>
+
+            <!-- Row 1: Non-Invasive Safety (100 - 6 invasiveness = 94) -->
+            <text x="14" y="42" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">Non-Invasive Safety (No Surgery)</text>
+            <rect x="215" y="31" width="295" height="13" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="215" y="31" width="277.3" height="13" rx="3" fill="#9a4a22" />
+            <text x="518" y="42" font-family="monospace" font-size="10.5" font-weight="700" fill="#9a4a22">94/100 (inv. 6)</text>
+
+            <!-- Row 2: Clinical Feasibility (100 - 22 risk = 78) -->
+            <text x="14" y="64" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">Clinical Feasibility (Low Trial Risk)</text>
+            <rect x="215" y="53" width="295" height="13" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="215" y="53" width="230.1" height="13" rx="3" fill="#241c17" />
+            <text x="518" y="64" font-family="monospace" font-size="10.5" font-weight="700" fill="#241c17">78/100 (risk 22)</text>
+
+            <!-- Row 3: Patent White Space (72) -->
+            <text x="14" y="86" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">Patent Design-Around Room</text>
+            <rect x="215" y="75" width="295" height="13" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="215" y="75" width="212.4" height="13" rx="3" fill="#9a4a22" />
+            <text x="518" y="86" font-family="monospace" font-size="10.5" font-weight="700" fill="#9a4a22">72/100 (open)</text>
+
+            <!-- Row 4: Supply-Chain Readiness (100 - 42 supply risk = 58) -->
+            <text x="14" y="108" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">Supply-Chain Readiness</text>
+            <rect x="215" y="97" width="295" height="13" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="215" y="97" width="171.1" height="13" rx="3" fill="#3a2e26" />
+            <text x="518" y="108" font-family="monospace" font-size="10.5" font-weight="700" fill="#3a2e26">58/100 (10-wk cap)</text>
+
+            <!-- Row 5: Signal Triage Bandwidth (48) -->
+            <text x="14" y="130" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">Signal Clarity / Triage Bandwidth</text>
+            <rect x="215" y="119" width="295" height="13" rx="3" fill="#ece4d5" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="215" y="119" width="141.6" height="13" rx="3" fill="#e3b98f" stroke="#9a4a22" stroke-width="1" />
+            <text x="518" y="130" font-family="monospace" font-size="10.5" font-weight="700" fill="#241c17">48/100 (triage)</text>
+
+            <!-- Axis baseline -->
+            <line x1="215" y1="140" x2="510" y2="140" stroke="#3a2e26" stroke-width="1" />
+            <text x="215" y="150" font-family="monospace" font-size="9.5" fill="#5a5047">0</text>
+            <text x="362" y="150" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#5a5047">50</text>
+            <text x="510" y="150" text-anchor="end" font-family="monospace" font-size="9.5" fill="#5a5047">100</text>
+          </svg>
+        </div>
+        <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">Coordinates: Invasiveness 6/100, Signal Bandwidth 48/100, Clinical Risk 22/100, Patent White Space 72/100, Supply Risk 42/100.</p>
       </div>
     </section>
 
@@ -62,8 +137,8 @@
       <div class="memo-grid">
         <div><strong>Problem Solved:</strong><p>Many comatose ICU patients suffer silent non-convulsive seizures, yet most community hospitals lack round-the-clock EEG technicians to run a test.</p></div>
         <div><strong>Why It Is Hard:</strong><p>ICUs are electrically noisy and patients move; a headband must be applied by a nurse in five minutes without gel mess while keeping false seizure alarms low.</p></div>
-        <div><strong>Unique Value:</strong><p>Targets the fastest 1-to-2-year US safety review regulatory path in our portfolio with a 5-minute dry headband, deterministic seizure triage, and remote neurologist review.</p></div>
-        <div><strong>Target Buyer &amp; Impact:</strong><p>Emergency Departments, Community Hospitals &amp; ICUs &mdash; Gives community ERs and ICUs immediate return on investment by avoiding unnecessary $25k+ patient helicopter transfers and billing under existing EEG existing hospital billing code codes.</p></div>
+        <div><strong>Unique Value:</strong><p>Targets the fastest Class II FDA 510(k) regulatory path (1-to-2-year US safety review) in our portfolio with a 5-minute dry headband, rule-based seizure triage, and remote neurologist review.</p></div>
+        <div><strong>Target Buyer &amp; Impact:</strong><p>Emergency Departments, Community Hospitals &amp; ICUs &mdash; Gives community ERs and ICUs immediate financial payback by avoiding unnecessary $25k+ patient helicopter transfers and billing under existing EEG hospital billing codes.</p></div>
         <div><strong>Monetization:</strong><p>Illustrative model: $12k bedside hub plus $145 single-patient disposable headband per ER or ICU scan.</p></div>
         <div><strong>Distribution:</strong><ul><li>Community hospital ERs and ICUs without overnight EEG technicians</li><li>Tele-neurology physician coverage groups</li><li>Acute-care hospital group purchasing organizations (GPOs)</li></ul></div>
       </div>
@@ -73,7 +148,10 @@
       <div class="memo-card">
         <h2 class="memo-h2">2. Patent Exposure &amp; Design-Around</h2>
         <p><strong>Crowdedness:</strong> 86/100 &middot; <strong>White Space:</strong> 72/100</p>
-        <ul><li>Low-power low-power silicon neural front-end topologies have rich circuit design-around space: chopper-stabilized vs. capacitively coupled amplifiers, or time-domain / delta-encoded ADCs instead of conventional SAR multiplexers.</li><li>Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</li></ul>
+        <ul>
+          <li>Low-power silicon neural front-end circuits retain clear design-around room: chopper-stabilized vs. capacitively coupled amplifiers, or time-domain and delta-encoded converters instead of standard multiplexed architectures.</li>
+          <li>Non-invasive dry-electrode contact geometry and bedside motion-artifact filtering sit outside surgical implant claims while addressing acute ICU electrical noise.</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">3. Science Tailwinds vs. Threats</h2>
@@ -84,27 +162,73 @@
 
     <section class="memo-grid">
       <div class="memo-card">
-        <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
-        <ul><li><a href="https://clinicaltrials.gov/study/NCT03534258" target="_blank" rel="noopener noreferrer"><strong>NCT03534258</strong></a> &middot; Ceribell Rapid Response EEG DECIDE (Clinical Utility Trial (1-to-2-year US safety review Commercial) &middot; Multi-center ICU prospective study)</li></ul>
+        <h2 class="memo-h2">4. Benchmark Clinical Trials &amp; Anchor Site</h2>
+        <ul>
+          <li><a href="https://clinicaltrials.gov/study/NCT03534258" target="_blank" rel="noopener noreferrer"><strong>NCT03534258</strong></a> &middot; Ceribell Rapid Response EEG DECIDE (Clinical Utility Trial · 510(k) Commercial Precedent &middot; Multi-center ICU prospective study)</li>
+          <li><strong>Anchor US Academic Site:</strong> Massachusetts General Hospital (MGH) (Boston, MA)</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
-        <p><strong>Precedent:</strong> Ceribell K241589 / K251936 / K261101 (Class II 1-to-2-year US safety review Rapid EEG)</p>
-        <p><span class="memo-badge">existing hospital brain-monitoring billing code</span> <span class="memo-badge">extra Medicare new-technology hospital payment (up to $2,171/case)</span></p>
-        <p>Avoids $25k+ emergency helicopter transfers and cuts unnecessary ICU days by catching silent seizures in 5 minutes.</p>
+        <p><strong>Precedent:</strong> Ceribell K241589 / K251936 / K261101 (Class II FDA 510(k) Rapid EEG · 1-to-2-year US safety review)</p>
+        <p><span class="memo-badge">Existing EEG hospital billing codes</span> <span class="memo-badge">Extra Medicare new-technology hospital payment (up to $2,171/case)</span></p>
+        <p>Avoids $25k+ emergency helicopter transfers and cuts unnecessary ICU days by catching silent seizures in 5 minutes. Main commercial bottleneck: securing hospital purchasing committee (Value Analysis Committee) sign-off on disposable headband pricing.</p>
       </div>
     </section>
 
     <section class="memo-card">
-      <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
-      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $8.0M &middot; <strong>Clinical Risk:</strong> 22/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $58M</p>
-      <p>Follows the Ceribell (NASDAQ: CBLL) 1-to-2-year US safety review + extra Medicare hospital payment blueprint: recurring ICU headband disposables drive rapid hospital revenue.</p>
+      <h2 class="memo-h2">6. Capital Efficiency, Supply Chain &amp; Strategic Acquirers</h2>
+      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $8.0M (~14 months) &middot; <strong>Clinical Risk:</strong> 22/100 &middot; <strong>Est. 5-Yr Annual Recurring Revenue Target:</strong> $58M</p>
+      <p><strong>Supply Chain Node:</strong> Hospital-Grade Disposable EEG / Optical Sensor Caps (ISO 13485) — 10 weeks lead time (risk 42/100).</p>
+      <p style="margin-bottom:0;"><strong>Likely Strategic Acquirers:</strong> Integra / Natus, Stryker. Follows the Ceribell (NASDAQ: CBLL) 510(k) plus extra Medicare hospital payment blueprint where recurring ICU headband disposables drive hospital revenue.</p>
+    </section>
+
+    <section class="memo-card" style="border-top:4px solid var(--rust);">
+      <h2 class="memo-h2">7. Next 3–5 Years (2026–2031) Outlook &amp; Interactive Lab Links</h2>
+      <div class="memo-grid-3">
+        <div class="horizon-step">
+          <strong>2026–2027 · Bench &amp; FDA 510(k) Filing</strong>
+          Qualify ISO 13485 disposable headbands (10-week supply lead), verify 94% sensitivity and &le;0.25 false alarms/hr in ICU noise tests, and pursue Class II 510(k) clearance referencing Ceribell predicates (~14-month target).
+        </div>
+        <div class="horizon-step">
+          <strong>2027–2028 · Community ER &amp; ICU Rollout</strong>
+          Complete MGH clinical utility checks and deploy the $12k hub + $145 single-use headband to community hospital ERs/ICUs without overnight EEG techs, passing hospital purchasing committees via $25k+ transfer avoidance.
+        </div>
+        <div class="horizon-step">
+          <strong>2029–2031 · GPO Scale &amp; Exit Window</strong>
+          Scale through acute-care GPOs and tele-neurology groups under standard EEG hospital billing codes toward the illustrative $58M 5-year recurring revenue target and potential acute-care acquirers (Integra / Natus, Stryker).
+        </div>
+      </div>
+      <div class="lab-links">
+        <a class="lab-link" href="../decks/rapideeg-icu.html"><span>8-Slide Plain-English Deal Deck (RapidEEG ICU)</span><span class="lab-arrow">&rarr;</span></a>
+        <a class="lab-link" href="../BCI_HEAD_TO_HEAD.html"><span>Head-to-Head Modality &amp; Peer Comparison</span><span class="lab-arrow">&rarr;</span></a>
+        <a class="lab-link" href="../BCI_ASIC_FLOORPLANNER.html"><span>Neural Chip &amp; Front-End Floorplanner</span><span class="lab-arrow">&rarr;</span></a>
+        <a class="lab-link" href="../BCI_REIMBURSEMENT_PAYER.html"><span>Hospital Billing &amp; Payer Reimbursement Lab</span><span class="lab-arrow">&rarr;</span></a>
+      </div>
     </section>
 
     <div class="memo-notice">
-      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial go-to-market plans (illustrative_commercial_model), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (verified_local_repo) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (verified_primary_public).
+      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (<code>in_silico_engineering_model</code>) and illustrative commercial go-to-market plans (<code>illustrative_commercial_model</code>), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (<code>verified_local_repo</code>) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (<code>verified_primary_public</code>).
     </div>
   </main>
+  <script>
+  (function () {
+    var btn = document.getElementById("memoThemeBtn");
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
+    }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sd_theme", next); } catch (_) {}
+        sync();
+      });
+    }
+    sync();
+  })();
+  </script>
   <script src="../sd-kit/sense-cmdk.js"></script>
   <script src="../sd-kit/sense-cloud.js" defer></script>
 </body>

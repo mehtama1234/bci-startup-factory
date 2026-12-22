@@ -18,35 +18,77 @@
   </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+    html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: clip; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
     .memo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label); }
-    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; }
+    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; margin-right: 14px; }
+    .memo-top a:hover { text-decoration: underline; }
     .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; }
+    .memo-btn:hover { background: var(--paper); color: var(--ink); }
     .memo-shell { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
     .memo-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
     .memo-h1 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; line-height: 1.15; }
-    .memo-h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    .memo-h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     .memo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .memo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .memo-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--sand); font-family: var(--font-mono); font-size: 12px; margin-right: 6px; }
     .memo-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
     .memo-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
-    @media (max-width: 720px) { .memo-grid { grid-template-columns: 1fr; } }
+    .memo-illus-wrap {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: center;
+      background: #fbf7f0; color: #241c17; border: 1.5px solid #8f7d69;
+      border-radius: 6px; padding: 14px;
+    }
+    .memo-illus-wrap img {
+      width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; display: block;
+      border: 1px solid #d9cdba;
+    }
+    .memo-illus-copy h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 18px; color: #241c17; }
+    .memo-illus-copy p { margin: 0 0 8px; font-size: 14px; line-height: 1.48; color: #3a2e26; }
+    .memo-svg-surface {
+      background: #fbf7f0; color: #241c17; border: 1.5px solid #8f7d69;
+      border-radius: 6px; padding: 12px 14px;
+    }
+    .memo-svg-surface svg { width: 100%; height: auto; display: block; }
+    .memo-horizon-step {
+      background: var(--sand); border: 1px solid var(--line); border-top: 3px solid var(--rust);
+      border-radius: var(--radius-inner); padding: 12px 14px;
+    }
+    .memo-horizon-step strong {
+      display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--rust-dark); margin-bottom: 4px;
+    }
+    .memo-horizon-step p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+    .lab-links-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .lab-link-card {
+      display: flex; flex-direction: column; gap: 3px; padding: 11px 13px;
+      background: var(--sand); border: 1px solid var(--line-strong); border-radius: var(--radius-inner);
+      text-decoration: none; color: var(--ink); transition: border-color 140ms ease, background 140ms ease;
+    }
+    .lab-link-card:hover { border-color: var(--rust); background: var(--hover-fill); }
+    .lab-link-card strong { font-family: var(--font-label); font-size: 14px; color: var(--rust-dark); }
+    .lab-link-card span { font-size: 13px; color: var(--muted); }
+    @media (max-width: 720px) { .memo-grid, .memo-grid-3, .memo-illus-wrap, .lab-links-grid { grid-template-columns: 1fr; } }
     @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } .memo-card { break-inside: avoid; border-color: #3a2e26 !important; } }
   </style>
 </head>
 <body>
   <header class="memo-top sd-espresso-bar no-print">
-    <div><a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
+    <div>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a>
+      <a href="../decks/cortexfilm-studio.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> 8-Slide Deal Deck</a>
+    </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
+      <button type="button" class="memo-btn" id="memoThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="memo-shell">
     <section class="memo-card sd-espresso-band" style="border-top:4px solid var(--rust);">
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">OUR 15 · NEUROFORGE</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Thin-Film Subdural fine brain-surface thin sheet</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class II/III (1-to-2-year US safety review Intraop -&gt; human safety trial Chronic)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Thin-Film Subdural Micro-ECoG Sheet</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class II/III (510(k) Intraop -&gt; IDE Chronic)</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">CortexFilm Studio &mdash; 6-Layer Diligence Memo</h1>
       <p style="margin:0;color:var(--on-espresso-muted);">In-silico 12-micron polyimide bending conformability physics and 400-micron pitch high-gamma Nyquist signal validation.</p>
@@ -57,14 +99,69 @@
       </div>
     </section>
 
+    <section class="memo-illus-wrap" aria-label="CortexFilm Studio anatomical cutaway">
+      <img src="../sd-kit/illustrations/course_01_skull_barrier.jpg" alt="Architectural cutaway showing a thin flexible electrode sheet resting on the outer brain surface beneath the skull." />
+      <div class="memo-illus-copy">
+        <h3>Why Rest on the Surface Instead of Poking Deep?</h3>
+        <p>This cutaway shows how a thin, flexible sheet hugs the outer folded surface of the brain beneath the skull rather than pushing metal needles into brain tissue.</p>
+        <p style="margin-bottom:0;"><strong>Surgical Depth:</strong> 72/100 &middot; <strong>Signal Clarity:</strong> 82/100. That balance preserves sharp speech and motor mapping while avoiding deep tissue scarring.</p>
+      </div>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <h2 class="memo-h2">Diligence Scorecard: 5-Dimension Model Profile</h2>
+      <div class="memo-svg-surface">
+        <svg viewBox="0 0 640 155" role="img" aria-label="Horizontal bar chart across five diligence dimensions for CortexFilm Studio: Signal Clarity 82, Design-Around Room 72, Clinical Safety Headroom 66, Patent Crowdedness Risk 86, and Foundry Bottleneck Risk 86.">
+          <rect x="0" y="0" width="640" height="155" rx="4" fill="#fbf7f0" />
+          <!-- Legend -->
+          <rect x="230" y="6" width="10" height="10" rx="2" fill="#241c17" />
+          <text x="245" y="15" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#241c17">Strength / Headroom (higher = stronger)</text>
+          <rect x="445" y="6" width="10" height="10" rx="2" fill="#e3b98f" stroke="#9a4a22" stroke-width="1.2" />
+          <text x="460" y="15" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#9a4a22">Exposure / Bottleneck Risk (higher = harder)</text>
+
+          <!-- Bar scale: x=230 to x=570 (width 340 for 0..100) -->
+          <!-- Row 1: Signal Clarity 82/100 -> w=278.8 -->
+          <text x="220" y="40" text-anchor="end" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">1. Signal Clarity (0.4 mm Pitch)</text>
+          <rect x="230" y="28" width="340" height="16" rx="3" fill="#ece4d5" />
+          <rect x="230" y="28" width="279" height="16" rx="3" fill="#241c17" />
+          <text x="580" y="40" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#241c17">82/100</text>
+
+          <!-- Row 2: Design-Around White Space 72/100 -> w=244.8 -->
+          <text x="220" y="64" text-anchor="end" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">2. Design-Around White Space</text>
+          <rect x="230" y="52" width="340" height="16" rx="3" fill="#ece4d5" />
+          <rect x="230" y="52" width="245" height="16" rx="3" fill="#9a4a22" />
+          <text x="580" y="64" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#9a4a22">72/100</text>
+
+          <!-- Row 3: Clinical Safety Margin (100 - 34 risk) 66/100 -> w=224.4 -->
+          <text x="220" y="88" text-anchor="end" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">3. Clinical Safety Headroom (100-34)</text>
+          <rect x="230" y="76" width="340" height="16" rx="3" fill="#ece4d5" />
+          <rect x="230" y="76" width="224" height="16" rx="3" fill="#3a2e26" />
+          <text x="580" y="88" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#3a2e26">66/100</text>
+
+          <!-- Row 4: Patent Crowdedness Exposure 86/100 -> w=292.4 -->
+          <text x="220" y="112" text-anchor="end" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">4. Patent Crowdedness (Electrode)</text>
+          <rect x="230" y="100" width="340" height="16" rx="3" fill="#ece4d5" />
+          <rect x="230" y="100" width="292" height="16" rx="3" fill="#e3b98f" stroke="#9a4a22" stroke-width="1.3" />
+          <text x="580" y="112" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#9a4a22">86/100</text>
+
+          <!-- Row 5: Thin-Film Foundry Bottleneck 86/100 -> w=292.4 -->
+          <text x="220" y="136" text-anchor="end" font-family="IBM Plex Sans Condensed, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">5. Thin-Film Foundry Risk (18 wk)</text>
+          <rect x="230" y="124" width="340" height="16" rx="3" fill="#ece4d5" />
+          <rect x="230" y="124" width="292" height="16" rx="3" fill="#e3b98f" stroke="#9a4a22" stroke-width="1.3" stroke-dasharray="5 2" />
+          <text x="580" y="136" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#9a4a22">86/100</text>
+        </svg>
+      </div>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--muted);"><strong>Source breakdown:</strong> Clarity (82/100) from <code>startups.json</code>; White Space (72/100), Electrode Crowdedness (86/100), and Foundry Risk (86/100) from <code>strategy_matrix.json</code>; Clinical Risk (34/100, shown as 66/100 headroom) from <code>capital_ma.json</code>.</p>
+    </section>
+
     <section class="memo-card" style="border-top:3px solid var(--espresso);">
       <h2 class="memo-h2"><span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');color:var(--rust);" aria-hidden="true"></span> 1. Plain-English Business Playbook</h2>
       <div class="memo-grid">
         <div><strong>Problem Solved:</strong><p>Standard thick electrode grids press on the brain surface and miss fine speech and motor borders during epilepsy and tumor operations.</p></div>
-        <div><strong>Why It Is Hard:</strong><p>A 12-micron polymer film must hug curved brain folds without tearing, leaking electrical current, or corroding inside warm saline body fluids.</p></div>
-        <div><strong>Unique Value:</strong><p>Enters clinics first via a faster 1-to-2-year US safety review intraoperative brain-mapping product before expanding the same thin-film hardware into chronic speech BCIs.</p></div>
+        <div><strong>Why It Is Hard:</strong><p>A 12-micron polymer film (0.012 mm thick) must hug curved brain folds without tearing, leaking electrical current, or corroding inside warm saline body fluids.</p></div>
+        <div><strong>Unique Value:</strong><p>Enters clinics first via a faster 1-to-2-year FDA safety review (510(k)) intraoperative brain-mapping product before expanding the same thin-film hardware into chronic speech implants.</p></div>
         <div><strong>Target Buyer &amp; Impact:</strong><p>Level-4 Epilepsy Surgery &amp; Brain Tumor Centers &mdash; Gives epilepsy and brain-tumor teams sharper surgical maps and immediate hospital revenue while funding long-term chronic implant trials.</p></div>
-        <div><strong>Monetization:</strong><p>Illustrative model: $4,500 sterile single-use intraoperative film array plus $25k mapping workstation software license.</p></div>
+        <div><strong>Monetization:</strong><p>Illustrative commercial plan: $4,500 sterile single-use intraoperative film array plus $25k mapping workstation software license.</p></div>
         <div><strong>Distribution:</strong><ul><li>Level-4 NAEC epilepsy surgery centers</li><li>Intraoperative neuromonitoring (IONM) service vendors</li><li>Academic speech-neurosurgery research teams</li></ul></div>
       </div>
     </section>
@@ -73,38 +170,92 @@
       <div class="memo-card">
         <h2 class="memo-h2">2. Patent Exposure &amp; Design-Around</h2>
         <p><strong>Crowdedness:</strong> 86/100 &middot; <strong>White Space:</strong> 72/100</p>
-        <ul><li>Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</li><li>Low-power low-power silicon neural front-end topologies have rich circuit design-around space: chopper-stabilized vs. capacitively coupled amplifiers, or time-domain / delta-encoded ADCs instead of conventional SAR multiplexers.</li><li>Avoid thermally welded PCTFE slits with parallel insulated ribbon wires if using standard laser-welded titanium cans with brazed sapphire or glass-ceramic sealed wire openings.</li></ul>
+        <ul><li>Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</li><li>Low-power silicon neural front-end circuits have rich design-around room: chopper-stabilized vs. capacitively coupled amplifiers, or time-domain / delta-encoded converters instead of standard SAR multiplexers.</li><li>Avoid thermally welded PCTFE slits with parallel insulated ribbon wires if using standard laser-welded titanium cans with brazed sapphire or glass-ceramic sealed wire openings.</li></ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">3. Science Tailwinds vs. Threats</h2>
         <p><strong>7</strong> linked tailwinds (<strong>3</strong> clinic-ready) &middot; <strong>4</strong> threats.</p>
-        <ul><li>Walking naturally after spinal cord injury using a brain–spine interface (2023, lab_only)</li><li>A streaming brain-to-voice neuroprosthesis to restore naturalistic communication (2025, lab_only)</li><li>An exoskeleton controlled by an epidural wireless brain–machine interface in a tetraplegic patient: a proof-of-concept demonstration (2019, clinic_ready)</li><li>Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI (2024, lab_only)</li></ul>
+        <ul><li>Walking naturally after spinal cord injury using a brain&ndash;spine interface (2023, lab_only)</li><li>A streaming brain-to-voice neuroprosthesis to restore naturalistic communication (2025, lab_only)</li><li>An exoskeleton controlled by an epidural wireless brain&ndash;machine interface in a tetraplegic patient: a proof-of-concept demonstration (2019, clinic_ready)</li><li>Nanorobot-based Direct Implantation of Flexible Neural Electrode for BCI (2024, lab_only)</li></ul>
       </div>
     </section>
 
     <section class="memo-grid">
       <div class="memo-card">
         <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
-        <ul><li><a href="https://clinicaltrials.gov/study/NCT06094205" target="_blank" rel="noopener noreferrer"><strong>NCT06094205</strong></a> &middot; BrainGate2 Speech Neuroprosthesis (Academic Speech human safety trial &middot; Targeted severe dysarthria and anarthria cohort)</li><li><a href="https://clinicaltrials.gov/study/NCT06368310" target="_blank" rel="noopener noreferrer"><strong>NCT06368310</strong></a> &middot; Inbrain Graphene Cortical Mapping FIH (Intraoperative FIH Mapping &middot; Intraoperative glioma resection cohort (NHS UK))</li><li><a href="https://clinicaltrials.gov/study/NCT06506279" target="_blank" rel="noopener noreferrer"><strong>NCT06506279</strong></a> &middot; CorTec Brain Interchange Stroke Rehab (NIH-Funded Chronic early human safety study &middot; Post-stroke upper-limb rehabilitation cohort)</li></ul>
+        <ul><li><a href="https://clinicaltrials.gov/study/NCT06094205" target="_blank" rel="noopener noreferrer"><strong>NCT06094205</strong></a> &middot; BrainGate2 Speech Neuroprosthesis (Academic Speech human safety trial &middot; Targeted severe speech-loss cohort)</li><li><a href="https://clinicaltrials.gov/study/NCT06368310" target="_blank" rel="noopener noreferrer"><strong>NCT06368310</strong></a> &middot; Inbrain Graphene Cortical Mapping FIH (Intraoperative Mapping &middot; Intraoperative tumor resection cohort, NHS UK)</li><li><a href="https://clinicaltrials.gov/study/NCT06506279" target="_blank" rel="noopener noreferrer"><strong>NCT06506279</strong></a> &middot; CorTec Brain Interchange Stroke Rehab (NIH-Funded Chronic early human safety study &middot; Post-stroke upper-limb rehabilitation cohort)</li></ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
         <p><strong>Precedent:</strong> Precision Neuroscience Layer 7-T K242618 (&lt;=30-day cortical array, Product Code GYC)</p>
-        <p><span class="memo-badge">existing surgical brain-mapping billing code</span> <span class="memo-badge">existing hospital billing code 95961</span></p>
-        <p>Shortens awake brain tumor mapping time in the operating room and uses existing surgical brain-surface thin sheet billing codes immediately.</p>
+        <p><span class="memo-badge">CPT 95829 (Surgical Brain-Surface Mapping)</span> <span class="memo-badge">CPT 95961 (Cortical Functional Mapping)</span></p>
+        <p>Shortens awake brain-tumor mapping time in the operating room and uses existing surgical brain-surface mapping billing codes immediately.</p>
       </div>
     </section>
 
     <section class="memo-card">
       <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
-      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $12.0M &middot; <strong>Clinical Risk:</strong> 34/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $46M</p>
-      <p>Mirrors Precision Neuroscience K242618: monetize &lt;=30-day surgical mapping disposables first to fund long-term chronic speech BCI.</p>
+      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $12.0M &middot; <strong>Clinical Risk:</strong> 34/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $46M &middot; <strong>Likely Acquirers:</strong> Stryker, Integra LifeSciences / Natus</p>
+      <p>Follows the Precision Neuroscience K242618 sequence: sell &lt;=30-day surgical mapping disposables first to fund long-term chronic speech implant trials.</p>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <h2 class="memo-h2">7. Next 3&ndash;5 Years (2026&ndash;2031) Outlook &amp; Interactive Lab Links</h2>
+      <div class="memo-grid-3">
+        <div class="memo-horizon-step">
+          <strong>2026&ndash;2027 &middot; BENCH &amp; Q-SUB</strong>
+          <p>Finish physical 12-micron conformability validation, warm saline aging, ISO 10993 biocompatibility, and FDA Q-Sub alignment for temporary (&lt;=30-day) surgical use.</p>
+        </div>
+        <div class="memo-horizon-step">
+          <strong>2028&ndash;2029 &middot; 510(k) &amp; OR LAUNCH</strong>
+          <p>Pursue Class II 510(k) clearance via the K242618 precedent; sell $4,500 sterile single-use arrays and $25k mapping software to Level-4 epilepsy and tumor centers using CPT 95829 / 95961.</p>
+        </div>
+        <div class="memo-horizon-step">
+          <strong>2030&ndash;2031 &middot; CHRONIC IDE SCALE</strong>
+          <p>Reinvest surgical revenue into UCSF and Mount Sinai chronic speech-implant IDE studies, scaling toward the illustrative $46M 5-year annual recurring revenue target.</p>
+        </div>
+      </div>
+      <div class="lab-links-grid">
+        <a class="lab-link-card" href="../decks/cortexfilm-studio.html">
+          <strong>8-Slide Deal Deck &rarr;</strong>
+          <span>Present CortexFilm Studio with Stage Mode, 2x2 SVG chart, and PDF export.</span>
+        </a>
+        <a class="lab-link-card" href="../BCI_HEAD_TO_HEAD.html">
+          <strong>Head-to-Head Modality Lab &rarr;</strong>
+          <span>Compare thin-film surface sheets against needle implants, stents, and scalp EEG.</span>
+        </a>
+        <a class="lab-link-card" href="../BCI_ASIC_FLOORPLANNER.html">
+          <strong>Neural Chip (ASIC) Floorplanner &rarr;</strong>
+          <span>Inspect low-power CMOS amplifier channel area, noise, and bioheat budgets.</span>
+        </a>
+        <a class="lab-link-card" href="../BCI_REIMBURSEMENT_PAYER.html">
+          <strong>FDA &amp; Payer Billing Lab &rarr;</strong>
+          <span>Model 510(k) vs. PMA timelines, CPT 95829 / 95961 codes, and hospital ROI.</span>
+        </a>
+      </div>
     </section>
 
     <div class="memo-notice">
-      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial go-to-market plans (illustrative_commercial_model), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (verified_local_repo) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (verified_primary_public).
+      <strong>Truth-in-Evidence Notice:</strong> CortexFilm Studio is an in-silico NeuroForge studio engineering model (<code>in_silico_engineering_model</code>) and illustrative commercial go-to-market plan (<code>illustrative_commercial_model</code>), never an FDA clearance or audited revenue. All 23 real-world peers are grounded in inspected local repository records (<code>verified_local_repo</code>) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (<code>verified_primary_public</code>).
     </div>
   </main>
+  <script>
+    (function () {
+      var btn = document.getElementById("memoThemeBtn");
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
+      }
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("sd_theme", next); } catch (_) {}
+          sync();
+        });
+      }
+      sync();
+    })();
+  </script>
   <script src="../sd-kit/sense-cmdk.js"></script>
   <script src="../sd-kit/sense-cloud.js" defer></script>
 </body>

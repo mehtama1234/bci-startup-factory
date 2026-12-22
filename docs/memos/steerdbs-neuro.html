@@ -20,36 +20,111 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
     .memo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label); }
-    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; }
-    .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; }
+    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; margin-right: 12px; }
+    .memo-top a:hover { text-decoration: underline; }
+    .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .memo-btn:hover { background: var(--paper); color: var(--ink); }
     .memo-shell { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
     .memo-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
     .memo-h1 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; line-height: 1.15; }
     .memo-h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     .memo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .memo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .memo-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--sand); font-family: var(--font-mono); font-size: 12px; margin-right: 6px; }
     .memo-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
     .memo-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
-    @media (max-width: 720px) { .memo-grid { grid-template-columns: 1fr; } }
-    @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } .memo-card { break-inside: avoid; border-color: #3a2e26 !important; } }
+
+    /* Framed 2.5D Illustration */
+    .memo-illus-card {
+      background: #fbf7f0; border: 1.5px solid #8f7d69;
+      border-radius: var(--radius); padding: 14px 16px; color: #241c17;
+    }
+    .memo-illus-img {
+      width: 100%; max-height: 220px; object-fit: cover;
+      border-radius: 6px; display: block; border: 1px solid #d9cdba;
+    }
+    .memo-illus-cap {
+      margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: #3a2e26;
+    }
+
+    /* Inline SVG Diligence Chart Card */
+    .memo-svg-wrap {
+      background: #fbf7f0; border: 1.5px solid #8f7d69;
+      border-radius: var(--radius); padding: 14px 16px; color: #241c17;
+    }
+    .memo-svg-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .memo-svg-head h2 {
+      margin: 0; font-family: var(--font-display); font-size: 19px; color: #241c17;
+    }
+    .memo-svg-sub {
+      font-family: var(--font-mono); font-size: 11.5px; color: #5a5047;
+    }
+    .memo-svg { width: 100%; height: auto; display: block; }
+
+    /* Outlook & Lab Links Card */
+    .outlook-step {
+      background: var(--sand); border: 1px solid var(--line);
+      border-radius: var(--radius-inner); padding: 12px 14px;
+    }
+    .outlook-yr {
+      margin: 0 0 4px; font-family: var(--font-mono); font-size: 12px;
+      font-weight: 700; color: var(--rust-dark);
+    }
+    .outlook-step p { margin: 0; font-size: 14px; }
+    .lab-links-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .lab-link-tile {
+      display: block; text-decoration: none; color: var(--ink);
+      background: var(--sand); border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius-inner); padding: 11px 14px;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .lab-link-tile:hover {
+      background: var(--selected-fill); border-color: var(--rust);
+    }
+    .lab-link-title {
+      display: block; font-family: var(--font-display); font-size: 15.5px;
+      font-weight: 700; color: var(--rust-dark); margin-bottom: 2px;
+    }
+    .lab-link-desc {
+      display: block; font-size: 13px; color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .memo-grid, .memo-grid-3, .lab-links-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #14100d !important; }
+      .memo-card, .memo-illus-card, .memo-svg-wrap { break-inside: avoid; border-color: #3a2e26 !important; }
+    }
   </style>
 </head>
 <body>
   <header class="memo-top sd-espresso-bar no-print">
-    <div><a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
+    <div>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a>
+      <a href="../decks/steerdbs-neuro.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> Open 8-Slide Deal Deck</a>
+    </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
+      <button type="button" class="memo-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
+
   <main class="memo-shell">
     <section class="memo-card sd-espresso-band" style="border-top:4px solid var(--rust);">
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">OUR 15 · NEUROFORGE</span>
         <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Directional Segmented Deep Brain Stimulation</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class III (US human-trial safety rules human safety trial / permanent-implant approval)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class III (US human safety trial &rarr; full permanent-implant approval)</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">SteerDBS Neuro &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--on-espresso-muted);">In-silico 8-contact Multiple Independent Current Control (MICC) achieving &gt;=82% target overlap and &lt;=4.5% internal-capsule spillover.</p>
+      <p style="margin:0;color:var(--on-espresso-muted);">In-silico 8-contact Multiple Independent Current Control (MICC) model achieving &ge;82% target tissue overlap and &le;4.5% stray current into nearby movement nerve fibers.</p>
       <div class="sd-kf-grid" style="margin-bottom:0;">
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">86/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">54/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
@@ -57,14 +132,73 @@
       </div>
     </section>
 
+    <figure class="memo-illus-card" style="margin:0;">
+      <img class="memo-illus-img" src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="Architectural illustration of an 8-pad segmented deep brain stimulation lead directing electrical pulses toward target tissue and a sealed implantable pulse controller." />
+      <figcaption class="memo-illus-cap"><strong>System Overview (In-Silico Hardware Architecture):</strong> Left: an 8-pad segmented lead shapes electrical pulses toward target deep-brain tissue while avoiding nearby nerve bundles. Right: a sealed implantable pulse controller housing the stimulation circuit board and power coil.</figcaption>
+    </figure>
+
+    <section class="memo-svg-wrap" aria-label="5-Dimension Diligence Bar Chart">
+      <div class="memo-svg-head">
+        <h2>5-Dimension Diligence Scoreboard</h2>
+        <span class="memo-svg-sub">Scale: 0 to 100 · Verified Atlas &amp; NeuroForge Model Scores</span>
+      </div>
+      <svg class="memo-svg" viewBox="0 0 640 155" role="img" aria-label="Horizontal bar chart of five SteerDBS Neuro diligence scores: Surgical Depth 84, Signal Clarity 58, Patent Crowdedness 86, Design-Around Open Space 54, and Clinical Risk 74.">
+        <rect x="0" y="0" width="640" height="155" rx="6" fill="#fbf7f0" />
+
+        <!-- Grid reference lines for bar area x=215..575 (width 360) -->
+        <line x1="215" y1="14" x2="215" y2="132" stroke="#8f7d69" stroke-width="1" />
+        <line x1="305" y1="14" x2="305" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+        <line x1="395" y1="14" x2="395" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+        <line x1="485" y1="14" x2="485" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+        <line x1="575" y1="14" x2="575" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+
+        <!-- Row 1: Surgical Depth (Invasiveness) 84/100 -> 0.84 * 360 = 302.4 -->
+        <text x="12" y="29" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">1. Surgical Depth (Invasiveness)</text>
+        <rect x="215" y="18" width="360" height="14" rx="4" fill="#ece4d5" />
+        <rect x="215" y="18" width="302.4" height="14" rx="4" fill="#3a2e26" />
+        <text x="585" y="29" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#241c17">84/100</text>
+
+        <!-- Row 2: Signal Clarity (Bandwidth) 58/100 -> 0.58 * 360 = 208.8 -->
+        <text x="12" y="53" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">2. Signal Clarity (Bandwidth)</text>
+        <rect x="215" y="42" width="360" height="14" rx="4" fill="#ece4d5" />
+        <rect x="215" y="42" width="208.8" height="14" rx="4" fill="#9a4a22" />
+        <text x="585" y="53" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">58/100</text>
+
+        <!-- Row 3: Patent Crowdedness 86/100 -> 0.86 * 360 = 309.6 -->
+        <text x="12" y="77" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">3. Patent Crowdedness</text>
+        <rect x="215" y="66" width="360" height="14" rx="4" fill="#ece4d5" />
+        <rect x="215" y="66" width="309.6" height="14" rx="4" fill="#9a4a22" />
+        <text x="585" y="77" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">86/100</text>
+
+        <!-- Row 4: Design-Around Open Space 54/100 -> 0.54 * 360 = 194.4 -->
+        <text x="12" y="101" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">4. Design-Around Open Space</text>
+        <rect x="215" y="90" width="360" height="14" rx="4" fill="#ece4d5" />
+        <rect x="215" y="90" width="194.4" height="14" rx="4" fill="#e3b98f" stroke="#9a4a22" stroke-width="0.8" />
+        <text x="585" y="101" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#3a2e26">54/100</text>
+
+        <!-- Row 5: Clinical & Safety Risk 74/100 -> 0.74 * 360 = 266.4 -->
+        <text x="12" y="125" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#241c17">5. Clinical &amp; Safety Risk</text>
+        <rect x="215" y="114" width="360" height="14" rx="4" fill="#ece4d5" />
+        <rect x="215" y="114" width="266.4" height="14" rx="4" fill="#241c17" />
+        <text x="585" y="125" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#241c17">74/100</text>
+
+        <!-- Axis Scale Labels -->
+        <text x="215" y="147" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">0</text>
+        <text x="305" y="147" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">25</text>
+        <text x="395" y="147" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">50</text>
+        <text x="485" y="147" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">75</text>
+        <text x="575" y="147" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">100</text>
+      </svg>
+    </section>
+
     <section class="memo-card" style="border-top:3px solid var(--espresso);">
       <h2 class="memo-h2"><span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');color:var(--rust);" aria-hidden="true"></span> 1. Plain-English Business Playbook</h2>
       <div class="memo-grid">
         <div><strong>Problem Solved:</strong><p>Standard deep brain stimulation sends electricity in all directions, often causing slurred speech or muscle pulling and requiring hours of manual clinic tuning.</p></div>
-        <div><strong>Why It Is Hard:</strong><p>Shaping electric fields across eight segmented contacts requires accurate tissue-activation math so nearby motor pathways are not accidentally stimulated.</p></div>
+        <div><strong>Why It Is Hard:</strong><p>Shaping electric fields across eight segmented metal pads requires accurate tissue-activation math so nearby motor pathways are not accidentally stimulated.</p></div>
         <div><strong>Unique Value:</strong><p>Automates directional current steering with visual safety boundaries that aim to cut clinic programming visits from three hours to 15 minutes.</p></div>
         <div><strong>Target Buyer &amp; Impact:</strong><p>Movement Disorder Clinics &amp; Functional Neurosurgeons &mdash; Serves a large established Parkinson&#x27;s and tremor market with existing hospital billing codes while boosting neurologist clinic throughput.</p></div>
-        <div><strong>Monetization:</strong><p>Illustrative model: $38k directional DBS hardware kit plus $1,500/year automated clinic programming software license.</p></div>
+        <div><strong>Monetization (Illustrative):</strong><p>Illustrative model: $38k directional DBS hardware kit plus $1,500/year automated clinic programming software license.</p></div>
         <div><strong>Distribution:</strong><ul><li>Movement disorder and Parkinson&#x27;s centers of excellence</li><li>Functional neurosurgery professional societies</li><li>Hospital integrated delivery network (IDN) purchasing contracts</li></ul></div>
       </div>
     </section>
@@ -73,38 +207,112 @@
       <div class="memo-card">
         <h2 class="memo-h2">2. Patent Exposure &amp; Design-Around</h2>
         <p><strong>Crowdedness:</strong> 86/100 &middot; <strong>White Space:</strong> 54/100</p>
-        <ul><li>In `patent-landscape-atlas` (`med-closed-loop`), most 2026 filings (including Motif&#x27;s US20260295258A1 and Amber Therapeutics&#x27; WO2026087599A1) stop at software ML adjustment and do NOT claim an independent hardware watchdog or physical power-cutoff interlock.</li><li>Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without dural penetration, or dissolvable stiffeners.</li><li>Avoid thermally welded PCTFE slits with parallel insulated ribbon wires if using standard laser-welded titanium cans with brazed sapphire or glass-ceramic sealed wire openings.</li></ul>
+        <ul>
+          <li>In <code>patent-landscape-atlas</code> (<code>med-closed-loop</code>), most 2026 filings (including Motif&#x27;s <code>US20260295258A1</code> and Amber Therapeutics&#x27; <code>WO2026087599A1</code>) stop at software machine-learning adjustments and do NOT claim an independent hardware safety timer or physical power-cutoff switch.</li>
+          <li>Avoid mechanical shuttle needles that hook a loop at the tip of a thin polymer thread during robotic insertion; favor vascular delivery, surface placement without cutting the outer brain lining, or dissolvable stiffeners.</li>
+          <li>Avoid thermally welded plastic slits with parallel insulated ribbon wires when using standard laser-welded titanium cans with brazed sapphire or glass-ceramic sealed wire openings.</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">3. Science Tailwinds vs. Threats</h2>
         <p><strong>5</strong> linked tailwinds (<strong>4</strong> clinic-ready) &middot; <strong>2</strong> threats.</p>
-        <ul><li>Therapeutic deep brain stimulation reduces cortical phase-amplitude coupling in Parkinson&#x27;s disease (2015, clinic_ready)</li><li>Subthalamic nucleus deep brain stimulation with a multiple independent constant current-controlled device in Parkinson&#x27;s disease (INTREPID): a multicentre, double-blind, randomised, sham-controlled study (2020, clinic_ready)</li><li>Early feasibility of an embedded bi-directional brain-computer interface for ambulation (2024, lab_only)</li><li>NANS Annual Meeting — Biomarkers, Closed-Loop &amp; Neural Engineering Clinical Tracks (2026, clinic_ready)</li></ul>
+        <ul>
+          <li>Therapeutic deep brain stimulation reduces cortical phase-amplitude coupling in Parkinson&#x27;s disease (2015, clinic_ready)</li>
+          <li>Subthalamic nucleus deep brain stimulation with a multiple independent constant current-controlled device in Parkinson&#x27;s disease (INTREPID): a multicentre, double-blind, randomised, sham-controlled study (2020, clinic_ready)</li>
+          <li>Early feasibility of an embedded bi-directional brain-computer interface for ambulation (2024, lab_only)</li>
+          <li>NANS Annual Meeting &mdash; Biomarkers, Closed-Loop &amp; Neural Engineering Clinical Tracks (2026, clinic_ready)</li>
+        </ul>
       </div>
     </section>
 
     <section class="memo-grid">
       <div class="memo-card">
         <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
-        <ul><li><a href="https://clinicaltrials.gov/study/NCT04697472" target="_blank" rel="noopener noreferrer"><strong>NCT04697472</strong></a> &middot; ONWARD Up-LIFT Pivotal Trial (Pivotal Trial (Cleared via 3-to-4-year new-device safety review) &middot; 65 participants across 14 US, EU, and UK centers)</li><li><a href="https://clinicaltrials.gov/study/NCT05339126" target="_blank" rel="noopener noreferrer"><strong>NCT05339126</strong></a> &middot; NeuroPace RNS Lennox-Gastaut (LGS) (Pivotal Expansion Study &middot; Patients with Lennox-Gastaut Syndrome)</li></ul>
+        <ul>
+          <li><a href="https://clinicaltrials.gov/study/NCT04697472" target="_blank" rel="noopener noreferrer"><strong>NCT04697472</strong></a> &middot; ONWARD Up-LIFT Pivotal Trial (Pivotal Trial &middot; Cleared via 3-to-4-year new-device safety review &middot; 65 participants across 14 US, EU, and UK centers)</li>
+          <li><a href="https://clinicaltrials.gov/study/NCT05339126" target="_blank" rel="noopener noreferrer"><strong>NCT05339126</strong></a> &middot; NeuroPace RNS Lennox-Gastaut (LGS) (Pivotal Expansion Study &middot; Patients with Lennox-Gastaut Syndrome)</li>
+        </ul>
+        <p style="margin-top:8px;font-size:13.5px;color:var(--muted);"><strong>Target US Academic Trial Centers:</strong> Mount Sinai Health System (New York, NY) and UC San Francisco (UCSF) (San Francisco, CA).</p>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
+        <p><strong>Pathway:</strong> Class III (21 CFR 812 IDE &rarr; PMA: government human safety trial followed by permanent-implant Premarket Approval)</p>
         <p><strong>Precedent:</strong> Medtronic Percept / Boston Scientific Vercise / Abbott Infinity Directional DBS PMAs</p>
-        <p><span class="memo-badge">existing hospital billing code 61867 &amp; fixed Medicare surgery payment 025-027</span></p>
+        <p><span class="memo-badge">Hospital billing code 61867 &amp; fixed Medicare surgery payment 025-027</span></p>
         <p>Uses fully mature DBS hospital payment codes while cutting neurologist programming clinic visits in half via automated field steering.</p>
       </div>
     </section>
 
     <section class="memo-card">
-      <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
-      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $48.0M &middot; <strong>Clinical Risk:</strong> 74/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $95M</p>
-      <p>Highest M&amp;A liquidity among Class III implants because existing hospital billing code 61867 and fixed Medicare surgery payment 025-027 billing rails already exist.</p>
+      <h2 class="memo-h2">6. Capital Efficiency, Supply Chain &amp; Strategic Acquirers</h2>
+      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> ~$48.0M &middot; <strong>Est. Timeline:</strong> 58 months &middot; <strong>Clinical Risk:</strong> 74/100 &middot; <strong>Est. 5-Yr Annual Recurring Sales Target:</strong> $95M</p>
+      <p>Highest acquisition liquidity among Class III implants because hospital billing code 61867 and fixed Medicare surgery payment 025-027 billing rails already exist. Likely strategic buyers: <strong>Boston Scientific</strong>, <strong>Medtronic</strong>, and <strong>Abbott</strong>.</p>
+      <ul style="margin-top:8px;">
+        <li><strong>Supply-Chain Bottleneck 1:</strong> Watertight Titanium / Ceramic High-Density Feedthroughs &mdash; 26 weeks lead time (risk 92/100)</li>
+        <li><strong>Supply-Chain Bottleneck 2:</strong> Low-Noise Implantable Low-Power Silicon ASIC Foundry Shuttle (180nm / 65nm) &mdash; 24 weeks lead time (risk 78/100)</li>
+      </ul>
+    </section>
+
+    <section class="memo-card" style="border-top:4px solid var(--rust);">
+      <h2 class="memo-h2">Next 3&ndash;5 Years (2026&ndash;2031) Outlook &amp; Interactive Lab Links</h2>
+      <div class="memo-grid-3">
+        <div class="outlook-step">
+          <p class="outlook-yr">2026&ndash;2027 · BENCH &amp; IDE PREP</p>
+          <p>Validate the 8-contact field-steering math and independent hardware power-cutoff switch in bench and animal testing; secure 26-week ceramic feedthrough and 24-week chip supply; file FDA Class III human safety trial (IDE).</p>
+        </div>
+        <div class="outlook-step">
+          <p class="outlook-yr">2028&ndash;2029 · PIVOTAL TRIALS</p>
+          <p>Enroll Parkinson&#x27;s and tremor patients at Movement Disorder Centers such as Mount Sinai and UCSF to measure automated 15-minute tuning speed and stray-current safety.</p>
+        </div>
+        <div class="outlook-step">
+          <p class="outlook-yr">2030&ndash;2031 · PMA &amp; ROLLOUT</p>
+          <p>Target Class III Premarket Approval (~58-month illustrative plan on ~$48.0M budget) and commercialize the illustrative $38k hardware kit + $1,500/yr clinic software license under billing code 61867 and Medicare payment 025-027.</p>
+        </div>
+      </div>
+
+      <div class="lab-links-grid">
+        <a class="lab-link-tile" href="../decks/steerdbs-neuro.html">
+          <span class="lab-link-title">SteerDBS Neuro 8-Slide Deal Deck &rarr;</span>
+          <span class="lab-link-desc">Presentation view with 2x2 position chart, hardware architecture, and 2026&ndash;2031 horizon.</span>
+        </a>
+        <a class="lab-link-tile" href="../BCI_HEAD_TO_HEAD.html">
+          <span class="lab-link-title">BCI Head-to-Head Comparison &rarr;</span>
+          <span class="lab-link-desc">Compare SteerDBS Neuro surgical depth, clarity, and peers side by side.</span>
+        </a>
+        <a class="lab-link-tile" href="../BCI_ASIC_FLOORPLANNER.html">
+          <span class="lab-link-title">BCI ASIC Floorplanner &rarr;</span>
+          <span class="lab-link-desc">Explore implantable chip area, power limits, and foundry shuttle lead times.</span>
+        </a>
+        <a class="lab-link-tile" href="../BCI_REIMBURSEMENT_PAYER.html">
+          <span class="lab-link-title">Reimbursement &amp; Payer Lab &rarr;</span>
+          <span class="lab-link-desc">Inspect CPT 61867, MS-DRG 025-027, and hospital clinic time-savings math.</span>
+        </a>
+      </div>
     </section>
 
     <div class="memo-notice">
-      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial go-to-market plans (illustrative_commercial_model), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (verified_local_repo) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (verified_primary_public).
+      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (<code>in_silico_engineering_model</code>) and illustrative commercial go-to-market plans (<code>illustrative_commercial_model</code>), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (<code>verified_local_repo</code>) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (<code>verified_primary_public</code>).
     </div>
   </main>
+
+  <script>
+  (function () {
+    var btn = document.getElementById("pubThemeBtn");
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
+    }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sd_theme", next); } catch (_) {}
+        sync();
+      });
+    }
+    sync();
+  })();
+  </script>
   <script src="../sd-kit/sense-cmdk.js"></script>
   <script src="../sd-kit/sense-cloud.js" defer></script>
 </body>

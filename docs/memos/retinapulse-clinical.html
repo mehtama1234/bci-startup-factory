@@ -20,25 +20,43 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
     .memo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label); }
-    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; }
+    .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; margin-right: 12px; }
+    .memo-top a:hover { text-decoration: underline; }
     .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; }
+    .memo-btn:hover { background: var(--paper); color: var(--ink); }
     .memo-shell { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
     .memo-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
     .memo-h1 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; line-height: 1.15; }
     .memo-h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     .memo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .memo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .memo-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--sand); font-family: var(--font-mono); font-size: 12px; margin-right: 6px; }
     .memo-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
     .memo-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
-    @media (max-width: 720px) { .memo-grid { grid-template-columns: 1fr; } }
+    .memo-fig { margin: 0; padding: 10px; border-radius: var(--radius-inner); border: 1px solid var(--line-strong); background: var(--sand); }
+    .memo-fig img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 6px; display: block; }
+    .memo-fig figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .memo-chart-wrap { padding: 12px 14px; border-radius: var(--radius-inner); border: 1px solid var(--line-strong); background: #fbf7f0; color: #241c17; }
+    .memo-horizon-step { background: var(--sand); border: 1px solid var(--line); border-radius: var(--radius-inner); padding: 10px 12px; font-size: 13.5px; }
+    .memo-horizon-step strong { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--rust-dark); margin-bottom: 4px; }
+    .memo-lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .memo-lab-link { display: block; padding: 10px 12px; border-radius: var(--radius-inner); border: 1px solid var(--line-strong); background: var(--sand); color: var(--ink); text-decoration: none; }
+    .memo-lab-link:hover { border-color: var(--rust); background: var(--peach-soft); }
+    .memo-lab-link strong { display: block; font-family: var(--font-display); font-size: 15px; color: var(--rust-dark); }
+    .memo-lab-link span { font-size: 12.5px; color: var(--muted); }
+    @media (max-width: 720px) { .memo-grid, .memo-grid-3, .memo-lab-grid { grid-template-columns: 1fr; } }
     @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } .memo-card { break-inside: avoid; border-color: #3a2e26 !important; } }
   </style>
 </head>
 <body>
   <header class="memo-top sd-espresso-bar no-print">
-    <div><a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
+    <div>
+      <a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a>
+      <a href="../decks/retinapulse-clinical.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/columns.svg');mask-image:url('../sd-kit/icons/columns.svg');" aria-hidden="true"></span> 8-Slide Deal Deck</a>
+    </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
+      <button type="button" class="memo-btn" id="memoThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="memo-shell">
@@ -46,10 +64,10 @@
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">OUR 15 · NEUROFORGE</span>
         <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Subretinal Photovoltaic Implant</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class III (CE Mark / FDA HDE -&gt; permanent-implant approval)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class III (CE Mark / FDA HDE &rarr; permanent-implant approval)</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">RetinaPulse Clinical &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--on-espresso-muted);">In-silico near-infrared ocular safety verification, retinal charge-density checks, and US medical safety rules Part 11 clinical trial monitoring.</p>
+      <p style="margin:0;color:var(--on-espresso-muted);">In-silico near-infrared ocular safety verification, retinal charge-density checks, and US medical safety rules (21 CFR Part 11) clinical trial monitoring.</p>
       <div class="sd-kf-grid" style="margin-bottom:0;">
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">76/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">72/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
@@ -57,14 +75,68 @@
       </div>
     </section>
 
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <figure class="memo-fig">
+        <img src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="2.5D architectural view of closed-loop wireless near-infrared power and subretinal pulse safety control" />
+        <figcaption>System overview: external camera glasses project patterned near-infrared light to a tiny solar microchip placed under the retina while closed-loop safety gates keep tissue heat and electrical pulses within strict limits.</figcaption>
+      </figure>
+    </section>
+
+    <section class="memo-card">
+      <h2 class="memo-h2">5-Dimension Diligence Profile (0–100 Atlas Scores)</h2>
+      <div class="memo-chart-wrap">
+        <svg viewBox="0 0 640 155" width="100%" height="auto" style="display:block;" role="img" aria-label="Horizontal bar chart of five RetinaPulse Clinical diligence dimensions out of 100">
+          <text x="165" y="14" fill="#5a5047" font-size="9.5" font-family="monospace">VERIFIED ATLAS DIMENSION</text>
+          <text x="580" y="14" text-anchor="end" fill="#5a5047" font-size="9.5" font-family="monospace">SCORE / 100</text>
+          <!-- Grid ticks x=165 to x=565 (width 400 = 100 pts, 4px per pt) -->
+          <line x1="165" y1="20" x2="165" y2="136" stroke="#d9cdba" stroke-width="1" />
+          <line x1="365" y1="20" x2="365" y2="136" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="565" y1="20" x2="565" y2="136" stroke="#d9cdba" stroke-width="1" />
+          <!-- Row 1: Signal Clarity 71 -->
+          <text x="157" y="34" text-anchor="end" fill="#241c17" font-size="11" font-weight="600" font-family="sans-serif">Signal Clarity</text>
+          <rect x="165" y="23" width="400" height="14" rx="3" fill="#ece4d5" />
+          <rect x="165" y="23" width="284" height="14" rx="3" fill="#9a4a22" />
+          <text x="573" y="34" fill="#9a4a22" font-size="11" font-weight="700" font-family="monospace">71</text>
+          <!-- Row 2: Patent White Space 72 -->
+          <text x="157" y="57" text-anchor="end" fill="#241c17" font-size="11" font-weight="600" font-family="sans-serif">Patent White Space</text>
+          <rect x="165" y="46" width="400" height="14" rx="3" fill="#ece4d5" />
+          <rect x="165" y="46" width="288" height="14" rx="3" fill="#9a4a22" />
+          <text x="573" y="57" fill="#9a4a22" font-size="11" font-weight="700" font-family="monospace">72</text>
+          <!-- Row 3: Surgical Depth 74 -->
+          <text x="157" y="80" text-anchor="end" fill="#241c17" font-size="11" font-weight="600" font-family="sans-serif">Surgical Depth</text>
+          <rect x="165" y="69" width="400" height="14" rx="3" fill="#ece4d5" />
+          <rect x="165" y="69" width="296" height="14" rx="3" fill="#3a2e26" />
+          <text x="573" y="80" fill="#241c17" font-size="11" font-weight="700" font-family="monospace">74</text>
+          <!-- Row 4: Patent Crowdedness 76 -->
+          <text x="157" y="103" text-anchor="end" fill="#241c17" font-size="11" font-weight="600" font-family="sans-serif">Patent Crowdedness</text>
+          <rect x="165" y="92" width="400" height="14" rx="3" fill="#ece4d5" />
+          <rect x="165" y="92" width="304" height="14" rx="3" fill="#241c17" />
+          <text x="573" y="103" fill="#241c17" font-size="11" font-weight="700" font-family="monospace">76</text>
+          <!-- Row 5: Clinical Trial Risk 68 -->
+          <text x="157" y="126" text-anchor="end" fill="#241c17" font-size="11" font-weight="600" font-family="sans-serif">Clinical Trial Risk</text>
+          <rect x="165" y="115" width="400" height="14" rx="3" fill="#ece4d5" />
+          <rect x="165" y="115" width="272" height="14" rx="3" fill="#8f7d69" />
+          <text x="573" y="126" fill="#5a5047" font-size="11" font-weight="700" font-family="monospace">68</text>
+          <!-- Scale & Legend -->
+          <text x="165" y="149" fill="#5a5047" font-size="9.5" font-family="monospace">0</text>
+          <text x="365" y="149" text-anchor="middle" fill="#5a5047" font-size="9.5" font-family="monospace">50</text>
+          <text x="565" y="149" text-anchor="end" fill="#5a5047" font-size="9.5" font-family="monospace">100</text>
+          <rect x="195" y="141" width="9" height="9" rx="2" fill="#9a4a22" />
+          <text x="208" y="149" fill="#5a5047" font-size="9" font-family="sans-serif">Capability / IP Room</text>
+          <rect x="425" y="141" width="9" height="9" rx="2" fill="#241c17" />
+          <text x="438" y="149" fill="#5a5047" font-size="9" font-family="sans-serif">Depth / Risk Exposure (Foundry Risk: 86/100)</text>
+        </svg>
+      </div>
+    </section>
+
     <section class="memo-card" style="border-top:3px solid var(--espresso);">
       <h2 class="memo-h2"><span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/document.svg');mask-image:url('../sd-kit/icons/document.svg');color:var(--rust);" aria-hidden="true"></span> 1. Plain-English Business Playbook</h2>
       <div class="memo-grid">
-        <div><strong>Problem Solved:</strong><p>People with advanced age-related macular degeneration or retinitis pigmentosa lose central reading vision with no drug able to regrow dead photoreceptors.</p></div>
-        <div><strong>Why It Is Hard:</strong><p>The retina is paper-thin and heat-sensitive; wireless near-infrared power from glasses must stay below ocular safety limits while keeping electrical pulses charge-balanced.</p></div>
-        <div><strong>Unique Value:</strong><p>Combines wireless photovoltaic retinal safety gates with US medical safety rules Part 11 clinical trial monitoring software tailored for orphan/HDE submissions.</p></div>
-        <div><strong>Target Buyer &amp; Impact:</strong><p>Academic Retinal Surgery Centers &amp; Low-Vision Institutes &mdash; Restores functional letter and navigation vision for blind patients while qualifying eye centers for expedited FDA Humanitarian Device Exemption billing.</p></div>
-        <div><strong>Monetization:</strong><p>Illustrative model: $95k retinal microchip and camera-glasses kit plus $2,500/year vision-tuning clinic software plan.</p></div>
+        <div><strong>Problem Solved:</strong><p>People with advanced age-related macular degeneration or retinitis pigmentosa lose central reading vision with no drug able to regrow dead light-sensing cells.</p></div>
+        <div><strong>Why It Is Hard:</strong><p>The retina is paper-thin and heat-sensitive; wireless near-infrared power from camera glasses must stay below strict eye safety limits while keeping electrical pulses charge-balanced.</p></div>
+        <div><strong>Unique Value:</strong><p>Combines wireless solar-powered retinal safety gates with 21 CFR Part 11 clinical trial monitoring software tailored for rare-disease FDA Humanitarian Device Exemption (HDE) filings.</p></div>
+        <div><strong>Target Buyer &amp; Impact:</strong><p>Academic Retinal Surgery Centers &amp; Low-Vision Institutes &mdash; Aims to restore functional letter reading and navigation vision for blind patients while qualifying eye centers for expedited FDA Humanitarian Device Exemption billing.</p></div>
+        <div><strong>Monetization (Illustrative):</strong><p>Illustrative model: $95,000 retinal microchip and camera-glasses kit plus $2,500/year vision-tuning clinic software plan.</p></div>
         <div><strong>Distribution:</strong><ul><li>Top academic ophthalmology institutes (Bascom Palmer, Wills Eye)</li><li>Retinal degeneration patient registries (Foundation Fighting Blindness)</li><li>Orphan medical-device specialty insurance payers</li></ul></div>
       </div>
     </section>
@@ -73,38 +145,103 @@
       <div class="memo-card">
         <h2 class="memo-h2">2. Patent Exposure &amp; Design-Around</h2>
         <p><strong>Crowdedness:</strong> 76/100 &middot; <strong>White Space:</strong> 72/100</p>
-        <ul><li>Avoid thermally welded PCTFE slits with parallel insulated ribbon wires if using standard laser-welded titanium cans with brazed sapphire or glass-ceramic sealed wire openings.</li><li>To design around magnetoelectric film claims (which convert magnetic strain to electric voltage via piezoelectric layers), use standard inductive copper/gold micro-coils, ultrasonic transducers, or optical photovoltaics.</li><li>Low-power low-power silicon neural front-end topologies have rich circuit design-around space: chopper-stabilized vs. capacitively coupled amplifiers, or time-domain / delta-encoded ADCs instead of conventional SAR multiplexers.</li></ul>
+        <ul>
+          <li>Avoid heat-welded plastic slits with parallel insulated ribbon wires by using standard laser-welded titanium cases with brazed sapphire or glass-ceramic sealed wire openings.</li>
+          <li>To design around magnetoelectric film claims (which turn magnetic strain into voltage), use optical solar pixels, standard inductive copper/gold micro-coils, or ultrasonic transducers.</li>
+          <li>Low-power silicon neural front-end circuits offer wide design-around room: chopper-stabilized versus capacitively coupled amplifiers, or time-domain / delta-encoded converters instead of conventional multiplexers.</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">3. Science Tailwinds vs. Threats</h2>
-        <p><strong>1</strong> linked tailwinds (<strong>1</strong> clinic-ready) &middot; <strong>1</strong> threats.</p>
-        <ul><li>Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to AMD (2025, clinic_ready)</li></ul>
+        <p><strong>1</strong> linked tailwind (<strong>1</strong> clinic-ready) &middot; <strong>1</strong> threat (lab-only).</p>
+        <ul>
+          <li><strong>Tailwind:</strong> Subretinal Photovoltaic Implant to Restore Vision in Geographic Atrophy Due to AMD (2025 <em>NEJM</em>, clinic-ready).</li>
+          <li><strong>Threat:</strong> A Shared Resource for Building Polymer-Based Microelectrode Arrays as Neural Interfaces (2023 IEEE, lab-only).</li>
+        </ul>
       </div>
     </section>
 
     <section class="memo-grid">
       <div class="memo-card">
         <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
-        <ul><li><a href="https://clinicaltrials.gov/study/NCT04676854" target="_blank" rel="noopener noreferrer"><strong>NCT04676854</strong></a> &middot; Science Corp PRIMAvera Pivotal (Pivotal Registration Study &middot; 38 participants across European ophthalmology centers)</li><li><a href="https://clinicaltrials.gov/study/NCT03392324" target="_blank" rel="noopener noreferrer"><strong>NCT03392324</strong></a> &middot; Science Corp PRIMA US Feasibility (US human safety trial Early Feasibility &middot; 5 US dry-AMD participants)</li></ul>
+        <ul>
+          <li><a href="https://clinicaltrials.gov/study/NCT04676854" target="_blank" rel="noopener noreferrer"><strong>NCT04676854</strong></a> &middot; Science Corp PRIMAvera Pivotal (Pivotal Registration Study &middot; 38 participants across European ophthalmology centers)</li>
+          <li><a href="https://clinicaltrials.gov/study/NCT03392324" target="_blank" rel="noopener noreferrer"><strong>NCT03392324</strong></a> &middot; Science Corp PRIMA US Feasibility (US early safety study &middot; 5 US dry-AMD participants)</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
         <p><strong>Precedent:</strong> Science Corp PRIMA (NCT04676854 PRIMAvera Pivotal &amp; FDA Breakthrough)</p>
-        <p><span class="memo-badge">CMS extra Medicare outpatient payment / OPPS Device-Intensive C-APC</span></p>
-        <p>Turns a 60-minute outpatient vitreoretinal surgery into restored central reading vision for blind dry-AMD patients.</p>
+        <p><span class="memo-badge">CMS Medicare Outpatient C-APC / Transitional Pass-Through</span></p>
+        <p>Turns a 60-minute outpatient eye operation into restored central reading vision for blind dry-AMD patients. Main bottleneck: securing outpatient payment rates high enough to cover the implant kit and vision rehabilitation.</p>
       </div>
     </section>
 
     <section class="memo-card">
-      <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
-      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $34.0M &middot; <strong>Clinical Risk:</strong> 68/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $85M</p>
-      <p>Benchmarked against Science Corp PRIMAvera (38 patients): small ophthalmology pivotal cohort can unlock a multi-billion dry-AMD market.</p>
+      <h2 class="memo-h2">6. Capital Efficiency, Supply Chain &amp; Strategic Acquirers</h2>
+      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $34.0M &middot; <strong>Est. Timeline:</strong> 54 months &middot; <strong>Clinical Risk:</strong> 68/100 &middot; <strong>Est. 5-Yr Annual Recurring Revenue Target:</strong> $85M</p>
+      <p><strong>Supply Chain &amp; Anchor Trial Site:</strong> Thin-film polyimide/parylene micro-array foundry carries an 18-week lead time (bottleneck risk 86/100); pooling wafer masks cuts setup costs. Target US trial site: <strong>Stanford Health Care (Palo Alto, CA)</strong>. Likely strategic acquirers: <strong>Abbott</strong>, <strong>Boston Scientific</strong>.</p>
+      <p style="margin-bottom:0;">Benchmarked against Science Corp PRIMAvera (38 patients): a compact ophthalmology pivotal study can open access to a large dry-AMD market.</p>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <h2 class="memo-h2">7. Next 3–5 Years (2026–2031) Outlook &amp; Interactive Lab Links</h2>
+      <div class="memo-grid-3">
+        <div class="memo-horizon-step">
+          <strong>2026–2027 · BENCH &amp; PRE-SUB</strong>
+          Finish benchtop infrared eye-heating and charge-balance verification, book 18-week thin-film wafer runs, and submit an FDA Pre-Submission package.
+        </div>
+        <div class="memo-horizon-step">
+          <strong>2027–2029 · CLINICAL COHORTS</strong>
+          Initiate a 5-patient US safety study at anchor academic centers (such as Stanford Health Care), followed by a ~38-patient pivotal trial modeled on PRIMAvera.
+        </div>
+        <div class="memo-horizon-step">
+          <strong>2029–2031 · HDE &amp; COMMERCIAL</strong>
+          Seek FDA HDE / PMA approval, secure Medicare outpatient C-APC and Transitional Pass-Through billing, and scale the illustrative $95k kit + $2,500/yr clinic plan.
+        </div>
+      </div>
+      <div class="memo-lab-grid">
+        <a class="memo-lab-link" href="../decks/retinapulse-clinical.html">
+          <strong>8-Slide Deal Deck &rarr;</strong>
+          <span>Present RetinaPulse Clinical in Stage Mode, Grid view, or Print PDF.</span>
+        </a>
+        <a class="memo-lab-link" href="../BCI_HEAD_TO_HEAD.html">
+          <strong>Head-to-Head Comparison &rarr;</strong>
+          <span>Compare surgical depth, signal clarity, and trial bars across 38 teams.</span>
+        </a>
+        <a class="memo-lab-link" href="../BCI_ASIC_FLOORPLANNER.html">
+          <strong>ASIC Silicon Floorplanner &rarr;</strong>
+          <span>Inspect low-power implantable chip power, heat, and circuit tradeoffs.</span>
+        </a>
+        <a class="memo-lab-link" href="../BCI_REIMBURSEMENT_PAYER.html">
+          <strong>Reimbursement &amp; Payer Lab &rarr;</strong>
+          <span>Model Medicare outpatient C-APC, Transitional Pass-Through, and hospital ROI.</span>
+        </a>
+      </div>
     </section>
 
     <div class="memo-notice">
       <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial go-to-market plans (illustrative_commercial_model), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (verified_local_repo) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (verified_primary_public).
     </div>
   </main>
+  <script>
+  (function () {
+    var btn = document.getElementById("memoThemeBtn");
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
+    }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sd_theme", next); } catch (_) {}
+        sync();
+      });
+    }
+    sync();
+  })();
+  </script>
   <script src="../sd-kit/sense-cmdk.js"></script>
   <script src="../sd-kit/sense-cloud.js" defer></script>
 </body>

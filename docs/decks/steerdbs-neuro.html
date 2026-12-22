@@ -68,13 +68,79 @@
     .pub-box h3, .pub-box h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; }
     .pub-box p, .pub-box ul { margin: 0; font-size: 14.5px; }
     .pub-box ul { padding-left: 18px; }
-    @media (max-width: 820px) { .pub-grid-2, .pub-grid-3 { grid-template-columns: 1fr; } }
+
+    /* Cover 2.5D Illustration Frame */
+    .cover-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: 18px; align-items: start;
+    }
+    .illus-frame {
+      background: #fbf7f0; border: 1.5px solid #e3b98f;
+      border-radius: 6px; padding: 10px; color: #241c17;
+    }
+    .illus-img {
+      width: 100%; max-height: 220px; object-fit: cover;
+      border-radius: 6px; display: block; border: 1px solid #d9cdba;
+    }
+    .illus-cap {
+      margin: 8px 0 0; font-size: 12.5px; line-height: 1.45;
+      color: #3a2e26; font-family: var(--font-body);
+    }
+
+    /* Inline SVG 2x2 Position & Readiness Chart Card */
+    .svg-panel {
+      margin-top: 14px; background: #fbf7f0; border: 1.5px solid #8f7d69;
+      border-radius: 6px; padding: 12px 14px; color: #241c17;
+    }
+    .svg-panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .svg-panel-title {
+      font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: #241c17; margin: 0;
+    }
+    .svg-panel-sub {
+      font-family: var(--font-mono); font-size: 11px; color: #5a5047;
+    }
+    .svg-chart { width: 100%; height: auto; display: block; }
+
+    /* Commercial Horizon Box (2026-2031) */
+    .horizon-box {
+      margin-top: 14px; background: var(--paper); border: 1.5px solid var(--rust);
+      border-left: 5px solid var(--rust); border-radius: var(--radius-inner); padding: 14px 16px;
+    }
+    .horizon-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .horizon-head h4 {
+      margin: 0; font-family: var(--font-display); font-size: 17px; color: var(--ink);
+    }
+    .horizon-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    .horizon-step {
+      background: var(--sand); border: 1px solid var(--line);
+      border-radius: 4px; padding: 10px 12px;
+    }
+    .horizon-yr {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      color: var(--rust-dark); margin: 0 0 4px; letter-spacing: 0.03em;
+    }
+    .horizon-step p { margin: 0; font-size: 13px; line-height: 1.45; }
+    .horizon-note {
+      margin: 8px 0 0; font-size: 12px; color: var(--muted); font-family: var(--font-mono);
+    }
+
+    @media (max-width: 820px) {
+      .pub-grid-2, .pub-grid-3, .cover-grid, .horizon-grid { grid-template-columns: 1fr; }
+    }
     @media print {
       .no-print { display: none !important; }
       html, body { background: #ffffff !important; color: #14100d !important; font-size: 10.5pt; }
       .pub-box, .wp-chapter, .slide { break-inside: avoid; page-break-inside: avoid; border-color: #3a2e26 !important; }
     }
-    
+
     .deck-shell { max-width: 1080px; margin: 0 auto; padding: 22px 18px 64px; display: flex; flex-direction: column; gap: 20px; }
     .slide {
       background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
@@ -90,6 +156,7 @@
     .slide--cover .slide-kicker { color: var(--peach); }
     .slide--cover .slide-h { color: var(--on-espresso); }
     .slide--cover p, .slide--cover li { color: var(--on-espresso-muted); }
+    .slide--cover .illus-cap { color: #3a2e26; }
     .slide--cover .pub-box { background: rgba(251,247,240,0.08); border-color: rgba(227,185,143,0.35); color: var(--on-espresso); }
     .slide--cover .pub-box h3, .slide--cover .pub-box h4 { color: var(--peach); }
     .slide--cover .pub-notice { background: rgba(251,247,240,0.08); border-color: var(--peach); color: var(--on-espresso); }
@@ -120,7 +187,6 @@
       body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; min-height: 6.4in; border-width: 1px; }
       .stage-bar { display: none !important; }
     }
-    
   </style>
 </head>
 <body class="stage-mode">
@@ -138,16 +204,312 @@
       <button type="button" class="pub-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
+
   <main class="deck-shell">
-    <div class="pub-notice no-print" id="deckIntroBanner"><strong>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</strong> — Data-driven 8-slide brief for SteerDBS Neuro (Directional Segmented Deep Brain Stimulation), synced directly from atlas_data/*.json. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, or <strong>Print PDF</strong>.)</div>
-    <section class="slide slide--cover" id="slide-1"><div><p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · DIRECTIONAL SEGMENTED DEEP BRAIN STIMULATION</p><h2 class="slide-h">SteerDBS Neuro — Plain-English Executive Brief</h2><p style="font-size:18px;">Standard deep brain stimulation sends electricity in all directions, often causing slurred speech or muscle pulling and requiring hours of manual clinic tuning.</p><div class="pub-box" style="margin-top:14px;"><h4>Current Stage &amp; Boundary</h4><p>In-silico 8-contact Multiple Independent Current Control (MICC) achieving &gt;=82% target overlap and &lt;=4.5% internal-capsule spillover.</p></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 1/8</span></div></section><section class="slide" id="slide-2"><div><p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD &amp; OUR EDGE</p><h2 class="slide-h">The Real Engineering Bottleneck — And How We Solve It</h2><div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>Shaping electric fields across eight segmented contacts requires accurate tissue-activation math so nearby motor pathways are not accidentally stimulated.</p></div><div class="pub-box"><h4>Our Unique Advantage</h4><p>Automates directional current steering with visual safety boundaries that aim to cut clinic programming visits from three hours to 15 minutes.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 2/8</span></div></section><section class="slide" id="slide-3"><div><p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p><h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2><div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Value</h4><p><strong>Movement Disorder Clinics &amp; Functional Neurosurgeons</strong> — Serves a large established Parkinson&#x27;s and tremor market with existing hospital billing codes while boosting neurologist clinic throughput.</p></div><div class="pub-box"><h4>How It Makes Money (Illustrative)</h4><p>Illustrative model: $38k directional DBS hardware kit plus $1,500/year automated clinic programming software license.</p><ul style="margin-top:8px;"><li>Movement disorder and Parkinson&#x27;s centers of excellence</li><li>Functional neurosurgery professional societies</li><li>Hospital integrated delivery network (IDN) purchasing contracts</li></ul></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 3/8</span></div></section><section class="slide" id="slide-4"><div><p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p><h2 class="slide-h">Peers (NeuroPace, Inbrain Neuroelectronics) &amp; Patent Design-Around</h2><div class="pub-grid-2"><div class="pub-box"><h4>Nearest Real-World Peers</h4><p>NeuroPace, Inbrain Neuroelectronics</p></div><div class="pub-box"><h4>Patent Crowdedness &amp; Design-Around</h4><p><strong>Crowdedness:</strong> 86/100 · <strong>Open Space:</strong> 54/100</p><p style="margin-top:6px;">In `patent-landscape-atlas` (`med-closed-loop`), most 2026 filings (including Motif&#x27;s US20260295258A1 and Amber Therapeutics&#x27; WO2026087599A1) stop at software ML adjustment and do NOT claim an independent hardware watchdog or physical power-cutoff interlock.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 4/8</span></div></section><section class="slide" id="slide-5"><div><p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p><h2 class="slide-h">Verified Literature Signals &amp; Benchmark NCT Studies</h2><div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4><p><strong>5</strong> linked tailwinds (<strong>4</strong> clinic-ready) · <strong>2</strong> threats.</p></div><div class="pub-box"><h4>Benchmark ClinicalTrials.gov Studies</h4><ul><li><strong>NCT04697472</strong> (Pivotal Trial (Cleared via 3-to-4-year new-device safety review)): ONWARD Up-LIFT Pivotal Trial — 65 participants across 14 US, EU, and UK centers</li><li><strong>NCT05339126</strong> (Pivotal Expansion Study): NeuroPace RNS Lennox-Gastaut (LGS) — Patients with Lennox-Gastaut Syndrome</li></ul></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 5/8</span></div></section><section class="slide" id="slide-6"><div><p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p><h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital ROI</h2><div class="pub-grid-2"><div class="pub-box"><h4>FDA Path &amp; Precedent</h4><p><strong>government human safety trial -&gt; Premarket Approval (full multi-year permanent-implant approval)</strong></p><p style="margin-top:6px;">Medtronic Percept / Boston Scientific Vercise / Abbott Infinity Directional DBS PMAs</p></div><div class="pub-box"><h4>Billing Codes &amp; Hospital ROI</h4><p><span class=pub-badge>existing hospital billing code 61867 &amp; fixed Medicare surgery payment 025-027</span></p><p style="margin-top:6px;">Uses fully mature DBS hospital payment codes while cutting neurologist programming clinic visits in half via automated field steering.</p><p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Breaking into entrenched hospital purchasing contracts held by the three incumbent DBS majors.</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 6/8</span></div></section><section class="slide" id="slide-7"><div><p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p><h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2><div class="pub-grid-2"><div class="pub-box"><h4>Shared Supply-Chain Nodes</h4><ul><li><strong>Watertight Titanium / Ceramic High-Density Feedthroughs</strong> — 26 weeks lead time (risk 92/100)</li><li><strong>Low-Noise Implantable low-power silicon ASIC Foundry Shuttle (180nm / 65nm)</strong> — 24 weeks lead time (risk 78/100)</li></ul></div><div class="pub-box"><h4>Target US Academic Trial Centers</h4><p>Mount Sinai Health System (New York, NY), UC San Francisco (UCSF) (San Francisco, CA)</p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 7/8</span></div></section><section class="slide" id="slide-8"><div><p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN &amp; STRATEGIC EXITS</p><h2 class="slide-h">Illustrative Budget, Timeline &amp; Likely Acquirers</h2><div class="pub-grid-2"><div class="pub-box"><h4>Illustrative Capital Plan</h4><p><strong>Seed-to-1st-Revenue:</strong> ~$48.0M · <strong>Est. Months:</strong> 58 mo · <strong>Clinical Risk:</strong> 74/100</p><p style="margin-top:6px;">Highest M&amp;A liquidity among Class III implants because existing hospital billing code 61867 and fixed Medicare surgery payment 025-027 billing rails already exist.</p></div><div class="pub-box"><h4>Likely Strategic Acquirers</h4><p>boston-scientific, medtronic, abbott</p><p style="margin-top:8px;"><a href="../memos/steerdbs-neuro.html" style="color:var(--rust-dark);font-weight:700;">Open Full 7-Layer Diligence Memo &rarr;</a></p></div></div></div><div class="slide-foot"><span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span><span>Plain-English First Principles · Provenance Tagged · 8/8</span></div></section>
+    <div class="pub-notice no-print" id="deckIntroBanner">
+      <strong>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</strong> — Plain-English brief for SteerDBS Neuro (Directional Segmented Deep Brain Stimulation), synced directly from <code>atlas_data/startups.json</code>. (Use <strong>&larr; / &rarr;</strong> keys to present, <strong>G</strong> for grid, <strong>F</strong> for fullscreen, or <strong>Print PDF</strong>.)
+    </div>
+
+    <!-- SLIDE 01 -->
+    <section class="slide slide--cover" id="slide-1">
+      <div>
+        <p class="slide-kicker">SLIDE 01 OF 08 · STARTUP DEAL DECK · DIRECTIONAL SEGMENTED DEEP BRAIN STIMULATION</p>
+        <h2 class="slide-h">SteerDBS Neuro — Plain-English Executive Brief</h2>
+        <div class="cover-grid">
+          <div>
+            <p style="font-size:17.5px;margin-top:0;">Standard deep brain stimulation sends electricity in all directions, often causing slurred speech or muscle pulling and requiring hours of manual clinic tuning.</p>
+            <div class="pub-box" style="margin-top:12px;">
+              <h4>Current Stage &amp; Honest Boundary</h4>
+              <p>In-silico 8-contact Multiple Independent Current Control (MICC) computer model — eight separately controlled metal pads on one deep-brain lead — achieving &ge;82% target tissue overlap and &le;4.5% stray current into nearby movement nerve fibers.</p>
+              <p style="margin-top:8px;font-size:12.5px;color:#e3b98f;"><strong>Evidence Boundary:</strong> NeuroForge studio in-silico model and illustrative commercial plan only. Not FDA-cleared, not tested in humans, and not audited revenue.</p>
+            </div>
+          </div>
+          <figure class="illus-frame" style="margin:0;">
+            <img class="illus-img" src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="Architectural illustration of an 8-pad directional brain lead steering electrical pulses toward target tissue and a sealed implantable controller housing." />
+            <figcaption class="illus-cap"><strong>Directional Hardware Architecture:</strong> An 8-pad segmented lead steers electrical pulses toward target brain tissue and away from nearby nerve bundles, powered by a sealed implantable controller.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 1/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 02 -->
+    <section class="slide" id="slide-2">
+      <div>
+        <p class="slide-kicker">SLIDE 02 OF 08 · WHY IT IS HARD, OUR EDGE &amp; 2x2 POSITION</p>
+        <h2 class="slide-h">The Engineering Bottleneck &amp; Where SteerDBS Neuro Sits</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Why It Is Actually Hard</h4>
+            <p>Shaping electric fields across eight segmented metal pads requires accurate tissue-activation math so nearby motor pathways are not accidentally stimulated.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Our Unique Advantage</h4>
+            <p>Automates directional current steering with visual safety boundaries that aim to cut clinic programming visits from three hours to 15 minutes.</p>
+          </div>
+        </div>
+
+        <div class="svg-panel" aria-label="2x2 Surgical Depth vs Signal Clarity Position and Readiness Chart">
+          <div class="svg-panel-head">
+            <h4 class="svg-panel-title">2x2 Position &amp; Model Readiness Chart</h4>
+            <span class="svg-panel-sub">Verified Coordinates: Surgical Depth 84/100 · Signal Clarity 58/100</span>
+          </div>
+          <svg class="svg-chart" viewBox="0 0 640 175" role="img" aria-label="SteerDBS Neuro 2x2 position chart at Surgical Depth 84 and Signal Clarity 58, paired with four in-silico readiness metrics.">
+            <rect x="0" y="0" width="640" height="175" rx="6" fill="#fbf7f0" />
+
+            <!-- Left Panel: 2x2 Quadrant Plot -->
+            <rect x="48" y="18" width="286" height="126" rx="4" fill="#f3ede2" stroke="#8f7d69" stroke-width="1.2" />
+            <!-- Quadrant Midlines (50, 50) -->
+            <line x1="191" y1="18" x2="191" y2="144" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="48" y1="81" x2="334" y2="81" stroke="#8f7d69" stroke-width="1" stroke-dasharray="4 3" />
+
+            <!-- Quadrant Labels -->
+            <text x="55" y="31" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">Low Surgery · High Clarity</text>
+            <text x="200" y="31" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">Deep Surgery · High Clarity</text>
+            <text x="55" y="137" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">Low Surgery · Surface Monitor</text>
+            <text x="200" y="137" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">Deep Surgery · Field Steering</text>
+
+            <!-- Axis Titles & Ticks -->
+            <text x="191" y="162" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#241c17">Surgical Depth (0 &rarr; 100)</text>
+            <text x="48" y="157" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">0</text>
+            <text x="191" y="157" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">50</text>
+            <text x="334" y="157" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">100</text>
+
+            <text x="16" y="81" text-anchor="middle" transform="rotate(-90 16 81)" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#241c17">Signal Clarity</text>
+            <text x="42" y="144" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">0</text>
+            <text x="42" y="84" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">50</text>
+            <text x="42" y="25" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">100</text>
+
+            <!-- SteerDBS Neuro Point: x = 48 + 0.84*286 = 288.2, y = 144 - 0.58*126 = 70.9 -->
+            <circle cx="288" cy="71" r="14" fill="#e3b98f" fill-opacity="0.55" stroke="#9a4a22" stroke-width="1.2" />
+            <circle cx="288" cy="71" r="6.5" fill="#9a4a22" stroke="#241c17" stroke-width="1.8" />
+            <rect x="198" y="42" width="128" height="20" rx="3" fill="#241c17" />
+            <text x="262" y="55" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#fbf7f0">SteerDBS (84, 58)</text>
+
+            <!-- Right Panel: Model Readiness Indicators -->
+            <rect x="352" y="18" width="274" height="126" rx="4" fill="#ece4d5" stroke="#d9cdba" stroke-width="1" />
+            <text x="364" y="34" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#241c17">In-Silico Readiness &amp; Position Signals</text>
+
+            <!-- Bar 1: Target Overlap >=82% -->
+            <text x="364" y="52" font-family="system-ui, sans-serif" font-size="10.5" fill="#3a2e26">Target Overlap (In-Silico)</text>
+            <text x="614" y="52" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">&ge;82%</text>
+            <rect x="364" y="56" width="250" height="7" rx="3.5" fill="#fbf7f0" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="364" y="56" width="205" height="7" rx="3.5" fill="#9a4a22" />
+
+            <!-- Bar 2: Clinic-Ready Tailwinds 4/5 (80%) -->
+            <text x="364" y="78" font-family="system-ui, sans-serif" font-size="10.5" fill="#3a2e26">Clinic-Ready Science Tailwinds</text>
+            <text x="614" y="78" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#241c17">4 of 5</text>
+            <rect x="364" y="82" width="250" height="7" rx="3.5" fill="#fbf7f0" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="364" y="82" width="200" height="7" rx="3.5" fill="#241c17" />
+
+            <!-- Bar 3: Design-Around Open Space 54/100 -->
+            <text x="364" y="104" font-family="system-ui, sans-serif" font-size="10.5" fill="#3a2e26">Patent Design-Around Room</text>
+            <text x="614" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#3a2e26">54/100</text>
+            <rect x="364" y="108" width="250" height="7" rx="3.5" fill="#fbf7f0" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="364" y="108" width="135" height="7" rx="3.5" fill="#3a2e26" />
+
+            <!-- Bar 4: Capsule Spillover <=4.5% -->
+            <text x="364" y="130" font-family="system-ui, sans-serif" font-size="10.5" fill="#3a2e26">Stray Nerve Spillover Cap</text>
+            <text x="614" y="130" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">&le;4.5%</text>
+            <rect x="364" y="134" width="250" height="6" rx="3" fill="#fbf7f0" stroke="#d9cdba" stroke-width="0.8" />
+            <rect x="364" y="134" width="12" height="6" rx="3" fill="#e3b98f" stroke="#9a4a22" stroke-width="0.6" />
+
+            <text x="489" y="162" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5a5047">Stereotactic deep lead + segmented field shaping</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 2/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 03 -->
+    <section class="slide" id="slide-3">
+      <div>
+        <p class="slide-kicker">SLIDE 03 OF 08 · BUYER, MONEY &amp; CHANNELS</p>
+        <h2 class="slide-h">Who Pays, Why They Care &amp; How We Reach Them</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Target Buyer &amp; Hospital Value</h4>
+            <p><strong>Movement Disorder Clinics &amp; Functional Neurosurgeons</strong> — Serves an established Parkinson&#x27;s disease and tremor market with existing hospital billing codes while helping neurologists see more patients per clinic day.</p>
+          </div>
+          <div class="pub-box">
+            <h4>How It Makes Money (Illustrative Plan)</h4>
+            <p>Illustrative pricing model: <strong>$38k</strong> directional DBS hardware kit per implant plus <strong>$1,500/year</strong> automated clinic programming software license.</p>
+            <ul style="margin-top:8px;">
+              <li>Movement disorder and Parkinson&#x27;s centers of excellence</li>
+              <li>Functional neurosurgery professional societies</li>
+              <li>Hospital integrated delivery network (IDN) purchasing contracts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 3/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 04 -->
+    <section class="slide" id="slide-4">
+      <div>
+        <p class="slide-kicker">SLIDE 04 OF 08 · COMPETITION &amp; PATENT ROOM</p>
+        <h2 class="slide-h">Peers (NeuroPace, Inbrain Neuroelectronics) &amp; Patent Design-Around</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Nearest Real-World Peers</h4>
+            <p><strong>NeuroPace</strong> (approved closed-loop brain stimulator for epilepsy) and <strong>Inbrain Neuroelectronics</strong> (graphene-based cortical and deep brain interface developer).</p>
+          </div>
+          <div class="pub-box">
+            <h4>Patent Crowdedness &amp; Design-Around</h4>
+            <p><span class="pub-badge pub-badge--rust">Crowdedness: 86/100</span> <span class="pub-badge">Open Space: 54/100</span></p>
+            <p style="margin-top:6px;">In <code>patent-landscape-atlas</code> (<code>med-closed-loop</code>), most 2026 filings (including Motif&#x27;s <code>US20260295258A1</code> and Amber Therapeutics&#x27; <code>WO2026087599A1</code>) stop at software machine-learning adjustments and do NOT claim an independent hardware safety timer or physical power-cutoff switch.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 4/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 05 -->
+    <section class="slide" id="slide-5">
+      <div>
+        <p class="slide-kicker">SLIDE 05 OF 08 · SCIENCE &amp; CLINICAL TRIAL BAR</p>
+        <h2 class="slide-h">Verified Literature Signals &amp; Benchmark Clinical Studies</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Science Tailwinds vs. Threats</h4>
+            <p><strong>5</strong> linked science tailwinds (<strong>4</strong> clinic-ready) · <strong>2</strong> technical or clinical threats.</p>
+            <ul style="margin-top:8px;">
+              <li>INTREPID randomized sham-controlled trial (2020) confirmed multiple independent current control in Parkinson&#x27;s disease.</li>
+              <li>2015 clinical work linked therapeutic DBS to reduced abnormal cortical signal coupling in Parkinson&#x27;s disease.</li>
+            </ul>
+          </div>
+          <div class="pub-box">
+            <h4>Benchmark ClinicalTrials.gov Studies</h4>
+            <ul>
+              <li><strong>NCT04697472</strong> (Pivotal Trial · Cleared via 3-to-4-year new-device safety review): ONWARD Up-LIFT Pivotal Trial — 65 participants across 14 US, EU, and UK centers</li>
+              <li><strong>NCT05339126</strong> (Pivotal Expansion Study): NeuroPace RNS Lennox-Gastaut (LGS) — Patients with Lennox-Gastaut Syndrome</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 5/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 06 -->
+    <section class="slide" id="slide-6">
+      <div>
+        <p class="slide-kicker">SLIDE 06 OF 08 · FDA PATH &amp; HOSPITAL BILLING</p>
+        <h2 class="slide-h">Approval Precedent, Billing Codes &amp; Hospital Return</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>FDA Path &amp; Real-World Precedents</h4>
+            <p><strong>Class III (21 CFR 812 IDE &rarr; PMA):</strong> Government human safety trial followed by full multi-year Premarket Approval for permanent implants.</p>
+            <p style="margin-top:6px;">Established FDA precedents: Medtronic Percept, Boston Scientific Vercise, and Abbott Infinity Directional DBS approvals.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Billing Codes &amp; Main Adoption Hurdle</h4>
+            <p><span class="pub-badge">Hospital billing code 61867 &amp; fixed Medicare surgery payment 025-027</span></p>
+            <p style="margin-top:6px;">Uses mature hospital brain-surgery payment codes while aiming to cut neurologist programming time in half through automated field steering.</p>
+            <p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> Breaking into long-term hospital purchasing contracts held by the three largest incumbent DBS suppliers.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 6/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 07 -->
+    <section class="slide" id="slide-7">
+      <div>
+        <p class="slide-kicker">SLIDE 07 OF 08 · SUPPLY CHAIN &amp; TRIAL SITES</p>
+        <h2 class="slide-h">Manufacturing Lead Times &amp; Anchor Hospital Sites</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Shared Supply-Chain Bottlenecks</h4>
+            <ul>
+              <li><strong>Watertight Titanium / Ceramic Wire Feedthroughs</strong> (sealed openings that keep body fluids out) — <strong>26 weeks</strong> lead time (risk <strong>92/100</strong>)</li>
+              <li><strong>Low-Noise Implantable Microchip Foundry Run (180nm / 65nm)</strong> — <strong>24 weeks</strong> lead time (risk <strong>78/100</strong>)</li>
+            </ul>
+          </div>
+          <div class="pub-box">
+            <h4>Target US Academic Trial Centers</h4>
+            <p><strong>Mount Sinai Health System</strong> (New York, NY) and <strong>UC San Francisco (UCSF)</strong> (San Francisco, CA) — leading movement-disorder neurosurgery centers.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 7/8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 08 -->
+    <section class="slide" id="slide-8">
+      <div>
+        <p class="slide-kicker">SLIDE 08 OF 08 · CAPITAL PLAN, HORIZON &amp; EXITS</p>
+        <h2 class="slide-h">Illustrative Budget, 2026–2031 Horizon &amp; Likely Buyers</h2>
+        <div class="pub-grid-2">
+          <div class="pub-box">
+            <h4>Illustrative Capital Plan</h4>
+            <p><strong>Seed-to-1st-Revenue:</strong> ~$48.0M · <strong>Est. Timeline:</strong> 58 months · <strong>Clinical Risk:</strong> 74/100</p>
+            <p style="margin-top:6px;">Strongest acquisition liquidity among Class III permanent implants because hospital billing code 61867 and Medicare payment group 025-027 already pay for directional DBS surgery.</p>
+          </div>
+          <div class="pub-box">
+            <h4>Likely Strategic Acquirers</h4>
+            <p><strong>Boston Scientific</strong>, <strong>Medtronic</strong>, and <strong>Abbott</strong></p>
+            <p style="margin-top:8px;"><a href="../memos/steerdbs-neuro.html" style="color:var(--rust-dark);font-weight:700;">Open Full 6-Layer Diligence Memo &rarr;</a></p>
+          </div>
+        </div>
+
+        <div class="horizon-box">
+          <div class="horizon-head">
+            <h4>Next 3–5 Years (2026–2031) Commercial Horizon</h4>
+            <span class="pub-badge pub-badge--espresso">Illustrative Class III Roadmap</span>
+          </div>
+          <div class="horizon-grid">
+            <div class="horizon-step">
+              <p class="horizon-yr">2026–2027 · BENCH &amp; IDE FILING</p>
+              <p>Complete bench and animal safety testing for the 8-contact lead and hardware power-cutoff switch; lock 26-week ceramic feedthrough and 24-week chip supply; submit FDA human safety trial (21 CFR 812 IDE).</p>
+            </div>
+            <div class="horizon-step">
+              <p class="horizon-yr">2028–2029 · PIVOTAL TRIALS</p>
+              <p>Run multi-center Parkinson&#x27;s and tremor trials at anchor sites such as Mount Sinai and UCSF, measuring whether automated field steering cuts clinic tuning from three hours to 15 minutes.</p>
+            </div>
+            <div class="horizon-step">
+              <p class="horizon-yr">2030–2031 · PMA &amp; CLINIC SALES</p>
+              <p>Target Class III Premarket Approval (~58-month plan on ~$48.0M budget) and sell the illustrative $38k hardware kit plus $1,500/year software license to Movement Disorder Clinics using billing code 61867 and payment 025-027.</p>
+            </div>
+          </div>
+          <p class="horizon-note">Truth-in-Evidence: Planning horizon for an in-silico NeuroForge model; not an FDA clearance or contracted revenue projection.</p>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>SteerDBS Neuro — 8-Slide Plain-English Deal Deck</span>
+        <span>Plain-English First Principles · Provenance Tagged · 8/8</span>
+      </div>
+    </section>
   </main>
+
   <footer class="stage-bar no-print" id="stageBar" aria-label="Slide presentation controls">
     <button type="button" class="pub-btn" id="slidePrevBtn">&larr; Prev</button>
     <span id="slideCounter">Slide 1 / 8</span>
     <div class="stage-progress"><div class="stage-progress__fill" id="stageFill" style="width:12.5%"></div></div>
     <button type="button" class="pub-btn" id="slideNextBtn">Next &rarr;</button>
   </footer>
+
   <script>
   (function () {
     var btn = document.getElementById("pubThemeBtn");
@@ -165,7 +527,7 @@
     }
     sync();
   })();
-</script>
+  </script>
   <script>
     (function () {
       var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));

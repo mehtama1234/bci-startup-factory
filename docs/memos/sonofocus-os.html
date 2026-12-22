@@ -21,16 +21,34 @@
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
     .memo-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--espresso); color: var(--on-espresso); font-family: var(--font-label); }
     .memo-top a { color: var(--peach); text-decoration: none; font-weight: 600; }
+    .memo-top a:hover { text-decoration: underline; }
     .memo-btn { min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--band-accent); background: transparent; color: var(--peach); font-family: var(--font-mono); font-size: 12.5px; cursor: pointer; }
+    .memo-btn:hover { background: var(--paper); color: var(--ink); }
     .memo-shell { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
     .memo-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
     .memo-h1 { margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; line-height: 1.15; }
     .memo-h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     .memo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .memo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .memo-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--sand); font-family: var(--font-mono); font-size: 12px; margin-right: 6px; }
     .memo-badge--rust { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
     .memo-notice { padding: 12px 14px; border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: var(--radius-inner); font-size: 13.5px; }
-    @media (max-width: 720px) { .memo-grid { grid-template-columns: 1fr; } }
+    .memo-figure { margin: 0; }
+    .memo-figure img { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-strong); }
+    .memo-figure figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+    .chart-frame { padding: 12px 14px; border-radius: var(--radius-inner); border: 1px solid var(--line-strong); background: #fbf7f0; color: #241c17; }
+    .chart-frame svg { display: block; width: 100%; height: auto; }
+    .horizon-step { padding: 12px 14px; border-radius: var(--radius-inner); background: var(--sand); border: 1px solid var(--line); font-size: 14px; }
+    .horizon-step strong { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--rust-dark); margin-bottom: 4px; }
+    .lab-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .lab-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 4px;
+      border: 1.5px solid var(--espresso); background: var(--sand); color: var(--ink);
+      text-decoration: none; font-family: var(--font-label); font-size: 13.5px; font-weight: 600;
+    }
+    .lab-link--primary { background: var(--rust); color: var(--on-rust); border-color: var(--rust); }
+    .lab-link:hover { border-color: var(--rust); text-decoration: underline; }
+    @media (max-width: 720px) { .memo-grid, .memo-grid-3 { grid-template-columns: 1fr; } }
     @media print { .no-print { display: none !important; } html, body { background: #ffffff !important; color: #14100d !important; } .memo-card { break-inside: avoid; border-color: #3a2e26 !important; } }
   </style>
 </head>
@@ -39,21 +57,82 @@
     <div><a href="../BCI_INTELLIGENCE_ATLAS.html"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/compass.svg');mask-image:url('../sd-kit/icons/compass.svg');" aria-hidden="true"></span> Back to 7-Layer BCI Intelligence Atlas</a></div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="memo-btn" onclick="window.print()"><span class="sd-ico sm" style="-webkit-mask-image:url('../sd-kit/icons/print.svg');mask-image:url('../sd-kit/icons/print.svg');" aria-hidden="true"></span> Print / Save PDF</button>
+      <button type="button" class="memo-btn" id="pubThemeBtn">Warm dark</button>
     </div>
   </header>
   <main class="memo-shell">
     <section class="memo-card sd-espresso-band" style="border-top:4px solid var(--rust);">
       <div style="margin-bottom:8px;">
         <span class="memo-badge memo-badge--rust">OUR 15 · NEUROFORGE</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Transcranial Focused Ultrasound (focused sound waves through skull bone)</span>
-        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">Class II/III (NSR/SR human safety trial -&gt; 3-to-4-year new-device safety review)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--on-espresso);border-color:rgba(227,185,143,0.4);">Transcranial Focused Ultrasound (focused sound waves through intact skull bone)</span>
+        <span class="memo-badge" style="background:rgba(251,247,240,0.12);color:var(--peach);border-color:rgba(227,185,143,0.4);">FDA Class II/III (Human Safety Trial &rarr; De Novo New-Device Review)</span>
       </div>
       <h1 class="memo-h1" style="color:var(--on-espresso);">SonoFocus OS &mdash; 6-Layer Diligence Memo</h1>
-      <p style="margin:0;color:var(--on-espresso-muted);">In-silico acoustic skull-aberration modeling and FDA mechanical/thermal index (MI/TI) safety gating inside NeuroForge OS.</p>
+      <p style="margin:0;color:var(--on-espresso-muted);">In-silico acoustic skull-aberration computer model and FDA ultrasound pressure and tissue-heating safety caps (MI/TI) inside NeuroForge OS.</p>
       <div class="sd-kf-grid" style="margin-bottom:0;">
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">68/100</div><span class="sd-kf-tag reading">Patent risk</span></div><div class="sd-kf-title">Max Patent Crowdedness</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">74/100</div><span class="sd-kf-tag reading">Open room</span></div><div class="sd-kf-title">Design-Around White Space</div></div>
         <div class="sd-kf-card"><div class="sd-kf-top"><div class="sd-kf-val">2</div><span class="sd-kf-tag public">Public evidence</span></div><div class="sd-kf-title">Linked Science Tailwinds</div></div>
+      </div>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <figure class="memo-figure">
+        <img src="../sd-kit/illustrations/course_05_closed_loop_stim.jpg" alt="Architectural illustration of non-invasive focused ultrasound aimed through intact skull bone toward deep brain structures." />
+        <figcaption><strong>Plain-English Architecture View:</strong> External focused sound waves pass through intact skull bone to stimulate deep brain circuits without cutting skin or bone, gated by real-time pressure (Mechanical Index) and heat (Thermal Index) caps.</figcaption>
+      </figure>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--espresso);">
+      <h2 class="memo-h2"><span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/layers.svg');mask-image:url('../sd-kit/icons/layers.svg');color:var(--rust);" aria-hidden="true"></span> 5-Dimension Diligence Scorecard (0–100 Studio Metrics)</h2>
+      <div class="chart-frame">
+        <svg viewBox="0 0 640 155" role="img" aria-label="5-Dimension Diligence Bar Chart for SonoFocus OS">
+          <rect x="0" y="0" width="640" height="155" rx="6" fill="#fbf7f0" />
+          <!-- Plot area x: 215..560 (width 345) -->
+          <line x1="215" y1="14" x2="215" y2="132" stroke="#3a2e26" stroke-width="1.2" />
+          <line x1="301.25" y1="14" x2="301.25" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="387.5" y1="14" x2="387.5" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="473.75" y1="14" x2="473.75" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="560" y1="14" x2="560" y2="132" stroke="#d9cdba" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Row 1: Patent Open Room (74/100) -->
+          <text x="206" y="29" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#241c17">Patent Design-Around Room</text>
+          <rect x="215" y="18" width="345" height="15" rx="3" fill="#ece4d5" />
+          <rect x="215" y="18" width="255.3" height="15" rx="3" fill="#9a4a22" />
+          <text x="568" y="29" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">74 / 100</text>
+
+          <!-- Row 2: Ultrasound Supply Risk (70/100) -->
+          <text x="206" y="52" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#241c17">Array Supply Bottleneck Risk</text>
+          <rect x="215" y="41" width="345" height="15" rx="3" fill="#ece4d5" />
+          <rect x="215" y="41" width="241.5" height="15" rx="3" fill="#e3b98f" stroke="#3a2e26" stroke-width="0.7" />
+          <text x="568" y="52" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#3a2e26">70 / 100</text>
+
+          <!-- Row 3: Max Patent Crowdedness (68/100) -->
+          <text x="206" y="75" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#241c17">Max Patent Crowdedness</text>
+          <rect x="215" y="64" width="345" height="15" rx="3" fill="#ece4d5" />
+          <rect x="215" y="64" width="234.6" height="15" rx="3" fill="#3a2e26" />
+          <text x="568" y="75" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#241c17">68 / 100</text>
+
+          <!-- Row 4: Signal Clarity Score (58/100) -->
+          <text x="206" y="98" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#241c17">Deep-Brain Signal Clarity</text>
+          <rect x="215" y="87" width="345" height="15" rx="3" fill="#ece4d5" />
+          <rect x="215" y="87" width="200.1" height="15" rx="3" fill="#9a4a22" />
+          <text x="568" y="98" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">58 / 100</text>
+
+          <!-- Row 5: Clinical Trial Risk (52/100) -->
+          <text x="206" y="121" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#241c17">Clinical Trial Burden &amp; Risk</text>
+          <rect x="215" y="110" width="345" height="15" rx="3" fill="#ece4d5" />
+          <rect x="215" y="110" width="179.4" height="15" rx="3" fill="#241c17" />
+          <text x="568" y="121" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#241c17">52 / 100</text>
+
+          <!-- Axis ticks -->
+          <text x="215" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#5a5047">0</text>
+          <text x="301.25" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#5a5047">25</text>
+          <text x="387.5" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#5a5047">50</text>
+          <text x="473.75" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#5a5047">75</text>
+          <text x="560" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#5a5047">100</text>
+          <text x="12" y="146" font-family="ui-monospace, monospace" font-size="8.5" fill="#5a5047">Burnt Rust = Capability/Opportunity · Espresso/Peach = Risk/Constraint</text>
+        </svg>
       </div>
     </section>
 
@@ -62,10 +141,10 @@
       <div class="memo-grid">
         <div><strong>Problem Solved:</strong><p>Millions of people with chronic pain, essential tremor, or treatment-resistant depression do not respond to drugs and refuse open-brain surgery.</p></div>
         <div><strong>Why It Is Hard:</strong><p>Human skull bone scatters and bends ultrasound waves differently in every patient; too little energy misses the deep brain target while too much risks overheating tissue.</p></div>
-        <div><strong>Unique Value:</strong><p>Computes patient-specific skull compensation and enforces hard acoustic mechanical index and tissue heating caps paired with a 20-minute outpatient clinic workflow.</p></div>
+        <div><strong>Unique Value:</strong><p>Computes patient-specific skull compensation and enforces hard acoustic pressure (Mechanical Index) and tissue heating (Thermal Index) caps paired with a 20-minute outpatient clinic workflow.</p></div>
         <div><strong>Target Buyer &amp; Impact:</strong><p>Interventional Psychiatry &amp; Pain Management Clinics &mdash; Reaches deep brain circuits without cutting skin or bone, giving outpatient psychiatry and pain clinics a new procedure option.</p></div>
-        <div><strong>Monetization:</strong><p>Illustrative model: $85k clinic console plus $180 per treatment session for disposable acoustic coupling pads and software fees.</p></div>
-        <div><strong>Distribution:</strong><ul><li>Existing TMS depression clinics adding deep-brain ultrasound therapy</li><li>Interventional pain management clinic groups</li><li>Hospital outpatient behavioral-health networks</li></ul></div>
+        <div><strong>Monetization (Illustrative):</strong><p>Illustrative planning model: $85,000 clinic console plus $180 per treatment session for single-use acoustic coupling pads and software fees.</p></div>
+        <div><strong>Distribution:</strong><ul><li>Existing magnetic-stimulation (TMS) depression clinics adding deep-brain ultrasound therapy</li><li>Interventional pain management clinic groups</li><li>Hospital outpatient behavioral-health networks</li></ul></div>
       </div>
     </section>
 
@@ -73,39 +152,90 @@
       <div class="memo-card">
         <h2 class="memo-h2">2. Patent Exposure &amp; Design-Around</h2>
         <p><strong>Crowdedness:</strong> 68/100 &middot; <strong>White Space:</strong> 74/100</p>
-        <ul><li>Insightec&#x27;s heavy patent cluster targets high-channel hemispherical MRI-guided arrays and specific echo-based phase correction; wearable low-intensity pulsed transducers (like outpatient LIFU) using optical/acoustic registration occupy distinct engineering ground.</li><li>To design around magnetoelectric film claims (which convert magnetic strain to electric voltage via piezoelectric layers), use standard inductive copper/gold micro-coils, ultrasonic transducers, or optical photovoltaics.</li></ul>
+        <ul>
+          <li>Insightec&#x27;s heavy patent cluster targets high-channel hemispherical MRI-guided arrays and specific echo-based phase correction; wearable low-intensity pulsed transducers (such as outpatient low-intensity focused ultrasound) using optical and acoustic alignment occupy distinct engineering ground.</li>
+          <li>To design around magnetoelectric film claims (which convert magnetic strain into electric voltage via piezoelectric layers), use standard inductive copper/gold micro-coils, ultrasonic transducers, or optical photovoltaics.</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">3. Science Tailwinds vs. Threats</h2>
-        <p><strong>2</strong> linked tailwinds (<strong>0</strong> clinic-ready) &middot; <strong>4</strong> threats.</p>
-        <ul><li>Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits (2025, lab_only)</li><li>A Noninvasive Focused Ultrasound-Evoked Electrophysiological Mapping Method with High Spatiotemporal Precision (2025, lab_only)</li></ul>
+        <p><strong>2</strong> linked tailwinds (<strong>0</strong> clinic-ready) &middot; <strong>4</strong> technical threats.</p>
+        <ul>
+          <li>Holographic transcranial ultrasound neuromodulation enhances stimulation efficacy by cooperatively recruiting distributed brain circuits (2025, lab-stage only)</li>
+          <li>A Noninvasive Focused Ultrasound-Evoked Electrophysiological Mapping Method with High Spatiotemporal Precision (2025, lab-stage only)</li>
+        </ul>
       </div>
     </section>
 
     <section class="memo-grid">
       <div class="memo-card">
         <h2 class="memo-h2">4. Benchmark Clinical Trials</h2>
-        <ul><li><a href="https://clinicaltrials.gov/study/NCT03671889" target="_blank" rel="noopener noreferrer"><strong>NCT03671889</strong></a> &middot; Insightec Exablate AD BBB Opening (Multi-Center Feasibility &middot; Multi-center Alzheimer&#x27;s cohort)</li><li><a href="https://clinicaltrials.gov/study/NCT04197921" target="_blank" rel="noopener noreferrer"><strong>NCT04197921</strong></a> &middot; Insightec Exablate LIFU for OUD (First-in-Human Neuromodulation &middot; Targeted severe opioid use disorder cohort)</li></ul>
+        <ul>
+          <li><a href="https://clinicaltrials.gov/study/NCT03671889" target="_blank" rel="noopener noreferrer"><strong>NCT03671889</strong></a> &middot; Insightec Exablate Alzheimer's blood-brain barrier opening (Multi-Center Feasibility &middot; Multi-center Alzheimer&#x27;s cohort)</li>
+          <li><a href="https://clinicaltrials.gov/study/NCT04197921" target="_blank" rel="noopener noreferrer"><strong>NCT04197921</strong></a> &middot; Insightec Exablate low-intensity focused ultrasound for opioid use disorder (First-in-Human Neuromodulation)</li>
+        </ul>
       </div>
       <div class="memo-card">
         <h2 class="memo-h2">5. FDA Pathway &amp; CMS Billing</h2>
-        <p><strong>Precedent:</strong> ONWARD ARC-EX DEN240014 (3-to-4-year new-device safety review Class II) &amp; Insightec P150038 (MRgFUS)</p>
-        <p><span class="memo-badge">existing hospital billing code 61715</span> <span class="memo-badge">Cash-Pay -&gt; Category III existing hospital billing code Bridge</span></p>
-        <p>Gives outpatient TMS psychiatry and pain clinics a 20-minute deep-brain procedure without buying a $3M MRI suite.</p>
+        <p><strong>Precedent:</strong> ONWARD ARC-EX DEN240014 (FDA Class II De Novo review) &amp; Insightec P150038 (MRI-guided focused ultrasound)</p>
+        <p><span class="memo-badge">CPT 61715 (Existing Ultrasound Code)</span> <span class="memo-badge">Cash-Pay &rarr; Category III Code Bridge</span></p>
+        <p>Gives outpatient depression and pain clinics a 20-minute deep-brain procedure without buying a $3M MRI suite. Main bottleneck: winning permanent Category I insurance coverage for non-surgical low-intensity ultrasound neuromodulation.</p>
       </div>
     </section>
 
     <section class="memo-card">
       <h2 class="memo-h2">6. Capital Efficiency &amp; Strategic Acquirers</h2>
-      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $22.0M &middot; <strong>Clinical Risk:</strong> 52/100 &middot; <strong>Est. 5-Yr ARR Target:</strong> $64M</p>
-      <p>3-to-4-year new-device safety review outpatient ultrasound console targets existing TMS depression and pain clinics with per-session disposable pads.</p>
+      <p><strong>Seed-to-1st-Revenue Budget (Illustrative):</strong> $22.0M &middot; <strong>Estimated Months:</strong> 34 mo &middot; <strong>Clinical Risk:</strong> 52/100 &middot; <strong>Est. 5-Yr Annual Revenue Target (Illustrative):</strong> $64M</p>
+      <p>FDA Class II De Novo outpatient ultrasound console targeting existing TMS depression and pain clinics with recurring per-session disposable pads. Potential strategic acquirers tracked in this segment include <strong>LivaNova</strong> and <strong>Boston Scientific</strong>.</p>
+    </section>
+
+    <section class="memo-card" style="border-top:3px solid var(--rust);">
+      <h2 class="memo-h2">Next 3–5 Years (2026–2031) Outlook &amp; Interactive Lab Links</h2>
+      <div class="memo-grid-3">
+        <div class="horizon-step">
+          <strong>2026–2027 · Bench &amp; Safety Gate</strong>
+          Validate patient-specific skull-compensation models in acoustic water tanks, manage 16-week transducer array lead times, and submit FDA non-significant risk / investigational study filings.
+        </div>
+        <div class="horizon-step">
+          <strong>2028–2029 · Clinical Trials &amp; FDA Review</strong>
+          Run multi-center outpatient feasibility and pivotal studies at Stanford Health Care, Northwestern Medicine, and WVU Rockefeller Neuroscience Institute toward a Class II De Novo filing (~34 months to first commercial dollar).
+        </div>
+        <div class="horizon-step">
+          <strong>2029–2031 · Clinic Rollout &amp; Billing Bridge</strong>
+          Sell $85k consoles plus $180/session disposable coupling pads to TMS psychiatry and pain clinics; bridge cash-pay and Category III codes toward Category I reimbursement ($64M illustrative 5-yr ARR target).
+        </div>
+      </div>
+      <div class="lab-links">
+        <a class="lab-link lab-link--primary" href="../decks/sonofocus-os.html">Open 8-Slide Deal Deck &rarr;</a>
+        <a class="lab-link" href="../BCI_HEAD_TO_HEAD.html">Head-to-Head Modality Lab</a>
+        <a class="lab-link" href="../BCI_ASIC_FLOORPLANNER.html">ASIC &amp; Hardware Floorplanner</a>
+        <a class="lab-link" href="../BCI_REIMBURSEMENT_PAYER.html">Reimbursement &amp; Payer Lab</a>
+      </div>
     </section>
 
     <div class="memo-notice">
-      <strong>Truth-in-Evidence Notice:</strong> All 15 internal NeuroForge OS startups reflect in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial go-to-market plans (illustrative_commercial_model), never FDA clearances or audited revenue. All 23 real-world peers are grounded in inspected local repository records (verified_local_repo) and primary public FDA, ClinicalTrials.gov, peer-reviewed, or official company records (verified_primary_public).
+      <strong>Truth-in-Evidence Notice:</strong> SonoFocus OS is an internal NeuroForge OS studio concept reflecting in-silico engineering safety models (in_silico_engineering_model) and illustrative commercial planning assumptions (illustrative_commercial_model) — never an FDA clearance, human clinical efficacy claim, or audited revenue. Real-world peers (Insightec, Nudge, Forest Neurotech), FDA precedents (DEN240014, P150038), ClinicalTrials.gov entries (NCT03671889, NCT04197921), and CPT 61715 are grounded in public regulatory and repository records.
     </div>
   </main>
   <script src="../sd-kit/sense-cmdk.js"></script>
   <script src="../sd-kit/sense-cloud.js" defer></script>
+  <script>
+  (function () {
+    var btn = document.getElementById("pubThemeBtn");
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+      if (btn) btn.textContent = dark ? "Paper light" : "Warm dark";
+    }
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("sd_theme", next); } catch (_) {}
+        sync();
+      });
+    }
+    sync();
+  })();
+  </script>
 </body>
 </html>
