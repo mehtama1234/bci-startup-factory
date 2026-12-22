@@ -56,6 +56,7 @@
     table { width:100%; border-collapse:collapse; font-size:15px; }
     th, td { text-align:left; padding:6px 4px; border-top:1px solid var(--line); vertical-align:top; }
     th { font-weight:700; }
+    th.sub { background:var(--sand); padding:8px 6px; font-size:15px; }
     details { margin-top:10px; }
     summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; }
     pre { background:var(--page); border:1px solid var(--line); border-radius:4px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
@@ -184,7 +185,7 @@
 </main>
 <footer>
   NeuroTMS Clinic is a prototype from NeuroForge OS, the small team that built it. It only compares your numbers with fixed limits. Nobody has tested it with patients yet. Not a medical device.
-<p>On this page we label what is built, what is planned, and what is not yet known. We call this our Truth-in-Evidence Charter.</p>
+<p>On this page we label what is built, what is planned, and what is not yet known. This page follows our Truth-in-Evidence Charter.</p>
 </footer>
 <script>
 (function () {
@@ -273,10 +274,12 @@
     var noNav = !!input.no_nav;
     var NU = "Not used: no home tDCS device";
     var NN = "Not used: no neuronavigation, so not measured";
-    var fixed = '<p>' + (noHome ? 'Two checks (gap between sessions and coil temperature) use fixed example values, not your patient\'s equipment, so they tell you nothing about this plan. The home tDCS checks were not used, because the current is 0 (see the table).' : 'Five checks use only fixed example values: gap between sessions, coil temperature, skin resistance, device noise and automatic ramp-down. The sponge check uses a fixed 35 cm² sponge size. These tell you nothing about your patient\'s equipment (see the table).') + (noNav ? ' The targeting check was not used, because you do not use neuronavigation.' : '') + '</p>';
+    // 9 checks in all. Your numbers feed TMS strength, targeting (if you use neuronavigation), and two home checks (current, and current per cm² of sponge).
+    var mine = 1 + (noNav ? 0 : 1) + (noHome ? 0 : 2);
+    var fixed = '<p><strong>' + mine + ' of 9 checks used numbers you typed.</strong> The rest use fixed example values or were not used (see the table).</p>';
     var h = '<div class="verdict' + (ok ? "" : " block") + '">';
     if (ok) {
-      h += '<strong class="big" id="verdict" tabindex="-1">Pass: no limit crossed</strong>The numbers you typed are inside the limits this prototype knows about. This is not a clinical clearance. A doctor still reviews the plan.' + fixed;
+      h += '<strong class="big" id="verdict" tabindex="-1">No limit crossed</strong>The numbers you typed are inside the limits this prototype knows about. This is not a clinical clearance. A doctor must still review the plan.' + fixed;
       h += '<p><strong>Next:</strong> show this result to the prescribing doctor. You can print this page (Ctrl+P, or Share then Print on a phone).</p>';
     } else {
       h += '<strong class="big" id="verdict" tabindex="-1">Limit crossed: ' + all.length + ' item' + (all.length === 1 ? "" : "s") + ' to compare with your usual check</strong>This plan crosses a limit this prototype checks. Compare this with your usual check. Do not change the patient\'s care because of this result. The prescribing doctor makes the final decision.' + fixed + '<p><strong>Next:</strong> read the list below, compare each item with your usual check, and show this result to the prescribing doctor.</p>';
@@ -293,20 +296,20 @@
       h += "</ul>";
     }
     h += '<h3>Numbers checked</h3><table><thead><tr><th scope="col">Item</th><th scope="col">Your value</th><th scope="col">Limit</th></tr></thead><tbody>';
-    var FX = " (fixed in prototype, not your input)";
     h += row("TMS strength", tms.intensity_pct_rmt + "%", "120% or less (our reading of IFCN guidance)");
-    h += row("Targeting error", noNav ? NN : tms.fmri_nav_error_mm + " mm" + (input.fmri_nav_error_mm === 1.2 ? " (same as the example value; ignore this if you measured it)" : ""), "2.0 mm or less");
+    h += row("Targeting error", noNav ? NN : tms.fmri_nav_error_mm + " mm", "2.0 mm or less");
     h += row("Home tDCS current", input.current_ma + " mA" + (noHome ? " (no home device)" : ""), "2.5 mA or less");
     h += row("Current per cm² of sponge (uses the fixed 35 cm² sponge, not your patient's)", noHome ? NU : Number(Number(td.current_density_ma_cm2).toFixed(3)) + " mA per cm²", "0.08 mA per cm² or less");
-    h += row("Gap between TMS sessions" + FX, tms.inter_session_minutes + " minutes", "40 minutes or more");
-    h += row("Coil surface temperature" + FX, tms.coil_surface_temp_c + " °C", "41 °C or less");
-    h += row("Skin resistance under the sponges" + FX, noHome ? NU : td.contact_impedance_kohm + " kΩ", "20 kΩ or less");
-    h += row("Home device noise" + FX, noHome ? NU : td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less");
-    h += row("Automatic ramp-down if a sponge lifts off" + FX, noHome ? NU : (td.auto_ramp_down_enabled ? "On" : "Off"), "Must be on");
-    h += row("TMS pulses a day" + FX, Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
+    h += '<tr><th scope="rowgroup" colspan="3" class="sub">Fixed example values, not your patient\'s</th></tr>';
+    h += row("Gap between TMS sessions", tms.inter_session_minutes + " minutes", "40 minutes or more");
+    h += row("Coil surface temperature", tms.coil_surface_temp_c + " °C", "41 °C or less");
+    h += row("Skin resistance under the sponges", noHome ? NU : td.contact_impedance_kohm + " kΩ", "20 kΩ or less");
+    h += row("Home device noise", noHome ? NU : td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less");
+    h += row("Automatic ramp-down if a sponge lifts off", noHome ? NU : (td.auto_ramp_down_enabled ? "On" : "Off"), "Must be on");
+    h += row("TMS pulses a day", Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
     h += "</tbody></table>";
     h += '<p class="hint gap-top"><strong>Where these limits come from:</strong> 120% is our simplified reading of the IFCN TMS safety guidance (Rossi and others; source not checked here). A clinician has not checked it yet. The other limits are our own rules, not yet checked against a published source.</p>';
-    h += '<p class="hint gap-top">Saved on our test server as record <code>' + esc(d.project_id || "") + '</code>.' + (noNav ? ' The saved record lists 1.2 mm for targeting error only because the server needs a number. It was not measured.' : '') + ' Receipt code: <code class="break">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> (you do not need this now; keep it only if the team that built this asks for it). Every result you check is saved on our test server. The team that built this, and other people trying this demo, can see it. You cannot open saved results on this page yet.</p>';
+    h += '<p class="hint gap-top">Saved on our shared test server as record <code>' + esc(d.project_id || "") + '</code> (see the note above the form).' + (noNav ? ' The saved record lists 1.2 mm for targeting error only because the server needs a number. It was not measured.' : '') + ' Receipt code: <code class="break">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> (keep it only if the team that built this asks for it).</p>';
     return h;
   }
   function row(a, b, c) { return "<tr><td>" + esc(a) + "</td><td>" + esc(b) + "</td><td>" + esc(c) + "</td></tr>"; }

@@ -1,6 +1,6 @@
 # BioMerge Lab — end-to-end plan
 
-BioMerge Lab is one of our 15 studio ideas. The name is a working name we made up. It is a plan on paper and in
+BioMerge Lab is one of 15 studio ideas by NeuroForge OS, the small team behind the Sense.Silicon site. The name is a working name we made up. It is a plan on paper and in
 computer models. It has not been tested in people. No regulator has allowed it for sale. It has no revenue, no
 customers, no sales and no signed partners. Every figure below carries one evidence label:
 
@@ -201,7 +201,7 @@ fit or new weakness. The number is at the top of this sheet. In an emergency, ca
 
 ### What the person sees when something goes wrong
 
-Every failure stops forward movement. Nothing is ever shown as passed, zero or normal when we do not know.
+Every failure stops forward movement at the step it affects. Nothing is ever shown as passed, zero or normal when we do not know.
 
 | | What went wrong | Exact words on screen | Safe fallback |
 |---|---|---|---|

@@ -106,6 +106,7 @@
     .boundary ul { margin: 6px 0 0; padding-left: 20px; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 520px) { h1 { font-size: 27px; } .lede { font-size: 17px; } main { padding: 16px 14px 48px; } }
+    tr.group th { background: var(--sand); color: var(--ink); font-weight: 700; padding-top: 12px; }
     tr.fixed td { color: var(--muted); background: var(--sand); }
     tr.fixed td.res { font-weight: 600; white-space: normal; }
     .fixed-note { display: block; font-size: 14px; font-weight: 400; }
@@ -138,7 +139,7 @@
 <main>
   <div class="hero">
     <span class="tag">Prototype · not a medical device</span>
-    <h1>Check a brain-implant surgery plan before a formal cadaver lab</h1>
+    <h1>Compare 5 surgery-rehearsal numbers with working limits before booking a formal cadaver lab</h1>
     <p class="lede">For neurosurgery research teams who use a robot to place brain implants, after early cadaver practice and before a formal cadaver lab.</p>
     <ul class="facts sans">
       <li><strong>You enter:</strong> 5 numbers from your bench tests and practice surgeries. We compare each with a limit.</li>
@@ -154,7 +155,7 @@
 
       <fieldset>
         <legend><span class="num" aria-hidden="true">1</span>Name the robot and implant</legend>
-        <p class="step-note muted sans">Names are only labels. They are saved on the server with each check you run. Who can see saved checks and how long they are kept is not settled yet. Saved checks cannot be deleted from the server yet. Use made-up names if you prefer. The filled-in names are made up.</p>
+        <p class="step-note muted sans">Names are saved on the server with each check, and cannot be deleted yet. Who can see them is not settled, so use made-up names if you prefer.</p>
         <div class="fields">
           <div class="field">
             <label for="rob">Surgical robot name <span class="hint">Filled in: an example name, not a real device.</span></label>
@@ -432,7 +433,7 @@
     if (ready) {
       title = opts.example ? "All 5 example numbers are within this prototype's limits. This is not a safety approval."
         : "All 5 numbers you entered are within this prototype's limits. This is not a safety approval.";
-      text = "The 6 fixed example values are within their limits too. The limits are working guesses. Your team and surgeons decide on any next step, such as booking a formal cadaver lab.";
+      text = "The 6 grey rows use fixed example values, not yours, so they say nothing about your plan. The limits are working guesses. Your team and surgeons decide on any next step, such as booking a formal cadaver lab.";
     } else if (bad.length) {
       title = "On hold: " + bad.length + " of " + checks.length + (opts.example ? " example numbers are" : " numbers you entered are") + " outside the limits";
       text = "See the ideas below, change your numbers if needed, then run the check again.";
@@ -446,8 +447,9 @@
         esc(opts.exampleNote || "This is the result for the filled-in example. Press Run the check to check and save your own numbers.") + "</p></div>";
     }
     html += '<div class="status sans' + (ready ? "" : " hold") + '"><p class="status-title">' + esc(title) + "</p><p>" + esc(text) + "</p></div>";
-    html += '<table><caption class="sr">Your numbers compared with each limit</caption><thead><tr><th scope="col">Check</th><th scope="col">Your number</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>';
+    html += '<table><caption class="sr">Your numbers, then fixed example values, compared with each limit</caption><thead><tr><th scope="col">Check</th><th scope="col">Number used</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>';
     checks.forEach(function (c) { html += row(c.what, (c.v === undefined ? "not known" : c.v + c.u), c.limit, c.ok); });
+    html += '<tr class="group"><th colspan="4" scope="colgroup">Fixed example checks (not your data)</th></tr>';
     var rf = (data.robotic_nav && data.robotic_nav.kinematics) || {}, cf = cm;
     function val(v, u) { return v === undefined ? "not known" : v + u; }
     html += fixedRow("Tracking delay", "How fast the robot follows the brain as it moves with each heartbeat.", val(rf.pulsatility_tracking_latency_ms, " ms"), "12 ms or less", rf.pulsatility_tracking_latency_ms <= 12);
@@ -466,7 +468,7 @@
     }
     html += "</ul></div>";
     if (!opts.example) {
-      html += '<p class="sans" style="font-size:14px;">Saved on the server as record <code>' + esc(data.project_id || "not known") + '</code>. Viewing past checks from the server is not built yet. This browser keeps a list below.</p>';
+      html += '<p class="sans" style="font-size:14px;">Saved on the server. Record number (for your notes): <code>' + esc(data.project_id || "not known") + '</code>. Viewing past checks from the server is not built yet. This browser keeps a list below.</p>';
     }
     html += '<details class="no-print"><summary>Show the full result data (for developers)</summary><p style="font-size:14px;margin:4px 0;">Verdict codes, limit messages and evidence notes are shown in plain words. Nothing here was measured. The keys "all_values_within_prototype_limits" and "within_prototype_limits" only mean the typed numbers are inside the prototype limits. They are not a readiness claim. "ok" only means the server answered. "schema" is just the name of the data format.' + (opts.example ? '' : ' The receipt code is a fingerprint of this saved result. Checking a code is not built yet.') + '</p><pre>' + esc(JSON.stringify(forDisplay(data), null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
@@ -521,7 +523,7 @@
     if (!list.length) { el.innerHTML = '<p class="sans" style="font-size:15px;">No checks yet. Press <strong>Run the check</strong> to add one.</p>'; return; }
     var html = '<ul class="past">';
     list.forEach(function (p) {
-      html += "<li><strong>" + esc(p.outcome) + "</strong><br>" + esc(p.when) + " · " + esc(p.rob) + " / " + esc(p.dev) + " · record <code>" + esc(p.id) + "</code></li>";
+      html += "<li><strong>" + esc(p.outcome) + "</strong><br>" + esc(p.when) + " · " + esc(p.rob) + " / " + esc(p.dev) + " · Record number: <code>" + esc(p.id) + "</code></li>";
     });
     html += '</ul><div class="actions"><button type="button" class="btn" id="clearPast">Clear this browser&rsquo;s list</button></div><p class="sans" style="font-size:15px;">This does not remove the copies saved on the server.</p>';
     el.innerHTML = html;

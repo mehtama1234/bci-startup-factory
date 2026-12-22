@@ -152,6 +152,7 @@
             <p class="fh-title">EDF files</p>
             <ul>
               <li>EDF is a standard file format for brain and sleep recordings.</li>
+              <li>Save it as plain EDF (EDF version 0) from your recording software's export menu, not EDF+ or BDF.</li>
               <li>Only the start of the file (often about the first 4 seconds) is checked.</li>
               <li>The rest of the recording is not checked, so a problem later in the file will not show here.</li>
             </ul>
@@ -201,8 +202,8 @@
       <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
       <li><strong>No numbers found</strong> (CSV only) means the column had no readable numbers. It counts as flat.</li>
       <li><strong>Overloaded</strong> means a value went above 5,000 µV or below -5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
-      <li><strong>Mains hum</strong> (EDF files only) means 50 Hz or 60 Hz noise from power lines makes up more than about 45% of the channel's signal. Both are checked, but only when the sampling rate is high enough: above 120 Hz for 60 Hz hum, above 100 Hz for 50 Hz hum. Check grounding and cables.</li>
-      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems. EDF files must also be saved as standard EDF.</li>
+      <li><strong>Mains hum</strong> (EDF files only) is noise from power lines at 50 Hz or 60 Hz (Hz means cycles per second). It is flagged when it makes up more than about 45% of the channel's signal. Both are checked, but only when the recording takes enough readings per second: more than 120 for 60 Hz hum, more than 100 for 50 Hz hum. Check grounding and cables.</li>
+      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems. EDF files must also be saved as standard EDF. In your recording software's export menu, choose plain EDF (EDF version 0), not EDF+ or BDF.</li>
     </ul>
     <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
   </section>
@@ -347,26 +348,31 @@
     var ok = !!q.passed;
     var usable = q.usable_channels_pct;
     var named = bad.map(function (c) { return esc(c.channel) + " (" + problemsOf(c).join(", ").toLowerCase() + ")"; });
-    var partial = q.channel_count > chs.length;
-    var gapLine = partial ? "<p>Channels " + (chs.length + 1) + " to " + q.channel_count + " are counted in the percentage but not listed here.</p>" : "";
-    var probLine = named.length ? "<p>Problem channels" + (partial ? " among the first " + chs.length + " shown" : "") + ": " + named.join(", ") + ".</p>" + gapLine : gapLine;
+    var hidden = headerOnly ? 0 : Math.max(0, Number(q.channel_count || 0) - chs.length);
+    var partial = hidden > 0;
+    // Up to 16 channels are listed. If fewer are listed, the missing ones had no data to check.
+    var noDataOnly = partial && chs.length < 16;
+    var gapLine = !partial ? "" : noDataOnly
+      ? "<p>" + hidden + (hidden === 1 ? " channel had no data, so it counts as a problem channel. It is not listed in the table." : " channels had no data, so they count as problem channels. They are not listed in the table.") + "</p>"
+      : "<p>" + hidden + (hidden === 1 ? " more channel is" : " more channels are") + " counted in the percentage but not listed. Only the first 16 channels are listed. Channels with no data are not listed either.</p>";
+    var probLine = named.length ? "<p>Problem channels" + (partial ? " in the table" : "") + ": " + named.join(", ") + ".</p>" + gapLine : gapLine;
     var html = "";
     if (headerOnly) {
       html += '<div class="verdict unchecked" tabindex="-1" id="verdict"><strong class="vh">Not checked</strong>' +
         "<p>We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.</p></div>";
     } else if (ok) {
-      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Passed this prototype check: ' + usable + "% of " + q.channel_count + " channels look usable (pass mark 85% or more)</strong>" +
+      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh">&#10003; Passed this prototype check</strong><p><strong>' + usable + "% of " + q.channel_count + " channels look usable (pass mark 85% or more).</strong></p>" +
         "<p>Usable means no problems were found on that channel.</p>" + probLine +
         "<p>Next: have a trained reviewer look at the recording, then download a report in step 4 if you want one.</p></div>";
     } else if (q.format === "EDF_FULL_16BIT_ADC" && String(q.edf_version) !== "0" && Number(usable) >= 85) {
       html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: the EDF header is not standard</strong>' +
         "<p>" + usable + "% of " + q.channel_count + " channels have no problems found. But the file's header does not say EDF version 0, so it may not be a standard EDF file.</p>" + probLine +
-        "<p>Next: export the file again as standard EDF from your recording software, then check it again.</p></div>";
+        "<p>Next: in your recording software's export menu, save the file again as plain EDF (EDF version 0), not EDF+ or BDF. Then check it again.</p></div>";
     } else {
       html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh">Needs review: too many problem channels</strong>' +
         "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85% or more.</p>" + probLine +
         "<p>Next: follow the <strong>What to do</strong> column below, then record again if you can.</p>" +
-        (partial ? "<p>The table shows only the first " + chs.length + " channels, so you cannot see every failing channel. Check the later channels in your recording software too.</p>" : "") + "</div>";
+        (partial && !noDataOnly ? "<p>The table does not show every channel, so you cannot see every failing channel. Check the later channels in your recording software too.</p>" : "") + "</div>";
     }
     var skippedNotes = chs.filter(function (c) { return Number(c.non_numeric_skipped || 0) > 0; }).map(function (c) {
       var n = Number(c.non_numeric_skipped);
@@ -381,7 +387,7 @@
     if (chs.length) {
       html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
       html += '<div class="tablewrap"><table><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px;">' +
-        "Each channel" + (q.channel_count > chs.length ? " (first " + chs.length + " of " + q.channel_count + " shown)" : "") +
+        "Each channel" + (partial ? " (" + chs.length + " of " + q.channel_count + " listed)" : "") +
         '</caption><thead><tr><th scope="col">Channel</th><th scope="col">Typical size (µV)</th><th scope="col">Result</th><th scope="col">What to do</th></tr></thead><tbody>';
       chs.forEach(function (c) {
         var p = problemsOf(c);
@@ -500,7 +506,7 @@
       var res = await api("POST", lastMode === "register" ? "/api/auth/register" : "/api/auth/login", {email: email, password: pwd});
       if (res.data.token) {
         tok = res.data.token;
-        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your next check will be saved to this account.";
+        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your next check will be saved to this account. To go back to the demo workspace, reload the page.";
         $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
         $("dlStatus").textContent = "Run a check in your new workspace to turn on downloads.";
       } else {

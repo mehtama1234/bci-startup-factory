@@ -67,7 +67,7 @@ def check_path():
 TITLE = ("One startup file through NeuroVAC Diligence Desk: a file check, two money checks, "
          "one simulation that is shown but not counted, a verdict and a memo. "
          "Comparison with other startups is a gap")
-CAPTION = ("A to G follow one file. B is in colour: it is the only check that uses your file's own numbers. "
+CAPTION = ("A to G follow one file. B is in colour: it is the only check that uses only your numbers. D and E mix your numbers with fixed example numbers. "
            "B, D and E must all pass. C is shown only. G is a gap.")
 
 if __name__ == "__main__":

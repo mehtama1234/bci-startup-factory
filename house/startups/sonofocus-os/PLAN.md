@@ -7,7 +7,7 @@ Every figure carries one evidence label:
 
 - **Public record**: from a public source, such as a public list of tests in people or a regulator's database.
 - **Our calculation**: our own engineering model or score, never measured in a person.
-- **Teaching picture**: example numbers for planning, not real prices, sales or results.
+- **Teaching picture**: example numbers or drawings for planning, not real prices, sales or results.
 
 Facts come only from `docs/atlas_data/*.json`, `docs/memos/sonofocus-os.html` and `docs/decks/sonofocus-os.html`.
 Where those files say nothing, this plan says "not known yet".
@@ -109,9 +109,9 @@ The nurse does the fitting and runs the session once the clinician has approved 
 | 1. Today's list | Booked patients, each with "Plan approved" or "Waiting for clinician" | Open the next patient |
 | 2. Check identity | Name, date of birth and photo from the record | Confirm it is the right person |
 | 3. Fit | A head outline split into zones; a zone is one marked area of the head. Each zone shows "Good" or "Refit" in words and a shape. Then "Ask the patient to squeeze hard for 1 second to test" | Press Start. It stays off until every zone says Good and the screen shows "Stop button works" (or "Foot pedal works") |
-| 4. Live | Minutes left, pad contact, and warming as a bar against its limit | Press Stop if the patient asks, looks upset, moves their head, reports pain, dizziness or sickness, or the headset slips |
+| 4. Live | Minutes left, pad contact, and warming as a bar against its limit | Press Stop if the patient asks, looks upset, moves their head, reports pain, dizziness or sickness, or the headset slips. A nurse stop gives Stopped, and only a clinician can allow a restart (see 4.6) |
 | 5. End | "Session complete" and any pauses, with the reason | Send the record to the clinician |
-| 6. Paused (only after an automatic stop) | "Paused: waiting for clinician to allow restart" and the reason | Call clinician |
+| 6. Paused or stopped by itself (only after an automatic stop) | After warming or lost pad contact: "Paused: waiting for clinician to allow restart." After a system fault: "Stopped: system fault. Waiting for clinician to allow restart." The reason is shown too | Call clinician, then ask the patient first |
 | 7. Paused by the patient (after the patient's stop or a let-go button) | Nurse: "Ask the patient first." Patient tablet: "The nurse will ask if you want to go on." | Once the patient says "yes, go on", press Restart. The patient tablet then says: "Sound is starting again." |
 
 **The warming bar.** At 80% of the warming limit, the bar gets a thick outline and says: "Warming at 80% of the limit. Watch closely."
@@ -127,7 +127,7 @@ The clinician plans the dose once per patient, and checks after each session.
 | 1. Plan | The skull model and the corrected aim at the one target spot set for this illness | Confirm the target spot |
 | 2. Dose check | The planned sound beside both hard limits, as numbers and bars | Approve the plan |
 | 3. Hand over | A one-line summary for the nurse: target, length, limits | Release the plan to the nurse |
-| 4. Restart request (only after an automatic stop) | The reason for the stop, and warming at the moment it stopped | Allow restart, or End session |
+| 4. Restart request (only after an automatic stop or a nurse stop) | The reason for the stop, and warming at the moment it stopped | Allow restart, or End session |
 | 5. Review | The session log, pauses, the patient's three answers and any safety-check response | Sign the record |
 
 The first version has one target spot for one illness (see section 5). So step 1 has no list to pick from; the clinician checks the spot.
@@ -139,7 +139,7 @@ The first version has one target spot for one illness (see section 5). So step 1
 | Clinician → nurse | The approved plan | The nurse cannot start until the plan says "Approved by" with a name and time |
 | Nurse → patient | Control to stop | Each session's step 3 tests the stop button; Start stays off until it works |
 | Nurse → clinician | The session record | The record waits in the clinician's list until signed |
-| Nurse → clinician | A restart after an automatic stop | Only a clinician's "Allow restart" turns Start back on |
+| Nurse → clinician | A restart after an automatic stop or a nurse stop | Only a clinician's "Allow restart" turns Start back on. Sound starts only after the patient says "yes, go on" |
 | Clinic → patient at home | Who to call | The printed card: side effects, the clinic's number with who answers and when, and the local emergency number for nights and crises |
 | Clinic → manager | Counts and stopped sessions | The month view shows the reason for every stop |
 
@@ -166,18 +166,19 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 | What goes wrong | What happens | Exact words on screen |
 |---|---|---|
 | Pad not touching well | Start stays off | Nurse: "The pad is not touching well in zone 3. Please refit it." (A zone is one marked area of the head outline.) Patient: "The nurse is adjusting the pad." |
-| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming." Nurse: "Paused: warming near its limit (95%)." |
-| Pad contact lost mid-session | The sound stops by itself | Patient: "Paused. Please stay still. A nurse is coming." Nurse: "Pad contact lost. Refit before you restart." |
+| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Paused: warming near its limit (95%)." |
+| Pad contact lost mid-session | The sound stops by itself | Patient: "Paused. Please stay still. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Pad contact lost. Refit before you restart." |
 | Patient squeezes stop | The sound stops at once | Patient: "Stopped. You are in control. The nurse will ask if you want to go on or finish for today." Nurse: "Stopped by the patient." |
 | Stop button test fails | Start stays off | Patient: "The nurse will check your button." Nurse: "Stop button not detected. Swap the button or use the foot pedal, then test again." |
 | Patient says the fit is not comfortable | Start stays off | Patient: "That's fine. The nurse will adjust it, or you can stop for today." Nurse: "Patient not comfortable. Refit, or end the visit with no session." |
 | Patient lets go of or drops the button | The sound pauses at once | Patient: "Paused. The nurse will give you the button back." Nurse: "Paused: stop button not held." |
 | Patient lifts the foot pedal | The sound pauses at once | Patient: "Paused. Press the pedal down when the nurse says." Nurse: "Paused: foot pedal lifted." |
 | Patient presses the foot pedal hard for 1 second | The sound stops at once | Patient: "Stopped. You are in control. The nurse will ask if you want to go on or finish for today." Nurse: "Stopped by the patient (foot pedal)." |
+| Nurse presses Stop | The sound stops at once; the log keeps the nurse's name and reason | Patient: "Stopped. The nurse has stopped the sound to check on you." Nurse: "Stopped by the nurse. Choose a reason, then call the clinician." |
 | Nurse restarts after a patient stop or a let-go | Sound resumes only after the patient says "yes, go on" | Patient, before: "The nurse will ask if you want to go on." Patient, on restart: "Sound is starting again." Nurse: "Ask the patient first." |
 | Plan over a limit | Approve stays off | Clinician: "This plan is over the warming limit by 12%. Lower the dose." (12% is an example) |
 | Head map cannot be read | No plan is made | Clinician: "The head map is missing the back of the skull. Please send a new map." |
-| Console fault or power loss | The sound stops; the log is kept | Patient: "Stopped. No sound is being sent. A nurse is with you." Staff: "Stopped: system fault. No sound is being sent." |
+| Console fault or power loss | The sound stops; the log is kept | Patient: "Stopped. No sound is being sent. A nurse is with you. The nurse will ask if you want to go on." Staff: "Stopped: system fault. No sound is being sent." |
 | Wrong patient chosen | Start stays off | Nurse: "This plan belongs to another patient. Go back to Today's list and open the right patient." |
 | Session ended early (clinician presses End session, or a second patient stop) | No more sound in this session; the log is kept | Patient: "Today's session has ended. You did nothing wrong. A nurse will talk with you." Nurse: "Session ended early. The reason is saved in the record." |
 | Very low mood or a side effect reported | The record cannot be signed until a response is written | Patient: "Thank you. A nurse will talk with you before you leave." Clinician: "Patient answer needs a response." |
@@ -185,14 +186,15 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 **Three states, the same words on every screen and in the log.**
 
 - Paused: sound off after a let-go, a lifted pedal, warming or lost pad contact. It can restart, by the rules below.
-- Stopped: sound off after a patient stop or a system fault. It can restart, by the rules below.
+- Stopped: sound off after a patient stop, a nurse stop or a system fault. It can restart, by the rules below.
 - Session ended: no more sound in this session.
 - "Automatic stop" names a cause, not a state: warming, pad contact or a system fault.
 
 **Who can allow a restart.**
 
-- After any automatic stop (warming, pad contact, system fault), only a clinician can allow a restart, and the log keeps the reason.
+- After any automatic stop (warming, pad contact, system fault), sound restarts only if a clinician allows it and the patient says "yes, go on". The log keeps the reason.
 - After the patient's own stop, or a let-go button, the nurse may restart once the patient says "yes, go on" aloud. No clinician is needed.
+- After a nurse stop, only a clinician can allow a restart, and the patient must also say "yes, go on". A nurse stop means the nurse saw a reason for concern. Our proposal, not decided.
 - Only a hard squeeze, or a hard pedal press, counts as a patient stop. Let-gos and drops only pause; they do not end the session.
 - The stop button test in step 3 happens before any sound, so it never counts as a patient stop.
 - A second patient stop in one session ends the session.

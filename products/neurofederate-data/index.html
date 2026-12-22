@@ -109,7 +109,7 @@
   <span class="tag">Prototype · simulated data only</span>
   <h1>Practice a shared brain-data study without moving anyone's raw data</h1>
   <p class="lead">For study coordinators and regulatory specialists on research teams that record brain signals at several hospitals. This prototype simulates how a shared computer model (a program that learns to read brain signals) could train across sites. Each site keeps its raw data.</p>
-  <p class="takeaway">Use it to see what a shared study would report: whether sharing helps, whether raw data stays put, and whether your enrolment plan includes enough kinds of people.</p>
+  <p class="takeaway">Use it to see what a shared study would report: whether sharing helps, whether raw data stays put, and whether an example enrolment plan includes enough kinds of people (checking your own plan is not built yet).</p>
   <p class="muted">The method is called federated learning: each site trains on its own data and only shares model updates. Nothing here uses real patients or real hospitals.</p>
 
   <section class="card" id="run" aria-labelledby="run-h">
@@ -148,8 +148,7 @@
           <p class="hint" id="plan-hint">Both plans are fixed examples. Pick the second one to see what a failed check looks like. Writing your own plan is not built yet.</p>
         </div>
       </div>
-      <p class="hint">Fixed in this prototype: 8 training rounds and a privacy budget of 2.</p>
-      <p class="hint">Changing these is not built yet.</p>
+      <p class="hint">8 training rounds and a privacy budget of 2 are fixed. Changing them is not built yet.</p>
       <details class="explain"><summary>What is the privacy budget?</summary><p class="hint">It sets how much each site blurs its shared updates to protect patients. Lower numbers mean more blur and more privacy. 2 is a middle setting. Example range (source not checked here): about 0.1, very private, to 10, less private.</p></details>
       <div class="actions">
         <button type="submit" class="btn btn-primary" id="run-btn">Run practice study</button>
@@ -178,7 +177,7 @@
 <footer class="page-foot">
   <div class="page-foot-inner">
     <p>This page tries to say plainly what is built, what is only planned, and what is not known yet.</p>
-    <p><strong>Our rule for this page: we never show a simulated number as a real result.</strong> We call this our Truth-in-Evidence Charter.</p>
+    <p><strong>Our rule for this page: we never show a simulated number as a real result.</strong> <span class="charter-name">(Short name, used in our plans: Truth-in-Evidence Charter.)</span></p>
   </div>
 </footer>
 <script>
@@ -302,11 +301,11 @@
       : dv.passed === false ? "The prototype flagged a problem with the example plan. Open the technical details to see it."
       : "The prototype flagged a problem with the simulated privacy check. Open the technical details to see it.";
     h += '<div class="verdict"><strong>';
-    if (ready) h += "&#10003; Passed (simulation): raw data stayed at each site by design, and the example enrolment plan passed.";
+    if (ready) h += "Example plan passed (simulation). Raw data never moves in this simulation by design.";
     else if (!pc.passed) h += "Not ready: the example enrolment plan did not pass.";
     else if (!rawOk) h += "Not ready: the raw data check did not pass.";
     else if (dv.passed === false) h += "Not ready: the prototype's own enrolment check did not pass.";
-    else h += "Not ready: the simulated privacy check did not pass.";
+    else h += "Not ready: the prototype stopped this run. Open the technical details to see why.";
     h += "</strong>";
     h += "<p>" + (ready
       ? "In this simulation, " + esc(f.num_sites) + " sites trained one shared model without moving raw brain data."
@@ -373,7 +372,7 @@
     h += '<ul class="plain"><li>Try 2 sites, then 6. After your next run, a table above will compare it with this one.</li><li>Try the scalp cap to see the lower simulated numbers.</li><li>Pick the other example enrolment plan to see a pass and a fail.</li></ul>';
 
     h += "<details><summary>Show technical details</summary>";
-    h += "<p>Run record code: a code we can use to check that this result has not been changed since it was saved. You only need it if someone asks for proof.<br><code>" + esc(d.receipt_sha256) + "</code></p>";
+    h += "<p>Run record code: a fingerprint of this saved result. Checking a result with this code is not offered to pilot users yet.<br><code>" + esc(d.receipt_sha256) + "</code></p>";
     h += "<pre>" + esc(JSON.stringify(sanitize(d, pc, planId), null, 2)) + "</pre></details>";
     resultEl.innerHTML = h;
     resultEl.hidden = false;

@@ -8,7 +8,7 @@ Every figure carries one evidence label:
 
 - **Public record**: from a public source, such as a published study or the public list of tests in people.
 - **Our calculation**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
-- **Teaching picture**: example figures for planning, such as example prices (not live) and wait times. They are not sales or quotes.
+- **Teaching picture**: example figures for planning, such as example prices we made up for planning and wait times. They are not quotes, real prices or sales.
 
 Sources used: our data files in `docs/atlas_data/`, plus the idea's notes and slide show (`docs/memos/pulsedot-neuro.html`,
 `docs/decks/pulsedot-neuro.html`). Anything they do not say is marked "not known yet".
@@ -113,7 +113,7 @@ The patient leaves with a printed one-page guide. It has the cap pictures, the c
 
 ### Patient: daily use (at home)
 
-The planned session length and how often are not known yet. The screens work for any schedule.
+The planned session length and how often are not known yet. The screens work for any schedule. Words in square brackets are not decided yet.
 
 | Step | What the screen shows | The one action |
 |---|---|---|
@@ -304,14 +304,15 @@ is not known yet. A treatment insurers already pay for would need to be shown to
 
 **A real company for comparison.** Motif Neurotech has a similar wireless implant over the dura for depression. The
 US regulator (FDA) allowed it to start an early test in people, called RESONATE. It is still being tested and is not
-allowed for sale. **Public record**
+allowed for sale. Our notes say this; source not checked here.
 
 ## 7. Known vs not known yet
 
 **Known:**
 
 - At least one real, similar implant we know of is in an early test in people: Motif Neurotech's RESONATE study
-  (ClinicalTrials.gov registry number NCT07594483, from our data files; source not checked here). Others may exist. **Public record**
+  (ClinicalTrials.gov registry number NCT07594483, from our data files; source not checked here). Others may exist.
+  Label: Public record, but this registry number is from our data files and not checked here.
 - A 2019 published study (Benabid and others, The Lancet Neurology, doi 10.1016/S1474-4422(19)30321-7) reported that a wireless implant over the dura let one man with paralysis of all four limbs control
   a powered body frame (an exoskeleton). **Public record**
 - A 2022 published study (Chen, Kan, Yu, Yang, Robinson and others, Nature Biomedical Engineering, doi 10.1038/s41551-022-00873-7)
@@ -322,7 +323,7 @@ allowed for sale. **Public record**
 **Our design targets (lines we set, not results):**
 
 - Power margin line: at least 1.25 times the power the node needs. **Our calculation**
-- The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue (US phone rule; source not checked here). **Public record**
+- The US limit for phones: at most 1.6 watts absorbed per kilogram of tissue (US phone rule; source not checked here). No label: source not checked here.
 - Head heat line: we chose that same 1.6 limit as our line. The choice is ours. **Our calculation**
 - Brain warming line: under 2.0 °C. **Our calculation**
 
@@ -350,8 +351,8 @@ allowed for sale. **Public record**
 
 **Money (example prices and our own estimates, not sales):**
 
-- $28,000 for the implant, an example price, not live. **Teaching picture**
-- $3,500 for the wearable cap, an example price, not live. **Teaching picture**
+- $28,000 for the implant, an example price we made up for planning, not a quote or real price. **Teaching picture**
+- $3,500 for the wearable cap, an example price we made up for planning, not a quote or real price. **Teaching picture**
 - Our spreadsheet model estimates $64 million and 70 months before the first sale. **Our calculation**
 
 We have no customers, sales, partners or measured results. We have no supplier quotes either.

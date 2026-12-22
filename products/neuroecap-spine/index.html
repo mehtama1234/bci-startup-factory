@@ -77,6 +77,11 @@
     .price { font-size:22px; font-weight:700; }
     .price-note { font-size:14px; font-weight:400; }
     .verdict-detail { margin:6px 0 0; }
+    .verdict:focus { outline:3px solid var(--ink); outline-offset:3px; }
+    .verdict { scroll-margin-top:16px; }
+    .runstat { margin:10px 0 0 40px; font-weight:600; min-height:1.4em; }
+    .runstat:empty { display:none; }
+    @media (max-width:480px) { .runstat { margin-left:0; } }
     .charter-note { margin-top:16px; }
     .small-note { font-size:14px; }
     .notice { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 16px; font-size:15px; }
@@ -118,7 +123,7 @@
         <ol class="steps">
           <li>
             <label for="dev">Device name</label>
-            <span class="hint" id="dev-h">Any label you like. Used only inside the saved record. Past checks list records by code, not by name.</span>
+            <span class="hint" id="dev-h">Any label you like. It is saved with the record, and other testers may be able to see it. Do not use a real or confidential product name.</span>
             <input id="dev" type="text" value="Example-Stimulator-1" maxlength="80" aria-describedby="dev-h dev-e" />
             <span class="err" id="dev-e"></span>
           </li>
@@ -146,6 +151,7 @@
           <button type="button" class="btn" id="reset">Restore example numbers</button>
           <button type="button" class="btn" id="failex">Try a failing example</button>
         </div>
+        <p class="runstat" id="runstat"></p>
         <p class="hint savenote">Pressing <strong>Run safety check</strong> saves a record that other testers can see.</p>
       </form>
     </section>
@@ -263,8 +269,8 @@
     var e = d.ecap_scs || {}, s = d.sacral_bci || {};
     var all = (e.violations || []).concat(s.violations || []);
     var ok = !!d.ecap_ready;
-    var html = '<div class="verdict' + (ok ? "" : " fail") + '"><strong>' + (ok ? "&#10003; Passes this prototype&#39;s example limits" : "&#10007; Does not pass this prototype&#39;s example limits") + "</strong><p class=\"verdict-detail\">" +
-      (ok ? "Your 3 numbers, and 5 fixed sample numbers, are inside this prototype's limits. Next, test these settings on a bench rig. This tool does not replace that." :
+    var html = '<div class="verdict' + (ok ? "" : " fail") + '" tabindex="-1"><strong>' + (ok ? "&#10003; Passes this prototype&#39;s example limits" : "&#10007; Does not pass this prototype&#39;s example limits") + "</strong><p class=\"verdict-detail\">" +
+      (ok ? "Your 3 numbers, and 5 fixed sample numbers, are inside this prototype's limits. The 5 sample numbers are made up, so this pass says nothing about a real device. Next, test these settings on a bench rig. This tool does not replace that." :
             failText(all)) + "</p></div>";
     html += '<table class="res"><thead><tr><th scope="col">Item</th><th scope="col">Your value / sample value</th><th scope="col">Example limit</th><th scope="col">Result</th></tr></thead><tbody>' +
       row("Sensor recovery", e.blanking_recovery_us, "microseconds", "150 or less", Number(e.blanking_recovery_us) <= 150) +
@@ -282,6 +288,21 @@
     html += '<details><summary>Show full technical output</summary><p class="rawnote muted">Raw data for developers. Wording here is not reviewed. Names of companies, rules or standards in it are not claims of approval or fact.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     $("histbtn").addEventListener("click", loadHistory);
+    reveal("Result ready");
+  }
+  // After a result or error is drawn: show a short line by the button,
+  // move focus to the verdict, and scroll it into view if it is off screen.
+  function reveal(label) {
+    var v = document.querySelector("#result .verdict");
+    var oneCol = window.matchMedia("(max-width:860px)").matches;
+    $("runstat").textContent = label + (oneCol ? " below." : " on the right.");
+    if (!v) return;
+    v.focus({ preventScroll: true });
+    var b = v.getBoundingClientRect();
+    if (b.top < 0 || b.bottom > window.innerHeight) {
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      v.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }
   }
   async function readJSON(r) {
     var t = await r.text();
@@ -312,12 +333,14 @@
     }
   }
   function showError(msg, raw) {
-    $("result").innerHTML = '<div class="verdict fail"><strong>The check could not run</strong><p class="verdict-detail">' + esc(msg) + "</p></div>" +
+    $("result").innerHTML = '<div class="verdict fail" tabindex="-1"><strong>The check could not run</strong><p class="verdict-detail">' + esc(msg) + "</p></div>" +
       '<button type="button" class="btn" id="retry">Try again</button>' +
       (raw ? '<details><summary>Show full technical output</summary><p class="rawnote muted">Raw data for developers. Wording here is not reviewed.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + "</pre></details>" : "");
     $("retry").addEventListener("click", runECAP);
+    reveal("The check could not run. Details");
   }
   async function runECAP() {
+    $("runstat").textContent = "";
     if (!validate()) return;
     var btn = $("run");
     btn.disabled = true; btn.textContent = "Checking…";
@@ -336,7 +359,7 @@
       });
       if (r.status === 401) { tok = ""; throw new Error("Your session timed out. Press Try again."); }
       const d = await readJSON(r);
-      if (!r.ok || !d.ok) { var fe = new Error("Your entries are filled in correctly, but the server would not accept them. Press Restore example numbers and run again to see if the tool works. If it keeps happening, tell the team."); fe.raw = d; throw fe; }
+      if (!r.ok || !d.ok) { var fe = new Error("Your entries look complete, but the server would not accept them. Press Restore example numbers and run again to see if the tool works. If it keeps happening, tell the team."); fe.raw = d; throw fe; }
       render(d);
     } catch (err) {
       var m = err && err.message;
@@ -348,7 +371,7 @@
   $("form").addEventListener("submit", function (ev) { ev.preventDefault(); runECAP(); });
   function fill(vals, msg) {
     Object.keys(vals).forEach(function (k) { $(k).value = vals[k]; setErr(k, ""); });
-    $("err-sum").textContent = "";
+    $("err-sum").textContent = ""; $("runstat").textContent = "";
     $("result").innerHTML = '<p class="muted">' + msg + ' Press <strong>Run safety check</strong> to test them.</p>';
   }
   $("reset").addEventListener("click", function () { fill(EXAMPLE, "Example numbers restored."); });

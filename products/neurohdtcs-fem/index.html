@@ -120,7 +120,7 @@
         </div>
         <div class="field">
           <label for="ef">2. Target field strength (V/m)</label>
-          <p class="hint" id="efHint">V/m means volts per metre. Passes from 0.28 to 2.0 V/m. Below 0.28 the field is either too weak or not focused enough. You may enter 0 to 5 to see what fails.</p>
+          <p class="hint" id="efHint">V/m means volts per metre. Passes from 0.28 to 2.0 V/m. Below 0.28 the plan fails this prototype's strength or focus rule. You may enter 0 to 5 to see what fails.</p>
           <input type="number" id="ef" name="target_efield_v_m" value="0.48" min="0" max="5" step="0.01" inputmode="decimal" aria-describedby="efHint efErr" required />
           <p class="err" id="efErr" role="alert"></p>
         </div>
@@ -148,7 +148,7 @@
 
   <section class="card" aria-labelledby="rulesTitle">
     <h2 id="rulesTitle">Rules this prototype uses</h2>
-    <p class="muted">These limits are coded into the prototype. They are a starting point, not a validated safety standard. Where the 0.25 to 2.0 V/m, 2.0 mA, 4.0 mA and 6-case limits come from has not been checked here. Only the first three rows use your input.</p>
+    <p class="muted">These limits are coded into the prototype. They are a starting point, not a validated safety standard. Where the 0.25 to 2.0 V/m, 2.0 mA, 4.0 mA, 5-minute, no-crossings and 6-case limits come from has not been checked here. Only the first three rows use your input.</p>
     <table>
       <thead><tr><th scope="col">Check</th><th scope="col">Rule</th></tr></thead>
       <tbody>
@@ -170,12 +170,12 @@
     <h2 id="plansTitle">Possible pricing (not for sale)</h2>
     <p class="muted">Example prices, not live. Sign-up and payment are not built yet.</p>
     <div class="plans">
-      <div class="plan"><h3>Modeling Pro</h3><p class="price">$799 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Works now: field strength and operating-room time checks, with a record code for each check (you cannot look up saved checks yet). Planned: up to 10 user accounts. MRI-based head model: not built yet.</p></div>
+      <div class="plan"><h3>Plan Check Pro <span class="tagline">(example name, no modeling yet)</span></h3><p class="price">$799 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Works now: field strength and operating-room time checks, with a record code for each check (you cannot look up saved checks yet). Planned: up to 10 user accounts. MRI-based head model: not built yet.</p></div>
       <div class="plan"><h3>Academic &amp; Clinical</h3><p class="price">$2,699 / month <span class="muted" style="font-size:14px;font-weight:600;">(example price, not live)</span></p><p class="hint">Planned: up to 40 user accounts, several sites, signed record of runs. Regulatory export is an idea, not built.</p></div>
     </div>
   </section>
 
-  <div class="notice"><strong>Important:</strong> This is an untested prototype. It runs simple rule checks on two numbers you enter. It does not run an MRI-based head model. It is not cleared or approved by the FDA or any regulator. Do not use it to plan stimulation on people. <span class="muted">Every limit and example value this prototype uses is listed in the rules table above. We label every gap on this page. Our internal writing rules, the Truth-in-Evidence Charter, are not published.</span></div>
+  <div class="notice"><strong>Important:</strong> This is an untested prototype. It runs simple rule checks on two numbers you enter. It does not run an MRI-based head model. It is not cleared or approved by the FDA or any regulator. Do not use it to plan stimulation on people. <span class="muted">Every limit and example value this prototype uses is listed in the rules table above. We have tried to label each gap on this page. Under our Truth-in-Evidence Charter, anything we have not checked is marked "not checked".</span></div>
 </main>
 
 <script>
@@ -235,10 +235,13 @@
     var ready = !!d.modeling_ready;
     var probs = (f.violations || []).concat(o.violations || []);
     var n = probs.length;
+    var codesNow = probs.map(code);
+    var bothField = codesNow.indexOf("SUBTHRESHOLD_EFIELD") >= 0 && codesNow.indexOf("POOR_FOCALITY") >= 0;
     var live = (isExample ? '<p class="status example-note"><strong>This result is for the filled-in example numbers.</strong> Put in your own numbers and press Run check.</p>' : '') +
       '<div class="verdict' + (ready ? '' : ' blocked') + '">' +
       '<span class="flag' + (ready ? ' ok">Pass' : '">&#10007; Fail') + '</span><br>' +
       '<span class="word">' + (ready ? '&#10003; Passes the 3 rules that use your input' : 'Does not pass: ' + n + ' rule' + (n === 1 ? '' : 's') + ' failed') + '</span>' +
+      (bothField ? '<p><strong>Both come from your field strength number.</strong> One change fixes both.</p>' : '') +
       '<p>' + (ready
         ? 'The plan labelled <strong>' + esc(f.system_name) + '</strong> stays inside the rules that use your input.'
         : esc(firstFix(probs.map(code))) + ' Then run the check again.') + '</p></div>' +
@@ -260,12 +263,12 @@
       (o.violations && o.violations.length ? '<ul class="problems">' + o.violations.map(function (v) { return '<li>' + esc(plain(v)) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
     html += '</div>';
     html += '<div class="fixed"><h3>Not checked yet: fixed example values</h3><p class="hint">These are typed into the prototype. They do not come from your input and cannot fail.</p><dl>' +
-      '<dt>Highest electrode</dt><dd>' + esc(f.max_single_electrode_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Current through one electrode</dt><dd>' + esc(f.max_single_electrode_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd>' +
       '<dt>Total current</dt><dd>' + esc(f.total_injected_current_ma) + ' mA <span class="tagline">(fixed example, not from your input)</span></dd></dl>' +
       '<p class="hint list-hint"><strong>Surgery-only values.</strong> Skip these if your sessions are not in surgery.</p><dl>' +
-      '<dt>Electrode test</dt><dd>' + esc(o.intraop_impedance_check_minutes) + ' min <span class="tagline">(fixed example, not from your input)</span></dd>' +
+      '<dt>Quick electrode test during surgery</dt><dd>' + esc(o.intraop_impedance_check_minutes) + ' min <span class="tagline">(fixed example, not from your input)</span></dd>' +
       '<dt>Sterile-area crossings</dt><dd>' + esc(o.sterile_field_crossings) + ' <span class="tagline">(fixed example, not from your input)</span></dd>' +
-      '<dt>Learning cases</dt><dd>' + esc(o.surgeon_cases_to_proficiency) + ' <span class="tagline">(fixed example, not from your input)</span></dd></dl></div>';
+      '<dt>Cases before a surgeon is skilled</dt><dd>' + esc(o.surgeon_cases_to_proficiency) + ' <span class="tagline">(fixed example, not from your input)</span></dd></dl></div>';
     html += '<p class="hint">The 45-minute limit is borrowed from an implant rule, not HD-tDCS. See “Rules this prototype uses” below. The $125 per minute cost is an example, not measured.</p>';
     html += '<p class="hint">Record code: keep this to show which saved check you mean.<br><code>' + esc(d.receipt_sha256 || "not returned") + '</code></p>';
     $("result").innerHTML = html;

@@ -105,7 +105,7 @@
 
 <main>
   <h1>Check planned stimulator effects against example safety limits</h1>
-  <p class="lede">For engineering teams building blood-pressure and vagus-nerve stimulators. Type the expected effects of your planned heart-nerve stimulator settings. This untested prototype checks them against simple built-in rules. It does not use patient data.</p>
+  <p class="lede">For engineering teams building blood-pressure and vagus-nerve stimulators. Type the expected effects of your planned blood-pressure or vagus-nerve stimulator settings. This untested prototype checks them against simple built-in rules. It does not use patient data.</p>
   <p class="topnote">Not tested on devices or people. Not approved by the FDA (US regulator). The limits are example values a heart doctor has not checked yet.</p>
   <details class="about" id="background">
     <summary>What does the stimulator do?</summary>
@@ -119,7 +119,7 @@
       <p id="sourceNote">The two numbers are expected effects on the body, not device settings. Use the values your bench tests or models predict for your planned settings.</p>
       <ol class="steps">
         <li>Name your device, or keep the example name.</li>
-        <li>Enter the two numbers below. The example values are already filled in.</li>
+        <li>Enter the two numbers below. The passing example values are already filled in.</li>
         <li>Press <strong>Run check</strong>. The page will jump to your result.</li>
       </ol>
       <form id="form" novalidate>
@@ -145,7 +145,7 @@
         </div>
         <div class="row">
           <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
-          <button type="button" class="btn" id="exSafe">Fill passing example</button>
+          <button type="button" class="btn" id="exSafe">Reset to passing example</button>
           <button type="button" class="btn" id="exUnsafe">Fill failing example</button>
         </div>
       </form>
@@ -172,7 +172,7 @@
     </section>
   </div>
 
-  <section class="card" aria-labelledby="planTitle">
+  <section class="card no-print" aria-labelledby="planTitle">
     <h2 id="planTitle">Prices we are considering (not for sale)</h2>
     <p>These are example prices, not live. Payment and sign-up are not built yet, so there is nothing to buy today.</p>
     <div class="plans">
@@ -197,7 +197,7 @@
   <h2>Pilot feedback</h2>
   <p>Questions or problems? Tell the person who invited you to this pilot. A feedback form is not built yet.</p>
   <p class="muted">All pilot users share one demo account, so do not type real device or company names.</p>
-<p class="muted">Truth-in-Evidence Charter: our promise to mark clearly what is built, what is only planned, and what is not known yet.</p>
+  <p class="muted">We mark clearly what is built, what is only planned, and what is not known yet. We call this our Truth-in-Evidence Charter (document not shared in this pilot).</p>
 </footer>
 
 <script>
@@ -259,6 +259,7 @@
     var b = d.baroreflex, v = d.vagus;
     var bpOk = input.systolic_bp_drop_mmhg <= 35, hrOk = input.min_heart_rate_bpm >= 45;
     var all = (b.violations || []).concat(v.violations || []);
+    var when = '<p class="small-note">Checked on ' + esc(new Date().toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" })) + ' (time on this computer).</p>';
     var verdict = d.cardio_safe
       ? '<div class="verdict"><strong>Within the example limits (not a safety approval)</strong><p>Both expected effects you entered for ' + esc(input.device_name) + ' are within the example limits. The other 6 checks used fixed built-in values, not your device\'s data, so they always pass for now.</p><p>Note: a large drop does not yet lower the 104 mmHg floor check.</p><p>This is not proof the device is safe. Next step: print this page and take it, with the device\'s test data, to your clinical or regulatory reviewer.</p></div>'
       : '<div class="verdict fail"><strong>Outside the example limits: ' + all.length + ' limit' + (all.length === 1 ? '' : 's') + ' crossed</strong><p>At least one expected effect for ' + esc(input.device_name) + ' is outside the prototype\'s limits. Next step: change the device\'s stimulation plan, work out the new expected value, then run the check again. Typing a different number without changing the device does not make it safer.</p></div>';
@@ -275,7 +276,7 @@
     }
     var receipt = '<p class="small-note">Reference code to quote if you report this result: <span class="code">' + esc(d.receipt_sha256) + '</span>. Checking this code is not built yet.</p>';
     var raw = '<details><summary>Show full technical output</summary><p class="small-note">Saved on the demo server under internal ID <span class="code">' + esc(d.project_id) + '</span>. You do not need this ID. Viewing past checks is not built yet.</p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
-    $("result").innerHTML = verdict + rows + probs + receipt + raw;
+    $("result").innerHTML = verdict + when + rows + probs + receipt + raw;
     setPrint(true);
   }
 

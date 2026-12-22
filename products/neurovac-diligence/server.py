@@ -132,12 +132,12 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         ("Workspace", "Shared demo workspace" if str(run["tenant_id"]) == "vac_demo" else str(run["actor"])),
         (file_label, _ok(upload.get("passed", True))),
         ("Hospital money check (example values)", _ok(coe.get("passed"))),
-        ("Runway to FDA permission to start a first study in people", _ok(vc.get("passed"))),
+        ("Will the cash last to a first human study (FDA go-ahead)?", _ok(vc.get("passed"))),
         ("Possible futures tried (context only)", str(mc.get("trials", 500))),
     ]
     findings: List[str] = []
     if fmt == "CAP_TABLE_CSV":
-        findings.append(f"Cap table: {upload.get('shareholder_count')} holders. Founders and common shares hold {upload.get('founder_common_pct')}%. We look for at least 20%.")
+        findings.append(f"Cap table: {upload.get('shareholder_count')} holders. Founders and ordinary (common) shareholders own {upload.get('founder_common_pct')}%. We look for at least 20%.")
     elif fmt == "DATAROOM_JSON":
         findings.append(f"Cash summary: cash plus grants last about {upload.get('implied_runway_months')} months. We look for at least 18.")
     for v in (coe.get("violations") or []) + (vc.get("violations") or []):

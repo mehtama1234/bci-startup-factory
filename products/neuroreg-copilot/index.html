@@ -106,7 +106,12 @@
     .plan { border: 1px solid var(--line); border-radius: 4px; padding: 12px; background: var(--page); }
     .plan p { margin: 4px 0; }
     .muted { color: var(--muted); }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+    .sd-boundary { border-top: 1px solid var(--line); padding: 18px 2px 0; margin-top: 8px; font-size: 15px; color: var(--muted); max-width: 760px; }
+    .sd-boundary .facts-title { color: var(--ink); }
+    .facts-title { font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 0 0 4px; }
+    .acct-facts { padding: 4px 0 2px; color: var(--muted); font-size: 15px; }
+    .acct-facts .facts-title { color: var(--ink); }
+    .charter { font-size: 14px; margin: 12px 2px 0; max-width: 760px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 600px) {
       table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -139,12 +144,13 @@
     <p class="kicker">Early prototype · not FDA advice</p>
     <h1 id="page-title">Check a brain implant's <span data-plain="software parts list" data-tech="SBOM (software bill of materials)">software parts list</span> for known security flaws</h1>
     <p class="lede"><strong>For regulatory and quality staff at brain-implant companies.</strong></p>
-    <p class="lede">The FDA (the US Food and Drug Administration) asks connected-device makers to list every software part. They must also show how they handle known security flaws. This prototype lets you practice one part of that check.</p>
+    <p class="lede">The FDA (the US Food and Drug Administration) asks connected-device makers to list every software part. They must also show how they handle known security flaws (source not checked here). This prototype lets you practice one part of that check.</p>
     <div class="proto">
       <p class="proto-title">What this prototype can and cannot tell you</p>
       <ul class="plain">
         <li>It reads any serious flaws your file already lists.</li>
-        <li>It compares your libraries against a short, made-up list of 6 example flaws.</li>
+        <li>It compares your libraries against a short example list of 6 flaws.</li>
+        <li>Each flaw ID is written as a public record number, but we did not check it. We also did not check the versions and risk levels we attached.</li>
         <li>So it cannot tell you whether your software has real known flaws.</li>
         <li>It is untested. It gives a quick first pass, not a pass or fail you can submit.</li>
       </ul>
@@ -161,8 +167,8 @@
             <legend class="step-title">Choose a parts list</legend>
             <p class="hint">A parts list names every software library inside the device firmware. Accepted formats: <span data-plain="CycloneDX or SPDX JSON files" data-tech="CycloneDX 1.5 or SPDX 2.x JSON">CycloneDX or SPDX JSON files</span>, the two common standard layouts.</p>
             <p class="hint">Don't have this file? Ask your firmware or software team for the SBOM (software bill of materials) export.</p>
-            <label class="choice"><input type="radio" name="src" value="sample-ok" checked /><span>Example: up-to-date firmware<small>Three libraries, none of them in the example flaw list.</small></span></label>
-            <label class="choice"><input type="radio" name="src" value="sample-bad" /><span>Example: firmware with an old library<small>Uses an old mbedTLS (an encryption library). The flaw ID it shows may be a real record, but the example list's details were not checked.</small></span></label>
+            <label class="choice"><input type="radio" name="src" value="sample-ok" checked /><span>Example: up-to-date firmware<small>Three libraries, all newer than the versions in the example flaw list.</small></span></label>
+            <label class="choice"><input type="radio" name="src" value="sample-bad" /><span>Example: firmware with an old library<small>Uses an old mbedTLS (an encryption library). Shows what a match looks like. The match details are examples and were not checked.</small></span></label>
             <label class="choice"><input type="radio" name="src" value="file" /><span>Upload my own file<small>A .json file, up to 2 MB. We keep the device name, file name and results on our server. Do not upload anything secret.</small></span></label>
             <div class="sub-panel" id="filePanel" hidden>
               <label class="field" for="sbomFile">Parts list file (.json)</label>
@@ -185,7 +191,7 @@
           <p class="err" id="deviceErr" role="alert"></p>
         </li>
         <li>
-          <span class="step-title">Run the check</span>
+          <span class="step-title">Get your result</span>
           <button type="submit" class="btn btn-primary" id="runBtn">Run the check</button>
           <p class="status" id="runStatus" role="status" aria-live="polite"></p>
         </li>
@@ -226,8 +232,8 @@
     <p class="muted" style="margin-top:0;">You can try the check without an account. This browser gets its own private demo space that other visitors cannot see.</p>
     <details id="acctDetails">
       <summary>Sign up or sign in</summary>
-      <div class="proto acct-facts">
-        <p class="proto-title">What an account keeps, and what it does not do yet</p>
+      <div class="acct-facts">
+        <p class="facts-title">What an account keeps, and what it does not do yet</p>
         <ul class="plain">
           <li>Kept on our server: your email, a scrambled copy of your password, and your checks.</li>
           <li>Not shown yet: this page does not list your past checks.</li>
@@ -260,13 +266,15 @@
     <p>Payments are not built yet. These are example prices, not live, to test what teams might pay.</p>
     <div class="plans">
       <div class="plan"><h3 style="margin-top:0;">Pro (planned)</h3><p><strong>$499 a month</strong>: example price, not live.</p><p>Up to 5 people. Parts list checks and downloads.</p></div>
-      <div class="plan"><h3 style="margin-top:0;">Enterprise (planned)</h3><p><strong>$1,999 a month</strong>: example price, not live.</p><p>Up to 25 people. Several devices. Audit trail: not built yet.</p></div>
+      <div class="plan"><h3 style="margin-top:0;">Enterprise (planned)</h3><p><strong>$1,999 a month</strong>: example price, not live.</p><p>Up to 25 people. Several devices (planned). Audit trail: not built yet.</p></div>
     </div>
   </section>
 
-  <aside class="sd-boundary" aria-label="Limits of this prototype">
-    <strong>Limits of this prototype:</strong> This prototype does a computer-only first pass. It does not replace lab tests, a qualified regulatory expert or a formal FDA submission. FDA clearance is not claimed or implied. We try not to claim more than this prototype can show. We call this rule our Truth-in-Evidence Charter.
+  <aside class="sd-boundary" aria-labelledby="limits-title">
+    <h2 id="limits-title" class="facts-title">Limits of this prototype</h2>
+     This prototype does a computer-only first pass. It does not replace lab tests, a qualified regulatory expert or a formal FDA submission. FDA clearance is not claimed or implied.
   </aside>
+  <p class="charter muted">We follow one house rule, the Truth-in-Evidence Charter: this page claims no more than the prototype can show.</p>
 </main>
 
 <script>
@@ -396,7 +404,7 @@
     "524B-S1": {plain: "The parts list names at least one library", tech: "Machine-readable SBOM completeness", assumed: false,
       note: "The prototype only checks that the list is not empty. It does not check that every library is listed."},
     "524B-S2": {plain: "No serious known flaws left unfixed", tech: "Known exploitable vulnerabilities (CVE scan)", assumed: false,
-      note: "Counts critical or high flaws listed in your file, plus old versions of 6 firmware libraries in a short, made-up example list."},
+      note: "Counts critical or high flaws listed in your file, plus old versions of 6 firmware libraries in a short example list. We did not check its flaw IDs, versions or risk levels."},
     "524B-S3": {plain: "Plan to fix and report future flaws", tech: "Post-market patch and coordinated disclosure plan", kind: "notchecked",
       note: "Not checked. The prototype does not look at this plan. You must write it yourself."},
     "524B-S4": {plain: "Fingerprint of this report", tech: "SHA-256 hash of this result", kind: "fingerprint",
@@ -429,7 +437,7 @@
       h += '<p>We could not find any libraries in this file. Check it lists them under "components" or "packages", then run the check again.</p>';
     } else if (fileSerious > 0) {
       h += '<p class="flag">Action needed</p><p class="verdict-title">' + fileSerious + ' serious flaw' + (fileSerious === 1 ? "" : "s") + ' found in your file</p>';
-      h += '<p>The FDA expects you to explain how each serious known flaw is handled. Fix the flaws, update the parts list, then run the check again.</p>';
+      h += '<p>You will likely need to explain to the FDA how each serious known flaw is handled (source not checked here). Fix the flaws, update the parts list, then run the check again.</p>';
       if (flaws.length) h += '<p>The prototype also found ' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in its example flaw list. The details in that list were not checked, so check those before acting.</p>';
     } else {
       h += '<p class="flag">Check before acting</p><p class="verdict-title">' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in the example flaw list</p>';
@@ -440,12 +448,12 @@
 
     if (flaws.length) {
       h += '<h3>Matches in the example list and suggested fixes</h3>';
-      h += '<p class="hint"><strong>Flaw IDs may be real; details are not checked.</strong> Each flaw ID is written as a public record number and may match a real record. The versions and risk levels in this short example list were not checked against those records. Check each one yourself before acting.</p>';
+      h += '<p class="hint"><strong>We did not check these flaw IDs or their details.</strong> Each flaw ID is written as a public record number, but we did not check it. We also did not check the versions and risk levels we attached. Check each one yourself before acting.</p>';
       h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Library</th><th scope="col">Flaw</th><th scope="col">Risk level <span class="muted" style="font-weight:400;">(serious = critical or high)</span></th><th scope="col">What to do</th></tr></thead><tbody>';
       flaws.forEach(f => {
         h += '<tr><td data-label="Library">' + esc(f.component) + ' ' + esc(f.version) + '</td><td data-label="Flaw">' + esc(f.cve_id) + '</td><td data-label="Risk level">' + esc(f.severity) + '</td><td data-label="What to do">' + esc(f.remediation) + '</td></tr>';
       });
-      h += '</tbody></table></div><p class="hint">You can search a flaw ID such as ' + esc(flaws[0].cve_id) + ' online to read the public record.</p>';
+      h += '</tbody></table></div><p class="hint">To check, search a flaw ID such as ' + esc(flaws[0].cve_id) + ' online. If you find a record, compare its versions and risk level with ours.</p>';
     }
     if (fileSerious > 0) {
       h += '<p>The serious flaws (critical or high risk) come from the "vulnerabilities" section of your own file.</p><p>Ask whoever makes your parts list to mark each one as fixed or not affecting your device. Only do this once it is truly fixed, or confirmed not to affect your device.</p>';
@@ -459,7 +467,7 @@
       if (info.kind === "notchecked") tag = '<span class="tag tag-assumed">Not checked</span>';
       else if (info.kind === "fingerprint") tag = '<span class="tag tag-assumed">Not a check: report fingerprint</span>';
       else if (sec.status === "PASS" && sec.section === "524B-S1") tag = '<span class="tag">Libraries found</span>';
-      else if (sec.status === "PASS") tag = '<span class="tag">No match in example list</span>';
+      else if (sec.status === "PASS") tag = '<span class="tag">No serious flaws found (your file and example list)</span>';
       else tag = '<span class="tag tag-hold flag">Needs action</span>';
       h += '<tr><td data-label="Check">' + t(info.plain, sec.section + ": " + info.tech) + '</td><td data-label="Result">' + tag + '</td><td data-label="What it means">' + esc(info.note) + '</td></tr>';
     });

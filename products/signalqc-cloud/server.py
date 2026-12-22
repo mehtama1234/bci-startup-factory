@@ -230,6 +230,15 @@ def _problem_list(rec_qc: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _hidden_channels_note(n_hidden: int, n_shown: int) -> str:
+    """Plain words for channels counted in the percentage but not listed."""
+    many = n_hidden != 1
+    if n_shown < 16:
+        # Up to 16 channels are listed, so any missing ones had no data to check.
+        return f"{n_hidden} channel{'s' if many else ''} had no data, so {'they count' if many else 'it counts'} as {'problem channels' if many else 'a problem channel'}. {'They are' if many else 'It is'} not listed."
+    return f"{n_hidden} more channel{'s' if many else ''} {'are' if many else 'is'} counted in the percentage but not listed. Only the first 16 channels are listed. Channels with no data are not listed either."
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
@@ -244,7 +253,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     elif header_only:
         verdict = "Not checked (only the file header was read)"
     elif rec_qc.get("passed"):
-        verdict = "Looks usable (prototype check)"
+        verdict = "Passed this prototype check"
     else:
         verdict = "Needs review"
     problems = _problem_list(rec_qc) if rec_qc else []
@@ -255,10 +264,28 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         rec_line = f"{rec_qc.get('usable_channels_pct', 0)}% of {rec_qc.get('channel_count', 0)} channels usable"
     else:
         rec_line = "No file uploaded"
+    # Short problem row for the summary box. If the list is too long, say how many more there are.
+    if rec_qc and not header_only:
+        if not problems:
+            prob_row = "None found"
+        else:
+            # The PDF box holds 46 characters, so end a long list with a clear count.
+            prob_row = ", ".join(problems)
+            if len(prob_row) > 46:
+                shown: List[str] = []
+                for i, item in enumerate(problems):
+                    tail = f" +{len(problems) - i - 1} more, see Findings"
+                    if len(", ".join(shown + [item]) + tail) > 46:
+                        break
+                    shown.append(item)
+                left = len(problems) - len(shown)
+                prob_row = (", ".join(shown) + f" +{left} more, see Findings") if shown else f"{left} channels, full list in Findings"
+    else:
+        prob_row = "Not checked"
     kpis = [
         ("Recording", ds_name),
         ("Channel check (run on your file)", rec_line),
-        ("Problem channels", (", ".join(problems) if problems else "None found")[:46] if rec_qc and not header_only else "Not checked"),
+        ("Problem channels", prob_row),
         ("Drift check (not built yet)", "Simulated, not run on your file"),
         ("Biomarker check (not built yet)", "Simulated, not run on your file"),
         ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
@@ -267,20 +294,28 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     if header_only:
         findings.append("We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.")
     elif rec_qc and not rec_qc.get("passed", True) and rec_qc.get("format") == "EDF_FULL_16BIT_ADC" and str(rec_qc.get("edf_version")) != "0" and float(rec_qc.get("usable_channels_pct") or 0) >= 85.0:
-        findings.append("The file's header does not say EDF version 0, so it may not be a standard EDF file. Export it again as standard EDF.")
+        findings.append("The file's header does not say EDF version 0, so it may not be a standard EDF file. Export it again as plain EDF (EDF version 0), not EDF+ or BDF.")
     elif rec_qc and not rec_qc.get("passed", True):
         findings.append(f"Only {rec_qc.get('usable_channels_pct')}% of channels look usable. The pass mark is 85%.")
     elif rec_qc:
         findings.append(f"{rec_qc.get('usable_channels_pct')}% of channels show no flat, overloaded or mains-hum problem.")
     else:
         findings.append("No recording was uploaded, so no channels were checked.")
+    n_all = int(rec_qc.get("channel_count") or 0) if rec_qc and not header_only else 0
+    n_shown = len(rec_qc.get("channels") or []) if rec_qc else 0
+    n_hidden = max(0, n_all - n_shown)
     if problems:
-        n_all = int(rec_qc.get("channel_count") or 0)
-        n_shown = len(rec_qc.get("channels") or [])
-        if n_all > n_shown:
-            findings.append(f"Problem channels among the first {n_shown} checked here: " + ", ".join(problems) + f". Channels {n_shown + 1} to {n_all} are counted in the percentage but not listed.")
-        else:
-            findings.append("Problem channels: " + ", ".join(problems) + ".")
+        # Each finding prints on at most two lines, so split a long list into parts.
+        lead = "Problem channels in the list: " if n_hidden else "Problem channels: "
+        part: List[str] = []
+        for item in problems:
+            if part and len(lead + ", ".join(part + [item])) > 150:
+                findings.append(lead + ", ".join(part) + ".")
+                lead, part = "More problem channels: ", []
+            part.append(item)
+        findings.append(lead + ", ".join(part) + ".")
+    if n_hidden:
+        findings.append(_hidden_channels_note(n_hidden, n_shown))
     findings.append(SIMULATED_NOTE)
 
     pdf = build_branded_pdf(

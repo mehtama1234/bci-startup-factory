@@ -35,6 +35,7 @@ hospital group that decides which products the hospital buys.
 brain damage. We have not checked this yet.
 Our data says some of today's options need a hole
 drilled in the skull for a probe, or a trip to a scanner. Moving an unstable patient to a scanner carries its own risk.
+We have not checked these points or asked nurses about them yet.
 Brain oxygen monitors that use light already exist, and our notes name them as the nearest kind of device (section 6).
 No single device has been chosen or checked.
 Whether this cap would do better than them is not known yet.
@@ -49,8 +50,9 @@ flow, our approach is to time light in picoseconds. A picosecond is a millionth 
 - A single-use soft cap with light sources and light detectors. A new cap is used for each intensive care stay.
 - A bedside monitor that sends the light pulses, times them and shows the results.
 - Built-in heart-beat checks: a good contact is designed to show the pulse of the heart in the light signal.
-- Laser safety interlocks: automatic shut-offs that stop the light if the cap lifts or a limit is reached. The limits
-  come from a US laser safety standard for eyes and skin (ANSI Z136.1).
+- Laser safety interlocks: automatic shut-offs that stop the light if the cap lifts or a limit is reached. Our notes name
+  a US laser safety standard for eyes and skin (ANSI Z136.1) for the limits. Which light safety standard the regulator
+  would require is not known yet.
 
 **Software.**
 
@@ -82,10 +84,15 @@ Numbers marked "placeholder" are stand-in numbers for the first paper prototype,
 
 Three rules hold for every screen:
 
-1. **One action per screen.** The action is a single large button with a verb on it, such as "Start the light".
-   There are two stated exceptions. The Skin check asks a yes-or-no question, so it has two buttons, spaced far apart.
-   The Watching screen holds three buttons: "Mark an event", "Pause for scan or move" and "End of stay".
-   Steps 2 to 4 and the End of stay screen also carry "Wrong patient? Stop the light and unlink this cap" (see 4.6).
+1. **One main action per screen.** The main action is a single large button with a verb on it, such as "Start the
+   light". Every screen with more than one button is listed here, and nowhere else adds one (our proposal, not decided):
+   - **Contact check:** main "Check again". With exactly one weak sensor, a second button reads "Go on with sensor 3
+     weak". With two or more weak sensors, only "Check again" shows.
+   - **Place the cap, Contact check, Light safety check and End of stay:** a smaller second button, "Wrong patient? Stop
+     the light and unlink this cap" (see 4.6).
+   - **Watching:** main "Mark an event". Two smaller buttons, set apart: "Pause for scan or move" and "End of stay".
+   - **Skin check:** a yes-or-no question, so two buttons spaced far apart: "Skin is fine" and "Skin problem: remove cap".
+   - **Follow-up note:** a few short choices, such as "Told the doctor", or "Nothing to add".
    The doctor's Alert detail has one button, "Acknowledge"; it then opens a short note for the action taken.
 2. **Check the patient, not the screen.** Every alert says to look at the patient first. The cap adds to usual checks;
    it never replaces them.
@@ -121,9 +128,12 @@ same patient starts a new starting level, with the banner above.
 **Before the first patient.** A practice mode runs on a mannequin head with the light off. The screen says "Practice
 mode: no light, no patient record". A nurse can finish it in one sitting. How long that takes is not known yet.
 
+**Screens in order.** Eight screens: Start, Place the cap, Contact check, Light safety check, Watching, Paused, Patient
+is back, End of stay. During Watching, four more can appear: Shift check, Skin check, Bedside alert and Follow-up note.
+
 **First use on a patient (target: a few minutes; the real time is not known yet).**
 
-| Step | Screen | What it shows | The one action |
+| Step | Screen | What it shows | The main action |
 | --- | --- | --- | --- |
 | 1 | Start | "Scan the patient's wristband." After the scan: the name and number from the hospital record, large, and the cap size | Press "This is the right patient" |
 | 2 | Place the cap | A drawing of the head. Each sensor has a large printed number on the cap, and the drawing shows the same numbers | Press "Cap is on" |
@@ -140,9 +150,19 @@ mode: no light, no patient record". A nurse can finish it in one sitting. How lo
   "Go on with sensor 3 weak", and that sensor's part shows a striped gap. Two or more weak sensors: only "Check again".
 - **Each sensor's number** is printed large on the cap itself, so at 3 a.m. a nurse can find sensor 3 without counting.
 
+**Watching screen layout (our proposal, not decided; the page shows it as FIG. 2, a Teaching picture, draft, not built).**
+
+- A light bar along the top of the monitor flashes with any alert.
+- While the starting level is set, a banner across the top reads "Setting the starting level: no alerts yet, 18 minutes
+  left". Both lines are grey on a shaded band, with no percentages.
+- The left side line sits on top and the right side line directly below, on the same scale.
+- Any stretch the system cannot trust is a striped gap with the words "No reading". Never a zero.
+- A one-line key sits under the lines: "Striped gaps mean no reading we can trust."
+- Bottom left: the largest button, "Mark an event". Bottom right, set apart: "Pause for scan or move" and "End of stay".
+
 **Each shift (daily use).**
 
-| Step | Screen | What it shows | The one action |
+| Step | Screen | What it shows | The main action |
 | --- | --- | --- | --- |
 | 1 | Shift check | Contact for each sensor, hours of good reading, and any gaps with their reasons | Tap your badge, then press "Checked" |
 | 2 | Skin check reminder | "Lift the cap edge and check the skin, including the back of the head." Shown at a set interval | Press "Skin is fine", or "Skin problem: remove cap" (a stated exception) |
@@ -158,15 +178,17 @@ nurse at the bed.
 
 **Bedside alert (nurse).**
 
-| Step | Screen | What it shows | The one action |
+| Step | Screen | What it shows | The main action |
 | --- | --- | --- | --- |
 | 1 | Alert | Full screen, full brightness: "Left side brain oxygen has dropped. Check the patient first, then the cap." Below it: "Down 15% from the starting level, for 12 minutes" (placeholder). The alert sound plays and the light bar flashes | Press "I have checked the patient" |
 | 2 | Note | "What did you do?" with short choices, such as "Told the doctor" or "Cap adjusted" | Choose one, or press "Nothing to add" |
 
 - **Silencing.** There is no separate silence button. Pressing "I have checked the patient" stops the sound.
 - **If the drop is still there**, the alert sounds again after 15 minutes (placeholder; the unit would set this).
-- **If no one presses it** within 5 minutes (placeholder; the unit sets this), the alert passes to the doctor. The bedside
-  screen then says "No one answered this alert. Sent to the doctor at 03:20." The sound keeps playing at the bed.
+- **If no one presses it** within 5 minutes (placeholder; the unit sets this), the alert goes to the top of the doctor's
+  Ward view. The bedside screen then says "No one answered this alert. Shown on the doctor's Ward view at 03:20." The
+  sound keeps playing at the bed. This depends on the Ward view, which is itself an open question (section 10, question 9).
+  Whether an unacknowledged alert passes to a doctor at all is also open (section 10, question 7).
   How the alert reaches a doctor away from the desk (pager, hospital alarm system) is not known yet.
 
 **Handover between people.**
@@ -174,7 +196,7 @@ nurse at the bed.
 - **Nurse to nurse at shift change:** the Shift check screen is the handover. Each nurse taps their staff badge on the
   monitor's badge reader (planned). The screen shows both names and the time, and saves them as the handover record.
   If a hospital has no badges, each nurse types their staff number instead.
-- **Nurse to doctor:** if an alert is not acknowledged at the bed, it appears at the top of the doctor's Ward view.
+- **Nurse to doctor:** if an alert is not acknowledged at the bed, it appears at the top of the doctor's Ward view. Our proposal, not decided: it depends on open questions 7 and 9 in section 10.
 - **Leaving for a scan or a move:** a "Pause for scan or move" button stops the light and keeps the readings so far.
   The first version asks staff to remove the cap before any scanner. Whether the cap is safe inside an MRI scanner is
   not known yet. The gap is labelled "Paused for scan or move".
@@ -185,7 +207,7 @@ nurse at the bed.
 
 ### 4.2 Neuro intensive care doctor
 
-| Step | Screen | What it shows | The one action |
+| Step | Screen | What it shows | The main action |
 | --- | --- | --- | --- |
 | 1 | Ward view | Every monitored bed, with any active alert at the top | Open a bed |
 | 2 | Patient trend | Hours of brain oxygen on each side, as change from the starting level in percent, with nurse event marks and gaps | Choose a time window |
@@ -202,10 +224,10 @@ written beside them, such as "Paused for scan or move". The system never fills a
 
 The patient never has to do anything. Most will be too ill to take part in choices. Families meet the device first.
 
-| Step | What they get | The one action |
+| Step | What they get | The main action |
 | --- | --- | --- |
 | 1 | A one-page leaflet in plain words: what the cap does, and that it uses light, not surgery. The nurse gives it when the cap is first fitted | Ask the nurse questions |
-| 2 | A bedside card: what the cap is, and what each sound means (see 4.6) | None needed |
+| 2 | A bedside card: what the cap is, and its three sounds. A rising alert means a nurse must check the patient now. Two low notes mean the light has paused. One soft note means a skin check is due (see 4.6) | None needed |
 | 3 | A line on the card: "If the cap looks loose or the skin looks red, tell the nurse" | Tell the nurse |
 | 4 | A line on the card: "If an alert sounds and no nurse is in the room, press the call button. Do not touch the cap." | Press the call button |
 
@@ -222,7 +244,7 @@ screen explained to them as a score. A falling line could frighten them without 
 
 ### 4.4 Hospital buyer (value analysis committee)
 
-| Step | What they see | The one action |
+| Step | What they see | The main action |
 | --- | --- | --- |
 | 1 | A plain summary of the evidence, including what is not known yet | Decide whether to run a pilot |
 | 2 | A pilot checklist: beds, nurses to train, and what will be counted | Agree the pilot plan |
@@ -233,7 +255,7 @@ The usage report counts use, not outcomes. The cost-savings report stays out unt
 
 ### 4.5 Hospital technical staff
 
-| Step | What they do | The one action |
+| Step | What they do | The main action |
 | --- | --- | --- |
 | 1 | Connect the monitor to the hospital network and patient records | Approve the connection |
 | 2 | Run the daily self-test | Confirm it passed, or log a fault |
@@ -252,7 +274,7 @@ How the monitor links to patient records is not known yet.
 | Cable unplugged from the cap | "Cable unplugged from the cap. Plug it back in, then press Check again." | Light off; gap labelled "Cable unplugged" |
 | Reading not trusted | "No reading: signal not clear" | Striped gap; never a zero or a guess |
 | Brain oxygen drop | "Left side brain oxygen has dropped. Check the patient first, then the cap." | Usual neuro checks; alert goes to the doctor if not acknowledged |
-| Alert not acknowledged | "No one answered this alert. Sent to the doctor at 03:20." | Sound keeps playing at the bed; alert tops the Ward view |
+| Alert not acknowledged | "No one answered this alert. Shown on the doctor's Ward view at 03:20." | Sound keeps playing at the bed; alert tops the Ward view |
 | Patient not found | "Patient not found. Type the patient number, or ask the ward clerk." | Nothing starts until the patient is confirmed |
 | Typed number also not found | "Number not found. Check it against the wristband. If it is right, ask the ward clerk for a temporary patient number." | Nothing starts. The ward clerk gives the temporary number hospitals use for unregistered patients; the nurse types it |
 | No record link at start | "Patient record link is down. Type the patient number from the wristband twice to confirm it." | Monitoring can start. Readings stay on this monitor and are matched to the record when the link returns |
@@ -283,7 +305,7 @@ away from the patient's head, not at their ear.
 
 - **Gloved hands:** large buttons, spaced apart. Whether the monitor also needs physical buttons is in 4.9.
 - **Tired staff at night:** night mode turns on by itself at hours the unit sets, such as 23:00 to 07:00. Any alert
-  brings the screen back to full brightness. One action per screen would keep choices few at 3 a.m.
+  brings the screen back to full brightness. One main action per screen would keep choices few at 3 a.m.
 - **Finding a sensor in the dark:** each sensor has a large printed number on the cap, matching the screen.
 - **Reading from the foot of the bed:** large type for the line and the time of the last good reading.
 - **Colour-blind staff and noisy rooms:** alerts would use words, a sound and a shape; never colour alone.
@@ -307,9 +329,9 @@ away from the patient's head, not at their ear.
 
 | Untested guess | Cheapest test |
 | --- | --- |
-| Nurses can fit the cap quickly on real hair | Timed fitting on mannequin heads with wigs, 5 intensive care nurses |
+| Nurses can fit the cap quickly on real hair | Timed fitting of a mock cap on mannequin heads with wigs, 5 intensive care nurses, in months 0 to 3 |
 | Staff read the striped gap as "no reading", not as zero | Paper prototype: show 3 printouts to 5 nurses and 5 doctors; ask what each means |
-| One action per screen is fast enough at night | Clickable prototype on a tablet, in a dimmed mock room, with 5 night-shift nurses |
+| One main action per screen is fast enough at night | Clickable prototype on a tablet, in a dimmed mock room, with 5 night-shift nurses |
 | Alert words lead staff to check the patient first | Scenario cards with 5 nurses: "The screen says this. What do you do?" |
 | The Shift check works as a nurse-to-nurse handover | Sit in on 3 real shift changes and compare with the paper Shift check |
 | Gloved hands can hit every button | Gloved taps on the tablet prototype; count missed taps |
@@ -322,7 +344,7 @@ away from the patient's head, not at their ear.
 | The alert is loud enough for staff but not harsh at the patient's ear | Play the draft sounds in a mock room; measure loudness at the pillow and at the door |
 | Awake patients will keep the cap on | Ask 5 intensive care nurses how patients treat other head sensors today |
 
-None of these tests needs the real cap or a patient. All can run before the first lab prototype is finished.
+None of these tests needs the real cap or a patient. All can start in months 0 to 3, before the first lab prototype is finished.
 
 ## 5. First version scope
 
@@ -355,7 +377,8 @@ Which route fits is not known yet. A pre-submission meeting with the US regulato
 
 Evidence it would need:
 
-- Light safety for eyes and skin, against the laser standard.
+- Light safety for eyes and skin, against whichever light safety standard the regulator requires. Which one is not
+  known yet; our notes name a US laser standard (ANSI Z136.1).
 - Electrical safety and safe use alongside other intensive care equipment.
 - Bench tests on head-like models that show it can tell brain light from scalp light.
 - Tests in people that compare its readings with an accepted reference method.
@@ -372,7 +395,8 @@ this as the main barrier to getting paid.
 
 - The idea exists only as computer models of how light travels through the head, timed in picoseconds. **Our
   calculation.**
-- Laser safety limits from the US laser standard are built into the model. **Our calculation.**
+- The model uses limits from the laser safety standard named in our notes. **Our calculation.** Which standard the
+  regulator would require is not known yet.
 - A real company, Kernel, sells timed-light headsets for research, not for diagnosis. **Public record.**
 - A real company, Ceribell, makes a quick intensive care brainwave (EEG) system. It is allowed for sale by the US
   regulator (FDA) through several 510(k) clearances: K241589, K251936 and K261101 in the FDA's public 510(k) database
@@ -428,7 +452,7 @@ this as the main barrier to getting paid.
 | Light cannot reach the brain well through adult hair and thick skull | Bench test on layered head-like models with hair samples, before any person |
 | Scalp blood flow fools the reading | Bench test that changes only the "scalp" layer and checks the brain reading stays still |
 | Laser light harms eyes or skin | Measure light output against the standard on the bench; test the shut-offs a thousand times |
-| Nurses find the cap slow or hard to fit | Timed fitting trials on mannequins with intensive care nurses |
+| Nurses find the cap slow or hard to fit | In months 0 to 3: time 5 nurses fitting a mock cap on mannequins with wigs. Trials with the lab cap follow in months 6 to 9 |
 | Alerts add to alarm fatigue (staff tune out too many alarms) | Replay recorded trends to clinicians and count false alerts |
 | Hospitals will not pay for a single-use cap inside fixed payments per diagnosis | Ten interviews with value analysis committees before building the cost report |
 | The approval route is unclear | One pre-submission meeting with the US regulator (FDA) |
@@ -438,9 +462,9 @@ this as the main barrier to getting paid.
 
 | Months | Plan |
 | --- | --- |
-| 0 to 3 | Bench model of head layers; ten buyer interviews; patent search on light timing |
+| 0 to 3 | Bench model of head layers; ten buyer interviews; patent search on light timing; mock-cap fitting test with 5 nurses |
 | 3 to 6 | First lab prototype of cap and timing unit; light safety measured on the bench |
-| 6 to 9 | Mannequin fitting trials with nurses; first screen designs tested on paper and screen |
+| 6 to 9 | Fitting trials of the lab cap on mannequins with nurses; first screen designs tested on paper and screen |
 | 9 to 12 | Pre-submission meeting with the US regulator (FDA); quality system started |
 | 12 to 18 | Design frozen for safety testing; a plan for a first small test in people, with ethics review |
 

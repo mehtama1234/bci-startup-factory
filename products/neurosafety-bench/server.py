@@ -100,7 +100,7 @@ def _parse_benchlog_csv(csv_text: str) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "Passed: readings are within the screening limits (prototype)" if passed else "Not passed: at least one check is over its limit"
+    verdict = "Within this prototype's screening limits (not a safety pass)" if passed else "Not passed: at least one check is over its limit"
     bench = res.get("bench_telemetry") or {}
     mri = res.get("mri_rf") or {}
     fatigue = res.get("lead_fatigue") or {}
@@ -141,7 +141,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         findings.append("No reading went over the screening limits picked for this prototype (source not checked here).")
         if bench:
             findings.append("A column missing or blank in a bench log counts as zero (or 37 C for skin), so its row was not really checked. Make sure all four columns were in the log.")
-    findings.append("Magnet pull, seal leaks, bend radius and charger speed are not checked. Example values that pass are filled in.")
+    findings.append("Magnet pull, seal leaks, bend radius and charger speed were not checked. The tool used made-up passing values for these, so this report tells you nothing about them.")
     findings.append("Not cleared or approved by the FDA or anyone else. This is not a lab test.")
 
     pdf = build_branded_pdf(

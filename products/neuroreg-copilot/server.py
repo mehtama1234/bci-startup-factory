@@ -24,9 +24,9 @@ PRICING = [
     {"id": "regops_enterprise", "name": "RegOps Enterprise", "price_usd_mo": 1999, "seats": 25, "features": ["Several devices per account (planned)", "Separate database per company (planned)", "Audit trail: not built yet"]},
 ]
 
-CHARTER = "Untested prototype. It checks a parts list against a short, partly made-up example flaw list. It is not a pass or fail you can submit. FDA clearance is not claimed or implied."
+CHARTER = "Untested prototype. It checks a parts list against a short example flaw list. Its flaw IDs, versions and risk levels were not checked. It is not a pass or fail you can submit. FDA clearance is not claimed or implied."
 # Short form that fits the two-line PDF footer without being cut off.
-PDF_CHARTER = "Untested prototype. Short, partly made-up flaw list. Not a pass or fail you can submit. FDA clearance is not claimed or implied."
+PDF_CHARTER = "Untested prototype. Short example flaw list, not checked. Not a pass or fail you can submit. FDA clearance is not claimed or implied."
 # The ZIP's full data file carries example settings from shared modules; say so plainly.
 ZIP_CHARTER = CHARTER + " The full data file (audit_result.json) also holds built-in example settings, some marked ready or passed. Nobody checked those settings, and they do not describe your device."
 
@@ -132,7 +132,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         example_hits = len(sbom.get("detected_firmware_cves") or []) if sbom else 0
         total_serious = int(sbom.get("critical_unpatched_cves", 0) or 0) if sbom else 0
         if example_hits > 0 and total_serious - example_hits <= 0:
-            verdict = "Matches in the short example flaw list (made-up data, check before acting)"
+            verdict = "Matches in the short example flaw list (details not checked, check before acting)"
         else:
             verdict = "Action needed: serious flaws found (prototype)"
 
@@ -158,7 +158,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     if not sbom:
         for v in cyber.get("violations") or []:
             findings.append(str(v))
-    findings.append("Flaw list is a short example list, partly made-up. A real flaw search is still needed.")
+    findings.append("Flaw list is a short example list. Its flaw IDs, versions and risk levels were not checked. A real flaw search is still needed.")
     if sbom:
         findings.append("Body-safety (ISO 10993) used built-in example numbers, not your lab data.")
     else:

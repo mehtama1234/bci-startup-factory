@@ -127,9 +127,8 @@
   <main class="wrap">
     <header class="hero">
       <h1>Check an AR speech headset and VR rehab setup against simple rules</h1>
-      <p class="lede">For teams building brain-signal speech boards in AR glasses, and clinics planning VR rehab. Enter a few numbers and see which rules pass.</p>
+      <p class="lede">For teams building brain-signal speech boards in AR glasses (see-through smart glasses), and clinics planning VR rehab (in a headset that fills your view). Enter a few numbers and see which rules pass.</p>
       <p class="lede-small">A brain-signal speech board lets someone spell by looking at blinking letters while a cap reads their brain signal. If you only run a VR rehab clinic, you can skip that half.</p>
-      <p class="lede-small">AR = see-through smart glasses. VR = a headset that fills your view. FES = small electric pulses that move muscles.</p>
       <p class="proto"><span class="proto-tag">Prototype</span>This is an early, untested idea. The rules are rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a href="#pilot">Who this is for and how to give feedback</a>.</p>
     </header>
 
@@ -142,7 +141,7 @@
           <li>Press <strong>Run the check</strong>. Results show on the right (below on a phone).</li>
         </ol>
 
-        <p class="half-note"><strong>Only know one half?</strong> Keep the example numbers in the other half and ignore those results.</p>
+        <p class="half-note"><strong>Only know one half?</strong> Keep the example numbers in the other half and ignore those results. The result marks any half that still uses the example numbers.</p>
 
         <form id="form" novalidate>
           <div class="field">
@@ -216,7 +215,7 @@
           <tr><td>Eye-tracking plus brain-signal delay</td><td>85 ms</td><td>Must be 120 ms or less (rough rule of thumb; source not checked here)</td></tr>
           <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td rowspan="2">Device profit margin must be 60% or more (our own rough target)</td></tr>
           <tr><td>Cost to build one device</td><td>$1,950</td></tr>
-          <tr><td>Noise cleaned from brain signal during muscle stimulation (FES)</td><td>26 dB (dB = how much noise is removed; higher is better)</td><td>Must be 18 dB or more (rough rule of thumb; source not checked here)</td></tr>
+          <tr><td>Noise cleaned from brain signal during muscle stimulation (FES: small electric pulses that move muscles)</td><td>26 dB (dB = how much noise is removed; higher is better)</td><td>Must be 18 dB or more (rough rule of thumb; source not checked here)</td></tr>
         </tbody>
       </table>
     </section>
@@ -266,7 +265,7 @@
         </ul>
       </div>
     </section>
-  <p class="muted" style="font-size:14px">This page follows our Truth-in-Evidence Charter. It is our own writing rule: we only claim what we have checked, and we mark guesses as guesses.</p>
+  <p class="muted" style="font-size:14px">We only claim what we have checked, and we mark guesses as guesses. (We call this promise our Truth-in-Evidence Charter.)</p>
 </main>
 
   <script>
@@ -325,11 +324,12 @@
       tok = j.token;
     }
 
-    function ruleRow(title, value, limit, failMsgs) {
+    function ruleRow(title, value, limit, label, failMsgs, isExample) {
       var failed = failMsgs.length > 0, info = failed ? CODES[failMsgs[0].code] : null;
       var mark = failed ? '<span class="mark over"><span aria-hidden="true">&#10007;</span> Over limit</span>' : '<span class="mark"><span aria-hidden="true">&#10003;</span> Within limit</span>';
       return "<li>" + mark + "<strong>" + esc(title) + "</strong>" +
-        '<div class="rule-meta">Your value: ' + esc(value) + ". Limit: " + esc(limit) + " (rough rule of thumb; source not checked here).</div>" +
+        '<div class="rule-meta">Your value: ' + esc(value) + ". Limit: " + esc(limit) + " (" + esc(label) + ").</div>" +
+        (isExample ? '<div class="rule-meta"><strong>Example numbers, not yours.</strong> Ignore this row if this is not your half.</div>' : "") +
         (failed ? '<div class="next">' + esc(info.plain) + " <strong>Next:</strong> " + esc(info.next) + "</div>" : "") + "</li>";
     }
 
@@ -374,37 +374,44 @@
       var nAr = by("AAC_THROUGHPUT_LOW").length;
       var nVr = by("VR_CYBERSICKNESS_RISK").length + by("CLINIC_ROI_BOTTLENECK").length;
       var nTest = nAr + nVr;
+      var arEx = Number(xr.ssvep_flicker_hz) === Number(EXAMPLE.hz) && Number(xr.typing_speed_wpm) === Number(EXAMPLE.wpm);
+      var vrEx = Number(vr.vr_motion_to_photon_ms) === Number(EXAMPLE.vr) && Number(vr.patients_per_therapist) === Number(EXAMPLE.ppt);
+      var exLine = arEx && vrEx ? "Both halves still use the example numbers, so this result is not about your setup yet."
+        : arEx ? "The AR speech board half still uses the example numbers, not yours. Ignore that half's result."
+        : vrEx ? "The VR rehab clinic half still uses the example numbers, not yours. Ignore that half's result."
+        : "If you kept the example numbers in one half, ignore that half's result.";
+      var arTag = arEx ? " (example numbers, not yours)" : "", vrTag = vrEx ? " (example numbers, not yours)" : "";
       var fixedLine = nFixed === 0 ? "The 3 example rules we filled in pass." : nFixed + " of the 3 example rules we filled in " + (nFixed === 1 ? "is" : "are") + " over the limit.";
       var flickLine = risky ? "Flicker rate: not tested here, and your rate is in the 14 to 26 Hz risk range." : "Flicker rate: not tested here, so do not treat it as safe.";
       var kind, icon, headline, lines, next;
       if (nTest > 0 || nFixed > 0) {
         kind = "is-block"; icon = "&#10007;";
         headline = nTest > 0 ? "Not ready: " + nTest + " of 3 rules over the limit" : "Not ready: " + nFixed + " example " + (nFixed === 1 ? "rule" : "rules") + " over the limit";
-        lines = ["AR speech board: " + nAr + " over. VR rehab clinic: " + nVr + " over.", flickLine, fixedLine];
+        lines = ["AR speech board: " + nAr + " over" + arTag + ". VR rehab clinic: " + nVr + " over" + vrTag + ".", exLine, flickLine, fixedLine];
         next = "Each failing rule below says what to change. Edit the numbers and run again.";
       } else if (risky) {
         kind = "is-caution"; icon = "!";
         headline = "Check your flicker rate first";
-        lines = ["All 3 rules this screen can test pass.", flickLine, fixedLine];
+        lines = ["All 3 rules this screen can test pass.", exLine, flickLine, fixedLine];
         next = "Next: change the flicker rate, then test with real users. These are only rough limits.";
       } else {
         kind = "is-pass"; icon = "3/3";
-        headline = "All 3 testable rules pass";
-        lines = ["Typing speed, VR screen delay and patients per therapist are within the limits.", flickLine, fixedLine];
+        headline = arEx && vrEx ? "The example numbers pass all 3 testable rules" : "All 3 testable rules pass";
+        lines = ["Typing speed, VR screen delay and patients per therapist are within the limits.", exLine, flickLine, fixedLine];
         next = "Next: test with real users, because these are only rough limits.";
       }
       var summary = headline + ". " + lines.join(" ");
       var head = '<div class="verdict ' + kind + '"><p class="verdict-head"><span class="v-icon" aria-hidden="true">' + icon + "</span>" + esc(headline) + "</p><ul>" +
         lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + '</ul><p class="v-next">' + esc(next) + "</p></div>";
       var rows = [
-        ruleRow("Typing speed", xr.typing_speed_wpm + " words per minute", "12 or more", by("AAC_THROUGHPUT_LOW")),
-        ruleRow("VR screen delay", vr.vr_motion_to_photon_ms + " ms", "20 ms or less", by("VR_CYBERSICKNESS_RISK")),
-        ruleRow("Patients per therapist", vr.patients_per_therapist, "2 or more", by("CLINIC_ROI_BOTTLENECK"))
+        ruleRow("Typing speed", xr.typing_speed_wpm + " words per minute", "12 or more", "rough rule of thumb; source not checked here", by("AAC_THROUGHPUT_LOW"), arEx),
+        ruleRow("VR screen delay", vr.vr_motion_to_photon_ms + " ms", "20 ms or less", "rough rule of thumb; source not checked here", by("VR_CYBERSICKNESS_RISK"), vrEx),
+        ruleRow("Patients per therapist", vr.patients_per_therapist, "2 or more", "a rough guess", by("CLINIC_ROI_BOTTLENECK"), vrEx)
       ].join("");
       var fixedRows = [
-        ruleRow("Eye plus brain delay", xr.gaze_eeg_fusion_latency_ms + " ms", "120 ms or less", by("XR_FUSION_LATENCY_HIGH")),
-        ruleRow("Device profit margin", xr.dme_gross_margin_pct + "% (from guessed cost and payment)", "60% or more", by("DMEPOS_MARGIN_THIN")),
-        ruleRow("Signal cleaning", vr.fes_artifact_rejection_db + " dB (how much noise is removed; higher is better)", "18 dB or more", by("FES_EEG_CONTAMINATION"))
+        ruleRow("Eye plus brain delay", xr.gaze_eeg_fusion_latency_ms + " ms", "120 ms or less", "rough rule of thumb; source not checked here", by("XR_FUSION_LATENCY_HIGH"), false),
+        ruleRow("Device profit margin", xr.dme_gross_margin_pct + "% (from guessed cost and payment)", "60% or more", "our own rough target", by("DMEPOS_MARGIN_THIN"), false),
+        ruleRow("Signal cleaning", vr.fes_artifact_rejection_db + " dB (how much noise is removed; higher is better)", "18 dB or more", "rough rule of thumb; source not checked here", by("FES_EEG_CONTAMINATION"), false)
       ].join("");
       var code = String(d.receipt_sha256 || "");
       var codeHtml = code

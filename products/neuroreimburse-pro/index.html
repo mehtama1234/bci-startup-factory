@@ -104,7 +104,7 @@
 <main class="wrap" id="top">
   <span class="tag">Prototype · not for real billing decisions</span>
   <h1>Check a batch of insurance claims for a brain-device procedure</h1>
-  <p class="lead">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the hospital keeps enough money after buying the device (using the numbers under Advanced).</p>
+  <p class="lead">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the hospital keeps at least $5,000 (an example threshold) after buying the device. It uses the numbers under Advanced.</p>
   <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early prototype made by NeuroForge OS. It is not medical coding advice.</p>
 
   <p class="steps-intro">Four short steps below. An example is already filled in, so you can press Check claims straight away.</p>
@@ -179,7 +179,7 @@
 
   <section class="card" aria-labelledby="s4">
     <h2 id="s4"><span class="step-num" aria-hidden="true">4</span>Download a report</h2>
-    <p class="hint">The report covers your most recent check in this browser tab. The PDF is a short summary. The ZIP holds the PDF, the full data and a checksum (a fingerprint that shows if the files were changed).</p>
+    <p class="hint">The report covers your most recent check in this browser tab. The PDF is a short summary. The ZIP holds the PDF, the full results (totals and counts, not your claim rows) and a checksum. A checksum is a fingerprint that shows if the files were changed.</p>
     <button type="button" class="btn" id="pdfBtn" disabled onclick="downloadFile('/api/reimburse/export.pdf', 'neuroreimburse_report.pdf')">Download PDF report</button>
     <button type="button" class="btn" id="zipBtn" disabled onclick="downloadFile('/api/reimburse/export.zip', 'neuroreimburse_report.zip')">Download ZIP pack</button>
     <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The buttons switch on after that.</p>
@@ -198,7 +198,7 @@
         </div>
         <div>
           <label for="pwd">Password <span class="field-hint">At least 8 characters.</span></label>
-          <input id="pwd" type="password" autocomplete="new-password" aria-describedby="pwdErr" />
+          <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" />
           <p class="err" id="pwdErr" role="alert"></p>
         </div>
       </div>
@@ -217,10 +217,10 @@
     </ul>
   </section>
 
-  <div class="notice"><strong>What this prototype can and cannot do:</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator. These limits come from our Truth-in-Evidence Charter, our own written list of honesty rules.</div>
+  <div class="notice"><strong>What this prototype can and cannot do:</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator. We list these limits so you know what the result can and cannot tell you. They follow our own honesty rules, which we call the Truth-in-Evidence Charter.</div>
 
   <details class="no-print dev-panel">
-    <summary>Technical details for developers</summary>
+    <summary>For developers only: raw server reply. You can ignore this.</summary>
     <pre id="out">Nothing yet.</pre>
   </details>
 </main>
@@ -334,8 +334,8 @@
       $("authMsg").textContent = "Could not reach the server. Check your connection and try again.";
     }
   }
-  function registerUser() { return authCall("/api/auth/register", "Signed up"); }
-  function loginUser() { return authCall("/api/auth/login", "Signed in"); }
+  function registerUser() { $("pwd").setAttribute("autocomplete", "new-password"); return authCall("/api/auth/register", "Signed up"); }
+  function loginUser() { $("pwd").setAttribute("autocomplete", "current-password"); return authCall("/api/auth/login", "Signed in"); }
 
   // Reads CSV the same way the server does (quoted fields may hold commas).
   function parseCsv(txt) {
@@ -558,7 +558,7 @@
         "<li>Ask a certified medical coder to review before any real use.</li>");
     let head;
     if (ready && noStatus.length) head = "Check your status column: " + noStatus.length + (noStatus.length === 1 ? " claim has" : " claims have") + " no status, so the denial rate may be too low";
-    else if (ready) head = "\u2713 Passed the prototype's example checks: denials at or under the 25% example limit, and the hospital money check passed" + (usedDefaults ? " using the example device price and payment, not yours" : "");
+    else if (ready) head = "\u2713 Passed the prototype's example checks";
     else if (!claimsOk) head = c.total_paid_usd > 0 ? "Hold: denial rate above the 25% example limit" : "Hold: insurers paid nothing";
     else head = "Hold: the hospital money check found a problem";
     const defaultsNote = usedDefaults
@@ -566,7 +566,7 @@
       : "";
     $("result").innerHTML =
       '<div class="verdict' + (ready && !noStatus.length ? "" : " hold") + '"><strong>' + head + "</strong>" +
-      "<div>Report: " + esc(p.device_name || "this device") + ". The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" + defaultsNote +
+      "<div>Report: " + esc(p.device_name || "this device") + ".</div>" + (ready && !noStatus.length ? "<div>Denials were at or under the 25% example limit, and the hospital money check passed. This is not an approval.</div>" : "") + "<div>The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" + defaultsNote +
       "<div>Assumes FDA Breakthrough status and a permanent (Category I) CPT code. Not checked.</div></div>" +
       '<div class="kpis">' +
         '<div class="kpi"><div class="k">Claims checked</div><div class="v">' + (c.claim_count || 0) + "</div></div>" +
@@ -586,7 +586,7 @@
         "<li>Procedure code: " + esc(cptText(p.cpt_pathway)) + ". A CPT code is the US code for the procedure done.</li>" +
         "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device), rough estimate: up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This is a simple formula, not the official Medicare calculation.</li>" +
         "<li>Standard payment for the stay (DRG, the fixed Medicare amount for a type of stay) plus the NTAP estimate: " + usd(p.total_hospital_reimb_usd) + ". Left over after the device price: " + usd(p.hospital_headroom_usd) + ".</li>" +
-        "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify" : "does not qualify on these inputs") + ".</li>" +
+        "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify, but only if the device really has Breakthrough status (assumed here, not checked)" : "does not qualify on these inputs") + ".</li>" +
         "<li>Multi-country trial check: not built yet. It does not affect this result.</li>" +
       "</ul></details>" +
       "<details><summary>More detail: claims by insurer and code</summary><ul class=\"plain\">" +

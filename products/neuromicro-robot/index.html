@@ -77,6 +77,12 @@
     .legend-note { font-weight: 400; font-size: 14px; color: var(--muted); }
     .notice { padding: 12px 14px; border-radius: 6px; background: var(--sand); border-left: 4px solid var(--ink); font-size: 15px; }
     ul.plain { margin: 6px 0; padding-left: 20px; }
+    .store { border: 1.5px solid var(--line); border-radius: 6px; background: var(--page); padding: 12px 14px; margin: 0 0 16px; }
+    .store h3 { font-size: 16px; margin: 0 0 6px; }
+    .store ul { margin: 0; padding-left: 20px; }
+    .store li { margin-bottom: 4px; }
+    .store li:last-child { margin-bottom: 0; }
+    .bg { display: block; font-size: 14px; font-style: italic; color: var(--muted); }
     @media (max-width: 480px) {
       h1 { font-size: 26px; }
       .lead { font-size: 17px; }
@@ -119,7 +125,7 @@
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="title">
       <h1 id="title">Check a brain micro-robot plan and a DBS lead setting against placeholder limits</h1>
-      <p class="lead">For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, enter four numbers, and see whether they pass their placeholder limits. Two more rows show fixed example values that are not checked. Two background checks (robot retrieval and current balance) are always set to OK.</p>
+      <p class="lead">For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, enter four numbers, and see whether they pass their placeholder limits.</p>
       <aside class="panel" aria-labelledby="panel-h">
         <p class="panel-top" id="panel-h"><strong>Not for patients, carers or clinical decisions.</strong> A pass says nothing about a real patient's device.</p>
         <div class="panel-body">
@@ -143,7 +149,15 @@
           <li>Press <strong>Run the check</strong>.</li>
           <li>Read the result on the right (or below on a phone).</li>
         </ol>
-        <p class="small muted" style="margin-top:-6px">Each check you run is saved on our test server under a random ID for this browser. Do not type patient names or any personal details. There is no login yet. Clearing your browser data gives you a new ID. Runs saved under the old ID stay on our server, but you cannot see them here. You cannot delete saved runs yet. We have not set how long they are kept.</p>
+        <div class="store" role="note" aria-labelledby="store-h">
+          <h3 id="store-h">What happens to the numbers you send</h3>
+          <ul>
+            <li><strong>Saved on our test server.</strong> Each run is stored under a random ID made for this browser.</li>
+            <li><strong>No login yet.</strong> Clearing your browser data gives you a new ID. You cannot see older runs after that.</li>
+            <li><strong>You cannot delete runs yet.</strong> Do not type patient names or any personal details.</li>
+            <li><strong>How long we keep runs is not set yet.</strong></li>
+          </ul>
+        </div>
 
         <form id="form" novalidate>
           <div class="field">
@@ -179,7 +193,7 @@
             </div>
             <div class="field">
               <label for="spl">Spill into a nearby nerve bundle, the internal capsule (%)</label>
-              <span class="hint" id="spl-h">Share of stimulation that leaks into a nearby nerve bundle. Leaks can cause slurred speech or muscle pulls. You can enter 0 to 100. Placeholder limit: 10 or less.</span>
+              <span class="hint" id="spl-h">Share of stimulation that leaks into a nearby nerve bundle. Leaks may cause slurred speech or muscle pulls (general background, source not checked here). You can enter 0 to 100. Placeholder limit: 10 or less.</span>
               <input id="spl" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="4.5" aria-describedby="spl-h spl-e" />
               <span class="err" id="spl-e"></span>
             </div>
@@ -220,7 +234,7 @@
       </div>
     </section>
 
-    <div class="notice"><strong>What this tool does not prove.</strong> We only claim what we can show, under our Truth-in-Evidence Charter. NeuroMicro only compares numbers with fixed limits on a computer. It has no lab, animal or human data behind it. Any real device still needs bench tests, imaging checks and regulator review before use in people.</div>
+    <div class="notice"><strong>What this tool does not prove.</strong> Our Truth-in-Evidence Charter is our own rule: every result here is a computer check, never a clearance, approval or proof that a treatment works. NeuroMicro only compares numbers with fixed limits on a computer. It has no lab, animal or human data behind it. Any real device still needs bench tests, imaging checks and regulator review before use in people.</div>
   </main>
 
   <script>
@@ -301,16 +315,16 @@
 
     var CHECKS = [
       { group: "micro", label: "Travel speed", unit: "mm/s", field: "propulsion_speed_mm_s", limit: 2.0, dir: "max",
-        why: "Moving faster can tear soft brain tissue.", fix: "Lower the speed to 2.0 mm/s or less." },
+        why: "Moving faster may tear soft brain tissue.", fix: "Lower the speed to 2.0 mm/s or less." },
       { group: "micro", label: "Tracking error", unit: "mm", field: "tracking_error_mm", limit: 0.5, dir: "max",
         why: "A bigger gap means the robot may not be where you think it is.", fix: "Improve imaging or tracking until the error is 0.5 mm or less." },
       { group: "micro", label: "Push on tissue (shear stress, fixed in prototype)", unit: "Pa", field: "tissue_shear_stress_pa", limit: 400, dir: "max", fixed: true,
-        note: "Pa = pascals, a unit of pressure.", why: "Too much push on tissue can damage nerve fibres.", fix: "" },
+        note: "Pa = pascals, a unit of pressure.", why: "Too much push on tissue may damage nerve fibres.", fix: "" },
       { group: "dbs", label: "Target coverage", unit: "%", field: "target_vta_overlap_pct", limit: 70, dir: "min",
-        why: "Low coverage means the treatment may not work well.", fix: "Steer the current toward the target until coverage is 70% or more." },
+        why: "Low coverage may mean the treatment does not work well.", fix: "Steer the current toward the target until coverage is 70% or more." },
       { group: "dbs", label: "Spill into internal capsule", unit: "%", field: "internal_capsule_spillover_pct", limit: 10, dir: "max",
-        why: "Spill can cause slurred speech or muscle pulls.", fix: "Steer current away from the capsule until spill is 10% or less." },
-      { group: "dbs", label: "Safe current range (fixed in prototype)", unit: "mA", field: "therapeutic_window_ma", limit: 1.5, dir: "min", fixed: true,
+        why: "Spill may cause slurred speech or muscle pulls.", fix: "Steer current away from the capsule until spill is 10% or less." },
+      { group: "dbs", label: "Current adjustment range (fixed example, not checked)", unit: "mA", field: "therapeutic_window_ma", limit: 1.5, dir: "min", fixed: true,
         note: "mA = milliamps, a unit of electric current.", why: "A narrow range leaves little room to adjust the dose.", fix: "" }
     ];
     function passes(c, src) { var v = Number(src[c.field]); return c.dir === "max" ? v <= c.limit : v >= c.limit; }
@@ -322,8 +336,8 @@
       var res = c.fixed ? "Not checked: example value" : ok ? "&#10003; Pass" : (c.dir === "min" ? "&#10007; Too low" : "&#10007; Too high");
       return '<tr class="' + (ok ? "" : "bad") + '"><td>' + esc(c.label) +
         (c.note ? '<span class="rownote">' + esc(c.note) + '</span>' : "") +
-        (ok ? "" : '<span class="rownote">' + esc(c.why) + " " + esc(c.fix) + "</span>") +
-        '</td><td data-label="Value checked">' + (c.fixed ? "Fixed: " : "") + esc(v) + " " + c.unit + '</td><td data-label="Limit">' + lim + '</td><td class="res" data-label="Result">' + res + "</td></tr>";
+        (ok ? "" : '<span class="rownote">' + esc(c.fix) + '</span><span class="rownote">Why it matters: ' + esc(c.why) + '</span><span class="bg">General background, source not checked here.</span>') +
+        '</td><td data-label="Value">' + (c.fixed ? "Example value (not yours): " : "") + esc(v) + " " + c.unit + '</td><td data-label="Limit">' + lim + '</td><td class="res" data-label="Result">' + res + "</td></tr>";
     }
 
     function renderResult(d, isSample) {
@@ -348,16 +362,16 @@
           '<p>Change the rows marked "Too high" or "Too low" below, then run the check again. The note in each row says what to change.</p></div>';
       }
       var rows = function (g, src) { return CHECKS.filter(function (c) { return c.group === g; }).map(function (c) { return rowHtml(c, src); }).join(""); };
-      var thead = '<thead><tr><th scope="col">Check</th><th scope="col">Value checked</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead>';
+      var thead = '<thead><tr><th scope="col">Check</th><th scope="col">Value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead>';
       var html = (isSample ? '<p class="sample"><strong>Sample result</strong> for the numbers in the form, worked out in your browser. It updates as you type. Nothing was sent or saved. Press <strong>Run the check</strong> to check your numbers on the server.</p>' : "") +
         head +
         '<div class="tbl"><table><caption>Micro-robot movement' + (isSample ? "" : " · " + esc(d._name || "")) + '</caption>' + thead + '<tbody>' + rows("micro", micro) + '</tbody></table></div>' +
         '<div class="tbl"><table><caption>Directional DBS lead</caption>' + thead + '<tbody>' + rows("dbs", dbs) + '</tbody></table></div>' +
         '<p class="key">Units: mm = millimetres; mm/s = millimetres per second; % = percent; mA = milliamps (electric current); Pa = pascals (pressure).</p>' +
         (extra.length ? '<ul class="plain">' + extra.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
-        '<p class="fixed">Rows marked "fixed in prototype" use set example values. You cannot change them here yet. Robot retrieval and current balance are also fixed as OK.</p>';
+        '<p class="fixed">Two rows, marked "fixed in prototype", show example values that are not yours and are not checked. You cannot change them here yet. Two background checks (robot retrieval and current balance) are always set to OK.</p>';
       if (!isSample) {
-        html += '<p class="small">Run code: <strong>' + esc(d.project_id || "unknown") + '</strong>. Keep it for your own notes.</p>' +
+        html += '<p class="small">Run code: <strong>' + esc(d.project_id || "unknown") + '</strong>. Keep it for your own notes. You cannot look up a run by this code yet.</p>' +
           '<div class="btns no-print"><button type="button" class="btn" id="print">Print or save this result</button></div>' +
           '<details class="no-print"><summary>Show the raw data from the server</summary>' +
           '<p class="small">The server\'s own messages use technical words, such as "parenchymal" (brain tissue). Its limits are the same rule-of-thumb values, with no published source. The server\'s labels, such as "NAV_PASS" and "white-matter yield limit", are prototype names, not proof of navigation safety or a sourced limit. It also records a fixed example magnetic field (85 mT, millitesla) that is not checked.</p>' +

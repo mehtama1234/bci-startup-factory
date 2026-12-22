@@ -88,7 +88,8 @@ The film case is blocked, but surgery is never held up.
 
 **Step 4, when too few contacts touch.** "Film ready" is greyed out and cannot be pressed. The screen shows the
 "too few contacts" message from 4.7, with two buttons: "Re-lay the film" and "Stop and map the usual way". The minimum
-number of contacts is open question 7. The prototype shows "Minimum: not set yet" in its place.
+number of contacts is open question 7. Until it is answered, the prototype uses a stand-in minimum of 75 percent
+of contacts touching. The screen shows "Stand-in minimum: 75%, not a clinical value". This is our proposal, not decided.
 
 **Step 6, naming and changing a mark.**
 
@@ -145,10 +146,11 @@ The scrub nurse is the nurse who keeps the sterile kit and counts every item in 
 
 **The leaflet's key lines (our draft, not tested with patients).**
 
+- "This film has not been tested in people. You can say no, and your operation still goes ahead." (These lines come first.)
 - "During your operation, the team may lay a thin plastic film on the surface of your brain."
-- "It records the brain's own signals. It helps the team find the areas for speech and movement."
+- "It is meant to record the brain's own signals, to help the team find the areas for speech and movement. Whether it does this well is not known yet."
 - "The team plans to take it all out before your operation ends. The scrub nurse checks it comes out whole, as with a swab. If any piece is missing, the team searches for it before closing, as they would for a swab, and your surgeon will tell you."
-- "What can go wrong for you: not known yet. This film has not been tested in people."
+- "What can go wrong for you: not known yet."
 - "If this film is used before it is allowed for sale, it will be part of a research study. You will be asked separately if you want to take part."
 - "The usual risks of your brain operation still apply. Your surgeon will explain them."
 - "Ask your surgeon any question before you decide."
@@ -193,7 +195,7 @@ These are planned screens, our design proposal, not built.
 | The film moved after the photo | "The film may have moved. The map may not line up with the brain. Take a new photo." | Re-lay flow below. Shown when the specialist presses "Film moved". Whether the software can spot movement itself is not known yet |
 | The cable comes loose | "Cable not connected. The map is paused. Last good map from 10:42." The old map is greyed and hatched. | Reconnect; the map restarts on its own |
 | Too much electrical noise | "Too much electrical noise. Check nearby equipment, then try again." | Pause the map; switch off or move other devices |
-| The software restarts | "The program restarted. Your 3 marks are saved. Nothing after 10:42 was kept." | Carry on from the saved marks |
+| The software restarts | "The program restarted. Marks saved up to 10:42. Surgeon agreement is cleared. Check the list and read it aloud again before any cut." | Each mark is saved the moment it is added, changed or cleared. The photo is kept. Lost: any change not yet finished when it stopped. Agreement always resets, so the specialist checks the list, then reads it aloud again. Our proposal, not decided |
 | The pack is past its use-by date | "This film is past its use-by date. Do not use it. Open a new pack." | A new pack; the case cannot start with the old one |
 | Film not counted out | "Film not counted out. Check with the scrub nurse before you sign." | The report stays a draft until the box is ticked |
 | Film not whole | "Film not whole. Do not close. Tell the surgeon and the scrub nurse." | The report stays a draft until the nurse confirms every piece is found. The surgeon leads the search; the scrub nurse checks the pieces |
@@ -288,7 +290,8 @@ When the film would first be used in a patient is not known yet. It cannot be us
 - A similar temporary film is already allowed for sale by the US regulator (FDA): K242618. *Public record.*
 - Published studies show surface electrodes (grids) can read speech signals. For example, a 2025 study in one trial volunteer streamed
   brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Public record.*
-- Hospitals already get paid for brain mapping during surgery, under payment codes 95829 and 95961. *Public record.*
+- Two payment codes, 95829 and 95961, pay for brain mapping during surgery. *Public record.* Who is paid, the hospital
+  or the clinician, is not checked here.
   95829 covers recording from the brain surface. 95961 covers mapping with small currents, which this film may not do (open question 1).
 
 **Not known yet**
@@ -308,7 +311,7 @@ When the film would first be used in a patient is not known yet. It cannot be us
 | Risk | Cheapest first test |
 |---|---|
 | The film tears, leaks current or corrodes | Bend sample films many times and soak them in warm salt water on a bench |
-| Very few factories can make it; example wait 18 weeks (*Teaching picture*) | Order small sample batches from two factories early |
+| We think very few factories can make it (our view, not checked); example wait 18 weeks (*Teaching picture*) | Order small sample batches from two factories early |
 | Surgical teams do not change habits | Interviews, then a mock operation with a model brain and the cart |
 | Crowded patents on contacts and materials; rough crowding score 86 out of 100 (*Our calculation*) | A paid patent search before the design is fixed |
 | Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue. Source: Card and colleagues, New England Journal of Medicine, DOI (lasting web address) 10.1056/NEJMoa2314132 (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |

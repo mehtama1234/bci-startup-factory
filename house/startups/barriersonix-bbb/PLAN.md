@@ -155,7 +155,7 @@ patient can be treated until it is passed.
 5. **Live.** Shows the echo as a trace inside a marked safe band, and time left. Action: Stop, if needed. A nurse
    Stop opens the restart screen below.
 6. **Give the drug.** Shows a countdown for the drug window, [window] long. Action: mark the drug as given.
-7. **Hand back.** Shows a short note for the doctor and prints the going home card. Action: close the visit.
+7. **Hand back.** Shows a short note for the doctor, prints the going home card and sends the text. Action: close the visit.
 
 **Restart, after the patient or nurse stops.** Shows "Sound is off. Ask the patient if they want to go on." It
 names who pressed stop.
@@ -168,10 +168,12 @@ It opens once the cap is refitted, **Target matches** is tapped and the check li
 which returns to **Live**.
 
 **Visit stopped, after a safety stop.** Opens after "Echo near the line three times in one visit". Shows the reason
-and that the doctor was paged. Sound stays off for this visit. Action: **Close the visit**.
+and that the doctor was paged. Sound stays off for this visit. The going home card prints and the text is sent, because bubbles and sound were already given. This is our proposal, not decided.
+Action: **Close the visit**.
 
 **Visit ended, after the drug window closes.** Opens after "Drug window ran out". Shows the reason: no drug was given
-this visit. Action: **Close the visit**.
+this visit. The going home card prints and the text is sent, because bubbles and sound were already given. This is our proposal, not decided.
+Action: **Close the visit**.
 
 ### The handovers
 
@@ -181,7 +183,7 @@ this visit. Action: **Close the visit**.
 | Nurse | Patient | The nurse hands over the stop ball and the patient squeezes it once to practise. |
 | Patient | Nurse | The patient says "ready"; the nurse taps **Patient ready**. The tablet moves on. |
 | Nurse | Doctor, during a visit | **Page the doctor** button, after a safety stop. |
-| Clinic | Patient at home | The going home card and text message, with one number to call. |
+| Clinic | Patient at home | The going home card and text message, with one number to call. Every visit that gave bubbles gets them, even after a safety stop or a closed drug window. This is our proposal, not decided. |
 | Nurse | Doctor, after a visit | The visit record waits on the doctor's list until signed. |
 | Clinic | Drug maker | Signed logs go to the study team with no names, once a day. |
 
@@ -207,15 +209,15 @@ The drug window is the time in which the drug must be given. "[window]" means it
 
 | What happens | Nurse console says | Patient tablet says | Safe fallback |
 |---|---|---|---|
-| Bubbles near bursting | "Sound lowered. The echo was near the line." | "The machine made a small change. This is expected. Your nurse is watching. You can stop at any time." | Sound turns down by itself. Treatment goes on if the echo settles. |
-| Echo near the line three times in one visit (the number three is our proposal, not tested) | "Treatment stopped for safety. Page the doctor." with a **Page the doctor** button | "The sound has stopped. Your nurse is right here and is calling your doctor." | Sound stops for this visit. The log is flagged. Next screen: **Visit stopped**, showing the reason. Action: **Close the visit**. Whether the drug is still given after a safety stop: not known yet. |
+| Bubbles near bursting | "Sound lowered. The echo was near the line." | "The machine made a small change. The machine does this by itself to keep you safe. Your nurse is watching. You can stop at any time." | Sound turns down by itself. Treatment goes on if the echo settles. |
+| Echo near the line three times in one visit (the number three is our proposal, not tested) | "Treatment stopped for safety. Page the doctor." with a **Page the doctor** button | "The sound has stopped. Your nurse is right here and is calling your doctor." | Sound stops for this visit. The log is flagged. Next screen: **Visit stopped**, showing the reason. The going home card prints and the text is sent. Action: **Close the visit**. Whether the drug is still given after a safety stop: not known yet. |
 | No echo heard | "No bubbles heard. Check the drip and the cap." | "Paused for a quick check. Your nurse is right here." | Sound stops. It cannot restart until the check list is done again. |
 | Cap not touching well | "The cap is not touching well. Please refit it." | "Your nurse is adjusting the cap." | Treatment will not start, or pauses. The nurse refits the cap, taps **Target matches** and redoes the check list. Then the **Resume** screen returns to **Live**. |
 | Patient moves or the cap slips | "The cap has moved. Sound paused. Refit and confirm the target." | "Paused. Please keep still while your nurse adjusts the cap." | Sound pauses. The nurse refits the cap, taps **Target matches** (placeholder screen) and redoes the check list. Then the **Resume** screen returns to **Live**. |
 | Kit expired or already used | "This kit cannot be used. It expired on [date]." or "This kit was used before." | Nothing changes. | The start button stays grey. |
 | Patient squeezes stop | "Patient pressed stop. Sound is off. Ask if they want to go on." **Restart** / **End visit** | "Stopped. Your nurse is right here." | Sound stops at once. Only the nurse can restart, after asking the patient. |
-| Drug window running out | "Give the drug in the next [minutes left], or skip this visit." | "Your drug is about to go in." | Nothing gets louder. If time runs out, the next row applies. |
-| Drug window ran out | "The drug window has closed. No drug was given this visit." with a **Close the visit** button | "Today's visit is ending. Your nurse is right here." | No sound starts again. The visit is logged as no drug given. Next screen: **Visit ended**, showing the reason. Action: **Close the visit**. |
+| Drug window running out | "Give the drug in the next [minutes left], or skip this visit." | "Your nurse is getting your drug ready. Your nurse is right here." | Nothing gets louder. If time runs out, the next row applies. |
+| Drug window ran out | "The drug window has closed. No drug was given this visit." with a **Close the visit** button | "Today's visit is ending. Your nurse is right here." | No sound starts again. The visit is logged as no drug given. Next screen: **Visit ended**, showing the reason. The going home card prints and the text is sent. Action: **Close the visit**. |
 | Console freezes or loses power | Screen blank. The paper card reads "If the screen goes blank, press the Stop button on the console. Then take the cap off and page the doctor." | Tablet blank. The nurse tells the patient: "I am taking the cap off. I am right here." | Do not assume sound has stopped. Taking the cap off is the safe step whatever is decided. Proposed, pending open question 9: the cap cuts sound by itself if it loses the console. |
 | Stop ball unplugged, flat or not responding | "The stop ball is not working. Sound will not start." | "Paused. Your nurse is checking your stop ball." | Proposed: sound will not start, or pauses, until the ball works. Whether a spare ball is kept: not known yet. |
 | Patient tablet goes blank or loses connection | "The patient screen is not connected." | Tablet blank. The nurse tells the patient: "Your screen has stopped. I am right here, and you can still squeeze the ball to stop." | Whether sound pauses too: not known yet. |

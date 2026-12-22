@@ -21,7 +21,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "hdtcs_pro", "name": "NeuroMod Modeling Pro", "price_usd_mo": 799, "seats": 10, "features": ["HD-tCS field strength and focus rule check (MRI-FEM head model: not built yet)", "Added operating-room time check (sterile-field and learning-curve checks: not built yet)", "SHA-256 Montage & Workflow Receipts"]},
+    {"id": "hdtcs_pro", "name": "NeuroMod Plan Check Pro", "price_usd_mo": 799, "seats": 10, "features": ["HD-tCS field strength and focus rule check (MRI-FEM head model: not built yet)", "Added operating-room time check (sterile-field and learning-curve checks: not built yet)", "SHA-256 Montage & Workflow Receipts"]},
     {"id": "hdtcs_enterprise", "name": "Academic & Clinical Enterprise", "price_usd_mo": 2699, "seats": 40, "features": ["Multi-site HD-tCS and operating-room reports (not built yet)", "Dedicated PostgreSQL RLS (not built yet) & FDA 510(k)/IDE exports (not built yet)", "21 CFR Part 11 signed modeling ledger (not built yet)"]},
 ]
 

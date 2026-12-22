@@ -131,7 +131,7 @@
           </div>
           <div class="fixed" role="group" aria-labelledby="fixed-h">
           <h3 class="subhead" id="fixed-h">Not checked yet (fixed example values)</h3>
-          <p class="hint">You cannot change these two boxes. Your own plan&rsquo;s values are not checked.</p>
+          <p class="hint">You cannot change these three boxes. Your own plan&rsquo;s values are not checked.</p>
           <div class="field">
             <label for="dose">Bubble dose, in microlitres per kg of body weight</label>
             <span class="hint" id="dose-hint">Editing is not built yet.</span>
@@ -141,6 +141,11 @@
             <label for="reopen">Time for the barrier to close again, in hours</label>
             <span class="hint" id="reopen-hint">Editing is not built yet.</span>
             <input id="reopen" type="text" value="12" readonly aria-describedby="reopen-hint" />
+          </div>
+          <div class="field">
+            <label for="ontime">Ultrasound on-time, in seconds</label>
+            <span class="hint" id="ontime-hint">Saved with the check, but this tool does not check it at all.</span>
+            <input id="ontime" type="text" value="120" readonly aria-describedby="ontime-hint" />
           </div>
           </div>
         </fieldset>
@@ -224,6 +229,7 @@
 (function () {
   var tok = "";
   var iccTouched = false;
+  var fromExample = false;
   function skipEeg() { return $("skip-eeg").checked; }
   var $ = function (id) { return document.getElementById(id); };
   var EXAMPLES = {
@@ -275,7 +281,8 @@
   }
   function fill(ex) {
     Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; setErr(k, ""); });
-    iccTouched = false;
+    iccTouched = true;
+    fromExample = true;
     $("skip-eeg").checked = false; $("icc").disabled = false;
     run();
   }
@@ -308,26 +315,29 @@
       : iccExample
       ? '<div class="box gap"><h3>Brain-signal repeat-test score: not checked (example value)</h3><p>The score is still the example value 0.88, so this part does not reflect your test. Enter your own score, or tick the skip box if your trial has no brain-signal test.</p></div>'
       : part("Brain-signal repeat-test score", !!c.passed, c.violations,
-          "Repeat-test score " + m.test_retest_icc + " meets the 0.80 target.",
-          '<p class="small">The server also filled in four other test-quality numbers with fixed example values. You did not enter these, and they do not reflect your trial.</p>');
+          "Repeat-test score " + m.test_retest_icc + " meets the 0.80 target." + (sent.fromExample ? " This is the example value, not your trial\'s." : ""),
+          '<p class="small">The tool also filled in four other test-quality numbers with fixed example values. They pass in this demo and do not change your result. You did not enter them, and they do not reflect your trial.</p>');
     var head = !ready ? "&#10007; Not ready: some numbers are outside the limits"
       : iccExample ? "Ultrasound numbers inside this tool\'s limits. Brain-signal score not checked."
+      : sent.fromExample ? "&#10003; Example numbers inside this tool\'s limits (not a safety approval)"
       : "&#10003; Inside this tool\'s limits (not a safety approval)";
     var html = '<p class="status">' + head + "</p>" +
       "<p>" + (ready
-        ? (iccExample ? "Your ultrasound numbers sit inside the limits this prototype checks. That is not proof the session is safe." : "The numbers you entered sit inside the limits this prototype checks. That is not proof the session is safe.")
+        ? (iccExample ? "Your ultrasound numbers sit inside the limits this prototype checks. That is not proof the session is safe."
+          : sent.fromExample ? "The example numbers sit inside the limits this prototype checks. Enter your own numbers to check your plan. A pass is not proof a session is safe."
+          : "The numbers you entered sit inside the limits this prototype checks. That is not proof the session is safe.")
         : (b.passed
             ? "The brain-signal test score is outside this tool\'s limits. Talk to your EEG lab or study statistician before you rely on that test. The item marked below shows what is outside the limits."
             : "These ultrasound settings are outside this tool\'s limits. Talk to the trial physicist or study doctor before the session." + (!skipped && !c.passed ? " For the brain-signal score, also ask your EEG lab or study statistician." : "") + " The items marked below show what is outside the limits.")) + "</p>" +
       part("Ultrasound strength (MI) and bubble noise", !!b.passed, b.violations, "MI " + b.mechanical_index_mi + " is inside 0.30 to 0.80. Bubble noise " + b.pcd_broadband_emission_db + " dB is at or under 3.5 dB.") +
       eegPart +
       "<h3>What to do next</h3><p>" + (ready
-        ? "Save the receipt code below with your notes. A clinician and the trial team still need to review the plan."
+        ? (sent.fromExample ? "Replace the example numbers with your own and press <strong>Run check</strong>. " : "") + "Save the receipt code below with your notes. A clinician and the trial team still need to review the plan."
         : "Change the numbers in the form (on the left, or above on a phone) and press <strong>Run check</strong>. Or press <strong>Fill passing example</strong> to compare.") + "</p>" +
       '<p><strong>Receipt code:</strong> <span class="mono" id="receipt">' + esc(d.receipt_sha256 || "not returned") + "</span></p>" +
       '<p class="muted small">Saved on the demo server, but past checks cannot be opened here yet, so keep a copy in your notes.</p>' +
       (d.receipt_sha256 ? '<div class="btns"><button type="button" class="btn" id="copy-receipt">Copy receipt code</button></div><p class="muted small" id="copy-msg" role="status"></p>' : "") +
-      "<p class=\"muted small\">Fixed example values, not checked against your plan: bubble dose " + esc(b.microbubble_dose_ul_kg) + " microlitres per kg, barrier closing time " + esc(b.expected_reclosure_hours) + " hours. Ultrasound on-time is stored as " + esc(b.sonication_duration_s) + " seconds and is not checked at all.</p>";
+      "<p class=\"muted small\">Fixed example values, not checked against your plan: bubble dose " + esc(b.microbubble_dose_ul_kg) + " microlitres per kg, barrier closing time " + esc(b.expected_reclosure_hours) + " hours. A fixed ultrasound on-time of " + esc(b.sonication_duration_s) + " seconds is saved with the check. It is not one of your numbers and is not checked.</p>";
     show(html);
     var cb = $("copy-receipt");
     if (cb) cb.addEventListener("click", function () {
@@ -365,7 +375,7 @@
     show('<p>Checking your numbers. This takes a second.</p>');
     try {
       if (!tok) await getToken();
-      var sent = { skipped: skipEeg(), iccTouched: iccTouched };
+      var sent = { skipped: skipEeg(), iccTouched: iccTouched, fromExample: fromExample };
       var payload = {
         device_name: $("dev").value.trim(),
         mechanical_index_mi: Number($("mi").value),
@@ -387,7 +397,7 @@
       btn.disabled = false; btn.textContent = "Run check";
     }
   }
-  ["dev","mi","pcd","icc"].forEach(function (k) { $(k).addEventListener("input", function () { setErr(k, ""); }); });
+  ["dev","mi","pcd","icc"].forEach(function (k) { $(k).addEventListener("input", function () { setErr(k, ""); fromExample = false; }); });
   $("icc").addEventListener("input", function () { iccTouched = true; });
   $("skip-eeg").addEventListener("change", function () { $("icc").disabled = skipEeg(); setErr("icc", ""); });
   $("form").addEventListener("submit", run);

@@ -21,7 +21,8 @@
     .bar { background:var(--espresso); color:var(--on-espresso); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 20px; }
     .brand { font-size:18px; font-weight:600; }
     .tag { display:inline-block; border:1px solid var(--peach); color:var(--peach); border-radius:4px; padding:2px 8px; font-size:14px; margin-left:8px; font-family:system-ui,sans-serif; }
-    .bar button { min-height:44px; padding:0 14px; background:transparent; color:var(--on-espresso); border:1px solid #7a6656; border-radius:4px; font:600 14px system-ui,sans-serif; cursor:pointer; }
+    .bar .textlink { min-height:44px; padding:0 4px; background:transparent; color:var(--on-espresso); border:0; font:400 14px system-ui,sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+    .bar .textlink:focus-visible { outline-color:var(--on-espresso); }
 
     main { max-width:1000px; margin:0 auto; padding:36px 20px 72px; }
     h1 { font-size:32px; line-height:1.2; margin:0 0 12px; letter-spacing:-.01em; max-width:760px; }
@@ -67,6 +68,7 @@
     .verdict { border-radius:6px; padding:12px 14px; margin:6px 0 12px; font:600 17px system-ui,sans-serif; }
     .verdict.ok { border:2px solid var(--ink); background:var(--paper); }
     .verdict.hold { border:3px double var(--rust); background:var(--rust-wash); color:var(--rust); }
+    .gaps { font-size:15px; margin:0 0 14px; padding:10px 14px; border-left:4px solid var(--control); background:var(--sand); border-radius:0 6px 6px 0; }
     .verdict small { display:block; font-weight:400; font-size:15px; color:var(--ink); margin-top:4px; }
 
     .tbl-wrap { overflow-x:auto; }
@@ -93,6 +95,9 @@
     .side { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:8px; }
     .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:16px; }
     .card h2 { font-size:19px; }
+    .card.quiet { background:transparent; border-style:dashed; }
+    .card.quiet h2 { font-size:17px; color:var(--muted); }
+    .card.quiet li, .card.quiet p { color:var(--muted); }
     .side { align-items:start; }
     details.acct { margin-top:0; }
     details.acct summary { font:600 17px system-ui,sans-serif; color:var(--ink); }
@@ -105,7 +110,7 @@
 <a class="skip" href="#main">Skip to main content</a>
 <header class="bar no-print">
   <div><span class="brand">NeuroSafety Bench</span><span class="tag">Prototype</span></div>
-  <button type="button" id="printBtn" title="For a clean report, use Download PDF report in step 3">Print the page (form and result)</button>
+  <button type="button" id="printBtn" class="textlink">Print this page</button>
 </header>
 
 <main id="main">
@@ -227,7 +232,7 @@
     </div>
 
     <h3>Download a report</h3>
-    <p class="hint">Only your latest run can be downloaded. Guest runs are lost when you close this tab. The PDF is a printable summary. The ZIP holds the PDF, the raw data and a record code our team can use to confirm the data has not been changed.</p>
+    <p class="hint">Only your latest run can be downloaded. Runs are lost when you close this tab, signed in or not. The PDF is a printable summary. The ZIP holds the PDF, the raw data and a record code our team can use to confirm the data has not been changed.</p>
     <div class="row">
       <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
       <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
@@ -238,17 +243,17 @@
   </section>
 
   <div class="side">
-    <section class="card" aria-labelledby="priceH">
-      <h2 id="priceH">Prices we are considering (not for sale)</h2>
+    <section class="card quiet" aria-labelledby="priceH">
+      <h2 id="priceH" class="sans">Prices we are considering (example prices, not live)</h2>
       <ul class="plain sans">
-        <li><strong>Pro</strong>: $699 a month, for up to 8 team members. <em>Example price, not live.</em></li>
-        <li><strong>Enterprise</strong>: $2,499 a month, for up to 40 team members. <em>Example price, not live.</em></li>
+        <li>Pro: $699 a month, for up to 8 team members.</li>
+        <li>Enterprise: $2,499 a month, for up to 40 team members.</li>
       </ul>
       <p class="sans hint">Paying is not built yet. The prototype is free to try.</p>
     </section>
     <details class="card acct">
       <summary id="acctH">Account (optional, adds nothing yet)</summary>
-      <p class="sans hint" id="authStatus">You do not need an account. Guest runs stay in this tab until you close it.</p>
+      <p class="sans hint" id="authStatus">You do not need an account. Signing in changes nothing you would notice yet. Runs still last only until you close this tab.</p>
       <p class="sans hint"><strong>Sign-in is a prototype. Do not use a real work password. Signing in clears the result on screen.</strong></p>
       <form id="authForm" novalidate>
         <label class="f" for="email">Email</label>
@@ -267,7 +272,7 @@
   </div>
 
   <div class="notice"><strong>What this tool can and cannot tell you</strong>: NeuroSafety Bench does quick computer checks (no lab work) for MRI wire-tip heating, wire wear and wireless charger heat. Testing at an accredited medical-device lab is still required. The limits are screening limits picked for this prototype (2.0 °C, 41 °C, 0.35 % flex, 2x margin). Their source is not checked here. They are not a full standard.</div>
-  <p class="sans hint">Anything this prototype did not check is marked "Not checked" or listed as not checked. We call this rule our Truth-in-Evidence Charter.</p>
+  <p class="sans hint">Anything this prototype did not check is marked "Not checked". (Our team's name for this rule: Truth-in-Evidence Charter.)</p>
 </main>
 
 <script>
@@ -562,8 +567,10 @@
     var h = "";
     var missNote = miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing from your log, so " + (miss.length === 1 ? "that check was" : "those checks were") + " not done.";
     h += '<div class="verdict ' + (hold ? "hold" : "ok") + '">' +
-         (hold ? "Not passed: at least one check is over its limit" : partly ? "Partly checked: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "\u2713 Passed: all readings are within the screening limits") +
-         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." + (partly ? " " + missNote : "") : partly ? "The readings you gave are within the limits. " + missNote + " Magnet pull, seal leaks, bend radius and charger speed were not checked either." : "This is a good sign, not proof of safety. Magnet pull, seal leaks, bend radius and charger speed were not checked. Lab testing is still needed.") + '</small></div>';
+         (hold ? "Not passed: at least one check is over its limit" : partly ? "Partly checked: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "Within this prototype\u2019s screening limits (not a safety pass)") +
+         '<small>' + (hold ? "See \"What to do next\" below for what went over and what to change." + (partly ? " " + missNote : "") : partly ? "The readings you gave are within the limits. " + missNote : "This is a good sign, not proof of safety. Lab testing is still needed.") + '</small></div>';
+    h += '<p class="sans gaps"><strong>Not checked at all:</strong> magnet pull, seal leaks, bend radius and charger speed. The tool used made-up passing values for these, so this result tells you nothing about them.' +
+         (s !== "manual" ? " File and pasted logs also assume a 3.0 T scanner, MP35N wire and a 10-year life." : "") + '</p>';
     h += '<p class="sans">Device: <strong>' + esc(mri.device_name || $("deviceName").value) + '</strong>' +
          (bench ? " · " + bench.sample_count + (bench.sample_count === 1 ? " reading" : " readings") + " checked (highest value used)" : " · typed peak values") +
          ' · MRI at ' + esc(mri.field_strength_tesla || 3) + ' T</p>';
@@ -584,8 +591,6 @@
       h += "<li>Plan the real tests at an accredited lab. This tool does not replace them.</li>";
     }
     h += "</ul>";
-    h += '<p class="sans hint">Magnet pull, seal leaks, bend radius and charger speed are not checked. The tool fills in example values that pass, so this result says nothing about them.' +
-         (s !== "manual" ? " File and pasted logs assume 3.0 T, MP35N wire and a 10-year life." : "") + '</p>';
     h += '<details><summary>Show the raw data (for developers)</summary><p class="sans hint">Record code (our team can use it to confirm the data has not been changed): <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span>. It is a prototype check, not legal proof.</p><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
     $("results").innerHTML = h;
   }
@@ -629,11 +634,11 @@
         $("pdfWarn").hidden = true;
         $("dlStatus").textContent = "";
         var who = (d.user && d.user.email) || email;
-        $("authStatus").textContent = (authMode === "register" ? "Signed up" : "Signed in") + " as " + who + ". New runs go to your own account.";
+        $("authStatus").textContent = (authMode === "register" ? "Signed up" : "Signed in") + " as " + who + ". Signing in changes nothing yet. Runs still last only until you close this tab.";
         $("runStatus").textContent = "";
-        $("authMsg").textContent = "Done. You are now in your own account. Run the check again to download a report for it.";
+        $("authMsg").textContent = "Done. Run the check again to see a result and download a report.";
         resultShown = false;
-        $("results").innerHTML = '<p class="sans muted" id="emptyMsg">You are now in your own account. Run the check again to download a report for it.</p>';
+        $("results").innerHTML = '<p class="sans muted" id="emptyMsg">You signed in, so the old result was cleared. Press "Run the check" in step 2 to see a new one.</p>';
       } else {
         $("authMsg").textContent = plainError(d);
       }

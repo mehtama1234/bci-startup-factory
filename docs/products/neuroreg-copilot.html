@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NeuroReg Copilot · A software prototype that checks a medical device's software parts list for known security flaws</title>
-<meta name="description" content="NeuroReg Copilot is a software prototype. Medical device teams upload a software parts list and get a first pass against a built-in list of six flaw IDs, one of them wrong, plus unfixed flaws the file already lists.">
+<meta name="description" content="NeuroReg Copilot is a software prototype. Medical device teams upload a software parts list and get a first pass against a built-in list of six flaw IDs, one of them wrong, plus unfixed flaws rated high or critical that the file already lists.">
 <link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
@@ -49,7 +49,7 @@
         </div>
       </div>
       <p><b>Its built-in list has six flaw IDs, and one of them is wrong.</b></p>
-      <p class="hk-lede">It is for medical device teams who must show the US regulator, the FDA (Food and Drug Administration), that a connected device's software is secure. You upload its software parts list. You get a quick first pass that matches its libraries against that list. It also counts unfixed flaws your file already lists.</p>
+      <p class="hk-lede">It is for medical device teams who must show the US regulator, the FDA (Food and Drug Administration), that a connected device's software is secure. You upload its software parts list. You get a quick first pass that matches its libraries against that list. It also counts unfixed flaws rated high or critical that your file already lists.</p>
       <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator. Its report also shows a sample material safety result that is not about your device.</p>
       <p><b>Next step.</b> No pilots are open yet. NeuroForge OS has no public contact address or sign-up form for this prototype. For now, compare it with the other ideas.</p>
       <div class="hk-panel__acts">
@@ -70,7 +70,7 @@
 
     <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
       <div class="hk-panel__head">
-        <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the prototype does today</span></h2>
+        <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the code is written to do</span></h2>
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Give it a parts list</b><span>Upload or paste an SBOM (software bill of materials: a list of every library in the firmware). It reads the two common layouts, CycloneDX and SPDX.</span></div></li>
@@ -83,7 +83,7 @@
       <h3 class="hk-panel__sub">The four checks, by name</h3>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Parts list given</b><span>Pass if the file names at least one library, so it almost always passes. It does not judge whether the list is complete.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>No unfixed serious flaws</b><span>Hold if the file lists an unfixed flaw rated high or critical, or a library matches the six-flaw list. A Zephyr match gives a false hold, because its flaw ID is wrong (see below).</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>No unfixed serious flaws</b><span>Hold if the file lists an unfixed flaw rated high or critical, or a library matches the six-flaw list. A Zephyr match gives a hold that cites the wrong flaw ID (see below).</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Patch and flaw-reporting plan</b><span>A placeholder: it always shows pass and reads nothing. A filing team could be misled by this.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Fingerprint made</b><span>Always pass. It gives the saved files a SHA-256 code (a code that no longer matches if anyone edits the files).</span></div></li>
       </ol>
@@ -104,7 +104,7 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check is written to run</b><span>From the code; not run here. Two example parts lists are built in. One has an old mbedTLS (an encryption library) with a known flaw. In the other, no library matches the six-flaw list.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The flaw list is short</b><span><span class="hk-pill">Public record</span> Its six flaw IDs (CVE numbers): <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-45199">CVE-2023-45199</a> (mbedTLS), <a href="https://nvd.nist.gov/vuln/detail/CVE-2022-3602">CVE-2022-3602</a> (OpenSSL), <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-31571">CVE-2021-31571</a> (FreeRTOS), <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-5152">CVE-2023-5152</a> (Zephyr), <a href="https://nvd.nist.gov/vuln/detail/CVE-2020-22283">CVE-2020-22283</a> (lwIP), <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-3724">CVE-2023-3724</a> (wolfSSL). Each link opens its entry in the US National Vulnerability Database (NVD). One ID is wrong: the NVD entry for CVE-2023-5152 describes D-Link network products, not Zephyr. So the code has no real Zephyr flaw. The code gives no date for the list. Matching uses library name and version only.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The flaw list is short</b><span><span class="hk-pill">Public record</span> Its six flaw IDs (CVE numbers): <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-45199">CVE-2023-45199</a> (mbedTLS), <a href="https://nvd.nist.gov/vuln/detail/CVE-2022-3602">CVE-2022-3602</a> (OpenSSL), <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-31571">CVE-2021-31571</a> (FreeRTOS), <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-5152">CVE-2023-5152</a> (Zephyr), <a href="https://nvd.nist.gov/vuln/detail/CVE-2020-22283">CVE-2020-22283</a> (lwIP), <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-3724">CVE-2023-3724</a> (wolfSSL). Each link opens its entry in the US National Vulnerability Database (NVD). One ID is wrong: the NVD entry for CVE-2023-5152 describes D-Link network products, not Zephyr. So the built-in list has no correct Zephyr flaw ID. The code gives no date for the list. Matching uses library name and version only.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>One check is a placeholder</b><span>The patch plan check covers the plan to fix and report flaws. It is not a real check yet; see check 3 above.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">4</span><div><b>The material safety result is not about your device</b><span>It uses fixed example lab numbers; see the fifth item under the four checks.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would experts trust the first pass?</b><span>Not known yet. No regulatory expert or device team has reviewed a result.</span></div></li>
@@ -115,7 +115,7 @@
 
     <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
       <div class="hk-panel__head">
-        <h2 id="v1-h" class="hk-panel__sub">What the prototype does today, and what is not built</h2>
+        <h2 id="v1-h" class="hk-panel__sub">What the code is written to do, and what is not built</h2>
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Built: parts list check</b><span>Upload a .json file up to 2 MB, paste the text, or pick an example. A larger file is refused with a message saying it is over 2 MB. A file or text that is not JSON gets a message asking you to check it. JSON in neither layout gets a message naming CycloneDX and SPDX. Nothing is checked until you fix it.</span></div></li>
@@ -149,8 +149,8 @@
     <section id="labels" class="hk-panel" aria-labelledby="ev-h">
       <h2 id="ev-h" class="hk-panel__sub">How far to trust a claim <span>· two labels and one note</span></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a law, regulator guidance or a public database entry</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Teaching picture</b><span>a drawing made to explain, not a screenshot or measured result</span></div></li>
         <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>No label: from the code</b><span>Sense.Silicon writers read the prototype's code on 22 December 2026. It was read, not run, for this page. Claims marked "the team says" were not checked.</span></div></li>
       </ol>
     </section>

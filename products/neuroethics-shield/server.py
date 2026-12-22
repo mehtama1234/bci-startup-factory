@@ -53,8 +53,9 @@ _NUMBER_FIELDS = (
     ("escrow_reserve_usd", "the amount set aside", 0.0, 1e13, False),
 )
 _BOOL_FIELDS = ("neural_data_sale_prohibited", "explicit_biometric_consent")
-_UNCHECKED = ("on-device storage, mood-guessing block and technical documents. Also not checked: a saved copy of the device software "
-              "if the company closes, safe shutdown when the device is retired, and support years")
+_UNCHECKED = ("whether raw brain signals stay on the device, whether the device is blocked from guessing moods without consent, "
+              "and technical documents. Also not checked: a saved copy of the device software "
+              "if the company closes, safe shutdown when the device is retired, and how many years of patient support are paid for")
 
 
 def _parse_policy_json(raw: Any) -> Dict[str, Any]:
@@ -120,10 +121,10 @@ def _plain_checks(run_result: Dict[str, Any]) -> List[Tuple[str, str, bool, str]
         ns = bool(pol.get("neural_data_sale_prohibited"))
         co = bool(pol.get("explicit_biometric_consent"))
         rows.append(("Promise never to sell raw brain data", "Yes" if ns else "No", ns, "Add a clear promise that raw brain data is never sold."))
-        rows.append(("Clear written yes-consent", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
+        rows.append(("Clear written consent (opt-in)", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
     else:
         co = not any(v.startswith("CO_HB24_1058") for v in viol)
-        rows.append(("Clear written yes-consent", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
+        rows.append(("Clear written consent (opt-in)", "Yes" if co else "No", co, "Add a written opt-in consent step for brain data."))
     try:
         kill_ok = float(kill) <= 100.0
         kill_txt = f"{float(kill):g} ms"
@@ -136,9 +137,29 @@ def _plain_checks(run_result: Dict[str, Any]) -> List[Tuple[str, str, bool, str]
     need = float(exp.get("required_escrow_usd") or 0)
     have = float(exp.get("escrow_reserve_usd") or 0)
     # Compare the amounts directly, so a fund that is a little short never reads as a pass.
-    ex_ok = have >= need and not any(str(v).startswith("UNDERFUNDED") for v in (exp.get("violations") or []))
-    rows.append((f"Removal fund (needed: ${need:,.0f})", f"${have:,.0f}", ex_ok, f"Add ${max(0.0, need - have):,.0f} to the removal fund."))
+    # Pass or fail on the amounts alone. With 0 patients the shared package still raises an
+    # "underfunded" flag (it divides by at least $1), which would be a false failure.
+    ex_ok = have >= need
+    if need <= 0:
+        rows.append(("Removal fund", "No patients yet, so no removal fund is needed", True, ""))
+    else:
+        rows.append((f"Removal fund (needed: ${need:,.0f})", f"${have:,.0f}", ex_ok, f"Add ${max(0.0, need - have):,.0f} to the removal fund."))
     return rows
+
+
+def _only_false_fund_flag(run_result: Dict[str, Any]) -> bool:
+    """True when the only failure is the package's underfunded flag on a fund that is in fact big enough."""
+    pol = run_result.get("policy_audit") or {}
+    nr = run_result.get("neurorights_ai_act") or {}
+    exp = run_result.get("explant_escrow") or {}
+    if pol and not pol.get("passed", True):
+        return False
+    if not nr.get("passed", False):
+        return False
+    other = [v for v in (exp.get("violations") or []) if not str(v).startswith("UNDERFUNDED")]
+    need = float(exp.get("required_escrow_usd") or 0)
+    have = float(exp.get("escrow_reserve_usd") or 0)
+    return not other and have >= need
 
 
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
@@ -148,7 +169,7 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     product = str(pol.get("product_name") or nr.get("product_name") or "Neurotech device")
     rows = _plain_checks(res)
     n_fail = sum(1 for r in rows if not r[2])
-    passed = bool(run["passed"]) and n_fail == 0
+    passed = (bool(run["passed"]) or _only_false_fund_flag(res)) and n_fail == 0
     if passed:
         verdict = f"Passes the {len(rows)} checks this prototype can run"
     else:

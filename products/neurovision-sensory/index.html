@@ -25,7 +25,7 @@
     a { color:var(--ink); }
     :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
     .skip { position:absolute; left:-9999px; top:0; }
-    .skip:focus { left:8px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; border:2px solid var(--ink); }
+    .skip:focus { left:8px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; border:2px solid var(--ink); }
 
     .bar { background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:4px 16px; }
     .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
@@ -209,7 +209,7 @@
         <div class="actions">
           <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
           <button type="button" class="btn" id="failBtn">Try an example that fails</button>
-          <button type="button" class="btn" id="resetBtn">Reset to the safe example</button>
+          <button type="button" class="btn" id="resetBtn">Reset to the passing example</button>
         </div>
       </form>
     </section>
@@ -247,7 +247,7 @@
 
   <div class="charter" role="note" aria-labelledby="charter-h">
     <h2 id="charter-h" style="font-size:19px;">What this prototype can and cannot tell you</h2>
-    <p class="small muted" style="margin:0 0 6px;">Our name for these promises: Truth-in-Evidence Charter.</p>
+    <p class="small muted" style="margin:0 0 6px;">These are the limits of what this prototype shows. We call this list our Truth-in-Evidence Charter.</p>
     <ul>
       <li>It compares your numbers with fixed limits written into the software. It does not simulate tissue or measure anything.</li>
       <li>The limits are working guesses. We believe they follow published research, but the code does not record which paper, so treat them as unchecked. Each result shows what every limit guards against.</li>
@@ -302,7 +302,7 @@
     simultaneous_stim_channels: "16 or fewer at once: we think pulsing many spots together may raise seizure risk (unverified).",
     phosphene_refresh_hz: "20 or more per second: we think slower pictures may look like they flicker (unverified).",
     cortical_delta_t_c: "1.5 °C or less: a cautious cap on brain warming from the implant's power use (unverified).",
-    afterdischarge_seizure_interlock: "Yes: an automatic cut-off should stop pulses if seizure-like activity starts.",
+    afterdischarge_seizure_interlock: "Yes: our design rule, not a limit from research. An automatic cut-off should stop pulses if seizure-like activity starts (unverified).",
     charge_per_phase_nc: "40 nC or less: more charge per pulse may harm brain cells near the contact (unverified).",
     contact_to_s1_latency_ms: "35 ms or less: we think a longer delay may make grasping feel slow and clumsy (unverified).",
     multi_channel_charge_density_uc_cm2: "120 µC/cm² or less (charge per square centimetre of contact): too much charge in one patch may harm tissue (unverified).",
@@ -312,7 +312,7 @@
     speech_in_noise_gain_db: "4 dB or more (decibels, a measure of loudness): we think this is the smallest gain that makes speech in noise noticeably clearer (unverified). Not checked yet.",
     thi_tinnitus_reduction_pts: "15 points or more on a tinnitus questionnaire: we think this is a drop people tend to notice (unverified).",
     charge_density_uc_cm2: "30 µC/cm² or less: hearing nerves are delicate, so this cap is lower than for touch (unverified).",
-    facial_nerve_coactivation_pct: "0 %: pulses should never reach the nerve that moves the face."
+    facial_nerve_coactivation_pct: "0 %: our design rule, not a limit from research. Pulses should never reach the nerve that moves the face (unverified)."
   };
 
   /* Rows for each area: [label, path, unit, limit text, fixed-in-prototype?] */
@@ -388,7 +388,7 @@
     if (evt) evt.preventDefault();
     var v = validate();
     if (!v) {
-      showStatus("problem", "Some settings need fixing.", "Look for the messages under the boxes on the left, fix them, then press Run check again.");
+      showStatus("problem", "Some settings need fixing.", "We moved you to the first box that needs fixing. Read the message under each marked box in the form, fix it, then press Run check again.");
       return;
     }
     var btn = $("runBtn");
@@ -449,9 +449,11 @@
     var html = '<p class="meaning"><strong>What this means:</strong> Pass = every number is inside the limits this prototype uses. It is not proof of safety. ' +
       'Fail = at least one number is outside a limit. Change the numbers listed below and run the check again.</p>';
     var scope = total === 3 ? "all three areas" : "the " + shown[0].title.toLowerCase() + " area";
+    var nAssumed = shown.reduce(function (n, x) { return n + x.rows.filter(function (r) { return r[4]; }).length; }, 0);
+    var assumedLine = nAssumed + (nAssumed === 1 ? " value was" : " values were") + " assumed, not taken from your device. See \u201cValues the prototype assumes\u201d under " + (total === 1 ? "the area" : "each area") + " below.";
     if (problems.length === 0) {
       html += '<div class="status"><strong>&#10003; Pass: your numbers ' + (total === 3 ? "for all three areas" : "for " + scope) + ' are within this prototype\u2019s limits.</strong>' +
-        '<p>None of your numbers crossed a limit. Some values were assumed, not taken from your device. This is a rule check only, not proof of safety.</p>' +
+        '<p>None of your numbers crossed a limit. ' + assumedLine + ' This is a rule check only, not proof of safety.</p>' +
         '<p><strong>Next:</strong> try your own numbers, or press “Try an example that fails” to see how problems are shown.</p></div>';
     } else {
       var todo = [];
@@ -459,7 +461,7 @@
         (j[x.key].violations || []).forEach(function (vtxt) {
           var f = CODE_FIELD[String(vtxt).split(":")[0]];
           if (f) todo.push('<li><a href="#' + f + '" data-goto="' + f + '">Change step ' + esc(stepNo(f)) + ': ' + esc(FIELD_LABEL[f]) + ' (now ' + esc($(f).value) + ', limit ' + FIELD_LIMIT[f] + ')</a></li>');
-          else todo.push('<li>' + esc(x.title) + ': a value the prototype assumes is past a limit. You cannot change it here yet.</li>');
+          else todo.push('<li>' + esc(x.title) + ': a value the prototype assumes is past a limit. You cannot change it here yet. Note this down and treat the result as incomplete.</li>');
         });
       });
       html += '<div class="status problem"><strong>Fail: ' + problems.length + ' of ' + total + (total === 1 ? ' area goes' : ' areas go') + ' past a limit: ' + problems.map(function (x) { return x.title; }).join(", ") + '.</strong>' +
@@ -521,7 +523,7 @@
   $("resetBtn").addEventListener("click", function () {
     fill(SAFE);
     document.querySelector('input[name="area"][value="all"]').checked = true; applyArea();
-    showStatus("waiting", "Form reset to the safe example. All three areas will be checked.", "Press Run check to see its result.");
+    showStatus("waiting", "Form reset to the passing example. All three areas will be checked.", "Press Run check to see its result.");
   });
 
   /* Theme and print */

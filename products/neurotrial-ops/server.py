@@ -85,10 +85,10 @@ def _parse_cohort_csv(csv_text: str) -> Dict[str, Any]:
 
 
 PLAIN_FIXES = {
-    "FDAAA_801_LATE_REG": "List the trial on ClinicalTrials.gov within 21 days of the first person joining. US law sets this deadline.",
+    "FDAAA_801_LATE_REG": "List the trial on ClinicalTrials.gov within 21 days of the first person joining. US law (FDAAA 801) sets this deadline; source not checked here.",
     "PRS_OUTCOMES_INCOMPLETE": "Write down the main safety and benefit measures, and when each is measured.",
     "DSMB_INDEPENDENCE_FAIL": "Most voting members of the safety board must be independent of the sponsor.",
-    "FDAAA_801_LATE_RESULTS": "Plan to post results within 12 months of the end of main data collection.",
+    "FDAAA_801_LATE_RESULTS": "Plan to post results within 12 months of the end of main data collection. US law (FDAAA 801) sets this; source not checked here.",
     "LAY_SUMMARY_COMPLEX": "Rewrite the plain-language summary so a US grade 9 reader can follow it. Use shorter words and sentences.",
     "PAS_RETENTION_LOW": "Keep at least 85% of patients in follow-up for 5 years. Plan reminders and visit support.",
     "EXPLANT_SURVIVAL_LOW": "Fewer than 90% of implants stay in place after 5 years. Look into why implants are removed.",
@@ -153,7 +153,10 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
         for v in extra:
             findings.append(_plain_fix(v))
     if not findings:
-        findings.append("Every check is within the limits this prototype uses. Share this report with your trial manager.")
+        if cohort and not cohort_is_file:
+            findings.append("Every check is within the limits this prototype uses. This used made-up example data, so upload your own file for a report worth sharing.")
+        else:
+            findings.append("Every check is within the limits this prototype uses. Share this report with your trial manager.")
         findings.append("Confirm the 21-day registry listing deadline with your regulatory lead.")
     if cohort_is_file:
         findings.append("Checks 3 and 4 use fixed example answers, not your file, so they are left out of the result.")

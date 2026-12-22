@@ -60,7 +60,7 @@ def recording_path():
     S.ball((20.6, 2.0, z0 + 1.9), .4, key=14)
 
     S.callout((.0, 2.0, z0 + .3), -60, 10, "A", "Recording file", "CSV, TSV or EDF", side="left")
-    S.callout((6.9, 2.0, z0 + 1.8), -20, -80, "B", "Channel check", "flat, overloaded, hum", state="focus", side="above")
+    S.callout((6.9, 2.0, z0 + 1.8), -20, -80, "B", "Channel check", "flat, overloaded, hum (EDF only)", state="focus", side="above")
     S.callout((10.8, 2.0, z0 + .7), -10, 80, "C", "Verdict", "85% good, and D passes", side="below")
     S.callout((14.1, 2.0, z0 + 1.2), 20, -80, "D", "Drift and trial checks", "simulated; not run on your file", state="notrun", side="above", phone=False)
     S.callout((17.7, 2.0, z0 + 1.8), 40, 70, "E", "Report", "PDF and ZIP", side="below")

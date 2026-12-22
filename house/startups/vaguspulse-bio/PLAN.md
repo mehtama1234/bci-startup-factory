@@ -90,7 +90,7 @@ The carer shows the emergency card on the lock screen and calls 911 (999 in the 
 | 2. Before the operation | What happens on the day, what to bring, who to phone with questions | Confirm the date |
 | 3. Waiting for your clinic | "Your implant is placed. It stays off until your doctor sets it up." | Nothing to do; the screen says so |
 | 4. Pair the app | "Pair means link your phone to your own implant. Hold the phone flat over your implant, where your clinic showed you." Then the implant's name: "VP-XXXX. This matches the name on your clinic letter and emergency card." Shown only after the tracking service tells the app, over the internet, that the clinic has switched the implant on | Press "This is my implant". If the name does not match the clinic letter, "This is not my implant" leads to: "Ask your clinic for help." |
-| 5. Your implant is on | What a normal day looks like, the three daily questions, and what "dose window" and "watchdog" mean | Press "Show me today" |
+| 5. Your implant is on | What a normal day looks like, the three daily questions, and what "dose window", "safe heart rate" and "watchdog" mean, in the exact words of the list above | Press "Show me today" |
 | 6. Emergency card | The exact card words (below), on screen and on a wallet card | Save the card to the phone's lock screen |
 
 **Emergency card words:** "I have a vagus nerve implant in my neck. Implant VP-XXXX. Call [clinic number]. Ask my clinic before any MRI scan. If I have fainted, call 911 (999 in the UK)."
@@ -104,10 +104,10 @@ What MRI scanners and airport scanners would do to the implant is not known yet 
 
 | Step | What the screen shows | The one action |
 |---|---|---|
-| 1. Today | Normal day: "Today's doses ran" with a tick. After a pause: "Today's doses did not run" with an empty circle. After a stop: the "After a stop" screen, with a warning triangle | Press "Answer today's questions" |
+| 1. Today | Normal day: "Today's doses ran" with a tick. After one paused hour: "One dose paused. The implant will try again in one hour." with a half circle (our proposal, not decided). After a whole day of paused doses: "Today's doses did not run" with an empty circle. After a stop: the "After a stop" screen, with a warning triangle | Press "Answer today's questions" |
 | 2. Three questions | Joint pain, stiffness, tiredness, each 0 to 10 with large buttons. 0 is best and 10 is worst: "0 No pain" to "10 Worst pain you can imagine"; "0 No stiffness" to "10 Cannot move"; "0 Not tired" to "10 Too tired to do anything". A spoken answer is read back: "You said 7. Is that right?" with "Yes" and "No" buttons. No: the screen shows the 0 to 10 buttons again for that question | Send the answers |
 | 3. Done | "Thank you. Your clinic will see this." | Close the app |
-| Today, after a stop | "Your doses are stopped until your doctor checks. Call your clinic now on [number]. If you feel faint, call 911 (999 in the UK)." Only once the tracking service confirms it got the stop does the clinic line change to "Your clinic has been told. Your clinic will phone you." The clinic's number is shown in large type | Press "Call my clinic" |
+| Today, after a stop | "Your doses are stopped until your doctor checks. Call your clinic now on [number]. At night and at weekends this number goes to the on-call doctor. If you feel faint, call 911 (999 in the UK)." Only once the tracking service confirms it got the stop does the clinic line change to "Your clinic has been told. Your clinic will phone you. If no one has phoned within 30 minutes, call your clinic on [number]." The 30 minutes is our proposal, not decided. The clinic's number is shown in large type | Press "Call my clinic" |
 | When needed: side effect | Common side effects, such as a hoarse voice or a cough, and the clinic's number. "At night and at weekends this number goes to the on-call doctor. If you feel faint, call 911 (999 in the UK)." | Press "Call my clinic" |
 | When needed: I want it off or out | "Call your clinic. Your doctor can switch the implant off at a clinic visit. Taking it out needs another neck operation. Your doctor will talk it through with you." | Press "Call my clinic" |
 
@@ -168,14 +168,14 @@ Only a doctor can switch pulses back on after a watchdog stop, and only after th
 | What happened | Exact words on screen | Safe fallback |
 |---|---|---|
 | Heart slowed, phone near and online | The app shows the one "After a stop" screen (see 4.3). Until the tracking service confirms it got the stop, it says "Call your clinic now on [number]." After that it says "Your clinic has been told." | Pulses stay off until a doctor checks. The patient cannot switch them back on. |
-| Heart slowed, phone near the implant but offline | "Dose stopped: your heart slowed too much. Your phone cannot reach your clinic. Call your clinic now on [number]. If you feel faint, call 911 (999 in the UK)." | Pulses stay off until a doctor checks. The phone sends the stop to the clinic as soon as it is online. |
-| Heart slowed while the phone was away | "Dose stopped while your phone was not near. Call your clinic now on [number]. If you feel faint, call 911 (999 in the UK)." This changes to "Your clinic has been told" only once the tracking service confirms it got the stop | The implant stops pulses on its own and stores the stop. The phone relays it on the next link. |
+| Heart slowed, phone near the implant but offline | "Dose stopped: your heart slowed too much. Your phone cannot reach your clinic. Call your clinic now on [number]. At night and at weekends this number goes to the on-call doctor. If you feel faint, call 911 (999 in the UK)." | Pulses stay off until a doctor checks. The phone sends the stop to the clinic as soon as it is online. |
+| Heart slowed while the phone was away | "Dose stopped while your phone was not near. Call your clinic now on [number]. At night and at weekends this number goes to the on-call doctor. If you feel faint, call 911 (999 in the UK)." This changes to "Your clinic has been told" only once the tracking service confirms it got the stop | The implant stops pulses on its own and stores the stop. The phone relays it on the next link. |
 | No clear nerve reply | "Dose paused: the implant could not read the nerve's reply. It will try again in one hour." | No dose is given on a guess. The history shows a hatched gap, never a zero. |
 | Paused all day | "Today's doses did not run. Please call your clinic on [number] today." This changes to "Your clinic has been told. You do not need to do anything." only once the tracking service confirms it. | The patient moves up the clinic list. |
 | App cannot reach the implant | "No link to your implant. Your implant is designed to keep working without the phone. Hold the phone over your implant and try again. If this keeps failing, call your clinic on [number]." | The implant is designed to keep the doctor's window and the watchdog. The phone cannot check this while there is no link. |
 | Pairing fails after switch-on | "Your implant is on and is designed to work without the phone. Try again, or call your clinic." | The implant keeps the doctor's window. The watchdog still works. |
 | Wrong implant nearby | "This is not your implant. Ask your clinic for help." | The app will not pair. Nothing on the implant changes. |
-| Answers could not be sent | "Your answers are saved on this phone and will send when you are online. You do not need to answer again." | Answers are kept on the phone, never lost or shown as a gap. |
+| Answers could not be sent | "Your answers are saved on this phone and will send when you are online. You do not need to answer again." | Answers are designed to stay on the phone until sent, and are not shown as a gap. |
 | Symptom check missed | "No answers today. You can answer tomorrow." | The clinic sees a gap, not a guessed score. |
 | Clinic has not heard from the implant | "Last heard from: 3 days ago" on the doctor's list | Shown as unknown, never as fine. |
 | Doctor picks too strong a window | "This is above the voice limit you found. Choose a lower strength." | The window is not saved. |
@@ -243,7 +243,7 @@ The phone wording for "If you feel faint" needs review by clinicians before any 
 - Crohn's disease, until the arthritis version has been tested.
 - Children.
 - Automatic changes to the dose window; only a doctor changes it.
-- Wireless implants placed through a blood vessel. Published lab work points this way; it is out of scope.
+- Wireless implants placed through a blood vessel. Two linked lab studies in animals, not checked here, point this way, but it is out of scope.
 - The cost comparison for buyers, until its method is checked.
 
 ## 6. Path to approval, in plain words
@@ -282,7 +282,7 @@ billing codes for medical procedures. Whether insurers would pay for this implan
 |---|---|---|
 | SetPoint Medical's implant | Approved by the US regulator (FDA), 30 July 2025, P240039 (checked 22 December 2026) | Public record |
 | SetPoint Medical's test in people | NCT04539964: 243 adults enrolled, 242 split at random against a sham; met its main goal (checked 22 December 2026) | Public record |
-| Linked public sources | Three are linked to this idea; none tests this device. Two are lab work in animals; one is a medical society's website (see list below); source not checked here | Public record |
+| Linked public sources | Three are linked to this idea; none tests this device. Two are lab work in animals; one is a medical society's website (see list below); source not checked here | Public record, not checked here |
 | Example prices | Implant $32,000, plus $300 a month for dosing and tracking | Teaching picture |
 | Example money to first sale | About $55 million over about 60 months | Teaching picture |
 | Example part waits | Sealed case connectors about 26 weeks; custom chips about 24 weeks | Teaching picture |

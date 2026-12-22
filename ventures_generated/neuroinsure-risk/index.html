@@ -87,7 +87,19 @@
     #authHost .fld { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
     #authHost .fld .err { margin: 4px 0 0; min-height: 0; }
     #authHost .sf-authbar > strong { width: 100%; }
-    @media print { .bar, .noprint { display: none !important; } }
+    .print-only { display: none; }
+    .save-box { margin-top: 16px; padding: 14px 16px; background: var(--sand); border: 1px solid var(--line); border-radius: 6px; max-width: 64ch; }
+    .save-box .row { margin: 0 0 8px; }
+    .save-box p { margin: 0; font-size: 15px; color: var(--ink); }
+    @media print {
+      .bar, .noprint, .foot, .skip { display: none !important; }
+      body { background: #fff; }
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 0 8mm; }
+      #printArea .print-only { display: block; }
+      #result details { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -106,8 +118,8 @@
 
 <main id="main">
   <h1>Check an implant test log before you insure a trial</h1>
-  <p class="lead">For insurers who cover clinical trials of brain implants. Paste the implant's bench-test results, and the tool checks whether at least 90% of tests passed. The 90% mark is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
-  <p class="proto"><strong>Prototype.</strong> This is an early test version built by a small product team, not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. This page describes only what the tool really does today.</p>
+  <p class="lead">For insurers who cover clinical trials of brain implants. Paste the results of the implant's lab tests (bench tests), and the tool checks whether at least 90% of tests passed. The 90% mark is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
+  <p class="proto"><strong>Prototype.</strong> This is an early test version built by NeuroForge OS, a small product team. It is not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. This page describes only what the tool really does today.</p>
 
   <section class="card" aria-labelledby="taskTitle">
     <h2 id="taskTitle">Check a test log in three steps</h2>
@@ -142,17 +154,25 @@
       <li class="step">
         <span class="num" aria-hidden="true">3</span>
         <div>
-          <h3>Read the result and download the report</h3>
-          <div id="result" class="result" aria-live="polite">
-            <div class="empty">No check yet. Press <strong>Check the results</strong> in step 2 and the result appears here.</div>
+          <h3>Read the result and save it as a report</h3>
+          <div id="printArea">
+            <div class="print-only">
+              <h2>NeuroInsure Risk Desk: test log check</h2>
+              <p>Prototype built by NeuroForge OS, a small product team. Not an insurance quote or advice. A licensed actuary must review any decision. The 90% pass mark is an example we chose, not an insurance or FDA standard. Result below: our calculation.</p>
+              <p id="printWhen"></p>
+            </div>
+            <div id="result" class="result" aria-live="polite">
+              <div class="empty">No check yet. Press <strong>Check the results</strong> in step 2 and the result appears here.</div>
+            </div>
+            <p class="print-only"><strong>Truth-in-Evidence Charter.</strong> This report describes only what the tool does today.</p>
           </div>
-          <div class="warn" id="pdfWarn" hidden><p style="margin:0;">The PDF uses older labels. PASS means it meets the 90% mark and HOLD means it does not. Ignore any "21 CFR Part 11" (a US rule on electronic records) or "Signed" label: those are not true yet. Tell your actuary before you send it.</p></div>
-          <div class="row noprint" style="margin-top:14px;">
-            <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
-            <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
+          <div class="save-box noprint">
+            <div class="row">
+              <button type="button" class="btn" id="saveBtn" disabled aria-describedby="dlNote">Save this result as a PDF</button>
+            </div>
+            <p id="dlNote">This unlocks after your check. It saves exactly what this page shows, with your own check number.</p>
+            <p class="err" id="dlErr" role="alert"></p>
           </div>
-          <p class="help" id="dlNote">The downloads unlock after your first check. They hold the latest check in this workspace, which may be another visitor's in the shared demo. The ZIP holds the PDF report, the check's basic details (number, time, pass or hold) as a data file, a short summary, and a tamper-check code for each file. It does not hold the pass rate or the failed tests yet.</p>
-          <p class="err" id="dlErr" role="alert"></p>
         </div>
       </li>
     </ol>
@@ -166,7 +186,8 @@
         <li>Pass rate = passed rows ÷ all rows.</li>
         <li>At 90% or more, the log meets the pass mark. Below 90%, it does not.</li>
         <li>The 90% pass mark is an example we chose, not an insurance or FDA standard.</li>
-        <li>Each check gets a check number and a tamper-check code. If anyone edits the saved result, it will no longer match this code. Keep this code with the report. We cannot check it in this tool yet.</li>
+        <li>Each check gets a check number and a fingerprint code. Our test server makes this code when it stores your check.</li>
+        <li>The fingerprint code only names this check on our test server. It cannot catch an edited report today. Do not treat the PDF as proof against changes.</li>
         <li>The check number names one check. Quote it when you share the report.</li>
       </ul>
     </div>
@@ -177,8 +198,9 @@
         <li>Reliability models for each implant type: planned, not built yet.</li>
         <li>Checks that your data is accurate: not built yet. The tool trusts the file.</li>
         <li>Looking up past checks: not built yet.</li>
-        <li>Checking a tamper-check code against a report: not built yet. Keep the code and the report together for now.</li>
+        <li>Spotting an edited report: not built yet. A later version could compare a report with its fingerprint code.</li>
         <li>Payment: not built yet.</li>
+        <li>The report file made by the server is paused for pilots. It still uses old labels and may hold another visitor's check. Save this page's result instead. Our proposal, not decided.</li>
       </ul>
     </div>
   </section>
@@ -203,9 +225,8 @@
 <script>
   var tok = "";
   var hasRun = false, lastRunId = "";
-  function shareCheck() {
-    return "Before you share the PDF, check that its check number is " + lastRunId + ". If it is not, someone else in the shared demo ran a newer check, so run yours again.";
-  }
+  function sameNote() { return "The file shows check number " + lastRunId + " and the same result as this page."; }
+  function readyNote() { return "Save this result, then send that file. " + sameNote(); }
   var FAIL_WORDS = ["fail", "error", "rejected", "denied"];
   var EX_PASS = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,flex cycle 1M,pass\nT03,Lead A,seal leak,pass\nT04,Lead B,flex cycle 1M,pass\nT05,Lead B,seal leak,fail\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,pass\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass\nT11,Lead D,seal leak,pass\nT12,Lead D,heat soak,pass";
   var EX_HOLD = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,seal leak,fail\nT03,Lead A,heat soak,pass\nT04,Lead B,flex cycle 1M,error\nT05,Lead B,seal leak,pass\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,fail\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass";
@@ -272,13 +293,24 @@
   };
 
   var everConnected = false;
+  /* Plain server check for a clearer message. The fleet server rewrites the literal API call; only the /v/<slug>/ route needs its prefix here. */
+  async function serverUp() {
+    try {
+      var v = location.pathname.match(/^\/v\/[^\/]+/);
+      var resp = v ? await fetch(v[0] + "/api/healthz") : await fetch("/api/healthz");
+      return resp.ok;
+    } catch (e) { return false; }
+  }
   async function getToken() {
     try {
       var r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "neuroinsure-risk_demo", actor: "dev@neuroinsure-risk.io", role: "founder" } });
       if (r.ok && r.data.token) { tok = r.data.token; everConnected = true; $("connStatus").textContent = "Demo workspace ready. You can run the check."; $("runBtn").disabled = false; return true; }
       $("connStatus").textContent = "Not connected yet. Try again in a few seconds: press Check the results, or reload the page.";
     } catch (e) {
-      $("connStatus").textContent = "Not connected yet. We could not reach the server. Try again in a few seconds, or reload the page.";
+      var up = await serverUp();
+      $("connStatus").textContent = up
+        ? "Not connected yet. The server is up but did not open the demo workspace. Try again in a few seconds."
+        : "Not connected yet. We could not reach the server. Try again in a few seconds, or reload the page.";
     }
     $("runBtn").disabled = false;
     return false;
@@ -302,15 +334,16 @@
         " a blank status. Blank rows were counted as passes. Fill in fail if they were failures, then check again.</p>";
     }
     var unsure = ok && (otherKeys.length || blank);
-    var okLabel = "&#10003; Meets the pass mark: ";
+    var counts = esc(passedRows) + " of " + esc(a.row_count) + " tests passed (" + esc(a.pass_rate_pct) + "%)";
+    var verdictText;
     if (unsure) {
-      var marks = [];
-      if (otherKeys.length) { marks.push("marked " + otherList); }
-      if (blank) { marks.push("with a blank status"); }
-      okLabel = "Meets the pass mark only if the rows " + esc(marks.join(" or ")) + " are passes: ";
+      verdictText = "Not sure yet: " + counts + ", but only if the unclear rows named above really passed.";
+    } else if (ok) {
+      verdictText = "&#10003; Meets the pass mark: " + counts + ". The pass mark is " + esc(a.pass_floor_pct) + "%.";
+    } else {
+      verdictText = "&#10007; Below the pass mark: " + counts + ". The pass mark is " + esc(a.pass_floor_pct) + "%.";
     }
-    html += '<div class="verdict' + (ok && !unsure ? "" : " hold") + '">' + (ok ? okLabel : "&#10007; Below the pass mark: ") +
-      esc(passedRows) + " of " + esc(a.row_count) + " tests passed (" + esc(a.pass_rate_pct) + "%). The pass mark is " + esc(a.pass_floor_pct) + "%.</div>";
+    html += '<div class="verdict' + (ok && !unsure ? "" : " hold") + '">' + verdictText + "</div>";
     html += '<div class="kv"><div><span>Tests checked</span><strong>' + esc(a.row_count) + '</strong></div><div><span>Failed tests</span><strong>' + esc(a.failed_rows) +
       '</strong></div><div><span>Pass rate</span><strong>' + esc(a.pass_rate_pct) + '%</strong></div></div>';
     html += "<h3>What this means</h3><p>" + (unsure
@@ -321,13 +354,13 @@
     html += "<h3>What to do next</h3><p>" + (unsure
       ? "Change the status word to fail for any row that failed. Then check the log again. Share the report only after that."
       : ok
-      ? "Download the PDF report and keep this page's result with it. The PDF does not list the pass rate or the failed tests yet. Quote the check number when you share it."
-      : "Look at the failed tests below. Ask the maker to fix or explain them. Then check the new log. If you share the PDF, keep this page's result with it, because the PDF does not list the failed tests yet.") + "</p>";
+      ? "Press Save this result as a PDF below. Send that file to your actuary. Quote the check number when you talk about it."
+      : "Look at the failed tests below. Ask the maker to fix or explain them. Then check the new log. You can save this result as a PDF to send with your request.") + "</p>";
     if (local && local.failed && local.failed.length) {
       html += "<h3>Failed tests</h3><ul class=\"plain\">" + local.failed.slice(0, 20).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") +
         (local.failed.length > 20 ? "<li>…and " + (local.failed.length - 20) + " more</li>" : "") + "</ul>";
     }
-    html += '<p class="help">Check number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Tamper-check code: <span class="mono">' + esc(sha) + "</span><br />Keep this code with the report. We cannot check it in this tool yet.</p>";
+    html += '<p class="help">Check number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Fingerprint code (names this check on our test server): <span class="mono">' + esc(sha) + "</span><br />This code cannot catch an edited report yet.</p>";
     html += "<details><summary>Show the raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(data, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     return Boolean(unsure);
@@ -355,11 +388,11 @@
       if (r.ok && r.data.ok) {
         var unsure = showResult(r.data, local);
         hasRun = !unsure; lastRunId = String(r.data.run_id || "");
-        $("pdfWarn").hidden = Boolean(unsure);
-        $("pdfBtn").disabled = unsure; $("zipBtn").disabled = unsure; $("dlErr").textContent = "";
-        if (unsure) {
-          $("dlNote").textContent = "The downloads are off for this check. The PDF would say it passed, because unclear status words count as passes. Fix the rows named above, then check again.";
-        } else $("dlNote").textContent = shareCheck() + " The ZIP holds the PDF report, the check's basic details (number, time, pass or hold), a short summary and the tamper-check codes. It does not hold the pass rate or the failed tests yet."; $("dlErr").textContent = "";
+        $("saveBtn").disabled = Boolean(unsure); $("dlErr").textContent = "";
+        $("printWhen").textContent = "Checked on " + new Date().toLocaleString() + ". Check number " + lastRunId + ".";
+        $("dlNote").textContent = unsure
+          ? "Saving is off for this check, because unclear rows were counted as passes. Fix the rows named above, then check again."
+          : readyNote();
       } else if ((r.status === 401 || r.status === 403) && !everConnected) {
         showError("We could not connect to the demo workspace. Reload the page or try again in a minute.");
       } else if (r.status === 401 || r.status === 403) {
@@ -383,38 +416,17 @@
     catch (e) { setErr("We could not read that file. Save it as a plain .csv file and try again."); }
   });
   $("runBtn").addEventListener("click", runCheck);
-  /* Our own download helper so a failed download shows a plain message. The fleet server rewrites the literal API calls itself.
-     The /v/<slug>/ route does not rewrite fetch calls, so only there do we add its prefix. */
-  function exportFetch(kind, opts) {
-    var v = location.pathname.match(/^\/v\/[^\/]+/);
-    if (v) return fetch(v[0] + "/api/export." + kind, opts);
-    return kind === "zip" ? fetch("/api/export.zip", opts) : fetch("/api/export.pdf", opts);
-  }
-  async function download(kind, filename, btn, label) {
+  /* Save the on-screen result through the browser's print window. It holds only this visitor's own check. */
+  $("saveBtn").addEventListener("click", function () {
+    if (!hasRun) return;
     $("dlErr").textContent = "";
-    var old = btn.textContent; btn.disabled = true; btn.textContent = "Preparing " + label + "…";
-    try {
-      var h = {}; if (tok) h["Authorization"] = "Bearer " + tok;
-      var resp = await exportFetch(kind, { headers: h });
-      if (!resp.ok) throw new Error("bad status");
-      var blob = await resp.blob();
-      if (!blob.size) throw new Error("empty");
-      var url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      $("dlNote").textContent = "Done: the " + label + " was downloaded as " + filename + ". " + shareCheck();
-    } catch (e) {
-      $("dlErr").textContent = "The " + label + " did not download. Press the button again. If it still fails, run the check again first.";
-    } finally {
-      btn.disabled = false; btn.textContent = old;
-    }
-  }
-  $("pdfBtn").addEventListener("click", function () { if (hasRun) download("pdf", "neuroinsure-risk_report.pdf", this, "PDF report"); });
-  $("zipBtn").addEventListener("click", function () { if (hasRun) download("zip", "neuroinsure-risk_bundle.zip", this, "ZIP file"); });
+    try { window.print(); $("dlNote").textContent = "In the print window, choose Save as PDF. " + sameNote(); }
+    catch (e) { $("dlErr").textContent = "Your browser did not open its print window. Use its own Print menu instead."; }
+  });
 
   SignalDesk.mountAuthBar("#authHost", { onAuth: function (t, u) {
-    if (t) { tok = t; everConnected = true; hasRun = false; $("pdfWarn").hidden = true; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
-      $("dlNote").textContent = "You switched workspace. Run a check here to unlock the downloads.";
+    if (t) { tok = t; everConnected = true; hasRun = false; $("saveBtn").disabled = true;
+      $("dlNote").textContent = "You switched workspace. Run a check here to unlock saving.";
       $("connStatus").textContent = "Using your account" + (u && u.email ? " (" + u.email + ")" : "") + ". You can run the check."; $("runBtn").disabled = false; }
     else {
       var st = document.querySelector("#authHost [data-sf-status]");

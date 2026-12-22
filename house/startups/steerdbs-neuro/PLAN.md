@@ -17,8 +17,12 @@ are our design proposal, not facts from the data.
 
 ## 1. What it is, in one line
 
-A deep brain stimulation lead with split contacts, plus clinic software that steers pulses toward the target and away
-from nearby nerve pathways.
+A planned deep brain stimulation lead with split contacts and a chest unit to power it, plus clinic software and a
+hardware cut-off. The software steers pulses toward the target and away from the nerves that cause side effects.
+Steering itself is not new. Medtronic, Boston Scientific and Abbott already sell steerable leads, our notes say
+(records not checked here).
+None of it is built. Whether we build our own lead and chest unit, or start with software for leads already sold, is
+still undecided (section 10, question 2).
 
 ## 2. Who it is for, and the problem
 
@@ -105,6 +109,9 @@ small bedside hub does that job.
 - When the remote sits in it, the hub copies any stored "Paused for safety" or "Backup" events.
 - Before "Send", the check-in review screen checks the remote is in the hub. If not, it shows "Put the remote in the
   hub before sending." This way a stored pause cannot miss the clinic while the check-in itself arrives on time.
+- Below that message sits a second button: "No remote? Send answers now." Tapping it sends the answers without the
+  remote's events. The hub then says: "Sent. Your remote's events are not included. Call your clinic about your remote:
+  [clinic number]." The clinic sees "Sent without remote" on the check-in (our proposal, not decided).
 - If the remote has not been in the hub for 3 days, the hub tells the clinic. The patient then appears on the late
   check-in list. (The 3 day limit is our design proposal, not tested.)
 - It sends check-in answers and events to the clinic over the mobile phone network. It needs no home internet, no
@@ -143,7 +150,7 @@ on the first page of the consent form and on the wallet card.
 | 2. Side effect, such as slurred speech | A big "Backup" button. | Press "Backup". The remote says "Backup setting on. Tell your clinic at the next check-in." |
 | 3. Back to normal | "Backup setting on." | Press "Main" to go back. The remote says "Main setting on." |
 | 4. Backup is worse too | Either setting. | Press "Status". The remote says "[Main or Backup] setting on. Chest unit battery: about 12 days. Still not right? Call your clinic: [clinic number]. Out of hours: [on-call number]." It names whichever setting is on. |
-| 5. Weekly check-in, on the home hub | Five short questions about tremor, speech, walking, falls and mood, one per screen. Each answer is one large button: "Yes", "No", or "1" to "5". Every question has a "Back" button. A review screen comes last: "Check your answers. Tap one to change it." | Tap "Send" on the review screen. A carer can tap for the patient. On success the hub says "Sent. Thank you." |
+| 5. Weekly check-in, on the home hub | Five short questions about tremor, speech, walking, falls and mood, one per screen. Each answer is one large button: "Yes", "No", or "1" to "5". Every number button shows its anchor words: "1 = very bad", "5 = very good" (our proposal, not decided). Every question has a "Back" button. A review screen comes last: "Check your answers. Tap one to change it." | Tap "Send" on the review screen. A carer can tap for the patient. On success the hub says "Sent. Thank you." |
 | 6. Before a scan, airport or hospital stay | The wallet card: "I have a brain stimulator. Call this number: [clinic number]. Out of hours: [on-call number]." | Show the card. |
 
 The battery figure above is a **Teaching picture**. Battery type and life are not known yet.
@@ -154,7 +161,7 @@ The printed card also gives the clinic number and "Out of hours: [on-call number
 trouble or weakness came on suddenly, or one side of the face droops, call emergency services now. This may not be the
 stimulator." A sudden change can be a stroke, which needs care within hours.
 
-**A low mood answer.** Deep brain stimulation can affect mood. A mood answer of 1 or 2 on the 5 point scale is low. The
+**A low mood answer.** Deep brain stimulation can affect mood. A mood answer of 1 or 2 on the 5 point scale is low, where 1 means very bad and 5 means very good. The
 next screen then says this. "If you feel unsafe or think about harming yourself, call [crisis line] now. Your clinic will see this
 answer at your next visit. Your next visit may be weeks away. If you feel low, call [crisis line] or your clinic: [clinic number]." The patient or carer taps the large "OK" button on the hub to go on. Nobody watches answers live, so the screen says
 that too.
@@ -210,9 +217,10 @@ one action is "Start from last setting".
 | A setting crosses the safety line. | Tuning team | "This setting reaches the nerve pathway. It cannot be sent. Pick another setting." | Send button stays off. The last safe setting keeps running. |
 | A contact stops working. | Tuning team | "Contact 5 is not working. Settings that use it are off." | The chest unit skips that contact. Suggestions are worked out again without it. |
 | A send does not finish. | Tuning team | "Not sent. The chest unit still has the old settings. Hold the tablet near the chest and try again." | The chest unit only switches once a whole setting has arrived. The old settings keep running. |
-| Software fault in the chest unit. | Patient and carer | "Paused for safety. Call your clinic: [clinic number]. Out of hours: [on-call number]. Your shaking or stiffness may come back. Do not drive." | The planned hardware cut-off is designed to stop the pulses, so no wrong setting runs. Not built or tested yet. Symptoms may return. The event goes to the clinic (4.1). |
+| Software fault in the chest unit. | Patient and carer | "Paused for safety. Call your clinic: [clinic number]. Out of hours: [on-call number]. Your shaking or stiffness may come back. Do not drive." | The planned hardware cut-off would stop the pulses, so no wrong setting runs. It is not built or tested yet. Symptoms may return. The event goes to the clinic (4.1). |
 | Battery low. Depends on battery choice. | Patient and carer | If rechargeable: "Battery low: about 3 days left. Charge tonight." If not: "Battery low: about 3 days left. Call your clinic to plan a new battery." | Pulses keep running until the cut-off level. |
 | Remote loses its link. | Patient and carer | "Not connected. Your setting has not changed. Hold the remote close to your chest and try again. Still not connected? Call your clinic: [clinic number]. Out of hours: [on-call number]." | The chest unit keeps the last saved setting. "Backup" cannot be switched until the link is back. If pressed, the remote says "Not connected. Backup is not on yet. Hold the remote close to your chest and press again." |
+| Remote lost, broken or flat away from the hub. | Patient and carer | On the printed card: "Lost or broken remote? Your setting keeps running. You cannot switch to Backup without the remote. Call your clinic: [clinic number]. Out of hours: [on-call number]." | The chest unit keeps the last saved setting. The weekly check-in can still go: the hub offers "No remote? Send answers now" (4.1). The clinic sends a spare remote (our proposal, not decided). |
 | The weekly check-in does not send. | Patient and carer | On the hub: "Not sent yet. Your answers are saved. The hub will try again every hour. If this stays, call your clinic: [clinic number]." | Answers and stored events stay on the hub until sent. The clinic's late check-in list catches it after two days. |
 | A check-in is late or never arrives. | Study nurse | On the follow-up screen: "Check-in late: call today. Last check-in: [date]." | The nurse calls the patient or carer. At the next visit the tablet reads stored events straight from the remote. |
 | Scan cannot be read. | Surgeon or tuning team | "This scan is missing the target area. Please load a new scan." | No settings are suggested. Manual tuning stays possible. |
@@ -228,6 +236,8 @@ remote shows while charging. Those wait until the battery is chosen.
   "Status" shows and reads out one message, naming whichever setting is on: "[Main or Backup] setting on. Chest unit battery: about 12 days. Still not right? Call your clinic: [clinic number]. Out of hours: [on-call number]."
 - **People with Parkinson's or tremor.** Hands shake or move slowly. The three buttons are large and physical, with gaps
   between them. A press must be held for one second, so a tremor does not press by mistake.
+- **Sizes not set yet.** Button size, spacing and screen sizes for the remote and the hub are not set yet. The foam
+  remote and cardboard hub tests (4.9) set them.
 - **What happens during the hold.** A ring of marks fills around the button over the second. The remote gives one short
   buzz at the start. At the end it clicks, buzzes twice and says the setting name aloud. If the button is let go too
   early, the screen says "Hold a little longer" and nothing changes.

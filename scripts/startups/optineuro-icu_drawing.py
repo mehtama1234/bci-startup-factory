@@ -80,8 +80,77 @@ def cap_scene():
     return S
 
 
+# ---- FIG. 2: a flat, front-on sketch of the nurse's Watching screen (draft, not built) ----
+def _at(X, Y):
+    """The 3D point that the house projection (k=1) draws at the flat point (X, Y)."""
+    from house_drawkit.scene import K30
+    x = X / K30
+    return (x, 0, x * .5 - Y)
+
+
+def _rect(S, x0, y0, x1, y1, cls, key):
+    S.pts += [(x0, y0), (x1, y1)]
+    S.raw(key, f'<polygon class="{cls}" points="{x0},{y0} {x1},{y0} {x1},{y1} {x0},{y1}"/>')
+
+
+def _line(S, pts, cls, key):
+    S.pts += list(pts)
+    S.raw(key, f'<path class="{cls}" d="M' + " L".join(f"{a} {b}" for a, b in pts) + '"/>')
+
+
+def watch_scene():
+    S = Scene(1, gp=False)
+    _rect(S, 0, 0, 520, 330, "ft e", 0)               # the monitor
+    _rect(S, 200, 7, 320, 13, "fd", 1)                # the light bar on top
+    _rect(S, 16, 22, 504, 314, "win", 2)              # the screen
+    _rect(S, 28, 32, 492, 60, "gp", 3)                # the banner while the starting level is set
+    _line(S, [(40, 46), (300, 46)], "lq", 4)          # banner words (placeholder strokes)
+    _rect(S, 36, 70, 190, 226, "gp", 4)               # the first 30 minutes, shaded on both lines
+    # left side, top chart: grey while the starting level is set, then ink; one striped gap with "No reading"
+    _line(S, [(40, 78), (90, 78)], "lq", 5)
+    _line(S, [(470, 78), (492, 78)], "lq", 5)
+    _line(S, [(28, 140), (492, 140)], "gl", 5)
+    _line(S, [(40, 112), (70, 108), (100, 113), (130, 107), (160, 111), (190, 109)], "lq", 6)
+    _line(S, [(190, 109), (220, 104), (250, 110), (280, 106), (310, 112), (330, 110)], "ln", 6)
+    _rect(S, 330, 86, 392, 138, "tex", 6)
+    _line(S, [(330, 86), (392, 86), (392, 138), (330, 138), (330, 86)], "ghost", 7)
+    _line(S, [(392, 112), (420, 115), (450, 110), (480, 113), (492, 112)], "ln", 6)
+    # right side, lower chart
+    _line(S, [(40, 158), (90, 158)], "lq", 8)
+    _line(S, [(28, 220), (492, 220)], "gl", 8)
+    _line(S, [(40, 192), (70, 188), (100, 193), (130, 189), (160, 192), (190, 190)], "lq", 9)
+    _line(S, [(190, 190), (230, 186), (270, 191), (310, 187), (350, 192), (390, 188), (430, 191), (470, 187), (492, 189)], "ln", 9)
+    # the key line under the charts
+    _line(S, [(40, 234), (330, 234)], "lq", 10)
+    # buttons: one main action, two smaller ones set apart
+    _rect(S, 28, 252, 240, 302, "fd", 11)
+    _line(S, [(70, 277), (198, 277)], "wax-r", 12)
+    _rect(S, 288, 260, 384, 302, "ft e", 11)
+    _line(S, [(306, 281), (366, 281)], "lq", 12)
+    _rect(S, 396, 260, 492, 302, "ft e", 11)
+    _line(S, [(414, 281), (474, 281)], "lq", 12)
+
+    S.callout(_at(40, 46), -60, 0, "A", "Banner", "starting level being set; no alerts", side="left")
+    S.callout(_at(60, 191), -80, 0, "B", "Grey line", "first 30 minutes", side="left")
+    S.callout(_at(361, 86), 40, -100, "C", "Striped gap", "No reading", side="right")
+    S.callout(_at(492, 112), 60, -30, "D", "Left side", "brain oxygen over time", side="right")
+    S.callout(_at(492, 189), 60, 20, "E", "Right side", "same scale", side="right")
+    S.callout(_at(134, 302), -60, 40, "F", "Main button", "Mark an event", side="below")
+    S.callout(_at(440, 302), 20, 40, "G", "Smaller buttons", "Pause; End of stay", side="below")
+    S.pts += [(0, -50), (0, 400)]   # room above and below for the labels on a phone
+    return S
+
+
+WATCH_TITLE = ("A sketch of the nurse's Watching screen: a banner, two side lines that start grey, "
+               "one striped gap marked No reading, and three buttons")
+WATCH_CAPTION = "The Watching screen, a draft, not built. Our proposal, not decided."
+
+
 TITLE = "A light cap over the scalp, skull and brain, drawn as separate layers, with a bedside monitor and a test not yet run"
 CAPTION = "A to E show how timed light could tell brain from scalp. D is in colour: the part the cap aims to read."
 
 if __name__ == "__main__":
-    print(cap_scene().figure(TITLE, "Teaching picture", 1, CAPTION))
+    if "--watch" in sys.argv:
+        print(watch_scene().figure(WATCH_TITLE, "Teaching picture", 2, WATCH_CAPTION, loupe=False, first=False))
+    else:
+        print(cap_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

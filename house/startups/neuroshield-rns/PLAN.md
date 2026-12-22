@@ -63,7 +63,8 @@ guideline on this from the American Academy of Neurology. (Public record)
 
 - **Clinician review software.** An online service where doctors review logged detections, mark them as real or false,
   and change settings inside fixed safety limits.
-- **Patient seizure diary.** A simple screen or booklet for logging seizures and warning feelings.
+- **Patient seizure diary.** A simple phone screen or paper booklet. Patients or carers log seizures and warning
+  feelings.
 - **Not known yet:** how data leaves the implant (for example a wand held over the head, or a wireless link).
 
 ### How it is used
@@ -130,6 +131,8 @@ minutes, or another seizure starts before the person has recovered, call 911." (
 - Back: "I have an implant in my skull for epilepsy. It may send short pulses to stop a seizure. Only the epilepsy team
   can switch scan mode on and off. Scan done? Ask the epilepsy team to switch scan mode off. Name: [name]. Epilepsy
   centre: [centre]. If I cannot speak, ask my carer, or check my medical ID. Carer: [name and phone]."
+- Not known yet: what to do if the scan is urgent and cannot wait. The treating doctor decides. Wording for a
+  clinician to check. The card must not read as "never scan", even in an emergency.
 
 ### Patient and carer: daily use
 
@@ -243,7 +246,7 @@ Scanner staff need no login and no app. The card must make sense in 10 seconds.
 | Weak contact | Doctor | "Contact 3 on the strip is not reading well. Pulses through it are paused." | Other contacts keep working. |
 | Pulse check failed | Patient, and doctor | Patient: "Your implant has paused pulses as a safety step. It is still listening. Keep taking your seizure medicines as usual. Call your epilepsy team: [team number]. Out of hours: [on-call number], any time." | The planned hardware cut-off (not built) holds pulses off until a doctor checks. |
 | Scan mode off | Scanner staff | "Do not scan yet. Ask the epilepsy team to switch on scan mode." | No scan until it is confirmed. Switching from afar or in person depends on open question 2. |
-| On-call team does not answer | Scanner staff, at night | Card: "No answer in 15 minutes? Do not scan. Call the hospital switchboard and ask for neurology on call." | The scan waits. Neurology on call is the second route. If switching needs someone in person, the wait may be longer (open question 2). |
+| On-call team does not answer | Scanner staff, at night | Card: "No answer in 15 minutes? Do not scan. Call the hospital switchboard and ask for neurology on call." | The scan waits. Neurology on call is the second route. If switching needs someone in person, the wait may be longer (open question 2). Not known yet: an urgent scan that cannot wait. The treating doctor decides. |
 | Setting out of range | Doctor | "This setting is outside the safety limit. It was not sent." | Old settings stay on the implant. |
 | Settings not confirmed | Doctor | "The implant has not confirmed the new settings. The old settings are still on." | Old settings stay. Try again at the next link (depends on open question 2, how data leaves the implant). |
 | No recent news | Patient | "Your implant last sent an update to your doctor 3 days ago. What to do: keep your phone charged and near you tonight. If this still shows tomorrow, call your epilepsy team: [team number]." The phone line is a placeholder. It depends on open question 2, how data leaves the implant. | Never a blank or a zero. The doctor's list shows "No data for 3 days". |
@@ -373,6 +376,7 @@ later.
 - Whether nanoporous graphene contacts last 10 years in the body.
 - Whether scanner heating stays under the line in real bodies and real leads.
 - How data leaves the implant.
+- What scanner staff do if a scan is urgent and cannot wait. The treating doctor decides. Wording for a clinician to check.
 - Cost to make one implant.
 - Whether patents block us. Our patent notes call responsive seizure stimulation a crowded area.
 - Which hospitals would run the tests in people.

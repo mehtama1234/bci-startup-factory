@@ -180,7 +180,7 @@
     <p id="dlStatus" class="hint" role="status" aria-live="polite"></p>
     <h3 id="h-gaps">What the report does not show</h3>
     <ul class="gaps" aria-labelledby="h-gaps">
-      <li>Stand-in values. The PDF can say a check meets the limits even when step 3 says it used one. The history list marks this only for your latest check.</li>
+      <li>Stand-in values. The PDF can say a check meets the limits even when step 3 says it used one. The history list marks this only for your latest check. Older rows say “stand-in values not marked”.</li>
       <li>Plain words. The PDF uses some technical terms, such as Fitts throughput (a cursor speed score).</li>
       <li>Your data alone. Some PDF figures use fixed example inputs, such as a speaking speed of 72 words a minute.</li>
       <li>Who made it. The ZIP adds a fingerprint list. <span data-plain="A fingerprint is a code that changes if the file changes at all." data-tech="A fingerprint is a SHA-256 hash: it changes if any byte of the file changes.">A fingerprint is a code that changes if the file changes at all.</span> It is not a signature. There is no tool on this page to check it yet.</li>
@@ -226,7 +226,7 @@
 
   <div class="boundary">
     <strong>What this prototype is and is not:</strong> NeuroDecoder Cloud is a prototype. <span data-plain="It runs software-only checks." data-tech="It runs software-only (in-silico) checks.">It runs software-only checks.</span> It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.
-    <p class="hint" style="margin:8px 0 0;">This box follows our Truth-in-Evidence Charter, our own rules for saying only what we can back up.</p>
+    <p class="hint" style="margin:8px 0 0;">We only say what we can back up. Our rules for this are called the Truth-in-Evidence Charter. The charter is not published on this page.</p>
   </div>
 </main>
 
@@ -422,7 +422,7 @@
     var msg;
     var standNames = (latStand ? ["delay (latency_ms)"] : []).concat(werStand ? ["word error rate (wer_pct)"] : []);
     if (anyStand) msg = "Your file has no values for " + standNames.join(" or ") + ". The server put in a stand-in number, so this result cannot say your trials meet the limits.";
-    else if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every prototype limit. Next, download the report in step 4 and share it with your team.";
+    else if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every prototype limit. Next, download the report in step 4. Read \u2018What the report does not show\u2019 before you share it.";
     else if (fileOk && speechFailed) msg = "The simulator's speech check did not pass. Its limit is " + LIMITS.speech + "%, stricter than the file limit. See below.";
     else if (fileOk) msg = "See the simulator table below for the check that did not pass.";
     else msg = "Your " + esc(ev.trial_count) + " trials miss at least one limit. See what to fix below, change the log, and run the check again.";
@@ -439,7 +439,7 @@
     h += "</tbody></table></div>";
     h += '<p class="hint">These limits were picked by us for this prototype. They are not from the FDA or any standard.</p>';
 
-    h += '<h3>From the simulator</h3><p class="hint">These four come from a built-in simulator, not from real use. Only your delay and word error rate feed into them. Two use fixed example inputs, so they say nothing about your data.</p>';
+    h += '<h3>From the simulator</h3><p class="hint">These four come from a built-in simulator, not from real use. Only your delay and word error rate feed into them. The Learning-over-time check and the New-user transfer check use fixed example inputs. They say nothing about your data.</p>';
     h += '<div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead><tbody>';
     sims.forEach(function (s) {
       var st;
@@ -456,8 +456,7 @@
     else if (!exampleFails.length) h += "<p>Nothing to fix. Download the report in step 4.</p>";
     else h += "<p>Nothing in your log needs fixing.</p>";
     if (exampleFails.length) h += "<p>" + esc(exampleFails.join(" and ")) + (exampleFails.length > 1 ? " use" : " uses") + " fixed example inputs, so changing your log will not change " + (exampleFails.length > 1 ? "them" : "it") + ". Tell the prototype team.</p>";
-    h += '<p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> This code changes if the saved result changes at all. There is no tool on this page to check it yet. It does not prove who made the file.</p>";
-    h += "<details><summary>Show the raw server answer (JSON)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    h += '<details><summary>Show the raw server answer (JSON)</summary><p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> This code changes if the saved result changes at all. There is no tool on this page to check it yet. It does not prove who made the file.</p><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = h;
     setStand(anyStand);
   }
@@ -480,7 +479,7 @@
       rows.forEach(function (r, i) {
         var when = r.created_at ? new Date(typeof r.created_at === "number" ? r.created_at * 1000 : r.created_at) : null;
         var whenTxt = when && !isNaN(when) ? when.toLocaleString() : esc(r.created_at || "");
-        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td class=\"status\" style=\"white-space:normal\">" + (!r.passed ? "\u2717 Did not pass every check" : (i === 0 && lastRunOk && lastStand ? "Used a stand-in value, so not a real pass" : "\u2713 Passed every check")) + "</td></tr>";
+        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td class=\"status\" style=\"white-space:normal\">" + (!r.passed ? "\u2717 Missed at least one limit or check" : (i === 0 && lastRunOk ? (lastStand ? "Used a stand-in value, so not a real pass" : "\u2713 Met every prototype limit") : "\u2713 Met the limits (stand-in values not marked)")) + "</td></tr>";
       });
       h += "</tbody></table></div><p class=\"hint\">Showing up to 5 recent checks in this workspace.</p>";
       $("history").innerHTML = h;

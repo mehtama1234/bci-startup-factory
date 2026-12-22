@@ -79,13 +79,15 @@
 
     .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; background: var(--paper); margin-bottom: 14px; }
     .verdict .ex-note { margin: 8px 0 0; color: var(--muted, inherit); }
-    .verdict.is-hold { border-style: double; border-width: 4px; }
+    .verdict.is-hold { background: var(--sand); border-width: 3px; border-left-width: 10px; border-color: var(--espresso); }
     .verdict strong.big { font-family: Fraunces, Georgia, serif; font-size: 22px; display: block; margin-bottom: 4px; }
     .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
     .rcard { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--page); }
     .rcard h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
     .pill { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
-    .pill.hold { border-style: double; border-width: 3px; }
+    .pill.hold { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
+    .pill.context { font-weight: 600; border-style: dashed; border-color: var(--control-border); color: var(--muted); background: transparent; }
+    .rcard.is-hold { border: 2px solid var(--espresso); background: var(--sand); }
     .rcard dl { margin: 8px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; }
     .rcard dt { color: var(--muted); }
     .rcard dd { margin: 0; font-weight: 700; text-align: right; font-family: system-ui, sans-serif; }
@@ -157,7 +159,7 @@
 
         <div id="csvBox">
           <label class="field" for="dataText">Cap table, with the columns shareholder, class, shares, investment_usd <span class="unit">(one row per shareholder)</span></label>
-          <p class="hint" id="dataHint">The first row must be exactly: <code>shareholder,class,shares,investment_usd</code>. Use plain numbers with no commas or $ signs. Founders or "Common" shares count as founder ownership.</p>
+          <p class="hint" id="dataHint">The first row must be exactly: <code>shareholder,class,shares,investment_usd</code>. Use plain numbers with no commas or $ signs. Founders and ordinary (common) shareholders are counted together. That includes common shares held by others, such as staff.</p>
           <textarea id="dataText" spellcheck="false" aria-describedby="dataHint data-err"></textarea>
           <p class="err" id="data-err"></p>
         </div>
@@ -241,7 +243,8 @@
     <h2 id="acct-h">Your workspace</h2>
     <p id="auth-status" class="hint" role="status" aria-live="polite">Connecting to a demo workspace…</p>
     <details>
-      <summary>Sign up or sign in to keep your own checks (optional)</summary>
+      <summary>Sign up or sign in so other visitors cannot see your checks (optional)</summary>
+      <p class="hint">This screen cannot reopen earlier checks yet. Downloads cover only a check you run during this visit.</p>
       <div class="grid2">
         <div>
           <label class="field" for="email">Email</label>
@@ -257,7 +260,7 @@
       <button type="button" class="btn" onclick="registerUser()">Sign up</button>
       <button type="button" class="btn" onclick="loginUser()">Sign in</button>
       <p class="hint">Password reset is not built yet. Keep your password safe.</p>
-      <p class="hint">Reloading the page signs you out and puts you back in the shared demo. Sign in again before you run a check.</p>
+      <p class="hint">Reloading the page signs you out and puts you back in the shared demo.</p>
       <p class="status" id="acctMsg" role="status" aria-live="polite"></p>
     </details>
   </section>
@@ -266,15 +269,15 @@
     <h2 id="plans-h">Prices (planned, not live)</h2>
     <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
-      <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> (example price, not live) · 3 seats</p>
+      <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> · 3 seats</p>
         <ul><li>Cap table and cash checks</li><li>PDF memo and full report pack</li></ul></div>
-      <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> (example price, not live) · 20 seats</p>
+      <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> · 20 seats</p>
         <ul><li>Hospital cost and payment check with your own hospital's figures (not built yet)</li><li>Many deals in one place (planned)</li><li>Comparison with other startups (not built yet)</li></ul></div>
     </div>
   </section>
 
   <section class="boundary" aria-label="Limits of this prototype">
-    <strong>What this prototype can and cannot tell you.</strong> This is an untested early prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration). We call these rules our Truth-in-Evidence Charter: we only claim what the evidence shows.
+    <strong>What this prototype can and cannot tell you.</strong> This is an untested early prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration). Every result card says which numbers are fixed examples. We call these rules our Truth-in-Evidence Charter. The full charter is not published yet. Every full report pack includes this short version: “Prototype, example models, not advice. Uses fixed example numbers, not real hospital or market data. Full legal, financial and clinical review is still needed.”
   </section>
 </main>
 
@@ -383,7 +386,8 @@
   const fmtUsd = (v) => { const n = Math.round(Number(v)); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString(); };
   const fmtGain = (v) => Number(v) < 0 ? fmtUsd(v) + " (hospital loses money)" : fmtUsd(v);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const pill = (ok) => ok ? '<span class="pill">✓ Passes</span>' : '<span class="pill hold">Hold</span>';
+  const pill = (ok) => ok ? '<span class="pill">✓ Passes</span>' : '<span class="pill hold">! Hold</span>';
+  const rc = (ok) => ok ? '<div class="rcard">' : '<div class="rcard is-hold">';
 
   function plainIssue(v) {
     const s = String(v);
@@ -426,31 +430,31 @@
     let fileCard = "";
     if (up.format === "CAP_TABLE_CSV") {
       const rows = (up.top_holders || []).map((h) => "<tr><td>" + esc(h.shareholder) + "</td><td>" + esc(h["class"]) + "</td><td>" + h.ownership_pct + "%</td></tr>").join("");
-      fileCard = '<div class="rcard"><h3>Who owns the company ' + pill(up.passed) + '</h3>' +
+      fileCard = rc(up.passed) + '<h3>Who owns the company ' + pill(up.passed) + '</h3>' +
         '<p>Founders and ordinary (common) shareholders own <strong>' + up.founder_common_pct + '%</strong>. We look for at least 20%, so founders keep a real stake.</p>' +
         '<p>This 20% check uses your cap table as it is today. The runway card uses a different, fixed guess: founders keep at least 40% after the next funding round.</p>' +
         '<dl><dt>Shareholders</dt><dd>' + up.shareholder_count + '</dd><dt>Total shares</dt><dd>' + Number(up.total_shares).toLocaleString() + '</dd><dt>Money invested</dt><dd>' + fmtUsd(up.total_invested_usd) + '</dd></dl>' +
         '<table class="holders"><caption class="sr-only">Largest holders</caption><thead><tr><th scope="col">Holder</th><th scope="col">Class</th><th scope="col">Owns</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     } else if (up.format === "DATAROOM_JSON") {
-      fileCard = '<div class="rcard"><h3>Cash numbers ' + pill(up.passed) + '</h3>' +
+      fileCard = rc(up.passed) + '<h3>Cash numbers ' + pill(up.passed) + '</h3>' +
         '<p>At ' + fmtM(up.monthly_burn_usd_m) + ' spent a month, cash plus grants last about <strong>' + up.implied_runway_months + ' months</strong>. We look for at least 18.</p>' +
         '<dl><dt>Cash</dt><dd>' + fmtM(up.available_cash_usd_m) + '</dd><dt>Grants</dt><dd>' + fmtM(up.non_dilutive_grants_usd_m) + '</dd><dt>Device price</dt><dd>' + fmtUsd(up.device_asp_usd) + '</dd></dl></div>';
     }
 
     const mcm = mc.months_to_fih || {}, mcc = mc.cash_to_fih_usd_m || {};
-    const mcCard = '<div class="rcard"><h3>Cash to a first study in people <span class="pill">For context only, not in result</span></h3>' +
+    const mcCard = '<div class="rcard"><h3>Cash to a first study in people <span class="pill context">For context only, not in result</span></h3>' +
       '<p>We tried ' + (mc.trials || 500) + ' possible ways the coming years could go for a device ' + esc(MODALITY_PLAIN[mc.modality] || mc.modality || "") + '. In <strong>' + mc.prob_reach_fih_within_runway_pct + '%</strong> of them, ' + fmtM(mc.available_cash_usd_m) + ' lasts until the first study in people. The time and cost ranges are example assumptions for this device type, not this startup\'s own plan.</p>' +
       '<dl><dt>Typical time</dt><dd>' + mcm.p50 + ' months</dd><dt>Typical cost</dt><dd>' + fmtM(mcc.p50) + '</dd><dt>Bad case (1 in 10)</dt><dd>' + fmtM(mcc.p90) + '</dd><dt>Extra cash to cover bad case</dt><dd>' + fmtM(mc.recommended_buffer_gap_usd_m) + '</dd></dl>' +
       '<p>' + (mc.passed ? "Cash covers even the bad case." : "Cash does not cover the bad case. Next: ask how they would raise the gap.") + ' This simulation is not part of the overall result.</p></div>';
 
-    const coeCard = '<div class="rcard"><h3>Hospital money check ' + pill(coe.passed) + '</h3>' +
-      '<p>Would a hospital earn or lose money on each implant? Hospital buying committees usually ask this.</p>' +
+    const coeCard = rc(coe.passed) + '<h3>Hospital money check ' + pill(coe.passed) + '</h3>' +
+      '<p>Would a hospital earn or lose money on each implant? Hospital buyers may ask this.</p>' +
       '<dl><dt>Hospital gain per case</dt><dd>' + fmtGain(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even</dt><dd>' + ec.coe_breakeven_cases_per_yr + '</dd><dt>Share of the price the startup keeps after making the device</dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd></dl>' +
       '<p>' + (ex.asp ? 'Uses the device price typed in step 2 (still the example value).' : 'Uses your device price.') + ' Hospital payment and costs are fixed example values.</p></div>';
 
     const isCsv = up.format === "CAP_TABLE_CSV";
-    const vcCard = '<div class="rcard"><h3>Runway to FDA permission to start a first study in people ' + pill(vc.passed) + '</h3>' +
-      '<p>Runway means the months until the money runs out. We also check how much came from grants.</p>' +
+    const vcCard = rc(vc.passed) + '<h3>Will the cash last to a first human study? ' + pill(vc.passed) + '</h3>' +
+      '<p>Runway means the months until the money runs out. We check it against FDA (US Food and Drug Administration) permission to start a first study in people. We also check how much came from grants.</p>' +
       '<dl><dt>Months of runway</dt><dd>' + cm.runway_months + '</dd><dt>Months to spare after the FDA go-ahead (assumed at month 20)</dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants</dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
       '<p>' + (isCsv
         ? usesPhrase([["cash", ex.cash], ["grants", ex.grants]]) + ' Monthly spending ($0.95M) is a fixed example, because a cap table does not show it.'
@@ -460,7 +464,7 @@
     const good = !!d.investable;
     $("res-h").textContent = "Result for " + (d.__name || up.startup_name || "this startup");
     $("resultBody").innerHTML =
-      '<div class="verdict' + (good ? "" : " is-hold") + '" tabindex="-1" id="verdict"><strong class="big">' + (good ? "✓ Worth a closer look" : "Hold: issues to ask about") + '</strong>' +
+      '<div class="verdict' + (good ? "" : " is-hold") + '" tabindex="-1" id="verdict"><strong class="big">' + (good ? "✓ Worth a closer look" : "! Hold: issues to ask about") + '</strong>' +
       (good ? "No problems were found in the " + (isCsv ? "ownership" : "cash") + ", hospital or runway checks. These use example models, so this is not an investment recommendation. Next: start full legal, financial and clinical review." : "One or more checks did not pass. Next: ask the startup about the points below before going further.") +
       '<p class="ex-note">Some checks use example values; each card says which.</p>' +
       (issues.length ? '<ul class="issues">' + issues.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "") + "</div>" +
@@ -530,11 +534,11 @@
     if (data.token) {
       tok = data.token; hasRun = false; lastName = ""; setDownloads(false); $("dlFor").hidden = true;
       $("res-h").textContent = "Result";
-      $("resultBody").innerHTML = '<p class="hint">No result yet in your workspace. Run the check above to save one here.</p>';
+      $("resultBody").innerHTML = '<p class="hint">You are in your own workspace now. This screen cannot show checks from earlier visits yet. Run the check above to see a result and unlock downloads.</p>';
       $("demoWarn").textContent = "You are signed in. Other visitors cannot see checks you run now. This is a test version, so use numbers you are comfortable sharing.";
-      $("dlScope").textContent = "Reports cover your most recent check in your own workspace.";
-      $("auth-status").textContent = verb + " as " + data.user.email + ". Other visitors cannot see your checks.";
-      $("acctMsg").className = "status"; $("acctMsg").textContent = "Done. Run a check to fill your workspace.";
+      $("dlScope").textContent = "Downloads cover the check you run during this visit, in your own workspace.";
+      $("auth-status").textContent = verb + " as " + data.user.email + ". Other visitors cannot see your checks. Reloading the page signs you out and puts you back in the shared demo.";
+      $("acctMsg").className = "status"; $("acctMsg").textContent = "Done. Earlier checks cannot be shown here yet. Run a check now to get a result and a report.";
     } else {
       $("acctMsg").className = "status is-error";
       $("acctMsg").textContent = status === 0 ? "Could not reach the server. Try again." : plainError(data.error);

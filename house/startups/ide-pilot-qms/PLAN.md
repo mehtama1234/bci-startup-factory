@@ -35,7 +35,7 @@ Software that ties each safety requirement of a brain device to its lab test and
 
 **Hospitals.** Not a user in the first version. Whether test-site staff ever need it is not known yet.
 
-**The problem.** Before a first test in people, a device team must hand the US regulator (FDA) a large, linked paper trail. Our notes say teams often build it in loose spreadsheets.
+**The problem.** Before a first test in people, a device team must hand the US regulator (FDA) a large, linked paper trail. Our reading; source not checked here. Our notes say teams often build it in loose spreadsheets.
 
 - Time teams may lose on this paperwork: 12 to 18 months. **Teaching picture** (from our planning notes, not measured).
 - Adviser fees per team: about $500,000. **Teaching picture** (from our planning notes, not measured).
@@ -136,6 +136,7 @@ Patients and clinicians never see this software. It holds no patient data in the
 | 1. Bundle check | The documents, each "ready" or "missing parts", with what is missing. We plan 14, but this is a placeholder: the list is not known yet. The prototype uses 4 stub documents. Requirements fill the requirements list. Attached tests fill the test reports. Signatures fill the sign-off record. Links between them fill the trace map | Build bundle |
 | 2. Sealed bundle | File name, date, who built it, the fingerprint (a code that shows whether the file changed after sealing) | Download bundle |
 | 3. Share with adviser | Who will see it, read only, and the date access ends | Send read-only link |
+| 3a. End adviser access (any time, or if the link went to the wrong person) | Our proposal, not decided. On the team list, beside each adviser: "End access now". Then: "End access for [name] now? They will stop seeing this device program at once. Their notes stay in the history." After: "Access ended for [name] at [time]." | End access now |
 | 4. Check a bundle (any time later) | A place to drop a downloaded bundle ZIP; then "Seal intact" or "Seal broken. [file] has changed since sealing. Build a new bundle before sending." | Check bundle |
 
 **Empty and finished screens (exact words)**
@@ -190,6 +191,7 @@ If the reviewer already has the item open, their screen shows: "[engineer's name
 | 2. Read | Trace map and documents; nothing can be changed, and there are no edit buttons | Open a document |
 | 3. Comment | A note box kept apart from the records | Leave a note |
 | 4. Reply | The lead can reply under the note. The adviser sees "Read by [lead's name] on [date]" and any reply | Reply |
+| 5. Access ended (if the lead ends it early, or the end date passes) | "Your access to this device program has ended. Ask [lead's name] if you still need it." No records are shown | None needed |
 
 ### Handovers between people
 
@@ -219,11 +221,13 @@ Each handover is a named task with a sender, a receiver and a date. The receiver
 | The connection drops while signing | "Not signed. No connection. Try again when online." | Nothing is signed; a signature is never saved to send later |
 | An invite link has expired | "This link has ended. Ask [lead's name] for a new one." | No records shown; the lead sees the request |
 | An invite went to the wrong address | "This invite was cancelled." (after the lead presses "Cancel invite") | No records shown; the lead sends a new invite to the right address |
+| A read-only link went to the wrong adviser | The lead presses "End access now" (see "End adviser access"). The adviser then sees "Your access to this device program has ended. Ask [lead's name] if you still need it." | No records shown from then on; the end is kept in the history. Our proposal, not decided |
 | The adviser tries to change a record | "You can read and comment only. To change a record, ask [lead's name]." | Nothing changes; the note box is offered instead |
 | Someone tries to sign their own test | "You added this result, so someone else must sign it." | The item goes to the next reviewer on the device program's list |
 | No other reviewer is left | "No other reviewer can sign this. Ask [lead's name] to add one." | The item waits, unsigned, on the lead's "Today" screen |
 | The lead is the only reviewer | "No other reviewer can sign this. Invite a reviewer to finish." | The item waits, unsigned; the button opens the invite screen |
 | Signed the wrong item or by mistake | Button: "Withdraw my signature". Then: "Withdraw your signature on [item]? Give a reason. This makes a new version. Your old signature stays in the history." A reason box must be filled in, and the password is asked again. After: "Signature withdrawn by [name] at [time]. Reason: [reason]." | The old signature is never deleted; it stays in history, marked "Withdrawn". The item returns to "Waiting for me" unsigned, and the bundle waits until it is signed again. |
+| A signature is withdrawn after its bundle was sealed or downloaded | On "Today" and on "Bundle check": "Sealed bundle [file] from [date] no longer matches the current records. [name] withdrew a signature in it. Build a new version before sending." | The old bundle is marked "Out of date" in the history, never deleted. Checking a downloaded copy says the same words |
 
 ### Accessibility for the real users
 
@@ -294,7 +298,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 1. Written tests of the software itself, showing it does what it says each time.
 2. A record of every change to the software.
-3. Proof that a signature cannot be copied, moved or edited after the fact.
+3. Proof that a signature cannot be copied, moved or edited after the fact (to be tested).
 4. A sample bundle, built for a made-up device, read by an independent regulatory adviser.
 5. A pack that helps each buying team check the software for its own use.
 
@@ -324,8 +328,9 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 - Subscription: $2,500 to $6,000 a month per device program. **Teaching picture**
 - One-time package to prepare for an early feedback meeting with the US regulator (FDA): $15,000. **Teaching picture**
 - Money needed before first income: $2.5 million. **Teaching picture**
-- Months to first income: 6. **Teaching picture**
-- Yearly subscription income after five years: $24 million. **Teaching picture**
+- Months to first income: 6. **Teaching picture** (model input; conflicts with the milestones in section 9, where first volunteer use is months 6 to 9 and the first price test months 9 to 12).
+
+We dropped the model's five-year income figure. It had no customers, prices or uptake behind it, and nobody has paid for this idea.
 
 ## 8. Top risks and the cheapest first test
 

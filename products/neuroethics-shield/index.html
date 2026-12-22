@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Neuroethics Shield (prototype) — check a brain-implant data and patient-care policy</title>
+  <title>Neuroethics Shield (prototype): check a brain-implant company's data and patient-care policy</title>
   <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
@@ -131,7 +131,7 @@
   <span class="eyebrow">Prototype · our own rules · not legal advice</span>
   <h1>Neuroethics Shield</h1>
   <p class="lead">Checks your answers about a brain-implant company's patient data and patient-care policy against a short list of our own privacy and safety rules. It is for privacy and ethics leads.</p>
-  <p class="sub">This is an untested prototype. The limits it uses are our own guesses, based on neural-data privacy laws and the EU AI Act (the European Union law on risky AI). A lawyer must still review your policy.</p>
+  <p class="sub">This is an untested prototype. The limits are our own guesses, loosely inspired by neural-data privacy laws and the EU AI Act (the European Union law on risky AI). We have not checked them against the law text. A lawyer must still review your policy.</p>
 
   <ol class="steps" aria-label="How it works">
     <li><b>1</b>Fill in your policy, or keep the example.</li>
@@ -155,7 +155,7 @@
           <legend>Patient data promises</legend>
           <p class="help" style="margin:0 0 6px;">Tick each promise your written policy makes. Leave it unticked if the policy does not say it.</p>
           <label class="check"><input id="f-nosale" type="checkbox" checked /> <span>We never sell or hand over raw brain-signal data to other companies.</span></label>
-          <label class="check"><input id="f-consent" type="checkbox" checked /> <span>Patients give clear, written yes-consent before we collect brain-signal data.</span></label>
+          <label class="check"><input id="f-consent" type="checkbox" checked /> <span>Patients give clear written consent (opt-in) before we collect brain-signal data.</span></label>
         </fieldset>
 
         <div class="field">
@@ -183,7 +183,7 @@
           <label for="f-esc">Money set aside to remove implants if the company stops</label>
           <div class="unit-row"><span class="unit">US $</span><input id="f-esc" type="number" inputmode="numeric" min="0" step="1000" value="2400000" aria-describedby="esc-fmt h-esc e-esc" /></div>
           <span class="esc-fmt" id="esc-fmt">= $2,400,000; needed for 40 patients: $1,920,000</span>
-          <span class="help" id="h-esc">Called an "explant escrow". You need at least patients × $48,000. The $48,000 surgery cost is a tool assumption and is not adjustable yet.</span>
+          <span class="help" id="h-esc">Called an "explant escrow". You need at least patients × $48,000. The $48,000 surgery cost is a tool assumption and is not adjustable yet. No patients yet? Enter 0 in both boxes.</span>
           <span class="err" id="e-esc" aria-live="polite"></span>
         </div>
 
@@ -192,6 +192,7 @@
           <button type="button" class="sd-btn" id="failBtn">Load a failing example</button>
           <button type="button" class="sd-btn" id="resetBtn">Reset to the passing example</button>
         </div>
+        <p class="help" id="saveNote" style="margin:8px 0 0;"><strong>Each check you run is saved on our server.</strong> Deleting it is not built yet, so use made-up names if you need to.</p>
         <p class="help" style="margin:6px 0 0;">The two example buttons replace everything you typed in the form.</p>
         <p class="run-status" id="runStatus"></p>
       </form>
@@ -310,7 +311,7 @@
   };
   const FIELD_WORDS = {
     neural_data_sale_prohibited: { name: "the promise not to sell brain data" },
-    explicit_biometric_consent: { name: "the yes-consent promise" },
+    explicit_biometric_consent: { name: "the clear written consent (opt-in) promise" },
     human_override_kill_switch_ms: { name: "the stop time", range: "0 to 60,000 milliseconds" },
     patient_data_deletion_sla_hours: { name: "the deletion time", range: "0 to 8,760 hours" },
     implanted_patients: { name: "the number of patients", range: "0 to 1,000,000" },
@@ -366,7 +367,7 @@
       const res = await api("POST", "/api/auth/token", { tenant_id: demoTenant(), actor: "demo visitor", role: "founder" });
       if (!res.ok || !res.data.token) throw new Error(res.data.error || "no_token");
       tok = res.data.token;
-      setStatus("Ready. Without an account, only this browser tab can reach your checks. A copy stays on our server; deleting it is not built yet.");
+      setStatus("Ready. Press Check this policy.");
     } catch (e) {
       setStatus("Could not reach the server. Check your connection, then reload the page.");
     }
@@ -383,7 +384,8 @@
   function updateEscFmt() {
     const e = Number($("f-esc").value), n = Number($("f-pat").value);
     let t = Number.isFinite(e) && $("f-esc").value.trim() !== "" ? "= " + money(e) : "Enter an amount in US dollars.";
-    if (Number.isInteger(n) && n >= 0 && $("f-pat").value.trim() !== "") t += "; needed for " + n.toLocaleString("en-US") + " patient" + (n === 1 ? "" : "s") + ": " + money(n * 48000);
+    if (n === 0 && $("f-pat").value.trim() !== "") t += "; no patients yet, so none is needed";
+    else if (Number.isInteger(n) && n > 0 && $("f-pat").value.trim() !== "") t += "; needed for " + n.toLocaleString("en-US") + " patient" + (n === 1 ? "" : "s") + ": " + money(n * 48000);
     $("esc-fmt").textContent = t;
   }
   function numField(id, errId, min, max, whole, label) {
@@ -453,11 +455,11 @@
   // Only rows this prototype can really check. Legal-code mode names the law that inspired each of our limits.
   let lastPass = false;
   const OTHER_RULES = [
-    { key: "CO_HB24_1058_CA_SB1223_FAIL", plain: "Patients must give clear yes-consent for brain data.", code: "Our own limit, inspired by Colorado HB24-1058 / California SB 1223", fix: "Add a written opt-in consent step before any brain data is collected." },
-    { key: "NEURORIGHTS_BROKERAGE_BAN", plain: "Raw brain data must not be sold or brokered.", code: "Our own limit, inspired by neurorights bans on selling brain data", fix: "Remove any sale or sharing of raw brain data from your terms." },
+    { key: "CO_HB24_1058_CA_SB1223_FAIL", plain: "Patients must give clear written consent (opt-in) for brain data.", code: "Our own limit, inspired by Colorado HB24-1058 / California SB 1223 (law text not checked here)", fix: "Add a written opt-in consent step before any brain data is collected." },
+    { key: "NEURORIGHTS_BROKERAGE_BAN", plain: "Raw brain data must not be sold or brokered.", code: "Our own limit, inspired by neurorights bans on selling brain data (law text not checked here)", fix: "Remove any sale or sharing of raw brain data from your terms." },
     { key: "MENTAL_PRIVACY_RETENTION_RISK", plain: "Raw brain signals should stay on the device by default.", code: "Our own limit, inspired by mental privacy principles", fix: "Keep raw signals on the device unless the patient agrees otherwise." },
     { key: "COGNITIVE_LIBERTY_FAIL", plain: "The device must not secretly guess moods or intentions.", code: "Our own limit, inspired by cognitive liberty principles", fix: "Block emotion or intent guessing unless the patient agrees." },
-    { key: "EU_AI_ACT_ANNEX_III_FAIL", plain: "Technical documents for high-risk AI are complete.", code: "Our own limit, inspired by EU AI Act Annex III", fix: "Finish the technical documentation pack." }
+    { key: "EU_AI_ACT_ANNEX_III_FAIL", plain: "Technical documents for high-risk AI are complete.", code: "Our own limit, inspired by EU AI Act Annex III (law text not checked here)", fix: "Finish the technical documentation pack." }
   ];
   function labelHTML(plain, code) {
     return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(code) + '">' + esc(techMode ? code : plain) + "</span>";
@@ -476,32 +478,42 @@
       if (!ok) { nFail++; if (fix) fixes.push(fix); }
     }
 
-    add(!!pol.neural_data_sale_prohibited, "Policy promises raw brain data is never sold.", "Our own limit, inspired by neurorights bans on selling brain data",
+    add(!!pol.neural_data_sale_prohibited, "Policy promises raw brain data is never sold.", "Our own limit, inspired by neurorights bans on selling brain data (law text not checked here)",
       pol.neural_data_sale_prohibited ? "" : "Your policy does not promise this.", "Add a clear promise that raw brain data is never sold or brokered.");
-    add(!!pol.explicit_biometric_consent, "Policy asks for clear written yes-consent.", "Our own limit, inspired by Colorado HB24-1058 / California SB 1223",
+    add(!!pol.explicit_biometric_consent, "Policy asks for clear written consent (opt-in).", "Our own limit, inspired by Colorado HB24-1058 / California SB 1223 (law text not checked here)",
       pol.explicit_biometric_consent ? "" : "Your policy does not promise this.", "Add a written opt-in consent step for brain data.");
     const kill = Number(pol.human_override_kill_switch_ms);
     add(kill <= 100 && !has("EU_AI_ACT_ART14"), "Stop time: 100 milliseconds (ms) or less.",
-      "Our own limit (100 ms), inspired by EU AI Act Article 14 (human oversight)",
+      "Our own limit (100 ms), inspired by EU AI Act Article 14 (human oversight) (law text not checked here)",
       "Your value: " + pol.human_override_kill_switch_ms + " milliseconds.",
       "Bring the stop time down to 100 milliseconds or less.");
     add(!has("DATA_ERASURE_SLA_FAIL"), "Patient data is deleted within 72 hours of a request.", "Our own limit (72 hours), not taken from any law text",
       "Your value: " + pol.patient_data_deletion_sla_hours + " hours.", "Shorten your deletion promise to 72 hours or less.");
     OTHER_RULES.forEach((r) => { if (has(r.key)) add(false, r.plain, r.code, "", r.fix); });
-    const exFailed = !(Number(ex.escrow_reserve_usd) >= Number(ex.required_escrow_usd)) || (ex.violations || []).some((v) => String(v).indexOf("UNDERFUNDED") === 0);
-    add(!exFailed, "Enough money is set aside to remove every implant.", "Our own assumption: $48,000 per patient, coverage 1.0 times or more",
-      "Set aside " + money(ex.escrow_reserve_usd) + ". Needed " + money(ex.required_escrow_usd) + " (" + ex.implanted_patients + " patients × $48,000, a tool assumption).",
-      "Add " + money(Math.max(0, ex.required_escrow_usd - ex.escrow_reserve_usd)) + " to the removal fund. If your real surgery cost differs from $48,000, tell your reviewer.");
+    // Pass or fail on the amounts alone. With 0 patients the shared package still flags "underfunded", which would be a false failure.
+    const exNeed = Number(ex.required_escrow_usd) || 0, exHave = Number(ex.escrow_reserve_usd) || 0;
+    const exFailed = !(exHave >= exNeed);
+    if (exNeed <= 0) {
+      add(true, "No patients yet, so no removal fund is needed.", "Our own assumption: $48,000 per patient, coverage 1.0 times or more",
+        "You entered 0 patients with the implant today. Run the check again before your first implant.", "");
+    } else {
+      add(!exFailed, "Enough money is set aside to remove every implant.", "Our own assumption: $48,000 per patient, coverage 1.0 times or more",
+        "Set aside " + money(ex.escrow_reserve_usd) + ". Needed " + money(ex.required_escrow_usd) + " (" + ex.implanted_patients + " patients × $48,000, a tool assumption).",
+        "Add " + money(Math.max(0, exNeed - exHave)) + " to the removal fund. If your real surgery cost differs from $48,000, tell your reviewer.");
+    }
+    // The server's overall flag also counts that false "underfunded" flag, so accept a fund that is in fact big enough.
+    const exOther = (ex.violations || []).filter((v) => String(v).indexOf("UNDERFUNDED") !== 0).length === 0;
+    const govOk = !!d.governance_compliant || (nr.passed === true && (!d.policy_audit || pol.passed !== false) && exOther && !exFailed);
 
     const total = items.length;
-    const pass = !!d.governance_compliant && nFail === 0;
+    const pass = govOk && nFail === 0;
     lastPass = pass;
     const name = esc(pol.product_name || "This policy");
     let html = '<div class="verdict' + (pass ? "" : " is-hold") + '">';
     html += pass
-      ? "<h3>&#10003; Passes " + total + " checks · 6 topics not checked</h3><p style=\"margin:0;\">Based on your answers, " + name + " meets every rule this tool checks. This is not legal approval.</p>"
+      ? "<h3>&#10003; Passes all " + total + " checks this tool can run · 6 other topics not checked</h3><p style=\"margin:0;\">Based on your answers, " + name + " meets every rule this tool checks. This is not legal approval.</p>"
       : "<h3>&#10005; Needs work: " + Math.max(nFail, 1) + " of " + total + " checks failed</h3><p style=\"margin:0;\">" + name + " does not meet every rule yet. See the list and the fixes below.</p>";
-    html += '<p class="unchecked"><strong>Not checked, so not known:</strong> on-device storage, mood-guessing block and technical documents. Also not checked: a saved copy of the device software if the company closes, safe shutdown when the device is retired, and support years. Those inputs are not built yet.</p>';
+    html += '<p class="unchecked"><strong>Not checked, so not known:</strong> whether raw brain signals stay on the device, whether the device is blocked from guessing moods without consent, and technical documents. Also not checked: a saved copy of the device software if the company closes, safe shutdown when the device is retired, and how many years of patient support are paid for. Those inputs are not built yet.</p>';
     html += "</div>";
     html += '<ul class="checklist" aria-label="Checks">' + items.join("") + "</ul>";
     html += '<div class="next"><strong>What to do next</strong><ol>';

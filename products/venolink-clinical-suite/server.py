@@ -22,8 +22,8 @@ from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "venolink_pilot", "name": "Hospital Pilot Access", "price_usd_mo": 0, "seats": 10, "features": ["Vein-measurement CSV screen check (prototype)", "Model-only wear and 3 tesla MRI heating screen (prototype)", "PDF report and ZIP pack with a SHA-256 fingerprint (prototype)", "Example price, not live"]},
-    {"id": "venolink_coe", "name": "Center-of-Excellence License", "price_usd_mo": 2500, "seats": 25, "features": ["Several hospital sites (planned, not built yet)", "Patient vein model (planned, not built yet)", "Engineering support (planned, not built yet)", "Example price, not live"]},
+    {"id": "venolink_pilot", "name": "Hospital Pilot Access", "price_usd_mo": 0, "seats": 10, "features": ["Vein-measurement CSV screen check (prototype)", "Model-only wear check and a 3 tesla MRI heating number compared with a limit, not calculated (prototype)", "PDF report and ZIP pack with a SHA-256 fingerprint (prototype)", "Example price, not live"]},
+    {"id": "venolink_coe", "name": "Center-of-Excellence License", "price_usd_mo": 2500, "seats": 25, "features": ["Several hospital sites (planned, not built yet)", "Patient-specific feature (planned, not defined yet)", "Engineering support (planned, not built yet)", "Example price, not live"]},
 ]
 
 CHARTER = "Prototype. VenoLink Clinical Suite checks vein size and 10-year wire wear with simple computer models. It compares an MRI heating number with a limit; it does not calculate heating. Not FDA cleared or approved. Radiologist review, IRB approval and an FDA IDE are still required before any human use."

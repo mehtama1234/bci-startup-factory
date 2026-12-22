@@ -102,10 +102,9 @@
 </header>
 
 <main>
-  <h1>Check if your probe's channel count fits on an implant, wearable or bedside chip, using a small sample AI model</h1>
-  <p class="lead">It estimates whether a brain implant chip, a wearable chip or a bedside computer has enough memory, speed and power to run an AI model on your probe's data.</p>
+  <h1>Check if your probe's channel count fits on an implant, wearable or bedside chip</h1>
+  <p class="lead">For teams who build neural probes and implant chip software. Enter your probe and pick a chip. You get a rough estimate of whether the chip has enough memory, speed and power.</p>
   <p class="lead">Every check uses the same small sample AI model, with about 3.2 million settings learned in training. It does not check your own model yet.</p>
-  <p class="lead">For teams who build neural probes and implant chip software. Enter your probe and pick a chip. You get an estimate for each budget.</p>
   <div class="proto sans" role="note">
     <strong>This is a prototype.</strong> Results come from a simple estimate, not from tests on a real chip or real recordings. Use them to start a conversation, not to make design decisions. Next step: take a screenshot of the result, or write down the verdict and any "Over limit" rows, to discuss with your chip team.
   </div>
@@ -131,7 +130,7 @@
           <li>
             <span class="step-title" id="model-t">AI model (fixed for now)</span>
             <div class="fixed" role="group" aria-labelledby="model-t" aria-describedby="model-hint">Small sample model, about 3.2 million settings</div>
-            <span class="hint" id="model-hint">The settings are stored in a compact 4-bit number format (INT4, whole numbers of 4 bits each) to save memory. Choosing your own model is not built yet.</span>
+            <span class="hint" id="model-hint">The settings are stored in a compact format that uses less memory but is slightly less accurate (INT4). Choosing your own model is not built yet.</span>
           </li>
           <li>
             <label for="chip">Target chip</label>
@@ -193,10 +192,12 @@
 
   <footer class="sans">
     <p><strong>What this is not:</strong> it does not replace detailed chip power analysis, lab tests on a finished chip, or any medical device review. It has no regulatory clearance.</p>
-  <p><strong>Our Truth-in-Evidence Charter:</strong> rules you can check on this page.</p>
-  <ul>
+    <h2 class="sans" style="font-size:18px;margin-top:18px">How we label what is real and what is not</h2>
+    <p>These are the rules of our Truth-in-Evidence Charter. You can check each one on this page.</p>
+    <ul>
     <li>Every row marked "Sample value, not measured" is a placeholder, not a result.</li>
     <li>Rows marked "Not estimated" have no figure from our model yet.</li>
+    <li>Every chip figure is a rough formula value, not a measurement on a real chip.</li>
     <li>Features that are not built yet are named as "Not built yet" or "planned".</li>
   </ul>
 </footer>
@@ -285,7 +286,7 @@
     var warmTiny = typeof c.coupled_delta_t_c === "number" && c.coupled_delta_t_c > 0 && c.coupled_delta_t_c < 0.001;
     var warmNA = e.target_silicon === "BEDSIDE_ICU_GPU" || c.coupled_delta_t_c === 0 || typeof c.coupled_delta_t_c !== "number";
     var warmNote = e.target_silicon === "BEDSIDE_ICU_GPU" ? "Does not apply to this chip" : "Not estimated for this chip yet";
-    var powRough = e.target_silicon === "BEDSIDE_ICU_GPU" ? " Rough formula value. It is not a realistic figure for this kind of computer." : (e.target_silicon === "WEARABLE_NPU_5NM" ? " Rough formula value. It is not a realistic figure for this kind of chip." : "");
+    var powRough = e.target_silicon === "BEDSIDE_ICU_GPU" ? " Rough formula value. It is not a realistic figure for this kind of computer." : (e.target_silicon === "WEARABLE_NPU_5NM" ? " Rough formula value. It is not a realistic figure for this kind of chip." : " Rough formula value from the sample model. It is not checked against a real implant chip.");
     var tips = [];
     if (memOver) tips.push(e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Memory is over: use the wearable chip, or fewer channels." : "Memory is over: use fewer channels.");
     if (latOver) tips.push("Response time is over: use a faster chip.");
@@ -296,7 +297,7 @@
     var head = function (mark, text) { return "<div class=\"verdict-head\"><span class=\"verdict-mark\" aria-hidden=\"true\">" + mark + "</span><div><span class=\"verdict-kicker\">Prototype estimate, not a chip test</span><strong class=\"big\">" + text + "</strong></div></div>"; };
     var html = "<div class=\"verdict sans" + (ready ? "" : " bad") + "\">" +
       (ready
-        ? head("&#10003;", "Estimate: it should fit the " + esc(chipName)) + "<p>Every chip estimate is within its limit. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left. " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Try 10,000 channels" : "Try the implant chip with 10,000 channels") + " to see a result that does not fit.</p>"
+        ? head("&#10003;", "Estimate: it should fit the " + esc(chipName)) + "<p>Every chip estimate is within its limit. Accuracy loss and spike sorting quality are fixed sample values, so this result only really tests memory, speed and power. Next, try " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "more channels" : "more channels or the harder implant chip") + " to see how much room is left. " + (e.target_silicon === "IMPLANT_22NM_FDSOI" ? "Try 10,000 channels" : "Try the implant chip with 10,000 channels") + " to see a result that does not fit.</p>"
         : head("&#10007;", "Estimate: it does not fit the " + esc(chipName)) + "<p>" + tips.join(" ") + "</p>") +
       "<p>Your probe sends about " + fmt(s.raw_bandwidth_mbps) + " Mbps (megabits per second) of raw data. This is for information only.</p>" +
       "<p class=\"muted meta\">Probe: " + esc(s.probe_name || "") + ". Channels: " + fmt(s.channel_count) + ". Model: small sample model (about 3.2 million settings).</p></div>";
@@ -313,13 +314,13 @@
       row("Tissue warming", "Estimated rise in nearby tissue temperature. 2 °C is a common safety limit for implants (source not checked here). This is a rough estimate, not a measurement.", warmNA ? "Not estimated" : (warmTiny ? "Less than 0.001 °C (rough estimate)" : fmt(c.coupled_delta_t_c) + " °C"), "2 °C", c.coupled_delta_t_c <= 2, warmNA ? warmNote : undefined),
       row("Accuracy loss", "How much less accurate the model gets when it is shrunk to fit the chip. For example, 90% right becoming 87% right is 3 points.", fmt(a.quantization_drop_pct) + " points", fmt(a.max_allowed_drop_pct) + " points", !!a.passed, SAMPLE)
     ]);
-    html += "<p class=\"tbl-note sans\">Only the channel count and the chip you pick change these numbers. Response time, power and warming come from the fixed sample model, so they do not change with channel count.</p>";
+    html += "<p class=\"tbl-note sans\">Every chip figure here is a rough formula value, not a measurement. Only the channel count and the chip you pick change these numbers. Response time, power and warming come from the fixed sample model, so they do not change with channel count.</p>";
     if (problems.length) {
       html += "<h3 class=\"sans\">Problems found</h3><ul class=\"sans\">" + problems.map(function (p) { return "<li>" + esc(plainProblem(p)) + "</li>"; }).join("") + "</ul>";
     }
     html += "<div class=\"runcode sans\"><p>Run code: <code id=\"runCode\">" + esc(d.project_id || "") + "</code></p><div class=\"row\"><button type=\"button\" class=\"btn\" id=\"copyBtn\">Copy run code</button><span id=\"copyMsg\" role=\"status\"></span></div><p class=\"muted\">Quote this code when you send a screenshot to your chip team, so everyone knows which run you mean. Looking up past runs by code is not built yet.</p></div>";
     html += "<details class=\"sans\"><summary>Show the raw data (for developers)</summary>" +
-      "<p><strong>Tamper-check code (not the run code):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A fingerprint of this stored result. If anyone changes the result, it stops matching.</p>" +
+      "<p><strong>Tamper-check code (not the run code):</strong> <code>" + esc(d.receipt_sha256 || "not available") + "</code><br>A fingerprint of this stored result. It is meant to stop matching if the result is changed. Checking it on this page is not built yet.</p>" +
       (problems.length ? "<p><strong>Engine problem codes:</strong></p><ul>" + problems.map(function (p) { return "<li><code>" + esc(String(p).replace(/clinical /g, "")) + "</code></li>"; }).join("") + "</ul>" : "") +
       "<pre>" + esc(JSON.stringify(d, null, 2).replace(/clinical retention limit/g, "retention limit")) + "</pre></details>";
     out.innerHTML = html;

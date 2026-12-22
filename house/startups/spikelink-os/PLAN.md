@@ -15,7 +15,7 @@ mention it, `docs/memos/spikelink-os.html` and `docs/decks/spikelink-os.html`. A
 ## 1. What it is, in one line
 
 A brain implant plan: hair-thin wires in brain tissue, and software that turns brain signals into typing.
-Planned safety checks, still untested, would stop the device for some faults, such as tissue warming (planned, not built).
+Planned safety checks, still untested, would stop the device for some faults, such as the implant running too warm (planned, not built).
 
 ## 2. Who it is for, and the problem
 
@@ -32,7 +32,7 @@ The signal loss and the years are our summary. We have not checked a source for 
 
 **Why it is hard.** Three design rules pull against each other:
 
-- brain tissue must warm by less than 2.0 °C, a limit set in the safety standard ISO 14708-1 (**Public record**);
+- the implant's outer surface may warm at most 2.0 °C above body temperature, a limit in the safety standard ISO 14708-1 for active implants (**Public record**, source not checked here);
 - the electric charge sent into tissue must stay inside known safety limits;
 - the software must read over 1,000 channels (separate wire contacts) with under 15 thousandths of a second of delay.
 
@@ -51,7 +51,7 @@ The channel count and delay are goals from our engineering model (**Our calculat
 
 - A decoder: software that turns brain signals into commands, such as moving a cursor or picking a letter.
 - The decoder adapts as signals slowly change from day to day (drift). Changes stay inside limits set in advance.
-- Eight automatic safety checks (**Our calculation**) that would stop the device, for example when tissue warms too much.
+- Eight automatic safety checks (**Our calculation**) that would stop the device, for example when the implant warms too much.
 - Our own list of 14 documents (**Our calculation**), laid out the way submissions to the US regulator (FDA) are, for before a test in people.
 
 **How it is used.** A surgeon places the wires and housing in one operation. After healing, a research team tunes the
@@ -70,7 +70,7 @@ below is planned, and every timing is "not known yet" unless stated.
 
 **What the backup board is.** A separate eye-gaze board: a small screen beside the main screen, with its own camera that
 follows the eyes. It does not use the implant, so it works when the implant, decoder or main screen fails. It is always on.
-It offers a few fixed choices: "yes", "no", "Start", "Rest", "Slower", "Resume", "Undo", "Done", "stop" and "help".
+It offers a few fixed choices: "yes", "no", "Start", "Rest", "Slower", "Resume", "Skip", "Undo", "Done", "stop" and "help".
 It also offers "I want to stop taking part". "Slower" sits next to "Rest" on the board.
 "The backup board is ready" below means the main screen points to it; nothing has to open.
 
@@ -96,8 +96,8 @@ member or nurse who sits nearby.
 | Step | What the screen shows | The one action |
 |---|---|---|
 | 1. Daily start | One large status: "Ready", or "Needs a short practice first". How long the practice takes: not known yet. | Start. Start is picked on the backup board or by the carer, since the decoder is not yet tuned that day. |
-| 2. Short practice (if needed) | The moving dot again, with a count of how many rounds are left. | Follow the dot, or skip and use the backup board. |
-| 3. Typing board | Letters, plus three suggested next words. A large "Undo" target sits in the top-left corner and removes the last word. "stop" sits in the bottom-left corner and "help" in the bottom-right; both are also on the backup board. A spoken voice can read the text out. | Pick a letter or word, or "Undo". |
+| 2. Short practice (if needed) | The moving dot again, with a count of how many rounds are left. | Follow the dot, or pick "Skip" on the backup board. |
+| 3. Typing board | Letters, plus three suggested next words. A large "Undo" target sits in the top-left corner. While a word is being typed, it removes the last letter; after that, the last word (our proposal, not decided). "stop" sits in the bottom-left corner and "help" in the bottom-right; both are also on the backup board. A spoken voice can read the text out. | Pick a letter or word, or "Undo". |
 | 4. Rest | A large "Rest" target is always in the same corner, top right, opposite "Undo". It pauses the decoder without switching anything off. To stop a misread picking it, the patient holds the pick for 2 seconds (timing not known yet). | Pick "Rest". To come back, look at "Resume" on the backup board for 2 seconds (timing not known yet). |
 | 5. Done for the day | What was typed is saved. "Who can see your words: not decided yet. Until then, ask your team before typing anything private." The team needs signal data, and words can be worked out from it. | Pick "Done" on the screen or the backup board. The carer switches off. |
 
@@ -113,7 +113,7 @@ patient would choose with the team, and the booklet in step 2 would say this.
 | A safety check stops the device | "Paused for safety. You did nothing wrong. A sound is playing to call your carer. Use the backup board. The device stays off until your team checks it in person." | The backup board is ready beside the screen. Only the team can restart the device, in person. |
 | The signal is weak | "Signal is weak today. Try a short practice, or use the backup board." | Both choices are on screen as two large targets. |
 | The screen loses its link | "The screen lost touch with your implant. Your words are saved." | Use the backup board. Typing resumes where it stopped. |
-| The screen misreads often: more than N "Undo" picks in 1 minute (N not known yet) | "The screen is misreading you. Pick Rest, then a short practice." | One "Undo" target removes the last word. "Undo" and "Rest" are also on the backup board, since the decoder is what is failing. |
+| The screen misreads often: more than N "Undo" picks in 1 minute (N not known yet) | "The screen is misreading you. Pick Rest, then a short practice." | One "Undo" target removes the last letter, or the last word once a word is finished. "Undo" and "Rest" are also on the backup board, since the decoder is what is failing. |
 | The patient picks "stop" | "Stopped. The screen is paused. A sound is playing to call your carer." | The decoder pauses at once, the same as Rest; no team is needed. A sound plays at the carer's side. To come back, look at "Resume" on the backup board. |
 | The patient picks "help" | "A sound is playing to call your carer. The screen still works." | Nothing pauses. A sound plays at the carer's side, even if the carer view is closed. |
 | No one answers within N minutes (N not known yet) | "Your carer has not answered yet. The sound is getting louder." | Gap: how a second person or the research team is reached is not designed, so the screen does not promise it. |
@@ -151,7 +151,7 @@ The surgeon uses the screens in the operating room. The research team uses them 
 
 **What the screen says (the exact words).**
 
-- A safety check fires: "Stopped by check 3 of 8: tissue warmed by 1.8 °C. This check stops at 1.8 °C, before the 2.0 °C
+- A safety check fires: "Stopped by check 3 of 8: implant surface 1.8 °C above body heat. This check stops at 1.8 °C, before the 2.0 °C
   limit. Device is off." The numbers are an example. The real stop point is not known yet.
 - A contact fails: it is drawn hatched with "not reading", never as zero.
 - The link is lost: "Link to the implant lost at 14:02. Decoder paused. Last good reading saved." The time is an example.
@@ -300,7 +300,7 @@ No lasting Medicare payment category for brain implants of this kind exists yet;
 | Risk | Cheapest first test |
 |---|---|
 | Signal fades as scar tissue grows round the wires | Review published long-term recordings first; then a bench soak test of the wire coating. |
-| Tissue warms past the 2.0 °C limit in ISO 14708-1 (**Public record**) | A bench model in warm salt gel with temperature probes. |
+| The implant surface warms more than 2.0 °C above body temperature, the limit in ISO 14708-1 (**Public record**, source not checked here) | A bench model in warm salt gel with temperature probes. |
 | The adapting decoder changes in an unsafe way | Replay recorded brain signals through it and check it never crosses its limits. Suitable public data: not known yet. |
 | Sealed housing parts have few makers; our supply model guesses about 26 weeks to arrive, not a maker's quote (**Our calculation**) | Ask three makers for quotes and lead times now. |
 | Crowded patents. Our rough patent screen of 13 patent families gave wire arrays a crowding score of 86 out of 100. The score is our rough measure of how many of those families cover the same area. (**Our calculation**) | A patent lawyer's review of the three most crowded areas. |

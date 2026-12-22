@@ -73,7 +73,7 @@
         <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the prototype does today</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Give it a screening list</b><span>Upload a CSV file (a plain text table with commas). Each row is one person checked, with hospital, treatment group and whether they qualified.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Give it a screening list</b><span>Upload a CSV file (a plain text table with commas). Its first row names three columns: "site_id" (hospital), "arm" (treatment group) and "eligible". Each later row is one person checked.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the checks</b><span>The server counts who qualified at each hospital. The screening list check holds the list if more than 45% did not qualify. Then come three rule checks: the enrollment forecast, the public listing and follow-up once the device is on sale.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and download</b><span>Each check says pass or hold. Hold means a number is past the limit. After an upload, the screening list check reads your file. The forecast takes only your hospital count and number who qualified. The listing and follow-up checks use built-in numbers and always pass. You can download a PDF report and a ZIP bundle for your latest run.</span></div></li>
       </ol>
@@ -88,7 +88,7 @@
       <div><dt>Screening list check</dt><dd><b class="hk-fig">45%</b><span>or fewer of those screened on your list do not qualify, or the list is put on hold</span></dd></div>
       <div><dt>Enrollment forecast</dt><dd><b class="hk-fig">Month 18</b><span>or sooner for the last person to enroll, counted from trial start; this month is set in the code and cannot be changed</span></dd></div>
       <div><dt>Public listing deadline</dt><dd><b class="hk-fig">21 days</b><span>or fewer after the first person is enrolled, with a plain summary at US school grade 9 or lower. The 21 days comes from US law: Section 801 of the FDA Amendments Act of 2007 (FDAAA 801; source not checked here). The grade 9 summary is our choice.</span></dd></div>
-      <div><dt>Follow-up at 5 years</dt><dd><b class="hk-fig">85%</b><span>or more of patients still followed once the device is on sale, and 90% of implants still in place. The 85%, the 90% and the 5 years are all our choice. Section 522 sets none of them, and 5 years goes past its usual 36-month limit.</span></dd></div>
+      <div><dt>Follow-up at 5 years</dt><dd><b class="hk-fig">85%</b><span>or more of patients still followed once the device is on sale, and 90% of implants still in place. The 85%, the 90% and the 5 years are all our choice. Section 522 sets none of them, and 5 years goes past its usual 36-month limit (source not checked here).</span></dd></div>
       <div data-state="notrun"><dt>Tried in a real trial</dt><dd><b class="hk-fig">Not yet</b><span>results have not been checked against real trials</span></dd></div>
     </dl>
 
@@ -98,8 +98,9 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The counts are plain arithmetic</b><span>The server counts rows, people who qualified, hospitals and treatment groups. If a list has no "eligible" column, every row counts as qualified. This is a gap: the prototype gives no warning, so such a list always passes the screening list check.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The forecast uses fixed guesses</b><span>It assumes hospitals start about month 4, and 1.6 people screened per hospital per month. It also assumes 55% do not qualify, whatever your list says. So the forecast assumes more people fail screening than the screening list check allows. From your file it takes only two numbers: hospitals (at least 6) and people who qualified (at least 20).</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>An upload checks less than it seems</b><span>After an upload, the listing and follow-up checks use built-in example numbers. So they pass whatever the file says.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The forecast uses fixed guesses</b><span>It assumes hospitals start about month 4, and 1.6 people screened per hospital per month. It also assumes 55% do not qualify, whatever your list says. So the forecast assumes more people fail screening than the screening list check allows. From your file it takes only two numbers: hospitals and people who qualified. Below 6 hospitals or 20 people, it quietly raises them to 6 and 20. This is a gap: there is no warning.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A file that does not fit is mostly not flagged</b><span>An empty file, or a header with no people, shows an error. Missing or misnamed columns give no warning. Without "site_id", everyone counts as one hospital. Without "arm", everyone is in one group. In "eligible", only yes, y, true, 1, pass or eligible count as qualified. Any other value counts as not qualified. This is a gap.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>An upload checks less than it seems</b><span>After an upload, the listing and follow-up checks use built-in example numbers. So they pass whatever the file says.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the forecast close to real trials?</b><span>Not known yet. It has not been compared with any real trial.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save trial teams time?</b><span>Not known yet. It has not been tried with real users.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would a sponsor or regulator use the report?</b><span>Not known yet. The report is a draft, not a filing.</span></div></li>
@@ -116,7 +117,7 @@
         <h2 id="v1-h" class="hk-panel__sub">What the first version includes <span>· and what waits</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Two ways in</b><span>An example list of 32 made-up people at 8 hospitals, or your own CSV file. There is also a planning form with typed numbers.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Two ways to give it a list</b><span>An example list of 32 made-up people at 8 hospitals, or your own CSV file. The planning form is a separate tool: it takes typed numbers and checks no list.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Screening list check and three rule checks</b><span>Each gives pass or hold. They cover who qualified, the enrollment forecast, the public listing, and follow-up once the device is on sale.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Reports and demo access</b><span>A PDF and a ZIP for the latest run. The demo is not public yet; use the "Ask for a pilot or demo access" button. Its workspace is shared, so use made-up data only.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Payments, a private database, signed audit records, and any use with real patient records.</span></div></li>

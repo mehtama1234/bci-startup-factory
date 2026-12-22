@@ -141,7 +141,7 @@
             <ul>
               <li>False alarms: 0.25 an hour (limit 0.5 or fewer)</li>
               <li>Nurses fitting it right first time: 96% (limit 90% or more)</li>
-              <li>Sign of staff tiredness in brain-wave readings over a shift (example, not measured): 12% above normal (limit 35% above normal)</li>
+              <li>Nurse tiredness, measured from the nurses' own brain-wave readings during a shift (example, not measured): 12% above normal (limit 35% above normal)</li>
               <li>Drop in performance over 4 hours: 5.4% (limit 10% or less)</li>
               <li>Automatic rest breaks: on (must be on)</li>
               <li>Carers fitting it right first time: 97.5% (limit 95% or more)</li>
@@ -190,7 +190,7 @@
 
     <footer class="proto">
       <strong>Limits of this prototype:</strong> the limits used here are planning guesses, not clinical standards. Whether a device is safe and useful is not known yet. That needs review by neurologists, real usability tests with nurses and carers, and home-use electrical safety testing (IEC 60601-1-11, the international safety standard for medical electrical equipment used at home).
-    <p>Our promise for this page: it says plainly what is built, what is only planned, and what is not known yet. This promise is our own house rule, named the Truth-in-Evidence Charter. It is not a certificate.</p>
+    <p>Our promise for this page: it says plainly what is built, what is only planned, and what is not known yet. This is our own house rule, not a certificate. Inside our team it is called the Truth-in-Evidence Charter.</p>
 </footer>
   </main>
 
@@ -291,21 +291,28 @@
       if (pct === 0) return "no change from normal";
       return Math.abs(pct) + "% " + (pct > 0 ? "above" : "below") + " normal";
     }
-    // True when all four typed numbers are still the passing example.
-    function isExample(p) {
-      return p.setup_to_signal_minutes === Number(PASS.set) && p.ncse_sensitivity_pct === Number(PASS.sens) &&
-        p.nasa_tlx_score_0_100 === Number(PASS.tlx) && p.caregiver_donning_minutes === Number(PASS.don);
+    // Lists the typed numbers that are still the passing example, in plain words.
+    function keptExamples(p) {
+      var kept = [];
+      if (p.setup_to_signal_minutes === Number(PASS.set)) kept.push("setup time");
+      if (p.ncse_sensitivity_pct === Number(PASS.sens)) kept.push("silent seizure detection rate");
+      if (p.nasa_tlx_score_0_100 === Number(PASS.tlx)) kept.push("workload score");
+      if (p.caregiver_donning_minutes === Number(PASS.don)) kept.push("home fitting time");
+      return kept;
     }
+    // True when all four typed numbers are still the passing example.
+    function isExample(p) { return keptExamples(p).length === 4; }
 
     function render(d, p) {
-      var ready = !!d.care_ready, ex = isExample(p);
+      var ready = !!d.care_ready, ex = isExample(p), kept = keptExamples(p);
+      var keptNote = (kept.length && !ex) ? "You kept the example number for: " + kept.join(", ") + ". Those parts of the result are not about " + esc(p.device_name) + ". " : "";
       var fails = [d.icu_eeg.passed, d.cognitive_load.passed, d.home_caregiver.passed].filter(function (x) { return !x; }).length;
       var erg = d.cognitive_load.ergonomics || {}, met = d.home_caregiver.metrics || {};
       var fa = d.icu_eeg.false_alarms_per_hour != null ? d.icu_eeg.false_alarms_per_hour : 0.25;
-      var html = '<div class="verdict' + (ready ? " pass" : " hold") + '"><h3>' + (ready ? (ex ? "&#10003; Example numbers only: this shows how the check works, not how a real device does" : "&#10003; " + esc(p.device_name) + " passed this prototype check in all 3 areas") : "&#10007; " + esc(p.device_name) + " is outside the planning limits in " + fails + " of 3 areas") + "</h3>" +
+      var html = '<div class="verdict' + (ready ? " pass" : " hold") + '"><h3>' + (ready ? (ex ? "&#10003; Example numbers only: this shows how the check works, not how a real device does" : "&#10003; " + esc(p.device_name) + " passed this prototype check in all 3 areas" + (kept.length ? ", partly with example numbers" : "")) : "&#10007; " + esc(p.device_name) + " is outside the planning limits in " + fails + " of 3 areas") + "</h3>" +
         "<p>" + (ready
-          ? (ex ? "The four numbers above are still the passing example, so this is not a result for " + esc(p.device_name) + ". Type your device's own numbers to check it. " : "Your 4 numbers plus 10 fixed example values meet every planning limit in this prototype. Next, confirm these numbers in a supervised device trial run by your clinical team. ") + "Home electrical safety was not tested; it is assumed here. This result is not a clinical sign-off."
-          : "Look at the items marked \u201c\u2717 Limit not met\u201d below. Test those areas first, then run the check again.") + "</p></div>";
+          ? (ex ? "The four numbers above are still the passing example, so this is not a result for " + esc(p.device_name) + ". Type your device's own numbers to check it. " : "The 4 numbers above plus 10 fixed example values meet every planning limit in this prototype. " + keptNote + "Next, confirm these numbers in a supervised device trial run by your clinical team. ") + "Home electrical safety was not tested; it is assumed here. This result is not a clinical sign-off."
+          : "Look at the items marked \u201c\u2717 Limit not met\u201d below. Test those areas first, then run the check again. " + keptNote) + "</p></div>";
       html += '<ul class="checks">';
       html += checkHtml("ICU brain-monitor setup", "Setup speed and silent seizure detection.", d.icu_eeg.passed,
         [numLine("Setup", p.setup_to_signal_minutes, "minutes", 6, "max"), numLine("Silent seizures caught", p.ncse_sensitivity_pct, "%", 90, "min")],
@@ -315,7 +322,7 @@
       html += checkHtml("Staff workload", "How hard the device feels to use over a long shift.", d.cognitive_load.passed,
         [numLine("Workload score", p.nasa_tlx_score_0_100, "out of 100", 65, "max")],
         d.cognitive_load.violations.map(plainCog),
-        "sign of staff tiredness in brain-wave readings over a shift (example, not measured) " + tiredText(erg.theta_alpha_fatigue_ratio != null ? erg.theta_alpha_fatigue_ratio : 1.12) + " (limit 35% above normal), drop in performance over 4 hours " +
+        "nurse tiredness, measured from the nurses' own brain-wave readings during a shift (example, not measured): " + tiredText(erg.theta_alpha_fatigue_ratio != null ? erg.theta_alpha_fatigue_ratio : 1.12) + " (limit 35% above normal), drop in performance over 4 hours " +
           (erg.endurance_4hr_perf_drop_pct != null ? erg.endurance_4hr_perf_drop_pct : 5.4) + "% (limit 10% or less), automatic rest breaks on.",
         "Ask the maker if screens and alarms can be made simpler. Then have your nurses repeat the workload survey and run the check again.");
       html += checkHtml("Home caregiver fitting", "How quickly a family carer can put it on.", d.home_caregiver.passed,
@@ -332,7 +339,7 @@
       ["icu_eeg", "cognitive_load", "home_caregiver"].forEach(function (k) { if (raw[k] && typeof raw[k].verdict === "string") raw[k].verdict += " (prototype planning check only, not a clinical or safety result)"; if (raw[k] && Array.isArray(raw[k].violations)) raw[k].violations = raw[k].violations.map(function (t) { return t + " (internal planning wording, not a clinical standard)"; }); });
       html += "<details><summary>Show the raw data (for engineers)</summary><p>Codes and texts below are the checker's internal output. Words like \u201cceiling\u201d, \u201cfloor\u201d, \u201ccap\u201d and \u201cthreshold\u201d are internal planning wording, not clinical standards. \u201cIn-silico\u201d means computer-only: nothing was tested on people. Fields ending in sha256 or id are record labels for the demo server. They say nothing about the device.</p><pre>" + esc(JSON.stringify(raw, null, 2)) + "</pre></details>";
       resultEl.innerHTML = html;
-      statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real device result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 areas.") : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 areas.";
+      statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real device result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 areas" + (kept.length ? ", partly with example numbers." : ".")) : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 areas.";
       focusResult();
     }
 

@@ -130,7 +130,7 @@
   <header class="hero">
     <span class="kicker">Untested prototype · not a medical device · not reviewed by any regulator</span>
     <h1>Check a dopamine sensor and a light-based gene therapy design against simple safety limits</h1>
-    <p class="lede">For early brain-implant research teams. Enter four numbers and get a plain pass or hold for each check.</p>
+    <p class="lede">For early brain-implant research teams. Enter four numbers and get a pass or hold for each one. Six more checks use fixed example values and are shown as not tested.</p>
     <p class="muted">The limits are rough rules of thumb, not validated or official. “Hold” means stop and review; a value exactly at the limit passes.</p>
     <ol class="steps-intro" aria-label="How it works">
       <li><b>1. Enter your numbers</b>An example is already filled in.</li>
@@ -235,7 +235,7 @@
   </section>
 
   <aside class="notice" aria-labelledby="charter-h">
-    <p class="hint" style="margin:0 0 4px;">Truth-in-Evidence Charter</p>
+    <p class="hint" style="margin:0 0 4px;">Limits of this prototype (our Truth-in-Evidence Charter, a promise to be honest about what we know)</p>
     <h2 id="charter-h" style="font-size:19px;">What this prototype does not show</h2>
     <p>Please read before you rely on a result.</p>
     <ul>
@@ -388,8 +388,11 @@
       h += '<p>The other 6 checks used example values we filled in, so they were not tested.</p>';
       h += "<p><strong>What to do next:</strong> plan the real lab and animal tests. Use this result only as an early sanity check.</p>";
     } else {
-      h += failed.length
-        ? '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: ' + failed.length + " of 10 checks did not meet this prototype\u2019s rough limits</h3>"
+      var mine = failed.filter(function (c) { return !c.fixed; });
+      h += mine.length
+        ? '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: ' + mine.length + " of your 4 numbers did not meet this prototype\u2019s rough limits</h3>"
+        : failed.length
+        ? '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: one of the fixed example values did not meet this prototype\u2019s rough limits</h3>'
         : '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: the checker flagged a problem this page cannot show</h3><p>Open the raw server response at the bottom of the results to see it.</p>';
       h += "<p>Hold means stop and review before going further. Look at the rows marked “Hold” with your own experts.</p>";
       h += "<p><strong>What to do next:</strong> read the tip under each failed check, change the design, and run the check again.</p>";
