@@ -212,3 +212,16 @@ It sets the binding palette (light #211a16 ink / #9b4019 rust / #f4ede1 page / #
 the three house fonts bundled in `sd-kit/fonts/` (Fraunces display cut, Inter Tight, JetBrains Mono; licences alongside), light Fraunces headlines,
 mono kickers, quiet buttons with no rust fills, ink underlined links, hairline cards with one sheet shadow, and neutral status badges.
 Rust marks only the one thing in focus. `docs/ux-kit/` holds the gateway chrome so the 40 gateway pages are styled on static hosting too.
+
+## 6. Landing page built with the house method
+
+- Source: `house/index.src.html`. Build: `python3 scripts/build_landing_house.py` writes `docs/index.html` (drawing from
+  `scripts/landing_drawing.py`, tool rows from the TOOLS list in the build script). Never edit `docs/index.html` by hand.
+- Kit (MIT, vendored): `docs/sd-kit/house-kit/` (CSS, fonts, `premium.js`); page code `landing.css` and `landing.js` sit beside it.
+  Drawing kit: `scripts/house_drawkit/`. Guards: `house/guards/`.
+- Project lists: `house/bci-banned-terms.txt` (kept out of `docs/`) and `house/bci-labels.txt`
+  (Public record = verified_primary_public, Our calculation = in_silico_engineering_model, Teaching picture = illustrative_commercial_model).
+- Guards: `python3 -I house/guards/<name>_guard.py docs/index.html` for h1, words, token, type, terms (`--terms`), one_label (`--labels`);
+  browser guards take the served URL (run the gateway, then `http://127.0.0.1:<port>/home`) with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+- Design record and reader scores: `house/LANDING_DESIGN.md`.
+- The heat check says "Over limit" (the atlas test accepts that or the older "CONFLICT").

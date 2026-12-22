@@ -1,0 +1,73 @@
+# Landing page: design record (house method)
+
+Kit: `docs/sd-kit/house-kit/` (vendored from the house kit, MIT, `docs/sd-kit/house-kit/LICENSE`). Built by `scripts/build_landing_house.py`
+from `house/index.src.html`. Banned terms: `house/bci-banned-terms.txt` (kept out of `docs/`). Labels: `house/bci-labels.txt`.
+
+## Evidence labels (from the project's three evidence tiers)
+
+| Label | Tier | Means |
+|---|---|---|
+| Public record | verified_primary_public | Taken from a public filing, trial registry, payment rule or paper |
+| Our calculation | in_silico_engineering_model | Worked out by our own model; never measured in a person |
+| Teaching picture | illustrative_commercial_model | A teaching drawing or example business numbers, not real sales |
+
+(Round 2 of the review renamed "Engineering model" and "Illustrative" to plainer words; the tiers are unchanged.)
+
+## Step 1: three concepts
+
+**A. Five depths.** First screen: "Five ways to reach the brain, *and what each one costs.*" Signature drawing: the five layers
+(scalp, skull, vein, brain surface, brain tissue) as isometric slabs lifted apart, each with a lettered callout. Focus (the one
+rust mark): the brain-surface sheet, the default layer the panel opens on. Not run: "human data for our 15 concepts".
+Right panel: the heat check (pick a layer, move the power slider, read "within the limit" or "over the limit").
+Phone: headline, drawing (callouts wrap), counts, panel below.
+
+**B. Four doors.** First screen: "Pick what you came to do." Drawing: a small isometric floor with four rooms (learn, labs,
+companies, team). Focus: the room for the chosen reader. Right panel: the reader picker. Phone: rooms become a list.
+
+**C. One device, five stops.** First screen: a device's road from bench to operating room to hospital bill to home.
+Focus: the hospital bill. Right panel: one company's path. Phone: the road turns vertical.
+
+**Pick: A.** The depth a device sits at decides surgery, heat, review time and money. That one idea runs through the whole
+site, so the drawing teaches the site's core idea in one look. B only describes the menu. C is one company's story and
+cannot hold 38 companies.
+
+## Step 2, round 1: critique of A
+
+- A first-time reader does not know what "BCI" is. Say "brain devices"; the abbreviation only in small text.
+- The first draft had both the reader picker and the heat check in the first screen. Crowded. Keep the heat check in the side
+  panel; move the reader picker under the counts.
+- The old hero claimed "80% shared core" in the caption. That is our model, not a fact. Label it, or cut it. Cut it.
+- "38 companies" and "15 our concepts" both appear; a reader may add them. Say "38 companies: 23 real, 15 our concepts".
+- At 390 the five callouts crowd. Hide the values under 700px; keep names.
+- Dark: hatch must show on near-black; the kit thickens it. Check in screenshots.
+
+## Step 2, round 2: critique
+
+- The headline was long ("Every brain-device company..."). New: "Five ways to reach the brain, *and what each one asks of you.*"
+- The 26-tool list was a wall of cards. Group it under four plain headings with the existing filter buttons; show the first
+  rows, fold the rest (`hk-tfold`-style fold is for tables, so use a short list per group).
+- "Not run" for our 15 concepts must be words in a hatched cell, never 0.
+- The heat check result used rust for "over". Rust is focus, never a result: state is words and a dashed edge.
+
+## Step 3: guards
+
+Every guard ran on each build: h1, token, type, terms (`house/bci-banned-terms.txt`), one label (`house/bci-labels.txt`),
+words, tap at 390 and 1440, length (budget 12 phone screens), layout (against the real app server at `/home`), one accent
+(light and dark, 390 and 1440) and look. The last build gave 0 problems on all of them, at 8.2 phone screens.
+
+## Step 4: review loop
+
+**Readers are not independent people.** Each round started three fresh AI agents with only the page, its screenshots
+and (for the journalist) the data files. They had no notes and had not seen earlier rounds.
+
+| Round | New engineer | Non-native plain reader | Sceptical journalist | Main changes after the round |
+|---|---|---|---|---|
+| 1 | 6 | 6.5 | 7 | Plainer tool rows; FDA and payment codes explained; site owner said earlier |
+| 2 | 6 | 7 | 7 | Labels renamed to plain words; "Who are you?" moved to the top of the side; who runs the site under the headline; "Not run" became "not tested" |
+| 3 | 7 | 7 | 7 | "38 companies" split into 23 real and 15 ideas everywhere; data date shown; heat check lists what the sum leaves out |
+| 4 | 7 | 7.5 | 7.5 | Milliwatt explained; the rule of thumb shown; 2 °C limit attributed to implant safety rules; one quiet tour button |
+| 5 | 7 | 7.5 | 7 | Heat result framed as "our rough sum", not a pass; unsourced time and payment rows removed; peer line no longer implies approval |
+| 6 | see below | | | |
+
+Kit pieces readers questioned but that stay as the kit defines them: the "FIG. 1" plate, "Magnify: off", the progress
+sliver and the "[+ Show all ]" fold control.
