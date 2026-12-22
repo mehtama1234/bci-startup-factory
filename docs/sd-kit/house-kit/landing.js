@@ -100,14 +100,16 @@
   function renderOut() {
     var mw = Number(powerEl.value) || 28, dt = mw * active.heat, over = dt > 2.0;
     powerVal.textContent = mw + " mW";
+    var lo = dt * 0.6, hi = dt * 1.4;
+    var verdict = over ? (lo > 2 ? "Over limit across the whole range" : "Over limit at the middle figure") : (hi > 2 ? "Under limit at the middle figure" : "Under limit across the whole range");
     out.setAttribute("data-state", over ? "over" : "ok");
     out.innerHTML = '<p class="lp-out__k">' + esc(active.name) + " at " + mw + " milliwatts</p>"
-      + '<div class="lp-out__head"><span class="lp-out__dt">Warms roughly ' + half(dt * 0.6) + " to " + half(dt * 1.4) + " °C</span>"
-      + '<span class="hk-flag lp-verdict">' + (over ? "Over limit, by our rough estimate" : "Under limit, by our rough estimate") + "</span></div>"
+      + '<div class="lp-out__head"><span class="lp-out__dt">Warms roughly ' + half(lo) + " to " + half(hi) + " °C</span>"
+      + '<span class="hk-flag lp-verdict">' + verdict + "</span></div>"
       + '<p class="lp-out__say">' + (over
-        ? "Above the 2 °C line in our rough estimate. A real device would likely need to use less power."
-        : "Below the 2 °C line in our rough estimate. That is not a safety result; only tests on a real device can show it.") + "</p>"
-      + '<p class="lp-out__fine">How we work it out: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts at this depth, give or take 40 per cent. A rough figure from our own calculation, not a measurement. It leaves out device size, how often it runs and blood flow."
+        ? (lo > 2 ? "The whole range is above the 2 °C line. A real device would likely need to use less power." : "The middle figure is above the 2 °C line, but the range crosses it. It could be either side.")
+        : (hi > 2 ? "The middle figure is below the 2 °C line, but the range crosses it. It could be either side." : "The whole range is below the 2 °C line.")) + (hi > 1 ? " It may pass the stricter 1 °C line." : "") + " That is not a safety result; only tests on a real device can show it." + "</p>"
+      + '<p class="lp-out__fine">How we work it out: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts at this depth. We show a wide range, from a little over half to almost one and a half times that, because the sum is rough. A rough figure from our own calculation, not a measurement. It leaves out device size, how often it runs and blood flow."
         + (active.id === "scalp" ? " Devices on the scalp are not implants; the line is shown for comparison." : active.id === "skull" ? " Ultrasound warms tissue in a different way, so treat this row as a loose comparison only." : "") + "</p>"
       + '<dl class="lp-kv">'
       + "<div><dt>A real company at this depth</dt><dd>" + esc(active.peer) + ", for comparison only. Its approval status does not apply to our ideas.</dd></div>"

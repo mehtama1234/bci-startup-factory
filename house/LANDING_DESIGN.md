@@ -67,7 +67,19 @@ and (for the journalist) the data files. They had no notes and had not seen earl
 | 3 | 7 | 7 | 7 | "38 companies" split into 23 real and 15 ideas everywhere; data date shown; heat check lists what the sum leaves out |
 | 4 | 7 | 7.5 | 7.5 | Milliwatt explained; the rule of thumb shown; 2 °C limit attributed to implant safety rules; one quiet tour button |
 | 5 | 7 | 7.5 | 7 | Heat result framed as "our rough sum", not a pass; unsourced time and payment rows removed; peer line no longer implies approval |
-| 6 | see below | | | |
+| 6 | 7 | 8 | 7 | Trial count no longer says "all run by companies" (four are university or hospital trials); patents "not legal advice"; heat shown as a range; counts strip gets its Public record label |
+| 7 | 7 | 7.5 | 7.5 | Verdict follows the range ("Over limit at the middle figure" when the range crosses the line); heading "How warm might it get?"; default first steps in the start panel; verdict badge no longer overflows |
+
+**Result: the bar was not met.** After seven rounds the scores sat at 7 to 8, under the 9 the method asks for. The page is
+not called done by this method. What readers still raised in round 7: too many first steps; the site's purpose (studio,
+product or explainer) is unclear; idea names ending in "OS" or "Studio" read as products; the heat check text is long;
+"MRI", "EEG" and "ICU" go unexplained in a few rows.
+
+## Privacy and claims review
+
+One review, run by an agent (not a person): names, emails and internal codes PASS; gaps drawn as gaps PASS; no approval,
+sales or measured claims for our ideas PASS; real-company claims within the data PASS; banned words PASS. It failed one
+point, an unlabelled counts strip, which now has a Public record line. The build comment was removed from the public page.
 
 Kit pieces readers questioned but that stay as the kit defines them: the "FIG. 1" plate, "Magnify: off", the progress
 sliver and the "[+ Show all ]" fold control.
