@@ -1,99 +1,227 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroInsure Risk Desk (prototype): check an implant test log</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <title>NeuroInsure Risk Desk (prototype): count an implant test log against the 90% line</title>
   <style>
-    :root {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --edge: #8f7d69; --ink: #2b2622; --muted: #514840;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --cream: #f3ede2;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); overflow-x: clip; }
-    body { font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; }
-    a { color: var(--ink); text-underline-offset: 3px; }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 99; }
-    .skip:focus { left: 8px; top: 8px; }
+    /* House design tokens: a copy of docs/sd-kit/house-kit/tokens.css (light and dark). This screen links nothing. */
+:root{
+  --paper:#f4ede1;
+  --card:#fbf8f2;
+  --sand:#ece3d3;
+  --espresso:#2a1f19;
+  --ink:#211a16;
+  --mute:#54493f;
+  --quiet:#6b5f54;
+  --line:#dccfba;
+  --line-strong:#b9a98f;
+  --rust:#9b4019;
+  --rust-wash:#f6e9dc;
+  --on-dark:#f4ede1;
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+  --bar:#2a1f19;
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;
+  --wax:#2a1f19;
+  --hatch-w:1.25px;
+  color-scheme:light;
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --t-label:.875rem;
+  --t-body:1rem;
+  --t-read:1.125rem;
+  --t-lede:1.3125rem;
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+  --track-kicker:.16em;
+  --measure:62ch;
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;
+  --page-w:1040px;
+  --hit:44px;
+  --r:6px;
+  --bar-h:56px;
+  --side-w:400px;
+  --ring:2px solid var(--ink);--ring-off:3px;
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --ease-in:cubic-bezier(.7,0,.84,0);
+  --ease-pen:cubic-bezier(.45,0,.55,1);
+  --stagger:40ms;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+    /* ---- NeuroInsure Risk Desk screen, built on the house tokens above ---- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.6 var(--font-read); overflow-x: hidden; overflow-wrap: break-word; }
+    :focus-visible { outline: var(--ring); outline-offset: var(--ring-off); }
+    a { color: inherit; text-decoration-color: var(--hair-2); text-underline-offset: 4px; }
+    p { margin: 0 0 var(--s15); max-width: var(--measure); }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; margin: 0 0 var(--s15); text-wrap: balance; }
+    h1 { font-size: var(--t-board); line-height: 1.1; }
+    h2 { font-size: var(--t-h3); line-height: 1.25; }
+    h3 { font-size: var(--t-read); line-height: 1.3; font-family: var(--font-ui); font-weight: 600; letter-spacing: 0; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: -999px; top: 8px; z-index: 60; background: var(--card); color: var(--ink); padding: var(--s1) var(--s2); font: 600 var(--t-body)/1.4 var(--font-ui); }
+    .skip:focus { left: 8px; }
 
-    .bar { background: var(--espresso); color: var(--cream); }
-    .bar-in { max-width: 1040px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
-    .brand { color: var(--cream); font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 48px; }
-    .bar nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
-    .bar nav a { color: var(--cream); font-family: system-ui, sans-serif; font-size: 15px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
-    .bar nav a[aria-current="page"] { font-weight: 700; }
-    .bar :focus-visible { outline-color: var(--cream); }
+    /* app bar */
+    .bar { position: sticky; top: 0; z-index: 40; background: var(--bar); color: var(--on-bar); }
+    .bar-in { max-width: var(--page-w); margin: 0 auto; padding: 0 var(--gutter); min-height: var(--bar-h); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s2); }
+    .brand { display: inline-flex; align-items: center; min-height: var(--hit); color: var(--on-bar); text-decoration: none; }
+    .mark { display: block; color: currentColor; overflow: visible; height: 34px; width: auto; }
+    .mark text { font-family: var(--font-display); font-size: 21px; fill: currentColor; }
+    .mark .mark-tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: var(--track-kicker); }
+    .bar nav { display: flex; flex-wrap: wrap; }
+    .bar nav a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--s15); color: var(--on-bar-mute); text-decoration: none; font: 500 var(--t-label)/1 var(--font-ui); }
+    .bar nav a:hover, .bar nav a[aria-current="page"] { color: var(--on-bar); text-decoration: underline; text-decoration-color: var(--on-bar-mute); }
+    .bar :focus-visible { outline: 2px solid var(--on-bar); outline-offset: 2px; }
 
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
-    h1, h2, h3 { font-family: Fraunces, Georgia, serif; color: var(--ink); line-height: 1.25; margin: 0 0 10px; font-weight: 600; }
-    h1 { font-size: 30px; }
-    h2 { font-size: 22px; }
-    h3 { font-size: 18px; }
-    .lead { font-size: 18px; max-width: 62ch; margin: 0 0 12px; }
-    .proto { display: inline-block; border: 1.5px dashed var(--edge); background: var(--sand); padding: 8px 12px; border-radius: 4px; font-size: 15px; max-width: 70ch; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-top: 20px; }
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-    .step { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
-    .num { width: 36px; height: 36px; border-radius: 50%; background: var(--espresso); color: var(--cream); display: inline-flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 16px; }
-    .step h3 { margin-top: 5px; }
-    .help { color: var(--muted); font-size: 15px; margin: 4px 0 8px; max-width: 64ch; }
-    .foot { max-width: 1040px; margin: 8px auto 48px; padding: 20px 16px 0; border-top: 1px solid var(--edge); color: var(--ink); font-size: 15px; }
-    .foot p { max-width: 70ch; margin: 0; }
-    .warn { color: var(--ink); background: var(--sand); border-left: 4px solid var(--edge); padding: 8px 12px; font-size: 15px; margin: 6px 0 10px; max-width: 64ch; border-radius: 4px; }
-    .help.caution { color: var(--ink); background: var(--sand); border-left: 4px solid var(--edge); padding: 8px 12px; font-size: 15px; margin: 6px 0 10px; max-width: 64ch; border-radius: 4px; }
-    label { font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; display: block; margin-bottom: 4px; }
-    textarea { width: 100%; min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--edge); border-radius: 4px; background: #fffdf9; color: var(--ink); resize: vertical; }
+    /* you are here */
+    .where { border-bottom: 1px solid var(--line); background: var(--paper); }
+    .where-in { max-width: var(--page-w); margin: 0 auto; padding: var(--s1) var(--gutter) 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s1) var(--s3); }
+    .where-k { font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--mute); padding-bottom: var(--s15); }
+    .where ol { list-style: none; margin: 0; padding: 0; display: flex; flex: 1 1 320px; min-width: 0; counter-reset: st; }
+    .where li { flex: 1 1 0; min-width: 0; counter-increment: st; border-bottom: 3px solid transparent; padding: var(--s0) var(--s1) var(--s1) 0; font: 500 var(--t-label)/1.3 var(--font-ui); color: var(--mute); }
+    .where li::before { content: counter(st, decimal-leading-zero) " "; font-family: var(--font-mono); color: var(--quiet); }
+    .where li[data-state="here"] { border-bottom-color: var(--rust); color: var(--ink); font-weight: 700; }
+    .where li[data-state="done"] { color: var(--ink); border-bottom-color: var(--line-strong); }
+
+    main { max-width: var(--page-w); margin: 0 auto; padding: var(--s3) var(--gutter) var(--s6); }
+    .kicker { font: 500 var(--t-label)/1.4 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--mute); margin: 0 0 var(--s1); }
+    .lede { font-size: var(--t-read); line-height: 1.55; }
+    .proto { border: 1.5px dashed var(--line-strong); background: var(--sand); border-radius: var(--r); padding: var(--s15) var(--s2); font-size: var(--t-body); max-width: 72ch; }
+
+    /* panels and rows */
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: var(--s3); margin-top: var(--s3); box-shadow: var(--shadow-lift); }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s0) var(--s2); border-bottom: 1px solid var(--line); padding-bottom: var(--s15); margin-bottom: var(--s2); }
+    .panel-head h2 { margin: 0; }
+    .panel-head .sub { font: 400 var(--t-label)/1.4 var(--font-ui); color: var(--mute); }
+    .rows { list-style: none; margin: 0; padding: 0; }
+    .rows > li { display: grid; grid-template-columns: 36px 1fr; gap: var(--s15); padding: var(--s15) 0; border-top: 1px dashed var(--line); }
+    .rows > li:first-child { border-top: 0; padding-top: 0; }
+    .rows > li[data-state="notrun"] { background: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 7px) left top / 44px 100% no-repeat, var(--hatch-ground) left top / 44px 100% no-repeat; margin-left: calc(-1 * var(--s1)); padding-left: var(--s1); }
+    .disc { width: 32px; height: 32px; border-radius: 50%; background: var(--espresso); color: var(--on-dark); display: inline-flex; align-items: center; justify-content: center; font: 600 var(--t-label)/1 var(--font-ui); }
+    .disc.open { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); }
+    .rows b { display: block; font: 600 var(--t-body)/1.35 var(--font-ui); }
+    .rows span.t { display: block; color: var(--ink); }
+    .help { color: var(--mute); font-size: var(--t-body); max-width: 70ch; }
+
+    /* pills */
+    .pill { display: inline-flex; align-items: center; gap: var(--s0); min-height: 28px; padding: 2px var(--s15); border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 var(--t-label)/1.2 var(--font-ui); white-space: nowrap; }
+    .pill[data-state="ok"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .pill[data-state="hold"] { border: 2px solid var(--ink); font-weight: 700; }
+    .pill[data-state="wait"], .pill[data-state="notrun"] { border-style: dashed; background: var(--hatch-ground); }
+
+    /* form */
+    label { display: block; font: 600 var(--t-body)/1.4 var(--font-ui); margin: var(--s2) 0 var(--s0); }
+    textarea { width: 100%; min-height: 220px; font: 400 var(--t-label)/1.5 var(--font-mono); padding: var(--s15); border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); resize: vertical; }
     textarea[aria-invalid="true"] { border: 3px double var(--ink); }
-    input[type="file"] { font-size: 15px; max-width: 100%; min-height: 44px; padding: 8px 0; color: var(--ink); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    input[type="file"] { font: 400 var(--t-body)/1.4 var(--font-ui); max-width: 100%; min-height: var(--hit); padding: var(--s1) 0; color: var(--ink); }
+    input[type="file"]::file-selector-button { min-height: var(--hit); padding: var(--s1) var(--s2); margin-right: var(--s15); border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); border-radius: var(--r); font: 600 var(--t-body)/1 var(--font-ui); cursor: pointer; }
+    input[type="email"], input[type="password"] { min-height: var(--hit); width: 100%; max-width: 320px; padding: var(--s1) var(--s15); border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.4 var(--font-ui); }
+    .acts { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s15) 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: var(--s1) var(--s2); border-radius: var(--r); border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font: 600 var(--t-body)/1.2 var(--font-ui); cursor: pointer; text-decoration: none; }
     .btn:hover { background: var(--sand); }
-    .btn-main { background: var(--rust); border-color: var(--rust); color: #fbf7f0; font-size: 16px; }
-    .btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
-    .btn[disabled] { opacity: 0.55; cursor: not-allowed; background: var(--sand); color: var(--ink); border-color: var(--edge); }
-    .err { color: var(--ink); font-weight: 600; margin: 6px 0 0; font-size: 15px; }
+    .btn-main { background: var(--ink); color: var(--paper); }
+    .btn-main:hover { background: var(--espresso); color: var(--on-dark); }
+    .btn[disabled] { background: var(--hatch-ground); color: var(--mute); border-style: dashed; border-color: var(--line-strong); cursor: not-allowed; }
+    .err { color: var(--ink); font: 600 var(--t-body)/1.4 var(--font-ui); margin: var(--s1) 0 0; }
+    .err:empty { display: none; }
     .err:not(:empty)::before { content: "Problem: "; }
-    .status { font-family: system-ui, sans-serif; font-size: 15px; color: var(--muted); margin: 8px 0 0; }
+    .caution { border-left: 4px solid var(--ink); background: var(--sand); padding: var(--s1) var(--s15); border-radius: 0 var(--r) var(--r) 0; }
+    .status { font: 400 var(--t-body)/1.4 var(--font-ui); color: var(--mute); margin: var(--s1) 0 0; }
 
-    .result { margin-top: 4px; }
-    .verdict { border: 2px solid var(--ink); background: #fffdf9; border-radius: 4px; padding: 12px 14px; font-size: 18px; font-weight: 700; }
+    /* counts row: gaps drawn as gaps */
+    .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: var(--s2) 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+    .counts > div { padding: var(--s15) var(--s2); border-left: 1px solid var(--line); min-width: 0; }
+    .counts > div:first-child { border-left: 0; }
+    .counts dt { font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--mute); }
+    .counts dd { margin: var(--s0) 0 0; font: 400 var(--t-h3)/1.2 var(--font-display); }
+    .counts > div[data-state="notrun"] { background: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 7px), var(--hatch-ground); }
+    .counts > div[data-state="notrun"] dd, .counts > div[data-state="notrun"] dt { display: table; background: var(--card); padding: 0 var(--s0); }
+    .counts > div[data-state="notrun"] dd { font-style: italic; color: var(--mute); }
+
+    .verdict { border: 2px solid var(--ink); background: var(--paper); border-radius: var(--r); padding: var(--s15) var(--s2); font: 700 var(--t-read)/1.4 var(--font-ui); }
     .verdict.hold { border: 4px double var(--ink); background: var(--sand); }
-    .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
-    .kv div { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; background: #fffdf9; }
-    .kv span { display: block; font-size: 14px; color: var(--muted); font-family: system-ui, sans-serif; }
-    .kv strong { font-size: 20px; }
-    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; }
-    .empty { border: 1px solid var(--edge); background: transparent; padding: 14px; border-radius: 4px; color: var(--ink); }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
-    pre { background: #fffdf9; border: 1px solid var(--line); padding: 10px; border-radius: 4px; font-size: 14px; overflow-x: auto; max-width: 100%; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
-    ul.plain { padding-left: 20px; margin: 6px 0; }
-    ul.plain li { margin: 4px 0; }
-    .price { font-size: 15px; }
-    .tag { font-family: system-ui, sans-serif; font-size: 14px; border: 1px solid var(--edge); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .gap { border: 1.5px dashed var(--line-strong); border-radius: var(--r); padding: var(--s2); background: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 7px), var(--hatch-ground); }
+    .gap p { margin: 0; background: var(--card); display: inline; padding: 0 var(--s0); }
+    .mono { font-family: var(--font-mono); font-size: var(--t-label); overflow-wrap: anywhere; }
+    details { margin-top: var(--s15); }
+    summary { cursor: pointer; font: 600 var(--t-body)/1.3 var(--font-ui); min-height: var(--hit); display: flex; align-items: center; }
+    pre { background: var(--paper); border: 1px solid var(--line); padding: var(--s15); border-radius: var(--r); font: 400 var(--t-label)/1.5 var(--font-mono); overflow-x: auto; max-width: 100%; }
+    ul.plain { padding-left: 20px; margin: var(--s1) 0; }
+    ul.plain li { margin: var(--s0) 0; }
 
-    /* Account bar from the shared kit, restyled for this page */
-    #authHost .sf-authbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    #authHost .sf-input { min-height: 44px; font-size: 15px; padding: 8px 10px; border: 1.5px solid var(--edge); border-radius: 4px; background: #fffdf9; color: var(--ink); max-width: 100%; }
-    #authHost .sf-btn { min-height: 44px; font-size: 15px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); }
-    #authHost .sf-authbar, #authHost .sf-authbar strong { font-size: 15px; }
-    #authHost .sf-pill { font-size: 14px; background: var(--sand); color: var(--ink); }
-    #authHost .sf-authbar { align-items: flex-end; }
-    #authHost .fld { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
-    #authHost .fld .err { margin: 4px 0 0; min-height: 0; }
-    #authHost .sf-authbar > strong { width: 100%; }
+    /* the stress ruler (signature interaction) */
+    .ruler-wrap { margin: var(--s2) 0 var(--s1); }
+    .ruler { position: relative; height: 56px; margin: 0 var(--s1); }
+    .ruler-track { position: absolute; left: 0; right: 0; top: 22px; height: 12px; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); overflow: hidden; }
+    .ruler-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); transition: width var(--t2) var(--ease); }
+    .ruler-base { position: absolute; top: 14px; width: 0; height: 28px; border-left: 2px dotted var(--mute); transition: left var(--t2) var(--ease); }
+    .ruler-line { position: absolute; top: 8px; height: 40px; width: 0; border-left: 3px dashed var(--ink); }
+    .ruler-line span { position: absolute; top: -10px; right: 6px; font: 700 var(--t-label)/1 var(--font-ui); white-space: nowrap; }
+    .ruler-ticks { display: flex; justify-content: space-between; margin: 0 var(--s1); font: 400 var(--t-label)/1 var(--font-mono); color: var(--mute); }
+    .ruler-key { display: flex; flex-wrap: wrap; gap: var(--s0) var(--s2); font: 400 var(--t-label)/1.4 var(--font-ui); color: var(--mute); margin-top: var(--s1); }
+    .ruler-key i { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-right: var(--s0); font-style: normal; }
+    .k-fill { background: var(--ink); }
+    .k-base { border-left: 2px dotted var(--mute); width: 2px !important; }
+    .k-line { border-left: 3px dashed var(--ink); width: 3px !important; }
+    .room { font: 600 var(--t-read)/1.45 var(--font-ui); margin: var(--s15) 0 var(--s1); max-width: 70ch; }
+    .tiles { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tile { min-width: 56px; min-height: var(--hit); padding: 2px var(--s1); border-radius: 4px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font: 500 var(--t-label)/1.15 var(--font-mono); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .tile .s { font-family: var(--font-ui); font-weight: 700; }
+    .tile.unclear { background: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 5px), var(--hatch-ground); border-style: dashed; }
+    .tile.fail, .tile[aria-pressed="true"] { background: var(--sand); border-color: var(--mute); color: var(--mute); text-decoration: line-through; cursor: default; }
+    .tile[aria-pressed="true"] { border: 2px dashed var(--ink); color: var(--ink); cursor: pointer; }
+    button.tile:hover { outline: 1px solid var(--ink); outline-offset: 1px; }
+    .switch { display: flex; align-items: center; gap: var(--s15); min-height: var(--hit); font: 600 var(--t-body)/1.35 var(--font-ui); margin: var(--s15) 0 0; cursor: pointer; }
+    .switch input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); flex: 0 0 auto; }
+    .preview-tag { margin-left: var(--s1); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s3); }
+    .grid2 > .panel { margin-top: var(--s3); }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .panel { padding: var(--s2); } .where-k { display: none; } }
+    .foot { max-width: var(--page-w); margin: 0 auto; padding: var(--s3) var(--gutter) var(--s5); border-top: 1px solid var(--line); font-size: var(--t-body); color: var(--ink); }
+    .foot p { max-width: 72ch; }
+    #authBox .fld { display: flex; flex-direction: column; min-width: 0; }
+    #authBox .flds { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: flex-end; }
     .print-only { display: none; }
-    .save-box { margin-top: 16px; padding: 14px 16px; background: var(--sand); border: 1px solid var(--line); border-radius: 6px; max-width: 64ch; }
-    .save-box .row { margin: 0 0 8px; }
-    .save-box p { margin: 0; font-size: 15px; color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
     @media print {
-      .bar, .noprint, .foot, .skip { display: none !important; }
-      body { background: #fff; }
+      .bar, .where, .noprint, .foot, .skip { display: none !important; }
+      body { background: #fff; color: #000; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 0 8mm; }
@@ -106,7 +234,9 @@
 <a class="skip" href="#main">Skip to the main task</a>
 <header class="bar">
   <div class="bar-in">
-    <a class="brand" href="landing">NeuroInsure Risk Desk</a>
+    <a class="brand" href="landing" aria-label="NeuroInsure Risk Desk overview">
+      <svg class="mark" width="288" height="40" viewBox="0 0 288 40" role="img" aria-label="NeuroInsure Risk Desk mark: a hand-drawn test log sheet with ticked rows, a dashed pass line across it, and one crossed-out row under the line"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3.6 C13.8 3.1, 22.1 3.4, 29.7 3.2 C29.9 14.4, 30.2 25.7, 30.1 36.5 C22.4 36.9, 14.1 36.6, 5.9 36.8 C6.1 25.6, 6.3 14.7, 6.4 3.6 Z" stroke-width="1.4"/><path d="M9.2 9.3 L10.5 10.8 L12.6 7.6 M9.2 14.3 L10.5 15.8 L12.6 12.6 M9.2 19.3 L10.5 20.8 L12.6 17.6 M9.2 24.3 L10.5 25.8 L12.6 22.6" stroke-width="1.3"/><path d="M15.3 9.4 C19.2 9.1, 23.4 9.6, 26.9 9.2 M15.2 14.5 C18.6 14.2, 22.9 14.7, 25.8 14.3 M15.4 19.3 C19.6 19.6, 23.1 19.1, 27.1 19.4 M15.2 24.4 C18.3 24.1, 21.7 24.6, 24.6 24.3" stroke-width="1.2"/><path d="M1.8 28.6 C12.4 28.2, 24.1 28.9, 34.6 28.4" stroke-width="1.5" stroke-dasharray="2.6 2.1"/><path d="M9.3 31.2 L12.4 34.1 M12.5 31.1 L9.2 34.2 M15.3 32.7 C18.1 32.4, 20.6 32.9, 23.4 32.6" stroke-width="1.2"/></g><text x="44" y="27">NeuroInsure<tspan class="mark-tag" dx="10">RISK DESK</tspan></text></svg>
+    </a>
     <nav aria-label="Primary">
       <a href="landing">Overview</a>
       <a href="./" aria-current="page">Try the tool</a>
@@ -116,126 +246,186 @@
   </div>
 </header>
 
-<main id="main">
-  <h1>Check an implant test log before you insure a trial</h1>
-  <p class="lead">For insurers who cover clinical trials of brain implants. Paste the results of the implant's lab tests (bench tests), and the tool checks whether at least 90% of tests passed. The 90% mark is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
-  <p class="proto"><strong>Prototype.</strong> This is an early test version built by NeuroForge OS, a small product team. It is not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. This page describes only what the tool really does today.</p>
-
-  <section class="card" aria-labelledby="taskTitle">
-    <h2 id="taskTitle">Check a test log in three steps</h2>
-    <ol class="steps">
-      <li class="step">
-        <span class="num" aria-hidden="true">1</span>
-        <div>
-          <h3>Add the test results</h3>
-          <p class="help">We filled in an example so you can try it now. You can also paste your own results or choose a file.</p>
-          <p class="warn" id="sharedWarn"><strong>Shared workspace.</strong> The demo workspace is shared with other visitors. Do not paste real or confidential test results. Create an account below to keep your checks separate.</p>
-          <div class="row">
-            <button type="button" class="btn" id="exPass">Use example: mostly passing</button>
-            <button type="button" class="btn" id="exHold">Use example: too many failures</button>
-          </div>
-          <label for="csvText">Test results as CSV (comma-separated values)</label>
-          <p class="help" id="csvHelp">First line: column names. Then one test per line. You need a column named <strong>status</strong>. The words fail, error, rejected or denied count as failures. Any other word counts as a pass, even "failed" or "not ok", so write fail for every failure. A blank status also counts as a pass. Up to 5,000 lines.</p>
-          <textarea id="csvText" spellcheck="false" aria-describedby="csvHelp csvErr"></textarea>
-          <p class="err" id="csvErr" role="alert"></p>
-          <label for="csvFile" style="margin-top:12px;">Or choose a .csv file from your computer</label>
-          <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileNote" />
-          <p class="help" id="fileNote">The file is read in your browser and placed in the box above. Nothing is sent until you press the button in step 2.</p>
-        </div>
-      </li>
-      <li class="step">
-        <span class="num" aria-hidden="true">2</span>
-        <div>
-          <h3>Run the check</h3>
-          <button type="button" class="btn btn-main" id="runBtn" disabled aria-describedby="connStatus">Check the results</button>
-          <p class="status" id="connStatus" aria-live="polite">Connecting to the demo workspace… The button unlocks in a few seconds.</p>
-        </div>
-      </li>
-      <li class="step">
-        <span class="num" aria-hidden="true">3</span>
-        <div>
-          <h3>Read the result and save it as a report</h3>
-          <div id="printArea">
-            <div class="print-only">
-              <h2>NeuroInsure Risk Desk: test log check</h2>
-              <p>Prototype built by NeuroForge OS, a small product team. Not an insurance quote or advice. A licensed actuary must review any decision. The 90% pass mark is an example we chose, not an insurance or FDA standard. Result below: our calculation.</p>
-              <p id="printWhen"></p>
-            </div>
-            <div id="result" class="result" aria-live="polite">
-              <div class="empty">No check yet. Press <strong>Check the results</strong> in step 2 and the result appears here.</div>
-            </div>
-            <p class="print-only"><strong>Truth-in-Evidence Charter.</strong> This report describes only what the tool does today.</p>
-          </div>
-          <div class="save-box noprint">
-            <div class="row">
-              <button type="button" class="btn" id="saveBtn" disabled aria-describedby="dlNote">Save this result as a PDF</button>
-            </div>
-            <p id="dlNote">This unlocks after your check. It saves exactly what this page shows, with your own check number.</p>
-            <p class="err" id="dlErr" role="alert"></p>
-          </div>
-        </div>
-      </li>
+<nav class="where" aria-label="You are here">
+  <div class="where-in">
+    <span class="where-k">You are at</span>
+    <ol id="whereSteps">
+      <li data-state="here" aria-current="step">Paste the log</li>
+      <li>Count the failures</li>
+      <li>Read and keep</li>
     </ol>
+  </div>
+</nav>
+
+<main id="main">
+  <p class="kicker">Software prototype · for trial insurers</p>
+  <h1>Count an implant test log's failures against the 90% line</h1>
+  <p class="lede">For insurers who cover clinical trials of brain implants. Paste the results of the implant's lab tests (bench tests). The tool checks whether at least 90% of tests passed.</p>
+  <p class="proto"><strong>Prototype.</strong> An early test version built by NeuroForge OS, a small product team. It is not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. The 90% line is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
+
+  <section class="panel" aria-labelledby="logTitle">
+    <div class="panel-head"><h2 id="logTitle">1. Paste the test log</h2><span class="sub">one bench test per row</span></div>
+    <p class="help">We filled in an example so you can try it now: ten rows, one marked fail and one written "failed". You can also paste your own results or choose a file.</p>
+    <p class="caution" id="sharedWarn"><strong>Shared workspace.</strong> Anyone else using the demo workspace can see the checks you run there. Do not paste real or confidential test results. Create an account below to keep your checks separate.</p>
+    <div class="acts">
+      <button type="button" class="btn" id="exUnclear">Use example: one failure written &quot;failed&quot;</button>
+      <button type="button" class="btn" id="exPass">Use example: mostly passing</button>
+      <button type="button" class="btn" id="exHold">Use example: too many failures</button>
+    </div>
+    <label for="csvText">Test results as CSV (comma-separated values)</label>
+    <p class="help" id="csvHelp">First line: column names. Then one test per line. You need a column named <strong>status</strong>. The words fail, error, rejected or denied count as failures. Any other word counts as a pass, even "failed" or "not ok", so write fail for every failure. A blank status also counts as a pass. Up to 5,000 test rows, not counting the header row.</p>
+    <p class="help" id="csvHow">Your log is a spreadsheet? In Excel or Google Sheets, choose File, then Save as or Download, then CSV.</p>
+    <textarea id="csvText" spellcheck="false" aria-describedby="csvHelp csvHow csvErr"></textarea>
+    <p class="err" id="csvErr" role="alert"></p>
+    <label for="csvFile">Or choose a .csv file from your computer</label>
+    <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileNote" />
+    <p class="help" id="fileNote">The file is read in your browser and placed in the box above. Nothing is sent until you press Count the failures.</p>
   </section>
 
-  <section class="card grid2" aria-labelledby="howTitle">
-    <div>
-      <h2 id="howTitle">How the check works</h2>
-      <ul class="plain">
-        <li>We count the rows and the failed rows.</li>
-        <li>Pass rate = passed rows ÷ all rows.</li>
-        <li>At 90% or more, the log meets the pass mark. Below 90%, it does not.</li>
-        <li>The 90% pass mark is an example we chose, not an insurance or FDA standard.</li>
-        <li>Each check gets a check number and a fingerprint code. Our test server makes this code when it stores your check.</li>
-        <li>The fingerprint code only names this check on our test server. It cannot catch an edited report today. Do not treat the PDF as proof against changes.</li>
-        <li>The check number names one check. Quote it when you share the report.</li>
-      </ul>
+  <section class="panel" aria-labelledby="stressTitle">
+    <div class="panel-head"><h2 id="stressTitle">Stress the log: tap a row to try it as a failure</h2><span class="pill" data-state="wait">Preview in your browser</span></div>
+    <p class="help">A log can pass by one row. Each tile is one row of the log above. Solid tiles passed. Crossed tiles failed. Hatched tiles have a blank or unknown word, which the server counts as a pass.</p>
+    <div id="stressGap" class="gap" hidden><p>Not drawn yet. Paste a log with a status column to see its rows here.</p></div>
+    <div id="stressBody">
+      <div class="ruler-wrap" aria-hidden="true">
+        <div class="ruler">
+          <div class="ruler-track"><div class="ruler-fill" id="rulerFill"></div></div>
+          <div class="ruler-base" id="rulerBase"></div>
+          <div class="ruler-line" id="rulerLine"><span>90% line</span></div>
+        </div>
+        <div class="ruler-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        <div class="ruler-key"><span><i class="k-fill"></i>Pass rate with your changes</span><span><i class="k-base"></i>Pass rate as the server counts it</span><span><i class="k-line"></i>The 90% line</span></div>
+      </div>
+      <p class="room" id="roomText" aria-live="polite"></p>
+      <label class="switch" for="worstCase"><input type="checkbox" id="worstCase" /> Worst case: count every hatched row as a failure</label>
+      <div class="acts"><button type="button" class="btn" id="resetStress">Undo my changes</button></div>
+      <ul class="tiles" id="tiles" aria-label="Rows of the test log"></ul>
+      <p class="help" id="tilesNote"></p>
     </div>
-    <div>
-      <h2>What is not built yet</h2>
-      <ul class="plain">
-        <li>Pricing a policy or a premium: not built yet.</li>
-        <li>Reliability models for each implant type: planned, not built yet.</li>
-        <li>Checks that your data is accurate: not built yet. The tool trusts the file.</li>
-        <li>Looking up past checks: not built yet.</li>
-        <li>Spotting an edited report: not built yet. A later version could compare a report with its fingerprint code.</li>
-        <li>Payment: not built yet.</li>
-        <li>The report file made by the server is paused for pilots. It still uses old labels and may hold another visitor's check. Save this page's result instead. Our proposal, not decided.</li>
-      </ul>
+    <p class="help">This preview uses the same failure words as the server. It saves nothing. Only Count the failures gives the verdict and the saved record.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="runTitle">
+    <div class="panel-head"><h2 id="runTitle">2. Count the failures</h2><span class="pill" id="connPill" data-state="wait">Connecting</span></div>
+    <button type="button" class="btn btn-main" id="runBtn" disabled aria-describedby="connStatus">Count the failures</button>
+    <p class="status" id="connStatus" aria-live="polite">Connecting to the demo workspace… The button unlocks in a few seconds.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="resTitle">
+    <div class="panel-head"><h2 id="resTitle">3. Read the verdict and keep it</h2><span class="pill" id="resPill" data-state="notrun">Not run</span></div>
+    <div id="printArea">
+      <div class="print-only">
+        <h2>NeuroInsure Risk Desk: test log check</h2>
+        <p>Prototype built by NeuroForge OS, a small product team. Not an insurance quote or advice. A licensed actuary must review any decision. The 90% line is an example we chose, not an insurance or FDA standard. Result below: our calculation.</p>
+        <p id="printWhen"></p>
+      </div>
+      <dl class="counts" id="counts" aria-label="Counts from the server check">
+        <div data-state="notrun"><dt>Tests checked</dt><dd id="cRows">Not run</dd></div>
+        <div data-state="notrun"><dt>Failed tests</dt><dd id="cFail">Not run</dd></div>
+        <div data-state="notrun"><dt>Pass rate</dt><dd id="cRate">Not run</dd></div>
+      </dl>
+      <div id="result" aria-live="polite">
+        <div class="gap"><p>No check yet. Press <strong>Count the failures</strong> in step 2 and the verdict appears here.</p></div>
+      </div>
+      <p class="print-only">This report describes only what the tool does today.</p>
+    </div>
+    <div class="noprint">
+      <div class="acts">
+        <button type="button" class="btn" id="saveBtn" disabled aria-describedby="dlNote">Save this result as a PDF</button>
+      </div>
+      <p class="help" id="dlNote">This unlocks after your check. It saves exactly what this page shows, with your own run number.</p>
+      <p class="err" id="dlErr" role="alert"></p>
     </div>
   </section>
 
-  <p class="help">Prices and plans are on the <a href="landing" style="display:inline-block;min-height:44px;line-height:44px;">overview page</a>.</p>
+  <div class="grid2">
+    <section class="panel" aria-labelledby="howTitle">
+      <div class="panel-head"><h2 id="howTitle">How the count works</h2></div>
+      <ol class="rows">
+        <li><span class="disc" aria-hidden="true">1</span><div><b>Rows and failed rows</b><span class="t">We count the rows and the failed rows. Pass rate = passed rows ÷ all rows.</span></div></li>
+        <li><span class="disc" aria-hidden="true">2</span><div><b>The 90% line</b><span class="t">At 90% or more, the log meets the 90% line. Below 90%, it is flagged for review. The 90% line is an example we chose, not an insurance or FDA standard.</span></div></li>
+        <li><span class="disc" aria-hidden="true">3</span><div><b>Run number and tamper check</b><span class="t">Each check gets a run number and a tamper check. The tamper check is a code our test server makes when it stores your check. Quote the run number when you share the report.</span></div></li>
+        <li><span class="disc" aria-hidden="true">4</span><div><b>What the tamper check cannot do</b><span class="t">The tamper check only names this check on our test server. It cannot catch an edited report today. Do not treat the PDF as proof against changes.</span></div></li>
+      </ol>
+    </section>
+    <section class="panel" aria-labelledby="notTitle">
+      <div class="panel-head"><h2 id="notTitle">What is not built yet</h2></div>
+      <ol class="rows">
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Pricing a policy or a premium</b><span class="t">Not built yet.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Reliability models for each implant type</b><span class="t">Planned, not built yet.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Checks that your data is accurate</b><span class="t">Not built yet. The tool trusts the file.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Looking up past checks</b><span class="t">Not built yet.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Spotting an edited report</b><span class="t">Not built yet. A later version could compare a report with its tamper check.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Payment</b><span class="t">Not built yet.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>The server's own report file</b><span class="t">Paused for pilots. It still uses old labels and may hold another visitor's check. Save this page's result instead. Our proposal, not decided.</span></div></li>
+      </ol>
+    </section>
+  </div>
 
-  <section class="card noprint" aria-labelledby="acctTitle">
-    <h2 id="acctTitle">Your account (optional)</h2>
+  <p class="help">Prices and plans are on the <a href="landing">overview page</a>.</p>
+
+  <section class="panel noprint" aria-labelledby="acctTitle">
+    <div class="panel-head"><h2 id="acctTitle">Your account (optional)</h2><span class="pill" id="acctPill" data-state="wait">Demo workspace</span></div>
     <p class="help">You do not need an account to try the tool. A shared demo workspace is used by default. If you create an account, it lives only on this test server. Accounts and checks may be deleted when the test server resets.</p>
     <details>
       <summary>Sign up or sign in</summary>
-      <div id="authHost"></div>
+      <div id="authBox">
+        <div class="flds">
+          <div class="fld"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com" /></div>
+          <div class="fld"><label for="authPwd">Password (at least 8 characters)</label><input id="authPwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" /></div>
+        </div>
+        <p class="err" id="pwdErr" aria-live="polite"></p>
+        <div class="acts">
+          <button type="button" class="btn" id="signUp">Sign up</button>
+          <button type="button" class="btn" id="signIn">Sign in</button>
+        </div>
+        <p class="status" id="authStatus" aria-live="polite">Not signed in. Using the demo workspace.</p>
+      </div>
     </details>
   </section>
 </main>
 
 <footer class="foot">
-  <p><strong>Truth-in-Evidence Charter.</strong> Our rule: this page describes only what the tool does today and lists what is not built yet.</p>
+  <p>This page describes only what the tool does today and lists what is not built yet. We call this rule our Truth-in-Evidence Charter.</p>
 </footer>
 
-<script src="/ui/signal-desk.js"></script>
 <script>
   var tok = "";
-  var hasRun = false, lastRunId = "";
-  function sameNote() { return "The file shows check number " + lastRunId + " and the same result as this page."; }
+  var hasRun = false, lastRunId = "", lastRunText = null;
+  function sameNote() { return "The file shows run number " + lastRunId + " and the same result as this page."; }
   function readyNote() { return "Save this result, then send that file. " + sameNote(); }
   var FAIL_WORDS = ["fail", "error", "rejected", "denied"];
+  var CLEAR_PASS = ["pass", "passed", "ok"];
+  var FLOOR = 90;
+  var MAX_TILES = 300;
   var EX_PASS = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,flex cycle 1M,pass\nT03,Lead A,seal leak,pass\nT04,Lead B,flex cycle 1M,pass\nT05,Lead B,seal leak,fail\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,pass\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass\nT11,Lead D,seal leak,pass\nT12,Lead D,heat soak,pass";
+  var EX_UNCLEAR = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,seal leak,pass\nT03,Lead A,heat soak,pass\nT04,Lead B,flex cycle 1M,pass\nT05,Lead B,seal leak,failed\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,fail\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass";
   var EX_HOLD = "test_id,implant,test,status\nT01,Lead A,flex cycle 1M,pass\nT02,Lead A,seal leak,fail\nT03,Lead A,heat soak,pass\nT04,Lead B,flex cycle 1M,error\nT05,Lead B,seal leak,pass\nT06,Lead B,heat soak,pass\nT07,Lead C,flex cycle 1M,pass\nT08,Lead C,seal leak,fail\nT09,Lead C,heat soak,pass\nT10,Lead D,flex cycle 1M,pass";
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-  /* Keep this page in the light coffee palette even if another page saved dark mode. */
-  document.addEventListener("DOMContentLoaded", function () { document.documentElement.setAttribute("data-theme", "research-light"); });
+  /* Plain JSON call. Every API path below is written out in full, so the fleet server can rewrite it. */
+  async function readJson(resp) {
+    var txt = await resp.text(), data = {};
+    try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { raw: txt }; }
+    return { status: resp.status, ok: resp.ok, data: data };
+  }
+  function jsonInit(body, token) {
+    var h = { "Content-Type": "application/json" };
+    if (token) h["Authorization"] = "Bearer " + token;
+    return { method: "POST", headers: h, body: JSON.stringify(body) };
+  }
+
+  /* "You are here": 1 paste, 2 count, 3 read. The current step carries the screen's one rust mark. */
+  function setStep(n) {
+    var lis = $("whereSteps").querySelectorAll("li");
+    for (var i = 0; i < lis.length; i++) {
+      if (i + 1 === n) { lis[i].setAttribute("data-state", "here"); lis[i].setAttribute("aria-current", "step"); }
+      else { lis[i].setAttribute("data-state", i + 1 < n ? "done" : ""); lis[i].removeAttribute("aria-current"); }
+    }
+  }
+  function setPill(el, state, text) { el.setAttribute("data-state", state); el.textContent = text; }
 
   /* Proper CSV reading: handles quoted values with commas, doubled quotes and line breaks, like the server does. */
   function parseCsv(text) {
@@ -259,7 +449,7 @@
     return rows;
   }
 
-  /* Light, local reading of the CSV, only to give plain feedback. The server does the real check. */
+  /* Light, local reading of the CSV, for plain feedback and the stress ruler. The server does the real check. */
   function readCsv(text) {
     var lines = parseCsv(text);
     if (!lines.length) return { error: "The box is empty. Use an example above, paste your results, or choose a file." };
@@ -267,23 +457,115 @@
     var si = head.indexOf("status");
     if (si < 0) return { error: "The first line has no column named status. Add a status column so we can tell passes from failures." };
     if (lines.length < 2) return { error: "There is a header line but no test rows. Add at least one test below the header." };
-    if (lines.length > 5001) return { error: "That is more than 5,000 tests. Split the file into smaller parts and check each one." };
+    if (lines.length > 5001) return { error: "That is more than 5,000 test rows, not counting the header row. Split the file into smaller parts and check each one." };
     var idi = head.indexOf("test_id"); if (idi < 0) idi = head.indexOf("id"); if (idi < 0) idi = 0;
-    var failed = [], other = {}, blank = 0;
+    var failed = [], other = {}, blank = 0, list = [];
     for (var i = 1; i < lines.length; i++) {
       var c = lines[i];
       var raw = (c[si] || "").trim();
-      if (!raw) { blank++; continue; }
       var st = raw.toLowerCase();
-      if (FAIL_WORDS.indexOf(st) >= 0) failed.push((c[idi] || ("line " + (i + 1))) + " (" + st + ")");
-      else if (st !== "pass" && st !== "passed" && st !== "ok") other[st] = (other[st] || 0) + 1;
+      var id = (c[idi] || "").trim() || ("row " + i);
+      var kind = "pass";
+      if (!raw) { blank++; kind = "unclear"; }
+      else if (FAIL_WORDS.indexOf(st) >= 0) { failed.push(id + " (" + st + ")"); kind = "fail"; }
+      else if (CLEAR_PASS.indexOf(st) < 0) { other[st] = (other[st] || 0) + 1; kind = "unclear"; }
+      list.push({ id: id, word: raw, kind: kind, line: c.join(", ") });
     }
-    return { rows: lines.length - 1, failed: failed, other: other, blank: blank };
+    return { rows: lines.length - 1, failed: failed, other: other, blank: blank, list: list };
   }
 
   function setErr(msg) {
     $("csvErr").textContent = msg || "";
     $("csvText").setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  /* ---- the stress ruler ---- */
+  var stress = { list: [], flipped: {} };
+  function rate(passed, n) { return Math.round(10000 * passed / n) / 100; }
+  function meets(passed, n) { return rate(passed, n) >= FLOOR; }
+  function pct(x) { return Math.max(0, Math.min(100, x)); }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+  function drawStress() {
+    var list = stress.list, n = list.length;
+    var gap = $("stressGap"), body = $("stressBody");
+    if (!n) { gap.hidden = false; body.hidden = true; return; }
+    gap.hidden = true; body.hidden = false;
+    var worst = $("worstCase").checked;
+    var baseFail = 0, nowFail = 0, flips = 0, unclear = 0;
+    for (var i = 0; i < n; i++) {
+      var r = list[i];
+      if (r.kind === "fail") { baseFail++; nowFail++; continue; }
+      if (r.kind === "unclear") unclear++;
+      if (stress.flipped[i] || (worst && r.kind === "unclear")) { nowFail++; if (stress.flipped[i]) flips++; }
+    }
+    var basePass = n - baseFail, nowPass = n - nowFail;
+    var baseRate = rate(basePass, n), nowRate = rate(nowPass, n);
+    $("rulerFill").style.width = pct(nowRate) + "%";
+    $("rulerBase").style.left = pct(baseRate) + "%";
+    $("rulerLine").style.left = FLOOR + "%";
+
+    var head = (flips || (worst && unclear))
+      ? "With your changes: " + nowPass + " of " + n + " passed (" + nowRate + "%). As the server counts it: " + baseRate + "%. "
+      : "As the server counts it: " + nowPass + " of " + n + " passed (" + nowRate + "%). ";
+    var tail;
+    if (meets(nowPass, n)) {
+      var room = 0;
+      while (room < nowPass && meets(nowPass - room - 1, n)) room++;
+      tail = room === 0
+        ? "That meets the 90% line with no room: one more failure drops it under."
+        : "That meets the 90% line. It can take " + plural(room, "more failure", "more failures") + " before it drops under.";
+    } else {
+      var need = 0;
+      while (nowPass + need < n && !meets(nowPass + need, n)) need++;
+      tail = "That is under the 90% line. It needs " + plural(need, "fewer failure", "fewer failures") + " to reach it.";
+    }
+    if (worst && unclear && meets(basePass, n) && !meets(n - baseFail - unclear, n)) tail += " So this log's pass rests on unclear words.";
+    $("roomText").textContent = head + tail;
+
+    var ul = $("tiles"), html = "", shown = Math.min(n, MAX_TILES);
+    for (var j = 0; j < shown; j++) {
+      var t = list[j], word = t.word ? t.word : "blank";
+      if (t.kind === "fail") {
+        html += '<li><span class="tile fail" role="img" aria-label="' + esc(t.id + ": marked " + word + ", counted as a failure") + '"><span>' + esc(t.id) + '</span><span class="s" aria-hidden="true">&#10007;</span></span></li>';
+      } else {
+        var on = !!stress.flipped[j] || (worst && t.kind === "unclear");
+        var what = t.kind === "unclear" ? "status " + word + ", counted as a pass" : "passed";
+        html += '<li><button type="button" class="tile ' + t.kind + '" data-i="' + j + '" aria-pressed="' + (on ? "true" : "false") + '"' + (worst && t.kind === "unclear" ? " disabled" : "") +
+          ' aria-label="' + esc(t.id + ": " + what + (on ? ". Tried as a failure. Tap to undo." : ". Tap to try it as a failure.")) + '" title="' + esc(t.line) + '"><span>' + esc(t.id) + '</span><span class="s" aria-hidden="true">' + (on ? "&#10007;" : t.kind === "unclear" ? "?" : "&#10003;") + "</span></button></li>";
+      }
+    }
+    ul.innerHTML = html;
+    $("tilesNote").textContent = (n > MAX_TILES ? "Tiles are drawn for the first " + MAX_TILES + " rows. The ruler uses all " + n + " rows. " : "") +
+      (unclear ? plural(unclear, "row has", "rows have") + " a blank or unknown status word." : "No row has a blank or unknown status word.");
+    $("resetStress").disabled = !flips;
+  }
+
+  function loadStress() {
+    var local = readCsv($("csvText").value);
+    stress.list = local.error ? [] : local.list;
+    stress.flipped = {};
+    drawStress();
+    markStale();
+  }
+
+  $("tiles").addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("button.tile"); if (!b || b.disabled) return;
+    var i = Number(b.getAttribute("data-i"));
+    if (stress.flipped[i]) delete stress.flipped[i]; else stress.flipped[i] = true;
+    drawStress();
+    var again = $("tiles").querySelector('button.tile[data-i="' + i + '"]'); if (again) again.focus();
+  });
+  $("worstCase").addEventListener("change", drawStress);
+  $("resetStress").addEventListener("click", function () { stress.flipped = {}; drawStress(); });
+
+  /* If the log changes after a check, say so, so the verdict below is never read as the new log's verdict. */
+  function markStale() {
+    if (lastRunText === null) return;
+    var stale = $("csvText").value !== lastRunText;
+    var note = $("staleNote");
+    if (note) note.hidden = !stale;
+    if (stale) { setPill($("resPill"), "wait", "Log changed since this check"); setStep(1); }
   }
 
   var ERRORS = {
@@ -293,27 +575,38 @@
   };
 
   var everConnected = false;
-  /* Plain server check for a clearer message. The fleet server rewrites the literal API call; only the /v/<slug>/ route needs its prefix here. */
   async function serverUp() {
-    try {
-      var v = location.pathname.match(/^\/v\/[^\/]+/);
-      var resp = v ? await fetch(v[0] + "/api/healthz") : await fetch("/api/healthz");
-      return resp.ok;
-    } catch (e) { return false; }
+    try { var resp = await fetch("/api/healthz"); return resp.ok; } catch (e) { return false; }
   }
   async function getToken() {
     try {
-      var r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "neuroinsure-risk_demo", actor: "dev@neuroinsure-risk.io", role: "founder" } });
-      if (r.ok && r.data.token) { tok = r.data.token; everConnected = true; $("connStatus").textContent = "Demo workspace ready. You can run the check."; $("runBtn").disabled = false; return true; }
-      $("connStatus").textContent = "Not connected yet. Try again in a few seconds: press Check the results, or reload the page.";
+      var r = await readJson(await fetch("/api/auth/token", jsonInit({ tenant_id: "neuroinsure-risk_demo", actor: "dev@neuroinsure-risk.io", role: "founder" })));
+      if (r.ok && r.data.token) {
+        tok = r.data.token; everConnected = true;
+        $("connStatus").textContent = "Demo workspace ready. You can run the check."; setPill($("connPill"), "ok", "Ready");
+        $("runBtn").disabled = false; return true;
+      }
+      $("connStatus").textContent = "Not connected yet. Try again in a few seconds: press Count the failures, or reload the page.";
     } catch (e) {
       var up = await serverUp();
       $("connStatus").textContent = up
         ? "Not connected yet. The server is up but did not open the demo workspace. Try again in a few seconds."
         : "Not connected yet. We could not reach the server. Try again in a few seconds, or reload the page.";
     }
+    setPill($("connPill"), "hold", "Not connected");
     $("runBtn").disabled = false;
     return false;
+  }
+
+  function setCounts(rows, failed, ratePct) {
+    var cells = $("counts").children;
+    for (var i = 0; i < cells.length; i++) cells[i].removeAttribute("data-state");
+    $("cRows").textContent = rows; $("cFail").textContent = failed; $("cRate").textContent = ratePct + "%";
+  }
+  function clearCounts() {
+    var cells = $("counts").children;
+    for (var i = 0; i < cells.length; i++) cells[i].setAttribute("data-state", "notrun");
+    $("cRows").textContent = "Not run"; $("cFail").textContent = "Not run"; $("cRate").textContent = "Not run";
   }
 
   function showResult(data, local) {
@@ -321,53 +614,50 @@
     var passedRows = (a.row_count || 0) - (a.failed_rows || 0);
     var ok = Boolean(data.passed);
     var sha = String(data.receipt_sha256 || "");
-    var html = "";
+    var html = '<p class="caution" id="staleNote" hidden><strong>The log changed since this check.</strong> This verdict is for the earlier log. Press Count the failures again.</p>';
     var otherKeys = local ? Object.keys(local.other || {}) : [];
     var otherList = otherKeys.slice(0, 6).join(", ");
     var blank = local ? (local.blank || 0) : 0;
     if (otherKeys.length) {
-      html += '<p class="help caution"><strong>Please check first:</strong> some rows use other status words (' + esc(otherList) +
+      html += '<p class="caution"><strong>Please check first:</strong> some rows use other status words (' + esc(otherList) +
         "). They were counted as passes. Change them to fail if they were failures, then check again.</p>";
     }
     if (blank) {
-      html += '<p class="help caution"><strong>Please check first:</strong> ' + esc(blank) + (blank === 1 ? " row has" : " rows have") +
+      html += '<p class="caution"><strong>Please check first:</strong> ' + esc(blank) + (blank === 1 ? " row has" : " rows have") +
         " a blank status. Blank rows were counted as passes. Fill in fail if they were failures, then check again.</p>";
     }
     var unsure = ok && (otherKeys.length || blank);
     var counts = esc(passedRows) + " of " + esc(a.row_count) + " tests passed (" + esc(a.pass_rate_pct) + "%)";
     var verdictText;
-    if (unsure) {
-      verdictText = "Not sure yet: " + counts + ", but only if the unclear rows named above really passed.";
-    } else if (ok) {
-      verdictText = "&#10003; Meets the pass mark: " + counts + ". The pass mark is " + esc(a.pass_floor_pct) + "%.";
-    } else {
-      verdictText = "&#10007; Below the pass mark: " + counts + ". The pass mark is " + esc(a.pass_floor_pct) + "%.";
-    }
+    if (unsure) verdictText = "Not sure yet: " + counts + ", but only if the unclear rows named above really passed.";
+    else if (ok) verdictText = "&#10003; Meets the 90% line: " + counts + ".";
+    else verdictText = "&#10007; Flagged for review, below the 90% line: " + counts + ".";
     html += '<div class="verdict' + (ok && !unsure ? "" : " hold") + '">' + verdictText + "</div>";
-    html += '<div class="kv"><div><span>Tests checked</span><strong>' + esc(a.row_count) + '</strong></div><div><span>Failed tests</span><strong>' + esc(a.failed_rows) +
-      '</strong></div><div><span>Pass rate</span><strong>' + esc(a.pass_rate_pct) + '%</strong></div></div>';
     html += "<h3>What this means</h3><p>" + (unsure
-      ? "This log meets the 90% pass mark only if the rows named above really passed. Fix their status words first, then check again."
+      ? "This log meets the 90% line only if the rows named above really passed. Fix their status words first, then check again."
       : ok
-      ? "This log meets the 90% pass mark. In the planned product, an underwriter could use it as one input when pricing trial cover. It is not a quote."
-      : "This log does not meet the 90% pass mark. In the planned product, cover would be put on hold until the failures are explained.") + "</p>";
+      ? "This log meets the 90% line. It is not a quote. Our guess, not checked with any insurer: an underwriter might treat it as one input when pricing trial cover."
+      : "This log is under the 90% line, so it is flagged for review. Our guess, not checked with any insurer: cover might wait until the failures are explained.") + "</p>";
     html += "<h3>What to do next</h3><p>" + (unsure
       ? "Change the status word to fail for any row that failed. Then check the log again. Share the report only after that."
       : ok
-      ? "Press Save this result as a PDF below. Send that file to your actuary. Quote the check number when you talk about it."
+      ? "Press Save this result as a PDF below. Send that file to your actuary. Quote the run number when you talk about it."
       : "Look at the failed tests below. Ask the maker to fix or explain them. Then check the new log. You can save this result as a PDF to send with your request.") + "</p>";
     if (local && local.failed && local.failed.length) {
       html += "<h3>Failed tests</h3><ul class=\"plain\">" + local.failed.slice(0, 20).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") +
         (local.failed.length > 20 ? "<li>…and " + (local.failed.length - 20) + " more</li>" : "") + "</ul>";
     }
-    html += '<p class="help">Check number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Fingerprint code (names this check on our test server): <span class="mono">' + esc(sha) + "</span><br />This code cannot catch an edited report yet.</p>";
+    html += '<p class="help">Run number (quote this when you share the report): <span class="mono">' + esc(data.run_id || "") + '</span><br />Tamper check (a code that names this check on our test server): <span class="mono">' + esc(sha) + "</span><br />The tamper check cannot catch an edited report yet.</p>";
     html += "<details><summary>Show the raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(data, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
+    setCounts(esc(a.row_count), esc(a.failed_rows), esc(a.pass_rate_pct));
+    setPill($("resPill"), unsure ? "wait" : ok ? "ok" : "hold", unsure ? "Not sure yet" : ok ? "Meets the 90% line" : "Flagged for review");
     return Boolean(unsure);
   }
 
   function showError(msg) {
     $("result").innerHTML = '<div class="verdict hold">The check did not run.</div><p>' + esc(msg) + "</p>";
+    clearCounts(); setPill($("resPill"), "notrun", "Did not run");
   }
 
   async function runCheck() {
@@ -376,43 +666,48 @@
     var local = readCsv(text);
     if (local.error) { setErr(local.error); $("csvText").focus(); return; }
     var btn = $("runBtn");
-    btn.disabled = true; btn.textContent = "Checking…";
-    $("result").innerHTML = '<div class="empty">Checking ' + local.rows + " tests. This takes a second or two.</div>";
+    btn.disabled = true; btn.textContent = "Counting…"; setStep(2);
+    $("result").innerHTML = '<div class="gap"><p>Counting ' + local.rows + " tests. This takes a second or two.</p></div>";
     try {
       if (!tok) await getToken();
-      var r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok });
+      var r = await readJson(await fetch("/api/audit/upload", jsonInit({ csv_text: text }, tok)));
       if (r.status === 401 || r.status === 403) {
         tok = "";
-        if (await getToken()) r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok });
+        if (await getToken()) r = await readJson(await fetch("/api/audit/upload", jsonInit({ csv_text: text }, tok)));
       }
       if (r.ok && r.data.ok) {
         var unsure = showResult(r.data, local);
-        hasRun = !unsure; lastRunId = String(r.data.run_id || "");
+        hasRun = !unsure; lastRunId = String(r.data.run_id || ""); lastRunText = text;
         $("saveBtn").disabled = Boolean(unsure); $("dlErr").textContent = "";
-        $("printWhen").textContent = "Checked on " + new Date().toLocaleString() + ". Check number " + lastRunId + ".";
+        $("printWhen").textContent = "Checked on " + new Date().toLocaleString() + ". Run number " + lastRunId + ".";
         $("dlNote").textContent = unsure
           ? "Saving is off for this check, because unclear rows were counted as passes. Fix the rows named above, then check again."
           : readyNote();
+        setStep(3);
       } else if ((r.status === 401 || r.status === 403) && !everConnected) {
-        showError("We could not connect to the demo workspace. Reload the page or try again in a minute.");
+        showError("We could not connect to the demo workspace. Reload the page or try again in a minute."); setStep(1);
       } else if (r.status === 401 || r.status === 403) {
-        showError("Your session ended. Reload the page to open a new demo workspace, then try again.");
+        showError("Your session ended. Reload the page to open a new demo workspace, then try again."); setStep(1);
       } else {
-        showError(ERRORS[r.data.error] || "Something went wrong on our side. Your file is still in the box. Press Check the results again, or try later.");
+        showError(ERRORS[r.data.error] || "Something went wrong on our side. Your file is still in the box. Press Count the failures again, or try later."); setStep(1);
       }
     } catch (e) {
-      showError("Could not reach the server. Check your internet connection and press the button again. If it still fails, the demo may be down; try again later.");
+      showError("Could not reach the server. Check your internet connection and press the button again. If it still fails, the demo may be down; try again later."); setStep(1);
     } finally {
-      btn.disabled = false; btn.textContent = "Check the results";
+      btn.disabled = false; btn.textContent = "Count the failures";
     }
   }
 
-  $("exPass").addEventListener("click", function () { $("csvText").value = EX_PASS; setErr(""); $("csvFile").value = ""; });
-  $("exHold").addEventListener("click", function () { $("csvText").value = EX_HOLD; setErr(""); $("csvFile").value = ""; });
+  function useText(t) { $("csvText").value = t; setErr(""); $("csvFile").value = ""; loadStress(); }
+  $("exUnclear").addEventListener("click", function () { useText(EX_UNCLEAR); });
+  $("exPass").addEventListener("click", function () { useText(EX_PASS); });
+  $("exHold").addEventListener("click", function () { useText(EX_HOLD); });
+  var typeTimer = 0;
+  $("csvText").addEventListener("input", function () { clearTimeout(typeTimer); typeTimer = setTimeout(loadStress, 300); });
   $("csvFile").addEventListener("change", async function () {
     var f = this.files[0]; if (!f) return;
     if (f.size > 5 * 1024 * 1024) { setErr("That file is larger than 5 MB. Split it into smaller files."); this.value = ""; return; }
-    try { $("csvText").value = await f.text(); setErr(""); $("fileNote").textContent = "Loaded " + f.name + ". Now press Check the results."; }
+    try { $("csvText").value = await f.text(); setErr(""); $("fileNote").textContent = "Loaded " + f.name + ". Now press Count the failures."; loadStress(); }
     catch (e) { setErr("We could not read that file. Save it as a plain .csv file and try again."); }
   });
   $("runBtn").addEventListener("click", runCheck);
@@ -424,44 +719,44 @@
     catch (e) { $("dlErr").textContent = "Your browser did not open its print window. Use its own Print menu instead."; }
   });
 
-  SignalDesk.mountAuthBar("#authHost", { onAuth: function (t, u) {
-    if (t) { tok = t; everConnected = true; hasRun = false; $("saveBtn").disabled = true;
-      $("dlNote").textContent = "You switched workspace. Run a check here to unlock saving.";
-      $("connStatus").textContent = "Using your account" + (u && u.email ? " (" + u.email + ")" : "") + ". You can run the check."; $("runBtn").disabled = false; }
-    else {
-      var st = document.querySelector("#authHost [data-sf-status]");
-      if (st) st.textContent = "That did not work. Check your email and password and try again. To make a new account, press Sign Up.";
+  /* ---- optional account: sign up or sign in on this test server ---- */
+  (function account() {
+    var em = $("authEmail"), pw = $("authPwd"), msg = $("pwdErr"), st = $("authStatus");
+    pw.addEventListener("input", function () { msg.textContent = pw.value.length > 0 && pw.value.length < 8 ? "The password needs at least 8 characters. You have " + pw.value.length + "." : ""; });
+    function ready() {
+      if (!em.value.trim() || em.value.indexOf("@") < 1) { msg.textContent = "Type your email address first, for example you@company.com."; em.focus(); return false; }
+      if (pw.value.length < 8) { msg.textContent = "The password needs at least 8 characters. You have " + pw.value.length + "."; pw.focus(); return false; }
+      msg.textContent = ""; return true;
     }
-  } });
-  (function labelAuth() {
-    var host = $("authHost"); if (!host) return;
-    var em = host.querySelector("[data-sf-email]"), pw = host.querySelector("[data-sf-pwd]");
-    function field(input, id, text) {
-      input.id = id;
-      var wrap = document.createElement("div"); wrap.className = "fld";
-      var lab = document.createElement("label"); lab.setAttribute("for", id); lab.textContent = text;
-      input.parentNode.insertBefore(wrap, input); wrap.appendChild(lab); wrap.appendChild(input);
-      return wrap;
+    function done(r, verb) {
+      if (r.ok && r.data.token) {
+        tok = r.data.token; everConnected = true; hasRun = false; $("saveBtn").disabled = true;
+        var email = r.data.user && r.data.user.email ? r.data.user.email : em.value.trim();
+        st.textContent = verb + " as " + email + ".";
+        setPill($("acctPill"), "ok", "Your account");
+        $("dlNote").textContent = "You switched workspace. Run a check here to unlock saving.";
+        $("connStatus").textContent = "Using your account (" + email + "). You can run the check."; setPill($("connPill"), "ok", "Ready");
+        $("runBtn").disabled = false;
+      } else if (r.data && r.data.error === "email_already_registered") {
+        st.textContent = "That email already has an account. Press Sign in instead.";
+      } else {
+        st.textContent = "That did not work. Check your email and password and try again. To make a new account, press Sign up.";
+      }
     }
-    if (em) { field(em, "authEmail", "Email"); em.value = ""; em.placeholder = "you@company.com"; em.autocomplete = "email"; }
-    if (pw) {
-      var w = field(pw, "authPwd", "Password (at least 8 characters)"); pw.value = ""; pw.placeholder = ""; pw.autocomplete = "current-password";
-      var msg = document.createElement("p"); msg.className = "err"; msg.id = "pwdErr"; msg.setAttribute("aria-live", "polite"); w.appendChild(msg);
-      pw.setAttribute("aria-describedby", "pwdErr");
-      var checkPw = function () { var bad = pw.value.length > 0 && pw.value.length < 8; msg.textContent = bad ? "The password needs at least 8 characters. You have " + pw.value.length + "." : ""; return !bad; };
-      pw.addEventListener("input", checkPw);
-      /* Stop Sign Up / Sign In before the kit sends a too-short password. */
-      host.addEventListener("click", function (ev) {
-        var b = ev.target.closest && ev.target.closest("[data-sf-signup],[data-sf-signin]"); if (!b) return;
-        if (!em.value.trim() || em.value.indexOf("@") < 1) { ev.stopPropagation(); ev.preventDefault(); msg.textContent = "Type your email address first, for example you@company.com."; em.focus(); return; }
-        if (pw.value.length < 8) { ev.stopPropagation(); ev.preventDefault(); msg.textContent = "The password needs at least 8 characters. You have " + pw.value.length + "."; pw.focus(); }
-      }, true);
-    }
-    var st = host.querySelector("[data-sf-status]"); if (st) { st.setAttribute("aria-live", "polite"); st.textContent = "Not signed in. Using the demo workspace."; }
-    host.querySelectorAll("button").forEach(function (b) { b.type = "button"; });
+    $("signUp").addEventListener("click", async function () {
+      if (!ready()) return;
+      try { done(await readJson(await fetch("/api/auth/register", jsonInit({ email: em.value.trim(), password: pw.value }))), "Signed up"); }
+      catch (e) { st.textContent = "Could not reach the server. Try again in a moment."; }
+    });
+    $("signIn").addEventListener("click", async function () {
+      if (!ready()) return;
+      try { done(await readJson(await fetch("/api/auth/login", jsonInit({ email: em.value.trim(), password: pw.value }))), "Signed in"); }
+      catch (e) { st.textContent = "Could not reach the server. Try again in a moment."; }
+    });
   })();
 
-  $("csvText").value = EX_PASS;
+  $("csvText").value = EX_UNCLEAR;
+  loadStress();
   getToken();
 </script>
 </body>

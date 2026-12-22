@@ -12,6 +12,9 @@ Every figure carries one evidence label:
 Facts come only from `docs/atlas_data/*.json`, `docs/memos/sonofocus-os.html` and `docs/decks/sonofocus-os.html`.
 Where those files say nothing, this plan says "not known yet".
 
+The idea page (`docs/startups/sonofocus-os.html`) follows this plan. Its mark, voice, section order, drawing and
+try-it console are set out in `IDENTITY.md` beside this file.
+
 ## 1. What it is, in one line
 
 A headset that aims focused ultrasound through the skull to one spot deep in the brain, with no surgery, run from a clinic console.
@@ -116,6 +119,12 @@ The nurse does the fitting and runs the session once the clinician has approved 
 
 **The warming bar.** At 80% of the warming limit, the bar gets a thick outline and says: "Warming at 80% of the limit. Watch closely."
 At 95% of the limit ("near its limit"), the sound stops by itself. The exact limit is not known yet.
+
+On the idea page, a small mock-up of this live screen lets a reader pick a warming level (40%, 80% or 95%) and a
+patient action (hold, let go, squeeze, squeeze again). It shows the state, the exact words from 4.6 and who may restart.
+At 95% the automatic stop wins: the sound has already paused by itself, so restart needs a clinician, whatever the patient does.
+A second hard squeeze still ends the session.
+It is our design proposal, not built.
 
 ### 4.3 The clinician
 

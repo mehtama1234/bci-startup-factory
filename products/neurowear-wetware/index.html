@@ -4,105 +4,301 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroWear Lab Check · Prototype desk check for wristbands, light probes and organoid chips</title>
-  <!-- Truth-in-Evidence Charter: a prototype desk check. Limits are the team's own rules of thumb, not a standard. Not cleared or approved by any regulator. -->
+  <!-- Truth-in-Evidence Charter: a prototype desk check. Lines we set ourselves; no one has reviewed them. Not a standard. Not cleared or approved by any regulator. -->
   <style>
-    :root {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
-      --control:#8f7d69; --ink:#2b2622; --muted:#574c43; --rust:#9a4a22;
-      --espresso:#3a2e26; --on-espresso:#f3ede2; --hold:#8b2e1f; --hold-wash:#f4e1d8;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+    
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+    
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+    
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+    
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    * { box-sizing:border-box; }
-    html, body { margin:0; background:var(--page); color:var(--ink); font-family:Georgia,"Source Serif 4",serif; font-size:16px; line-height:1.55; overflow-x:clip; }
-    a { color:var(--ink); }
-    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; }
-    .skip:focus { left:12px; top:12px; background:var(--paper); padding:10px 14px; z-index:50; }
-    .bar { position:sticky; top:0; z-index:20; background:var(--espresso); color:var(--on-espresso); padding:12px 18px; font-family:system-ui,sans-serif; font-size:15px; font-weight:600; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
-    .bar .proto { border:1.5px dashed var(--on-espresso); border-radius:4px; padding:0 8px; font-size:14px; }
-    .wrap { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
-    .badge { display:inline-block; border:1.5px dashed var(--control); background:var(--sand); color:var(--ink); border-radius:4px; padding:2px 10px; font-family:system-ui,sans-serif; font-size:14px; font-weight:700; }
-    h1 { font-size:32px; line-height:1.2; margin:10px 0 8px; }
-    @media (max-width:520px) { h1 { font-size:27px; } }
-    h2 { font-size:23px; margin:0 0 8px; }
-    h3 { font-size:19px; margin:0 0 6px; }
-    .lead { font-size:18px; max-width:760px; margin:0 0 6px; }
-    .muted { color:var(--muted); }
-    .steps { margin:14px 0 22px; padding-left:22px; max-width:760px; }
-    .steps li { margin-bottom:4px; }
-    .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr); gap:18px; align-items:start; }
-    @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; min-width:0; }
-    fieldset { border:1px solid var(--line); border-radius:6px; padding:12px 14px 4px; margin:0 0 14px; min-width:0; }
-    fieldset[hidden] { display:none; }
-    legend { font-weight:700; font-size:17px; padding:0 6px; }
-    .fs-note { margin:0 0 10px; font-size:14px; color:var(--muted); }
-    .field { margin-bottom:12px; }
-    label { display:block; font-family:system-ui,sans-serif; font-size:15px; font-weight:600; }
-    .hint { display:block; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); font-weight:400; }
-    input[type=text], input[type=number], input:not([type]) { width:100%; min-height:44px; padding:8px 10px; margin-top:4px; border-radius:4px; border:1.5px solid var(--control); background:#fff; color:var(--ink); font-size:16px; font-family:system-ui,sans-serif; }
-    input[aria-invalid="true"] { border:2px solid var(--hold); }
-    .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; padding-bottom:10px; }
-    .choice { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 12px; border:1.5px solid var(--control); border-radius:4px; background:#fff; cursor:pointer; font-weight:600; }
-    .choice input { width:20px; height:20px; margin:0; accent-color:var(--ink); flex:none; }
-    .choice:has(input:checked) { border:2px solid var(--ink); background:var(--sand); }
-    .err { color:var(--hold); font-family:system-ui,sans-serif; font-size:14px; font-weight:600; margin-top:4px; }
-    .err:empty { display:none; }
-    .two { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
-    @media (max-width:520px) { .two { grid-template-columns:1fr; } }
-    .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
-    .btn { min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
-    /* No opacity: keeps 'Checking…' at full contrast (about 6.5:1) on rust. */
-    .btn[disabled] { cursor:progress; border-style:dashed; border-color:var(--ink); }
-    .btn-small { min-height:44px; padding:6px 12px; font-size:14px; }
-    .status { font-family:system-ui,sans-serif; font-size:15px; padding:12px 14px; border-radius:6px; border:1.5px dashed var(--control); background:var(--sand); }
-    .status.is-error { border:2px solid var(--hold); background:var(--hold-wash); }
-    .status ul { margin:6px 0 0; padding-left:20px; }
-    .status li a { display:inline-block; min-height:32px; padding:4px 0; }
-    .notice { font-family:system-ui,sans-serif; font-size:14px; border-left:4px solid var(--ink); background:var(--sand); padding:8px 12px; margin:12px 0 0; }
-    .verdict { border-top:3px solid var(--ink); padding-top:10px; margin:0 0 12px; }
-    .verdict.hold { border-top:3px double var(--hold); }
-    .verdict h3:focus { outline:3px solid var(--ink); outline-offset:3px; }
-    .verdict p { margin:4px 0; }
-    .assumed { margin:6px 0 0; padding-left:20px; font-size:15px; }
-    .part { border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:10px; background:#fff; }
-    .part.hold { border:2px solid var(--hold); background:var(--hold-wash); }
-    .part p { margin:0 0 4px; }
-    .tag { font-family:system-ui,sans-serif; font-weight:700; font-size:14px; }
-    .part ul { margin:6px 0 0; padding-left:20px; font-size:15px; }
-    .part li { margin-bottom:8px; }
-    .jump { display:inline-flex; align-items:center; min-height:44px; font-family:system-ui,sans-serif; font-weight:600; }
-    .receipt { margin:12px 0 0; font-family:system-ui,sans-serif; font-size:14px; }
-    .receipt code { display:block; background:var(--page); border:1px solid var(--line); border-radius:4px; padding:6px 8px; font-size:14px; word-break:break-all; margin:4px 0 6px; }
-    details { margin-top:10px; font-family:system-ui,sans-serif; font-size:14px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
-    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
-    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
-    .price { font-size:22px; font-weight:700; margin:4px 0; }
-    .boundary { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:12px 16px; margin-top:22px; font-size:15px; }
-    section { margin-top:26px; }
-    dl { margin:0; } dt { font-weight:700; margin-top:8px; } dd { margin:0; }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3,h4{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .mark{display:block;color:inherit;overflow:visible;width:272px;height:40px}
+    .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+
+    /* ---- "you are here": the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:28ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .muted{color:var(--mute);font-family:var(--font-ui)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    fieldset{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15) var(--s2) var(--s0);margin:0 0 var(--s2);min-width:0}
+    fieldset[hidden]{display:none}
+    legend{font:600 var(--t-body)/1.3 var(--font-ui);padding:0 var(--s1)}
+    .fs-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s15)}
+    .field{margin-bottom:var(--s2)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    input[type=text],input[type=number]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[aria-invalid=true]{border:3px double var(--ink)}
+    .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s1);padding-bottom:var(--s15)}
+    .choice{display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);padding:var(--s0) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);cursor:pointer;font:600 var(--t-body)/1.2 var(--font-ui);margin:0}
+    .choice input{width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
+    .choice:has(input:checked){border:2px solid var(--ink);background:var(--sand)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15)}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 3px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn--small{min-height:var(--hit);padding:0 var(--s2);font-size:var(--t-label)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.5 var(--font-ui);max-width:var(--measure);margin:var(--s15) 0 0}
+
+    /* ---- the line sheet: each number against its line ---- */
+    .sheet{border-top:1px solid var(--line);margin:0 0 var(--s2)}
+    .sheet__part{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2)}
+    .sheet__part[hidden]{display:none}
+    .sheet__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1);margin-bottom:var(--s1)}
+    .sheet__head b{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .sheet__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin-right:var(--s1)}
+    .line{margin:0 0 var(--s15)}
+    .line svg{display:block;width:100%;height:auto;max-width:400px}
+    .line__t{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    .line__t strong{color:var(--ink);font-weight:600}
+    .lk-base{stroke:var(--ink);stroke-width:1.4}
+    .lk-tick{stroke:var(--ink);stroke-width:1}
+    .lk-past{fill:url(#nw-hatch);color:var(--hatch-line)}
+    .lk-lim{stroke:var(--ink);stroke-width:2.4}
+    .lk-ptr{fill:var(--ink)}
+    .lk-num{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .lk-limt{font-family:var(--font-ui);font-size:var(--t-label);fill:var(--ink);font-weight:600}
+    .tally{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s15);margin:0 0 var(--s1);padding:0;list-style:none}
+    .tally__g{display:flex;gap:3px;align-items:center}
+    .tally__g>span{font:500 var(--t-label)/1 var(--font-mono);color:var(--mute);margin-right:var(--s0)}
+    .cell{width:20px;height:28px;border:1.25px solid var(--ink);border-radius:2px;background:var(--ink)}
+    .cell[data-s=miss]{background:var(--paper);border:3px double var(--ink)}
+    .cell[data-s=gap]{background:transparent;border:1.25px dashed var(--ink);background:var(--paper)}
+    .cell[data-s=fixed]{border-style:dashed;border-color:var(--hatch-line);background:repeating-linear-gradient(135deg,var(--hatch-ground) 0 4px,var(--hatch-line) 4px calc(4px + var(--hatch-w)))}
+    .legend{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s2);font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute);margin:0 0 var(--s15);padding:0;list-style:none}
+    .legend .cell{display:inline-block;width:14px;height:18px;vertical-align:middle;margin-right:var(--s0)}
+    .preview-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0 0 var(--s2)}
+
+    /* ---- result ---- */
+    .status{font:400 var(--t-body)/1.5 var(--font-ui);padding:var(--s15) var(--s2);border-radius:var(--r);border:1.25px dashed var(--hair-2);background:var(--hatch-ground)}
+    .status.is-error{border:4px double var(--ink);background:var(--paper)}
+    .status ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .status li a{display:inline-flex;align-items:center;min-height:var(--hit)}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0}
+    .verdict h3:focus{outline:none}
+    .verdict h3:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    .verdict p{margin:var(--s1) 0 0}
+    .assumed{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .part{border-top:1px solid var(--line);padding:var(--s15) 0;font:400 var(--t-body)/1.5 var(--font-ui)}
+    .part h4{font:600 var(--t-body)/1.3 var(--font-ui);margin:0 0 var(--s1);display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+    .part p{margin:var(--s0) 0}
+    .part ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .part li{margin-bottom:var(--s1)}
+    .jump{display:inline-flex;align-items:center;min-height:var(--hit);font-weight:600}
+    .receipt{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin-top:var(--s15)}
+    .receipt dl{margin:0}.receipt dt{font-weight:700;color:var(--ink);margin-top:var(--s1)}.receipt dd{margin:0}
+    .code{display:block;font:400 var(--t-label)/1.4 var(--font-mono);color:var(--ink);word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s1);margin:var(--s0) 0 var(--s1)}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+    /* ---- plans and footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s1)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s0)}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    .boundary{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .mark{width:236px;height:35px}
+    }
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
+
 </head>
 <body>
   <a class="skip" href="#check">Skip to the check</a>
-  <header class="bar"><span>NeuroWear Lab Check</span> <span class="proto">Prototype</span></header>
-  <main class="wrap">
-    <span class="badge">Prototype · not tested with real labs</span>
-    <h1>Check an early lab design against simple safety and quality limits</h1>
-    <p class="lead">For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type in your bench numbers and see which limits you meet.</p>
-    <p class="muted">Limits are the team's own rules of thumb, not taken from a standard. It is a desk check only. It does not replace bench tests, animal or human studies, or ethics review.</p>
-
-    <h2 id="how">How it works</h2>
-    <ol class="steps">
-      <li>Pick the design you are checking. Example numbers are already filled in.</li>
-      <li>Change the numbers to match your own bench results.</li>
-      <li>Press <strong>Run the check</strong>. Each part shows Meets limits or Needs work, with what to fix.</li>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="nw-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.25"/></pattern></defs></svg>
+  <header class="appbar">
+    <a class="brand" href="#top" aria-label="NeuroWear Lab Check, top of the screen"><svg class="mark" width="272" height="40" viewBox="0 0 272 40" role="img" aria-label="NeuroWear Lab Check mark: a wristband, a light probe and a cell cluster each send up one rod against a single line"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 9.6 C9.8 8.9, 17.3 9.4, 24.6 9.1 C30.2 8.9, 34.8 9.5, 38.1 9.2" stroke-width="1.8"/><path d="M2.6 6.8 L2.4 12.4 M38.0 6.4 L38.2 12.1" stroke-width="1.3"/><path d="M8.1 29.3 L8.3 5.2 M20.2 25.4 L19.9 4.6 M32.0 28.6 L32.2 5.4" stroke-width="1.4"/><path d="M3.1 31.8 C3.4 29.2, 12.6 28.9, 13.2 31.6 C13.6 34.3, 3.0 34.6, 3.1 31.8 Z" stroke-width="1.4"/><path d="M16.4 25.6 L23.8 25.3 L20.3 36.4 Z" stroke-width="1.4"/></g><g fill="currentColor"><circle cx="29.6" cy="31.4" r="2.2"/><circle cx="34.3" cy="30.6" r="2.1"/><circle cx="32.1" cy="34.9" r="2.0"/></g><text x="48" y="27">NeuroWear</text><text class="mark__tag" x="172" y="27">LAB CHECK</text></svg></a>
+    <span class="bar-pill">Prototype · not tested with real labs</span>
+  </header>
+  <nav class="where" aria-label="You are here">
+    <span class="where__k">You are at</span>
+    <b class="where__now">The desk check <span>· three designs, six numbers</span></b>
+    <ol class="steps" id="steps">
+      <li id="st-1" aria-current="step"><span class="n">1</span>Choose a design</li>
+      <li id="st-2"><span class="n">2</span>Hold your numbers to the lines</li>
+      <li id="st-3"><span class="n">3</span>Read the server's answer</li>
     </ol>
+  </nav>
 
-    <div class="layout" id="check">
-      <form class="card" id="form" novalidate aria-labelledby="form-h">
-        <h2 id="form-h">Your numbers</h2>
+  <main id="top">
+    <p class="kicker">NeuroWear Lab Check · desk check</p>
+    <h1>Hold your bench numbers against <em>the lines we drew</em>, and see how much room each one has.</h1>
+    <p class="lede">For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type your bench numbers and watch each one meet its line.</p>
+    <p class="muted">These are lines we set ourselves; no one has reviewed them. They are not taken from a standard. It is a desk check only. It does not replace bench tests, animal or human studies, or ethics review.</p>
+
+    <dl class="counts" aria-label="This check at a glance" id="counts">
+      <div><dt>Numbers typed</dt><dd><b class="fig" id="c-typed">2</b><span id="c-typed-t">of 2 for this choice</span></dd></div>
+      <div><dt>Lines met, preview</dt><dd><b class="fig" id="c-met">2</b><span id="c-met-t">worked out in your browser</span></dd></div>
+      <div data-state="notrun"><dt>Rules set to pass</dt><dd><b class="fig" id="c-fixed">3</b><span>fixed example values; they do not test your design</span></dd></div>
+      <div data-state="notrun" id="c-verdict-box"><dt>Server answer</dt><dd><b class="fig" id="c-verdict">not run</b><span id="c-verdict-t">press Run the check</span></dd></div>
+    </dl>
+    <p class="muted" id="counts-note">A pass here means only your numbers are inside our lines. The other rules are filled in to pass.</p>
+
+    <div class="grid" id="check">
+      <form class="panel" id="form" novalidate aria-labelledby="form-h">
+        <h2 id="form-h">Your bench numbers</h2>
+        <p class="panel__sub">Type a number or drag its slider. Example numbers are filled in.</p>
 
         <fieldset id="pick">
           <legend>Which design are you checking?</legend>
@@ -123,118 +319,136 @@
         <fieldset id="fs-semg_wrist" data-part="semg_wrist">
           <legend>Wristband (sEMG)</legend>
           <p class="fs-note">sEMG means surface electromyography: reading muscle signals through the skin at the wrist.</p>
-          <div class="two">
-            <div class="field">
-              <label for="acc">Gesture accuracy (%) <span class="hint">0 to 100. Higher is better. Limit: 94 or more.</span></label>
-              <input id="acc" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="96.4" aria-describedby="acc-err" />
-              <div class="err" id="acc-err" aria-live="polite"></div>
-            </div>
-            <div class="field">
-              <label for="lat">Delay from wrist gesture to the device responding (ms) <span class="hint">Milliseconds, 0 to 1000. Lower is better. Limit: 30 or less.</span></label>
-              <input id="lat" type="number" inputmode="decimal" step="0.1" min="0" max="1000" value="18" aria-describedby="lat-err" />
-              <div class="err" id="lat-err" aria-live="polite"></div>
-            </div>
+          <div class="field">
+            <label for="acc">Gesture accuracy (%) <span class="hint">0 to 100. Higher is better. Line: 94 or more.</span></label>
+            <input id="acc" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="96.4" aria-describedby="acc-err" />
+            <input id="acc-r" type="range" min="80" max="100" step="0.1" value="96.4" aria-label="Gesture accuracy slider, 80 to 100 percent" />
+            <div class="err" id="acc-err" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="lat">Delay from wrist gesture to the device responding (ms) <span class="hint">Milliseconds, 0 to 1000. Lower is better. Line: 30 or less.</span></label>
+            <input id="lat" type="number" inputmode="decimal" step="0.1" min="0" max="1000" value="18" aria-describedby="lat-err" />
+            <input id="lat-r" type="range" min="0" max="60" step="0.5" value="18" aria-label="Delay slider, 0 to 60 milliseconds" />
+            <div class="err" id="lat-err" aria-live="polite"></div>
           </div>
         </fieldset>
 
         <fieldset id="fs-optrode_photonics" data-part="optrode_photonics" hidden>
           <legend>Light probe (optrode)</legend>
           <p class="fs-note">An optrode is an implanted probe that carries light into brain tissue through a thin glass-like channel.</p>
-          <div class="two">
-            <div class="field">
-              <label for="loss">Light loss (dB per cm) <span class="hint">How much light fades along each centimetre of the probe. dB means decibels. 0 to 50. Lower is better. Limit: 3.5 or less.</span></label>
-              <input id="loss" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="1.8" aria-describedby="loss-err" />
-              <div class="err" id="loss-err" aria-live="polite"></div>
-            </div>
-            <div class="field">
-              <label for="heat">Tissue warming (°C) <span class="hint">Peak rise in degrees Celsius, 0 to 10. Lower is better. Limit: 1.5 or less.</span></label>
-              <input id="heat" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.82" aria-describedby="heat-err" />
-              <div class="err" id="heat-err" aria-live="polite"></div>
-            </div>
+          <div class="field">
+            <label for="loss">Light loss (dB per cm) <span class="hint">How much light fades along each centimetre of the probe. dB means decibels. 0 to 50. Lower is better. Line: 3.5 or less.</span></label>
+            <input id="loss" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="1.8" aria-describedby="loss-err" />
+            <input id="loss-r" type="range" min="0" max="7" step="0.1" value="1.8" aria-label="Light loss slider, 0 to 7 decibels per centimetre" />
+            <div class="err" id="loss-err" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="heat">Tissue warming (°C) <span class="hint">Peak rise in degrees Celsius, 0 to 10. Lower is better. Line: 1.5 or less.</span></label>
+            <input id="heat" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.82" aria-describedby="heat-err" />
+            <input id="heat-r" type="range" min="0" max="3" step="0.01" value="0.82" aria-label="Tissue warming slider, 0 to 3 degrees Celsius" />
+            <div class="err" id="heat-err" aria-live="polite"></div>
           </div>
         </fieldset>
 
         <fieldset id="fs-organoid_wetware" data-part="organoid_wetware" hidden>
           <legend>Organoid chip (MEA)</legend>
           <p class="fs-note">An organoid is a small lab-grown cluster of brain cells. The MEA (microelectrode array) is the chip that records it.</p>
-          <div class="two">
-            <div class="field">
-              <label for="po2">Oxygen in the feed (mmHg) <span class="hint">How much oxygen reaches the cells. mmHg means millimetres of mercury, a pressure unit. 0 to 200. Higher is better. Limit: 40 or more.</span></label>
-              <input id="po2" type="number" inputmode="decimal" step="0.1" min="0" max="200" value="54" aria-describedby="po2-err" />
-              <div class="err" id="po2-err" aria-live="polite"></div>
-            </div>
-            <div class="field">
-              <label for="days">Days of healthy firing <span class="hint">Whole days, 0 to 3650. Higher is better. Limit: 30 or more.</span></label>
-              <input id="days" type="number" inputmode="numeric" step="1" min="0" max="3650" value="60" aria-describedby="days-err" />
-              <div class="err" id="days-err" aria-live="polite"></div>
-            </div>
+          <div class="field">
+            <label for="po2">Oxygen in the feed (mmHg) <span class="hint">How much oxygen reaches the cells. mmHg means millimetres of mercury, a pressure unit. 0 to 200. Higher is better. Line: 40 or more.</span></label>
+            <input id="po2" type="number" inputmode="decimal" step="0.1" min="0" max="200" value="54" aria-describedby="po2-err" />
+            <input id="po2-r" type="range" min="0" max="100" step="0.5" value="54" aria-label="Oxygen slider, 0 to 100 millimetres of mercury" />
+            <div class="err" id="po2-err" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="days">Days of healthy firing <span class="hint">Whole days, 0 to 3650. Higher is better. Line: 30 or more.</span></label>
+            <input id="days" type="number" inputmode="numeric" step="1" min="0" max="3650" value="60" aria-describedby="days-err" />
+            <input id="days-r" type="range" min="0" max="120" step="1" value="60" aria-label="Days of healthy firing slider, 0 to 120 days" />
+            <div class="err" id="days-err" aria-live="polite"></div>
           </div>
         </fieldset>
 
         <p class="fs-note" id="fixed-note"></p>
-        <p class="notice" id="demo-note"><strong>Demo only.</strong> Do not enter confidential numbers. Runs are saved on this demo server, and the team running the pilot can see them.</p>
-        <div class="btns">
-          <button type="submit" class="btn btn-primary" id="run">Run the check</button>
-          <button type="button" class="btn" id="reset">Reset example numbers</button>
+        <p class="notice" id="demo-note"><strong>Demo only.</strong> Do not enter confidential numbers. Runs are saved on this demo server. Our builders can see them too.</p>
+        <div class="acts">
+          <button type="submit" class="btn" id="run">Run the check</button>
+          <button type="button" class="btn btn--ghost" id="reset">Reset example numbers</button>
         </div>
       </form>
 
-      <section class="card" id="results" role="region" aria-labelledby="res-h" style="margin-top:0;">
-        <h2 id="res-h">Result</h2>
-        <div id="res-body" aria-live="polite">
-          <p class="status">No result yet. Press <strong>Run the check</strong> to see one. The example numbers are all inside the limits.</p>
-        </div>
-      </section>
+      <div>
+        <section class="panel" id="sheet-panel" aria-labelledby="sheet-h">
+          <h2 id="sheet-h">The line sheet</h2>
+          <p class="preview-note">A preview drawn in your browser as you type. It shows each number against its line and the room to spare. Only the server's check gives the answer and saves a run.</p>
+          <div class="sheet" id="sheet"></div>
+          <h3 class="kicker" id="tally-h">The rules behind this choice</h3>
+          <ul class="tally" id="tally" aria-labelledby="tally-h"></ul>
+          <ul class="legend" aria-label="Key to the rule cells">
+            <li><span class="cell" aria-hidden="true"></span>meets its line</li>
+            <li><span class="cell" data-s="miss" aria-hidden="true"></span>misses its line</li>
+            <li><span class="cell" data-s="fixed" aria-hidden="true"></span>set to pass, not tested</li>
+            <li><span class="cell" data-s="gap" aria-hidden="true"></span>not typed yet, a gap</li>
+          </ul>
+          <p class="fs-note" id="tally-t"></p>
+        </section>
+
+        <section class="panel" id="results" aria-labelledby="res-h">
+          <h2 id="res-h">The server's answer</h2>
+          <p class="stale" id="stale" hidden>Numbers changed since this check. Run it again to get a new answer.</p>
+          <div id="res-body" aria-live="polite">
+            <p class="status">Not run yet. Press <strong>Run the check</strong> to get an answer. The example numbers are all inside the lines.</p>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <p class="muted" id="contact" style="font-size:15px;"><strong>Pilot contact:</strong> the person on the studio team who sent you this link. A support inbox is not built yet.</p>
+    <p class="muted" id="contact"><strong>Contact:</strong> no contact route yet. A support inbox is not built.</p>
 
-    <section aria-labelledby="plans-h">
+    <section class="panel" aria-labelledby="plans-h">
       <h2 id="plans-h">Possible future pricing (not for sale)</h2>
       <p class="muted">These are example prices, not live. You cannot buy anything here. Checkout is not built yet.</p>
       <div class="plans">
-        <div class="card">
-          <h3>Team (planned)</h3>
+        <div class="plan">
+          <h3>Team (example)</h3>
           <p class="price">$699 a month <span class="hint">example price, not live</span></p>
           <p>Up to 10 people. All three checks.</p>
         </div>
-        <div class="card">
-          <h3>Large lab (planned)</h3>
+        <div class="plan">
+          <h3>Large lab (example)</h3>
           <p class="price">$2,499 a month <span class="hint">example price, not live</span></p>
-          <p>Up to 40 people. Batch checks and data exports, planned.</p>
+          <p>Up to 40 people. Batch checks and data exports: not built, not decided.</p>
         </div>
       </div>
     </section>
 
     <div class="boundary">
-      <strong>What this is not.</strong> The limits are the team's own rules of thumb, typed into code. They are not taken from a standard. They are not cleared or approved by any regulator. Real use still needs bench tests, lab assays and ethics board review. Whether these limits suit your design is not known yet. This page does not claim any approval, any real users, or any measured results. The team follows a rule: claim nothing it cannot show. Its written name for this rule is the Truth-in-Evidence Charter.
+      <strong>What this is not.</strong> These are lines we set ourselves; no one has reviewed them. They are typed into code. They are not taken from a standard. They are not cleared or approved by any regulator. Real use still needs bench tests, lab assays and ethics board review. Whether these lines suit your design is not known yet. This page does not claim any approval, any real users, or any measured results. The team follows a rule: claim nothing it cannot show. Its written name for this rule is the Truth-in-Evidence Charter.
     </div>
   </main>
 
   <script>
     var tok = "";
     var FIELDS = [
-      { id:"acc",  part:"semg_wrist",        key:"gesture_accuracy_pct",     min:0, max:100,  def:96.4, name:"Gesture accuracy", unit:"%",  limit:94,  dir:"min", fmt:function(v){ return v + "%"; } },
-      { id:"lat",  part:"semg_wrist",        key:"gesture_to_os_latency_ms", min:0, max:1000, def:18,   name:"Delay from wrist gesture to the device responding", short:"Delay", unit:"ms", limit:30, dir:"max", fmt:function(v){ return v + " ms"; } },
-      { id:"loss", part:"optrode_photonics", key:"waveguide_loss_db_per_cm", min:0, max:50,   def:1.8,  name:"Light loss", unit:"dB per cm", limit:3.5, dir:"max", fmt:function(v){ return v + " dB per cm"; } },
-      { id:"heat", part:"optrode_photonics", key:"peak_tissue_delta_t_c",    min:0, max:10,   def:0.82, name:"Tissue warming", unit:"°C", limit:1.5, dir:"max", fmt:function(v){ return v + " °C"; } },
-      { id:"po2",  part:"organoid_wetware",  key:"perfusion_po2_mmhg",       min:0, max:200,  def:54,   name:"Oxygen in the feed", short:"Oxygen", unit:"mmHg", limit:40, dir:"min", fmt:function(v){ return v + " mmHg"; } },
-      { id:"days", part:"organoid_wetware",  key:"viable_firing_days",       min:0, max:3650, def:60,   name:"Days of healthy firing", short:"Healthy firing", unit:"days", limit:30, dir:"min", whole:true, fmt:function(v){ return v + " days"; } }
+      { id:"acc", lo:80, hi:100,  part:"semg_wrist",        key:"gesture_accuracy_pct",     min:0, max:100,  def:96.4, name:"Gesture accuracy", unit:"%",  limit:94,  dir:"min", fmt:function(v){ return v + "%"; } },
+      { id:"lat", lo:0, hi:60,  part:"semg_wrist",        key:"gesture_to_os_latency_ms", min:0, max:1000, def:18,   name:"Delay from wrist gesture to the device responding", short:"Delay", unit:"ms", limit:30, dir:"max", fmt:function(v){ return v + " ms"; } },
+      { id:"loss", lo:0, hi:7, part:"optrode_photonics", key:"waveguide_loss_db_per_cm", min:0, max:50,   def:1.8,  name:"Light loss", unit:"dB per cm", limit:3.5, dir:"max", fmt:function(v){ return v + " dB per cm"; } },
+      { id:"heat", lo:0, hi:3, part:"optrode_photonics", key:"peak_tissue_delta_t_c",    min:0, max:10,   def:0.82, name:"Tissue warming", unit:"°C", limit:1.5, dir:"max", fmt:function(v){ return v + " °C"; } },
+      { id:"po2", lo:0, hi:100,  part:"organoid_wetware",  key:"perfusion_po2_mmhg",       min:0, max:200,  def:54,   name:"Oxygen in the feed", short:"Oxygen", unit:"mmHg", limit:40, dir:"min", fmt:function(v){ return v + " mmHg"; } },
+      { id:"days", lo:0, hi:120, part:"organoid_wetware",  key:"viable_firing_days",       min:0, max:3650, def:60,   name:"Days of healthy firing", short:"Healthy firing", unit:"days", limit:30, dir:"min", whole:true, fmt:function(v){ return v + " days"; } }
     ];
     // Checks the server runs with fixed example values that always pass. Editing them is not built yet.
     var FIXED = {
       semg_wrist: [
-        ["Sweat effect on accuracy", "2.1% drop (limit 4% or less)"],
-        ["Battery life", "20 hours (limit 16 hours or more)"],
+        ["Sweat effect on accuracy", "2.1% drop (line 4% or less)"],
+        ["Battery life", "20 hours (line 16 hours or more)"],
         ["Skin safety of the dry electrodes", "assumed safe"]
       ],
       optrode_photonics: [
-        ["Light source efficiency", "18.5% (limit 12% or more)"],
-        ["Light leak between probe shanks", "-26.5 dB (limit -20 dB or less)"]
+        ["Light source efficiency", "18.5% (line 12% or more)"],
+        ["Light leak between probe shanks", "-26.5 dB (line -20 dB or less)"]
       ],
       organoid_wetware: [
-        ["Dead tissue in the organoid centre", "4.2% (limit 10% or less)"],
-        ["Feedback loop delay", "22 ms (limit 50 ms or less)"],
+        ["Dead tissue in the organoid centre", "4.2% (line 10% or less)"],
+        ["Feedback loop delay", "22 ms (line 50 ms or less)"],
         ["Ethics consent", "assumed given: ethics board review and donor consent"]
       ]
     };
@@ -283,7 +497,7 @@
     }
 
     function showError() {
-      setBody('<p class="status is-error"><strong>The check did not finish.</strong> Your numbers are kept. Press Try again. If it fails twice, tell the person who sent you this link.</p><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div>');
+      setBody('<p class="status is-error"><strong>The check did not finish.</strong> Your numbers are kept. Press Try again. If it fails twice, wait a minute and try once more.</p><div class="acts"><button type="button" class="btn" id="retry">Try again</button></div>');
       $("retry").addEventListener("click", run);
       $("retry").focus();
     }
@@ -314,7 +528,7 @@
       return bad.length ? { bad:bad } : { body:body };
     }
 
-    // Each browser gets its own demo space, so pilot users do not share one store.
+    // Each browser gets its own demo space, so demo users do not share one store.
     function demoTenant() {
       var id = "";
       try { id = localStorage.getItem("nw_demo_tenant") || ""; } catch (e) {}
@@ -335,9 +549,9 @@
     function passLine(f, v) {
       var lbl = f.short || f.name;
       var spare = round(f.dir === "max" ? f.limit - v : v - f.limit);
-      var lim = "Limit " + f.fmt(f.limit) + (f.dir === "max" ? " or less." : " or more.");
+      var lim = "Line " + f.fmt(f.limit) + (f.dir === "max" ? " or less." : " or more.");
       var amt = f.unit === "%" ? spare + " points" : f.fmt(spare);
-      var room = f.dir === "max" ? " You have " + amt + " to spare." : " You are " + amt + " above it.";
+      var room = f.dir === "max" ? " You have " + amt + " to spare." : " You have " + amt + " to spare.";
       return lbl + " " + f.fmt(v) + ". " + lim + room;
     }
 
@@ -345,7 +559,7 @@
       var d = data[p.key] || {};
       var vs = d.violations || [];
       var pass = !!d.passed;
-      var h = '<div class="part' + (pass ? "" : " hold") + '"><h4 style="font-size:18px;margin:0 0 6px;">' + p.title + ' · <span class="tag">' + (pass ? "&#10003; Meets limits" : "Needs work") + '</span></h4>';
+      var h = '<div class="part"><h4>' + p.title + ' <span class="pill' + (pass ? "" : " pill--past") + '">' + (pass ? "&#10003; Meets the lines" : "Misses a line") + '</span></h4>';
       var pf = FIELDS.filter(function (f) { return f.part === p.key; });
       if (pass) {
         pf.forEach(function (f) { h += '<p>' + esc(passLine(f, sent[f.key])) + '</p>'; });
@@ -358,7 +572,7 @@
           h += '<li><strong>' + esc(pl.text) + '</strong> ';
           if (pl.field) {
             var f = fieldById(pl.field);
-            h += 'You entered ' + esc(f.fmt(sent[f.key])) + '. Limit ' + esc(f.fmt(f.limit)) + (f.dir === "max" ? " or less." : " or more.") + ' Next step: ' + esc(pl.next) + '<br><a class="jump" href="#' + f.id + '" data-focus="' + f.id + '">Change this number</a>';
+            h += 'You entered ' + esc(f.fmt(sent[f.key])) + '. Line ' + esc(f.fmt(f.limit)) + (f.dir === "max" ? " or less." : " or more.") + ' Next step: ' + esc(pl.next) + '<br><a class="jump" href="#' + f.id + '" data-focus="' + f.id + '">Change this number</a>';
           } else {
             h += 'Next step: ' + esc(pl.next) + ' <em>This uses a fixed example value. Editing it is not built yet.</em>';
           }
@@ -368,7 +582,7 @@
         // Show passing numbers in a failing part too, so users see the whole picture.
         pf.forEach(function (f) {
           var ok = f.dir === "max" ? sent[f.key] <= f.limit : sent[f.key] >= f.limit;
-          if (ok) h += '<p style="margin-top:6px;">' + esc(passLine(f, sent[f.key])) + '</p>';
+          if (ok) h += '<p>' + esc(passLine(f, sent[f.key])) + '</p>';
         });
       }
       return h + '</div>';
@@ -385,22 +599,22 @@
       if (parts.indexOf("semg_wrist") >= 0) incl.push("skin safety");
       var fixedSentence = fixed.length + " other checks used fixed example values that assume you pass" + (incl.length ? ", including " + incl.join(" and ") : "") + ". These are not checked here. Confirm them in your own bench tests and ethics review.";
       var h = '<div class="verdict' + (ready ? "" : " hold") + '"><h3 id="verdict-h" tabindex="-1">';
-      if (ready) h += "&#10003; Meets limits: your " + nNums + " numbers are inside the limits";
-      else h += "Needs work: " + fails + " of " + shown.length + (shown.length === 1 ? " part misses" : " parts miss") + " a limit";
+      if (ready) h += "&#10003; Meets the lines: your " + nNums + " numbers are inside the lines";
+      else h += "Misses a line: " + fails + " of " + shown.length + (shown.length === 1 ? " part misses" : " parts miss") + " a line";
       h += '</h3>';
-      if (ready) h += '<p><strong>This does not mean the design is safe.</strong> The ' + nNums + ' numbers you entered are inside the limits. ' + esc(fixedSentence) + '</p>';
+      if (ready) h += '<p><strong>This does not mean the design is safe.</strong> The ' + nNums + ' numbers you entered are inside the lines. ' + esc(fixedSentence) + '</p>';
       else h += '<p>Fix the items marked below, change the numbers, and run the check again. ' + esc(fixedSentence) + '</p>';
-      h += '<p style="margin-top:8px;"><strong>Fixed example values (not checked against your design):</strong></p><ul class="assumed">';
+      h += '<p><strong>Fixed example values (not checked against your design):</strong></p><ul class="assumed">';
       fixed.forEach(function (x) { h += '<li>' + esc(x[0]) + ': ' + esc(x[1]) + '</li>'; });
       h += '</ul>';
-      if (ready) h += '<p style="margin-top:8px;">Next, confirm your numbers with real bench tests and ethics review.</p>';
+      if (ready) h += '<p>Next, confirm your numbers with real bench tests and ethics review.</p>';
       h += '</div>';
       shown.forEach(function (p) { h += partHtml(p, data, sent); });
       h += '<div class="receipt"><dl><dt>Run number</dt><dd>' + esc(data.project_id || "not given") + '</dd>';
-      h += '<dt>Receipt code</dt><dd><code id="receipt">' + esc(data.receipt_sha256 || "not given") + '</code>';
-      h += '<button type="button" class="btn btn-small" id="copy">Copy receipt code</button> <span id="copy-msg" role="status"></span></dd></dl>';
-      h += '<p class="muted">The receipt code is a fingerprint of this result. If the result changes later, the code will not match. If you report a problem or ask about this run, send both the run number and the receipt code to the person who sent you this link. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. The team running the pilot can also see them.</p></div>';
-      h += '<details><summary>Technical data for engineers (raw output, not checked by a person)</summary><p>The receipt code is a SHA-256 hash (a fixed-length fingerprint) of the result below.</p><p>Words like \'clinical\' or \'standard\' in the codes below are leftover labels. These limits are the team\'s own rules of thumb. No standards or clinical testing was done.</p>' + (shown.length < PARTS.length ? '<p>This data also includes the designs you did not pick, checked with example values. Ignore those.</p>' : '') + '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+      h += '<dt>Receipt code</dt><dd><code class="code" id="receipt">' + esc(data.receipt_sha256 || "not given") + '</code>';
+      h += '<button type="button" class="btn btn--ghost btn--small" id="copy">Copy receipt code</button> <span id="copy-msg" role="status"></span></dd></dl>';
+      h += '<p>The receipt code is a fingerprint of this result. If the result changes later, the code will not match. Keep both the run number and the receipt code if you want to ask about this run later. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. Our builders can see them too.</p></div>';
+      h += '<details class="fold"><summary>Technical data for engineers (raw output, not checked by a person)</summary><p>The receipt code is a SHA-256 hash (a fixed-length fingerprint) of the result below.</p><p>Words like \'clinical\' or \'standard\' in the codes below are leftover labels. These are lines we set ourselves; no one has reviewed them. No standards or clinical testing was done.</p>' + (shown.length < PARTS.length ? '<p>This data also includes the designs you did not pick, checked with example values. Ignore those.</p>' : '') + '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
       setBody(h);
       $("copy").addEventListener("click", function () {
         var txt = $("receipt").textContent;
@@ -409,6 +623,7 @@
         else $("copy-msg").textContent = "Copy is not available here. Select the code and copy it by hand.";
       });
       $("verdict-h").focus();
+      afterRun(ready, fails, shown.length, sent);
     }
 
     async function post(body) {
@@ -473,6 +688,104 @@
       $("plat-err").textContent = ""; $("plat").setAttribute("aria-invalid", "false");
       setBody('<p class="status">Example numbers are back. Press <strong>Run the check</strong> to see the result.</p>');
     });
+
+    // ---- The line sheet: a live preview of each number against its line. The answer still comes only from the server. ----
+    var lastSent = null;
+    function partOf(k) { return PARTS.filter(function (p) { return p.key === k; })[0]; }
+    function readNum(f) {
+      var raw = $(f.id).value.trim(), v = Number(raw);
+      if (raw === "" || isNaN(v) || v < f.min || v > f.max) return null;
+      return v;
+    }
+    function meets(f, v) { return f.dir === "max" ? v <= f.limit : v >= f.limit; }
+    function unitAmt(f, n) { return f.unit === "%" ? n + " points" : f.fmt(n); }
+    function lineSvg(f, v) {
+      var x0 = 22, x1 = 318, W = x1 - x0;
+      function X(n) { var t = (Math.min(Math.max(n, f.lo), f.hi) - f.lo) / (f.hi - f.lo); return x0 + t * W; }
+      var lx = X(f.limit);
+      var past = f.dir === "max" ? '<rect class="lk-past" x="' + lx + '" y="42" width="' + (x1 - lx) + '" height="14"/>' : '<rect class="lk-past" x="' + x0 + '" y="42" width="' + (lx - x0) + '" height="14"/>';
+      var ticks = "";
+      for (var i = 0; i <= 4; i++) {
+        var n = f.lo + (f.hi - f.lo) * i / 4, tx = x0 + W * i / 4;
+        ticks += '<line class="lk-tick" x1="' + tx + '" y1="56" x2="' + tx + '" y2="62"/><text class="lk-num" x="' + tx + '" y="78" text-anchor="middle">' + round(n) + '</text>';
+      }
+      var anchor = lx > 250 ? "end" : (lx < 90 ? "start" : "middle");
+      var ptr = v === null ? '<text class="lk-num" x="' + x0 + '" y="32">not typed: no mark drawn</text>'
+        : '<path class="lk-ptr" transform="translate(' + X(v).toFixed(1) + ' 0)" d="M-7 28 L7 28 L0 40 Z"/>';
+      return '<svg viewBox="0 0 340 84" role="img" aria-label="' + esc((f.short || f.name) + " on a scale from " + f.lo + " to " + f.hi + ". The line is at " + f.fmt(f.limit) + ".") + '">' + past +
+        '<line class="lk-base" x1="' + x0 + '" y1="56" x2="' + x1 + '" y2="56"/>' + ticks +
+        '<line class="lk-lim" x1="' + lx + '" y1="20" x2="' + lx + '" y2="60"/><text class="lk-limt" x="' + lx + '" y="15" text-anchor="' + anchor + '" dy="0">line ' + esc(f.fmt(f.limit)) + '</text>' + ptr + '</svg>';
+    }
+    function lineText(f, v) {
+      var lbl = f.short || f.name;
+      if (v === null) return lbl + ": not typed yet, so there is no mark. A gap, not a zero.";
+      var gap = round(Math.abs(v - f.limit));
+      var side = f.dir === "max" ? " or less" : " or more";
+      if (meets(f, v)) return "<strong>" + esc(lbl + " " + f.fmt(v)) + "</strong> meets the line of " + esc(f.fmt(f.limit) + side) + ", with " + esc(unitAmt(f, gap)) + " to spare.";
+      return "<strong>" + esc(lbl + " " + f.fmt(v)) + "</strong> is past the line of " + esc(f.fmt(f.limit) + side) + " by " + esc(unitAmt(f, gap)) + ".";
+    }
+    function drawSheet() {
+      var c = chosen(), h = "", typed = 0, met = 0, need = 0, tally = "";
+      PARTS.forEach(function (p, i) {
+        if (c.indexOf(p.key) < 0) return;
+        var pf = FIELDS.filter(function (f) { return f.part === p.key; });
+        var vals = pf.map(readNum), miss = 0, gap = 0, body = "", cells = "";
+        pf.forEach(function (f, j) {
+          var v = vals[j]; need++;
+          if (v === null) { gap++; cells += '<span class="cell" data-s="gap" title="not typed: a gap, not a pass"></span>'; }
+          else { typed++; if (meets(f, v)) { met++; cells += '<span class="cell" title="meets its line"></span>'; } else { miss++; cells += '<span class="cell" data-s="miss" title="misses its line"></span>'; } }
+          body += '<div class="line">' + lineSvg(f, v) + '<p class="line__t">' + lineText(f, v) + '</p></div>';
+        });
+        FIXED[p.key].forEach(function (x) { cells += '<span class="cell" data-s="fixed" title="' + esc(x[0]) + ': set to pass"></span>'; });
+        var pill = gap ? '<span class="pill pill--notrun">Not typed yet</span>' : (miss ? '<span class="pill pill--past">Misses a line, preview</span>' : '<span class="pill">Meets both lines, preview</span>');
+        h += '<div class="sheet__part"><div class="sheet__head"><b><span class="sheet__k">' + "ABC".charAt(i) + '</span>' + esc(p.title) + '</b>' + pill + '</div>' + body + '</div>';
+        tally += '<li class="tally__g" aria-label="' + esc(p.title + ": " + pf.length + " rules use your numbers, " + FIXED[p.key].length + " are set to pass") + '"><span>' + "ABC".charAt(i) + '</span>' + cells + '</li>';
+      });
+      $("sheet").innerHTML = h;
+      $("tally").innerHTML = tally;
+      var nf = fixedList(c).length;
+      $("tally-t").textContent = "Of the " + (need + nf) + " rules for this choice, " + need + " follow your numbers. The other " + nf + " use fixed example values set to pass.";
+      $("c-typed").textContent = typed;
+      $("c-typed-t").textContent = "of " + need + " for this choice";
+      $("c-met").textContent = met;
+      $("c-met-t").textContent = "of " + typed + " typed, worked out in your browser";
+      $("c-fixed").textContent = nf;
+      markStale();
+    }
+    function setStep(n) {
+      [1, 2, 3].forEach(function (i) {
+        var li = $("st-" + i);
+        if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        if (i < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+      });
+    }
+    function currentBody() { var b = {}; activeFields().forEach(function (f) { b[f.key] = $(f.id).value.trim(); }); b.platform_name = $("plat").value.trim(); b.parts = chosen().join(","); return JSON.stringify(b); }
+    function markStale() { $("stale").hidden = !(lastSent && lastSent !== currentBody()); }
+    function verdictBox(txt, sub, gap) {
+      $("c-verdict").textContent = txt;
+      $("c-verdict-t").textContent = sub;
+      var box = $("c-verdict-box");
+      if (gap) box.setAttribute("data-state", "notrun"); else box.removeAttribute("data-state");
+    }
+    function afterRun(ready, fails, n) {
+      lastSent = currentBody();
+      markStale();
+      verdictBox(ready ? "meets" : "misses", ready ? "all " + n + (n === 1 ? " design meets" : " designs meet") + " the lines" : fails + " of " + n + " designs miss a line", false);
+      setStep(3);
+    }
+    FIELDS.forEach(function (f) {
+      var num = $(f.id), rng = $(f.id + "-r");
+      num.addEventListener("input", function () { var v = Number(num.value); if (num.value.trim() !== "" && !isNaN(v)) rng.value = Math.min(Math.max(v, f.lo), f.hi); drawSheet(); });
+      rng.addEventListener("input", function () { num.value = rng.value; num.setAttribute("aria-invalid", "false"); $(f.id + "-err").textContent = ""; drawSheet(); });
+      [num, rng].forEach(function (el) { el.addEventListener("focus", function () { if (!lastSent) setStep(2); }); });
+    });
+    $("plat").addEventListener("input", markStale);
+    document.querySelectorAll('input[name="design"]').forEach(function (r) { r.addEventListener("change", drawSheet); });
+    $("reset").addEventListener("click", function () {
+      FIELDS.forEach(function (f) { $(f.id + "-r").value = f.def; });
+      lastSent = null; verdictBox("not run", "press Run the check", true); setStep(1); drawSheet();
+    });
+    drawSheet();
     updateChoice();
   </script>
 </body>

@@ -1,128 +1,273 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSterile Bench (prototype) · Quick sterilization and battery estimate for implants</title>
+  <title>NeuroSterile Bench (prototype) · Shelf months and battery years for an implant</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
-      --control-border:#8f7d69; --ink:#2b2622; --muted:#5a5047;
-      --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2; --peach:#e3b98f;
-      --hold:#8b2e1f; --hold-wash:#f4e1d8; --focus:#2b2622;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+    --paper:#f4ede1;
+    --card:#fbf8f2;
+    --sand:#ece3d3;
+    --espresso:#2a1f19;
+    --ink:#211a16;
+    --mute:#54493f;
+    --quiet:#6b5f54;
+    --line:#dccfba;
+    --line-strong:#b9a98f;
+    --rust:#9b4019;
+    --rust-wash:#f6e9dc;
+    --on-dark:#f4ede1;
+    --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+    --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+    --hatch-line:#7d7268;
+    --hatch-ground:#efe7da;
+    --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+    --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+    --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+    --bar:#2a1f19;
+    --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+    --side:#ece3d3;
+    --wax:#2a1f19;
+    --hatch-w:1.25px;
+    color-scheme:light;
+    --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+    --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+    --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --t-label:.875rem;
+    --t-body:1rem;
+    --t-read:1.125rem;
+    --t-lede:1.3125rem;
+    --t-h3:1.375rem;
+    --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+    --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+    --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);
+    --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+    --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+    --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+    --track-kicker:.16em;
+    --measure:62ch;
+    --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+    --gutter:16px;
+    --page-w:1040px;
+    --hit:44px;
+    --r:6px;
+    --bar-h:56px;
+    --side-w:400px;
+    --ring:2px solid var(--ink);--ring-off:3px;
+    --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --ease-in:cubic-bezier(.7,0,.84,0);
+    --ease-pen:cubic-bezier(.45,0,.55,1);
+    --stagger:40ms;
     }
-    [data-theme="research-dark"] {
-      --page:#3b2f28; --paper:#46382f; --sand:#30261f; --line:#5a4a3e;
-      --control-border:#b3a291; --ink:#f3ece1; --muted:#dccfbe;
-      --rust:#e3b98f; --espresso:#30261f; --on-espresso:#f3ede2; --peach:#e3b98f;
-      --hold:#f2a48f; --hold-wash:#4a2a22; --focus:#f3ece1;
-      color-scheme: dark;
-    }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:Georgia, "Times New Roman", serif; font-size:16px; line-height:1.55; overflow-x:clip; }
-    a { color:var(--ink); }
-    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; }
-    .skip:focus { left:12px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; }
-    .bar { position:sticky; top:0; z-index:40; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 16px; flex-wrap:wrap; }
-    .brand { font-family:Georgia, "Times New Roman", serif; font-size:17px; font-weight:600; }
-    .brand em { font-style:italic; font-weight:400; color:var(--peach); }
-    .tools { display:flex; gap:6px; }
-    .chip { min-height:44px; padding:6px 12px; background:transparent; color:var(--peach); border:1px solid #7a6655; border-radius:4px; font-family:system-ui, sans-serif; font-size:14px; font-weight:600; cursor:pointer; }
-    .bar :focus-visible { outline-color:var(--peach); }
-    main { max-width:1100px; margin:0 auto; padding:24px 18px 56px; }
-        .tag { display:inline-block; font-family:system-ui, sans-serif; font-size:14px; font-weight:700; border:1.5px dashed var(--control-border); background:var(--sand); color:var(--ink); padding:2px 10px; border-radius:4px; }
-    h1 { font-family:Georgia, "Times New Roman", serif; font-size:34px; line-height:1.2; margin:10px 0 8px; }
-    h2 { font-family:Georgia, "Times New Roman", serif; font-size:24px; margin:0 0 6px; }
-    h3 { font-family:Georgia, "Times New Roman", serif; font-size:19px; margin:0 0 6px; }
-    .lede { font-size:18px; max-width:760px; margin:0 0 6px; }
-    .muted { color:var(--muted); }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:18px; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:18px; align-items:start; }
-    @media (max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } h1 { font-size:27px; } }
-    ol.steps { margin:0 0 14px; padding-left:22px; }
-    ol.steps li { margin-bottom:4px; }
-    fieldset { border:1px solid var(--line); border-radius:6px; padding:10px 12px 4px; margin:0 0 14px; }
-    legend { font-family:system-ui, sans-serif; font-weight:700; font-size:15px; padding:0 4px; }
-    .field { margin-bottom:12px; }
-    label { display:block; font-family:system-ui, sans-serif; font-size:15px; font-weight:600; }
-    .hint { display:block; font-family:system-ui, sans-serif; font-size:14px; color:var(--muted); margin-top:2px; }
-    input, select { width:100%; min-height:44px; padding:8px 10px; border-radius:4px; border:1.5px solid var(--control-border); background:var(--page); color:var(--ink); font-size:16px; margin-top:4px; font-family:system-ui, sans-serif; }
-    input[aria-invalid="true"] { border:2px solid var(--hold); }
-    .err { display:block; font-family:system-ui, sans-serif; font-size:14px; font-weight:600; color:var(--hold); margin-top:4px; }
-    .err:empty { display:none; }
-    .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:420px) { .two { grid-template-columns:1fr; } }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-family:system-ui, sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
-    [data-theme="research-dark"] .btn-primary { color:#2b2622; }
-    .btn[disabled] { opacity:.6; cursor:wait; }
-    .actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .status { font-family:system-ui, sans-serif; font-size:15px; padding:12px 14px; border-radius:6px; border:1.5px dashed var(--control-border); background:var(--sand); }
-    .status.is-error { border:3px double var(--hold); background:var(--hold-wash); }
-    .verdict { border:1.5px solid var(--ink); border-radius:6px; padding:12px 14px; margin-bottom:12px; }
-    .verdict.is-hold { border:3px double var(--hold); background:var(--hold-wash); }
-    .verdict strong { font-family:system-ui, sans-serif; font-size:17px; }
-    .checks { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:12px; }
-    @media (max-width:560px) { .checks { grid-template-columns:minmax(0,1fr); } }
-    .check { border:1px solid var(--line); border-radius:6px; padding:12px; background:var(--page); }
-    .check.is-hold { border:2px solid var(--hold); }
-    .badge { display:inline-block; font-family:system-ui, sans-serif; font-size:14px; font-weight:700; padding:2px 8px; border-radius:4px; border:1.5px solid var(--ink); }
-    .badge.hold { border:2px solid var(--hold); color:var(--hold); }
-    dl.facts { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:8px 0 0; font-family:system-ui, sans-serif; font-size:14px; }
-    dl.facts dt { color:var(--muted); }
-    dl.facts dd { margin:0 0 8px; font-weight:600; }
-    ul.reasons { margin:8px 0 0; padding-left:20px; font-size:15px; }
-    .chart { width:100%; max-width:520px; height:auto; display:block; }
-    details { font-family:system-ui, sans-serif; font-size:14px; margin-top:10px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
-    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
-    .mono { font-family:ui-monospace, monospace; font-size:14px; word-break:break-all; }
-    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-    .price { font-family:system-ui, sans-serif; font-size:22px; font-weight:700; margin:4px 0; }
-    .notice { padding:14px 16px; border-radius:6px; background:var(--sand); border:1.5px dashed var(--control-border); font-size:15px; }
-    .fixed { display:block; font-weight:400; font-size:14px; color:var(--muted); }
-    .next { margin:4px 0 0; font-size:15px; }
-    .printline { font-family:system-ui, sans-serif; font-size:14px; border-top:1px solid var(--line); padding-top:8px; margin-top:12px; }
-    .chartnote { font-size:15px; margin:6px 0 0; }
-    @media print { .bar, .no-print, .skip, main > section, main > .notice, .layout > section:not(#resBox) { display:none !important; } .layout { display:block !important; } #resBox { border:0 !important; box-shadow:none !important; } html, body { background:#fff !important; color:#000 !important; } }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+    --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+    --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+    --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+    --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+    --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+    --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+    --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+    color-scheme:dark}}
+    :root[data-theme=dark]{
+    --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+    --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+    --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+    --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+    --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+    --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+    --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+    color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h1 em{font-style:italic}
+    h2{font-size:var(--t-panel);line-height:1.15}
+    h3{font-size:var(--t-read);line-height:1.3;margin-bottom:var(--s1)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-decoration-color:var(--hair-2);text-underline-offset:4px}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+    .mute{color:var(--mute)}
+    .mono{font-family:var(--font-mono);font-size:var(--t-label);word-break:break-all}
+    .hatch,.counts [data-state=notrun],.box.gap,.gapnote,.tl-gap{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--hatch-line) 45%,transparent) 0 var(--hatch-w),transparent var(--hatch-w) 6px),var(--hatch-ground)}
+
+    /* ---- app bar with the mark ---- */
+    .bar{background:var(--bar);color:var(--on-bar);min-height:var(--bar-h);display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s0) var(--s3);flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:var(--s15);min-height:var(--hit);flex-wrap:wrap;row-gap:0}
+    .hk-mark{display:block;color:var(--on-bar);overflow:visible;flex:none}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar .tag{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute);border:1px dashed var(--bar-line);border-radius:999px;padding:6px var(--s15);white-space:nowrap}
+    .tools{display:flex;gap:var(--s1);flex-wrap:wrap}
+    .bar .btn{background:transparent;color:var(--on-bar);border-color:var(--bar-line)}
+    .bar :focus-visible{outline-color:var(--on-bar)}
+    @media (max-width:520px){.hk-mark{width:182px;height:32px} .bar{padding:var(--s1) var(--gutter)} .bar .tag{display:none}}
+
+    /* ---- "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;gap:var(--s2);min-height:52px;padding:0 var(--s3);border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where ol{display:flex;gap:var(--s1);list-style:none;margin:0;padding:var(--s1) 0;flex-wrap:wrap}
+    .where li{display:flex;align-items:center;gap:var(--s1);font:500 var(--t-label)/1.3 var(--font-ui);color:var(--mute);padding:var(--s0) var(--s15) var(--s0) 0;border-bottom:3px solid transparent;min-height:36px}
+    .where li b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--hair-2);border-radius:50%;font:600 var(--t-label)/1 var(--font-ui)}
+    .where li[aria-current=step]{color:var(--ink);border-bottom-color:var(--rust)}
+    .where li[data-done] b{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    @media (max-width:520px){.where__k{display:none} .where{padding:0 var(--gutter)}}
+
+    /* ---- board ---- */
+    main{max-width:1180px;margin:0 auto;padding:var(--s4) var(--s3) var(--s6)}
+    .kicker{font:500 var(--t-label)/1.2 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s15)}
+    .lede{font:400 var(--t-read)/1.55 var(--font-read);max-width:var(--measure)}
+    .layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:var(--s3);align-items:start;margin-top:var(--s3)}
+    @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)} main{padding:var(--s3) var(--gutter) var(--s6)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-bottom:var(--s3);min-width:0}
+    @media (max-width:520px){.panel{padding:var(--s2)}}
+    .gapnote{border:1.5px dashed var(--hatch-line);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s3);max-width:none}
+    .gapnote strong{font-family:var(--font-ui)}
+
+    /* ---- pills ---- */
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .box h3 .pill,.tl-wrap h3 .pill{white-space:normal}
+    .pill--out{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+
+    /* ---- counts row: a gap is drawn as a gap, never 0 ---- */
+    .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);margin:0 0 var(--s2);background:var(--card)}
+    .counts > div{padding:var(--s15) var(--s2);border-right:1px solid var(--line);min-width:0}
+    .counts > div:last-child{border-right:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:var(--s0) 0 0;font:400 var(--t-h3)/1.2 var(--font-display)}
+    .counts dd span{display:block;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts [data-state=notrun]{border-style:dashed}
+    .counts [data-state=notrun] dd{font-style:italic;color:var(--mute)}
+    @media (max-width:760px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))} .counts > div:nth-child(2){border-right:0} .counts > div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+    @media (max-width:420px){.counts{grid-template-columns:minmax(0,1fr)} .counts > div{border-right:0;border-bottom:1px solid var(--line)} .counts > div:last-child{border-bottom:0}}
+
+    /* ---- form rows ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s2)}
+    legend{font:600 var(--t-body)/1.35 var(--font-ui);padding:0;margin-bottom:var(--s1);display:flex;align-items:center;gap:var(--s1)}
+    .disc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 var(--t-label)/1 var(--font-ui);flex:none}
+    .field{margin-bottom:var(--s15);padding-bottom:var(--s15);border-bottom:1px dashed var(--line)}
+    label{display:block;font:600 var(--t-body)/1.4 var(--font-ui)}
+    .hint{display:block;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:2px 0 var(--s0);max-width:none}
+    input,select{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border-radius:var(--r);border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.4 var(--font-ui);margin-top:var(--s0)}
+    input[aria-invalid=true]{border:2.5px solid var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.5 var(--font-ui);color:var(--ink)}
+    .err:empty{display:none}
+    .err:not(:empty)::before{content:"! "}
+    .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s15)}
+    @media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+
+    /* ---- buttons: ink, never rust ---- */
+    .btns{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer;transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--ink);color:var(--paper)}
+    .btn[disabled]{opacity:.6;cursor:wait}
+
+    /* ---- result boxes ---- */
+    .status{font:400 var(--t-body)/1.5 var(--font-ui);padding:var(--s15) var(--s2);border:1.5px dashed var(--hatch-line);border-radius:var(--r);margin:0 0 var(--s15);max-width:none}
+    .status.is-error{border:4px double var(--ink)}
+    .verdict{border:1.5px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--card)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict > strong{font:400 var(--t-h3)/1.3 var(--font-display);display:block;margin-bottom:var(--s0)}
+    .stale{border:2.5px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);margin:0 0 var(--s15);font:700 var(--t-label)/1.5 var(--font-ui);max-width:none}
+    .checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s15);margin:var(--s15) 0}
+    @media (max-width:560px){.checks{grid-template-columns:minmax(0,1fr)}}
+    .box{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);background:var(--paper);min-width:0}
+    .box.hold{border:3px double var(--ink)}
+    .box h3{font:600 var(--t-body)/1.4 var(--font-ui);display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap}
+    dl.facts{margin:var(--s1) 0 0;font:400 var(--t-label)/1.5 var(--font-ui)}
+    dl.facts dt{color:var(--mute)}
+    dl.facts dd{margin:0 0 var(--s1);font-weight:600}
+    .fixed{display:block;font-weight:400;color:var(--mute)}
+    ul.reasons{margin:var(--s1) 0 0;padding-left:20px;font:400 var(--t-label)/1.5 var(--font-ui)}
+    .next{margin:var(--s0) 0 0}
+    .tl text{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .tl .ink{fill:var(--ink)}
+    .printline{font:400 var(--t-label)/1.5 var(--font-ui);border-top:1px solid var(--line);padding-top:var(--s1);margin-top:var(--s15);max-width:none}
+    details summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.5 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+
+    /* ---- signature: the two-clock timeline ---- */
+    .tl-wrap{border:1.5px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--card)}
+    .tl-wrap h3{font:600 var(--t-body)/1.4 var(--font-ui);display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap}
+    .tl{width:100%;height:auto;display:block;overflow:visible}
+    .tl .rule{stroke:var(--ink);stroke-width:1.5}
+    .tl .pouch{fill:var(--sand);stroke:var(--ink);stroke-width:1.5}
+    .tl .yb{fill:var(--sand);stroke:var(--ink);stroke-width:1.2}
+    .tl .yb.under{fill:var(--hatch-ground);stroke-dasharray:3 2}
+    .tl .lim{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+    .tl .cross{stroke:var(--ink);stroke-width:2.5}
+    .tl .mk{stroke:var(--ink);stroke-width:2.5}
+    .tl .mkhead{fill:var(--ink)}
+    .tl-say{font:600 var(--t-body)/1.5 var(--font-ui);margin:var(--s1) 0 var(--s0);max-width:none;min-height:3em}
+    .tl-range{width:100%;min-height:var(--hit);margin:0;padding:0;border:0;background:transparent;accent-color:var(--ink);cursor:pointer}
+    .tl-btns{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+    .tl-btns .btn{padding:var(--s1) var(--s15);font-size:var(--t-label)}
+    .tl-gap{border:1.5px dashed var(--hatch-line);border-radius:var(--r);padding:var(--s2);margin:0 0 var(--s15)}
+    .tl-gap p{margin:0;font:400 var(--t-body)/1.5 var(--font-ui);max-width:none}
+
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    footer{max-width:1180px;margin:0 auto;padding:0 var(--s3) var(--s5);font:400 var(--t-label)/1.6 var(--font-ui);color:var(--mute)}
+    @media (max-width:900px){footer{padding:0 var(--gutter) var(--s5)}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.bar,.where,.btns,.no-print,.tl-btns,.tl-range{display:none!important} body{background:none}}
   </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#check">Skip to the check</a>
 <header class="bar no-print">
-  <span class="brand">NeuroSterile <em>Bench</em></span>
+  <div class="brand"><svg class="hk-mark" width="228" height="40" viewBox="0 0 228 40" role="img" aria-label="NeuroSterile Bench mark: a sealed peel pouch with a zigzag seal, holding a small battery cell with its charge line part-way down"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 9.7 L7.2 5.3 L11.1 9.4 L15 5.2 L18.9 9.5 L22.9 5.1 L26.7 9.3" stroke-width="1.6"/><path d="M3.3 9.7 C3.1 17.2, 3.5 26.1, 3.2 35.1 C10.1 35.4, 18.2 34.9, 26.5 35.2 C26.8 26.2, 26.4 17.1, 26.7 9.3" stroke-width="1.8"/><path d="M4.8 12.6 C11.2 12.2, 18.9 12.9, 25.3 12.4" stroke-width="1"/><path d="M10.1 17.6 C13.4 17.3, 16.9 17.8, 20.1 17.5 C20.3 22.2, 20 27.1, 20.2 31.7 C17 32, 13.3 31.6, 10 31.8 C10.2 27, 9.9 22.1, 10.1 17.6 Z" stroke-width="1.4"/><path d="M13.3 17.4 L13.4 15.7 L16.7 15.6 L16.8 17.4" stroke-width="1.2"/><path d="M11.6 22.4 C14 22.1, 16.3 22.6, 18.7 22.3" stroke-width="1.2"/><path d="M12.4 25.6 L13.6 24.4 M12.4 28.6 L16.6 24.4 M14.2 29.8 L18.4 25.6" stroke-width=".9"/></g><text x="36" y="26">NeuroSterile</text><text class="hk-mark__tag" x="170" y="26">BENCH</text></svg><span class="tag">Prototype · not tested</span></div>
   <div class="tools">
-    <button type="button" class="chip" id="themeBtn" aria-pressed="false">Warm dark</button>
-    <button type="button" class="chip" id="printBtn">Print result</button>
+    <button type="button" class="btn" id="themeBtn" data-sd-theme-toggle>Dark mode</button>
+    <button type="button" class="btn" id="printBtn">Print result</button>
   </div>
 </header>
 
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <ol id="where">
+    <li data-step="1" aria-current="step"><b aria-hidden="true">1</b>Type the plan</li>
+    <li data-step="2"><b aria-hidden="true">2</b>Run the check</li>
+    <li data-step="3"><b aria-hidden="true">3</b>Read both clocks</li>
+  </ol>
+</nav>
+
 <main id="main">
-  <section aria-labelledby="title">
-    <span class="tag">Prototype · not a regulatory tool</span>
-    <h1 id="title">Get a quick on-screen estimate (a desk check) of an implant's packaging shelf life and long-term battery wear (1 to 15 years), before you book lab tests.</h1>
-    <p class="lede">For quality teams building brain and nerve implants. It flags short packaging shelf life and early battery wear. Sterilization results use fixed example values, not your device.</p>
-    <p class="muted">It is a simple computer model with fixed rules. It does not replace accredited lab testing, and no regulator has reviewed it.</p>
-  </section>
+  <p class="kicker">Shelf clock · body clock · one verdict</p>
+  <h1>Will the sealed pack outlast the shelf, <em>and the battery outlast its years in the body?</em></h1>
+  <p class="lede">For quality teams building brain and nerve implants. A quick on-screen estimate (a desk check) of packaging shelf life and battery wear over 1 to 15 years, before you book lab tests.</p>
+  <p class="gapnote"><strong>Prototype, not a regulatory tool.</strong> It is a simple computer model with fixed rules. Most sterilization values are fixed examples; only the method and shelf life are yours. It does not replace accredited lab testing, and no regulator has reviewed it.</p>
+
+  <dl class="counts" id="counts" aria-label="This check at a glance" aria-live="polite">
+    <div data-state="notrun" id="c-shelf"><dt>Shelf clock</dt><dd>not run<span>no check yet</span></dd></div>
+    <div data-state="notrun" id="c-body"><dt>Body clock</dt><dd>not run<span>no check yet</span></dd></div>
+    <div data-state="notrun" id="c-crossed"><dt>Limits crossed</dt><dd>not run<span>no check yet</span></dd></div>
+    <div id="c-fixed"><dt>Fixed example values</dt><dd>7<span>not yours; the verdict uses ours</span></dd></div>
+  </dl>
 
   <div class="layout">
-    <section class="card" aria-labelledby="formTitle">
-      <h2 id="formTitle">Run a desk check</h2>
-      <ol class="steps">
-        <li>Keep the filled example, or enter your own device.</li>
-        <li>Pick how the device is sterilized and set the shelf life.</li>
-        <li>Describe the battery, then press <strong>Run check</strong>.</li>
-      </ol>
+    <section class="panel" id="check" aria-labelledby="formTitle">
+      <h2 id="formTitle">Type the plan for both clocks</h2>
+      <p class="mute">An example is already filled in. Press <strong>Run check</strong> to see a result now.</p>
       <form id="form" novalidate>
         <div class="field">
           <label for="dev">Device name</label>
-          <input id="dev" name="dev" value="Example nerve stimulator (rechargeable)" maxlength="80" aria-describedby="devErr" />
+          <input id="dev" name="dev" type="text" value="Example nerve stimulator (rechargeable)" maxlength="80" aria-describedby="devErr" />
           <span class="err" id="devErr" aria-live="polite"></span>
         </div>
         <fieldset>
-          <legend>1. Sterilization and packaging</legend>
+          <legend><span class="disc" aria-hidden="true">1</span>Shelf clock: sterilization and packaging</legend>
           <div class="field">
             <label for="method">Sterilization method</label>
             <select id="method">
@@ -139,7 +284,7 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>2. Rechargeable battery</legend>
+          <legend><span class="disc" aria-hidden="true">2</span>Body clock: the rechargeable battery</legend>
           <div class="field">
             <label for="chem">Battery type</label>
             <select id="chem">
@@ -158,12 +303,12 @@
             <div class="field">
               <label for="rpw">Recharges per week</label>
               <input id="rpw" type="number" inputmode="decimal" min="0.5" max="14" step="0.5" value="5" aria-describedby="rpwHint rpwErr" />
-              <span class="hint" id="rpwHint">0.5 to 14. How many times a week the patient charges the implant, for example 5 = most weekdays.</span>
+              <span class="hint" id="rpwHint">0.5 to 14. How often the patient charges the implant. For example, 5 means most weekdays.</span>
               <span class="err" id="rpwErr" aria-live="polite"></span>
             </div>
           </div>
         </fieldset>
-        <div class="actions">
+        <div class="btns">
           <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
           <button type="button" class="btn" id="resetBtn">Reset example</button>
         </div>
@@ -171,34 +316,39 @@
       </form>
     </section>
 
-    <section class="card" aria-labelledby="resTitle" aria-live="polite" aria-busy="false" id="resBox">
-      <h2 id="resTitle">Result</h2>
-      <div id="result"><p class="status" role="status">Starting the demo session…</p></div>
+    <section class="panel" aria-labelledby="resTitle" aria-busy="false" id="resBox">
+      <h2 id="resTitle" tabindex="-1">Both clocks, read</h2>
+      <div id="result" aria-live="polite"><p class="status" role="status">Starting the demo session…</p></div>
+      <div id="tlBox">
+        <div class="tl-gap"><p><strong>The two-clock timeline: not run.</strong> Run a check to draw the shelf months and the battery's years here.</p></div>
+      </div>
+      <div id="detail"></div>
     </section>
   </div>
 
-  <section class="card" aria-labelledby="planTitle">
+  <section class="panel" aria-labelledby="planTitle">
     <h2 id="planTitle">Planned pricing</h2>
-    <p class="muted">Example prices, not live. Nobody can buy this yet. Online checkout is not built yet.</p>
+    <p class="mute">Example prices, not live. Nobody can buy this yet. Online checkout is not built yet.</p>
     <div class="plans">
-      <div class="check">
-        <h3>Quality checks before human trials (planned)</h3>
+      <div class="box">
+        <h3>Up to 10 people</h3>
         <p class="price">$899 a month <span class="hint">example price, not live</span></p>
-        <p>Up to 10 people. The sterilization, shelf-life and battery checks on this page.</p>
+        <p>Planned: the sterilization, shelf-life and battery checks on this page.</p>
       </div>
-      <div class="check">
-        <h3>Larger teams (planned)</h3>
+      <div class="box">
+        <h3>Up to 50 people</h3>
         <p class="price">$2,999 a month <span class="hint">example price, not live</span></p>
-        <p>Up to 50 people. Planned: many devices at once and exportable reports. Not built yet.</p>
+        <p>Planned: checking many devices at once and exportable reports. Not built yet.</p>
       </div>
     </div>
   </section>
 
-  <div class="notice"><strong>What this can and cannot tell you:</strong> This bench runs a fixed computer model of sterilization and battery wear. Real lab sterility tests and real battery aging tests are still required. The model's limits have not been checked against lab data yet. Our Truth-in-Evidence Charter is our own house rule for this page: we claim only what the evidence shows.</div>
+  <p class="gapnote"><strong>What this can and cannot tell you:</strong> This bench runs a fixed computer model of sterilization and battery wear. Real lab sterility tests and real battery aging tests are still required. The model's limits have not been checked against lab data yet. "Truth-in-Evidence Charter" is our name for one rule: mark what is built, what is planned and what is not known.</p>
 </main>
-
+<footer>NeuroSterile Bench is a software prototype by NeuroForge OS. Not tested with real users. Not cleared or approved by any regulator.</footer>
 <script>
   let tok = "";
+  let last = null;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const DEFAULTS = {dev:"Example nerve stimulator (rechargeable)", method:"EtO_ISO11135", sh:"24", chem:"medical_li_ion_lco", yrs:"10", rpw:"5"};
@@ -208,10 +358,10 @@
     ISO_10993_7_ETO_TOXIC: ["Too much ethylene oxide gas is left on the device.", "Air the device out longer or change the gas cycle. This value is fixed in the prototype."],
     ISO_10993_7_ECH_TOXIC: ["Too much ethylene chlorohydrin, a gas by-product, is left on the device.", "Air the device out longer. This value is fixed in the prototype."],
     RADIATION_ASIC_DAMAGE: ["The radiation dose may damage the chip or battery.", "Use a lower dose, or choose Ethylene oxide gas as the method."],
-    SHORT_SHELF_LIFE: ["Shelf life is under 12 months. Hospitals usually need at least a year of stock time.", "Set Packaging shelf life to 12 months or more if your packaging tests support it, then press Run check."],
+    SHORT_SHELF_LIFE: ["Shelf life is under 12 months. The 12-month limit is our assumption about hospital stock time.", "Set Packaging shelf life to 12 months or more if your packaging tests support it, then press Run check."],
     ASTM_F2096_BARRIER_BREACH: ["The sterile pouch failed its leak test.", "This value is fixed in the prototype, so you cannot change it here."],
     BATTERY_EOL_EARLY: ["The battery wears out too early. It drops below 78% of its starting capacity.", "Try fewer recharges per week, fewer years, or Solid-state lithium, then press Run check."],
-    CHARGE_THERMAL_BREACH: ["Charging warms nearby tissue by more than 2 °C, the safety limit.", "Charging speed is fixed in the prototype, so you cannot change it here."],
+    CHARGE_THERMAL_BREACH: ["Charging warms nearby tissue by more than 2 °C, the limit used here.", "Charging speed is fixed in the prototype, so you cannot change it here."],
     CANISTER_SWELLING_RISK: ["The battery may swell enough to stress its sealed metal case.", "Try fewer recharges per week, fewer years, or Solid-state lithium, then press Run check."]
   };
   function reasonItem(v) {
@@ -225,6 +375,20 @@
   function setStatus(html, isError) {
     $("result").innerHTML = '<div class="status' + (isError ? ' is-error' : '') + '" role="' + (isError ? 'alert' : 'status') + '">' + html + '</div>';
   }
+  function setStep(n) {
+    document.querySelectorAll("#where li").forEach((li) => {
+      const s = Number(li.getAttribute("data-step"));
+      if (s === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (s < n) li.setAttribute("data-done", ""); else li.removeAttribute("data-done");
+    });
+  }
+  function setCount(id, val, note) {
+    const el = $(id);
+    if (val === null) { el.setAttribute("data-state", "notrun"); el.querySelector("dd").innerHTML = 'not run<span>no check yet</span>'; return; }
+    el.removeAttribute("data-state");
+    el.querySelector("dd").innerHTML = esc(val) + '<span>' + esc(note) + '</span>';
+  }
+  function clearCounts() { setCount("c-shelf", null); setCount("c-body", null); setCount("c-crossed", null); }
 
   // Each browser gets its own demo tenant, so pilot testers do not share one account.
   function demoTenant() {
@@ -274,24 +438,85 @@
     return {device_name:dev, method:$("method").value, astm_f1980_shelf_life_months:sh, cell_chemistry:$("chem").value, target_years:yrs, recharges_per_week:rpw};
   }
 
-  function chartSvg(curve) {
-    if (!curve || !curve.length) return "";
-    const W = 340, H = 190, L = 44, R = 12, T = 12, B = 34;
-    const maxY = curve[curve.length - 1].year || 1;
-    const x = (yr) => L + (W - L - R) * (yr / maxY);
-    const lowest = Math.min.apply(null, curve.map((c) => Number(c.soh_pct)).filter((v) => isFinite(v)).concat([60]));
-    const step = 100 - Math.floor(lowest / 10) * 10 > 50 ? 20 : 10;
-    const minY = Math.max(0, Math.floor(lowest / step) * step);
-    const y = (p) => T + (H - T - B) * (100 - p) / (100 - minY);
-    const pts = curve.map((c) => x(c.year).toFixed(1) + "," + y(Math.max(minY, c.soh_pct)).toFixed(1)).join(" ");
-    let g = "";
-    const ticks = [];
-    for (let p = 100; p >= minY; p -= step) ticks.push(p);
-    ticks.forEach((p) => { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(p) + 5) + '" text-anchor="end" font-size="14" fill="var(--muted)">' + p + '%</text>'; });
-    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(78) + '" y2="' + y(78) + '" stroke="var(--muted)" stroke-dasharray="6 4" stroke-width="2"/><text x="' + (W - R) + '" y="' + (y(78) + 18) + '" text-anchor="end" font-size="14" fill="var(--ink)">78% limit</text>';
-    g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="14" fill="var(--muted)">Year 0</text><text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="14" fill="var(--muted)">Year ' + maxY + '</text>';
-    g += '<polyline points="' + pts + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>';
-    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + g + '</svg>';
+  // ---- signature: the two-clock timeline. Every number comes from the server's reply; nothing is recomputed here.
+  function buildStops(shelfMonths, curve) {
+    const stops = [];
+    const sm = Math.max(1, Math.round(Number(shelfMonths) || 1));
+    const stepM = Math.max(1, Math.round(sm / 8));
+    for (let m = 0; m < sm; m += stepM) stops.push({kind:"shelf", month:m});
+    stops.push({kind:"shelf", month:sm});
+    curve.forEach((c) => { if (c.year > 0) stops.push({kind:"body", year:c.year, soh:Number(c.soh_pct)}); });
+    return stops;
+  }
+  function timelineSay(st, d) {
+    const sm = Number(d.sterilization.astm_f1980_shelf_life_months);
+    if (st.kind === "shelf") {
+      const need = sm >= 12 ? "the check needs 12 or more, and " + sm + " passes it." : "the check needs 12 or more, and " + sm + " falls short by " + (12 - sm) + ".";
+      if (st.month === 0) return "Month 0: the pack is sealed and goes on the shelf.";
+      if (st.month >= sm) return "Month " + sm + ": the end of the shelf life you typed. Your entry, not tested; " + need;
+      return "Month " + st.month + " on the shelf: inside the " + sm + " months you typed. " + (st.month < 12 ? "The 12-month limit is still ahead." : "Beyond 12 months, the shortest shelf life the check accepts.");
+    }
+    const gap = Math.abs(st.soh - 78).toFixed(1);
+    const side = st.soh >= 78 ? gap + " points above the 78% line." : "under the 78% line by " + gap + " points.";
+    return "Year " + st.year + " in the body: the model says the battery holds " + st.soh + "% of its new charge, " + side;
+  }
+  let tlData = null;
+  function renderTimeline(d, keep) {
+    if (keep === undefined) keep = null;
+    const curve = (d.battery_aging && d.battery_aging.yearly_soh_curve) || [];
+    if (!curve.length) { $("tlBox").innerHTML = '<div class="tl-gap"><p><strong>The two-clock timeline: not run.</strong> The server sent no yearly battery numbers.</p></div>'; return; }
+    const stops = buildStops(d.sterilization.astm_f1980_shelf_life_months, curve);
+    const nShelf = stops.filter((s) => s.kind === "shelf").length;
+    const W = Math.round(Math.max(290, Math.min(600, $("tlBox").clientWidth - 36))), H = 150, L = 8, R = 18, base = 112, top = 22;
+    tlData = d;
+    const n = stops.length - 1;
+    const xs = (i) => L + (W - L - R) * (i / n);
+    const yOf = (p) => base - (base - top) * Math.max(0, (p - 40)) / 60;
+    const xImplant = xs(nShelf - 1);
+    let g = '';
+    g += '<rect class="pouch" x="' + xs(0) + '" y="' + (base - 22) + '" width="' + (xImplant - xs(0)) + '" height="22" rx="3"/>';
+    const sm = Number(d.sterilization.astm_f1980_shelf_life_months);
+    const i12 = stops.findIndex((s) => s.kind === "shelf" && s.month >= 12);
+    if (sm >= 12 && i12 >= 0) g += '<line class="lim" x1="' + xs(i12) + '" x2="' + xs(i12) + '" y1="' + (base - 34) + '" y2="' + base + '"/><text x="' + (xs(i12) + 4) + '" y="' + (base - 38) + '">12 mo</text>';
+    let firstUnder = null;
+    const bw = Math.max(6, Math.min(28, (W - xImplant) / (curve.length + 1) * .55));
+    stops.forEach((s, i) => {
+      if (s.kind !== "body") return;
+      const under = s.soh < 78;
+      if (under && firstUnder === null) firstUnder = s;
+      g += '<rect class="yb' + (under ? ' under' : '') + '" x="' + (xs(i) - bw / 2) + '" y="' + yOf(s.soh) + '" width="' + bw + '" height="' + (base - yOf(s.soh)) + '"/>';
+    });
+    g += '<line class="lim" x1="' + xImplant + '" x2="' + (W - 2) + '" y1="' + yOf(78) + '" y2="' + yOf(78) + '"/>';
+    g += '<line class="rule" x1="' + L + '" x2="' + (W - 2) + '" y1="' + base + '" y2="' + base + '"/>';
+    g += '<line class="cross" x1="' + xImplant + '" x2="' + xImplant + '" y1="' + (base - 46) + '" y2="' + (base + 6) + '"/>';
+    // A short shelf stretch leaves no room for both labels side by side, so they move apart.
+    const tight = xImplant - L < 120;
+    const xImpLabel = tight ? Math.max(xImplant, L + 100) : xImplant;
+    g += '<text x="' + L + '" y="' + (base + 24) + '">Sealed</text><text x="' + xImpLabel + '" y="' + (base + 24) + '" text-anchor="middle">Implanted</text><text x="' + (W - 2) + '" y="' + (base + 24) + '" text-anchor="end">Year ' + curve[curve.length - 1].year + '</text>';
+    g += '<text x="' + L + '" y="' + (top - 8) + '">Shelf, months</text>' + (tight ? '<text x="' + (W - 2) + '" y="' + (top - 8) + '" text-anchor="end">Body, years</text>' : '<text x="' + (xImplant + 6) + '" y="' + (top - 8) + '">Body, years</text>');
+    g += '<g id="tlMk"><line class="mk" x1="0" x2="0" y1="' + (top - 4) + '" y2="' + base + '"/><path class="mkhead" d="M-7 ' + (base + 10) + 'L7 ' + (base + 10) + 'L0 ' + (base - 1) + 'Z"/></g>';
+    const crossTxt = firstUnder ? "The model's capacity first falls under 78% in year " + firstUnder.year + "." : "The model's capacity stays at or above 78% through year " + curve[curve.length - 1].year + ".";
+    let h = '<div class="tl-wrap"><h3>The two-clock timeline <span class="pill">drag or use the arrow keys</span></h3>';
+    h += '<p class="hint">One line from the day the pack is sealed to the last year in the body. Bars are the server\'s yearly capacity, the share of new charge left; the dashed line is the 78% limit. ' + esc(crossTxt) + '</p>';
+    h += '<svg class="tl" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + g + '</svg>';
+    h += '<label for="tlRange" class="hint">Point on the timeline</label>';
+    h += '<input class="tl-range" id="tlRange" type="range" min="0" max="' + n + '" step="1" value="' + (keep === null ? nShelf - 1 : keep) + '" />';
+    h += '<p class="tl-say" id="tlSay" aria-live="polite"></p>';
+    h += '<div class="tl-btns"><button type="button" class="btn" id="tlShelf">Go to the shelf end</button><button type="button" class="btn" id="tlEnd">Go to the last year</button>' + (firstUnder ? '<button type="button" class="btn" id="tlCross">Go to the year it crosses 78%</button>' : '') + '</div></div>';
+    $("tlBox").innerHTML = h;
+    const range = $("tlRange");
+    function show(i) {
+      i = Math.max(0, Math.min(n, Number(i)));
+      range.value = String(i);
+      $("tlMk").setAttribute("transform", "translate(" + xs(i).toFixed(1) + " 0)");
+      $("tlSay").textContent = timelineSay(stops[i], d);
+      range.setAttribute("aria-valuetext", $("tlSay").textContent);
+    }
+    range.addEventListener("input", () => show(range.value));
+    $("tlShelf").addEventListener("click", () => show(nShelf - 1));
+    $("tlEnd").addEventListener("click", () => show(n));
+    if (firstUnder) $("tlCross").addEventListener("click", () => show(stops.indexOf(firstUnder)));
+    show(keep === null ? nShelf - 1 : keep);
   }
 
   function render(d, body) {
@@ -300,44 +525,47 @@
     const isEto = String(s.method || "").toLowerCase().indexOf("eto") >= 0;
     const methodName = isEto ? "Ethylene oxide gas" : "Gamma radiation";
     const chemName = String(b.cell_chemistry || body.cell_chemistry).indexOf("solid") >= 0 ? "Solid-state lithium" : "Medical lithium-ion";
-    const reasonsList = (arr) => arr && arr.length ? '<ul class="reasons">' + arr.map(reasonItem).join("") + '</ul>' : '<p style="margin:8px 0 0">No problems found in what this prototype checks.</p>';
+    const reasonsList = (arr) => arr && arr.length ? '<ul class="reasons">' + arr.map(reasonItem).join("") + '</ul>' : '<p class="hint">No problems found in what this prototype checks.</p>';
     const dev = esc(s.device_name || "");
-    let h = '';
-    const GAMMA_NOTE = 'Radiation dose was not checked. Real gamma doses may damage the chip or battery.';
-    const okTitle = isEto ? '&#10003; No problems found in the parts this prototype checks (shelf life and battery)' : 'No problems found in the model, but radiation dose was not checked';
-    h += '<div class="verdict' + (ok ? '' : ' is-hold') + '"><strong>' + (ok ? okTitle : 'Needs work: at least one check failed') + '</strong>';
-    h += '<p style="margin:6px 0 0">' + (ok
+    const GAMMA_NOTE = 'Radiation dose was not checked. Our assumption: a real gamma dose could damage the chip or battery.';
+    const okTitle = isEto ? 'No problems found in the parts this prototype checks (shelf life and battery)' : 'No problems found in the model, but radiation dose was not checked';
+    let h = '<div id="staleNote"></div>';
+    h += '<div class="verdict' + (ok ? '' : ' hold') + '"><strong>' + (ok ? okTitle : 'Needs work: at least one clock crosses a limit') + '</strong>';
+    h += '<p class="hint">' + (ok
       ? 'For <em>' + dev + '</em>: your shelf life and battery settings stay within the model\'s limits (shelf life 12 months or more, capacity 78% or more, swelling 8% or less). Many other sterilization factors are fixed example values. ' + (isEto ? '' : GAMMA_NOTE + ' ') + 'Next: book real lab tests.'
       : 'For <em>' + dev + '</em>, see "What to do next" under each problem, then press <strong>Run check</strong> again.') + '</p></div>';
-    h += '<div class="checks">';
-    h += '<div class="check' + (s.passed ? '' : ' is-hold') + '"><h3>Sterilization and packaging</h3><span class="badge' + (s.passed ? '' : ' hold') + '">' + (s.passed ? '&#10003; Pass (shelf life only; other values are fixed examples)' : 'Fail') + '</span>';
-    if (!isEto) h += '<p class="fixed" style="margin:6px 0 0">' + GAMMA_NOTE + '</p>';
-    h += '<dl class="facts"><dt>Method</dt><dd>' + esc(methodName) + '</dd><dt>Shelf life</dt><dd>' + esc(s.astm_f1980_shelf_life_months) + ' months (at least 12)</dd>';
-    h += '<dt>Chance a germ survives sterilization (target: 1 in a million or lower)</dt><dd>' + esc(s.sal === "10^-6" ? "1 in a million" : s.sal) + FIXED + '</dd>';
-    if (isEto) {
-      h += '<dt>Gas left on device</dt><dd>' + esc(s.eto_residual_mg) + ' mg ethylene oxide (limit 4)' + FIXED + '</dd>';
-      h += '<dt>Gas by-product left on device</dt><dd>' + esc(s.ech_residual_mg) + ' mg (limit 9)' + FIXED + '</dd>';
-    } else {
-      h += '<dt>Radiation dose</dt><dd>Not checked in this prototype. <span class="fixed">Real gamma doses are often strong enough to damage a chip or battery.</span></dd>';
-    }
-    h += '<dt>Pouch leak test</dt><dd>' + (s.sterile_barrier_leak_pass ? 'Pass' : 'Fail') + FIXED + '</dd>';
-    h += '</dl>' + reasonsList(s.violations) + '</div>';
-    h += '<div class="check' + (b.passed ? '' : ' is-hold') + '"><h3>Battery over ' + esc(b.target_years) + ' years</h3><span class="badge' + (b.passed ? '' : ' hold') + '">' + (b.passed ? '&#10003; Pass' : 'Fail') + '</span>';
-    h += '<dl class="facts"><dt>Capacity at end</dt><dd>' + esc(b.end_soh_pct) + '% of new (limit 78%)<span class="fixed">' + esc(b.end_soh_pct) + '% means the battery still holds ' + esc(b.end_soh_pct) + '% of the charge it held when new.</span></dd>';
-    h += '<dt>Total recharges</dt><dd>' + esc(Number(b.total_recharge_cycles).toLocaleString()) + '</dd>';
-    h += '<dt>Warming while charging</dt><dd>' + esc(b.charge_delta_t_c) + ' °C (limit 2) <span class="fixed">(fixed example, not modelled from your inputs)</span></dd>';
-    h += '<dt>Swelling</dt><dd>' + esc(b.estimated_swelling_pct) + '% (limit 8)<span class="fixed">How much the battery may swell inside its sealed case.</span></dd></dl>';
-    h += reasonsList(b.violations) + '</div></div>';
-    const curve = b.yearly_soh_curve || [];
-    h += '<h3>How the battery wears down</h3><p class="muted" style="margin:0 0 6px">Share of the starting capacity left each year. The dashed line is the 78% limit.</p>' + chartSvg(curve);
-    if (curve.length) {
-      const last = curve[curve.length - 1];
-      h += '<p class="chartnote">At year ' + esc(last.year) + ' the battery is predicted to hold ' + esc(last.soh_pct) + '%, ' + (Number(last.soh_pct) >= 78 ? 'above' : 'below') + ' the 78% limit.</p>';
-    }
-    const when = new Date().toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
-    h += '<p class="printline">Run on ' + esc(when) + '. Inputs: device <em>' + dev + '</em>; ' + esc(methodName) + '; shelf life ' + esc(body.astm_f1980_shelf_life_months) + ' months; ' + esc(body.target_years) + ' years; ' + esc(body.recharges_per_week) + ' recharges a week; ' + esc(chemName) + '. Prototype model only, not a lab result.</p>';
-    h += '<details><summary>Technical record (for engineers)</summary><p>Standards: ISO 11135 for ethylene oxide gas, ISO 11137 for gamma radiation.</p><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("result").innerHTML = h;
+
+    let k = '<div class="checks">';
+    k += '<div class="box' + (s.passed ? '' : ' hold') + '"><h3>Shelf clock: sterilization and packaging <span class="pill' + (s.passed ? '' : ' pill--out') + '">' + (s.passed ? 'Pass (shelf life only; other values are fixed examples)' : 'Fail') + '</span></h3>';
+    if (!isEto) k += '<p class="fixed">' + GAMMA_NOTE + '</p>';
+    k += '<dl class="facts"><dt>Method</dt><dd>' + esc(methodName) + '</dd><dt>Shelf life</dt><dd>' + esc(s.astm_f1980_shelf_life_months) + ' months (at least 12)</dd>';
+    k += '<dt>Chance a germ survives sterilization (target: 1 in a million or lower)</dt><dd>' + esc(s.sal === "10^-6" ? "1 in a million" : s.sal) + FIXED + '</dd>';
+    if (isEto) {
+      k += '<dt>Gas left on device</dt><dd>' + esc(s.eto_residual_mg) + ' mg ethylene oxide (limit 4)' + FIXED + '</dd>';
+      k += '<dt>Gas by-product left on device</dt><dd>' + esc(s.ech_residual_mg) + ' mg (limit 9)' + FIXED + '</dd>';
+    } else {
+      k += '<dt>Radiation dose</dt><dd>Not checked in this prototype. <span class="fixed">Our assumption: a real gamma dose could damage a chip or battery.</span></dd>';
+    }
+    k += '<dt>Pouch leak test</dt><dd>' + (s.sterile_barrier_leak_pass ? 'Pass' : 'Fail') + FIXED + '</dd>';
+    k += '</dl>' + reasonsList(s.violations) + '</div>';
+    k += '<div class="box' + (b.passed ? '' : ' hold') + '"><h3>Body clock: battery over ' + esc(b.target_years) + ' years <span class="pill' + (b.passed ? '' : ' pill--out') + '">' + (b.passed ? 'Pass' : 'Fail') + '</span></h3>';
+    k += '<dl class="facts"><dt>Capacity at end</dt><dd>' + esc(b.end_soh_pct) + '% of new (limit 78%)<span class="fixed">' + esc(b.end_soh_pct) + '% means the battery still holds ' + esc(b.end_soh_pct) + '% of the charge it held when new.</span></dd>';
+    k += '<dt>Total recharges</dt><dd>' + esc(Number(b.total_recharge_cycles).toLocaleString()) + '</dd>';
+    k += '<dt>Warming while charging</dt><dd>' + esc(b.charge_delta_t_c) + ' °C (limit 2) <span class="fixed">(fixed example, not modelled from your inputs)</span></dd>';
+    k += '<dt>Swelling</dt><dd>' + esc(b.estimated_swelling_pct) + '% (limit 8)<span class="fixed">How much the battery may swell inside its sealed case.</span></dd></dl>';
+    k += reasonsList(b.violations) + '</div></div>';
+    const when = new Date().toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
+    k += '<p class="printline">Run on ' + esc(when) + '. Inputs: device <em>' + dev + '</em>; ' + esc(methodName) + '; shelf life ' + esc(body.astm_f1980_shelf_life_months) + ' months; ' + esc(body.target_years) + ' years; ' + esc(body.recharges_per_week) + ' recharges a week; ' + esc(chemName) + '. Prototype model only, not a lab result.</p>';
+    k += '<details><summary>Technical record (for engineers)</summary><p>Standards: ISO 11135 for ethylene oxide gas, ISO 11137 for gamma radiation.</p><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted, unless the code is changed too. The code is saved alongside the record, not kept apart.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    $("detail").innerHTML = k;
+    renderTimeline(d);
+
+    const crossed = (s.violations || []).length + (b.violations || []).length;
+    setCount("c-shelf", s.passed ? "Passes" : "Crosses", s.passed ? s.astm_f1980_shelf_life_months + " months; 12 or more needed" : (s.violations || []).length + " limit(s) crossed");
+    setCount("c-body", b.passed ? "Passes" : "Crosses", b.end_soh_pct + "% at year " + b.target_years + "; 78% needed");
+    setCount("c-crossed", String(crossed), crossed ? "named under each clock" : "none of the limits that apply");
+    setStep(3);
   }
 
   async function runSterile() {
@@ -346,6 +574,7 @@
     const btn = $("runBtn");
     btn.disabled = true; btn.textContent = "Checking…";
     $("resBox").setAttribute("aria-busy", "true");
+    setStep(2);
     setStatus("Running the check. This takes a second or two.");
     try {
       if (!tok) await getToken();
@@ -353,8 +582,10 @@
       if (r.status === 401) { await getToken(); r = await fetch("/api/sterile/verify", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(body)}); }
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error("run");
+      last = JSON.stringify(body);
       render(d, body);
     } catch (e) {
+      setStep(1);
       setStatus("The check could not run. The demo server may be down or busy. Wait a moment, then press <strong>Run check</strong> again.", true);
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
@@ -362,24 +593,42 @@
     }
   }
 
+  function markStale() {
+    const n = $("staleNote");
+    if (!n || last === null) return;
+    const now = {device_name:$("dev").value.trim(), method:$("method").value, astm_f1980_shelf_life_months:Number($("sh").value), cell_chemistry:$("chem").value, target_years:Number($("yrs").value), recharges_per_week:Number($("rpw").value)};
+    n.innerHTML = JSON.stringify(now) === last ? "" : '<p class="stale" role="status">Entries changed since this check. Press Run check to read both clocks again.</p>';
+  }
+
+  let tlW = 0;
+  window.addEventListener("resize", () => {
+    const w = $("tlBox").clientWidth;
+    if (!tlData || !$("tlRange") || Math.abs(w - tlW) < 8) return;
+    tlW = w;
+    renderTimeline(tlData, Number($("tlRange").value));
+  });
   $("form").addEventListener("submit", (e) => { e.preventDefault(); runSterile(); });
+  $("form").addEventListener("input", markStale);
+  $("form").addEventListener("change", markStale);
   $("resetBtn").addEventListener("click", () => {
     Object.keys(DEFAULTS).forEach((k) => { $(k).value = DEFAULTS[k]; const er = $(k + "Err"); if (er) er.textContent = ""; $(k).setAttribute("aria-invalid", "false"); });
+    last = null; tlData = null; clearCounts(); setStep(1);
+    $("detail").innerHTML = "";
+    $("tlBox").innerHTML = '<div class="tl-gap"><p><strong>The two-clock timeline: not run.</strong> Run a check to draw the shelf months and the battery\'s years here.</p></div>';
     setStatus("The example is back in the form. Press <strong>Run check</strong> to see its result.");
   });
 
   (function theme() {
-    const btn = $("themeBtn");
-    function apply(t) {
+    const KEY = "sd_theme";
+    function setTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
-      btn.textContent = t === "research-dark" ? "Paper light" : "Warm dark";
-      btn.setAttribute("aria-pressed", t === "research-dark" ? "true" : "false");
-      try { localStorage.setItem("sd_theme", t); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach((b) => { b.textContent = t === "dark" ? "Light mode" : "Dark mode"; b.setAttribute("aria-pressed", t === "dark" ? "true" : "false"); });
+      try { localStorage.setItem(KEY, t); } catch (_) {}
     }
-    let start = "research-light";
-    try { if (localStorage.getItem("sd_theme") === "research-dark") start = "research-dark"; } catch (_) {}
-    apply(start);
-    btn.addEventListener("click", () => apply(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"));
+    let start = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    try { const v = localStorage.getItem(KEY); if (v === "research-dark" || v === "dark") start = "dark"; else if (v === "research-light" || v === "light") start = "light"; } catch (_) {}
+    setTheme(start);
+    $("themeBtn").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
     $("printBtn").addEventListener("click", () => window.print());
   })();
 

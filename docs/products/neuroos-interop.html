@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeuroOS Interop · A prototype that compares two timing numbers you measured against fixed limits</title>
+<title>NeuroOS Interop · A prototype that holds two bench timing numbers against two fixed limits</title>
 <meta name="description" content="NeuroOS Interop is a software prototype. Teams that link a brain-computer interface to phones or computers type two timing numbers and get pass or hold.">
 <link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
@@ -12,6 +12,12 @@
 <link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<style>
+/* NeuroOS Interop only: the mark and wordmark. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
 <script src="../sd-kit/house-kit/premium.js"></script>
 </head>
 <body>
@@ -29,13 +35,14 @@
 <nav class="hk-where" aria-label="You are here">
   <span class="hk-where__k">You are at</span>
   <b class="hk-where__now">NeuroOS Interop <span>· a software prototype</span></b>
-  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 6">
-    <li data-state="here"><span class="hk-sr">What it is</span></li>
-    <li><span class="hk-sr">The problem</span></li>
-    <li><span class="hk-sr">How it works</span></li>
-    <li><span class="hk-sr">Known and not known</span></li>
-    <li><span class="hk-sr">First version</span></li>
-    <li><span class="hk-sr">Open questions</span></li>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 7">
+    <li data-state="here"><span class="hk-sr">Two numbers, two limits</span></li>
+    <li><span class="hk-sr">Fifteen milliseconds</span></li>
+    <li><span class="hk-sr">Numbers in, pass or hold out</span></li>
+    <li><span class="hk-sr">The millisecond ruler</span></li>
+    <li><span class="hk-sr">What the check skips</span></li>
+    <li><span class="hk-sr">Built, planned, left out</span></li>
+    <li><span class="hk-sr">Open choices</span></li>
   </ol>
 </nav>
 
@@ -44,43 +51,23 @@
     <section id="what" data-hk-step aria-labelledby="ni-h">
       <div class="hk-board__top">
         <div>
+          <svg class="hk-mark" width="252" height="40" viewBox="0 0 252 40" role="img" aria-label="NeuroOS Interop mark: a brain-wave line with one blip, a measuring bracket for the delay, and a cursor arrow at the bracket's far end"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 22.4 C4.1 21.6, 6.0 22.9, 8.3 22.1 L10.2 22.0 L12.3 11.6 L14.6 30.8 L16.5 21.7 C18.4 21.2, 20.1 22.6, 22.2 22.0" stroke-width="1.6"/><path d="M25.6 27.2 L25.4 34.1 M25.5 30.7 C33.2 30.4, 41.6 31.0, 49.4 30.6 M49.5 27.0 L49.7 34.2" stroke-width="1.5"/><path d="M49.6 7.4 L49.8 24.1 L53.7 20.4 L56.6 26.9 L59.3 25.7 L56.4 19.3 L61.6 19.1 Z" stroke-width="1.5"/></g><text x="70" y="27">NeuroOS</text><text class="hk-mark__tag" x="168" y="27">INTEROP</text></svg>
           <p class="hk-kicker"><span>Software prototype</span><span>For BCI software teams</span></p>
-          <h1 id="ni-h" class="hk-board__head">NeuroOS Interop: <em>compares two timing numbers you measured against fixed limits.</em></h1>
+          <h1 id="ni-h" class="hk-board__head">NeuroOS Interop: <em>two bench timing numbers, held against two fixed limits.</em></h1>
         </div>
       </div>
-      <p class="hk-lede">It is for software teams who link a BCI (brain-computer interface) to iOS, macOS, Windows or a headset. You type two timing numbers; it says pass, or hold (one or both numbers are over our own limits). A pass means only that your two numbers are at or under our limits. It does not check safety: raw-signal access and offline control are not checked.</p>
-      <p>It is not for hospitals or patients; it is for the engineers who build BCI software.</p>
-      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; no outside team has used it yet. Not approved by any regulator.</p>
+      <p class="hk-lede">It is for engineers who link a BCI (brain-computer interface) to iOS, macOS, Windows or a headset. You type two timing numbers you measured. It answers pass, or hold.</p>
+      <p>Hold means one or both numbers are over our own limits. A pass means only that both numbers are at or under them. It does not check safety: raw-signal access and offline control are not checked.</p>
+      <div class="hk-board__lead">
+<figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.636"><svg class="dk" viewBox="-80.82 -97.80 485.71 296.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The millisecond track in NeuroOS Interop: a decoder, a ruler of input delay, a gate at the 15 ms limit and a screen with a cursor, with two safety questions not checked and a real device test not yet done"><title>The millisecond track in NeuroOS Interop: a decoder, a ruler of input delay, a gate at the 15 ms limit and a screen with a cursor, with two safety questions not checked and a real device test not yet done</title><polygon class="sh" points="-6.2,13.2 24.9,31.2 -4.2,48.0 -35.3,30.0"/><polygon class="sh" points="189.1,127.2 197.5,132.0 170.4,147.6 162.1,142.8"/><polygon class="ft e" points="0.0,-18.0 259.8,132.0 185.0,175.2 -74.8,25.2"/><polygon class="fl e" points="-74.8,31.2 185.0,181.2 185.0,175.2 -74.8,25.2"/><polygon class="fr e" points="259.8,138.0 185.0,181.2 185.0,175.2 259.8,132.0"/><polygon class="side-h" points="-74.8,31.2 185.0,181.2 185.0,175.2 -74.8,25.2"/><path class="gl" d="M15.6 -9.0L-59.2 34.2M31.2 0.0L-43.6 43.2M46.8 9.0L-28.1 52.2M62.4 18.0L-12.5 61.2M77.9 27.0L3.1 70.2M93.5 36.0L18.7 79.2M109.1 45.0L34.3 88.2M124.7 54.0L49.9 97.2M140.3 63.0L65.5 106.2M155.9 72.0L81.1 115.2M171.5 81.0L96.6 124.2M187.1 90.0L112.2 133.2M202.6 99.0L127.8 142.2M218.2 108.0L143.4 151.2M233.8 117.0L159.0 160.2M249.4 126.0L174.6 169.2M-15.6 -9.0L244.2 141.0M-31.2 0.0L228.6 150.0M-46.8 9.0L213.0 159.0M-62.4 18.0L197.5 168.0"/><g data-sp="decoder"><polygon class="ft e" points="-6.2,-19.2 24.9,-1.2 -4.2,15.6 -35.3,-2.4"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,15.6 -35.3,-2.4"/><polygon class="fr e" points="24.9,15.6 -4.2,32.4 -4.2,15.6 24.9,-1.2"/></g><g data-sp="decoder"><path class="ln" d="M-32.2 7.8 L-27.0 11.8 L-23.9 11.6 L-21.8 13.8 L-20.3 9.3 L-18.2 20.7 L-16.1 17.1 L-12.5 19.9 L-7.3 22.2"/></g><g data-sp="delay ruler"><polygon class="ft e" points="18.7,22.6 174.6,112.6 166.3,117.4 10.4,27.4"/><polygon class="fl e" points="10.4,28.8 166.3,118.8 166.3,117.4 10.4,27.4"/><polygon class="fr e" points="174.6,114.0 166.3,118.8 166.3,117.4 174.6,112.6"/></g><g data-sp="delay ruler"><path class="ln" d="M18.7 22.5L13.5 25.5"/></g><g data-sp="delay ruler"><path class="ln" d="M29.1 28.5L26.2 30.2"/></g><g data-sp="delay ruler"><path class="ln" d="M39.5 34.5L36.6 36.2"/></g><g data-sp="delay ruler"><path class="ln" d="M49.9 40.5L47.0 42.2"/></g><g data-sp="delay ruler"><path class="ln" d="M60.3 46.5L57.4 48.2"/></g><g data-sp="delay ruler"><path class="ln" d="M70.7 52.5L65.5 55.5"/></g><g data-sp="delay ruler"><path class="ln" d="M81.1 58.5L78.2 60.2"/></g><g data-sp="delay ruler"><path class="ln" d="M91.5 64.5L88.5 66.2"/></g><g data-sp="delay ruler"><path class="ln" d="M101.8 70.5L98.9 72.2"/></g><g data-sp="delay ruler"><path class="ln" d="M112.2 76.5L109.3 78.2"/></g><g data-sp="delay ruler"><path class="ln" d="M122.6 82.5L117.4 85.5"/></g><g data-sp="delay ruler"><path class="ln" d="M133.0 88.5L130.1 90.2"/></g><g data-sp="delay ruler"><path class="ln" d="M143.4 94.5L140.5 96.2"/></g><g data-sp="delay ruler"><path class="ln" d="M153.8 100.5L150.9 102.2"/></g><g data-sp="delay ruler"><path class="ln" d="M164.2 106.5L161.3 108.2"/></g><g data-sp="delay ruler"><path class="ln" d="M174.6 112.5L169.4 115.5"/></g><g data-sp="limit gate"><g class="focus"><polygon class="ft e" points="101.3,41.7 104.4,43.5 101.3,45.3 98.2,43.5"/><polygon class="fl e" points="98.2,66.3 101.3,68.1 101.3,45.3 98.2,43.5"/><polygon class="fr e" points="104.4,66.3 101.3,68.1 101.3,45.3 104.4,43.5"/></g></g><g data-sp="limit gate"><g class="focus"><polygon class="ft e" points="83.7,51.9 86.8,53.7 83.7,55.5 80.5,53.7"/><polygon class="fl e" points="80.5,76.5 83.7,78.3 83.7,55.5 80.5,53.7"/><polygon class="fr e" points="86.8,76.5 83.7,78.3 83.7,55.5 86.8,53.7"/></g></g><g data-sp="limit gate"><g class="focus"><polygon class="ft e" points="101.3,38.7 104.4,40.5 83.7,52.5 80.5,50.7"/><polygon class="fl e" points="80.5,53.7 83.7,55.5 83.7,52.5 80.5,50.7"/><polygon class="fr e" points="104.4,43.5 83.7,55.5 83.7,52.5 104.4,40.5"/></g></g><g data-state="notrun"><polygon class="tex" points="103.9,94.8 128.9,109.2 110.2,120.0 85.2,105.6"/><path class="ghost" d="M103.9 94.8L128.9 109.2M128.9 109.2L110.2 120.0M110.2 120.0L85.2 105.6M85.2 105.6L103.9 94.8M103.9 80.4L128.9 94.8M128.9 94.8L110.2 105.6M110.2 105.6L85.2 91.2M85.2 91.2L103.9 80.4M103.9 94.8L103.9 80.4M128.9 109.2L128.9 94.8M110.2 120.0L110.2 105.6M85.2 105.6L85.2 91.2"/></g><g data-sp="screen"><polygon class="ft e" points="186.0,111.0 192.3,114.6 171.5,126.6 165.2,123.0"/><polygon class="fl e" points="165.2,125.4 171.5,129.0 171.5,126.6 165.2,123.0"/><polygon class="fr e" points="192.3,117.0 171.5,129.0 171.5,126.6 192.3,114.6"/></g><g data-sp="screen"><polygon class="ft e" points="193.3,84.0 195.4,85.2 166.3,102.0 164.2,100.8"/><polygon class="fl e" points="164.2,127.2 166.3,128.4 166.3,102.0 164.2,100.8"/><polygon class="fr e" points="195.4,111.6 166.3,128.4 166.3,102.0 195.4,85.2"/></g><g data-sp="screen"><path class="ln" d="M181.9 96.6 L181.9 108.6 L179.3 107.1 L177.2 113.1 L175.6 113.2 L177.7 107.2 L174.1 108.9 L181.9 96.6"/></g><g data-sp="screen"><g data-state="notrun"><polygon class="tex" points="208.9,125.4 231.7,138.6 208.9,151.8 186.0,138.6"/><path class="ghost" d="M208.9 125.4L231.7 138.6M231.7 138.6L208.9 151.8M208.9 151.8L186.0 138.6M186.0 138.6L208.9 125.4M208.9 108.6L231.7 121.8M231.7 121.8L208.9 135.0M208.9 135.0L186.0 121.8M186.0 121.8L208.9 108.6M208.9 125.4L208.9 108.6M231.7 138.6L231.7 121.8M208.9 151.8L208.9 135.0M186.0 138.6L186.0 121.8"/></g></g><g data-sp="limit gate"><polygon class="halo" points="110.2,81.4 107.7,82.6 105.0,83.7 102.1,84.5 99.0,85.1 95.8,85.5 92.5,85.6 89.2,85.5 86.0,85.1 82.9,84.5 80.0,83.7 77.3,82.6 74.8,81.4 72.7,79.9 70.9,78.4 69.4,76.7 68.4,74.9 67.7,73.0 67.5,71.2 67.7,69.3 68.4,67.4 69.4,65.6 70.9,63.9 72.7,62.4 74.8,61.0 77.3,59.7 80.0,58.7 82.9,57.8 86.0,57.2 89.2,56.9 92.5,56.7 95.8,56.9 99.0,57.2 102.1,57.8 105.0,58.7 107.7,59.7 110.2,61.0 112.3,62.4 114.1,63.9 115.6,65.6 116.6,67.4 117.3,69.3 117.5,71.2 117.3,73.0 116.6,74.9 115.6,76.7 114.1,78.4 112.3,79.9"/></g><path class="co-l" d="M-5.2 -1.8L-45.2 -61.8"/><circle class="co-d" cx="-5.2" cy="-1.8" r="2.6"/><path class="co-l" d="M52.0 46.5L32.0 116.5"/><circle class="co-d" cx="52.0" cy="46.5" r="2.6"/><path class="co-l co-f" d="M92.5 45.6L82.5 -24.4"/><circle class="co-d co-f" cx="92.5" cy="45.6" r="2.6"/><path class="co-l co-off" d="M107.0 93.0L107.0 163.0"/><circle class="co-d co-off" cx="107.0" cy="93.0" r="2.6"/><path class="co-l" d="M179.8 93.0L199.8 33.0"/><circle class="co-d" cx="179.8" cy="93.0" r="2.6"/><path class="co-l" d="M208.9 121.8L248.9 181.8"/><circle class="co-d" cx="208.9" cy="121.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:7.34%;--y:12.13%"><span class="hk-co__k" aria-hidden="true">A</span><b>Decoded intent</b><span class="hk-co__v">0 ms, on your bench</span></span><span class="hk-co" data-side="below" style="--x:23.22%;--y:72.22%"><span class="hk-co__k" aria-hidden="true">B</span><b>Input delay</b><span class="hk-co__v">you measure it</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:33.62%;--y:24.73%"><span class="hk-co__k" aria-hidden="true">C</span><b>Fixed limit</b><span class="hk-co__v">15 ms delay, 1.0 ms jitter</span></span><span class="hk-co" data-side="below" data-state="notrun" data-phone="off" style="--x:38.68%;--y:87.87%"><span class="hk-co__k" aria-hidden="true">D</span><b>Raw-signal access, offline control</b><span class="hk-co__v">not checked; a gap</span></span><span class="hk-co" data-side="above" style="--x:57.77%;--y:44.07%"><span class="hk-co__k" aria-hidden="true">E</span><b>Cursor moves</b><span class="hk-co__v">pass or hold, run ID</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:67.88%;--y:94.20%"><span class="hk-co__k" aria-hidden="true">F</span><b>Real device test</b><span class="hk-co__v">not done; a gap</span></span></div></div><ul class="hk-sr"><li>A: Decoded intent, 0 ms, on your bench</li><li>B: Input delay, you measure it</li><li>C: Fixed limit, 15 ms delay, 1.0 ms jitter</li><li>D: Raw-signal access, offline control, not checked; a gap (not run)</li><li>E: Cursor moves, pass or hold, run ID</li><li>F: Real device test, not done; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A decoded intent travels along B to E. C, in colour, is the fixed limit the check compares your numbers with. D and F are gaps.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; no outside team has used it yet. Not approved by any regulator. It is not for hospitals or patients.</p>
       <p>NeuroForge OS is the team behind this guide site, Sense.Silicon, and it builds this prototype. So "we" on this page always means that one team.</p>
       <div class="hk-panel__acts">
         <a class="hk-btn" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try the prototype</a>
         <a class="hk-btn hk-btn--ghost" href="../explore.html">Explore the other ideas</a>
       </div>
       <p>A pilot is free: you type your own measured numbers into the prototype and tell us whether the result was useful.</p>
-    </section>
-
-    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
-      <div class="hk-panel__head">
-        <h2 id="pb-h" class="hk-panel__sub">The problem, as a software team might say it <span>· our guess, not an interview</span></h2>
-      </div>
-      <p>We imagine a team saying: our decoder turns brain signals into a cursor move. Then it has to reach the phone or computer, like a mouse would.</p>
-      <p>We imagine them adding: we measure the delay and the clock drift. We are never sure if our numbers are good enough.</p>
-    </section>
-
-    <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
-      <div class="hk-panel__head">
-        <h2 id="hw-h" class="hk-panel__sub">How the timing check works, in three steps <span>· what the prototype does today</span></h2>
-      </div>
-      <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Name the link software</b><span>That is the program that sends the BCI's commands to the phone or computer. Any name you will recognise works.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Type two numbers you measured</b><span>Clock jitter: how much the timing between devices varies from one moment to the next. Input delay: time from decoded intent (the command the BCI software has worked out, such as move left) to the cursor moving.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read pass or hold</b><span>Each number is compared with a fixed limit. You get a result, a run ID and a fingerprint code.</span></div></li>
-      </ol>
-      <div class="hk-board__lead">
-<figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:2.502"><svg class="dk" viewBox="-236.78 -61.40 626.08 250.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The path a team&#x27;s timing numbers take in NeuroOS Interop: a form, a server, a check against fixed limits, two safety questions it does not check (raw-signal access and offline control), a result and a device test not yet done"><title>The path a team&#x27;s timing numbers take in NeuroOS Interop: a form, a server, a check against fixed limits, two safety questions it does not check (raw-signal access and offline control), a result and a device test not yet done</title><polygon class="sh" points="-4.2,10.8 29.1,30.0 -4.2,49.2 -37.4,30.0"/><polygon class="sh" points="47.8,44.4 76.9,61.2 47.8,78.0 18.7,61.2"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="timing form"><polygon class="ft e" points="-4.2,-5.0 27.0,13.0 -4.2,31.0 -35.3,13.0"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,31.0 -35.3,13.0"/><polygon class="fr e" points="27.0,14.4 -4.2,32.4 -4.2,31.0 27.0,13.0"/></g><g data-sp="timing form"><polygon class="ft e" points="-4.2,-5.3 27.0,12.7 -4.2,30.7 -35.3,12.7"/><polygon class="fl e" points="-35.3,14.2 -4.2,32.2 -4.2,30.7 -35.3,12.7"/><polygon class="fr e" points="27.0,14.2 -4.2,32.2 -4.2,30.7 27.0,12.7"/></g><g data-sp="timing form"><path class="ln" d="M-5.2 -0.4L18.7 13.4"/></g><g data-sp="timing form"><path class="ln" d="M-12.5 3.8L11.4 17.6"/></g><g data-sp="timing form"><path class="ln" d="M-19.7 8.0L4.2 21.8"/></g><g data-sp="server"><path class="dash" d="M14.5 22.8L33.3 33.6"/></g><g data-sp="server"><polygon class="ft e" points="47.8,9.6 76.9,26.4 47.8,43.2 18.7,26.4"/><polygon class="fl e" points="18.7,45.6 47.8,62.4 47.8,43.2 18.7,26.4"/><polygon class="fr e" points="76.9,45.6 47.8,62.4 47.8,43.2 76.9,26.4"/></g><g data-sp="server"><path class="ln" d="M22.9 43.8L43.6 55.8"/></g><g data-sp="server"><path class="ln" d="M22.9 39.0L43.6 51.0"/></g><g data-sp="server"><path class="ln" d="M22.9 34.2L43.6 46.2"/></g><g data-sp="fixed limits check"><path class="dash" d="M62.4 50.4L76.9 58.8"/></g><g data-sp="fixed limits check"><polygon class="ft e" points="84.2,52.2 98.7,60.6 84.2,69.0 69.6,60.6"/><polygon class="fl e" points="69.6,66.6 84.2,75.0 84.2,69.0 69.6,60.6"/><polygon class="fr e" points="98.7,66.6 84.2,75.0 84.2,69.0 98.7,60.6"/></g><g data-sp="fixed limits check"><g class="focus"><polygon class="ft e" points="84.2,48.0 95.6,54.6 84.2,61.2 72.7,54.6"/><polygon class="fl e" points="72.7,60.6 84.2,67.2 84.2,61.2 72.7,54.6"/><polygon class="fr e" points="95.6,60.6 84.2,67.2 84.2,61.2 95.6,54.6"/></g></g><g data-sp="fixed limits check"><path class="dash" d="M91.5 67.2L106.0 75.6"/></g><g data-sp="fixed limits check"><g data-state="notrun"><polygon class="tex" points="117.4,72.6 142.4,87.0 119.5,100.2 94.6,85.8"/><path class="ghost" d="M117.4 72.6L142.4 87.0M142.4 87.0L119.5 100.2M119.5 100.2L94.6 85.8M94.6 85.8L117.4 72.6M117.4 58.2L142.4 72.6M142.4 72.6L119.5 85.8M119.5 85.8L94.6 71.4M94.6 71.4L117.4 58.2M117.4 72.6L117.4 58.2M142.4 87.0L142.4 72.6M119.5 100.2L119.5 85.8M94.6 85.8L94.6 71.4"/></g></g><g data-sp="result"><path class="dash" d="M130.9 90.0L149.6 100.8"/></g><g data-sp="result"><polygon class="ft e" points="160.0,97.0 178.7,107.8 155.9,121.0 137.2,110.2"/><polygon class="fl e" points="137.2,111.6 155.9,122.4 155.9,121.0 137.2,110.2"/><polygon class="fr e" points="178.7,109.2 155.9,122.4 155.9,121.0 178.7,107.8"/></g><g data-sp="result"><polygon class="ft e" points="160.0,75.4 162.1,76.6 143.4,87.4 141.3,86.2"/><polygon class="fl e" points="141.3,110.2 143.4,111.4 143.4,87.4 141.3,86.2"/><polygon class="fr e" points="162.1,100.6 143.4,111.4 143.4,87.4 162.1,76.6"/></g><g data-sp="result"><path class="ln" d="M157.4 80.7L145.0 87.9"/></g><g data-sp="result"><path class="ln" d="M157.4 85.5L149.1 90.3"/></g><g data-sp="result"><path class="ln" d="M157.4 90.3L145.0 97.5"/></g><g data-sp="result"><path class="ln" d="M157.4 95.1L149.1 99.9"/></g><g data-sp="result"><path class="dash" d="M168.4 111.6L180.8 118.8"/></g><g data-sp="result"><g data-state="notrun"><polygon class="tex" points="192.3,115.8 217.2,130.2 194.3,143.4 169.4,129.0"/><path class="ghost" d="M192.3 115.8L217.2 130.2M217.2 130.2L194.3 143.4M194.3 143.4L169.4 129.0M169.4 129.0L192.3 115.8M192.3 99.0L217.2 113.4M217.2 113.4L194.3 126.6M194.3 126.6L169.4 112.2M169.4 112.2L192.3 99.0M192.3 115.8L192.3 99.0M217.2 130.2L217.2 113.4M194.3 143.4L194.3 126.6M169.4 129.0L169.4 112.2"/></g></g><g data-sp="fixed limits check"><polygon class="halo" points="99.8,75.4 97.6,76.5 95.2,77.4 92.6,78.1 89.9,78.7 87.1,79.0 84.2,79.1 81.3,79.0 78.5,78.7 75.7,78.1 73.2,77.4 70.8,76.5 68.6,75.4 66.7,74.1 65.1,72.7 63.8,71.2 62.9,69.7 62.3,68.0 62.1,66.4 62.3,64.7 62.9,63.1 63.8,61.5 65.1,60.0 66.7,58.6 68.6,57.4 70.8,56.3 73.2,55.3 75.7,54.6 78.5,54.1 81.3,53.7 84.2,53.6 87.1,53.7 89.9,54.1 92.6,54.6 95.2,55.3 97.6,56.3 99.8,57.4 101.7,58.6 103.3,60.0 104.5,61.5 105.5,63.1 106.0,64.7 106.2,66.4 106.0,68.0 105.5,69.7 104.5,71.2 103.3,72.7 101.7,74.1"/></g><path class="co-l" d="M-20.8 2.4L-80.8 12.4"/><circle class="co-d" cx="-20.8" cy="2.4" r="2.6"/><path class="co-l" d="M33.3 42.0L3.3 112.0"/><circle class="co-d" cx="33.3" cy="42.0" r="2.6"/><path class="co-l co-f" d="M84.2 54.6L64.2 -25.4"/><circle class="co-d co-f" cx="84.2" cy="54.6" r="2.6"/><path class="co-l co-off" d="M118.5 72.0L108.5 152.0"/><circle class="co-d co-off" cx="118.5" cy="72.0" r="2.6"/><path class="co-l" d="M159.0 88.2L199.0 28.2"/><circle class="co-d" cx="159.0" cy="88.2" r="2.6"/><path class="co-l" d="M193.3 112.8L233.3 182.8"/><circle class="co-d" cx="193.3" cy="112.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:24.92%;--y:29.50%"><span class="hk-co__k" aria-hidden="true">A</span><b>Your numbers</b><span class="hk-co__v">name, jitter, delay</span></span><span class="hk-co" data-side="below" style="--x:38.34%;--y:69.30%"><span class="hk-co__k" aria-hidden="true">B</span><b>Server</b><span class="hk-co__v">saves each run</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:48.07%;--y:14.39%"><span class="hk-co__k" aria-hidden="true">C</span><b>Fixed limits</b><span class="hk-co__v">pass or hold</span></span><span class="hk-co" data-side="below" data-state="notrun" data-phone="off" style="--x:55.15%;--y:85.29%"><span class="hk-co__k" aria-hidden="true">D</span><b>Raw-signal access, offline control</b><span class="hk-co__v">not checked; a gap</span></span><span class="hk-co" data-side="above" style="--x:69.61%;--y:35.81%"><span class="hk-co__k" aria-hidden="true">E</span><b>Result</b><span class="hk-co__v">run ID and fingerprint</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:75.08%;--y:97.60%"><span class="hk-co__k" aria-hidden="true">F</span><b>Real device test</b><span class="hk-co__v">not done; a gap</span></span></div></div><ul class="hk-sr"><li>A: Your numbers, name, jitter, delay</li><li>B: Server, saves each run</li><li>C: Fixed limits, pass or hold</li><li>D: Raw-signal access, offline control, not checked; a gap (not run)</li><li>E: Result, run ID and fingerprint</li><li>F: Real device test, not done; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one check. C is in colour because the limits check is the core step. D and F are gaps.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
-      </div>
-      <p>The fingerprint helps you spot a later edit only if you keep your own copy of it.</p>
-      <p>You can also note how many systems you target (1 to 20). It is saved but not checked.</p>
     </section>
 
     <dl class="hk-counts" aria-label="Fixed limits and status">
@@ -90,14 +77,50 @@
     </dl>
     <p><b>Where these limits come from.</b> We set them ourselves. These limits are written into the prototype's code. We have no published source for them, and nobody outside the team has agreed them.</p>
 
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
+      <div class="hk-panel__head">
+        <h2 id="pb-h" class="hk-panel__sub">A decoded intent has 15 milliseconds to reach the cursor <span>· an engineer's worry, our guess, not an interview</span></h2>
+      </div>
+      <p>We imagine a team saying: our decoder turns brain signals into a cursor move. Then it has to reach the phone or computer, like a mouse would.</p>
+      <p>We imagine them adding: we measure the delay and the clock drift. We are never sure if our numbers are good enough.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
+      <div class="hk-panel__head">
+        <h2 id="hw-h" class="hk-panel__sub">Two bench numbers in, pass or hold out <span>· what the prototype does today</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Name the bridge</b><span>The bridge is the link software that sends the BCI's commands to the phone or computer. Any name you will recognise works.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Type two numbers you measured</b><span>Clock jitter: how much the timing between devices varies from one moment to the next. Input delay: time from decoded intent (the command the BCI software has worked out, such as move left) to the cursor moving.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read pass or hold</b><span>Each number is compared with a fixed limit. You get a result, a run ID and a 12-character fingerprint code. A way to check the fingerprint later is not built yet.</span></div></li>
+      </ol>
+      <p>You can also note how many systems you target (1 to 20). It is saved but not checked.</p>
+    </section>
+
+    <section id="ruler" class="hk-panel" data-hk-step aria-labelledby="ru-h">
+      <div class="hk-panel__head">
+        <h2 id="ru-h" class="hk-panel__sub">The millisecond ruler on the check screen <span>· a preview you can move</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Two rulers that follow your numbers</b><span>Input delay runs from 0 to 30 ms, clock jitter from 0 to 2 ms. Drag a slider or type a number, and the marker moves at once.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The limit as a gate line</b><span>Past the limit is a hatched band. One line in words gives the distance, such as "6.8 ms under the limit".</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Only a preview</b><span>Pass or hold, the run ID and the fingerprint come only from the server check. Change a number after a check, and the screen says so.</span></div></li>
+      </ol>
+      <div class="hk-panel__acts">
+        <a class="hk-btn hk-btn--line" href="../../products/neuroos-interop/">Open the check screen</a>
+      </div>
+      <p>The rulers move on their own. Pass or hold needs the prototype's server running.</p>
+      <p><span class="hk-pill">Our calculation</span> The builders' sample check types an 8.2 ms delay. That is 6.8 ms under the 15 ms limit: 15 minus 8.2.</p>
+    </section>
+
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
       <div class="hk-panel__head">
-        <h2 id="kn-h" class="hk-panel__sub">What is known and what is not known yet <span>· gaps shown as gaps</span></h2>
+        <h2 id="kn-h" class="hk-panel__sub">What the check skips: two safety questions, and more <span>· gaps shown as gaps</span></h2>
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>It only compares numbers you type</b><span>It does not connect to a device or measure anything itself.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It is not a certification</b><span>Selling an input device may need outside qualification, such as Apple MFi (Made for iPhone) or Bluetooth SIG (Special Interest Group). The public sources are listed below this list.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Not checked: raw-signal access and offline control</b><span>The tool cannot tell you if apps see raw brain signal or if basic control works offline. It treats both as passed, and the result does not warn you that they were not checked.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Not checked: raw-signal access and offline control</b><span>The tool cannot tell you if apps see raw brain signal or if basic control works offline. The server's answer counts both as passed; the screen marks them not tested. Check both yourself.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the limits suit people who use a BCI?</b><span>Not known yet. No user or clinician has reviewed them.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it match the draft standard?</b><span>Not known yet. IEEE P2731 is a draft standard for shared BCI terms (source below). The tool does not check files against it.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is it secure?</b><span>Not known yet. It does not test for security holes.</span></div></li>
@@ -111,11 +134,12 @@
 
     <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
       <div class="hk-panel__head">
-        <h2 id="v1-h" class="hk-panel__sub">What the first version includes <span>· In means already built; Later means planned; Out means left out</span></h2>
+        <h2 id="v1-h" class="hk-panel__sub">Built, planned and left out of the timing check <span>· In means already built; Later means planned; Out means left out</span></h2>
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Timing check</b><span>Type a name for the link software and two numbers, and get pass or hold with a reason. Already built.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Saved runs</b><span>Each run gets an ID and a fingerprint, so you can compare a later run with an earlier one. The fingerprint shows an edit only if you keep your own copy. Already built.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Run ID and fingerprint</b><span>Each run is saved on the demo server with a run ID and a fingerprint. You cannot look it up later yet. Already built.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">Later</span><div><b>Saved history of runs</b><span>Planned, not built yet. It would let you look up an earlier run and compare it with a later one.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">Later</span><div><b>Advice when a number is over its limit</b><span>Planned, not built yet. For now the result names the number that is over its limit. Later it would also say what to look at first.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not in the first version</b><span>Payments, public sign-up, checks inside a build pipeline, shareable partner reports, and any real device test.</span></div></li>
       </ol>
@@ -142,15 +166,16 @@
     </section>
 
     <section id="labels" class="hk-panel" aria-labelledby="ev-h">
-      <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· labels used on this page</span></h2>
+      <h2 id="ev-h" class="hk-panel__sub">Where each number on this page comes from <span>· three labels</span></h2>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public web page we link to</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b><span>simple arithmetic on numbers shown on this page</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
       </ol>
     </section>
 
     <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
-      <h2 id="oq-h" class="hk-panel__sub">Open questions for the owner <span>· not decided yet</span></h2>
+      <h2 id="oq-h" class="hk-panel__sub">Three choices about the limits that are still open <span>· not decided yet</span></h2>
       <ol class="hk-rows">
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who sets the limits?</b><span>Should teams set their own limits, or keep 1.0 ms and 15 ms?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Ask about the two safety questions?</b><span>Should the form ask about raw-signal access and offline control, instead of treating them as passed?</span></div></li>
@@ -169,8 +194,8 @@
 <nav class="hk-tabbar" aria-label="Page sections">
   <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</a>
   <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/></svg>What</a>
-  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How</a>
-  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Known</a>
+  <a href="#ruler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Ruler</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Gaps</a>
 </nav>
 
 <div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>

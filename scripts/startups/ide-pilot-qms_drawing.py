@@ -63,16 +63,16 @@ def bench():
     S.callout((.5, 3.0, z + .2), -40, 0, "A", "Requirement", "what the device must do", side="left")
     S.callout((6.5, 2.8, z + 2.45), 0, -105, "B", "Bench test", "a lab check, not in people", side="above")
     S.callout((10.8, 2.7, z + 1.95), 0, -45, "C", "Sign-off", "a named person agrees", side="above")
-    S.callout((8.6, 4.9, z + .25), 0, 55, "D", "Links", "each step tied to the last", side="below")
+    S.callout((8.6, 4.9, z + .25), 0, 55, "D", "Thread", "the links our software keeps", side="below")
     S.callout((16.0, 2.4, z + 1.1), 60, -40, "E", "Sealed bundle", "document list not yet known", state="focus", side="right")
     S.callout((19.6, 3.0, z + .6), 40, 40, "F", "Regulator review", "not done; a step, not a part", state="notrun", side="right")
     return S
 
 
 TITLE = ("One safety record moving along a bench: a written requirement, a lab test, a sign-off, "
-         "links between them, and a sealed bundle (document list not yet known)")
-CAPTION = ("A to D are the steps our software would tie together. E, the sealed bundle a team would send on, is marked in colour and labelled. "
-           "F has not happened.")
+         "a thread of links between them, and a sealed bundle (document list not yet known)")
+CAPTION = ("A to C are the steps. D is the thread our software would keep between them. "
+           "E, the sealed bundle a team would send on, is the one part in colour. F has not happened.")
 
 if __name__ == "__main__":
     print(bench().figure(TITLE, "Teaching picture", 1, CAPTION))

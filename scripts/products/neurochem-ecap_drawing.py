@@ -1,6 +1,6 @@
-"""NeuroChem Safety Check signature drawing: how one check runs, from four typed numbers to a plain pass or hold.
-Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the pass-or-hold result.
-Exports for review packs are planned but not built, so they are drawn as a ghost (a gap, not a part)."""
+"""NeuroChem Safety Check signature drawing: one probe, two jobs. A dopamine sensor and a light fibre share one tip in tissue.
+Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the shared tip, where both jobs meet tissue.
+The six fixed example values and lab or animal data are gaps, so they are drawn as ghosts (a gap, not a part)."""
 import sys
 from pathlib import Path
 
@@ -8,70 +8,68 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
 
-def check_flow():
+def one_probe():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 24.0, 7.4, .5, grid=1.5)
+    S.slab(-1.0, -1.0, 17.0, 9.0, .5, grid=1.5)
     z0 = .5
+    cx, cy = 6.6, 3.4
 
-    # A: the form with four numbers (four bars on a flat card)
-    S.sub("your four numbers")
-    S.shadow(0, .6, 3.2, 2.8, .7, .7)
-    S.box(0, .6, z0, 3.2, 2.8, .25, key=0)
-    for k in range(4):
-        y = 1.0 + k * .6
-        S.box(.4, y, z0 + .25, 2.4 - (k % 2) * .8, .3, .12, key=1 + k * .01)
+    # C: the gene's target zone on the tissue, with a few specks that landed outside it
+    S.sub("gene target zone")
+    S.disc("z", (cx, cy), 2.6, z0 + .01, "ln", key=0.5)
+    S.disc("z", (cx, cy), 1.5, z0 + .01, "dash", key=0.6)
+    for (x, y) in ((9.9, 2.0), (10.5, 2.9), (3.2, 6.6)):
+        S.ball((x, y, z0 + .15), .14, key=x + y)
 
-    S.line((3.2, 2.0, z0 + .3), (4.6, 1.2, z0 + .3), "ln", key=1.5)
-    S.line((3.2, 2.0, z0 + .3), (4.6, 2.8, z0 + .3), "ln", key=1.6)
+    # B: light from the fibre, fanning out over the tissue
+    S.sub("light on tissue")
+    for (x, y) in ((cx + 2.0, cy + .2), (cx + 1.2, cy + 1.8), (cx - .4, cy + 2.0)):
+        S.line((cx + .3, cy + .3, z0 + .05), (x, y, z0 + .05), "dash", key=1.0)
 
-    # B: sensor checks, four limits (two from your numbers, two fixed)
-    S.sub("dopamine sensor checks")
-    S.shadow(4.6, -.4, 3.0, 1.6, .7, .7)
-    S.box(4.6, -.4, z0, 3.0, 1.6, .9, key=2)
-    for k in range(4):
-        S.line((4.9 + k * .6, 1.2, z0 + .25), (4.9 + k * .6, 1.2, z0 + .65), "ln", key=2.5)
+    # D: the shared tip (the one part in focus)
+    S.sub("shared tip")
+    S.box(cx - .6, cy - .6, z0, 1.2, 1.2, .9, cls="focus", key=20)
+    S.halo((cx, cy, z0 + .02), 1.3)
 
-    # C: gene and light checks, six limits (two from your numbers, four fixed)
-    S.sub("gene and light checks")
-    S.shadow(4.6, 2.4, 3.0, 1.8, .7, .7)
-    S.box(4.6, 2.4, z0, 3.0, 1.8, .9, key=3)
-    for k in range(6):
-        S.line((4.8 + k * .45, 4.2, z0 + .25), (4.8 + k * .45, 4.2, z0 + .65), "ln", key=3.5)
+    # A and B: the two shafts above the tip: a thin carbon sensor and a thicker light fibre
+    S.sub("carbon sensor")
+    S.cyl("z", (cx - .25, cy - .1), .11, z0 + .9, z0 + 6.2, key=21)
+    S.sub("light fibre")
+    S.cyl("z", (cx + .2, cy + .2), .24, z0 + .9, z0 + 6.2, key=22)
 
-    S.line((7.6, .4, z0 + .45), (9.6, 1.6, z0 + .45), "ln", key=3.8)
-    S.line((7.6, 3.3, z0 + .45), (9.6, 2.4, z0 + .45), "ln", key=3.9)
+    # the headstage that holds both
+    S.sub("probe head")
+    S.box(cx - .8, cy - .8, z0 + 6.2, 1.6, 1.6, 1.0, key=23)
 
-    # D: the plain pass-or-hold result (the one part in focus)
-    S.sub("pass or hold")
-    S.box(9.6, 1.0, z0, 2.0, 2.0, .5, key=4)
-    S.box(9.8, 1.2, z0 + .5, 1.6, 1.6, .6, cls="focus", key=5)
-    S.halo((10.6, 2.0, z0 + .02), 1.9)
+    # A: the sensor's triangle scan, on a small upright card, wired to the head
+    S.sub("carbon sensor")
+    S.shadow(0, 0, 3.6, .3, .6, .6)
+    S.box(0, 0, z0, 3.6, .3, 3.4, key=10)
+    yf = .3
+    S.path([(.3, yf, z0 + .8), (1.05, yf, z0 + 2.8), (1.8, yf, z0 + .8), (2.55, yf, z0 + 2.8), (3.3, yf, z0 + .8)], "ln", key=10.5)
+    S.path([(1.8, .15, z0 + 3.4), (1.8, .15, z0 + 4.4), (cx - .8, cy - .8, z0 + 6.6)], "dash", key=9)
 
-    # E: the saved record with a fingerprint code
-    S.line((11.6, 2.0, z0 + .4), (13.6, 2.0, z0 + .4), "ln", key=5.5)
-    S.sub("saved record")
-    S.shadow(13.6, 1.0, 2.2, 2.0, .7, .7)
-    S.cyl("z", (14.7, 2.0), 1.0, z0, z0 + .5, key=6)
-    S.cyl("z", (14.7, 2.0), 1.0, z0 + .6, z0 + 1.1, key=6.1)
-    S.cyl("z", (14.7, 2.0), 1.0, z0 + 1.2, z0 + 1.7, key=6.2)
+    # E: the six fixed example values (not yours): a gap
+    S.sub("six fixed values")
+    S.ghost(12.0, -.4, z0, 2.6, 2.2, 1.4, key=30)
+    # F: lab or animal data: not connected, a gap
+    S.sub("lab data")
+    S.ghost(12.0, 4.4, z0, 2.6, 2.2, 1.4, key=31)
 
-    # F: exports for review packs are planned, not built: a ghost box
-    S.line((15.7, 2.0, z0 + .6), (17.4, 2.0, z0 + .6), "dash", key=6.5)
-    S.ghost(17.4, .8, z0, 2.6, 2.4, 1.6, key=7)
-
-    S.callout((0, 2.0, z0 + .2), -60, 10, "A", "Your four numbers", "typed into a short form", side="left")
-    S.callout((6.1, .4, z0 + .9), -40, -70, "B", "Sensor checks", "4 limits, 2 use fixed example values", side="above")
-    S.callout((6.1, 4.2, z0 + .5), -30, 70, "C", "Gene and light checks", "6 limits, 4 use fixed example values", side="below")
-    S.callout((10.6, 2.0, z0 + 1.1), 40, -80, "D", "Pass or hold", "one plain answer", state="focus", side="above")
-    S.callout((14.7, 3.0, z0 + .4), 30, 60, "E", "Saved record", "with a fingerprint code", side="below", phone=False)
-    S.callout((18.7, 2.0, z0 + 1.6), 50, -40, "F", "Review pack export", "not built yet", state="notrun", side="right")
+    S.callout((1.8, .3, z0 + 3.0), -40, -40, "A", "Dopamine sensor", "signal kept, smallest level", side="left")
+    S.callout((cx + .2, cy + .2, z0 + 4.5), 60, -40, "B", "Light fibre", "light strength on tissue", side="right")
+    S.callout((3.2, 6.6, z0 + .2), -30, 60, "C", "Stray gene", "found outside the target ring", side="below")
+    S.callout((cx - .6, cy + .6, z0 + .5), -70, -12, "D", "One shared tip", "four numbers, one pass or hold", state="focus", side="left")
+    S.callout((14.0, .7, z0 + 1.4), 40, 0, "E", "Six fixed values", "examples, not your design", state="notrun", side="right")
+    S.callout((13.3, 5.5, z0 + 1.4), 40, 40, "F", "Lab or animal data", "not connected", state="notrun", side="right")
     return S
 
 
-TITLE = ("How one NeuroChem Safety Check runs: four typed numbers, sensor checks, gene and light checks, "
-         "a pass or hold, a saved record, and an unbuilt export")
-CAPTION = "Steps A to E are built, checked only by NeuroForge OS with no outside review. F, a review pack export, is not built yet."
+TITLE = ("One probe, two jobs: a dopamine sensor and a light fibre share one tip in tissue. Four typed numbers "
+         "lead to one pass or hold; six fixed values and lab data are gaps")
+CAPTION = ("A simplified drawing, not a screenshot. D is in colour: the one tip where listening and light meet tissue. "
+           "E and F are gaps.")
 
 if __name__ == "__main__":
-    # The value already says "not built yet"; the kit's "(not run)" would repeat it.
-    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))
+    # The values already say "not connected"; the kit's "(not run)" would repeat it.
+    print(one_probe().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)", ""))

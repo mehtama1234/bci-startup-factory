@@ -1,149 +1,287 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroChem Safety Check (prototype) · screen a dopamine sensor and a light-based gene therapy design</title>
+  <title>NeuroChem Safety Check (prototype) · screen one probe that senses dopamine and shines light</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
-      --ink:#2b2622; --muted:#5a5047; --rust:#9a4a22; --on-rust:#fbf7f0;
-      --espresso:#3a2e26; --on-espresso:#f3ede2; --peach:#e3b98f; --focus:#2b2622;
-      color-scheme:light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so it links nothing. */
+:root{
+  /* ---- colour: light = warm paper ---- */
+  --paper:#f4ede1;          /* the page */
+  --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+  --sand:#ece3d3;           /* a quiet band or ground */
+  --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+  --ink:#211a16;            /* text and edges */
+  --mute:#54493f;           /* secondary text */
+  --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+  --line:#dccfba;           /* hairlines */
+  --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+  --rust:#9b4019;           /* the one thing in focus */
+  --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+  --on-dark:#f4ede1;        /* text on espresso */
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;     /* "not known / not run" hatch */
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+  --bar:#2a1f19;            /* v2: the app bar: espresso */
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;           /* v2: the board's right-hand column */
+  --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+  --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+  color-scheme:light;
+
+  /* ---- type ---- */
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+  --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+  --t-body:1rem;            /* 16px: UI, notes, captions */
+  --t-read:1.125rem;        /* 18px: reading text */
+  --t-lede:1.3125rem;       /* 21px */
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+  --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+  --measure:62ch;
+
+  /* ---- spacing: an 8px scale, with a half step ---- */
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;            /* the page's side gutter on a phone; never less */
+  --page-w:1040px;
+  --hit:44px;               /* minimum tap target, both ways */
+  --r:6px;
+  --bar-h:56px;             /* v2: the dark app bar */
+  --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+  /* ---- focus ---- */
+  --ring:2px solid var(--ink);--ring-off:3px;
+
+  /* ---- motion: six named motions use these (see README, "Motion") ---- */
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+  --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+  --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+  --stagger:40ms;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+    /* The NeuroChem Safety Check mark (same SVG as the landing page). */
+.nc-mark{display:block;height:3rem;margin:0 0 var(--s2);width:auto;max-width:100%;color:var(--ink);overflow:visible}
+.nc-mark .nc-ink path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nc-mark text{fill:currentColor}
+.nc-mark .nc-word{font-family:var(--font-display);font-size:var(--t-h3)}
+.nc-mark .nc-sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:.06em}
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s6)}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);overflow-x:clip;overflow-wrap:break-word}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-h3);line-height:1.25}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .skip{position:absolute;left:-9999px;top:0}
+    .skip:focus{left:var(--s1);top:var(--s1);z-index:99;background:var(--card);color:var(--ink);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center}
+    .mono{font-family:var(--font-mono)}
+    .muted{color:var(--mute)}
+    /* ---- app bar ---- */
+    .bar{position:sticky;top:0;z-index:40;min-height:var(--bar-h);background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:var(--s0) var(--s2);flex-wrap:wrap;border-bottom:1px solid var(--bar-line)}
+    .brand{display:inline-flex;align-items:center;gap:var(--s15);min-height:var(--hit);color:var(--on-bar);text-decoration:none}
+    .brand .nc-mark{color:var(--on-bar);margin:0;height:2.75rem}
+    .bar .flag{font:500 var(--t-label)/1.2 var(--font-mono);color:var(--on-bar-mute);border:1px dashed var(--bar-line);border-radius:var(--r);padding:var(--s0) var(--s1)}
+    .tools{display:inline-flex;gap:var(--s1);flex-wrap:wrap}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:var(--s0) var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label) var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .bar :focus-visible{outline-color:var(--on-bar)}
+    /* ---- you are here ---- */
+    .where{display:flex;align-items:center;gap:var(--s15);flex-wrap:wrap;padding:var(--s1) var(--s2);background:var(--sand);border-bottom:1px solid var(--line);font:500 var(--t-label) var(--font-ui)}
+    .where__k{font-family:var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .where ol{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);flex-wrap:wrap}
+    .where li{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);color:var(--mute);border-bottom:3px solid transparent}
+    .where li[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+    /* ---- page ---- */
+    .wrap{max-width:var(--page-w);margin:0 auto;padding:var(--s3) var(--gutter) var(--s6)}
+    .kicker{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s1)}
+    .lede{font-size:var(--t-read);font-family:var(--font-read)}
+    .head{padding-bottom:var(--s2);margin-bottom:var(--s3);border-bottom:1px solid var(--line)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);min-height:1.75rem;padding:0 var(--s1);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.2 var(--font-ui);color:var(--ink);background:var(--card);white-space:nowrap}
+    .pill--hold{border:2px solid var(--ink);font-weight:700}
+    .pill--pass{border-color:var(--ink)}
+    .pill--gap{border-style:dashed;color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 9px)}
+    .hatch{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px)}
+    /* ---- counts row ---- */
+    .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+    .counts>div{padding:var(--s15) var(--s2);border-left:1px solid var(--line);min-width:0}
+    .counts>div:first-child{border-left:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:var(--s0) 0 0}
+    .counts b{display:block;font:400 var(--t-panel)/1.1 var(--font-display)}
+    .counts span{display:block;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts [data-state="notrun"]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px)}
+    .counts [data-state="notrun"] b{font-style:italic;color:var(--mute)}
+    .counts [data-old="yes"] b{text-decoration:line-through;color:var(--mute)}
+    /* ---- panels and rows ---- */
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-bottom:var(--s3);min-width:0}
+    .panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s1);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .panel__head h2{margin:0}
+    .disc{display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--espresso);color:var(--on-dark);font:600 var(--t-label) var(--font-mono);margin-right:var(--s1);flex:none}
+    .rows{list-style:none;margin:0;padding:0}
+    .rows>li{padding:var(--s15) 0;border-top:1px solid var(--line)}
+    .rows>li:first-child{border-top:0}
+    .note{border:1px dashed var(--line-strong);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.5 var(--font-ui)}
+    .note p{max-width:none;margin:0}
+    /* ---- form and rails ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s2);min-width:0}
+    legend{font:600 var(--t-body) var(--font-ui);padding:0;margin:var(--s15) 0 var(--s0)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin-top:2px}
+    .input-row{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s0)}
+    input[type=text],input[type=number]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border-radius:var(--r);border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);font:400 var(--t-body) var(--font-ui)}
+    input[type=number]{max-width:9rem}
+    input[aria-invalid="true"]{border:3px double var(--ink)}
+    .unit{font:500 var(--t-label) var(--font-mono);color:var(--mute);white-space:nowrap}
+    .err{display:block;font:700 var(--t-label) var(--font-ui);margin-top:var(--s0)}
+    .err:empty{display:none}
+    .err::before{content:"\2715  "}
+    .rail{margin-top:var(--s1)}
+    .rail input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    .track{position:relative;height:14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);margin:0 10px}
+    .track__over{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,var(--line-strong) 0 1.5px,transparent 1.5px 6px)}
+    .track__limit{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
+    .track__at{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:var(--ink);border-radius:1px}
+    .scale{display:flex;justify-content:space-between;font:400 var(--t-label) var(--font-mono);color:var(--mute);margin:var(--s0) 10px 0}
+    .room{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;margin-top:var(--s1);font:500 var(--t-label)/1.4 var(--font-ui)}
+    .fixed-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1);align-items:center;font:400 var(--t-label)/1.45 var(--font-ui)}
+    .fixed-rows .track{grid-column:1 / -1;border:1px dashed var(--hatch-line);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 9px);margin:var(--s0) 10px 0}
+    .fixed-rows .track__limit{border-left-color:var(--hatch-line)}
+    .fixed-rows .track__fixed{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;border:2px solid var(--mute);background:var(--card);border-radius:1px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body) var(--font-ui);cursor:pointer}
+    .btn:hover{background:var(--sand)}
+    .btn-primary{background:var(--ink);color:var(--paper)}
+    .btn-primary:hover{background:var(--espresso);color:var(--on-dark)}
+    .btn[disabled]{opacity:.6;cursor:wait}
+    .btn-row{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s1) 0 var(--s2)}
+    .step2{display:flex;align-items:center;font:600 var(--t-body) var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    /* ---- result ---- */
+    .status{border:1px dashed var(--line-strong);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px);border-radius:var(--r);padding:var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict{border:1px solid var(--ink);border-radius:var(--r);padding:var(--s2);margin-bottom:var(--s15);background:var(--paper)}
+    .verdict.is-hold{border:4px double var(--ink)}
+    .verdict p{margin:var(--s0) 0 0;font-family:var(--font-ui)}
+    .verdict .big{font:400 var(--t-h3)/1.3 var(--font-display);margin:0}
+    .verdict .big:focus{outline:var(--ring);outline-offset:var(--ring-off)}
+    .stale{display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap;border:2px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);margin-bottom:var(--s15);font:600 var(--t-label)/1.4 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .group{font:600 var(--t-body) var(--font-ui);margin:var(--s2) 0 var(--s0)}
+    .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s0) var(--s15);align-items:start}
+    .check .nm{font:600 var(--t-body)/1.35 var(--font-ui)}
+    .check .meta{grid-column:1 / -1;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .check .meta b{color:var(--ink)}
+    .check.over{background:var(--sand);margin:0 calc(var(--s1) * -1);padding:var(--s15) var(--s1)}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body) var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label) var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    code{font-family:var(--font-mono);font-size:var(--t-label);word-break:break-all}
+    #res-h{scroll-margin-top:var(--s7)}
+    /* ---- prices and charter ---- */
+    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper)}
+    .plan p{font-family:var(--font-ui)}
+    .price{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s0) 0}
+    .charter ul{margin:var(--s1) 0 0;padding-left:var(--s3);font-family:var(--font-ui)}
+    .charter li{margin:var(--s0) 0}
+    footer{max-width:var(--page-w);margin:0 auto;padding:0 var(--gutter) var(--s5);font:400 var(--t-label) var(--font-ui);color:var(--mute)}
+    @media (max-width:860px){
+      .layout{grid-template-columns:minmax(0,1fr)}
+      .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .counts>div:nth-child(3){border-left:0}
+      .counts>div:nth-child(n+3){border-top:1px solid var(--line)}
+      .plans{grid-template-columns:minmax(0,1fr)}
+      .panel{padding:var(--s2)}
     }
-    [data-theme="research-dark"] {
-      --page:#3b2f28; --paper:#46382f; --sand:#30261f; --line:#5a4a3e; --control:#b3a291;
-      --ink:#f3ece1; --muted:#dccfbe; --rust:#e3b98f; --on-rust:#2b2622;
-      --espresso:#30261f; --on-espresso:#f3ede2; --peach:#e3b98f; --focus:#f3ece1;
-      color-scheme:dark;
+    @media (max-width:480px){
+      .bar .flag{display:none}
     }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
-    a { color:var(--ink); }
-    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; top:0; min-height:44px; display:inline-flex; align-items:center; }
-    .skip:focus { left:8px; top:8px; z-index:99; background:var(--paper); padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; }
-    .bar { position:sticky; top:0; z-index:40; min-height:52px; background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 16px; flex-wrap:wrap; }
-    .brand { color:var(--on-espresso); text-decoration:none; font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; display:inline-flex; align-items:center; min-height:44px; }
-    .brand em { font-style:italic; font-weight:400; color:var(--peach); }
-    .tools { display:inline-flex; gap:6px; }
-    .chip { min-height:44px; padding:4px 12px; background:transparent; color:var(--on-espresso); border:1px solid #8f7d69; border-radius:4px; font:600 14px ui-monospace, monospace; cursor:pointer; }
-    .bar :focus-visible { outline-color:var(--peach); }
-    .wrap { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
-    .kicker { display:inline-block; font:700 14px "IBM Plex Sans Condensed", system-ui, sans-serif; letter-spacing:0.04em; text-transform:uppercase; border:1.5px dashed var(--control); background:var(--sand); color:var(--ink); padding:3px 10px; border-radius:4px; }
-    h1 { font-family:Fraunces, Georgia, serif; font-size:34px; line-height:1.2; margin:10px 0 8px; }
-    h2 { font-family:Fraunces, Georgia, serif; font-size:23px; margin:0 0 8px; }
-    h3 { font-family:Fraunces, Georgia, serif; font-size:19px; margin:0 0 6px; }
-    .lede { font-size:18px; max-width:760px; margin:0 0 6px; }
-    .muted { color:var(--muted); }
-    .hero { border-bottom:3px double var(--line); padding-bottom:16px; margin-bottom:20px; }
-    .steps-intro { list-style:none; padding:0; margin:14px 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-    .steps-intro li { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:10px 12px; font-size:15px; }
-    .steps-intro b { display:block; font-family:"IBM Plex Sans Condensed", system-ui, sans-serif; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:18px; align-items:start; }
-    .card { background:var(--paper); border:1px solid var(--line); border-top:3px solid var(--ink); border-radius:6px; padding:18px; margin-bottom:18px; }
-    .step-num { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--espresso); color:var(--on-espresso); font:700 14px ui-monospace, monospace; margin-right:8px; vertical-align:middle; }
-    [data-theme="research-dark"] .step-num { background:var(--ink); color:var(--page); }
-    fieldset { border:0; padding:0; margin:0 0 6px; }
-    legend { font-weight:700; font-family:"IBM Plex Sans Condensed", system-ui, sans-serif; font-size:16px; padding:0; margin:10px 0 4px; }
-    .field { margin:0 0 12px; }
-    label { display:block; font-weight:600; font-family:"IBM Plex Sans Condensed", system-ui, sans-serif; font-size:15px; }
-    .hint { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
-    .input-row { display:flex; align-items:center; gap:8px; margin-top:4px; }
-    input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; border-radius:4px; border:1.5px solid var(--control); background:var(--page); color:var(--ink); font-size:16px; font-family:inherit; }
-    input[aria-invalid="true"] { border:3px double var(--ink); }
-    .unit { font:600 14px ui-monospace, monospace; color:var(--muted); white-space:nowrap; min-width:64px; }
-    .err { display:block; font-size:14px; font-weight:700; margin-top:4px; }
-    .err:empty { display:none; }
-    .err::before { content:"✕ "; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:600 15px "IBM Plex Sans Condensed", system-ui, sans-serif; cursor:pointer; }
-    .btn-primary { background:var(--rust); color:var(--on-rust); border-color:var(--rust); font-size:16px; }
-    .btn[disabled] { opacity:0.6; cursor:wait; }
-    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
-    .fixed { font-size:14px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px; margin:10px 0 0; }
-    .status { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:14px; font-size:15px; }
-    .verdict { border:1.5px solid var(--ink); border-radius:6px; padding:14px; margin-bottom:12px; background:var(--page); }
-    .verdict.is-hold { border:4px double var(--ink); }
-    .verdict p { margin:4px 0 0; }
-    .verdict .big { font:700 20px Fraunces, Georgia, serif; margin:0; }
-    table { width:100%; border-collapse:collapse; font-size:15px; margin:6px 0 12px; }
-    caption { text-align:left; font:700 16px "IBM Plex Sans Condensed", system-ui, sans-serif; padding:6px 0; }
-    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { font-family:"IBM Plex Sans Condensed", system-ui, sans-serif; font-size:14px; color:var(--muted); }
-    td.res { white-space:nowrap; font-weight:700; }
-    tr.over td { background:var(--sand); }
-    .tag-fixed { font-size:14px; color:var(--muted); font-weight:400; }
-    details { margin-top:10px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
-    pre { background:var(--page); border:1px solid var(--line); border-radius:4px; padding:10px; font:14px ui-monospace, monospace; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
-    .plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:var(--page); }
-    .price { font:700 22px Fraunces, Georgia, serif; margin:2px 0; }
-    .notbuilt { display:inline-block; border:1.5px dashed var(--control); border-radius:4px; padding:2px 8px; font-size:14px; font-weight:700; }
-    .notice { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:14px 16px; font-size:15px; }
-    .notice ul { margin:6px 0 0; padding-left:20px; }
-    #res-h { scroll-margin-top:72px; }
-    .step2 { display:flex; align-items:center; font:700 16px "IBM Plex Sans Condensed", system-ui, sans-serif; margin:14px 0 8px; }
-    .fixed-list { margin:6px 0 0; padding-left:20px; }
-    .fixed-list li { margin:2px 0; }
-    .res-fixed { display:inline-block; white-space:normal; font-weight:400; color:var(--muted); max-width:12ch; }
-    .fixed-note { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
-    .why .src { font-style:normal; font-weight:400; }
-    .why { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
-    .dir { display:block; font-size:14px; color:var(--muted); font-weight:400; }
-    .data-note { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:10px 12px; font-size:14px; margin:0 0 12px; }
-    .verdict .big:focus { outline:3px solid var(--focus); outline-offset:3px; }
-    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    @media (max-width: 820px) {
-      .layout { grid-template-columns:1fr; }
-      .steps-intro { grid-template-columns:1fr; }
-      .plans { grid-template-columns:1fr; }
-      h1 { font-size:28px; }
-      .wrap { padding:18px 14px 48px; }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
-    @media (max-width: 480px) {
-      table, thead, tbody, tr, th, td { display:block; }
-      thead { position:absolute; left:-9999px; }
-      caption { display:block; width:100%; }
-      tr { border-bottom:1px solid var(--line); padding:6px 0; }
-      td { border:0; padding:2px 4px; }
-      td[data-label]::before { content:attr(data-label) ": "; font-weight:600; color:var(--muted); }
-      td.res { white-space:normal; }
-    }
-    @media print {
-      .bar, .no-print { display:none !important; }
-      html, body { background:#fff !important; color:#000 !important; }
+    @media print{
+      .bar,.where,.no-print{display:none!important}
+      .panel{box-shadow:none}
     }
   </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the safety check</a>
+<a class="skip" href="#main">Skip to the check</a>
 <header class="bar no-print">
-  <a class="brand" href="/">NeuroChem <em>Safety Check</em></a>
+  <a class="brand" href="/" aria-label="NeuroChem Safety Check, start again"><svg class="nc-mark" viewBox="0 0 176 44" role="img" aria-label="NeuroChem Safety Check"><title>NeuroChem Safety Check</title><g class="nc-ink"><path d="M4 26.4L9.3 10.3Q9.6 9.6 9.9 10.4L15 25.8Q15.3 26.5 15.6 25.7L20.6 10.6Q20.9 9.9 21.2 10.7L25.9 25.6"/><path d="M30.1 4.2C30.6 13.4 29.6 22.6 30.3 32.4"/><path d="M27.9 32.6Q30.2 33.6 32.6 32.5"/><path d="M28.3 36.1L25.6 41.2"/><path d="M30.4 36.6L30.5 42"/><path d="M32.6 36L35.4 40.9"/></g><text class="nc-word" x="44" y="23">NeuroChem</text><text class="nc-sub" x="45" y="39">SAFETY CHECK</text></svg></a>
+  <span class="flag">prototype · not a medical device</span>
   <div class="tools">
     <button type="button" class="chip" id="theme-btn" aria-pressed="false">Dark mode</button>
     <button type="button" class="chip" id="print-btn">Print</button>
   </div>
 </header>
+<nav class="where" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <ol>
+    <li id="st-1" aria-current="step">1 · Type four numbers</li>
+    <li id="st-2">2 · Run the check</li>
+    <li id="st-3">3 · Read the answer</li>
+  </ol>
+</nav>
 
 <div class="wrap">
-  <header class="hero">
-    <span class="kicker">Untested prototype · not a medical device · not reviewed by any regulator</span>
-    <h1>Check a dopamine sensor and a light-based gene therapy design against simple safety limits</h1>
-    <p class="lede">For early brain-implant research teams. Enter four numbers and get a pass or hold for each one. Six more checks use fixed example values and are shown as not tested.</p>
-    <p class="muted">The limits are rough rules of thumb, not validated or official. “Hold” means stop and review; a value exactly at the limit passes.</p>
-    <ol class="steps-intro" aria-label="How it works">
-      <li><b>1. Enter your numbers</b>An example is already filled in.</li>
-      <li><b>2. Run the check</b>We check your 4 numbers, plus 6 example values we filled in, against 10 limits.</li>
-      <li><b>3. Read the result</b>See which checks pass and what to do next.</li>
-    </ol>
+  <header class="head">
+    <p class="kicker">Untested prototype · not reviewed by any regulator</p>
+    <h1>One probe that listens for dopamine and shines light: check four numbers against simple limits</h1>
+    <p class="lede">For early brain-implant research teams. Type four numbers and watch the room left before each limit. Then run the check for a pass or hold.</p>
+    <p class="muted">The limits are rough starting values chosen by NeuroForge OS, not official limits. “Hold” means stop and review; a value exactly at the limit passes. Six more checks use fixed example values. They are drawn as dashed, hatched rails and shown as not tested.</p>
   </header>
 
+  <dl class="counts" aria-label="This check at a glance">
+    <div><dt>Limits checked</dt><dd><b>10</b><span>starting values, not official</span></dd></div>
+    <div><dt>Numbers you type</dt><dd><b>4</b><span>six more are fixed examples</span></dd></div>
+    <div><dt>Over a limit now</dt><dd><b id="cnt-over">0 of 4</b><span>preview from the rails below</span></dd></div>
+    <div id="cnt-run" data-state="notrun"><dt>Answer from the check</dt><dd><b id="cnt-run-v">Not run</b><span id="cnt-run-s">run the check to get one</span></dd></div>
+  </dl>
+
   <main id="main" class="layout">
-    <section class="card" aria-labelledby="form-h">
-      <h2 id="form-h"><span class="step-num" aria-hidden="true">1</span>Enter your design numbers</h2>
-      <p class="muted" style="margin-top:0;">Start with the example, or load one that fails on purpose.</p>
-      <p class="data-note"><strong>Do not enter patient or confidential data.</strong> Each result is saved on the demo server under the program name you type. Who can see saved results and how long they are kept: not decided yet.</p>
+    <section class="panel" aria-labelledby="form-h">
+      <div class="panel__head">
+        <h2 id="form-h"><span class="disc" aria-hidden="true">1</span>Room left at the tip</h2>
+        <span class="pill">preview</span>
+      </div>
+      <p class="hint">Drag a slider or type a number. The rail redraws at once. The dashed line is the limit; the hatched side is over it.</p>
+      <p class="note"><strong>Do not enter patient or confidential data.</strong> Each result is saved on the demo server under the program name you type. Who can see saved results and how long they are kept: not decided yet.</p>
       <div class="btn-row">
         <button type="button" class="btn" id="ex-pass">Fill passing example</button>
         <button type="button" class="btn" id="ex-fail">Fill failing example</button>
@@ -157,57 +295,66 @@
         </div>
 
         <fieldset>
-          <legend>Dopamine sensor (FSCV)</legend>
-          <p class="hint" style="margin:0 0 8px;">FSCV means fast-scan cyclic voltammetry. It reads dopamine levels with a tiny carbon electrode in the brain.</p>
-          <div class="field">
-            <label for="ret">Signal kept after 90 days</label>
-            <span class="hint" id="ret-h">Share of the sensor's starting sensitivity left after 90 days in tissue. Allowed 0 to 100. Limit: at least 65%.</span>
-            <div class="input-row"><input id="ret" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="78.5" aria-describedby="ret-h ret-e" /><span class="unit">%</span></div>
-            <span class="err" id="ret-e" aria-live="polite"></span>
-          </div>
-          <div class="field">
-            <label for="lod">Smallest dopamine level it can detect</label>
-            <span class="hint" id="lod-h">Called the limit of detection. nM means nanomolar, a very low concentration. Allowed 0.1 to 1000. Limit: 25 nM or lower.</span>
-            <div class="input-row"><input id="lod" type="number" inputmode="decimal" step="0.5" min="0.1" max="1000" value="12" aria-describedby="lod-h lod-e" /><span class="unit">nM</span></div>
-            <span class="err" id="lod-e" aria-live="polite"></span>
-          </div>
+          <legend>Listens: dopamine sensor (FSCV)</legend>
+          <p class="hint">FSCV means fast-scan cyclic voltammetry. It reads dopamine levels with a tiny carbon electrode in the brain.</p>
+          <ul class="rows">
+            <li class="field" data-rail="ret">
+              <label for="ret">Signal kept after 90 days</label>
+              <span class="hint" id="ret-h">Share of the sensor's starting sensitivity left after 90 days in tissue. Allowed 0 to 100. Limit: at least 65%.</span>
+              <div class="input-row"><input id="ret" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="78.5" aria-describedby="ret-h ret-e ret-room" /><span class="unit">%</span></div>
+              <span class="err" id="ret-e" aria-live="polite"></span>
+            </li>
+            <li class="field" data-rail="lod">
+              <label for="lod">Smallest dopamine level it can detect</label>
+              <span class="hint" id="lod-h">Called the limit of detection. nM means nanomolar, a very low concentration. Allowed 0.1 to 1000. Limit: 25 nM or lower.</span>
+              <div class="input-row"><input id="lod" type="number" inputmode="decimal" step="0.5" min="0.1" max="1000" value="12" aria-describedby="lod-h lod-e lod-room" /><span class="unit">nM</span></div>
+              <span class="err" id="lod-e" aria-live="polite"></span>
+            </li>
+          </ul>
         </fieldset>
 
         <fieldset>
-          <legend>Gene therapy and light (AAV optogenetics)</legend>
-          <p class="hint" style="margin:0 0 8px;">AAV is a virus that has been made unable to cause disease, used to carry a gene into cells. High doses can still cause harm. Optogenetics uses that gene so light can switch chosen brain cells on or off.</p>
-          <div class="field">
-            <label for="off">Gene showing up outside the target</label>
-            <span class="hint" id="off-h">Share of the gene found in the wrong tissue. Allowed 0 to 100. Limit: 1% or lower.</span>
-            <div class="input-row"><input id="off" type="number" inputmode="decimal" step="0.05" min="0" max="100" value="0.35" aria-describedby="off-h off-e" /><span class="unit">%</span></div>
-            <span class="err" id="off-e" aria-live="polite"></span>
-          </div>
-          <div class="field">
-            <label for="irr">Light strength on tissue</label>
-            <span class="hint" id="irr-h">Light power per square millimetre (mW/mm², milliwatts per square millimetre). Allowed 0 to 100. Limit: 10 mW/mm² or lower.</span>
-            <div class="input-row"><input id="irr" type="number" inputmode="decimal" step="0.2" min="0" max="100" value="4.2" aria-describedby="irr-h irr-e" /><span class="unit">mW/mm²</span></div>
-            <span class="err" id="irr-e" aria-live="polite"></span>
-          </div>
+          <legend>Shines: gene therapy and light (AAV optogenetics)</legend>
+          <p class="hint">AAV (adeno-associated virus) is a virus not known to cause disease, emptied of its own genes. It carries a new gene into cells. High doses may still cause harm. Optogenetics uses that gene so light can switch chosen brain cells on or off.</p>
+          <ul class="rows">
+            <li class="field" data-rail="off">
+              <label for="off">Gene showing up outside the target</label>
+              <span class="hint" id="off-h">Share of the gene found in the wrong tissue. Allowed 0 to 100. Limit: 1% or lower.</span>
+              <div class="input-row"><input id="off" type="number" inputmode="decimal" step="0.05" min="0" max="100" value="0.35" aria-describedby="off-h off-e off-room" /><span class="unit">%</span></div>
+              <span class="err" id="off-e" aria-live="polite"></span>
+            </li>
+            <li class="field" data-rail="irr">
+              <label for="irr">Light strength on tissue</label>
+              <span class="hint" id="irr-h">Light power per square millimetre (mW/mm², milliwatts per square millimetre). Allowed 0 to 100. Limit: 10 mW/mm² or lower.</span>
+              <div class="input-row"><input id="irr" type="number" inputmode="decimal" step="0.2" min="0" max="100" value="4.2" aria-describedby="irr-h irr-e irr-room" /><span class="unit">mW/mm²</span></div>
+              <span class="err" id="irr-e" aria-live="polite"></span>
+            </li>
+          </ul>
         </fieldset>
 
-        <div class="fixed">
-          <p style="margin:0;"><strong>Six more checks use fixed example values.</strong> You cannot change them in this prototype yet. They are marked "fixed" in the results.</p>
-          <ul class="fixed-list">
-            <li>Tells dopamine apart from similar chemicals: 16.5 times (limit: at least 10 times)</li>
-            <li>Peak scan voltage: 1.25 V (limit: 1.30 V or lower)</li>
-            <li>Virus dose per brain half: 2.5 trillion copies (limit: 10 trillion or lower)</li>
-            <li>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter)</li>
-            <li>Tissue heating from the light: 0.75 °C (limit: 1.5 °C or lower)</li>
-            <li>Plan to reduce immune-calming drugs: written (limit: plan written)</li>
+        <fieldset>
+          <legend>Six more checks: fixed example values, not yours</legend>
+          <p class="hint">You cannot change them in this prototype yet. Each rail is dashed and hatched: the hollow mark is the fixed example, the dashed line its limit. Two have no scale, so they show no mark. They are marked "fixed" in the results.</p>
+          <ul class="rows fixed-rows">
+            <li><span>Tells dopamine apart from similar chemicals: 16.5 times (limit: at least 10 times)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="55.0" data-limit="33.3"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
+            <li><span>Peak scan voltage: 1.25 V (limit: 1.30 V or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="56.2" data-limit="62.5"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
+            <li><span>Virus dose per brain half: 2.5 trillion copies (limit: 10 trillion or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="12.5" data-limit="50.0"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
+            <li><span>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true"></div></li>
+            <li><span>Tissue heating from the light: 0.75 °C (limit: 1.5 °C or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="25.0" data-limit="50.0"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
+            <li><span>Plan to reduce immune-calming drugs: written (limit: plan written)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true"></div></li>
           </ul>
-        </div>
-        <p class="step2" id="run-h"><span class="step-num" aria-hidden="true">2</span>Run the check</p>
-        <button type="submit" class="btn btn-primary" id="run-btn" aria-describedby="run-h">Run safety check</button>
+        </fieldset>
+        <p class="step2" id="run-h"><span class="disc" aria-hidden="true">2</span>Run the check</p>
+        <p class="hint">The rails are only a preview. The pass or hold, and the saved record, come from the check.</p>
+        <button type="submit" class="btn btn-primary" id="run-btn" aria-describedby="run-h">Run the check</button>
       </form>
     </section>
 
-    <section class="card" aria-labelledby="res-h">
-      <h2 id="res-h"><span class="step-num" aria-hidden="true">3</span>Your result</h2>
+    <section class="panel" aria-labelledby="res-h">
+      <div class="panel__head">
+        <h2 id="res-h"><span class="disc" aria-hidden="true">3</span>The answer from the check</h2>
+      </div>
+      <p class="stale" id="stale" hidden><span class="pill pill--gap">old answer</span> Numbers changed since this check. Run it again to update the answer.</p>
       <div id="result" aria-live="polite">
         <div class="status" id="status">Getting the checker ready…</div>
       </div>
@@ -215,28 +362,28 @@
     </section>
   </main>
 
-  <section class="card" aria-labelledby="plans-h">
-    <h2 id="plans-h">Possible future prices</h2>
-    <p class="muted" style="margin-top:0;">Example prices, not live. Nothing can be bought yet.</p>
+  <section class="panel" aria-labelledby="plans-h">
+    <div class="panel__head"><h2 id="plans-h">Possible future prices</h2><span class="pill pill--gap">nothing on sale</span></div>
+    <p class="muted">Example prices, not live. Nothing can be bought yet.</p>
     <div class="plans">
       <div class="plan">
         <h3>Research team</h3>
-        <p class="price">$999 a month <span class="tag-fixed">(example price, not live)</span></p>
+        <p class="price">$999 a month <span class="hint">(example price, not live)</span></p>
         <p>Up to 10 people. Sensor and gene therapy checks like the one above.</p>
-        <span class="notbuilt">Sign-up not built yet</span>
+        <span class="pill pill--gap">Sign-up not built yet</span>
       </div>
       <div class="plan">
         <h3>Larger program</h3>
-        <p class="price">$3,499 a month <span class="tag-fixed">(example price, not live)</span></p>
+        <p class="price">$3,499 a month <span class="hint">(example price, not live)</span></p>
         <p>Up to 40 people and several programs.</p>
-        <span class="notbuilt">Sign-up not built yet</span>
+        <span class="pill pill--gap">Sign-up not built yet</span>
       </div>
     </div>
   </section>
 
-  <aside class="notice" aria-labelledby="charter-h">
-    <p class="hint" style="margin:0 0 4px;">Limits of this prototype (our Truth-in-Evidence Charter, a promise to be honest about what we know)</p>
-    <h2 id="charter-h" style="font-size:19px;">What this prototype does not show</h2>
+  <aside class="panel note charter" aria-labelledby="charter-h">
+    <p class="hint">Limits of this prototype (our Truth-in-Evidence Charter, a promise to be honest about what we know)</p>
+    <h2 id="charter-h">What this prototype does not show</h2>
     <p>Please read before you rely on a result.</p>
     <ul>
       <li>It only compares numbers with simple limits on a computer. No lab or animal data is used.</li>
@@ -246,6 +393,7 @@
     </ul>
   </aside>
 </div>
+<footer>NeuroChem Safety Check is a NeuroForge OS prototype, not a medical device. Not tested with real users.</footer>
 
 <script>
 (function () {
@@ -254,24 +402,88 @@
   var $ = function (id) { return document.getElementById(id); };
   var resultEl = $("result");
   var detailEl = $("result-detail");
+  var lastVals = null;
 
   // ---- theme + print ----
-  function setTheme(t) {
-    var dark = t === "research-dark";
-    document.documentElement.setAttribute("data-theme", dark ? "research-dark" : "research-light");
+  function setTheme(t, save) {
+    var dark = t === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     $("theme-btn").textContent = dark ? "Light mode" : "Dark mode";
     $("theme-btn").setAttribute("aria-pressed", dark ? "true" : "false");
-    try { localStorage.setItem("sd_theme", dark ? "research-dark" : "research-light"); } catch (_) {}
+    if (save) { try { localStorage.setItem("sd_theme", dark ? "research-dark" : "research-light"); } catch (_) {} }
   }
-  try { setTheme(localStorage.getItem("sd_theme") === "research-dark" ? "research-dark" : "research-light"); } catch (_) { setTheme("research-light"); }
+  try {
+    var saved = localStorage.getItem("sd_theme");
+    if (saved === "research-dark") setTheme("dark");
+    else if (saved === "research-light") setTheme("light");
+    else setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  } catch (_) { setTheme("light"); }
   $("theme-btn").addEventListener("click", function () {
-    setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark");
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
   });
   $("print-btn").addEventListener("click", function () { window.print(); });
 
   // ---- helpers ----
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function showStatus(html) { detailEl.innerHTML = ""; resultEl.innerHTML = '<div class="status">' + html + '</div>'; }
+  function num(n) { return String(+Number(n).toFixed(2)); }
+  function setStep(n) {
+    [1, 2, 3].forEach(function (i) { var el = $("st-" + i); if (i === n) el.setAttribute("aria-current", "step"); else el.removeAttribute("aria-current"); });
+  }
+
+  // ---- the rails: room left before each limit (a preview from the four limits printed above) ----
+  // hi: true when a higher value is better. lo/hi_: the rail's drawn range (the field itself allows more).
+  var RAILS = {
+    ret: { limit: 65, better: "hi", min: 0, max: 100, step: 0.5, unit: "%", word: "floor" },
+    lod: { limit: 25, better: "lo", min: 0.1, max: 60, step: 0.5, unit: "nM", word: "ceiling" },
+    off: { limit: 1, better: "lo", min: 0, max: 3, step: 0.05, unit: "%", word: "ceiling" },
+    irr: { limit: 10, better: "lo", min: 0, max: 20, step: 0.2, unit: "mW/mm²", word: "ceiling" }
+  };
+  function pct(r, v) { return Math.max(0, Math.min(100, (v - r.min) / (r.max - r.min) * 100)); }
+  function unitText(r, d) { return r.unit === "%" ? num(d) + " points" : num(d) + " " + r.unit; }
+  function limitText(r) { return num(r.limit) + (r.unit === "%" ? "%" : " " + r.unit); }
+  Object.keys(RAILS).forEach(function (id) {
+    var r = RAILS[id], li = document.querySelector('[data-rail="' + id + '"]');
+    var lp = pct(r, r.limit);
+    var box = document.createElement("div");
+    box.className = "rail";
+    box.innerHTML =
+      '<input type="range" id="' + id + '-rg" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '" aria-label="' + esc(li.querySelector("label").textContent) + ' slider, ' + esc(r.unit) + '">' +
+      '<div class="track" aria-hidden="true"><span class="track__over"></span><span class="track__limit"></span><span class="track__at"></span></div>' +
+      '<div class="scale" aria-hidden="true"><span>' + num(r.min) + '</span><span>limit ' + esc(limitText(r)) + '</span><span>' + num(r.max) + (id === "ret" ? "" : "+") + '</span></div>' +
+      '<p class="room" id="' + id + '-room" aria-live="polite"></p>';
+    li.appendChild(box);
+    var over = box.querySelector(".track__over");
+    if (r.better === "hi") { over.style.left = "0"; over.style.width = lp + "%"; } else { over.style.left = lp + "%"; over.style.right = "0"; }
+    box.querySelector(".track__limit").style.left = lp + "%";
+    var rg = $(id + "-rg");
+    rg.addEventListener("input", function () { $(id).value = rg.value; $(id).dispatchEvent(new Event("input", { bubbles: true })); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".fixed-rows .track[data-fixed]"), function (t) {
+    t.querySelector(".track__limit").style.left = t.getAttribute("data-limit") + "%";
+    t.querySelector(".track__fixed").style.left = t.getAttribute("data-fixed") + "%";
+  });
+  function drawRail(id) {
+    var r = RAILS[id], raw = $(id).value.trim(), v = Number(raw), room = $(id + "-room");
+    var at = document.querySelector('[data-rail="' + id + '"] .track__at');
+    if (raw === "" || !isFinite(v)) { room.innerHTML = '<span class="pill pill--gap">no number</span> Type a number to see the room left.'; at.style.display = "none"; return null; }
+    at.style.display = "";
+    at.style.left = pct(r, v) + "%";
+    $(id + "-rg").value = Math.max(r.min, Math.min(r.max, v));
+    var offRail = v > r.max ? " (past the end of the rail)" : "";
+    var ok = r.better === "hi" ? v >= r.limit : v <= r.limit;
+    var d = Math.abs(v - r.limit), txt;
+    if (d === 0) txt = "Exactly at the " + limitText(r) + " " + r.word + ". That passes.";
+    else if (ok) txt = unitText(r, d) + " of room " + (r.better === "hi" ? "above" : "under") + " the " + limitText(r) + " " + r.word + "." + offRail;
+    else txt = "Over by " + unitText(r, d) + ": " + (r.better === "hi" ? "below" : "above") + " the " + limitText(r) + " " + r.word + "." + offRail;
+    room.innerHTML = '<span class="pill ' + (ok ? "pill--pass" : "pill--hold") + '">' + (ok ? "inside" : "over") + "</span> " + esc(txt);
+    return ok;
+  }
+  function drawAll() {
+    var over = 0;
+    Object.keys(RAILS).forEach(function (id) { if (drawRail(id) === false) over++; });
+    $("cnt-over").textContent = over + " of 4";
+  }
 
   // ---- examples ----
   var EXAMPLES = {
@@ -280,6 +492,7 @@
   };
   function fill(ex) {
     Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; $(k).removeAttribute("aria-invalid"); $(k + "-e").textContent = ""; });
+    drawAll(); markStale();
     $("run-btn").focus();
   }
   $("ex-pass").addEventListener("click", function () { fill(EXAMPLES.pass); });
@@ -313,9 +526,22 @@
     if (firstBad) { $(firstBad).focus(); return null; }
     return vals;
   }
+  function currentKey() { return ["prog", "ret", "lod", "off", "irr"].map(function (k) { return $(k).value.trim(); }).join("|"); }
+  function markStale() {
+    var stale = lastVals !== null && currentKey() !== lastVals;
+    $("stale").hidden = !stale;
+    if (lastVals !== null) $("cnt-run").setAttribute("data-old", stale ? "yes" : "no");
+    if (stale) { setStep(2); $("cnt-run-s").textContent = "old answer: numbers changed since this check"; }
+    else if (lastVals !== null) $("cnt-run-s").textContent = $("cnt-run-v").textContent === "Pass" ? "on rough limits; not a safety approval" : "stop and review the rows marked Hold";
+  }
   NUMS.concat([{ id: "prog" }]).forEach(function (f) {
-    $(f.id).addEventListener("input", function () { if ($(f.id).getAttribute("aria-invalid")) setErr(f.id, ""); });
+    $(f.id).addEventListener("input", function () {
+      if ($(f.id).getAttribute("aria-invalid")) setErr(f.id, "");
+      if (RAILS[f.id]) drawAll();
+      markStale();
+    });
   });
+  drawAll();
 
   // ---- auth ----
   function getToken() {
@@ -323,7 +549,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.token) throw new Error("token"); tok = j.token; }); });
   }
   function ready() {
-    showStatus("<strong>No check run yet.</strong> The form holds a passing example. Press <strong>Run safety check</strong> to see a result.");
+    showStatus("<strong>No check run yet.</strong> The form holds a passing example. Press <strong>Run the check</strong> to see an answer.");
   }
   function connect() {
     showStatus("Getting the checker ready…");
@@ -334,44 +560,44 @@
   }
   function showRetry(extra, onRetry) {
     detailEl.innerHTML = "";
-    resultEl.innerHTML = '<div class="status"><strong>The checker is not responding.</strong> Wait a minute, then press Try again.' + extra + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn" id="retry-btn">Try again</button></div></div>';
+    resultEl.innerHTML = '<div class="status"><strong>The checker is not responding.</strong> Wait a minute, then press Try again.' + extra + '<div class="btn-row"><button type="button" class="btn" id="retry-btn">Try again</button></div></div>';
     $("retry-btn").addEventListener("click", onRetry);
   }
 
   // ---- results ----
   // Limits mirror the built-in rules in the server's check packages.
-  // "why" explains the idea behind each limit. Sources are not documented yet.
+  // "why" is general background for each limit, worded with "may". Sources are not checked yet.
   var FIXED_NOTE = "This value is fixed, so it cannot fail in this prototype.";
   var CHECKS = [
     { code: "BIOFOULING_DRIFT_HIGH", group: "fscv", key: "sensitivity_retention_90d_pct", name: "Signal kept after 90 days", dir: "Higher is better", limit: "at least 65 %", fmt: function (v) { return v + " %"; },
-      why: "Below about two-thirds of the starting signal, readings drift too much to trust over months.",
-      fix: "The sensor loses too much signal as tissue coats it. Try a coating that resists build-up, then re-test." },
+      why: "If much of the signal fades, readings may drift too much to trust over months. NeuroForge OS chose 65% as a starting floor.",
+      fix: "The sensor may lose too much signal as tissue coats it. Try a coating that resists build-up, then re-test." },
     { code: "LOD_INSUFFICIENT", group: "fscv", key: "limit_of_detection_nm", name: "Smallest dopamine level it can detect", dir: "Lower is better", limit: "25 nM or lower", fmt: function (v) { return v + " nM"; },
-      why: "Natural dopamine bursts are small. A sensor that cannot see about 25 nM may miss them.",
+      why: "Natural dopamine changes may be small. A sensor that cannot see about 25 nM may miss them, so 25 nM is the starting ceiling.",
       fix: "The sensor cannot see small dopamine changes. Improve electrode sensitivity or reduce noise." },
     { code: "SELECTIVITY_LOW", group: "fscv", key: "interferent_selectivity_ratio", fixed: true, name: "Tells dopamine apart from similar chemicals", dir: "Higher is better", limit: "at least 10 times", fmt: function (v) { return v + " times"; },
-      why: "The dopamine signal should be at least ten times stronger than look-alike chemicals.",
-      fix: "Other chemicals blur the dopamine reading. Try a coated electrode or a different scan pattern." },
+      why: "Look-alike chemicals may blur the dopamine reading. NeuroForge OS chose ten times as a starting value.",
+      fix: "Other chemicals may blur the dopamine reading. Try a coated electrode or a different scan pattern." },
     { code: "ELECTRODE_ETCH_RISK", group: "fscv", key: "anodic_switching_potential_v", fixed: true, name: "Peak scan voltage (can wear the electrode)", dir: "Lower is better", limit: "1.30 V or lower", fmt: function (v) { return v + " V"; },
-      why: "Higher peak voltage slowly eats away carbon electrodes.",
+      why: "Higher peak voltage may slowly wear away carbon electrodes, so the prototype sets a ceiling.",
       fix: "The voltage may slowly eat away the carbon electrode. Lower the peak scan voltage." },
     { code: "AAV_DOSE_EXCESSIVE", group: "gene", key: "vector_dose_vg_per_hemisphere", fixed: true, name: "Virus dose per brain half", dir: "Lower is better", limit: "10 trillion or lower", fmt: function (v) { var n = Number(v); return (n >= 1e12 ? +(n / 1e12).toFixed(1) + " trillion" : n >= 1e9 ? +(n / 1e9).toFixed(1) + " billion" : n.toLocaleString("en-US")) + " copies"; },
-      why: "Very high virus doses can harm brain cells, so the prototype sets a ceiling.",
-      fix: "The virus dose is above the toxicity ceiling. Lower the dose or use a virus that infects cells better." },
+      why: "Very high virus doses may harm brain cells, so the prototype sets a ceiling.",
+      fix: "The virus dose is above the starting ceiling. Lower the dose or use a virus that infects cells better." },
     { code: "OFF_TARGET_BIODIST_HIGH", group: "gene", key: "off_target_biodistribution_pct", name: "Gene showing up outside the target", dir: "Lower is better", limit: "1 % or lower", fmt: function (v) { return v + " %"; },
-      why: "Gene in the wrong tissue can cause side effects. The prototype allows only a small share.",
+      why: "Gene in the wrong tissue may cause side effects. The prototype allows only a small share.",
       fix: "Too much of the gene reaches the wrong tissue. Try a virus type that reaches the target cells better, or a genetic switch that turns the gene on only in those cells." },
     { code: "NAB_EXCLUSION_LAX", group: "gene", key: "nab_exclusion_titer", fixed: true, name: "Antibody screening cutoff for patients", dir: "Stricter (smaller second number) is better", limit: "1:5 or stricter", fmt: function (v) { return v; },
       why: "People already immune to the virus may react to it or block the gene. 1:5 means a patient is left out if antibodies still show after their blood is diluted 5 times. A smaller second number is stricter and leaves out more people.",
       fix: "Patients with immunity to the virus may not be screened out. Use a stricter cutoff." },
     { code: "PHOTOTOXICITY_RISK", group: "gene", key: "optical_irradiance_mw_mm2", name: "Light strength on tissue", dir: "Lower is better", limit: "10 mW/mm² or lower", fmt: function (v) { return v + " mW/mm²"; },
-      why: "Strong light can damage tissue directly, even before it heats it.",
+      why: "Strong light may damage tissue, so the prototype sets a starting ceiling on light strength.",
       fix: "The light may damage tissue. Lower the power, or use shorter or fewer pulses." },
     { code: "OPTICAL_THERMAL_HIGH", group: "gene", key: "tissue_delta_t_c", fixed: true, name: "Tissue heating from the light", dir: "Lower is better", limit: "1.5 °C or lower", fmt: function (v) { return v + " °C"; },
-      why: "Brain tissue can be harmed by small rises in temperature.",
+      why: "Small rises in temperature may harm brain tissue, so the prototype sets a ceiling.",
       fix: "The light warms the tissue too much. Use shorter pulses or more rest time between them." },
     { code: "IMMUNOSUPPRESSION_MISSING", group: "gene", key: "immunosuppression_taper_defined", fixed: true, name: "Plan to reduce immune-calming drugs", dir: "A written plan is needed", limit: "plan written", fmt: function (v) { return v ? "Plan written" : "No plan"; },
-      why: "Patients given drugs to calm the immune system need a planned way to come off them.",
+      why: "Patients given drugs to calm the immune system may need a planned way to come off them.",
       fix: "No written plan for tapering the drugs that calm the immune response. Write one with your clinical team." }
   ];
 
@@ -384,43 +610,51 @@
     var h = "";
     h += '<div class="verdict' + (ok ? "" : " is-hold") + '">';
     if (ok) {
-      h += '<h3 class="big" id="verdict-h" tabindex="-1">✓ Pass on rough limits: your 4 numbers are inside them (not a safety approval)</h3>';
-      h += '<p>The other 6 checks used example values we filled in, so they were not tested.</p>';
+      h += '<h3 class="big" id="verdict-h" tabindex="-1">\u2713 Pass on rough limits: your 4 numbers are inside them (not a safety approval)</h3>';
+      h += "<p>The other 6 checks used example values we filled in, so they were not tested.</p>";
       h += "<p><strong>What to do next:</strong> plan the real lab and animal tests. Use this result only as an early sanity check.</p>";
     } else {
       var mine = failed.filter(function (c) { return !c.fixed; });
       h += mine.length
-        ? '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: ' + mine.length + " of your 4 numbers did not meet this prototype\u2019s rough limits</h3>"
+        ? '<h3 class="big" id="verdict-h" tabindex="-1">\u2715 Hold: ' + mine.length + " of your 4 numbers did not meet this prototype\u2019s rough limits</h3>"
         : failed.length
-        ? '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: one of the fixed example values did not meet this prototype\u2019s rough limits</h3>'
-        : '<h3 class="big" id="verdict-h" tabindex="-1">✕ Hold: the checker flagged a problem this page cannot show</h3><p>Open the raw server response at the bottom of the results to see it.</p>';
-      h += "<p>Hold means stop and review before going further. Look at the rows marked “Hold” with your own experts.</p>";
+        ? '<h3 class="big" id="verdict-h" tabindex="-1">\u2715 Hold: one of the fixed example values did not meet this prototype\u2019s rough limits</h3>'
+        : '<h3 class="big" id="verdict-h" tabindex="-1">\u2715 Hold: the checker flagged a problem this page cannot show</h3><p>Open the raw server response at the bottom of the results to see it.</p>';
+      h += "<p>Hold means stop and review before going further. Look at the rows marked \u201cHold\u201d with your own experts.</p>";
       h += "<p><strong>What to do next:</strong> read the tip under each failed check, change the design, and run the check again.</p>";
     }
     h += "</div>";
     var d = "";
     d += '<p class="hint">The limits are the prototype\u2019s built-in rules of thumb. Their sources are not documented yet, so check them with your own experts.</p>';
-    [["fscv", "Dopamine sensor checks"], ["gene", "Gene therapy and light checks"]].forEach(function (g) {
-      d += "<table><caption>" + g[1] + "</caption><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Your value</th><th scope=\"col\">Limit</th><th scope=\"col\">Result</th></tr></thead><tbody>";
+    [["fscv", "Listens: dopamine sensor checks"], ["gene", "Shines: gene therapy and light checks"]].forEach(function (g) {
+      d += '<h4 class="group">' + g[1] + '</h4><ul class="rows">';
       CHECKS.filter(function (c) { return c.group === g[0]; }).forEach(function (c) {
         var bad = failed.indexOf(c) >= 0;
         var v = metrics[c.group][c.key];
-        d += '<tr' + (bad ? ' class="over"' : "") + '><td data-label="Check">' + esc(c.name) + (c.fixed ? ' <span class="tag-fixed">(fixed)</span><span class="fixed-note">' + FIXED_NOTE + "</span>" : "") +
-          '<span class="dir">' + esc(c.dir) + "</span>" +
-          (bad ? '<span class="hint"><strong>What to do:</strong> ' + esc(c.fix) + "</span>" : "") +
-          '<span class="why"><strong>Why this limit?</strong> ' + esc(c.why) + "</span>" +
-          '</td><td data-label="Your value">' + esc(v === undefined ? "not returned" : c.fmt(v)) +
-          '</td><td data-label="Limit">' + esc(c.limit) + '</td><td data-label="Result" class="res">' + (bad ? "✕ Hold" : c.fixed ? '<span class="res-fixed">Not tested: fixed value</span>' : "✓ Pass") + "</td></tr>";
+        var pill = bad ? '<span class="pill pill--hold">\u2715 Hold</span>' : c.fixed ? '<span class="pill pill--gap">Not tested: fixed value</span>' : '<span class="pill pill--pass">\u2713 Pass</span>';
+        d += '<li class="check' + (bad ? " over" : "") + '"><span class="nm">' + esc(c.name) + (c.fixed ? ' <span class="hint">(fixed)</span>' : "") + "</span>" + pill +
+          '<span class="meta">' + (c.fixed ? "Fixed value" : "Your value") + ": <b>" + esc(v === undefined ? "not returned" : c.fmt(v)) + "</b> · Limit: <b>" + esc(c.limit) + "</b> · " + esc(c.dir) + "</span>" +
+          (c.fixed ? '<span class="meta">' + FIXED_NOTE + "</span>" : "") +
+          (bad ? '<span class="meta"><strong>What to do:</strong> ' + esc(c.fix) + "</span>" : "") +
+          '<span class="meta"><strong>Why this limit?</strong> <em>General background; source not checked.</em> ' + esc(c.why) + "</span></li>";
       });
-      d += "</tbody></table>";
+      d += "</ul>";
     });
     d += '<p class="hint">Saved on the demo server as program <strong>' + esc(fscv.sensor_name ? String(fscv.sensor_name).replace(/-FSCV$/, "") : "") + "</strong>. You cannot view past results yet. Who can see saved results and how long they are kept: not decided yet.</p>";
     d += "<details><summary>Show raw server response (for developers)</summary>" +
-      '<p class="hint">Record code (a SHA-256 hash, a fixed-length code made from the result). You can keep it to compare later. Checking it is not built yet: <code style="word-break:break-all;">' + esc(j.receipt_sha256 || "not returned") + "</code></p>" +
+      '<p class="hint">Record code (a SHA-256 hash, a fixed-length code made from the result). You can keep it to compare later. Checking it is not built yet: <code>' + esc(j.receipt_sha256 || "not returned") + "</code></p>" +
       '<p class="hint">Labels in here, such as "CBER/CDRH" or "SAFETY_PASS", are internal code names. They are not regulator decisions and do not mean the design is safe.</p>' +
       "<pre>" + esc(JSON.stringify(j, null, 2)) + "</pre></details>";
     resultEl.innerHTML = h;
     detailEl.innerHTML = d;
+    lastVals = currentKey();
+    $("stale").hidden = true;
+    setStep(3);
+    var run = $("cnt-run");
+    run.removeAttribute("data-state");
+    run.setAttribute("data-old", "no");
+    $("cnt-run-v").textContent = ok ? "Pass" : "Hold";
+    $("cnt-run-s").textContent = ok ? "on rough limits; not a safety approval" : "stop and review the rows marked Hold";
     var vh = $("verdict-h");
     if (vh) {
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -432,6 +666,7 @@
   function runCheck(vals, retried) {
     var btn = $("run-btn");
     btn.disabled = true; btn.textContent = "Checking…";
+    setStep(2);
     showStatus("Checking your numbers…");
     fetch("/api/neurochem/verify", {
       method: "POST",
@@ -444,9 +679,9 @@
         optical_irradiance_mw_mm2: vals.irr
       })
     }).then(function (r) {
-      if (r.status === 401 && !retried) { return getToken().then(function () { btn.disabled = false; btn.textContent = "Run safety check"; runCheck(vals, true); }); }
+      if (r.status === 401 && !retried) { return getToken().then(function () { btn.disabled = false; btn.textContent = "Run the check"; runCheck(vals, true); }); }
       return r.json().catch(function () { return {}; }).then(function (j) {
-        btn.disabled = false; btn.textContent = "Run safety check";
+        btn.disabled = false; btn.textContent = "Run the check";
         if (!r.ok || !j.ok) {
           if (r.status === 400 && j.error && String(j.error).indexOf(" ") > 0) {
             showStatus("<strong>The check did not run.</strong> " + esc(j.error) + " Fix the number in the form and try again.");
@@ -459,7 +694,7 @@
         render(j);
       });
     }).catch(function () {
-      btn.disabled = false; btn.textContent = "Run safety check";
+      btn.disabled = false; btn.textContent = "Run the check";
       showRetry(" Your numbers are still in the form.", function () { runCheck(vals); });
     });
   }

@@ -5,179 +5,340 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroCaregiver Ops (prototype): check a caregiver's week of device tasks</title>
   <style>
-    :root {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control: #7d6c5a; --ink: #2b2622; --muted: #564c43;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --on-espresso: #f3ede2;
-      --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --sans: "IBM Plex Sans", "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --serif: "Source Serif 4", Georgia, serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--wax:#2a1f19;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);--t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);--t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+      --track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--serif); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
-    a { color: var(--ink); text-underline-offset: 3px; }
-    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
-    .skip { position: absolute; left: -999px; top: 8px; background: var(--paper); padding: 10px 14px; z-index: 50; }
-    .skip:focus { left: 8px; }
+    html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.55 var(--font-read); overflow-x: clip; overflow-wrap: break-word; }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; margin: 0 0 var(--s15); text-wrap: balance; }
+    h1 { font-size: var(--t-board); line-height: 1.08; }
+    h1 em { font-style: italic; }
+    h2 { font-size: var(--t-h3); line-height: 1.2; }
+    h3 { font: 600 var(--t-body)/1.35 var(--font-ui); margin: 0; }
+    p { margin: 0 0 var(--s15); max-width: var(--measure); }
+    a { color: inherit; text-underline-offset: 4px; }
+    :focus-visible { outline: var(--ring); outline-offset: var(--ring-off); }
+    [hidden] { display: none !important; }
+    .skip { position: absolute; left: -9999px; top: 0; display: inline-flex; align-items: center; min-height: var(--hit); background: var(--card); color: var(--ink); padding: var(--s15) var(--s2); z-index: 60; font: 600 var(--t-body)/1 var(--font-ui); }
+    .skip:focus { left: var(--s1); top: var(--s1); }
+    .kicker { margin: 0 0 var(--s1); font: 500 var(--t-label)/1.4 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--mute); }
+    .hint { font: 400 var(--t-label)/1.5 var(--font-ui); color: var(--mute); max-width: 70ch; }
+    code { font: 400 var(--t-label)/1.4 var(--font-mono); background: var(--sand); padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+    .hatch { background: repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--hatch-ground); }
 
-    .bar { background: var(--espresso); color: var(--on-espresso); }
-    .bar-in { max-width: 1040px; margin: 0 auto; padding: 4px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-    .brand { color: var(--on-espresso); text-decoration: none; font-family: var(--sans); font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; min-height: 44px; }
-    .bar nav { display: flex; flex-wrap: wrap; gap: 2px; }
-    .bar nav a { color: #efe5d6; text-decoration: none; font-family: var(--sans); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; }
-    .bar nav a:hover, .bar nav a[aria-current="page"] { text-decoration: underline; color: var(--peach); }
-    .bar :focus-visible { outline-color: var(--peach); }
+    /* ---- the mark (same SVG as the landing page) ---- */
+    .hk-mark { display: block; color: currentColor; overflow: visible; flex: none; max-width: 100%; height: auto; }
+    .hk-mark text { font-family: var(--font-display); font-size: var(--t-lede); fill: currentColor; }
+    .hk-mark .hk-mark__tag { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: var(--track-kicker); }
 
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 56px; }
-    h1, h2, h3 { font-family: var(--sans); line-height: 1.25; margin: 0 0 8px; }
-    h1 { font-size: 30px; }
-    h2 { font-size: 22px; }
-    h3 { font-size: 18px; }
-    p { margin: 0 0 12px; }
-    .tag { display: inline-block; font-family: var(--sans); font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control); background: var(--sand); color: var(--ink); padding: 2px 10px; border-radius: 4px; margin-bottom: 10px; }
-    .lead { font-size: 18px; max-width: 62ch; }
-    .note { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; margin: 16px 0 24px; }
-    .note strong { font-family: var(--sans); }
+    /* ---- app bar ---- */
+    .bar { display: flex; align-items: center; gap: var(--s0) var(--s2); min-height: var(--bar-h); padding: var(--s0) var(--s3); background: var(--bar); color: var(--on-bar); flex-wrap: wrap; }
+    .bar a { color: inherit; text-decoration: none; }
+    .bar__brand { display: inline-flex; align-items: center; min-height: var(--hit); }
+    .bar__tag { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--on-bar-mute); }
+    .bar nav { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; }
+    .bar nav a { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--s15); font: 500 var(--t-label)/1 var(--font-ui); color: var(--on-bar-mute); border-radius: var(--r); }
+    .bar nav a:hover, .bar nav a[aria-current="page"] { color: var(--on-bar); text-decoration: underline; }
+    .bar :focus-visible { outline: 2px solid var(--on-bar); outline-offset: 2px; }
 
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-bottom: 20px; }
-    .steps { list-style: none; margin: 0; padding: 0; }
-    .step { border-top: 1px solid var(--line); padding: 16px 0; }
-    .step:first-child { border-top: 0; padding-top: 4px; }
-    .step-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .num { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: var(--sans); font-weight: 700; font-size: 15px; }
-    .step-h h3 { margin: 0; }
-    .help { font-size: 15px; color: var(--muted); max-width: 70ch; }
-    label { display: block; font-family: var(--sans); font-weight: 600; font-size: 15px; margin: 10px 0 6px; }
-    textarea { width: 100%; min-height: 220px; font-family: var(--mono); font-size: 15px; line-height: 1.5; padding: 10px 12px; border: 1.5px solid var(--control); border-radius: 4px; background: #fffdf8; color: var(--ink); resize: vertical; }
-    textarea[aria-invalid="true"] { border: 2px solid var(--hold); }
-    input[type="file"] { font-family: var(--sans); font-size: 15px; max-width: 100%; min-height: 44px; padding: 8px 0; }
-    input[type="file"]::file-selector-button { min-height: 44px; padding: 8px 14px; margin-right: 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 4px; font-family: var(--sans); font-size: 15px; font-weight: 600; cursor: pointer; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .btn:hover { background: var(--sand); }
-    .btn-main { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
-    .btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
-    .btn[disabled] { opacity: 1; background: var(--sand); color: var(--muted); border-style: dashed; border-color: var(--control); cursor: not-allowed; }
-    .err { color: var(--hold); font-family: var(--sans); font-weight: 600; font-size: 15px; margin: 8px 0 0; }
-    .warn { font-family: var(--sans); font-size: 15px; margin: 8px 0 0; border-left: 4px solid var(--control); padding-left: 10px; }
+    /* ---- you are here ---- */
+    .where { display: flex; align-items: center; gap: var(--s0) var(--s2); min-height: 52px; padding: var(--s0) var(--s3); border-bottom: 1px solid var(--line); background: var(--paper); flex-wrap: wrap; }
+    .where__k { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--mute); }
+    .where__stops { display: flex; gap: 0 var(--s2); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+    .where__stops li { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--hit); font: 500 var(--t-label)/1.2 var(--font-ui); color: var(--mute); }
+    .where__stops li > span:first-child { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1.25px solid var(--ink); font: 500 var(--t-label)/1 var(--font-mono); color: var(--ink); }
+    .where__stops li[data-state=done] > span:first-child { background: var(--ink); color: var(--paper); }
+    .where__stops li[aria-current] { color: var(--ink); font-weight: 600; }
+    /* the screen's one rust mark: the step you are on */
+    .where__stops li[aria-current] > span:first-child { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--rust); }
+
+    /* ---- page ---- */
+    main { max-width: 1180px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s6); }
+    .lede { font: 400 var(--t-read)/1.55 var(--font-read); max-width: 70ch; }
+    .who { font: 600 var(--t-body)/1.45 var(--font-ui); }
+    .notice { border: 1.25px dashed var(--line-strong); background: var(--sand); border-radius: 10px; padding: var(--s2) var(--s3); margin: var(--s3) 0; font: 400 var(--t-body)/1.55 var(--font-ui); }
+    .notice h2 { font: 600 var(--t-body)/1.3 var(--font-ui); margin: 0 0 var(--s1); }
+    .notice p { margin: 0 0 var(--s0); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); align-items: start; margin-top: var(--s3); }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: var(--s3); box-shadow: var(--shadow-lift); min-width: 0; margin-bottom: var(--s3); }
+    .panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: var(--s15); margin-bottom: var(--s15); }
+    .panel__head h2 { margin: 0; }
+    .panel__head .disc { margin-right: var(--s1); }
+    .panel__title { display: flex; align-items: center; }
+
+    /* ---- pills ---- */
+    .pill { display: inline-flex; align-items: center; gap: var(--s0); min-height: 28px; padding: 2px var(--s15); border-radius: 999px; border: 1.25px solid var(--ink); background: var(--card); color: var(--ink); font: 500 var(--t-label)/1.2 var(--font-ui); white-space: nowrap; }
+    .pill[data-state=pass] { background: var(--ink); color: var(--paper); }
+    .pill[data-state=hold] { border-width: 3px; border-style: double; font-weight: 700; }
+    .pill[data-state=notrun] { border-style: dashed; color: var(--mute); background: repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--hatch-ground); }
+    .pill[data-state=preview] { border-style: dashed; }
+
+    /* ---- counts row ---- */
+    .counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s3) 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+    .counts > div { padding: var(--s15) var(--s2); border-left: 1px solid var(--line); min-width: 0; }
+    .counts > div:first-child { border-left: 0; }
+    .counts dt { font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+    .counts dd { margin: var(--s0) 0 0; }
+    .counts b { display: block; font: 400 var(--t-panel)/1.1 var(--font-display); }
+    .counts span { font: 400 var(--t-label)/1.35 var(--font-ui); color: var(--mute); }
+    .counts > div[data-state=notrun] { background: repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--hatch-ground); }
+    .counts > div[data-state=notrun] b { font-style: italic; color: var(--mute); }
+    @media (max-width: 700px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .counts > div:nth-child(3) { border-left: 0; } .counts > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+    /* ---- rows and discs ---- */
+    ol.rows, ul.rows { list-style: none; margin: 0; padding: 0; }
+    .rows > li { padding: var(--s15) 0; border-bottom: 1px dashed var(--hair-2); }
+    .rows > li:last-child { border-bottom: 0; }
+    .disc { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 500 var(--t-label)/1 var(--font-mono); }
+    .disc--open { background: transparent; color: var(--ink); border: 1.25px dashed var(--ink); }
+    ul.plain { padding-left: var(--s3); margin: var(--s0) 0; font: 400 var(--t-body)/1.55 var(--font-ui); }
+    ul.plain li { margin-bottom: var(--s0); }
+
+    /* ---- form ---- */
+    label { display: block; font: 600 var(--t-label)/1.35 var(--font-ui); margin: var(--s15) 0 var(--s0); }
+    textarea { width: 100%; min-height: 220px; font: 400 var(--t-label)/1.5 var(--font-mono); padding: var(--s15); border: 1.25px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); resize: vertical; }
+    textarea[aria-invalid="true"] { border: 3px double var(--ink); }
+    input[type="file"] { font: 400 var(--t-label)/1.3 var(--font-ui); max-width: 100%; min-height: var(--hit); padding: var(--s1) 0; color: var(--ink); }
+    input[type="file"]::file-selector-button { min-height: var(--hit); padding: var(--s1) var(--s2); margin-right: var(--s15); border: 1.25px solid var(--ink); background: var(--card); color: var(--ink); border-radius: 8px; font: 600 var(--t-label)/1 var(--font-ui); cursor: pointer; }
+    .err { font: 700 var(--t-label)/1.35 var(--font-ui); color: var(--ink); margin: var(--s1) 0 0; }
+    .err::before { content: "! "; }
+    .warn { font: 400 var(--t-label)/1.45 var(--font-ui); margin: var(--s1) 0 0; border-left: 3px solid var(--line-strong); padding-left: var(--s15); }
     .err:empty, .warn:empty { display: none; }
-    code { font-family: var(--mono); font-size: 0.95em; background: var(--sand); padding: 0 4px; border-radius: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s15); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: var(--s1) var(--s2); border-radius: 8px; border: 1.25px solid var(--ink); background: var(--card); color: var(--ink); font: 600 var(--t-label)/1.2 var(--font-ui); cursor: pointer; text-decoration: none; transition: transform var(--t-press) var(--ease-in); }
+    .btn:hover { background: var(--sand); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--ink); color: var(--paper); font-size: var(--t-body); }
+    .btn-primary:hover { background: var(--espresso); color: var(--on-dark); }
+    .btn[disabled] { background: var(--sand); color: var(--mute); border-style: dashed; border-color: var(--line-strong); cursor: not-allowed; }
 
-    .result { border: 1.5px dashed var(--control); background: var(--page); border-radius: 6px; padding: 14px 16px; }
-    .result.is-ok { border: 2px solid var(--ink); background: #fffdf8; }
-    .result.is-hold { border: 3px double var(--hold); background: var(--hold-wash); }
-    .result.is-error { border: 2px solid var(--hold); background: var(--hold-wash); }
-    .verdict { font-family: var(--sans); font-size: 20px; font-weight: 700; margin: 0 0 6px; }
-    .meter { height: 14px; background: var(--sand); border: 1px solid var(--control); border-radius: 7px; position: relative; margin: 10px 0 4px; max-width: 520px; }
-    .meter-fill { height: 100%; background: var(--ink); border-radius: 7px 0 0 7px; }
-    .meter-line { position: absolute; top: -5px; bottom: -5px; width: 3px; background: var(--rust); }
-    .meter-key { font-family: var(--sans); font-size: 14px; color: var(--muted); max-width: 520px; }
-    .result ul { margin: 6px 0 10px; padding-left: 22px; }
-    details { margin-top: 8px; font-size: 15px; }
-    summary { cursor: pointer; font-family: var(--sans); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-    .mono { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
-    dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 0; }
-    dt { font-family: var(--sans); font-weight: 600; }
-    dd { margin: 0; }
+    /* ---- signature: the week strip ---- */
+    .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s1); margin: var(--s15) 0; }
+    .day { border: 1px solid var(--line); border-radius: 8px; padding: var(--s1); background: var(--paper); min-width: 0; }
+    .day__k { font: 500 var(--t-label)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); margin: 0 0 var(--s0); overflow-wrap: anywhere; }
+    .tiles { display: flex; flex-wrap: wrap; gap: var(--s0); }
+    .tile { display: inline-flex; align-items: center; justify-content: center; width: var(--hit); height: var(--hit); border-radius: 6px; border: 1.25px solid var(--ink); font: 600 var(--t-label)/1 var(--font-ui); padding: 0; }
+    .tile[data-state=done] { background: var(--ink); color: var(--paper); }
+    .tile[data-state=notdone] { border-style: dashed; color: var(--ink); cursor: pointer; background: repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 45%,transparent) 5px calc(5px + var(--hatch-w))),var(--hatch-ground); }
+    .tile[data-state=notdone][aria-pressed=true] { border: 3px double var(--ink); background: var(--card); }
+    .tile[data-state=notdone]:hover { border-width: 2px; }
+    .strip-gap { border: 1.25px dashed var(--line-strong); border-radius: 8px; padding: var(--s2); margin: var(--s15) 0; font: 400 var(--t-body)/1.5 var(--font-ui); color: var(--mute); }
+    .track { position: relative; height: 22px; margin: var(--s2) 0 var(--s0); border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper); overflow: hidden; }
+    .track__under { position: absolute; top: 0; bottom: 0; left: 0; width: 85%; background: var(--sand); }
+    .track__fill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; background: var(--ink); border-radius: 2px; transition: width var(--t1) var(--ease); }
+    .track__what { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border: 1.5px solid var(--ink); border-left: 0; background: var(--card); transition: left var(--t1) var(--ease), width var(--t1) var(--ease); }
+    .track__lim { position: absolute; top: 0; bottom: 0; left: 85%; width: 0; border-left: 2px dashed var(--ink); }
+    .track-key { display: flex; justify-content: space-between; gap: var(--s1); flex-wrap: wrap; font: 400 var(--t-label)/1.4 var(--font-ui); color: var(--mute); margin: 0 0 var(--s15); }
+    .say { font: 400 var(--t-read)/1.5 var(--font-read); margin: 0 0 var(--s1); }
+    .say b { font-weight: 600; }
 
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 26px; } .lead { font-size: 17px; } }
-    .plain-list { margin: 0; padding-left: 20px; }
-    .plain-list li { margin-bottom: 6px; }
-    .who { font-family: var(--sans); font-size: 16px; font-weight: 600; margin: 0 0 12px; }
-    .failed-list { margin: 6px 0 10px; padding-left: 22px; }
-    .failed-list li { margin-bottom: 4px; }
-    .tick { font-weight: 700; }
-    footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; font-size: 15px; color: var(--muted); }
+    /* ---- result ---- */
+    .status { border-radius: 8px; padding: var(--s15) var(--s2); font: 400 var(--t-body)/1.55 var(--font-ui); }
+    .status .verdict { display: block; font: 400 var(--t-h3)/1.2 var(--font-display); margin: 0 0 var(--s1); }
+    .status--empty { border: 1.25px dashed var(--line-strong); background: repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 22%,transparent) 6px calc(6px + var(--hatch-w))),var(--hatch-ground); }
+    .status--ok { border: 2px solid var(--ink); background: var(--card); }
+    .status--hold, .status--error { border: 4px double var(--ink); background: var(--card); }
+    .status ul { margin: var(--s0) 0 var(--s15); padding-left: var(--s3); }
+    .status li { margin-bottom: var(--s0); }
+    .stale { font: 700 var(--t-label)/1.4 var(--font-ui); border: 1.25px dashed var(--ink); border-radius: var(--r); padding: var(--s1) var(--s15); margin: 0 0 var(--s15); }
+    details { margin-top: var(--s1); }
+    summary { cursor: pointer; min-height: var(--hit); display: flex; align-items: center; font: 600 var(--t-body)/1.3 var(--font-ui); }
+    .mono { font: 400 var(--t-label)/1.4 var(--font-mono); overflow-wrap: anywhere; }
+    dl.tech { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s0) var(--s15); margin: var(--s1) 0; }
+    dl.tech dt { font: 600 var(--t-label)/1.4 var(--font-ui); }
+    dl.tech dd { margin: 0; }
+
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+    footer { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s5); border-top: 1px solid var(--line); font: 400 var(--t-label)/1.5 var(--font-ui); color: var(--mute); }
+
+    @media (max-width: 520px) {
+      main { padding: var(--s3) var(--gutter) var(--s5); }
+      .bar, .where, footer { padding-inline: var(--gutter); }
+      .bar__tag { display: none; }
+      .bar nav { margin-left: 0; }
+      .panel { padding: var(--s2); }
+      .notice { padding: var(--s2); }
+      .where__stops li > span:last-child { max-width: 9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the main task</a>
   <header class="bar">
-    <div class="bar-in">
-      <a class="brand" href="./">NeuroCaregiver Ops</a>
-      <nav aria-label="Main">
-        <a href="landing">Overview</a>
-        <a href="./" aria-current="page">App</a>
-        <a href="deck">Pitch deck</a>
-        <a href="whitepaper">Technical notes</a>
-      </nav>
-    </div>
+    <a class="bar__brand" href="./" aria-label="NeuroCaregiver Ops, app home"><svg class="hk-mark" width="270" height="40" viewBox="0 0 270 40" role="img" aria-label="NeuroCaregiver Ops mark: a headset with a charging lead above a row of seven day boxes, six ticked and one left open"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 16.4 C7.1 8.1, 14.6 3.2, 23.6 3.3 C32.5 3.5, 39.6 8.2, 40.6 15.9" stroke-width="1.8"/><path d="M4.9 14.4 L5.3 19.8 M41.8 13.9 L42.1 19.3" stroke-width="2.6"/><path d="M42.1 19.3 C45.4 20.1, 48 17.6, 47 14.9 C46.4 13.1, 48.7 11.7, 50.4 13" stroke-width="1.4"/><path d="M0.9 22.8 L6.3 22.8 L6.2 33.5 L0.8 33.6 Z M7.2 23.0 L12.4 22.8 L12.6 33.8 L7.2 33.5 Z M13.9 23.2 L19.0 22.9 L19.2 33.4 L14.0 33.5 Z M20.0 22.8 L25.3 23.2 L25.2 33.6 L20.3 33.5 Z M26.6 22.8 L31.6 22.9 L31.9 33.6 L26.5 33.6 Z M33.0 22.9 L38.3 23.1 L38.1 33.6 L33.0 33.8 Z M39.5 22.9 L44.8 22.8 L44.6 33.7 L39.2 33.6 Z" stroke-width="1.1"/><path d="M2.2 28.6 L3.3 30.4 L5.1 26.0 M8.6 28.6 L9.7 30.4 L11.5 26.0 M15.0 28.6 L16.1 30.4 L17.9 26.0 M21.4 28.6 L22.5 30.4 L24.3 26.0 M34.2 28.6 L35.3 30.4 L37.1 26.0 M40.6 28.6 L41.7 30.4 L43.5 26.0" stroke-width="1.2"/></g><text x="62" y="27">NeuroCaregiver<tspan class="hk-mark__tag" dx="10">OPS</tspan></text></svg></a>
+    <span class="bar__tag">Prototype weekly check</span>
+    <nav aria-label="Main">
+      <a href="landing">Overview</a>
+      <a href="./" aria-current="page">App</a>
+      <a href="deck">Pitch deck</a>
+      <a href="whitepaper">Technical notes</a>
+    </nav>
   </header>
 
+  <nav class="where" aria-label="You are here">
+    <span class="where__k">You are here</span>
+    <ol class="where__stops" id="stops">
+      <li id="stop1" aria-current="step"><span aria-hidden="true">1</span><span>Add the week's list</span></li>
+      <li id="stop2"><span aria-hidden="true">2</span><span>Run the check</span></li>
+      <li id="stop3"><span aria-hidden="true">3</span><span>Read the verdict</span></li>
+      <li id="stop4"><span aria-hidden="true">4</span><span>Save a report</span></li>
+    </ol>
+  </nav>
+
   <main id="main">
-    <span class="tag">Prototype, not a medical device</span>
-    <h1>Check how a caregiver's week of device tasks went</h1>
-    <p class="lead">This tool is for home studies of brain-computer interfaces (devices that read brain signals). Paste a family caregiver's list of device tasks for one week. See if the week stayed on track.</p>
+    <p class="kicker">Prototype · not a medical device · not tested with real caregivers</p>
+    <h1>Check how a caregiver's week of device tasks went: <em>one list, one line at 85%.</em></h1>
+    <p class="lede">This tool is for home studies of brain-computer interfaces (devices that read brain signals). Paste a made-up week of a caregiver's device tasks. See if the week stayed on track.</p>
     <p class="who">A study coordinator uses this screen, and the caregiver's only part is to share their week's task list.</p>
 
-    <div class="note" role="note">
-      <strong>What this prototype really does.</strong>
-      It counts how many tasks in the list were not done. If 85% or more went fine, the week is on track.
-      It does not measure burnout or stress yet. It has not been tested with real caregivers.
-      Please do not type real names, addresses or birth dates.
+    <div class="notice" role="note">
+      <h2>What this prototype really does</h2>
+      <p>It counts how many tasks in the list were not done. If 85% or more went fine, the week is on track.</p>
+      <p>It does not measure burnout or stress yet. It has not been tested with real caregivers.</p>
+      <p>Please do not type real names, addresses or birth dates.</p>
     </div>
 
-    <section class="card" aria-labelledby="task-h">
-      <h2 id="task-h">Check one week of care tasks</h2>
-      <p class="help">A filled example is ready. Press "Check this week" in step 2 to see a result in a few seconds.</p>
+    <dl class="counts" id="counts" aria-label="The last check from our test computer">
+      <div data-state="notrun" id="c-total"><dt>Tasks checked</dt><dd><b>Not run</b><span>no check yet</span></dd></div>
+      <div data-state="notrun" id="c-bad"><dt>Not done</dt><dd><b>Not run</b><span>no check yet</span></dd></div>
+      <div data-state="notrun" id="c-pct"><dt>Share done</dt><dd><b>Not run</b><span>the line is 85%</span></dd></div>
+      <div data-state="notrun" id="c-verdict"><dt>Week verdict</dt><dd><b>Not run</b><span>press "Check this week"</span></dd></div>
+    </dl>
 
-      <ol class="steps">
-        <li class="step">
-          <div class="step-h"><span class="num" aria-hidden="true">1</span><h3>Add the task list</h3></div>
-          <p class="help">Write one task per line, like charging the headset or fitting it. The first line names the columns: <code>date,task,status</code>. The date can be a day name like <code>Mon</code> or a date like <code>3 Dec</code>. In the status column, write <code>done</code> or <code>fail</code>.</p>
-          <p class="help">These words count as not done: <code>fail</code>, <code>failed</code>, <code>missed</code>, <code>skipped</code>, <code>no</code>, <code>not done</code>, <code>error</code>, <code>rejected</code>, <code>denied</code>, or a blank status. If a task name has a comma in it, put the name in double quotes.</p>
+    <div class="layout">
+      <div>
+        <section class="panel" aria-labelledby="task-h">
+          <div class="panel__head">
+            <div class="panel__title"><span class="disc" aria-hidden="true">1</span><h2 id="task-h">Add the week's task list</h2></div>
+          </div>
+          <p class="hint">A filled example is ready. Press "Check this week" below to see a result in a few seconds.</p>
+          <p class="hint">Write one task per line, like charging the headset or fitting it. The first line names the columns: <code>date,task,status</code>. The date can be a day name like <code>Mon</code> or a date like <code>3 Dec</code>. In the status column, write <code>done</code> or <code>fail</code>.</p>
+          <p class="hint">These words count as not done: <code>fail</code>, <code>failed</code>, <code>missed</code>, <code>skipped</code>, <code>no</code>, <code>not done</code>, <code>error</code>, <code>rejected</code>, <code>denied</code>, or a blank status. If a task name has a comma in it, put the name in double quotes.</p>
           <label for="csv">Task list (one task per line, columns separated by commas)</label>
           <textarea id="csv" spellcheck="false" aria-describedby="csv-help csv-err csv-warn"></textarea>
-          <p id="csv-help" class="help">Example line: <code>Mon,Charge headset,done</code>. Up to 10 MB of text.</p>
+          <p id="csv-help" class="hint">Example line: <code>Mon,Charge headset,done</code>. Up to 10 MB of text.</p>
           <p id="csv-err" class="err" role="alert"></p>
           <p id="csv-warn" class="warn" aria-live="polite"></p>
-          <div class="row">
+          <div class="actions">
             <button type="button" class="btn" id="btn-good">Load example: steady week</button>
             <button type="button" class="btn" id="btn-hard">Load example: hard week</button>
             <button type="button" class="btn" id="btn-clear">Clear</button>
           </div>
           <label for="file">Or open a saved task list from your computer (a .csv file, which spreadsheets can save)</label>
-          <p class="help">To make one, open your list in Excel or Google Sheets. Choose File, then Save as or Download, then CSV.</p>
+          <p class="hint">To make one, open your list in Excel or Google Sheets. Choose File, then Save as or Download, then CSV.</p>
           <input id="file" type="file" accept=".csv,text/csv" />
-        </li>
+        </section>
 
-        <li class="step">
-          <div class="step-h"><span class="num" aria-hidden="true">2</span><h3>Run the check</h3></div>
-          <p class="help">We check the list on our test computer. We count the tasks not done and compare the rest with the 85% line.</p>
-          <div class="row"><button type="button" class="btn btn-main" id="btn-run">Check this week</button></div>
-        </li>
+        <section class="panel" aria-labelledby="run-h">
+          <div class="panel__head">
+            <div class="panel__title"><span class="disc" aria-hidden="true">2</span><h2 id="run-h">Run the check</h2></div>
+          </div>
+          <p class="hint">We check the list on our test computer. We count the tasks not done and compare the rest with the 85% line.</p>
+          <div class="actions"><button type="button" class="btn btn-primary" id="btn-run">Check this week</button></div>
+        </section>
+      </div>
 
-        <li class="step">
-          <div class="step-h"><span class="num" aria-hidden="true">3</span><h3>Read the result</h3></div>
-          <div id="result" class="result" aria-live="polite" tabindex="-1">
-            <p class="verdict">No result yet</p>
+      <div>
+        <section class="panel" aria-labelledby="strip-h" id="strip-panel">
+          <div class="panel__head">
+            <h2 id="strip-h">The week strip: tap a task that was not done</h2>
+            <span class="pill" data-state="preview">Preview in your browser</span>
+          </div>
+          <p class="hint">Each tile is one task from the list above, grouped by day, Mon to Sun. Tap a hatched tile to see the week as if it had gone fine.</p>
+          <p class="track-key" id="tile-key"><span>Tiles: solid tick is done. Hatched ? is not done, tap it. Outlined tick is your what-if.</span></p>
+          <div id="strip" class="strip" aria-label="Tasks by day"></div>
+          <div id="strip-gap" class="strip-gap hatch" hidden></div>
+          <div id="strip-bar" aria-hidden="true">
+            <div class="track"><div class="track__under"></div><div class="track__fill" id="bar-fill"></div><div class="track__what" id="bar-what"></div><div class="track__lim"></div></div>
+            <p class="track-key"><span>Bar: solid is done. Outlined is your what-if.</span><span>Dashed mark: the 85% line</span></p>
+          </div>
+          <p class="say" id="say" aria-live="polite"></p>
+          <p class="hint" id="say-more"></p>
+          <div class="actions"><button type="button" class="btn" id="btn-reset" hidden>Show the week as written</button></div>
+          <p class="hint">This preview uses the same not-done words as our test computer. It saves nothing. Only "Check this week" gives the verdict and keeps a record.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="res-h">
+          <div class="panel__head">
+            <div class="panel__title"><span class="disc" aria-hidden="true">3</span><h2 id="res-h">Read the verdict</h2></div>
+          </div>
+          <p id="stale" class="stale" hidden>The list has changed since this check. Press "Check this week" again before you save a report.</p>
+          <div id="result" class="status status--empty" aria-live="polite" tabindex="-1">
+            <span class="verdict">No result yet</span>
             <p>Press "Check this week" in step 2. The result will show here.</p>
           </div>
-        </li>
+        </section>
 
-        <li class="step">
-          <div class="step-h"><span class="num" aria-hidden="true">4</span><h3>Save a report (optional)</h3></div>
-          <p class="help">Get your latest result as a PDF report to share. The ZIP file is a bundle of your result and its raw data, for the study team's records. Caregivers only need the PDF. Both unlock after a check works.</p>
-          <p class="help">Each browser tab gets its own test space, so other test users cannot see your checks. Your checks stay saved on our test computer, but once you close the tab you cannot open them again.</p>
-          <div class="row">
+        <section class="panel" aria-labelledby="save-h">
+          <div class="panel__head">
+            <div class="panel__title"><span class="disc" aria-hidden="true">4</span><h2 id="save-h">Save a report (optional)</h2></div>
+          </div>
+          <p class="hint">Get your latest result as a PDF report to share. The ZIP file is a bundle of your result and its raw data, for the study team's records. Caregivers only need the PDF. Both unlock after a check works.</p>
+          <p class="hint">Each browser tab gets its own random test space, so your checks are kept apart from other visitors' checks. Your checks stay saved on our test computer, but once you close the tab you cannot open them again.</p>
+          <div class="actions">
             <button type="button" class="btn" id="btn-pdf" disabled>Download PDF report</button>
             <button type="button" class="btn" id="btn-zip" disabled>Download ZIP for study team</button>
           </div>
           <p id="dl-msg" class="warn" aria-live="polite"></p>
-        </li>
-      </ol>
-    </section>
+        </section>
+      </div>
+    </div>
 
     <div class="grid2">
-      <section class="card" aria-labelledby="plans-h">
-        <h2 id="plans-h">Sign-up and paid plans: not built yet</h2>
+      <section class="panel" aria-labelledby="plans-h">
+        <div class="panel__head"><h2 id="plans-h">Sign-up and paid plans: not built yet</h2><span class="pill" data-state="notrun">Not built</span></div>
         <p>There are no accounts and no payment. This test version is free to try.</p>
       </section>
-      <section class="card" aria-labelledby="limits-h">
-        <h2 id="limits-h">What it does not do yet</h2>
-        <ul class="plain-list">
+      <section class="panel" aria-labelledby="limits-h">
+        <div class="panel__head"><h2 id="limits-h">What the weekly check cannot see yet</h2><span class="pill" data-state="notrun">Gaps</span></div>
+        <ul class="plain">
           <li>It does not score burnout, sleep or stress.</li>
           <li>It does not connect to any brain-computer interface device or app.</li>
           <li>We cannot delete your checks yet.</li>
@@ -188,8 +349,8 @@
   </main>
 
   <footer>
-    <p>NeuroCaregiver Ops is an untested studio idea. Any real study would need review by an ethics board and clinical social work oversight.</p>
-    <p>Built under our Truth-in-Evidence Charter: we only claim what this prototype does. Nothing here has been tested with real caregivers yet.</p>
+    <p>NeuroCaregiver Ops is a prototype that has not been tested. Any real study would need review by an ethics board and clinical social work oversight.</p>
+    <p>We only say what it does today. Our rule for this is called the Truth-in-Evidence Charter. Nothing here has been tested with real caregivers yet.</p>
   </footer>
 
   <script>
@@ -199,22 +360,22 @@
         "Mon,Charge headset,done",
         "Mon,\"Fit headset, check signal\",done",
         "Tue,Charge headset,done",
-        "Tue,Fit headset and check signal,done",
-        "Wed,Charge headset,done",
         "Wed,Fix lost connection,fail",
-        "Thu,Charge headset,done",
-        "Thu,Fit headset and check signal,done"
+        "Thu,Fit headset and check signal,done",
+        "Fri,Charge headset,done",
+        "Sat,Fit headset and check signal,done",
+        "Sun,Charge headset,done"
       ].join("\n");
       var SAMPLE_HARD = [
         "date,task,status",
         "Mon,Charge headset,done",
         "Mon,Fit headset and check signal,fail",
         "Tue,Charge headset,fail",
-        "Tue,Fit headset and check signal,done",
-        "Wed,Charge headset,done",
         "Wed,Fix lost connection,fail",
-        "Thu,Charge headset,done",
-        "Thu,Fit headset and check signal,done"
+        "Thu,Fit headset and check signal,done",
+        "Fri,Charge headset,done",
+        "Sat,Fit headset and check signal,done",
+        "Sun,Charge headset,done"
       ].join("\n");
       // Words that mean a task was not done. A blank status also counts as not done.
       // The server (app.py) uses the same list.
@@ -224,10 +385,13 @@
       var $ = function (id) { return document.getElementById(id); };
       var csv = $("csv"), err = $("csv-err"), warn = $("csv-warn"), result = $("result");
       var runBtn = $("btn-run"), pdfBtn = $("btn-pdf"), zipBtn = $("btn-zip"), dlMsg = $("dl-msg");
-      var token = "", busy = false, lastCheckAt = "";
+      var token = "", busy = false, lastCheckAt = "", checkedText = null;
+      var stripEl = $("strip"), stripGap = $("strip-gap"), stripBar = $("strip-bar"), say = $("say"), sayMore = $("say-more"), resetBtn = $("btn-reset");
+      var barFill = $("bar-fill"), barWhat = $("bar-what"), staleEl = $("stale");
+      var whatIf = {}; // tile index -> true when the coordinator taps "what if this had gone fine"
       csv.value = SAMPLE_GOOD;
 
-      // One test space per browser tab, so test users never see each other's checks.
+      // One random test space per browser tab, to keep visitors' checks apart.
       var tenantId = "";
       try { tenantId = sessionStorage.getItem("nco_tenant") || ""; } catch (e) {}
       if (!tenantId) {
@@ -280,9 +444,110 @@
         warn.textContent = msg;
         return true;
       }
+
+      // "You are here": step n is current; steps before it are done.
+      function setStep(n) {
+        for (var i = 1; i <= 4; i++) {
+          var li = $("stop" + i);
+          if (i < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+          if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        }
+      }
+
+      // ---- The week strip: the pasted list as tiles by day, with "what if" taps. A browser preview only:
+      // the verdict and the saved record come from the server's check. ----
+      function pctOf(n, total) { return total ? Math.round(10000 * n / total) / 100 : 0; }
+      function tasksWord(n) { return n + " task" + (n === 1 ? "" : "s"); }
+      function renderStrip(keepWhatIf) {
+        if (!keepWhatIf) whatIf = {};
+        stripEl.innerHTML = "";
+        var rows = parseCsv(csv.value);
+        var head = rows.length ? rows[0].map(norm) : [];
+        var si = head.indexOf("status"), di = head.indexOf("date"), ti = head.indexOf("task");
+        var gapMsg = "";
+        if (!rows.length) gapMsg = "No list yet, so there is nothing to draw. Load an example or paste a week's list.";
+        else if (si < 0) gapMsg = "The first line has no column named \"status\", so the strip cannot tell done from not done.";
+        else if (rows.length < 2) gapMsg = "The list only has column names. Add task lines to draw the week.";
+        if (gapMsg) {
+          stripGap.textContent = gapMsg; stripGap.hidden = false; stripBar.hidden = true; stripEl.hidden = true; $("tile-key").hidden = true;
+          say.textContent = ""; sayMore.textContent = ""; resetBtn.hidden = true;
+          return;
+        }
+        stripGap.hidden = true; stripBar.hidden = false; stripEl.hidden = false; $("tile-key").hidden = false;
+        var days = [], byDay = {}, tasks = [];
+        for (var i = 1; i < rows.length; i++) {
+          var r = rows[i];
+          var day = (di >= 0 && r[di]) ? r[di] : "No day";
+          var name = (ti >= 0 && r[ti]) ? r[ti] : "Task with no name";
+          var t = { i: i - 1, day: day, name: name, notDone: NOT_DONE.indexOf(norm(r[si])) >= 0, status: r[si] || "blank" };
+          tasks.push(t);
+          if (!byDay[day]) { byDay[day] = []; days.push(day); }
+          byDay[day].push(t);
+        }
+        var shown = days.slice(0, 31), hiddenTiles = 0;
+        shown.forEach(function (day) {
+          var box = document.createElement("div"); box.className = "day";
+          var k = document.createElement("p"); k.className = "day__k"; k.textContent = day; box.appendChild(k);
+          var wrap = document.createElement("div"); wrap.className = "tiles"; wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", day);
+          hiddenTiles += Math.max(0, byDay[day].length - 24);
+          byDay[day].slice(0, 24).forEach(function (t) {
+            var el, label = day + ", " + t.name;
+            if (t.notDone) {
+              el = document.createElement("button"); el.type = "button";
+              el.setAttribute("data-state", "notdone");
+              el.setAttribute("aria-pressed", whatIf[t.i] ? "true" : "false");
+              el.setAttribute("aria-label", label + ": not done (status: " + t.status + "). Press to see the week as if it had gone fine.");
+              el.title = label + " (not done)";
+              el.textContent = whatIf[t.i] ? "\u2713" : "?";
+              el.addEventListener("click", function () {
+                if (whatIf[t.i]) delete whatIf[t.i]; else whatIf[t.i] = true;
+                renderStrip(true);
+                var again = stripEl.querySelector('[data-i="' + t.i + '"]'); if (again) again.focus();
+              });
+            } else {
+              el = document.createElement("span");
+              el.setAttribute("data-state", "done");
+              el.setAttribute("role", "img");
+              el.setAttribute("aria-label", label + ": done");
+              el.title = label + " (done)";
+              el.textContent = "\u2713";
+            }
+            el.className = "tile"; el.setAttribute("data-i", t.i);
+            wrap.appendChild(el);
+          });
+          box.appendChild(wrap);
+          stripEl.appendChild(box);
+        });
+        var total = tasks.length;
+        var done = tasks.filter(function (t) { return !t.notDone; }).length;
+        var picked = tasks.filter(function (t) { return t.notDone && whatIf[t.i]; });
+        var doneIf = done + picked.length;
+        var pct = pctOf(done, total), pctIf = pctOf(doneIf, total);
+        barFill.style.width = pct + "%";
+        barWhat.style.left = pct + "%"; barWhat.style.width = (pctIf - pct) + "%";
+        var need = Math.max(0, Math.ceil(0.85 * total - 1e-9) - doneIf);
+        if (!picked.length) {
+          say.innerHTML = "<b>" + done + " of " + total + "</b> tasks were done: " + pct + "%. That is " + (pct >= 85 ? "at or above" : "below") + " the 85% line.";
+        } else {
+          var who = picked.length === 1 ? esc(picked[0].day + ", " + picked[0].name) : "these " + picked.length + " tasks";
+          say.innerHTML = "If " + who + " had gone fine, <b>" + doneIf + " of " + total + "</b> tasks would be done: " + pctIf + "%. That is " + (pctIf >= 85 ? "at or above" : "below") + " the 85% line.";
+        }
+        var more = need ? "The week needs " + need + " more done task" + (need === 1 ? "" : "s") + " to reach the line." : (picked.length ? "That would be enough to reach the line." : "No more done tasks are needed to reach the line.");
+        more += " With " + tasksWord(total) + ", one task moves the share by " + (Math.round(1000 / total) / 10) + " points.";
+        if (days.length > shown.length || hiddenTiles) more += " Only part of a long list is drawn; the counts use every task.";
+        sayMore.textContent = more;
+        resetBtn.hidden = !picked.length;
+      }
+
+      function setCount(id, value, note, state) {
+        var el = $(id);
+        if (state) el.setAttribute("data-state", state); else el.removeAttribute("data-state");
+        el.querySelector("b").textContent = value;
+        el.querySelector("span").textContent = note;
+      }
       function fail(msg) { err.textContent = msg; csv.setAttribute("aria-invalid", "true"); return false; }
 
-      function setResult(cls, html) { result.className = "result" + (cls ? " " + cls : ""); result.innerHTML = html; }
+      function setResult(cls, html) { result.className = "status " + (cls || "status--empty"); result.innerHTML = html; }
       function setDownloads(on) { pdfBtn.disabled = !on; zipBtn.disabled = !on; }
 
       async function getToken() {
@@ -305,21 +570,25 @@
         if (busy) return;
         if (!validate()) { csv.focus(); return; }
         busy = true; runBtn.disabled = true; runBtn.textContent = "Checking...";
-        setResult("", '<p class="verdict">Checking...</p><p>This usually takes a second or two.</p>');
+        setStep(2);
+        setResult("", '<span class="verdict">Checking...</span><p>This usually takes a second or two.</p>');
         try {
           var t = await getToken();
           var r = await fetch("/api/audit/upload", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + t }, body: JSON.stringify({ csv_text: csv.value }) });
           var d = await r.json().catch(function () { return {}; });
           if (r.status === 401) { token = ""; throw new Error("demo_login_failed"); }
           if (!r.ok || !d.ok) throw new Error(d.error || ("http_" + r.status));
+          checkedText = csv.value; staleEl.hidden = true;
           showResult(d);
+          setStep(3);
           lastCheckAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           setDownloads(true); dlMsg.textContent = "";
         } catch (e) {
           setDownloads(false);
           var msg = ERR_TEXT[e.message] || (e instanceof TypeError ? "We could not reach our test computer. Check your connection, then try again." : "Something went wrong on our test computer. Try again, or load an example list.");
-          var code = (ERR_TEXT[e.message] || e instanceof TypeError) ? "" : '<details><summary>Technical details</summary><p class="help mono">Error code: ' + esc(e.message) + '</p></details>';
-          setResult("is-error", '<p class="verdict">The check did not run</p><p>' + msg + '</p>' + code);
+          var code = (ERR_TEXT[e.message] || e instanceof TypeError) ? "" : '<details><summary>Technical details</summary><p class="hint mono">Error code: ' + esc(e.message) + '</p></details>';
+          setResult("status--error", '<span class="verdict">The check did not run</span><p>' + msg + '</p>' + code);
+          setStep(2);
           dlMsg.textContent = lastCheckAt ? "The download buttons are off until a check works again, so you do not save your older result from " + lastCheckAt + " by mistake." : "";
         } finally {
           busy = false; runBtn.disabled = false; runBtn.textContent = "Check this week";
@@ -332,33 +601,34 @@
         var total = a.row_count || 0, bad = a.failed_rows || 0, ok = total - bad;
         var pct = Number(a.pass_rate_pct || 0), floor = Number(a.pass_floor_pct || 85);
         var tasks = Array.isArray(a.failed_tasks) ? a.failed_tasks : [];
+        setCount("c-total", String(total), "from our test computer", "");
+        setCount("c-bad", String(bad), bad === 1 ? "task not done" : "tasks not done", "");
+        setCount("c-pct", pct + "%", "the line is " + floor + "%", "");
+        setCount("c-verdict", d.passed ? "On track" : "Closer look", d.passed ? "at or above the line" : "below the line", "");
         var html;
         if (d.passed) {
-          html = '<p class="verdict"><span class="tick" aria-hidden="true">&#10003; </span>On track</p>' +
+          html = '<span class="verdict"><span aria-hidden="true">&#10003; </span>On track</span>' +
             '<p>' + ok + ' of ' + total + ' tasks went fine (' + pct + '%). That is at or above the ' + floor + '% line.</p>';
         } else {
-          html = '<p class="verdict">Needs a closer look</p>' +
+          html = '<span class="verdict">Needs a closer look</span>' +
             '<p>Only ' + ok + ' of ' + total + ' tasks went fine (' + pct + '%). That is below the ' + floor + '% line.</p>';
         }
-        var lineAt = Math.max(0, Math.min(100, floor));
-        html += '<div class="meter" role="img" aria-label="' + pct + ' percent of tasks went fine. The line is at ' + floor + ' percent."><div class="meter-fill" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div><div class="meter-line" style="left:calc(' + lineAt + '% - 1px)"></div></div>' +
-          '<p class="meter-key">Dark bar: share of tasks that went fine. Rust mark: the ' + floor + '% line.</p>' +
-          '<p class="help">' + floor + '% is a starting guess, not a clinical standard. This test version always uses ' + floor + '%. A study team could choose a different line in a later version.' +
-          (total && total < 20 ? ' With only ' + total + ' tasks, one task changes the result by about ' + Math.round(100 / total) + ' points.' : '') + '</p>';
+        html += '<p class="hint">' + floor + '% is a starting guess, not a clinical standard. This test version always uses ' + floor + '%. A study team could choose a different line in a later version.' +
+          (total && total < 20 ? ' With only ' + total + ' tasks, one task changes the result by ' + (Math.round(1000 / total) / 10) + ' points.' : '') + '</p>';
         if (bad) {
-          html += '<p><strong>Tasks not done (' + bad + ')</strong></p><ul class="failed-list">' + tasks.map(function (t) {
+          html += '<p><strong>Tasks not done (' + bad + ')</strong></p><ul>' + tasks.map(function (t) {
             var name = [t.date, t.task].filter(function (x) { return x; }).join(", ") || "Task with no name";
-            return '<li>' + esc(name) + ' <span class="help">(status: ' + esc(t.status || "blank") + ')</span></li>';
+            return '<li>' + esc(name) + ' <span class="hint">(status: ' + esc(t.status || "blank") + ')</span></li>';
           }).join("") + (bad > tasks.length ? '<li>And ' + (bad - tasks.length) + ' more.</li>' : '') + '</ul>';
         }
         html += '<p><strong>What to do next</strong></p><ul>' + (d.passed
           ? (bad ? (bad === 1 ? '<li>Look at the task above and ask what got in the way.</li>' : '<li>Look at the tasks above. Is it the same task each time?</li>') : '<li>No tasks were missed. Keep a list next week to spot changes early.</li>') + '<li>Check again next week and compare.</li>'
           : '<li>Look at the tasks above. Repeated charging or fitting problems may point to a device or training issue.</li><li>Talk with the caregiver about how the week felt. This tool cannot tell you that.</li><li>Share the PDF report (step 4) with the study team.</li>') + '</ul>';
-        html += '<details><summary>Technical details</summary><dl>' +
+        html += '<details><summary>Technical details</summary><dl class="tech">' +
           '<dt>Check ID</dt><dd class="mono">' + esc(d.run_id || "not given") + '</dd>' +
           '<dt>Fingerprint</dt><dd class="mono">' + esc(d.receipt_sha256 || "not given") + '</dd></dl>' +
-          '<p class="help">The fingerprint (a SHA-256 code) changes if the saved result is edited. It is not a regulatory sign-off.</p></details>';
-        setResult(d.passed ? "is-ok" : "is-hold", html);
+          '<p class="hint">The fingerprint (a SHA-256 code) changes if the saved result is edited. It is not a regulatory sign-off.</p></details>';
+        setResult(d.passed ? "status--ok" : "status--hold", html);
       }
 
       async function download(path, name) {
@@ -374,26 +644,37 @@
           var blob = await r.blob(), url = URL.createObjectURL(blob), a = document.createElement("a");
           a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          setStep(4);
           dlMsg.textContent = "Done: " + name + " is downloading. It holds your check from " + lastCheckAt + ".";
         } catch (e) {
           dlMsg.textContent = "We could not reach our test computer. Check your connection, then try again.";
         }
       }
 
-      $("btn-good").addEventListener("click", function () { csv.value = SAMPLE_GOOD; validate(); csv.focus(); });
-      $("btn-hard").addEventListener("click", function () { csv.value = SAMPLE_HARD; validate(); csv.focus(); });
-      $("btn-clear").addEventListener("click", function () { csv.value = ""; err.textContent = ""; warn.textContent = ""; csv.removeAttribute("aria-invalid"); csv.focus(); });
+      function listChanged() {
+        renderStrip(false);
+        if (checkedText !== null) {
+          var changed = csv.value !== checkedText;
+          staleEl.hidden = !changed;
+          setStep(changed ? 1 : 3);
+        }
+      }
+      $("btn-good").addEventListener("click", function () { csv.value = SAMPLE_GOOD; validate(); listChanged(); csv.focus(); });
+      $("btn-hard").addEventListener("click", function () { csv.value = SAMPLE_HARD; validate(); listChanged(); csv.focus(); });
+      $("btn-clear").addEventListener("click", function () { csv.value = ""; err.textContent = ""; warn.textContent = ""; csv.removeAttribute("aria-invalid"); listChanged(); csv.focus(); });
+      resetBtn.addEventListener("click", function () { renderStrip(false); var first = stripEl.querySelector("button.tile"); if (first) first.focus(); });
       var vTimer = 0;
-      csv.addEventListener("input", function () { clearTimeout(vTimer); vTimer = setTimeout(validate, 500); });
+      csv.addEventListener("input", function () { clearTimeout(vTimer); vTimer = setTimeout(function () { validate(); listChanged(); }, 500); });
       $("file").addEventListener("change", function (ev) {
         var f = ev.target.files[0]; if (!f) return;
         if (f.size > 10 * 1024 * 1024) { fail("That file is bigger than 10 MB. Split it into smaller weeks."); return; }
-        f.text().then(function (txt) { csv.value = txt; validate(); }).catch(function () { fail("We could not read that file. Save it as a plain .csv file and try again."); });
+        f.text().then(function (txt) { csv.value = txt; validate(); listChanged(); }).catch(function () { fail("We could not read that file. Save it as a plain .csv file and try again."); });
       });
       runBtn.addEventListener("click", run);
       pdfBtn.addEventListener("click", function () { download("/api/export.pdf", "neurocaregiver-ops_report.pdf"); });
       zipBtn.addEventListener("click", function () { download("/api/export.zip", "neurocaregiver-ops_record.zip"); });
       validate();
+      renderStrip(false);
     })();
   </script>
 </body>

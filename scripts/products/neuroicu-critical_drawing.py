@@ -1,6 +1,7 @@
-"""NeuroICU Care Desk signature drawing: the path four typed numbers take, from a form to one ready-or-not verdict.
-Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the single verdict that joins the three checks.
-Tests with real nurses, carers and patients have not been done, so they are drawn as a ghost (a gap, not a part)."""
+"""NeuroICU Care Desk signature drawing: one quick brain-wave kit, checked in three places (the ICU bed, the shift, home).
+Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the one kit that has to pass in all three places.
+Tests with real nurses and carers have not been done, so they are drawn as a ghost (a gap, not a part)."""
+import math
 import sys
 from pathlib import Path
 
@@ -8,59 +9,64 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
 
-def care_path():
+def one_kit_three_places():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 23.0, 7.4, .5, grid=1.5)
+    S.slab(-1.4, -1.0, 21.4, 9.0, .5, grid=1.5)
     z0 = .5
 
-    # A: the form, a sheet with four ruled rows (setup time, seizure catch rate, workload score, carer fitting time)
-    S.sub("four numbers")
-    S.shadow(0, .4, 3.2, 3.2, .7, .7)
-    for k in range(2):
-        S.box(0 + k * .12, .4 + k * .12, z0 + k * .14, 3.0, 3.0, .12, key=k * .1)
-    top = z0 + .28 + .001
-    for i in range(4):
-        y = 1.0 + i * .55
-        S.line((.6, y, top), (2.8, y, top), "ln", key=.5)
+    # A: the ICU bed, where the kit must reach a clean signal fast and catch silent seizures
+    S.sub("ICU bed")
+    S.shadow(0, .4, 3.0, 5.0, .7, .7)
+    S.box(0, .4, z0, 3.0, .22, 2.3, key=1)              # headboard
+    S.box(0, .62, z0, 3.0, 4.6, .8, key=2)              # frame
+    S.box(.1, .7, z0 + .8, 2.8, 4.4, .35, key=3)        # mattress
+    S.box(.55, .9, z0 + 1.15, 1.9, .9, .25, key=4)      # pillow
+    S.box(2.95, 2.0, z0 + .8, .12, 2.2, .7, key=5)      # side rail
 
-    # B: three checks side by side: ICU brain-wave setup, staff workload, home carer fitting
-    S.sub("three checks")
-    S.line((3.4, 2.0, z0 + .3), (5.0, 2.0, z0 + .3), "dash", key=1)
-    S.shadow(5.0, .2, 3.4, 3.6, .8, .8)
-    for j in range(3):
-        S.box(5.0, .2 + j * 1.25, z0, 3.2, 1.05, 1.4 - .3 * j, key=2 + j * .1)
+    # B: the long shift, a nurses' desk with a clock, where the workload is felt
+    S.sub("the shift")
+    S.shadow(7.0, 1.0, 3.2, 2.0, .7, .7)
+    S.box(7.0, 1.0, z0, 3.2, 2.0, 1.4, key=6)
+    S.box(8.5, 1.9, z0 + 1.4, .2, .2, .5, key=7)
+    S.cyl("y", (8.6, z0 + 2.75), .85, 1.7, 1.95, key=8)
+    face = 1.951
+    S.line((8.6, face, z0 + 2.75), (8.6, face, z0 + 3.35), "ln", key=9)
+    S.line((8.6, face, z0 + 2.75), (9.05, face, z0 + 2.75), "ln", key=9)
 
-    # C: one verdict, ready or not ready (the one part in focus)
-    S.sub("one verdict")
-    S.line((8.4, 2.0, z0 + .3), (10.0, 2.0, z0 + .3), "dash", key=3)
-    S.box(10.0, 1.3, z0, 1.4, 1.4, .5, key=4)
-    S.box(10.15, 1.45, z0 + .5, 1.1, 1.1, .5, cls="focus", key=5)
-    S.halo((10.7, 2.0, z0 + .02), 1.5)
+    # C: home, where a family carer fits the headset
+    S.sub("home")
+    S.shadow(13.4, 1.0, 3.0, 3.0, .7, .7)
+    S.box(13.4, 1.0, z0, 3.0, 3.0, 1.8, key=10)
+    S.extrude([(1.0, z0 + 1.8), (4.0, z0 + 1.8), (2.5, z0 + 3.0)], "x", 13.4, 16.4, key=11)
+    S.flat([(14.5, 4.001, z0), (15.2, 4.001, z0), (15.2, 4.001, z0 + 1.1), (14.5, 4.001, z0 + 1.1)], "fd", key=12)
 
-    # D: the saved record with a receipt code (a fingerprint of the result)
-    S.sub("saved record")
-    S.line((11.4, 2.0, z0 + .3), (13.2, 2.0, z0 + .3), "dash", key=6)
-    S.box(13.2, 1.0, z0, 1.8, 2.2, .12, key=7)
-    S.box(13.4, 1.2, z0 + .12, .2, 1.8, 2.0, key=8)
-    for k in range(4):
-        zz = z0 + 1.8 - k * .4
-        S.line((13.399, 1.45, zz), (13.399, 1.45 + (1.2 if k % 2 == 0 else .8), zz), "ln", key=9)
+    # the dashed paths: the same kit goes to all three places
+    S.sub("one kit")
+    for to in ((3.2, 4.2), (8.6, 3.2), (13.4, 3.6)):
+        S.line((9.1, 5.4, z0 + .01), (to[0], to[1], z0 + .01), "dash", key=.5)
 
-    # E: tests with real nurses, carers and patients have not been done: a ghost box, never a solid part
-    S.line((15.4, 2.0, z0 + .3), (17.0, 2.0, z0 + .3), "dash", key=10)
-    S.ghost(17.0, .9, z0, 2.6, 2.2, 1.4, key=11)
+    # D: the one kit, a case with a headset (the one part in focus)
+    S.box(8.0, 5.4, z0, 2.2, 1.5, .5, cls="focus", key=13)
+    arc = [(9.1 + .8 * math.cos(t), 6.15, z0 + .5 + .8 * math.sin(t)) for t in (math.pi * i / 10 for i in range(11))]
+    S.tube(arc, .08, key=14, cls="focus")
+    S.halo((9.1, 6.15, z0 + .02), 1.9)
 
-    S.callout((.0, 2.0, z0 + .3), -60, 10, "A", "Four numbers", "typed in by the team", side="left")
-    S.callout((6.6, 3.8, z0 + .8), -30, 70, "B", "Three checks", "ICU, workload, home", side="below")
-    S.callout((10.7, 2.0, z0 + 1.0), -20, -80, "C", "One verdict", "ready or not ready", state="focus", side="above")
-    S.callout((14.1, 2.0, z0 + 1.8), 40, -60, "D", "Saved record", "with a receipt code", side="above", phone=False)
-    S.callout((18.3, 2.0, z0 + 1.4), 40, 70, "E", "Tests with staff", "not done; a gap", state="notrun", side="right")
+    # E: tests with real nurses and carers have not been done: a ghost box, never a solid part
+    S.sub(None)
+    S.ghost(17.4, 1.4, z0, 1.6, 1.6, 2.0, key=15)
+
+    S.callout((1.5, 1.2, z0 + 1.4), -40, -50, "A", "ICU bed", "clean signal in 6 min", side="above")
+    S.callout((8.6, 1.95, z0 + 3.4), -10, -40, "B", "The shift", "workload 65 or less", side="above")
+    S.callout((14.9, 2.5, z0 + 3.0), 20, -40, "C", "Home", "carer fits it in 5 min", side="above")
+    S.callout((9.1, 6.15, z0 + .5), -30, 60, "D", "One kit", "must pass all three", state="focus", side="below")
+    S.callout((18.2, 3.0, z0 + 1.0), 40, 50, "E", "Tests with staff", "not done; a gap", state="notrun", side="right")
     return S
 
 
-TITLE = ("The path four typed numbers take in NeuroICU Care Desk: a form, three checks, one verdict, "
-         "a saved record, and tests with staff not yet done")
-CAPTION = "A to E follow one check. C is the single ready-or-not answer. E is a gap."
+TITLE = ("One quick brain-wave kit checked in three places: an ICU bed, a nurses' desk with a shift clock, and a home, "
+         "with tests with nurses and carers not yet done")
+CAPTION = ("D is one kit. It is ready only if A, B and C all pass. Ready means it meets our unreviewed planning limits, "
+           "not that it is clinically ready. E is a gap.")
 
 if __name__ == "__main__":
-    print(care_path().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(one_kit_three_places().figure(TITLE, "Teaching picture", 1, CAPTION))

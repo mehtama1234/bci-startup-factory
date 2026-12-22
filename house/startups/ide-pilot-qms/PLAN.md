@@ -66,7 +66,7 @@ Every requirement must point to a lab test and a named person's sign-off. A chan
 The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches (planned; the outside test of seals is not done).
 
 - Documents in one bundle: 14, a placeholder. **Our calculation** (our design; the list is not known yet).
-- An early bundle builder exists in our own code. Only we have tried it, on test data. No outside team has used it.
+- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. There is nothing for anyone outside to inspect yet.
 - Which 14 documents are in the bundle: not known yet. Our source data does not list them.
 
 **Trace map.** A chart that links each requirement to its test and its sign-off. A missing link is a gap.
@@ -286,10 +286,10 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 ## 6. Path to approval, in plain words
 
-**Is the software itself a medical device?** Our data disagrees with itself.
+**Is the software itself a medical device?** Our planning model gives two different answers.
 
-- One field says no premarket review by the US regulator (FDA) is needed, because it is quality software, not a device.
-- Another field names a 510(k) review. A 510(k) is a US regulator (FDA) review. It shows a device is like one already allowed for sale.
+- Our planning model says no premarket review by the US regulator (FDA) is needed, because it is quality software, not a device.
+- The same model also names a 510(k) review. A 510(k) is a US regulator (FDA) review. It shows a device is like one already allowed for sale.
 - We treat the answer as not known yet. A written opinion from a regulatory adviser comes first.
 
 **What the software must meet either way.** Its electronic records and signatures must meet the US rules for them (21 CFR Part 11). This is our reading; source not checked here.
@@ -309,7 +309,7 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 **Known**
 
 - 21 CFR 820 (QMSR) is public record. The other two rule sets are named, but their sources are not checked here.
-- An early bundle builder exists in our own code. Only we have tried it, on test data. No outside team has used it.
+- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. There is nothing for anyone outside to inspect yet.
 
 **Not known yet**
 
@@ -325,10 +325,10 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 
 **Money, all Teaching picture (examples from our planning model, not sales or forecasts)**
 
-- Subscription: $2,500 to $6,000 a month per device program. **Teaching picture**
-- One-time package to prepare for an early feedback meeting with the US regulator (FDA): $15,000. **Teaching picture**
-- Money needed before first income: $2.5 million. **Teaching picture**
-- Months to first income: 6. **Teaching picture** (model input; conflicts with the milestones in section 9, where first volunteer use is months 6 to 9 and the first price test months 9 to 12).
+- Subscription: $2,500 to $6,000 a month per device program (example price, not live). **Teaching picture**
+- One-time package to prepare for an early feedback meeting with the US regulator (FDA): $15,000 (example price, not live). **Teaching picture**
+- Money needed before first income: $2.5 million (example figure from our planning model, not checked). **Teaching picture**
+- Months to first income: not before month 9, when the milestones in section 9 hold the first price test. **Teaching picture** An older model input said 6; we no longer use it, because first volunteer use is months 6 to 9.
 
 We dropped the model's five-year income figure. It had no customers, prices or uptake behind it, and nobody has paid for this idea.
 
@@ -362,4 +362,16 @@ We dropped the model's five-year income figure. It had no customers, prices or u
 5. Should the software run on our servers or on each customer's computers? This changes the security work.
 6. Who holds the keys that make the seal? The customer, us, or an outside service?
 7. Our data names one large company as a possible buyer of the business. Should a plan this early mention it at all?
-8. Our data says "first income in 6 months". Should we keep that example, given nothing has been tested?
+8. Our data says "first income in 6 months". The page now says "not before month 9" to match the milestones. Should the model input be changed too?
+
+## 11. The public page, kept in step with this plan
+
+The page at docs/startups/ide-pilot-qms.html follows the identity brief in IDENTITY.md (voice: exact, sober, checkable; mark: a thread through three eyelets, tied off).
+
+- **Section order:** the claim; where a paper trail breaks; one record drawn; try the thread; four people, one record; the device question; what has a source and what is still a guess; the smallest first version; example prices; how this could fail; 18 months of plans.
+- **Working trace map on the page.** Four made-up requirements. Attach a test, sign, then seal with a real SHA-256 fingerprint worked out in the browser. A sign-off reads "Signed: J. Ortiz (made-up reviewer)". Any change after sealing breaks the seal, from any button. Changing requirement 2 also sends its sign-off back to "needs re-check". It runs only on the page; nothing is saved or sent. It is a sketch of the idea, not the product, and the outside test of seals is not done.
+- **Change shown where it happens.** When the seal breaks, the added words "within one second" in requirement 2 are bold and underlined, as are the changed fingerprint characters.
+- **Who touches a record.** A short path in words, then two folds only: the quality lead's day and what errors say. A short note keeps the not-tested statements (screens, set-up time, signing words against 21 CFR Part 11) and names the nine cheap tests. The other screens, handovers and full test list stay in this plan, which is not published.
+- **Left out on purpose** sits in the smallest first version: lab instrument links, sending to the FDA, a phone app, automatic writing of records.
+- **Evidence labels.** The "where a paper trail breaks" section carries no label; its lines are marked "our reading; source not checked here". The example prices carry Teaching picture.
+- **Drawing.** The bench drawing, with the sealed bundle as the one part in colour and regulator review drawn as not done. Evidence label: Teaching picture.

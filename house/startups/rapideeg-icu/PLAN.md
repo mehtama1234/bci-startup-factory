@@ -39,6 +39,10 @@ make the decision.
 brainwave test can find them. We believe they are common in coma. We also believe few community hospitals have a
 brainwave technician on duty around the clock. Neither belief is sourced yet.
 
+**How it would differ from the rival on sale.** Not decided yet. A rival bedside system, Ceribell's, is reported to be
+on sale (section 7). We would start from a dry band one nurse fits, and a doctor's signed answer for one stretch only.
+We have not compared these with Ceribell's system.
+
 **Why it is hard.** Intensive care rooms are electrically noisy, and patients move. Our goal is for the band to go on in
 about five minutes, with no gel mess, while keeping false seizure alarms low.
 
@@ -361,8 +365,8 @@ per-patient band price.
 | Detection target for long silent seizures (non-convulsive status epilepticus) | 94 in 100; a goal, not a result | Teaching picture |
 | False alarm limit | No more than 0.25 per hour (one every four hours); a goal, not a result | Teaching picture |
 | Ceribell's study NCT03534258 (DECIDE) | Marked completed on the public US list of tests in people; not ours | Public record |
-| Example hub price | $12,000 | Teaching picture |
-| Example band price | $145 per patient | Teaching picture |
+| Example hub price | $12,000 (example price, not live) | Teaching picture |
+| Example band price | $145 per patient (example price, not live) | Teaching picture |
 | Example cost of a helicopter transfer the band might avoid | $25,000 or more; not sourced or measured | Teaching picture |
 | Example money needed to first sale | About $8 million | Teaching picture |
 | Example lead time to make hospital single-use sensors | 10 weeks | Teaching picture |
@@ -421,3 +425,14 @@ allowed for sale by the US regulator (FDA). We have not checked the FDA database
 9. Who sets the wait before "No doctor answer yet" appears and a backup doctor is alerted: us, or each hospital?
 10. Should a weak sensor block the start of recording, or only warn? Our proposal in 4.3 is to warn. Brain doctors
     should confirm it.
+
+## Page identity (kept in step with docs/startups/rapideeg-icu.html)
+
+The page's mark, voice and order of sections are set in `house/startups/rapideeg-icu/IDENTITY.md`. Voice: calm,
+literal, brief. The mark is a flagged stretch: a brainwave line with a burst, a small flag and a bracket. FIG. 1 is the
+bed drawing: the nurse fits the band, the hub asks, the remote doctor answers. FIG. 2 is "Follow one flag through one
+night": the reader picks a time in a made-up half hour, and at 02:20 the doctor's answer. The page then shows what the
+hub would say, using only the screen words in section 4. The doctor's answer chips read "Seizure seen", "No seizure in
+this stretch" and "Cannot tell". At 02:14 the flag reaches the doctor. At 02:16 the link breaks: the hub shows "Remote
+review paused", the doctor already has the 02:14 flag, and the recording since 02:16 is sent once the link returns. It
+is a teaching picture, not data from any patient.

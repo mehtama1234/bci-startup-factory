@@ -1,260 +1,413 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroVision Sensory (prototype): rule check for sight, touch and hearing implants</title>
+  <title>NeuroVision Sensory · Three senses, one verdict: a limit check for implant settings (prototype)</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
-      --control:#8f7d69; --ink:#2b2622; --muted:#54493f;
-      --rust:#9a4a22; --on-rust:#fbf7f0; --espresso:#3a2e26; --on-espresso:#f3ede2;
-      --focus:#2b2622;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);--t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);--track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--ease:cubic-bezier(.16,1,.3,1);
     }
-    [data-theme="research-dark"] {
-      --page:#3b2f28; --paper:#46382f; --sand:#30261f; --line:#5a4a3e;
-      --control:#b3a291; --ink:#f3ece1; --muted:#dccfbe;
-      --rust:#e3b98f; --on-rust:#2b2622; --espresso:#30261f; --on-espresso:#f3ede2;
-      --focus:#f3ece1;
-      color-scheme: dark;
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}
+
+    /* base */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);overflow-x:clip;overflow-wrap:break-word}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    h1,h2,h3,h4{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;margin:0 0 var(--s15);text-wrap:balance}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-read);font-family:var(--font-ui);font-weight:600;letter-spacing:0;margin:0 0 var(--s1)}
+    h4{font-size:var(--t-body);font-family:var(--font-ui);font-weight:600;letter-spacing:0;margin:var(--s2) 0 var(--s0)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    .muted{color:var(--mute)}
+    .small{font:var(--t-label)/1.5 var(--font-ui)}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:50;font-family:var(--font-ui);min-height:var(--hit)}
+    .skip:focus{left:var(--s1);top:var(--s1)}
+
+    /* the mark (the same SVG as the landing page) */
+    .nv-mark{display:block;height:auto;max-width:100%}
+    .nv-mark__word{font-family:var(--font-display);font-size:var(--t-h3)}
+    .nv-mark__sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+
+    /* app bar */
+    .bar{background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;padding:var(--s0) var(--s2);min-height:var(--bar-h)}
+    .bar__brand{display:flex;align-items:center;gap:var(--s15);flex-wrap:wrap;color:var(--on-bar)}
+    .bar__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute);border:1px solid var(--bar-line);border-radius:999px;padding:2px var(--s15)}
+    .bar__tools{display:flex;gap:var(--s1)}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:var(--s0) var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:focus-visible{outline-color:var(--on-bar)}
+
+    /* you are here: the screen's one rust mark */
+    .where{background:var(--sand);border-bottom:1px solid var(--line);padding:0 var(--s2)}
+    .where__in{max-width:var(--page-w);margin:0 auto;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-height:var(--hit)}
+    .where__k{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+    .where ol{list-style:none;margin:0;padding:0;display:flex;gap:var(--s2);flex-wrap:wrap}
+    .where li{font:500 var(--t-label)/1.3 var(--font-ui);color:var(--mute);padding:var(--s15) 0 calc(var(--s15) - 3px);border-bottom:3px solid transparent}
+    .where li b{font-family:var(--font-mono);font-weight:400;margin-right:var(--s0)}
+    .where li[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s3) var(--gutter) var(--s6)}
+    .kicker{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet);margin:0 0 var(--s1)}
+    .lede{font-size:var(--t-read);max-width:var(--measure)}
+
+    /* pills */
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);font:600 var(--t-label)/1.2 var(--font-ui);border:1px solid var(--ink);border-radius:999px;padding:3px var(--s15);background:var(--card);white-space:nowrap}
+    .pill--quiet{border-color:var(--line-strong);color:var(--mute);font-weight:500}
+    .pill--notrun{border-style:dashed;border-color:var(--hatch-line);color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,var(--card) 5px 9px)}
+    .pill--over{border-width:3px;border-style:double;font-weight:700}
+
+    /* panels */
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-top:var(--s3);min-width:0}
+    .panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .panel__head h2{margin:0}
+    .panel--gap{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 12px);border-style:dashed;border-color:var(--hatch-line);box-shadow:none}
+    .panel--gap > *{background:var(--card)}
+
+    /* counts row */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:var(--s3) 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+    .counts>div{padding:var(--s2);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-right:-1px;margin-bottom:-1px}
+    .counts dt{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+    .counts dd{margin:var(--s0) 0 0}
+    .counts .fig{display:block;font-weight:400;font-family:var(--font-display);font-size:var(--t-display);line-height:1.1}
+    .counts .fig--word{font-size:var(--t-h3);line-height:1.6}
+    .counts dd span{font:var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts [data-state="notrun"]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 12px)}
+
+    /* the check form */
+    fieldset{border:1px solid var(--line);border-radius:var(--r);margin:0 0 var(--s2);padding:var(--s15) var(--s2) var(--s0);min-width:0}
+    legend{font:700 var(--t-body)/1.3 var(--font-ui);padding:0 var(--s1)}
+    .stepn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);font:600 var(--t-label) var(--font-mono);margin-right:var(--s1)}
+    .fs-note{font:var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:0 0 var(--s15)}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .field{margin-bottom:var(--s15)}
+    .field label{display:block;font:700 var(--t-body)/1.3 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{display:block;font:var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin-bottom:var(--s1)}
+    input[type="text"],input[type="number"]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:var(--t-body) var(--font-ui);border-radius:var(--r);border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    input[aria-invalid="true"]{border:3px double var(--ink)}
+    input:disabled{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,var(--paper) 5px 9px);border-style:dashed;border-color:var(--hatch-line);color:var(--mute);cursor:not-allowed}
+    input[type="range"]{width:100%;min-height:var(--hit);margin:var(--s0) 0 0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);margin-top:var(--s0)}
+    .err:empty{display:none}
+    .err:not(:empty)::before{content:"! "}
+    .choices{display:flex;flex-wrap:wrap;gap:var(--s1);margin-bottom:var(--s15)}
+    .choice{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);padding:var(--s0) var(--s15);border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--paper);cursor:pointer;font:600 var(--t-body) var(--font-ui)}
+    .choice input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+    .choice:has(input:checked){border:2px solid var(--ink)}
+    .actions{display:flex;flex-wrap:wrap;gap:var(--s15);margin-top:var(--s2)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer}
+    .btn--primary{background:var(--ink);color:var(--paper)}
+    .btn[disabled]{opacity:.7;cursor:wait}
+
+    /* the sense board: the signature interaction */
+    .board-note{font:var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .stale{border:1.5px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);font:700 var(--t-body)/1.4 var(--font-ui);margin:0 0 var(--s2);background:var(--sand)}
+    .senses{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2)}
+    .sense{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s2);min-width:0}
+    .sense[hidden]{display:none}
+    .sense__head{display:flex;justify-content:space-between;align-items:center;gap:var(--s1);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s1);margin-bottom:var(--s1)}
+    .sense__head h3{margin:0}
+    .sense__head .pill{white-space:normal;max-width:100%}
+    .sense__sub{display:block;font:var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .sb-rows{list-style:none;margin:0;padding:0}
+    .sb-row{padding:var(--s1) 0;border-top:1px solid var(--line)}
+    .sb-row:first-child{border-top:0}
+    .sb-row__name{font:700 var(--t-label)/1.4 var(--font-ui)}
+    .sb-row__read{font:var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0}
+    .sb-row__read b{color:var(--ink)}
+    .sb-row[data-state="notrun"]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 10px);padding-left:var(--s1);padding-right:var(--s1)}
+    .sb-fixed{font:var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s1) 0 0;border-top:1px dashed var(--line-strong);padding-top:var(--s1)}
+    .ruler{display:block;width:100%;height:22px;margin:var(--s0) 0}
+    .ruler .r-base{stroke:var(--ink);stroke-width:1.5}
+    .ruler .r-tick{stroke:var(--line-strong);stroke-width:1}
+    .ruler .r-fill{fill:var(--ink)}
+    .ruler .r-over{fill:url(#nv-over);stroke:var(--ink);stroke-width:1.5}
+    .ruler .r-line{stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
+    .ruler rect{transition:width var(--t1) var(--ease),x var(--t1) var(--ease)}
+    .join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s15);align-items:center;margin-top:var(--s2);border:1.5px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);background:var(--paper)}
+    .join.is-over{border:3px double var(--ink)}
+    .join svg{width:72px;height:40px;color:var(--ink)}
+    .join p{margin:0;font:var(--t-body)/1.45 var(--font-ui)}
+    .join p b{display:block}
+
+    /* results */
+    .status{border:1.5px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s2);background:var(--paper);font:var(--t-body)/1.5 var(--font-ui)}
+    .status.problem{border:3px double var(--ink)}
+    .status.waiting{border-style:dashed;border-color:var(--hatch-line);color:var(--mute)}
+    .status p{margin:var(--s0) 0 0}
+    .meaning{border-left:3px solid var(--ink);padding:var(--s1) var(--s15);margin:0 0 var(--s2);font:var(--t-label)/1.5 var(--font-ui);background:var(--sand)}
+    .area{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);margin-bottom:var(--s15);background:var(--paper);min-width:0}
+    .area.problem{border:3px double var(--ink)}
+    .area-head{display:flex;justify-content:space-between;gap:var(--s1);flex-wrap:wrap;align-items:baseline}
+    .area-head h3 span{font-weight:400}
+    .badge{display:inline-block;font:700 var(--t-label) var(--font-ui);padding:2px var(--s15);border-radius:999px;border:1.5px solid var(--ink);white-space:nowrap}
+    .area.problem .badge{border:3px double var(--ink)}
+    .fix,.todo,.src{margin:var(--s1) 0 0;padding-left:var(--s3);font:var(--t-label)/1.5 var(--font-ui)}
+    .fix li,.src li{margin-bottom:var(--s0)}
+    .todo{padding-left:0;list-style:none}
+    .todo a{display:inline-flex;align-items:center;min-height:var(--hit);font-weight:600}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font:var(--t-label)/1.5 var(--font-ui);margin-top:var(--s1)}
+    th,td{text-align:left;padding:var(--s1) var(--s0);border-bottom:1px solid var(--line);vertical-align:top}
+    th{font-family:var(--font-mono);font-weight:400;letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+    td.num{white-space:nowrap}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body) var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:var(--t-label)/1.5 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;overflow-wrap:anywhere}
+    code{font-family:var(--font-mono);font-size:var(--t-label);overflow-wrap:anywhere}
+
+    /* prices and charter */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s15)}
+    .plan{border:1.5px dashed var(--hatch-line);background:var(--paper);border-radius:var(--r);padding:var(--s2)}
+    .plan h3{margin-bottom:var(--s0)}
+    .price{font:700 var(--t-body)/1.4 var(--font-ui);margin:var(--s0) 0 var(--s1)}
+    .charter ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .charter li{margin-bottom:var(--s1)}
+
+    @media (max-width:560px){
+      .panel{padding:var(--s2)}
+      .bar__tag{display:none}
+      .where__in{gap:0 var(--s15)}
+      .where ol{gap:0 var(--s15)}
+      .where li{padding:var(--s1) 0 calc(var(--s1) - 3px)}
+      .counts>div:last-child{grid-column:1/-1}
+      fieldset{padding:var(--s1) var(--s15) 0}
     }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:"Source Serif 4", Georgia, serif; font-size:16px; line-height:1.55; overflow-x:clip; }
-    .sans { font-family:"IBM Plex Sans", system-ui, -apple-system, sans-serif; }
-    a { color:var(--ink); }
-    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-    .skip { position:absolute; left:-9999px; top:0; }
-    .skip:focus { left:8px; top:8px; z-index:50; background:var(--paper); padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; border:2px solid var(--ink); }
-
-    .bar { background:var(--espresso); color:var(--on-espresso); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:4px 16px; }
-    .brand { font-family:Fraunces, Georgia, serif; font-size:17px; font-weight:600; }
-    .tag { display:inline-block; margin-left:8px; padding:2px 8px; border:1px solid var(--on-espresso); border-radius:4px; font-size:14px; font-family:ui-monospace, monospace; }
-    .tools { display:flex; gap:6px; }
-    .chip { min-height:44px; min-width:44px; padding:6px 12px; background:transparent; color:var(--on-espresso); border:1px solid #8a7766; border-radius:4px; font-size:14px; font-weight:600; cursor:pointer; }
-    .chip:focus-visible { outline-color:var(--on-espresso); }
-
-    main { max-width:1120px; margin:0 auto; padding:22px 18px 56px; }
-    h1 { font-family:Fraunces, Georgia, serif; font-size:32px; line-height:1.2; margin:4px 0 10px; }
-    h2 { font-family:Fraunces, Georgia, serif; font-size:23px; margin:0 0 8px; }
-    h3 { font-family:Fraunces, Georgia, serif; font-size:19px; margin:0 0 6px; }
-    .lead { font-size:18px; max-width:760px; margin:0 0 12px; }
-    .proto { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:10px 14px; max-width:760px; font-size:15px; }
-    .muted { color:var(--muted); }
-    .small { font-size:14px; }
-
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; margin-top:22px; align-items:start; }
-    @media (max-width:880px) { .layout { grid-template-columns:minmax(0,1fr); } }
-    .card { background:var(--paper); border:1px solid var(--line); border-top:3px solid var(--ink); border-radius:6px; padding:18px; }
-
-    fieldset { border:1px solid var(--line); border-radius:6px; margin:0 0 14px; padding:10px 14px 4px; min-width:0; }
-    legend { font-weight:700; padding:0 6px; font-size:16px; }
-    .step { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:var(--espresso); color:var(--on-espresso); font-family:ui-monospace, monospace; font-size:14px; margin-right:6px; }
-    .field { margin-bottom:12px; }
-    label { display:block; font-weight:600; font-size:15px; }
-    .hint { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
-    input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; margin-top:4px; border:1.5px solid var(--control); border-radius:4px; background:var(--page); color:var(--ink); font-size:16px; font-family:inherit; }
-    input[aria-invalid=true] { border:3px double var(--ink); }
-    .err { display:block; font-size:14px; font-weight:700; margin-top:4px; }
-    .err:empty { display:none; }
-    .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
-    @media (max-width:480px) { .two { grid-template-columns:minmax(0,1fr); } }
-
-    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:15px; font-weight:600; cursor:pointer; font-family:"IBM Plex Sans", system-ui, sans-serif; }
-    .btn-primary { background:var(--rust); border-color:var(--rust); color:var(--on-rust); }
-    .btn[disabled] { opacity:.6; cursor:wait; }
-
-    .status { border:1.5px solid var(--ink); border-radius:6px; padding:12px 14px; margin-bottom:14px; background:var(--page); }
-    .status.problem { border:4px double var(--ink); }
-    .status.waiting { border-style:dashed; border-color:var(--control); color:var(--muted); }
-    .status p { margin:4px 0 0; }
-    .area { border:1px solid var(--line); border-radius:6px; padding:12px 14px; margin-bottom:12px; background:var(--page); }
-    .area.problem { border:3px double var(--ink); }
-    .area-head { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
-    .badge { font-family:ui-monospace, monospace; font-size:14px; font-weight:700; padding:2px 8px; border:1.5px solid var(--ink); border-radius:4px; white-space:nowrap; }
-    .area.problem .badge { border-width:3px; border-style:double; }
-    table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
-    th, td { text-align:left; padding:6px 4px; border-top:1px solid var(--line); vertical-align:top; }
-    th { font-weight:700; }
-    td.num { white-space:nowrap; }
-    .fix { margin:8px 0 0; padding-left:20px; font-size:15px; }
-    .fix li { margin-bottom:4px; }
-    details { margin-top:10px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
-    pre { background:var(--sand); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
-    code { font-family:ui-monospace, monospace; font-size:14px; word-break:break-all; }
-
-    .choices { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-    .choice { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 12px; border:1.5px solid var(--control); border-radius:4px; background:var(--page); cursor:pointer; font-weight:600; }
-    .choice input { width:20px; height:20px; margin:0; accent-color:var(--ink); }
-    .choice:has(input:checked) { border:2px solid var(--ink); }
-    input:disabled { background:var(--sand); border-style:dashed; color:var(--muted); cursor:not-allowed; }
-    .meaning { border-left:4px solid var(--ink); padding:6px 12px; margin:0 0 12px; font-size:15px; background:var(--sand); }
-    .todo { margin:8px 0 0; padding-left:0; list-style:none; }
-    .todo a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
-    h4 { font-family:Fraunces, Georgia, serif; font-size:16px; margin:12px 0 0; }
-    .src { margin:6px 0 0; padding-left:20px; font-size:14px; }
-    .src li { margin-bottom:4px; }
-    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
-    .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:var(--page); }
-    .price { font-size:22px; font-weight:700; margin:4px 0; }
-    section.block { margin-top:26px; }
-    .charter { border:1.5px dashed var(--control); background:var(--sand); border-radius:6px; padding:14px 16px; margin-top:26px; font-size:15px; }
-    .charter ul { margin:6px 0 0; padding-left:20px; }
-    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    @media (max-width:480px) { h1 { font-size:26px; } .lead { font-size:17px; } main { padding:18px 14px 48px; } }
-    @media print { .bar, .actions, .no-print { display:none !important; } html, body { background:#fff; color:#000; } }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
+    @media print{
+      .bar,.where,.no-print,.actions{display:none!important}
+      body{background:white;color:black}
+    }
   </style>
 </head>
 <body>
-<a class="skip" href="#check">Skip to the rule check</a>
+<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false"><defs><pattern id="nv-over" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="2"/></pattern></defs></svg>
+<a class="skip" href="#check">Skip to the check</a>
 <header class="bar no-print">
-  <div><span class="brand">NeuroVision Sensory</span><span class="tag">Prototype</span></div>
-  <div class="tools">
-    <button type="button" class="chip" id="themeBtn">Dark theme</button>
-    <button type="button" class="chip" id="printBtn">Print</button>
+  <span class="bar__brand"><svg class="nv-mark" viewBox="0 0 240 50" width="240" height="50" role="img" aria-labelledby="nv-mark-t"><title id="nv-mark-t">NeuroVision Sensory: three strands, one line</title><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6 C11.5 8.9 21.4 14.2 32.6 24.4" stroke-width="3" stroke-dasharray="0.1 5.2"/><path d="M2.8 25.9 C9.6 24.8 15.3 26.1 21.7 25.2 C25.6 24.7 29.1 24.9 32.6 24.6" stroke-width="2.2"/><path d="M3.1 40.8 C5.4 36.6 7.6 36.4 9.6 39.6 C11.7 43.1 13.9 42.9 15.8 38.9 C17.6 35.4 19.9 35.6 22.0 38.1 C25.3 41.4 28.6 31.2 32.6 24.9" stroke-width="2.2"/><path d="M32.6 24.7 C37.4 24.3 42.6 24.6 49.2 24.1" stroke-width="2.4"/><path d="M41.3 14.8 C41.0 20.9 41.2 27.4 40.7 34.2" stroke-width="2.6"/></g><text class="nv-mark__word" x="62" y="27" fill="currentColor">NeuroVision</text><text class="nv-mark__sub" x="63" y="45" fill="currentColor">SENSORY</text></svg><span class="bar__tag">prototype</span></span>
+  <div class="bar__tools">
+    <button type="button" class="chip" data-sd-theme-toggle>Dark mode</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
   </div>
 </header>
+<nav class="where" aria-label="You are here">
+  <div class="where__in">
+    <span class="where__k">You are here</span>
+    <ol id="where-steps">
+      <li data-step="1" aria-current="step"><b>1</b>Set the settings</li>
+      <li data-step="2"><b>2</b>Check with the server</li>
+      <li data-step="3"><b>3</b>Read and keep the record</li>
+    </ol>
+  </div>
+</nav>
 
 <main id="top">
-  <h1>Check sensory implant settings against this prototype’s working limits</h1>
-  <p class="lead">For teams designing brain implants that restore sight, touch or hearing. Enter a few settings and see, in plain words, which ones go past a limit.</p>
-  <p class="proto"><strong>This is a prototype.</strong> It runs simple rule checks on numbers you type. It has not been tested on people or animals. It is not medical advice and has no approval from any regulator.</p>
+  <section aria-labelledby="title">
+    <p class="kicker">Sight · touch · hearing implants · limit check</p>
+    <span class="pill pill--quiet">Prototype · not a medical device · no FDA clearance</span>
+    <h1 id="title">Three senses, one verdict: check implant settings against this prototype's example limits</h1>
+    <p class="lede">For teams designing brain implants that restore sight, touch or hearing. Type a few settings and see, in plain words, which ones go past a limit, and in which sense.</p>
+    <p class="muted"><strong>This is a prototype.</strong> It runs simple rule checks on numbers you type. It has not been tested on people or animals. It is not medical advice and has no approval from any regulator.</p>
+  </section>
 
-  <div class="layout">
-    <section class="card" aria-labelledby="check-h" id="check" tabindex="-1">
-      <h2 id="check-h">Run a rule check</h2>
-      <p class="small muted">The form is filled with a working example. Press <strong>Run check</strong> to see a result, then change any number and run it again.</p>
-      <form id="form" novalidate>
-        <fieldset>
-          <legend><span class="step" aria-hidden="true">1</span>Name the device</legend>
+  <dl class="counts" aria-label="What this screen checks">
+    <div><dt>Senses per run</dt><dd><b class="fig">3</b><span>sight, touch and hearing, always together</span></dd></div>
+    <div><dt>Rules per run</dt><dd><b class="fig">14</b><span>example limits we chose ourselves</span></dd></div>
+    <div><dt>Settings you type</dt><dd><b class="fig">5</b><span>a sixth, speech in noise, is locked: not checked yet</span></dd></div>
+    <div><dt>Fixed example values</dt><dd><b class="fig">9</b><span>chosen by us, not measured</span></dd></div>
+    <div id="runs-cell" data-state="notrun"><dt>Checks run here</dt><dd><b class="fig fig--word" id="runs-n">Not run</b><span id="runs-sub">no check on this visit yet</span></dd></div>
+    <div data-state="notrun"><dt>Lab data linked</dt><dd><b class="fig fig--word">Not connected</b><span>no bench, animal or patient result; a gap</span></dd></div>
+  </dl>
+
+  <section class="panel" aria-labelledby="check-h" id="check" tabindex="-1">
+    <div class="panel__head"><h2 id="check-h">Set the settings for each sense</h2><span class="pill pill--quiet">Step 1</span></div>
+    <p class="small muted">The form holds a working example. Drag or type your own numbers and watch the sense board. Then press <strong>Run check</strong>.</p>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend><span class="stepn" aria-hidden="true">1</span>Name the device</legend>
+        <div class="field">
+          <label for="dev">Device name</label>
+          <span class="hint" id="dev-h">Any label, 1 to 60 characters. It is saved with the result in a shared demo workspace. Viewing past results is not built yet.</span>
+          <input id="dev" type="text" value="CortiSight-V1-256" maxlength="60" aria-describedby="dev-h dev-e" autocomplete="off" />
+          <span class="err" id="dev-e" aria-live="polite"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="stepn" aria-hidden="true">2</span>Which implant are you checking?</legend>
+        <p class="fs-note" id="area-h">Pick one sense to see only its settings, or check all three. The server always checks all three.</p>
+        <div class="choices" role="radiogroup" aria-describedby="area-h">
+          <label class="choice"><input type="radio" name="area" value="v1_vision" /> Sight</label>
+          <label class="choice"><input type="radio" name="area" value="s1_tactile" /> Touch</label>
+          <label class="choice"><input type="radio" name="area" value="auditory_bci" /> Hearing</label>
+          <label class="choice"><input type="radio" name="area" value="all" checked /> All three</label>
+        </div>
+      </fieldset>
+
+      <fieldset id="fs-v1_vision">
+        <legend><span class="stepn" aria-hidden="true">3</span>Sight settings</legend>
+        <p class="fs-note">For an implant in the visual cortex (V1, the main vision area of the brain). Each pulse makes the person see a dot of light, called a phosphene.</p>
+        <div class="fields">
           <div class="field">
-            <label for="dev">Device name</label>
-            <span class="hint" id="dev-h">Any label, 1 to 60 characters. It is saved with the result in a shared demo workspace. Viewing past results is not built yet.</span>
-            <input id="dev" type="text" value="CortiSight-V1-256" maxlength="60" aria-describedby="dev-h dev-e" autocomplete="off" />
-            <span class="err" id="dev-e" aria-live="polite"></span>
+            <label for="pho">Dots of light the person can tell apart</label>
+            <span class="hint" id="pho-h">Whole number, 0 to 2000. Example limit we chose (not checked): at least 60.</span>
+            <input id="pho" type="number" inputmode="numeric" min="0" max="2000" step="1" value="96" aria-describedby="pho-h pho-e" />
+            <input id="pho-slide" data-for="pho" type="range" min="0" max="200" step="1" value="96" aria-label="Dots of light slider, 0 to 200" />
+            <span class="err" id="pho-e" aria-live="polite"></span>
           </div>
-        </fieldset>
-
-        <fieldset>
-          <legend><span class="step" aria-hidden="true">2</span>Which implant are you checking?</legend>
-          <p class="small muted" style="margin:0 0 8px;" id="area-h">Pick one area to see only its settings, or check all three.</p>
-          <div class="choices" role="radiogroup" aria-describedby="area-h">
-            <label class="choice"><input type="radio" name="area" value="v1_vision" /> Sight</label>
-            <label class="choice"><input type="radio" name="area" value="s1_tactile" /> Touch</label>
-            <label class="choice"><input type="radio" name="area" value="auditory_bci" /> Hearing</label>
-            <label class="choice"><input type="radio" name="area" value="all" checked /> All three</label>
+          <div class="field">
+            <label for="sync">Channels pulsed at the same time</label>
+            <span class="hint" id="sync-h">A channel is one contact on the implant that can send a pulse. Whole number, 1 to 256. Example limit we chose (not checked): 16 or fewer.</span>
+            <input id="sync" type="number" inputmode="numeric" min="1" max="256" step="1" value="12" aria-describedby="sync-h sync-e" />
+            <input id="sync-slide" data-for="sync" type="range" min="1" max="32" step="1" value="12" aria-label="Channels pulsed at once slider, 1 to 32" />
+            <span class="err" id="sync-e" aria-live="polite"></span>
           </div>
-        </fieldset>
-
-        <fieldset id="fs-v1_vision">
-          <legend><span class="step" aria-hidden="true">3</span>Sight settings</legend>
-          <p class="small muted" style="margin:0 0 8px;">For an implant in the visual cortex (V1, the main vision area of the brain). Each pulse makes the person see a dot of light, called a phosphene.</p>
-          <div class="two">
-            <div class="field">
-              <label for="pho">Dots of light the person can tell apart</label>
-              <span class="hint" id="pho-h">Whole number, 0 to 2000. Working limit (unverified): at least 60.</span>
-              <input id="pho" type="number" inputmode="numeric" min="0" max="2000" step="1" value="96" aria-describedby="pho-h pho-e" />
-              <span class="err" id="pho-e" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="sync">Channels pulsed at the same time</label>
-              <span class="hint" id="sync-h">A channel is one contact on the implant that can send a pulse. Whole number, 1 to 256. Working limit (unverified): 16 or fewer.</span>
-              <input id="sync" type="number" inputmode="numeric" min="1" max="256" step="1" value="12" aria-describedby="sync-h sync-e" />
-              <span class="err" id="sync-e" aria-live="polite"></span>
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset id="fs-s1_tactile">
-          <legend><span class="step" aria-hidden="true">4</span>Touch settings</legend>
-          <p class="small muted" style="margin:0 0 8px;">For tiny electric pulses into the touch area of the brain (S1). Experts call this ICMS, short for intracortical microstimulation.</p>
-          <div class="two">
-            <div class="field">
-              <label for="chg">Charge per pulse phase (nC)</label>
-              <span class="hint" id="chg-h">A phase is one half of a pulse. nC (nanocoulombs) is a tiny amount of electric charge. 0 to 200. Working limit (unverified): 40 or less.</span>
-              <input id="chg" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="16" aria-describedby="chg-h chg-e" />
-              <span class="err" id="chg-e" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="tlat">Delay from touch to brain pulse (ms)</label>
-              <span class="hint" id="tlat-h">Milliseconds, 0 to 500. Working limit (unverified): 35 or less.</span>
-              <input id="tlat" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="18.5" aria-describedby="tlat-h tlat-e" />
-              <span class="err" id="tlat-e" aria-live="polite"></span>
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset id="fs-auditory_bci">
-          <legend><span class="step" aria-hidden="true">5</span>Hearing settings</legend>
-          <p class="small muted" style="margin:0 0 8px;">For a hearing implant that turns sound into pulses, or one that aims to quiet ringing in the ears (tinnitus).</p>
-          <div class="two">
-            <div class="field">
-              <label for="alat">Delay from sound to pulse (ms)</label>
-              <span class="hint" id="alat-h">Milliseconds, 0 to 100. Working limit (unverified): 8 or less.</span>
-              <input id="alat" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="4.5" aria-describedby="alat-h alat-e" />
-              <span class="err" id="alat-e" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="sin">Gain in speech-in-noise test (dB)</label>
-              <span class="hint" id="sin-h">How much clearer speech sounds in a noisy room, in decibels (dB). <strong>Not checked yet.</strong> This box is locked and does not affect the result.</span>
-              <input id="sin" type="number" inputmode="decimal" min="-20" max="40" step="0.1" value="6.2" aria-describedby="sin-h sin-e" disabled />
-              <span class="err" id="sin-e" aria-live="polite"></span>
-            </div>
-          </div>
-        </fieldset>
-
-        <p class="small" style="margin:0 0 8px;"><span class="step" aria-hidden="true" id="runStep">6</span><strong>Run the check.</strong> It takes about a second.</p>
-        <div class="actions">
-          <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
-          <button type="button" class="btn" id="failBtn">Try an example that fails</button>
-          <button type="button" class="btn" id="resetBtn">Reset to the passing example</button>
         </div>
-      </form>
-    </section>
+      </fieldset>
 
-    <section class="card" aria-labelledby="res-h" id="results">
-      <h2 id="res-h" tabindex="-1">Result</h2>
-      <div id="resultBody" aria-live="polite">
-        <div class="status waiting">
-          <strong>No result yet.</strong>
-          <p>Press <strong>Run check</strong> to check the example settings. The result will appear here.</p>
+      <fieldset id="fs-s1_tactile">
+        <legend><span class="stepn" aria-hidden="true">4</span>Touch settings</legend>
+        <p class="fs-note">For tiny electric pulses into the touch area of the brain (S1). Experts call this ICMS, short for intracortical microstimulation.</p>
+        <div class="fields">
+          <div class="field">
+            <label for="chg">Charge per pulse phase (nC)</label>
+            <span class="hint" id="chg-h">A phase is one half of a pulse. nC (nanocoulombs) is a tiny amount of electric charge. 0 to 200. Example limit we chose (not checked): 40 or less.</span>
+            <input id="chg" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="16" aria-describedby="chg-h chg-e" />
+            <input id="chg-slide" data-for="chg" type="range" min="0" max="80" step="0.5" value="16" aria-label="Charge per pulse phase slider, 0 to 80 nC" />
+            <span class="err" id="chg-e" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="tlat">Delay from touch to brain pulse (ms)</label>
+            <span class="hint" id="tlat-h">Milliseconds, 0 to 500. Example limit we chose (not checked): 35 or less.</span>
+            <input id="tlat" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="18.5" aria-describedby="tlat-h tlat-e" />
+            <input id="tlat-slide" data-for="tlat" type="range" min="0" max="70" step="0.5" value="18.5" aria-label="Touch delay slider, 0 to 70 ms" />
+            <span class="err" id="tlat-e" aria-live="polite"></span>
+          </div>
         </div>
+      </fieldset>
+
+      <fieldset id="fs-auditory_bci">
+        <legend><span class="stepn" aria-hidden="true">5</span>Hearing settings</legend>
+        <p class="fs-note">For a hearing implant that turns sound into pulses, or one that aims to quiet ringing in the ears (tinnitus).</p>
+        <div class="fields">
+          <div class="field">
+            <label for="alat">Delay from sound to pulse (ms)</label>
+            <span class="hint" id="alat-h">Milliseconds, 0 to 100. Example limit we chose (not checked): 8 or less.</span>
+            <input id="alat" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="4.5" aria-describedby="alat-h alat-e" />
+            <input id="alat-slide" data-for="alat" type="range" min="0" max="16" step="0.1" value="4.5" aria-label="Sound delay slider, 0 to 16 ms" />
+            <span class="err" id="alat-e" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="sin">Gain in speech-in-noise test (dB)</label>
+            <span class="hint" id="sin-h">How much clearer speech sounds in a noisy room, in decibels (dB). <strong>Not checked yet.</strong> This box is locked and does not affect the result.</span>
+            <input id="sin" type="number" inputmode="decimal" min="-20" max="40" step="0.1" value="6.2" aria-describedby="sin-h sin-e" disabled />
+            <span class="err" id="sin-e" aria-live="polite"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="small"><span class="stepn" aria-hidden="true" id="runStep">6</span><strong>Run the check.</strong> It takes about a second.</p>
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" id="runBtn">Run check</button>
+        <button type="button" class="btn" id="failBtn">Try an example that fails</button>
+        <button type="button" class="btn" id="resetBtn">Reset to the passing example</button>
       </div>
-    </section>
-  </div>
+    </form>
+  </section>
 
-  <section class="block card" aria-labelledby="plans-h">
-    <h2 id="plans-h">Planned pricing (not for sale yet)</h2>
+  <section class="panel" id="board-panel" aria-labelledby="board-h">
+    <div class="panel__head"><h2 id="board-h">The sense board: three senses meet in one verdict</h2><span class="pill pill--quiet">Preview until checked</span></div>
+    <p class="board-note">Each ruler shows your number and its example line, drawn dashed. The rulers are a preview worked out on this screen from the limits above. Only the server's check fills "Server said".</p>
+    <p class="stale" id="board-stale" hidden>Numbers changed since this check. Press Run check to update the server's answer.</p>
+    <div class="senses" id="senses"></div>
+    <div class="join" id="join" aria-live="polite">
+      <svg viewBox="0 0 72 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6 C14 6 26 12 40 20" stroke-width="2.6" stroke-dasharray="0.1 4.4"/><path d="M3 20.5 C14 19.6 26 20.6 40 20" stroke-width="2"/><path d="M3 33 C6 29 8 29 10 32 C12 35 14 35 16 31 C19 27 22 29 25 31 C30 34 34 26 40 20" stroke-width="2"/><path d="M40 20 L69 19.6" stroke-width="2.2"/><path d="M55 11 L54.6 29" stroke-width="2.4"/></g></svg>
+      <p id="join-text"><b>Preview: all three senses are inside the lines.</b>Server said: not run.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="res-h" id="results">
+    <div class="panel__head"><h2 id="res-h" tabindex="-1">Your result</h2><span class="pill pill--quiet">Step 3</span></div>
+    <div id="resultBody" aria-live="polite">
+      <div class="status waiting">
+        <strong>No result yet.</strong>
+        <p>Press <strong>Run check</strong> to check the example settings. The result will appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="plans-h">
+    <div class="panel__head"><h2 id="plans-h">Planned pricing (not for sale yet)</h2><span class="pill pill--quiet">Example price, not live</span></div>
     <p class="small muted">Example prices, not live. Payments are not built yet, so nothing can be bought here.</p>
     <div class="plans">
       <div class="plan">
         <h3>Sensory BCI Pro</h3>
         <p class="small muted">BCI means brain-computer interface.</p>
-        <div class="price">$899 / month <span class="small muted">(example price, not live)</span></div>
+        <p class="price">$899 / month <span class="small muted">(example price, not live)</span></p>
         <p class="small">Planned: up to 10 people. Sight, touch and hearing checks with saved results.</p>
         <p class="small"><strong>Not built yet:</strong> sign-up and payment.</p>
       </div>
       <div class="plan">
-        <h3>Clinical Restoration Enterprise</h3>
-        <div class="price">$2,999 / month <span class="small muted">(example price, not live)</span></div>
+        <h3>Sensory BCI Team</h3>
+        <p class="price">$2,999 / month <span class="small muted">(example price, not live)</span></p>
         <p class="small">Planned: up to 40 people, plus exports for design records. Export formats are not decided yet.</p>
         <p class="small"><strong>Not built yet:</strong> sign-up, payment and exports.</p>
       </div>
     </div>
   </section>
 
-  <div class="charter" role="note" aria-labelledby="charter-h">
-    <h2 id="charter-h" style="font-size:19px;">What this prototype can and cannot tell you</h2>
-    <p class="small muted" style="margin:0 0 6px;">These are the limits of what this prototype shows. We call this list our Truth-in-Evidence Charter.</p>
-    <ul>
-      <li>It compares your numbers with fixed limits written into the software. It does not simulate tissue or measure anything.</li>
-      <li>The limits are working guesses. We believe they follow published research, but the code does not record which paper, so treat them as unchecked. Each result shows what every limit guards against.</li>
-      <li>A pass here does not mean a device is safe. Lab tests, animal studies and regulator review would still be needed.</li>
-      <li>All pilot users share one demo workspace (called “neurovision_demo”). Others can see your saved results and they may be wiped at any time. Do not enter private data.</li>
-    </ul>
-  </div>
+  <section class="panel panel--gap charter" role="note" aria-labelledby="charter-h">
+    <div>
+      <h2 id="charter-h">What this prototype can and cannot tell you</h2>
+      <p class="small muted">These are the limits of what this prototype shows. Its short name is the Truth-in-Evidence Charter.</p>
+      <ul class="small">
+        <li>It compares your numbers with fixed limits written into the software. It does not simulate tissue or measure anything.</li>
+        <li>Example limits we chose ourselves, not worked out from data. No published source is linked yet, so treat them as unchecked. Each result shows what every limit guards against.</li>
+        <li>A pass here does not mean a device is safe. Lab tests, animal studies and regulator review would still be needed.</li>
+        <li>Anyone using this demo shares one workspace (called “neurovision_demo”). Others can see your saved results and they may be wiped at any time. Do not enter private data.</li>
+      </ul>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -275,17 +428,17 @@
 
   /* Plain-word explanations for each rule code the server can return. */
   var PLAIN = {
-    PHOSPHENE_COUNT_LOW: ["Too few dots of light. We think that below 60, a person may struggle to find their way around (unverified).", "Raise the number of dots the person can tell apart, for example with more or better-placed electrodes."],
-    SYNC_STIM_SEIZURE_RISK: ["Too many channels pulse at once. Above 16, we think the risk of a seizure may rise (limit not yet checked against a paper).", "Spread the pulses out in time so 16 or fewer channels fire together."],
+    PHOSPHENE_COUNT_LOW: ["Too few dots of light: fewer than 60 the person can tell apart. Fewer dots may make it hard to find the way around. Example limit we chose (not checked).", "Raise the number of dots the person can tell apart, for example with more or better-placed electrodes."],
+    SYNC_STIM_SEIZURE_RISK: ["Too many channels pulse at once: more than 16. Many spots pulsing together may raise seizure risk. Example limit we chose (not checked).", "Spread the pulses out in time so 16 or fewer channels fire together."],
     FLICKER_FUSION_LOW: ["The picture refreshes too slowly and may flicker.", "Refresh at 20 times a second or faster."],
-    V1_THERMAL_HIGH: ["The implant warms the brain by more than 1.5 °C, our cautious cap (unverified).", "Lower power use or improve heat spreading."],
+    V1_THERMAL_HIGH: ["The implant warms the brain by more than 1.5 °C. Example limit we chose (not checked).", "Lower power use or improve heat spreading."],
     AFTERDISCHARGE_GUARD_OFF: ["There is no automatic cut-off if seizure-like activity starts.", "Add a guard that stops pulses when it detects this."],
-    S1_ICMS_CHARGE_HIGH: ["Each touch pulse carries too much charge. Above 40 nC (nanocoulombs), we think it may harm nearby brain cells (unverified).", "Lower the charge per pulse phase to 40 nC or less."],
+    S1_ICMS_CHARGE_HIGH: ["Each touch pulse carries more than 40 nC (nanocoulombs) of charge. Too much charge may harm nearby brain cells. Example limit we chose (not checked).", "Lower the charge per pulse phase to 40 nC or less."],
     S1_CHARGE_DENSITY_HIGH: ["Too much electric charge lands on too small a patch of brain when many channels pulse together.", "Use fewer channels at once, or larger metal contacts so the charge spreads out."],
-    TACTILE_LATENCY_SLOW: ["Touch reaches the brain too late. Above 35 ms (milliseconds), we think grasping may feel slow and clumsy (unverified).", "Shorten the path from sensor to pulse to 35 ms or less."],
+    TACTILE_LATENCY_SLOW: ["Touch reaches the brain after more than 35 ms (milliseconds). A long delay may make grasping feel slow and clumsy. Example limit we chose (not checked).", "Shorten the path from sensor to pulse to 35 ms or less."],
     M1_BLANKING_EXCESSIVE: ["The implant also records movement signals. It pauses that recording during each touch pulse, and the pause is too long.", "Keep each pause at 2.5 ms (milliseconds) or less, so movement signals are not lost."],
     BIOMIMETIC_ENCODING_OFF: ["Pulses stay steady instead of copying natural touch, so the feeling may fade.", "Make pulses stronger when touch starts and ends, like real skin nerves do."],
-    AUDITORY_LATENCY_HIGH: ["Sound turns into pulses too late. Above 8 ms (milliseconds), we think speech and sound direction may get harder to follow (unverified).", "Cut the processing delay to 8 ms or less."],
+    AUDITORY_LATENCY_HIGH: ["Sound turns into pulses after more than 8 ms (milliseconds). A long delay may make speech and sound direction harder to follow. Example limit we chose (not checked).", "Cut the processing delay to 8 ms or less."],
     AUDITORY_EFFICACY_LOW: ["The implant does not help enough: speech in a noisy room is not clearer, and ringing in the ears is not reduced enough.", "Improve sound processing so speech in noise gets clearer."],
     COCHLEAR_CHARGE_HIGH: ["Hearing pulses push too much electric charge into a small patch of delicate hearing nerve.", "Use gentler pulses, or larger contacts so the charge spreads out."],
     FACIAL_NERVE_COACTIVATION: ["Pulses also reach the nerve that moves the face, which can cause twitching.", "Move or reshape the pulses so they stay away from the face nerve."]
@@ -295,26 +448,28 @@
   var CODE_FIELD = { PHOSPHENE_COUNT_LOW:"pho", SYNC_STIM_SEIZURE_RISK:"sync", S1_ICMS_CHARGE_HIGH:"chg", TACTILE_LATENCY_SLOW:"tlat", AUDITORY_LATENCY_HIGH:"alat" };
   var FIELD_LIMIT = { pho:"at least 60", sync:"16 or fewer", chg:"40 or less", tlat:"35 or less", alat:"8 or less" };
   var FIELD_LABEL = { pho:"Dots of light the person can tell apart", sync:"Channels pulsed at the same time", chg:"Charge per pulse phase (nC)", tlat:"Delay from touch to brain pulse (ms)", alat:"Delay from sound to pulse (ms)" };
-  var NOSRC = " Source: a working guess written into the prototype's code. The paper it came from is not recorded yet.";
+  var NOSRC = " Source: an example limit we chose ourselves, written into the prototype's code. No published source is linked yet.";
   /* Where each limit comes from, keyed by the server metric name. */
   var SOURCES = {
-    discriminable_phosphenes: "60 or more dots: we think fewer dots make it hard to find your way around. This is unverified.",
-    simultaneous_stim_channels: "16 or fewer at once: we think pulsing many spots together may raise seizure risk (unverified).",
-    phosphene_refresh_hz: "20 or more per second: we think slower pictures may look like they flicker (unverified).",
-    cortical_delta_t_c: "1.5 °C or less: a cautious cap on brain warming from the implant's power use (unverified).",
-    afterdischarge_seizure_interlock: "Yes: our design rule, not a limit from research. An automatic cut-off should stop pulses if seizure-like activity starts (unverified).",
-    charge_per_phase_nc: "40 nC or less: more charge per pulse may harm brain cells near the contact (unverified).",
-    contact_to_s1_latency_ms: "35 ms or less: we think a longer delay may make grasping feel slow and clumsy (unverified).",
-    multi_channel_charge_density_uc_cm2: "120 µC/cm² or less (charge per square centimetre of contact): too much charge in one patch may harm tissue (unverified).",
-    m1_artifact_blanking_ms: "2.5 ms or less: we think longer pauses may lose too many movement signals (unverified).",
-    biomimetic_transient_encoding: "Yes: we think steady pulses may make the feeling fade over time (unverified).",
-    phase_lock_latency_ms: "8 ms or less: we think a longer delay may make speech and sound direction harder to follow (unverified).",
-    speech_in_noise_gain_db: "4 dB or more (decibels, a measure of loudness): we think this is the smallest gain that makes speech in noise noticeably clearer (unverified). Not checked yet.",
-    thi_tinnitus_reduction_pts: "15 points or more on a tinnitus questionnaire: we think this is a drop people tend to notice (unverified).",
-    charge_density_uc_cm2: "30 µC/cm² or less: hearing nerves are delicate, so this cap is lower than for touch (unverified).",
-    facial_nerve_coactivation_pct: "0 %: our design rule, not a limit from research. Pulses should never reach the nerve that moves the face (unverified)."
+    discriminable_phosphenes: "60 or more dots. Fewer dots may make it hard to find the way around. Example limit we chose ourselves; no published source is linked yet.",
+    simultaneous_stim_channels: "16 or fewer at once. Pulsing many spots together may raise seizure risk. Example limit we chose ourselves; no published source is linked yet.",
+    phosphene_refresh_hz: "20 or more per second. A slower picture may flicker. Example limit we chose ourselves; no published source is linked yet.",
+    cortical_delta_t_c: "1.5 °C or less. This caps brain warming from the implant's power use. Example limit we chose ourselves; no published source is linked yet.",
+    afterdischarge_seizure_interlock: "Yes. An automatic cut-off should stop pulses if seizure-like activity starts. This is a design rule we chose ourselves; no published source is linked yet.",
+    charge_per_phase_nc: "40 nC or less. More charge per pulse may harm brain cells near the contact. Example limit we chose ourselves; no published source is linked yet.",
+    contact_to_s1_latency_ms: "35 ms or less. A longer delay may make grasping feel slow and clumsy. Example limit we chose ourselves; no published source is linked yet.",
+    multi_channel_charge_density_uc_cm2: "120 µC/cm² or less (charge per square centimetre of contact). Too much charge in one patch may harm tissue. Example limit we chose ourselves; no published source is linked yet.",
+    m1_artifact_blanking_ms: "2.5 ms or less. Longer pauses may lose too many movement signals. Example limit we chose ourselves; no published source is linked yet.",
+    biomimetic_transient_encoding: "Yes. Steady pulses may make the feeling fade over time. Example limit we chose ourselves; no published source is linked yet.",
+    phase_lock_latency_ms: "8 ms or less. A longer delay may make speech and sound direction harder to follow. Example limit we chose ourselves; no published source is linked yet.",
+    speech_in_noise_gain_db: "4 dB or more (decibels, a measure of loudness). This setting is locked and not checked yet. Example limit we chose ourselves; no published source is linked yet.",
+    thi_tinnitus_reduction_pts: "15 points or more on a tinnitus questionnaire. Example limit we chose ourselves; no published source is linked yet.",
+    charge_density_uc_cm2: "30 µC/cm² or less. This cap is lower than for touch because hearing nerves are delicate. Example limit we chose ourselves; no published source is linked yet.",
+    facial_nerve_coactivation_pct: "0 %. Pulses should never reach the nerve that moves the face. This is a design rule we chose ourselves; no published source is linked yet."
   };
 
+  /* The locked speech-in-noise box: counted as 1 locked setting, not as a fixed example value. */
+  var LOCKED = "speech_in_noise_gain_db";
   /* Rows for each area: [label, path, unit, limit text, fixed-in-prototype?] */
   var AREAS = [
     { key:"v1_vision", title:"Sight", sub:"visual cortex implant", m:"vision_metrics", rows:[
@@ -392,7 +547,7 @@
       return;
     }
     var btn = $("runBtn");
-    btn.disabled = true; btn.textContent = "Checking…";
+    btn.disabled = true; btn.textContent = "Checking…"; step(2);
     showStatus("waiting", "Checking your settings…", "This usually takes about a second.");
     try {
       if (!tok) await getToken();
@@ -411,12 +566,13 @@
       var j = null;
       try { j = await r.json(); } catch (_) {}
       if (!r.ok || !j || !j.ok) {
+        step(1);
         showStatus("problem", "The check did not finish.", "The server answered with an error" + (r.status ? " (code " + r.status + ")" : "") + ". Your settings are still in the form. Please try again in a moment.", '<p><button type="button" class="btn" data-retry>Try again</button></p>');
         return;
       }
       render(j);
     } catch (e) {
-      showStatus("problem", "Could not reach the server.", "The prototype may be down. Wait a minute, then press Try again. Your settings are still in the form.", '<p><button type="button" class="btn" data-retry>Try again</button></p>');
+      step(1); showStatus("problem", "Could not reach the server.", "The prototype may be down. Wait a minute, then press Try again. Your settings are still in the form.", '<p><button type="button" class="btn" data-retry>Try again</button></p>');
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
     }
@@ -428,7 +584,7 @@
   }
   function stepNo(fieldId) {
     var fs = $(fieldId).closest("fieldset");
-    var st = fs && fs.querySelector(".step");
+    var st = fs && fs.querySelector(".stepn");
     return st ? st.textContent : "";
   }
   function applyArea() {
@@ -436,7 +592,7 @@
     ["v1_vision", "s1_tactile", "auditory_bci"].forEach(function (k) {
       var fs = $("fs-" + k), show = (a === "all" || a === k);
       fs.hidden = !show;
-      if (show) { fs.querySelector(".step").textContent = n; n++; }
+      if (show) { fs.querySelector(".stepn").textContent = n; n++; }
     });
     $("runStep").textContent = n;
   }
@@ -446,14 +602,16 @@
     var shown = AREAS.filter(function (x) { return a === "all" || a === x.key; });
     var problems = shown.filter(function (x) { return j[x.key] && !j[x.key].passed; });
     var total = shown.length;
-    var html = '<p class="meaning"><strong>What this means:</strong> Pass = every number is inside the limits this prototype uses. It is not proof of safety. ' +
+    var html = '<p class="meaning"><strong>What this means:</strong> Pass = every number is inside the example limits this prototype uses. It is not proof of safety. ' +
       'Fail = at least one number is outside a limit. Change the numbers listed below and run the check again.</p>';
-    var scope = total === 3 ? "all three areas" : "the " + shown[0].title.toLowerCase() + " area";
-    var nAssumed = shown.reduce(function (n, x) { return n + x.rows.filter(function (r) { return r[4]; }).length; }, 0);
-    var assumedLine = nAssumed + (nAssumed === 1 ? " value was" : " values were") + " assumed, not taken from your device. See \u201cValues the prototype assumes\u201d under " + (total === 1 ? "the area" : "each area") + " below.";
+    var scope = total === 3 ? "all three senses" : "the " + shown[0].title.toLowerCase() + " sense";
+    var nFixed = shown.reduce(function (n, x) { return n + x.rows.filter(function (r) { return r[4] && r[1] !== LOCKED; }).length; }, 0);
+    var hasLocked = shown.some(function (x) { return x.rows.some(function (r) { return r[1] === LOCKED; }); });
+    var assumedLine = "The check also used " + nFixed + " fixed example " + (nFixed === 1 ? "value" : "values") + " chosen by us" + (hasLocked ? ", plus 1 locked setting (speech in noise, not checked yet)" : "") + ". None of these came from your device. See \u201cFixed example values\u201d under " + (total === 1 ? "the sense" : "each sense") + " below.";
+    var x_hear = shown.some(function (x) { return x.key === "auditory_bci"; });
     if (problems.length === 0) {
-      html += '<div class="status"><strong>&#10003; Pass: your numbers ' + (total === 3 ? "for all three areas" : "for " + scope) + ' are within this prototype\u2019s limits.</strong>' +
-        '<p>None of your numbers crossed a limit. ' + assumedLine + ' This is a rule check only, not proof of safety.</p>' +
+      html += '<div class="status"><strong>&#10003; Pass: your numbers ' + (total === 3 ? "for all three senses" : "for " + scope) + ' are within this prototype\u2019s example limits.</strong>' +
+        (x_hear ? '<p><strong>The speech-in-noise rule cannot fail yet, so hearing is only partly checked.</strong></p>' : '') + '<p>None of your numbers crossed a line. ' + assumedLine + ' This is a rule check only, not proof of safety.</p>' +
         '<p><strong>Next:</strong> try your own numbers, or press “Try an example that fails” to see how problems are shown.</p></div>';
     } else {
       var todo = [];
@@ -461,10 +619,10 @@
         (j[x.key].violations || []).forEach(function (vtxt) {
           var f = CODE_FIELD[String(vtxt).split(":")[0]];
           if (f) todo.push('<li><a href="#' + f + '" data-goto="' + f + '">Change step ' + esc(stepNo(f)) + ': ' + esc(FIELD_LABEL[f]) + ' (now ' + esc($(f).value) + ', limit ' + FIELD_LIMIT[f] + ')</a></li>');
-          else todo.push('<li>' + esc(x.title) + ': a value the prototype assumes is past a limit. You cannot change it here yet. Note this down and treat the result as incomplete.</li>');
+          else todo.push('<li>' + esc(x.title) + ': a fixed example value is past a limit. You cannot change it here yet. Note this down and treat the result as incomplete.</li>');
         });
       });
-      html += '<div class="status problem"><strong>Fail: ' + problems.length + ' of ' + total + (total === 1 ? ' area goes' : ' areas go') + ' past a limit: ' + problems.map(function (x) { return x.title; }).join(", ") + '.</strong>' +
+      html += '<div class="status problem"><strong>Fail: ' + problems.length + ' of ' + total + (total === 1 ? ' sense goes' : ' senses go') + ' past a limit: ' + problems.map(function (x) { return x.title; }).join(", ") + '.</strong>' +
         '<p>Change these numbers, then run the check again:</p><ul class="todo">' + todo.join("") + '</ul></div>';
     }
     shown.forEach(function (x) {
@@ -472,7 +630,7 @@
       var met = d[x.m] || {};
       var bad = !d.passed;
       html += '<div class="area' + (bad ? " problem" : "") + '">';
-      html += '<div class="area-head"><h3>' + x.title + ' <span class="small muted">(' + x.sub + ')</span></h3><span class="badge">' + (bad ? "Past a limit" : "&#10003; Within limits") + '</span></div>';
+      html += '<div class="area-head"><h3>' + x.title + ' <span class="small muted">(' + x.sub + ')</span></h3><span class="badge">' + (bad ? "Past a limit" : (x.key === "auditory_bci" ? "&#10003; Within limits, partly checked" : "&#10003; Within limits")) + '</span></div>';
       if (bad) {
         html += '<ul class="fix">';
         (d.violations || []).forEach(function (vtxt) {
@@ -483,21 +641,22 @@
         html += '</ul>';
       }
       var head = '<thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Limit</th></tr></thead><tbody>';
-      html += '<table><caption class="sr">' + x.title + ': your numbers</caption>' + head;
+      html += '<div class="table-wrap"><table><caption class="sr">' + x.title + ': your numbers</caption>' + head;
       x.rows.filter(function (r) { return !r[4]; }).forEach(function (row) {
         html += '<tr><td>' + esc(row[0]) + '</td><td class="num">' + fmt(met[row[1]], row[2]) + '</td><td>' + esc(row[3]) + '</td></tr>';
       });
-      html += '</tbody></table>';
-      html += '<h4>Values the prototype assumes (you cannot change these yet)</h4>';
+      html += '</tbody></table></div>';
+      html += '<h4>Fixed example values' + (x.rows.some(function (r) { return r[1] === LOCKED; }) ? ' and the locked setting' : '') + ' (you cannot change these yet)</h4>';
       var hasUc = x.rows.some(function (r) { return r[2] === "µC/cm²"; });
-      html += '<p class="small muted" style="margin:4px 0 0;">You do not need to understand these to act on the result.' + (hasUc ? ' µC/cm² means millionths of a coulomb (a unit of electric charge) per square centimetre.' : '') + '</p>';
-      html += '<table><caption class="sr">' + x.title + ': values the prototype assumes</caption>' + head;
+      html += '<p class="small muted">You do not need to understand these to act on the result.' + (hasUc ? ' µC/cm² means millionths of a coulomb (a unit of electric charge) per square centimetre.' : '') + '</p>';
+      html += '<div class="table-wrap"><table><caption class="sr">' + x.title + ': fixed example values</caption>' + head;
       x.rows.filter(function (r) { return r[4]; }).forEach(function (row) {
-        html += '<tr><td>' + esc(row[0]) + '</td><td>Assumed: ' + fmt(met[row[1]], row[2]) + ' <span class="muted">(not from your device)</span></td><td>' + esc(row[3]) + '</td></tr>';
+        var lockRow = row[1] === LOCKED;
+        html += '<tr><td>' + esc(row[0]) + '</td><td>' + (lockRow ? 'Locked setting: ' : 'Fixed: ') + fmt(met[row[1]], row[2]) + ' <span class="muted">(' + (lockRow ? 'not checked yet' : 'chosen by us, not from your device') + ')</span></td><td>' + esc(row[3]) + '</td></tr>';
       });
-      html += '</tbody></table>';
-      if (x.key === "auditory_bci") html += '<p class="small muted" style="margin:6px 0 0;">* Only one of speech-in-noise gain or tinnitus score drop needs to reach its target. The prototype assumes a tinnitus drop of 22 points, so this target is always met. Typing your own tinnitus score is not built yet.</p>';
-      html += '<details><summary>Where these limits come from</summary><p class="small muted" style="margin:4px 0 8px;">' + esc(NOSRC.trim()) + ' Every limit below is unverified.</p><ul class="src">';
+      html += '</tbody></table></div>';
+      if (x.key === "auditory_bci") html += '<p class="small muted">* Only one of speech-in-noise gain or tinnitus score drop needs to reach its target. The prototype uses a fixed tinnitus drop of 22 points, so this target is always met. Typing your own tinnitus score is not built yet.</p>';
+      html += '<details><summary>Where these limits come from</summary><p class="small muted">' + esc(NOSRC.trim()) + ' None of the limits below has been checked against data.</p><ul class="src">';
       x.rows.forEach(function (row) { html += '<li><strong>' + esc(row[0]) + ':</strong> ' + esc(SOURCES[row[1]] || "") + '</li>'; });
       html += '</ul></details>';
       html += '</div>';
@@ -505,40 +664,154 @@
     if (total < 3) html += '<p class="small muted">Only ' + esc(shown[0].title.toLowerCase()) + ' was checked. Pick “All three” in step 2 to check the other areas. The saved record also includes example values for the other areas.</p>';
     html += '<p class="small">Saved in the shared demo workspace as record ' + esc(j.project_id) + '. Others can see it and it may be wiped, so use Print to keep a copy.</p>';
     html += '<details><summary>Developer details</summary>' +
-      '<p class="small">Receipt fingerprint (SHA-256): a code made from the saved result. If anyone alters the saved result later, the code no longer matches. <code>' + esc(j.receipt_sha256) + '</code></p>' +
+      '<p class="small">Check code: a SHA-256 hash, a fingerprint worked out from the saved inputs and results. If someone changes them without redoing the code, they no longer match. Anyone who can edit the database could redo the code too, so this catches careless changes, not deliberate ones. <code>' + esc(j.receipt_sha256) + '</code></p>' +
       '<p class="small">Raw answer from the server:</p><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
     $("resultBody").innerHTML = html;
+    afterServer(j);
     $("res-h").focus();
   }
 
+  /* ---- The sense board: three senses meet in one verdict (a preview; the server decides) ---- */
+  var LIM = {
+    pho:  { kind:"min", line:60, max:200, unit:"dots", one:"dot",  name:"Dots of light told apart", lim:"60 or more" },
+    sync: { kind:"max", line:16, max:32,  unit:"channels", one:"channel", name:"Channels pulsed at once", lim:"16 or fewer" },
+    chg:  { kind:"max", line:40, max:80,  unit:"nC", one:"nC", name:"Charge per pulse phase", lim:"40 nC or less" },
+    tlat: { kind:"max", line:35, max:70,  unit:"ms", one:"ms", name:"Touch to pulse delay", lim:"35 ms or less" },
+    alat: { kind:"max", line:8,  max:16,  unit:"ms", one:"ms", name:"Sound to pulse delay", lim:"8 ms or less" }
+  };
+  var SENSES = [
+    { key:"v1_vision", title:"Sight", sub:"vision area (V1)", fields:["pho","sync"], fixed:3, names:"picture refresh rate, brain warming and seizure cut-off" },
+    { key:"s1_tactile", title:"Touch", sub:"touch area (S1)", fields:["chg","tlat"], fixed:3, names:"charge packed across channels, mute time for movement recording and natural-style pulse pattern" },
+    { key:"auditory_bci", title:"Hearing", sub:"hearing or tinnitus", fields:["alat"], fixed:3, names:"tinnitus score drop, charge density at the nerve and face nerve reach", gap:true }
+  ];
+  var server = null, lastChecked = null, runs = 0;
+
+  function num(v) { var r = Math.round(v * 10) / 10; return String(r); }
+  function unitWord(f, n) { return (f.unit === "dots" || f.unit === "channels") ? (Math.abs(n) === 1 ? f.one : f.unit) : f.unit; }
+  function judge(k) {
+    var f = LIM[k], raw = $(k).value.trim(), v = Number(raw);
+    if (raw === "" || isNaN(v)) return { ok:null, v:null, text:"<b>No number yet.</b> Type one to see the room left." };
+    var room = f.kind === "max" ? f.line - v : v - f.line;
+    var ok = room >= 0, d = Math.abs(room);
+    var text;
+    if (f.kind === "max") text = ok ? "<b>" + num(d) + " " + unitWord(f, d) + " of room</b> under the line of " + f.line + "." : "<b>" + num(d) + " " + unitWord(f, d) + " over</b> the line of " + f.line + ".";
+    else text = ok ? "<b>" + num(d) + " " + unitWord(f, d) + " above</b> the line of " + f.line + "." : "<b>" + num(d) + " " + unitWord(f, d) + " short</b> of the line of " + f.line + ".";
+    return { ok:ok, v:v, text:text };
+  }
+  function ruler(k, v) {
+    var f = LIM[k], W = 100, clamp = function (x) { return Math.max(0, Math.min(W, x / f.max * W)); };
+    var L = clamp(f.line), V = v == null ? 0 : clamp(v), s = '';
+    s += '<svg class="ruler" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">';
+    for (var i = 0; i <= 10; i++) s += '<line class="r-tick" vector-effect="non-scaling-stroke" x1="' + (i * 10) + '" y1="15" x2="' + (i * 10) + '" y2="20"/>';
+    s += '<line class="r-base" vector-effect="non-scaling-stroke" x1="0" y1="20" x2="100" y2="20"/>';
+    if (v != null) {
+      if (f.kind === "max") {
+        s += '<rect class="r-fill" x="0" y="9" height="8" width="' + Math.min(V, L).toFixed(2) + '"/>';
+        if (V > L) s += '<rect class="r-over" vector-effect="non-scaling-stroke" x="' + L.toFixed(2) + '" y="9" height="8" width="' + (V - L).toFixed(2) + '"/>';
+      } else {
+        s += '<rect class="r-fill" x="0" y="9" height="8" width="' + V.toFixed(2) + '"/>';
+        if (V < L) s += '<rect class="r-over" vector-effect="non-scaling-stroke" x="' + V.toFixed(2) + '" y="9" height="8" width="' + (L - V).toFixed(2) + '"/>';
+      }
+    }
+    s += '<line class="r-line" vector-effect="non-scaling-stroke" x1="' + L.toFixed(2) + '" y1="2" x2="' + L.toFixed(2) + '" y2="22"/>';
+    return s + '</svg>';
+  }
+  function saidPill(key) {
+    if (!server || !server[key]) return '<span class="pill pill--notrun">Server said: not run</span>';
+    return server[key].passed ? '<span class="pill">Server said: within limits' + (key === "auditory_bci" ? ', partly checked' : '') + '</span>' : '<span class="pill pill--over">Server said: past a limit</span>';
+  }
+  function current() { var o = {}; Object.keys(LIM).forEach(function (k) { o[k] = $(k).value.trim(); }); return JSON.stringify(o); }
+
+  function drawBoard() {
+    var a = chosenArea(), over = [], html = '';
+    SENSES.forEach(function (s) {
+      var show = a === "all" || a === s.key;
+      var rows = '';
+      s.fields.forEach(function (k) {
+        var r = judge(k);
+        if (show && r.ok === false && over.indexOf(s.title.toLowerCase()) < 0) over.push(s.title.toLowerCase());
+        rows += '<li class="sb-row"><span class="sb-row__name">' + esc(LIM[k].name) + ': ' + (r.v == null ? "–" : esc(num(r.v))) + ' <span class="muted">· line ' + esc(LIM[k].lim) + '</span></span>' + ruler(k, r.v) + '<p class="sb-row__read">' + r.text + '</p></li>';
+      });
+      if (s.gap) rows += '<li class="sb-row" data-state="notrun"><span class="sb-row__name">Speech-in-noise gain: not checked yet</span><p class="sb-row__read">A gap, not a zero. A fixed tinnitus score of 22 points makes this rule always pass today.</p></li>';
+      var fixedTxt = server && server[s.key] ? "Fixed example values the server used are listed in the result below." : "Fixed example values: " + s.fixed + ", chosen by us: " + s.names + ". Their numbers appear after a run.";
+      html += '<div class="sense"' + (show ? '' : ' hidden') + ' data-sense="' + s.key + '"><div class="sense__head"><h3>' + s.title + '<span class="sense__sub">' + s.sub + '</span></h3>' + saidPill(s.key) + '</div><ol class="sb-rows">' + rows + '</ol><p class="sb-fixed">' + fixedTxt + '</p></div>';
+    });
+    $("senses").innerHTML = html;
+    var said = !server ? "Server said: not run." : (server.sensory_safe ? "Server said: within our example limits for all three senses. Speech in noise cannot fail yet, so hearing is only partly checked." : "Server said: at least one sense is past a limit.");
+    var stale = !!(server && lastChecked !== null && lastChecked !== current());
+    if (stale) said = "Server's last answer is out of date.";
+    $("board-stale").hidden = !stale;
+    var shown = SENSES.filter(function (s) { return a === "all" || a === s.key; }).length;
+    var head = over.length === 0
+      ? (shown === 3 ? "Preview: all three senses are inside the lines." : "Preview: this sense is inside the lines.")
+      : "Preview: " + (over.length === 1 ? over[0] + " is" : over.slice(0, -1).join(", ") + " and " + over[over.length - 1] + " are") + " over a line, so the verdict would fail.";
+    $("join").classList.toggle("is-over", over.length > 0);
+    $("join-text").innerHTML = '<b>' + esc(head) + '</b>' + esc(said);
+  }
+
+  function afterServer(j) {
+    server = j; lastChecked = current(); runs++;
+    $("runs-n").textContent = String(runs);
+    $("runs-sub").textContent = runs === 1 ? "check run on this visit" : "checks run on this visit";
+    $("runs-cell").removeAttribute("data-state");
+    drawBoard(); step(3);
+  }
+
+  function step(n) {
+    Array.prototype.forEach.call(document.querySelectorAll("#where-steps li"), function (li) {
+      if (li.getAttribute("data-step") === String(n)) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
+  /* number box and slider stay in step */
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="range"][data-for]'), function (sl) {
+    var box = $(sl.getAttribute("data-for"));
+    sl.addEventListener("input", function () { box.value = sl.value; box.removeAttribute("aria-invalid"); $(box.id + "-e").textContent = ""; drawBoard(); if (server) step(1); });
+    box.addEventListener("input", function () { var n = Number(box.value); if (box.value.trim() !== "" && !isNaN(n)) sl.value = n; drawBoard(); if (server) step(1); });
+  });
+  function syncSliders() { Array.prototype.forEach.call(document.querySelectorAll('input[type="range"][data-for]'), function (sl) { var n = Number($(sl.getAttribute("data-for")).value); if (!isNaN(n)) sl.value = n; }); }
+
   $("form").addEventListener("submit", run);
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="area"]'), function (r) { r.addEventListener("change", applyArea); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="area"]'), function (r) { r.addEventListener("change", function () { applyArea(); drawBoard(); }); });
   applyArea();
+  drawBoard();
   $("resultBody").addEventListener("click", function (e) {
     var g = e.target.closest("[data-goto]");
     if (g) { e.preventDefault(); var el = $(g.getAttribute("data-goto")); el.scrollIntoView({ block:"center" }); el.focus(); el.select && el.select(); }
+    if (e.target.closest("[data-retry]")) run();
   });
-  $("resultBody").addEventListener("click", function (e) { if (e.target.closest("[data-retry]")) run(); });
-  $("failBtn").addEventListener("click", function () { fill(FAIL); document.querySelector('input[name="area"][value="all"]').checked = true; applyArea(); run(); });
+  function allThree() { document.querySelector('input[name="area"][value="all"]').checked = true; applyArea(); }
+  $("failBtn").addEventListener("click", function () { fill(FAIL); syncSliders(); allThree(); drawBoard(); run(); });
   $("resetBtn").addEventListener("click", function () {
-    fill(SAFE);
-    document.querySelector('input[name="area"][value="all"]').checked = true; applyArea();
-    showStatus("waiting", "Form reset to the passing example. All three areas will be checked.", "Press Run check to see its result.");
+    fill(SAFE); syncSliders(); allThree(); drawBoard(); step(1);
+    showStatus("waiting", "Form reset to the passing example. All three senses will be checked.", "Press Run check to see its result.");
   });
 
   /* Theme and print */
-  function setTheme(t) {
-    var dark = t === "research-dark";
-    document.documentElement.setAttribute("data-theme", dark ? "research-dark" : "research-light");
-    $("themeBtn").textContent = dark ? "Light theme" : "Dark theme";
-    try { localStorage.setItem("sd_theme", dark ? "research-dark" : "research-light"); } catch (_) {}
+  var THEME_KEY = "sd_theme";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function effective() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
   }
-  var saved = null; try { saved = localStorage.getItem("sd_theme"); } catch (_) {}
-  setTheme(saved === "research-dark" || saved === "dark" ? "research-dark" : "research-light");
-  $("themeBtn").addEventListener("click", function () {
-    setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark");
-  });
-  $("printBtn").addEventListener("click", function () { window.print(); });
+  function label() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sd-theme-toggle]"), function (b) { b.textContent = effective() === "dark" ? "Light mode" : "Dark mode"; });
+  }
+  function setTheme(t) {
+    var next = t === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    label();
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+  if (saved === "research-dark") saved = "dark";
+  if (saved === "research-light") saved = "light";
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  label();
+  document.querySelector("[data-sd-theme-toggle]").addEventListener("click", function () { setTheme(effective() === "dark" ? "light" : "dark"); });
+  document.querySelector("[data-sd-print]").addEventListener("click", function () { window.print(); });
 })();
 </script>
 </body>

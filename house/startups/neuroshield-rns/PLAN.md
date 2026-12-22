@@ -22,6 +22,10 @@ A small implant set into the skull that listens to the brain and sends a short, 
 The method is called responsive neurostimulation (RNS). "Responsive" means it acts only when it detects a seizure,
 not on a fixed timer. "Closed loop" means the same device listens and responds.
 
+**Planned difference from NeuroPace.** NeuroPace's approved implant already works this way. Ours aims to stay safe in a
+strong 3 tesla MRI (magnetic resonance imaging) scanner. This is untested, and NeuroPace's own scanner rules are not
+checked here.
+
 ## 2. Who it is for, and the problem
 
 **Patients.** Adults with epilepsy whose seizures start in one part of the brain (focal epilepsy) and keep coming
@@ -54,8 +58,8 @@ guideline on this from the American Academy of Neurology. (Public record)
 - **Two kinds of lead.** A thin strip that lies on the brain surface, and a deeper lead that reaches below it.
 - **Graphene contacts.** Graphene is a sheet of carbon one atom thick. Ours would be nanoporous: full of tiny pores. Our
   notes say this is meant to keep the leads safe in a 3 tesla scanner.
-- **Pulse balance record.** A continuous log showing that each pulse puts in and takes back the same electric charge.
-  Balanced pulses protect brain tissue.
+- **Pulse balance record.** A continuous log showing that each pulse is charge-balanced: it puts in and takes back the
+  same electric charge. Balanced pulses are a design meant to protect brain tissue.
 - **Separate safety cut-off.** Our patent notes point to an independently powered hardware cut-off as open ground. We
   plan one, so a software fault cannot keep pulsing.
 
@@ -212,6 +216,13 @@ This is the biggest moment for the patient. It happens at a review, a few weeks 
 
 Event review works fully by keyboard, so a tired doctor can mark many events quickly.
 
+The idea page lets a reader try a draft of this screen: one made-up listen-only week of five events, each marked
+seizure, false alarm or unsure, with the count and the ready check words updating as they go. If a mark clashes
+with the diary (Event 2 or Event 5 marked false alarm), or any event is left unsure, the screen says "Not ready yet"
+and that the doctor would look at those events again, beside the diary, before the ready check. Otherwise it shows the
+ready check words. The week, times and diary entries are made up (Teaching picture). It cannot turn pulses on. The look
+and voice are set in `IDENTITY.md`.
+
 ### Brain surgeon and theatre nurse: in the operation
 
 | Step | What the screen shows | The one action |
@@ -353,21 +364,21 @@ of data after approval.
 
 | What | Figure | Label |
 |---|---|---|
-| Time to spot a seizure | 62 thousandths of a second (62 ms) or less, on a computer model only | Our calculation |
-| Scanner heating | A rise of under half a degree Celsius near the leads, in a 3 tesla scanner, in our model only | Our calculation |
-| Battery life | 10 years, in our model; no battery has been built | Our calculation |
+| Time to spot a seizure | 62 thousandths of a second (62 ms) or less, on a computer model only. Not run on real brain recordings, so the false alarm rate at this speed is not known yet | Our calculation |
+| Scanner heating | A rise of under half a degree Celsius near the leads, in a 3 tesla scanner, in our model only. Not run to the ASTM F2182 test method; the scan settings behind it are not stated | Our calculation |
+| Battery life | 10 years, in our model; no battery has been built. It depends on a false alarm rate not known yet, since each false alarm uses power | Our calculation |
 | NeuroPace RNS System | Approved by the US regulator (FDA) for adults with focal epilepsy drugs do not control (P100026) | Public record |
 | NeuroPace's later study | Study NCT02403843 followed 324 patients after approval | Public record |
 | NeuroPace's reported result, from a separate review | A review of 150 patients at 8 US epilepsy centres, published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, half had their seizures cut by 82% or more. This was a different, approved device, not ours. | Public record |
 | Inbrain Neuroelectronics | Uses graphene. Holds a US regulator (FDA) Breakthrough Device designation for Parkinson's disease, which speeds review; it is not an approval | Public record |
 | Hospital payment group | MS-DRG 023 already covers this kind of skull implant surgery | Public record |
-| Example system price | $42,000 | Teaching picture |
-| Example review software price | $1,200 a year per clinician | Teaching picture |
+| Example system price | $42,000 (example price, not live) | Teaching picture |
+| Example review software price | $1,200 a year per clinician (example price, not live) | Teaching picture |
 | Example money to first sale | About $58 million | Teaching picture |
 | Example time to first sale | About 64 months | Teaching picture |
 
-The 64 months is shorter than the typical 6.5 years (78 months) in section 6. Our example plan assumes a faster
-route than the historical middle. Nothing can be sold before full approval, so a slower route pushes the first sale
+The 64 months and $58 million are below the typical 6.5 years (78 months) and $65 million in section 6. That is only
+because our example plan guesses a faster route; we have not checked that guess. Nothing can be sold before full approval, so a slower route pushes the first sale
 later.
 
 ### Not known yet

@@ -3,221 +3,391 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroOS Interop · prototype timing check for brain-computer interface software</title>
+  <title>NeuroOS Interop (prototype): the millisecond ruler for a BCI bridge's timing</title>
   <style>
-    :root {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba; --control:#8f7d69;
-      --ink:#2b2622; --muted:#574c43; --rust:#9a4a22; --espresso:#3a2e26; --on-espresso:#f3ede2;
-      --serif:"Source Serif 4", Georgia, serif; --sans:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
-      --mono:ui-monospace, "JetBrains Mono", monospace;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+  /* ---- colour: light = warm paper ---- */
+  --paper:#f4ede1;          /* the page */
+  --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+  --sand:#ece3d3;           /* a quiet band or ground */
+  --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+  --ink:#211a16;            /* text and edges */
+  --mute:#54493f;           /* secondary text */
+  --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+  --line:#dccfba;           /* hairlines */
+  --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+  --rust:#9b4019;           /* the one thing in focus */
+  --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+  --on-dark:#f4ede1;        /* text on espresso */
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;     /* "not known / not run" hatch */
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+  --bar:#2a1f19;            /* v2: the app bar: espresso */
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;           /* v2: the board's right-hand column */
+  --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+  --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+  color-scheme:light;
+
+  /* ---- type ---- */
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+  --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+  --t-body:1rem;            /* 16px: UI, notes, captions */
+  --t-read:1.125rem;        /* 18px: reading text */
+  --t-lede:1.3125rem;       /* 21px */
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+  --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+  --measure:62ch;
+
+  /* ---- spacing: an 8px scale, with a half step ---- */
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;            /* the page's side gutter on a phone; never less */
+  --page-w:1040px;
+  --hit:44px;               /* minimum tap target, both ways */
+  --r:6px;
+  --bar-h:56px;             /* v2: the dark app bar */
+  --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+  /* ---- focus ---- */
+  --ring:2px solid var(--ink);--ring-off:3px;
+
+  /* ---- motion: six named motions use these (see README, "Motion") ---- */
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+  --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+  --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+  --stagger:40ms;
+}
+
+/* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+        Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+        or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit}
+    .mark{display:block;color:inherit;overflow:visible;width:252px;height:40px}
+    .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:28ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:62ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:0}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .row__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1)}
+    .row__v{display:block;color:var(--mute);font-size:var(--t-label)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--pass{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--preview{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s2);min-width:0}
+    legend{font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);padding:0;margin-bottom:var(--s1)}
+    .field{margin-bottom:var(--s2)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    input[type=text]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    .pair{display:grid;grid-template-columns:minmax(0,1fr) 8.5rem;gap:var(--s15);align-items:center;margin-top:var(--s1)}
+    .inwrap{display:flex;align-items:center;gap:var(--s1)}
+    .inwrap input{flex:1 1 auto;min-width:0}
+    .unit{font:600 var(--t-label)/1.2 var(--font-ui);color:var(--mute);white-space:nowrap}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[aria-invalid=true]{border:3px double var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"Fix this: "}
+    .err:empty{display:none}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15)}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 3px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+
+    /* ---- the millisecond ruler ---- */
+    .ruler{margin:var(--s15) 0 0;padding:var(--s15) var(--s15) var(--s1);border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+    .ruler svg{display:block;width:100%;height:auto;overflow:visible;color:var(--ink)}
+    .ruler .tk{stroke:currentColor;stroke-width:1}
+    .ruler .track{stroke:currentColor;stroke-width:1.25}
+    .ruler .span{stroke:currentColor;stroke-width:5;stroke-linecap:butt}
+    .ruler .gate{stroke:currentColor;stroke-width:3}
+    .ruler .past{stroke:var(--hatch-line);stroke-width:1;stroke-dasharray:3 3}
+    .ruler .hatch-ln{stroke:var(--hatch-line);stroke-width:var(--hatch-w)}
+    .ruler .hatch-bg{fill:var(--hatch-ground)}
+    .ruler .mk{fill:var(--card);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+    .ruler text{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .ruler text.gl{fill:currentColor;font-weight:700}
+    .ruler .mk,.ruler .span{transition:transform var(--t1) var(--ease)}
+    .ruler__say{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin:var(--s1) 0 0;font:600 var(--t-body)/1.4 var(--font-ui)}
+
+    /* ---- result ---- */
+    .status{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);margin-bottom:var(--s15)}
+    .status--stale{font-weight:600;border-style:dashed;border-width:2px}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict.partly{border:2px solid var(--ink)}
+    .verdict h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:var(--s1) 0 0}
+    .verdict p{margin:var(--s1) 0 0}
+    .next{margin:0 0 var(--s15);padding-left:var(--s3);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .runline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s15);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .runline p{margin:0}
+    .runline+.runline{margin-top:var(--s1)}
+    .code,code{font:400 var(--t-label)/1.4 var(--font-mono);color:var(--ink);word-break:break-all}
+    .note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    #res-h{scroll-margin-top:16px}
+    #res-h:focus{outline:var(--ring);outline-offset:4px}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold p{margin:var(--s0) 0}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+    /* ---- plans and limits ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin:var(--s15) 0}
+    .plan{border:1px solid var(--line);border-top:3px solid var(--espresso);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan .price{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s0) 0}
+    .plain{margin:0 0 var(--s15);padding-left:var(--s3);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plain li{margin:var(--s0) 0}
+    footer{max-width:var(--page-w);margin:0 auto;padding:0 var(--gutter) var(--s5);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+
+    @media (max-width:560px){
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .panel{padding:var(--s2)}
+      .pair{grid-template-columns:minmax(0,1fr) 7rem}
     }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--page); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55; overflow-x:clip; }
-    a { color:var(--ink); text-underline-offset:3px; }
-    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-    .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-    .skip { position:absolute; left:-9999px; top:0; }
-    .skip:focus { left:12px; top:8px; background:var(--paper); padding:10px 14px; z-index:50; }
-    .bar { background:var(--espresso); color:var(--on-espresso); padding:10px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-    .brand { font-family:var(--serif); font-size:18px; font-weight:600; }
-    .tag { border:1px solid var(--on-espresso); border-radius:4px; padding:2px 8px; font-size:14px; }
-    main { max-width:1080px; margin:0 auto; padding:24px 18px 56px; }
-    h1 { font-family:var(--serif); font-size:32px; line-height:1.2; margin:0 0 8px; }
-    h2 { font-family:var(--serif); font-size:24px; margin:0 0 8px; }
-    h3 { font-size:17px; margin:0 0 6px; }
-    p { margin:0 0 10px; }
-    .lead { font-size:18px; max-width:760px; }
-    .muted { color:var(--muted); }
-    .hero { border-bottom:3px double var(--line); padding-bottom:16px; margin-bottom:22px; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
-    @media (max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; min-width:0; }
-    .card + .card { margin-top:18px; }
-    .layout > .card + .card { margin-top:0; }
-    ol.steps { margin:0 0 14px; padding-left:22px; }
-    ol.steps li { margin-bottom:4px; }
-    fieldset { border:0; padding:0; margin:0 0 14px; min-width:0; }
-    legend { font-weight:700; font-size:16px; margin-bottom:6px; padding:0; }
-    .field { margin-bottom:12px; }
-    label { display:block; font-weight:600; font-size:15px; }
-    .hint { display:block; color:var(--muted); font-size:14px; }
-    input[type=text] { width:100%; min-height:44px; padding:8px 10px; font:inherit; color:var(--ink); background:#fffdf9; border:1.5px solid var(--control); border-radius:6px; margin-top:4px; }
-    input[aria-invalid=true] { border:3px double var(--ink); }
-    .err { color:var(--ink); font-size:14px; font-weight:700; margin-top:4px; }
-    .err:empty { display:none; }
-    .err::before { content:"Fix this: "; }
-    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-    .btn { min-height:44px; padding:8px 16px; border-radius:6px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
-    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
-    .btn[disabled] { opacity:.6; cursor:wait; }
-    .status { border:1px solid var(--line); border-left:4px solid var(--espresso); background:var(--sand); border-radius:6px; padding:12px 14px; }
-    .preview { border:1px solid var(--line); border-radius:8px; background:#fffdf9; padding:16px 18px; }
-    .preview-lead { font-weight:600; margin-bottom:12px; }
-    .preview ol { list-style:none; margin:0 0 14px; padding:0; counter-reset:pv; }
-    .preview li { counter-increment:pv; display:grid; grid-template-columns:32px minmax(0,1fr); gap:10px; padding:10px 0; border-top:1px solid var(--line); }
-    .preview li:first-child { border-top:0; }
-    .preview li::before { content:counter(pv); width:30px; height:30px; border-radius:50%; border:1.5px solid var(--espresso); display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-weight:600; font-size:15px; }
-    .preview li strong { display:block; }
-    .preview li span { color:var(--muted); font-size:15px; }
-    .preview-foot { margin:0; padding-top:12px; border-top:1px solid var(--line); }
-    .status-note { display:inline-block; margin:4px 0 0; padding:6px 12px; border:1px solid var(--line); border-left:4px solid var(--rust); background:var(--paper); border-radius:6px; font-size:15px; max-width:760px; }
-    .verdict { border-radius:6px; padding:12px 14px; margin-bottom:12px; background:var(--paper); }
-    .verdict.hold { border:4px double var(--ink); background:var(--sand); }
-    .verdict strong { font-size:19px; display:block; }
-    table { width:100%; border-collapse:collapse; font-size:15px; margin:8px 0 12px; }
-    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { font-size:14px; color:var(--muted); }
-    td.res { white-space:nowrap; }
-    .chip { display:inline-block; font-size:14px; font-weight:700; line-height:1.3; padding:3px 10px; border-radius:999px; color:var(--ink); white-space:nowrap; }
-    .chip-pass { background:var(--ink); color:var(--paper); border:2px solid var(--ink); }
-    .chip-fail { background:var(--paper); border:2px solid var(--ink); }
-    .chip-fail::before { content:"\00D7\00A0"; }
-    .chip-pass::before { content:"\2713\00A0"; }
-    .chip-untested { background:transparent; border:2px dashed var(--control); color:var(--muted); }
-    .verdict .chip { margin-bottom:8px; }
-    caption { text-align:left; }
-    .runline p { margin:0; }
-    .runnote { margin-top:6px; }
-    .plans-card { margin-top:22px; }
-    .plan { border:1px solid var(--line); border-top:3px solid var(--espresso); border-radius:6px; padding:16px 18px; background:#fffdf9; }
-    .plans-foot { margin-top:12px; }
-    .table-wrap { overflow-x:auto; max-width:100%; }
-    .table-wrap table { min-width:480px; }
-    .runline { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
-    .verdict.partly { border:2px solid var(--ink); }
-    .stale { margin-bottom:12px; font-weight:600; }
-    #res-h { scroll-margin-top:16px; }
-    #res-h:focus { outline:3px solid var(--ink); outline-offset:4px; }
-    .swipe { display:none; }
-    @media (max-width:560px) { .swipe { display:block; } }
-    ul { margin:0 0 10px; padding-left:20px; }
-    details { margin-top:10px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; }
-    pre { background:var(--page); border:1px solid var(--line); border-radius:6px; padding:10px; font-family:var(--mono); font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-all; }
-    code { font-family:var(--mono); font-size:14px; word-break:break-all; }
-    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
-    .price { font-size:22px; font-weight:700; margin:4px 0 0; }
-    .boundary { border:1px solid var(--line); border-top:3px solid var(--espresso); background:var(--sand); border-radius:6px; padding:14px 16px; margin-top:22px; }
-    @media (max-width:480px) { h1 { font-size:26px; } .lead { font-size:17px; } main { padding:18px 14px 48px; } .card { padding:14px; } }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
   </style>
 </head>
 <body>
 <a class="skip" href="#check">Skip to the check</a>
-<header class="bar">
-  <span class="brand">NeuroOS Interop</span>
-  <span class="tag">Prototype · not a certification</span>
+<header class="appbar">
+  <span class="brand"><svg class="mark" width="252" height="40" viewBox="0 0 252 40" role="img" aria-label="NeuroOS Interop mark: a brain-wave line with one blip, a measuring bracket for the delay, and a cursor arrow at the bracket's far end"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 22.4 C4.1 21.6, 6.0 22.9, 8.3 22.1 L10.2 22.0 L12.3 11.6 L14.6 30.8 L16.5 21.7 C18.4 21.2, 20.1 22.6, 22.2 22.0" stroke-width="1.6"/><path d="M25.6 27.2 L25.4 34.1 M25.5 30.7 C33.2 30.4, 41.6 31.0, 49.4 30.6 M49.5 27.0 L49.7 34.2" stroke-width="1.5"/><path d="M49.6 7.4 L49.8 24.1 L53.7 20.4 L56.6 26.9 L59.3 25.7 L56.4 19.3 L61.6 19.1 Z" stroke-width="1.5"/></g><text x="70" y="27">NeuroOS</text><text class="mark__tag" x="168" y="27">INTEROP</text></svg></span>
+  <span class="bar-pill">Prototype · not a certification</span>
 </header>
+<nav class="where" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Timing check <span>· step <span id="step-n">2</span> of 4</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="1" data-state="done"><span class="n" aria-hidden="true">1</span>Name the bridge</li>
+    <li data-step="2" aria-current="step"><span class="n" aria-hidden="true">2</span>Set two numbers</li>
+    <li data-step="3"><span class="n" aria-hidden="true">3</span>Run the check</li>
+    <li data-step="4"><span class="n" aria-hidden="true">4</span>Read the result</li>
+  </ol>
+</nav>
 <main>
-  <section class="hero" aria-labelledby="title">
-    <h1 id="title">Check your brain-computer interface bridge&rsquo;s timing against our working limits</h1>
-    <p class="lead">A bridge is the software that turns decoded brain signals into mouse or switch input.</p>
-    <p class="lead">For software teams that link a brain-computer interface (BCI) to iOS, macOS, Windows or headsets. It is a developer tool, not for patients or clinicians.</p>
-    <p class="status-note"><strong>Status:</strong> early prototype. It compares your numbers to fixed limits and does not test real devices.</p>
+  <section aria-labelledby="title">
+    <p class="kicker">For BCI software teams · a developer tool, not for patients or clinicians</p>
+    <h1 id="title">Hold your bridge's bench timing against <em>two fixed limits.</em></h1>
+    <p class="lede">A bridge is the software that turns decoded brain signals into mouse or switch input on iOS, macOS, Windows or a headset. Type two numbers you measured; read pass or hold.</p>
+    <div class="notice"><p><strong>Status:</strong> early prototype. It compares your numbers to fixed limits and does not test real devices.</p></div>
   </section>
 
-  <div class="layout">
-    <section class="card" id="check" aria-labelledby="check-h">
-      <h2 id="check-h">Run a timing check</h2>
-      <ol class="steps">
-        <li>Name the bridge you are checking.</li>
-        <li>Enter the two timing numbers you measured.</li>
-        <li>Press <strong>Run check</strong> and read the result.</li>
-      </ol>
-      <p class="muted"><strong>Do not enter private data.</strong> Each run is saved on a demo server the NeuroOS Interop team can see, and you cannot look runs up later yet.</p>
-      <p class="muted">The form is filled with an example, so you can press Run check straight away.</p>
+  <dl class="counts" aria-label="Limits and what this screen has run">
+    <div><dt>Clock jitter limit</dt><dd><b class="fig">1.0 ms</b><span>or less</span></dd></div>
+    <div><dt>Input delay limit</dt><dd><b class="fig">15 ms</b><span>or less, decoded intent to cursor</span></dd></div>
+    <div id="runs-cell" data-state="notrun"><dt>Checks run here</dt><dd><b class="fig" id="runs-n">Not run</b><span id="runs-s">No check on this screen yet</span></dd></div>
+    <div data-state="notrun"><dt>Safety items checked</dt><dd><b class="fig">Not run</b><span>Raw-signal access and offline control are not asked</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" id="check" aria-labelledby="check-h">
+      <h2 id="check-h">Set your two numbers</h2>
+      <p class="panel__sub">Drag a slider or type a number. The ruler under it moves at once. The form starts with an example, so you can run it straight away.</p>
+      <p class="note"><strong>Do not enter private data.</strong> Each run is saved on a demo server the NeuroOS Interop team can see, and you cannot look runs up later yet.</p>
 
       <form id="form" novalidate>
         <fieldset>
-          <legend>Step 1. Your bridge</legend>
+          <legend>Step 1 · Your bridge</legend>
           <div class="field">
             <label for="br">Bridge name</label>
-            <span class="hint" id="br-h">Any name you will recognise later. 1 to 80 characters.</span>
+            <p class="hint" id="br-h">Any name you will recognise later. 1 to 80 characters.</p>
             <input id="br" type="text" maxlength="80" value="Example-Bridge-A" aria-describedby="br-h br-e" />
             <div class="err" id="br-e" aria-live="polite"></div>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Step 2. Your numbers</legend>
-          <div class="field">
-            <label for="jit">Clock jitter, in milliseconds</label>
-            <span class="hint" id="jit-h">If you do not have this number, ask the engineer who measured your system. Lower is better: it means your devices agree on the time. Limit: 1.0 ms or less. Enter 0 to 50.</span>
-            <input id="jit" type="text" inputmode="decimal" autocomplete="off" value="0.35" aria-describedby="jit-h jit-e" />
-            <div class="err" id="jit-e" aria-live="polite"></div>
-          </div>
+          <legend>Step 2 · Your numbers</legend>
           <div class="field">
             <label for="lat">Input delay, in milliseconds</label>
-            <span class="hint" id="lat-h">If you do not have this number, ask the engineer who measured your system. Lower is better: the cursor reacts sooner. It is the time from a decoded intent to the cursor moving. Limit: 15 ms or less. Enter 0 to 1000.</span>
-            <input id="lat" type="text" inputmode="decimal" autocomplete="off" value="8.2" aria-describedby="lat-h lat-e" />
+            <p class="hint" id="lat-h">Time from a decoded intent to the cursor moving. Lower is better. Limit: 15 ms or less. Enter 0 to 1000.</p>
+            <div class="pair">
+              <input id="lat-r" type="range" min="0" max="30" step="0.1" value="8.2" aria-label="Input delay slider, 0 to 30 milliseconds" />
+              <span class="inwrap"><input id="lat" type="text" inputmode="decimal" autocomplete="off" value="8.2" aria-describedby="lat-h lat-e lat-say" /><span class="unit">ms</span></span>
+            </div>
             <div class="err" id="lat-e" aria-live="polite"></div>
+            <div class="ruler" id="lat-ruler"></div>
+            <p class="ruler__say" id="lat-say" aria-live="polite"></p>
           </div>
-          <p class="hint">These limits are the NeuroOS Interop team's working assumptions, not taken from a published standard.</p>
+          <div class="field">
+            <label for="jit">Clock jitter, in milliseconds</label>
+            <p class="hint" id="jit-h">How much the timing between devices varies. Lower is better: your devices agree on the time. Limit: 1.0 ms or less. Enter 0 to 50.</p>
+            <div class="pair">
+              <input id="jit-r" type="range" min="0" max="2" step="0.05" value="0.35" aria-label="Clock jitter slider, 0 to 2 milliseconds" />
+              <span class="inwrap"><input id="jit" type="text" inputmode="decimal" autocomplete="off" value="0.35" aria-describedby="jit-h jit-e jit-say" /><span class="unit">ms</span></span>
+            </div>
+            <div class="err" id="jit-e" aria-live="polite"></div>
+            <div class="ruler" id="jit-ruler"></div>
+            <p class="ruler__say" id="jit-say" aria-live="polite"></p>
+          </div>
+          <p class="hint">No numbers yet? Measure them on your own bench first: clock jitter with LSL (Lab Streaming Layer), input delay through HID (human interface device) input. The limits are the NeuroOS Interop team's working assumptions, not taken from a published standard.</p>
           <div class="field">
             <label for="os">Number of operating systems supported (optional)</label>
-            <span class="hint" id="os-h">For example iOS, macOS, Windows and one headset makes 4. Whole number, 1 to 20. It helps us see which setups pilot teams use. It does not change the result. If you leave it empty, 4 is saved.</span>
+            <p class="hint" id="os-h">For example iOS, macOS, Windows and one headset makes 4. Whole number, 1 to 20. It does not change the result. If you leave it empty, 4 is saved.</p>
             <input id="os" type="text" inputmode="numeric" autocomplete="off" value="4" aria-describedby="os-h os-e" />
             <div class="err" id="os-e" aria-live="polite"></div>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Step 3. Run it</legend>
-          <div class="btns">
-            <button type="submit" class="btn btn-primary" id="run">Run check</button>
-            <button type="button" class="btn" id="ex-pass">Fill an example inside the limits</button>
-            <button type="button" class="btn" id="ex-fail">Fill an example over the limits</button>
+          <legend>Step 3 · Run it</legend>
+          <div class="acts">
+            <button type="submit" class="btn" id="run">Run check</button>
+            <button type="button" class="btn btn--ghost" id="ex-pass">Fill an example that passes</button>
+            <button type="button" class="btn btn--ghost" id="ex-fail">Fill an example that holds</button>
           </div>
         </fieldset>
       </form>
     </section>
 
-    <section class="card" aria-labelledby="res-h">
-      <h2 id="res-h" tabindex="-1">Result</h2>
-      <p id="res-summary" class="visually-hidden" aria-live="polite"></p>
+    <section class="panel" aria-labelledby="res-h">
+      <h2 id="res-h" tabindex="-1">Result from the server</h2>
+      <p id="res-summary" class="sr" aria-live="polite"></p>
       <div id="result">
-        <div class="preview">
-          <p class="preview-lead">No check run yet. Your result will show three things:</p>
-          <ol>
-            <li><div><strong>A verdict</strong><span>Inside or over our working limits, in one line.</span></div></li>
-            <li><div><strong>A table of checks</strong><span>Your two numbers next to each limit, plus two safety items.</span></div></li>
-            <li><div><strong>What to do next</strong><span>Plain steps, and a run ID to quote if something looks wrong.</span></div></li>
-          </ol>
-          <p class="preview-foot muted">Press <strong>Run check</strong> to see the result for the example numbers.</p>
-        </div>
+        <ul class="rows">
+          <li data-state="notrun"><div class="row__head"><h3>No check run yet</h3><span class="pill pill--notrun">Not run</span></div><span class="row__v">The rulers are a preview. Pass or hold comes only from the server.</span></li>
+          <li><h3>A verdict</h3><span class="row__v">Pass or hold against our working limits, in one line.</span></li>
+          <li><h3>Each number against its limit</h3><span class="row__v">Your two numbers, plus two safety items marked not tested.</span></li>
+          <li><h3>A run ID and a fingerprint</h3><span class="row__v">Plain next steps, a run ID to quote, and a 12-character fingerprint of the result.</span></li>
+        </ul>
+        <p class="note">Press <strong>Run check</strong> to see the result for the example numbers.</p>
       </div>
     </section>
   </div>
 
-  <section class="card plans-card" aria-labelledby="plans-h">
+  <section class="panel" aria-labelledby="plans-h">
     <h2 id="plans-h">Pricing (planned)</h2>
-    <p>Paying is not built yet. These are example prices, not live. Nobody can buy this today.</p>
+    <p class="panel__sub">Paying is not built yet. These are example prices, not live. Nobody can buy this today.</p>
     <div class="plans">
       <div class="plan">
         <h3>Team (planned)</h3>
         <p class="price">$599 a month</p>
-        <p class="muted">Example price, not live. Up to 10 people. The timing check above. Saved history of runs: planned, not built yet.</p>
+        <p class="note">Example price, not live. Up to 10 people. The timing check above. Saved history of runs: planned, not built yet.</p>
       </div>
       <div class="plan">
         <h3>Platform (planned)</h3>
         <p class="price">$2,299 a month</p>
-        <p class="muted">Example price, not live. Up to 50 people. Planned: checks in your build pipeline and reports you can share with partners. Not built yet.</p>
+        <p class="note">Example price, not live. Up to 50 people. Planned: checks in your build pipeline and reports you can share with partners. Not built yet.</p>
       </div>
     </div>
-    <p class="plans-foot">Sign-up and contact are not built yet.</p>
+    <p class="note">Sign-up and contact are not built yet.</p>
   </section>
 
   <!-- Truth-in-Evidence Charter: the limits below are what this prototype does not do. -->
-  <section class="boundary" aria-labelledby="lim-h">
-    <h2 id="lim-h">What this prototype does not do</h2>
-    <p>Here is what this prototype does not test.</p>
-    <ul>
+  <section class="panel" aria-labelledby="lim-h">
+    <h2 id="lim-h">What this check does not do</h2>
+    <ul class="rows">
       <li>It does not connect to your device or measure anything. It only compares the numbers you type to fixed limits.</li>
-      <li>It is not a certification. Selling an input device usually needs official approvals, such as Apple's Made for iPhone (MFi) program or Bluetooth's approval for input devices.</li>
-      <li>IEEE P2731 is a draft standard for shared BCI terms and data formats. This tool does not check your files against it yet.</li>
-      <li>It does not test for security holes. Two safety checks are not asked for yet and are assumed to pass (see the result).</li>
-      <li>Whether these limits suit real users is not known yet.</li>
+      <li>It is not a certification. Selling an input device may need outside approval. Bluetooth SIG (Special Interest Group) qualification is needed to use the Bluetooth name or logo. We have not checked whether a BCI input device needs Apple's MFi (Made for iPhone) program.</li>
+      <li data-state="notrun">IEEE P2731 is a draft standard for shared BCI terms and data formats. This tool does not check your files against it yet.</li>
+      <li data-state="notrun">It does not test for security holes. Two safety checks are not asked for yet and are assumed to pass (see the result).</li>
+      <li data-state="notrun">Whether these limits suit real users is not known yet.</li>
     </ul>
-    <p class="muted">This list follows our Truth-in-Evidence Charter: our own rule to say only what this prototype has actually shown.</p>
+    <p class="note">We list only what this prototype has actually shown. We call this rule our Truth-in-Evidence Charter.</p>
   </section>
 </main>
+<footer><p>NeuroOS Interop is a prototype by NeuroForge OS. Not tested with real users. Not approved by any regulator.</p></footer>
 
 <script>
   var tok = "";
@@ -233,13 +403,87 @@
   })();
   var $ = function (id) { return document.getElementById(id); };
   var resultEl = $("result");
-  var hasResult = false;
+  var hasResult = false, runs = 0;
+
+  /* ---- "you are here": the current step carries the one rust mark ---- */
+  function setStep(n) {
+    $("step-n").textContent = n;
+    Array.prototype.forEach.call($("steps").children, function (li) {
+      var s = Number(li.getAttribute("data-step"));
+      if (s === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (s < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+    });
+  }
+
+  /* ---- the millisecond ruler: a preview drawn from the typed number; the verdict comes only from the server ---- */
+  var RULERS = {
+    lat: {max:30, limit:15, dp:1, ticks:[0,5,10,15,20,25,30], name:"Input delay"},
+    jit: {max:2, limit:1.0, dp:2, ticks:[0,0.5,1,1.5,2], name:"Clock jitter"}
+  };
+  /* one drawing unit is one screen pixel, so the ruler's 14px labels never shrink on a phone */
+  var X0 = 12, X1 = 388, VW = 400;
+  function xAt(r, v) { return X0 + (Math.min(v, r.max) / r.max) * (X1 - X0); }
+  function drawRuler(id) {
+    var box = $(id + "-ruler"), cw = box.clientWidth - 26;
+    VW = Math.max(240, Math.round(cw || 400)); X1 = VW - 12;
+    var r = RULERS[id], gx = xAt(r, r.limit), s = "";
+    s += '<svg width="' + VW + '" height="78" viewBox="0 0 ' + VW + ' 78" role="img" aria-labelledby="' + id + '-say"><defs><pattern id="hatch-' + id + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="6" height="6"/><line class="hatch-ln" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>';
+    s += '<rect x="' + gx.toFixed(1) + '" y="30" width="' + (X1 - gx).toFixed(1) + '" height="16" class="past" fill="url(#hatch-' + id + ')"/>';
+    s += '<line class="track" x1="' + X0 + '" y1="46" x2="' + X1 + '" y2="46"/>';
+    r.ticks.forEach(function (t) {
+      var x = xAt(r, t).toFixed(1);
+      s += '<line class="tk" x1="' + x + '" y1="46" x2="' + x + '" y2="52"/><text x="' + x + '" y="68" text-anchor="middle">' + t + '</text>';
+    });
+    s += '<line class="gate" x1="' + gx.toFixed(1) + '" y1="22" x2="' + gx.toFixed(1) + '" y2="54"/>';
+    s += '<text class="gl" x="' + (gx + 6).toFixed(1) + '" y="18">limit ' + (r.dp === 2 ? "1.0" : r.limit) + ' ms</text>';
+    s += '<line class="span" id="' + id + '-span" x1="' + X0 + '" y1="38" x2="' + X0 + '" y2="38"/>';
+    s += '<path class="mk" id="' + id + '-mk" d="M0 30 L-6 20 L6 20 Z"/>';
+    s += '</svg>';
+    $(id + "-ruler").innerHTML = s;
+  }
+  function parseVal(raw) {
+    raw = String(raw).trim();
+    if (!/^[0-9]*[.,]?[0-9]+$|^[0-9]+[.,]$/.test(raw)) return NaN;
+    return Number(raw.replace(",", "."));
+  }
+  function updateRuler(id) {
+    var r = RULERS[id], v = parseVal($(id).value), say = $(id + "-say");
+    var mk = $(id + "-mk"), sp = $(id + "-span");
+    if (!isFinite(v) || v < 0) {
+      mk.setAttribute("visibility", "hidden"); sp.setAttribute("x2", X0);
+      say.innerHTML = '<span class="pill pill--notrun">No number</span> Type a number to see where it sits.';
+      return;
+    }
+    var x = xAt(r, v);
+    mk.setAttribute("visibility", "visible");
+    mk.setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
+    sp.setAttribute("x2", x.toFixed(1));
+    var d = Math.round((r.limit - v) * Math.pow(10, r.dp)) / Math.pow(10, r.dp), txt, pill;
+    var f = function (n) { return Math.abs(n).toFixed(r.dp); };
+    if (d > 0) { pill = '<span class="pill">Under</span>'; txt = f(d) + " ms under the limit"; }
+    else if (d === 0) { pill = '<span class="pill">At the limit</span>'; txt = "exactly at the limit; at or under counts as a pass"; }
+    else { pill = '<span class="pill pill--past">Over</span>'; txt = f(d) + " ms over the limit"; }
+    if (v > r.max) txt += ", off the ruler (it ends at " + r.max + " ms)";
+    say.innerHTML = pill + " " + r.name + " " + v.toFixed(r.dp) + " ms: " + txt + '. <span class="pill pill--preview">Preview, not the result</span>';
+  }
+  function bindRuler(id) {
+    drawRuler(id); updateRuler(id);
+    $(id + "-r").addEventListener("input", function () {
+      $(id).value = Number(this.value).toFixed(RULERS[id].dp === 2 ? 2 : 1);
+      setErr(id, ""); updateRuler(id); markStale(); setStep(2);
+    });
+    $(id).addEventListener("input", function () {
+      var v = parseVal(this.value);
+      if (isFinite(v)) $(id + "-r").value = Math.min(v, RULERS[id].max);
+      updateRuler(id);
+    });
+  }
 
   function markStale() {
     if (!hasResult || $("stale")) return;
     var n = document.createElement("div");
-    n.className = "status stale"; n.id = "stale"; n.setAttribute("role", "status");
-    n.innerHTML = "You changed the numbers. Press <strong>Run check</strong> again to update this result.";
+    n.className = "status status--stale"; n.id = "stale"; n.setAttribute("role", "status");
+    n.innerHTML = "Numbers changed since this check. Press <strong>Run check</strong> again to update this result.";
     resultEl.insertBefore(n, resultEl.firstChild);
   }
 
@@ -262,7 +506,7 @@
   function readNum(id, min, max, whole, label, ex) {
     var raw = $(id).value.trim();
     if (raw === "") { setErr(id, label + " is empty. Enter a number from " + min + " to " + max + "."); return null; }
-    var n = /^[0-9]*[.,]?[0-9]+$|^[0-9]+[.,]$/.test(raw) ? Number(raw.replace(",", ".")) : NaN;
+    var n = parseVal(raw);
     if (!isFinite(n)) { setErr(id, "That is not a number. Enter a number from " + min + " to " + max + ", for example " + ex + "."); return null; }
     if (n < min || n > max) { setErr(id, "Enter a number from " + min + " to " + max + "."); return null; }
     if (whole && Math.floor(n) !== n) { setErr(id, "Enter a whole number, such as 4."); return null; }
@@ -285,7 +529,9 @@
     return {name:name, jit:jit, lat:lat, os:os};
   }
 
-  function yes(b) { return b ? '<span class="chip chip-pass">Passes</span>' : '<span class="chip chip-fail">Fails</span>'; }
+  function row(name, val, lim, ok) {
+    return '<li><div class="row__head"><h3>' + name + '</h3>' + (ok ? '<span class="pill pill--pass">Pass</span>' : '<span class="pill pill--past">Over</span>') + '</div><span class="row__v">Your value ' + esc(val) + ' ms · limit ' + lim + '</span></li>';
+  }
 
   function render(d, v) {
     var a = d.neural_os_interop || {};
@@ -294,43 +540,44 @@
     var over = (jitOk ? 0 : 1) + (latOk ? 0 : 1);
     var head, body, cls, mark;
     if (over === 0) {
-      cls = "partly"; mark = '<span class="chip chip-untested">Partly checked</span>';
-      head = "Timing inside our working limits; safety not checked";
-      body = "Your 2 timing numbers are inside our working limits. This is not a test of real devices, and it is not an approval. 2 safety checks were not tested.";
+      cls = "partly"; mark = '<span class="pill pill--pass">Pass (timing only)</span>';
+      head = "Pass on timing; safety not checked";
+      body = "Your 2 timing numbers are at or under our working limits. This is not a test of real devices, and it is not an approval. 2 safety checks were not tested.";
     } else {
-      cls = "hold"; mark = '<span class="chip chip-fail">Over the limits</span>';
+      cls = "hold"; mark = '<span class="pill pill--past">' + (over === 2 ? "Hold: both numbers over the limits" : (latOk ? "Hold: clock jitter over the limit" : "Hold: input delay over the limit")) + '</span>';
       head = "Over our working limits: " + over + " of 2 timing checks";
       body = "See what to do next below. 2 safety checks were not tested.";
     }
-    var html = '<div class="verdict ' + cls + '">' + mark + '<strong>' + head + '</strong>' + body + '</div>';
-    html += '<p class="muted swipe">The table is wide. Swipe sideways to see all of it.</p>';
-    html += '<div class="table-wrap" role="region" aria-label="Results table" tabindex="0"><table><caption class="muted">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</caption>' +
-      '<thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody>' +
-      '<tr><td>Clock jitter</td><td>' + esc(v.jit) + ' ms</td><td>1.0 ms or less</td><td class="res">' + yes(jitOk) + '</td></tr>' +
-      '<tr><td>Input delay</td><td>' + esc(v.lat) + ' ms</td><td>15 ms or less</td><td class="res">' + yes(latOk) + '</td></tr>' +
-      '<tr><td>Other apps get only the chosen action (such as &ldquo;click&rdquo;), never your raw brain signals</td><td colspan="2">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</td><td class="res"><span class="chip chip-untested">Not tested</span></td></tr>' +
-      '<tr><td>Basic cursor and speech work offline</td><td colspan="2">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</td><td class="res"><span class="chip chip-untested">Not tested</span></td></tr>' +
-      '</tbody></table></div>';
-    html += '<p class="muted">The limits are the NeuroOS Interop team\'s working assumptions, not taken from a published standard.</p>';
-    html += "<h3>What to do next</h3><ul>";
-    if (!jitOk) html += "<li>Clock jitter is too high. Ask your engineer to check that all devices share one clock, then send you new numbers.</li>";
-    if (!latOk) html += "<li>Input delay is too high. Ask your engineer to look for delays between the decoder and the cursor, then send you new numbers.</li>";
+    var html = '<div class="verdict ' + cls + '">' + mark + '<h3>' + head + '</h3><p>' + body + '</p></div>';
+    html += '<p class="note">Results for &ldquo;' + esc(a.os_bridge_name || v.name) + '&rdquo;</p>';
+    html += '<ul class="rows">' + row("Input delay", v.lat, "15 ms or less", latOk) + row("Clock jitter", v.jit, "1.0 ms or less", jitOk) +
+      '<li data-state="notrun"><div class="row__head"><h3>Other apps get only the chosen action (such as &ldquo;click&rdquo;), never your raw brain signals</h3><span class="pill pill--notrun">Not tested</span></div><span class="row__v">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</span></li>' +
+      '<li data-state="notrun"><div class="row__head"><h3>Basic cursor and speech work offline</h3><span class="pill pill--notrun">Not tested</span></div><span class="row__v">This page does not ask about this yet. The server\'s raw answer treats it as a pass, but nobody has checked it. Check it yourself.</span></li></ul>';
+    html += '<p class="note">The limits are the NeuroOS Interop team\'s working assumptions, not taken from a published standard.</p>';
+    html += '<h3>What to do next</h3><ul class="next">';
+    if (!jitOk) html += "<li>Clock jitter is too high. Check that all devices share one clock, then measure again.</li>";
+    if (!latOk) html += "<li>Input delay is too high. Look for delays between the decoder and the cursor, then measure again.</li>";
     if (over === 0) html += "<li>Confirm these numbers on real devices. This prototype only compares the numbers you typed.</li>";
     html += "<li>Check the two safety items yourself. This prototype does not test them yet.</li>";
     html += "<li>Quote the run ID below if you report a problem with this run.</li></ul>";
     var rid = d.project_id || "", rc = String(d.receipt_sha256 || "").slice(0, 12);
-    html += '<div class="runline"><p class="muted">Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
-      (rid ? '<button type="button" class="btn" id="copy-rid">Copy run ID</button><span id="copy-msg" class="muted" role="status"></span>' : '') + '</div>';
-    html += '<p class="muted runnote">' + (rid ? 'This is the only code you need. An engineer receipt code is inside the technical answer. ' : '') + 'This run is saved on the demo server. You cannot look it up later yet.</p>';
-    html += '<details><summary>Show the full technical answer (JSON)</summary>' +
-      (rc ? '<p class="muted">Receipt code: <code>' + esc(rc) + '</code> (first 12 characters)</p>' : '') +
-      '<p class="muted">The receipt code is a fingerprint (SHA-256, a standard checksum) of this result. A way to check it later is not built yet.</p>' +
-      '<p class="muted">Field names such as interop_certified are internal labels, not a certification. ieee_p2731_compliant is assumed, not checked.</p>' +
-      '<p class="muted">passed and verdict also count the 2 untested safety checks and the IEEE P2731 check as yes. They are not a real pass.</p>' +
+    html += '<div class="runline"><p>Run ID: <code id="rid">' + esc(rid || "not given") + '</code></p>' +
+      (rid ? '<button type="button" class="btn btn--ghost" id="copy-rid">Copy run ID</button><span id="copy-msg" class="note" role="status"></span>' : '') + '</div>';
+    html += '<div class="runline"><p>Fingerprint: <code id="rcode">' + esc(rc || "not given") + '</code></p></div>';
+    html += '<p class="note">Keep both codes. The fingerprint is the first 12 characters of a SHA-256 checksum (a standard way to fingerprint data) of this result. A way to check it later is not built yet.</p>';
+    html += '<p class="note">This run is saved on the demo server. You cannot look it up later yet.</p>';
+    html += '<details class="fold"><summary>Show the full technical answer (JSON)</summary>' +
+      '<p>In the technical answer, the fingerprint is the field receipt_sha256, shown in full.</p>' +
+      '<p>Field names such as interop_certified are internal labels, not a certification. ieee_p2731_compliant is assumed, not checked.</p>' +
+      '<p>passed and verdict also count the 2 untested safety checks and the IEEE P2731 check as yes. They are not a real pass.</p>' +
       '<pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     resultEl.innerHTML = html;
     hasResult = true;
-    $("res-summary").textContent = head.replace(/&[a-z#0-9]+;\s*/g, "") + ". " + body;
+    runs += 1;
+    $("runs-cell").removeAttribute("data-state");
+    $("runs-n").textContent = String(runs);
+    $("runs-s").textContent = "Saved on the demo server this visit";
+    $("res-summary").textContent = head + ". " + body;
     var cb = $("copy-rid");
     if (cb) cb.addEventListener("click", function () {
       var msg = $("copy-msg");
@@ -339,18 +586,20 @@
         navigator.clipboard.writeText(rid).then(done, function () { msg.textContent = "Could not copy. Select the ID and copy it by hand."; });
       } else { msg.textContent = "Could not copy. Select the ID and copy it by hand."; }
     });
+    setStep(4);
     showResult();
   }
 
   function showResult() {
     var h = $("res-h");
-    h.scrollIntoView({block:"start", behavior:"smooth"});
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    h.scrollIntoView({block:"start", behavior: reduce ? "auto" : "smooth"});
     h.focus({preventScroll:true});
   }
 
   function showError(msg) {
     hasResult = false;
-    resultEl.innerHTML = '<div class="verdict hold"><span class="chip chip-untested">Not run</span><strong>Could not run the check</strong>' + esc(msg) + '</div><button type="button" class="btn" id="retry">Try again</button>';
+    resultEl.innerHTML = '<div class="verdict hold"><span class="pill pill--notrun">Not run</span><h3>Could not run the check</h3><p>' + esc(msg) + '</p></div><button type="button" class="btn btn--ghost" id="retry">Try again</button>';
     $("res-summary").textContent = "Could not run the check. " + msg;
     $("retry").addEventListener("click", run);
     showResult();
@@ -361,6 +610,7 @@
     if (!v) { resultEl.innerHTML = '<div class="status">Some fields need fixing first. Look for &ldquo;Fix this&rdquo; under the form fields.</div>'; $("res-summary").textContent = ""; return; }
     var btn = $("run");
     hasResult = false;
+    setStep(3);
     btn.disabled = true; btn.textContent = "Checking...";
     resultEl.innerHTML = '<div class="status">Checking your numbers. This takes a second or two.</div>';
     $("res-summary").textContent = "Checking your numbers.";
@@ -386,8 +636,23 @@
     }
   }
 
-  function fill(name, jit, lat, os) { $("br").value = name; $("jit").value = jit; $("lat").value = lat; $("os").value = os; ["br","jit","lat","os"].forEach(function (i) { setErr(i, ""); }); markStale(); $("run").focus(); }
+  function fill(name, jit, lat, os) {
+    $("br").value = name; $("jit").value = jit; $("lat").value = lat; $("os").value = os;
+    ["br","jit","lat","os"].forEach(function (i) { setErr(i, ""); });
+    $("jit-r").value = Math.min(Number(jit), 2); $("lat-r").value = Math.min(Number(lat), 30);
+    updateRuler("jit"); updateRuler("lat"); markStale(); setStep(3); $("run").focus();
+  }
+  bindRuler("lat"); bindRuler("jit");
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    ["lat","jit"].forEach(function (id) { drawRuler(id); updateRuler(id); });
+  });
   $("form").addEventListener("input", markStale);
+  $("br").addEventListener("focus", function () { setStep(1); });
+  ["lat","jit","os","lat-r","jit-r"].forEach(function (i) { $(i).addEventListener("focus", function () { setStep(2); }); });
+  $("run").addEventListener("focus", function () { if (!hasResult) setStep(3); });
   $("ex-pass").addEventListener("click", function () { fill("Example-Bridge-A", "0.35", "8.2", "4"); });
   $("ex-fail").addEventListener("click", function () { fill("Slow-Test-Bridge", "1.8", "22", "2"); });
   $("form").addEventListener("submit", function (e) { e.preventDefault(); run(); });

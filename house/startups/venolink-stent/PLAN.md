@@ -53,14 +53,15 @@ Planned, not built.
 **How it is used.**
 
 1. A doctor places the stent in a catheter lab, guided by live X-ray. No skull opening is needed.
-2. The patient takes two blood-thinning medicines for a set period.
+2. In our assumed plan, the patient takes two blood-thinning medicines for a set period.
 3. After healing, a care team tunes the decoder with the patient.
 4. The patient then controls a home computer by trying to move.
 
-**Design limits in our model.** Each is **Our calculation**, not measured:
+**Design limits in our model.** Not measured:
 
-- The stent may fill 25% or less of the vein's open space.
-- The model covers 180 days of two blood-thinning medicines taken together.
+- The stent may fill 25% or less of the vein's open space. This target is **Our calculation**.
+- The model uses 180 days of two blood-thinning medicines taken together. The 180 days is an assumption, not a
+  calculation: an assumed treatment plan, not yet matched to a published one.
 - The model also covers the stent's outward push on the vein wall, and X-ray dose during placement. Their limits are
   not stated in our sources: not known yet.
 
@@ -103,7 +104,7 @@ Steps are numbered 1 to 12 here, and the web page uses the same numbers: first u
 | 8. Daily start | One large word: "Ready" or "Needs a short tune-up". The app decides from yesterday's missed clicks. The rule (how many misses) is not set yet. | Do the start move: the one fixed move chosen at first tuning. Success: the app sees it 3 times in a row within 30 seconds (numbers not set yet). If it fails, the short tune-up opens. The carer can also press Start. |
 | 9. Short tune-up | Five targets, one at a time. A bar shows how many are left. | Select each target. If targets are still missed after the tune-up, the screen reads "Clicks are not ready today. Use the backup board." The backup board opens and the care team's list flags the patient. The miss limit is not set yet. |
 | 10. Click board | Big tiles: Yes, No, Call carer, Type, Messages, Web. Yes and No are always first. A Pause tile sits in the same corner on every screen (corner not set yet). A Stop calling tile is shown only while a call is running. | Pick a tile |
-| 11. Call carer | The carer's phone rings and shows "[Name] needs you now". The room speaker chimes. The patient's screen shows "Calling [carer's name]..." then "No answer yet. Calling again." After N minutes with no answer (N not set yet), it calls the second contact: "[Carer's name] did not answer. Calling [second contact's name] now." If no one answers: "No one has answered yet. We will keep trying. To call emergency services, use the backup board." | Wait. Pressing Call carer again never cancels. To cancel, pick the separate Stop calling tile, then answer "Stop calling? Yes / No" by switch, eye gaze or the carer, never the implant. No is the default. |
+| 11. Call carer | Five screens, one line each. Ring: the carer's phone shows "[Name] needs you now"; the room speaker chimes. Calling: "Calling [carer's name]..." No answer: "No answer yet. Calling again." Second contact, after N minutes (N not set yet): "[Carer's name] did not answer. Calling [second contact's name] now." Stop calling: its own tile, "Stop calling? Yes / No". If no one answers at all: "No one has answered yet. We will keep trying. To call emergency services, use the backup board." | Wait. Pressing Call carer again never cancels. To cancel, pick the separate Stop calling tile, then answer "Stop calling? Yes / No" by switch, eye gaze or the carer, never the implant. No is the default. |
 | 12. Pause and resume | A Pause tile in the same corner on every screen. Pause stops all implant clicks at once. The screen reads "Paused. To resume, hold your switch, look at Resume, or ask your carer." | Pause: pick the tile. Resume: hold the single switch for 2 seconds, look at Resume on the backup board, or the carer presses Resume. The implant cannot resume, so a stray signal cannot restart clicks. While paused, Call carer and Emergency stay on the backup board. |
 
 **Handover between people**
@@ -247,6 +248,9 @@ checked this figure against the real programme. Our understanding, not yet check
 
 **Example money.** About $62 million and 66 months before any income. **Teaching picture.**
 
+**Example price.** $55,000 per stent and delivery kit, plus $500 a month for the home decoder. Example price, not live.
+**Teaching picture.** On the page it sits in the same fold as the cost, time and payment examples.
+
 ## 7. Known vs not known yet
 
 **Known**
@@ -258,8 +262,8 @@ checked this figure against the real programme. Our understanding, not yet check
   Neurological Surgeons, September 2024, reported by the company and not yet in a journal. Report: University at
   Buffalo news, September 2024 (https://medicine.buffalo.edu/news_and_events/news/2024/09/levy-synchron-trial-results-20715.html).
   The trial record NCT05035823 lists this as the goal. **Public record, company-reported.**
-- An earlier Australian test (NCT03834857) in 4 people with ALS reported open veins and home computer use at 12
-  months. Source: Mitchell and others, JAMA Neurology, 2023 (https://doi.org/10.1001/jamaneurol.2022.4847).
+- Veins stayed open; patients used home computers (4 people, 12 months). An earlier Australian test (NCT03834857) in
+  4 people with ALS reported both: open veins on scans, and home computer use, as separate outcomes. Source: Mitchell and others, JAMA Neurology, 2023 (https://doi.org/10.1001/jamaneurol.2022.4847).
   **Public record.**
 - A 2025 study recorded movement signals from inside this vein in two people with ALS. Source: Kacker and others,
   Journal of Neural Engineering, 2025 (https://doi.org/10.1088/1741-2552/adbd78). **Public record.**
@@ -285,8 +289,6 @@ checked this figure against the real programme. Our understanding, not yet check
 | Slow parts with few makers. Our understanding, not yet checked: few companies make thin, flexible contact sheets. Their wait times are not known. | Ask three makers for quotes now. |
 | A competitor is years ahead | Write down what our safety checks add, and ask five catheter lab doctors if it matters. |
 
-**Example money.** $55,000 per stent and delivery kit, plus $500 a month for the home decoder. **Teaching picture.**
-
 ## 9. Milestones, 0 to 18 months
 
 Plans, not promises.
@@ -298,8 +300,13 @@ Plans, not promises.
 | 6 to 12 | Build stent and catheter prototypes. Test placement in model veins. Ask the US regulator (FDA) for an early meeting. |
 | 12 to 18 | Choose where the electronics sit. Book animal safety studies early, since we expect slots may take months. |
 
-**What we are looking for.** A bench-test partner (a lab that tests prototypes in model veins outside the body), and a stroke catheter lab willing to advise us. Next step: in months 0
-to 3, review published vein recordings and get quotes from makers.
+**What we are looking for.** A bench-test partner (a lab that tests prototypes in model veins outside the body), and a stroke catheter lab willing to advise us.
+
+**What we would ask of each.** The bench lab would quote for, then run, blockage and clot-risk tests on our prototypes.
+The catheter lab would let us watch two stroke procedures, with permission, and try our screen mock-up.
+
+**Our next step.** In months 0 to 3, review published vein recordings and get quotes from makers. No contact address
+is set up yet.
 
 ## 10. Open questions for the owner
 
@@ -308,3 +315,28 @@ to 3, review published vein recordings and get quotes from makers.
 3. Do we build the whole implant, or offer the safety checks to makers already in this field?
 4. Is clicking enough for a first version? Implants on or in the brain have decoded speech in published studies.
 5. Which hospital catheter labs should we approach first? Our notes name candidates, but none has been contacted.
+
+## 11. The web page, in step with this plan
+
+The page `docs/startups/venolink-stent.html` follows the identity brief `house/startups/venolink-stent/IDENTITY.md`
+(mark, voice, story). Its sections, in order:
+
+1. A brain implant that would travel up a neck vein, so the skull stays closed. Under the headline: one compact
+   status block (stage, tests, FDA, contact address, our stake), one paragraph on who we look for, what we would ask
+   and our next step, then one call to action (the full notes, with the slide show beside it).
+2. Clear thoughts, but no way to press the call button.
+3. The route: up a neck vein, into a brain vein, out to a home computer (FIG. 1, Teaching picture).
+4. The trade: no skull opening, but the vein must stay open (the 25% line, Our calculation; 180 days, an
+   assumption, not a calculation).
+5. Try the vein-fill check the doctor sees before the stent opens (FIG. 2, Teaching picture). The doctor picks a
+   made-up predicted fill (14%, 25%, 31%) or "Check lost". The page shows the Position check words from section 4's
+   catheter lab screens. Over the line, Accept stays locked until a reason is typed. No measured data.
+6. Four public sources on the vein route (a trial record, one company talk and two journal papers), none about our design.
+7. At home: clicks by trying to move, and a backup that never needs the implant. Open on the page: Call carer as a
+   screen sequence, one line each (ring, calling, no answer, second contact, Stop calling). Every other screen sits
+   in one fold, in order: first use (steps 1 to 7), daily use (8 to 12), problems, handover, care team, hospital, left out, untested guesses.
+8. Three choices about the implant we have not made.
+9. The first version stays on the bench.
+10. Six steps to an FDA decision, none started. Its fold "Example price, cost, time and payment" holds the one
+    example price (marked "Example price, not live") beside the cost, time and payment examples.
+11. Side column: three labels, six ways the vein route could fail, eighteen months of plans.

@@ -55,7 +55,7 @@ def nerve_scene():
     S.ghost(12.2, 6.6, z0, 2.0, 2.4, 1.4, key=60)
 
     S.callout((.8, NY + NR, NZ), -60, 30, "A", "Vagus nerve", "in the neck", side="left")
-    S.callout((CX0 + .6, NY, NZ + NR + .3), -10, -80, "B", "Nerve cuff", "pulses in, nerve reply back", state="focus", side="above")
+    S.callout((CX0 + .6, NY, NZ + NR + .3), -10, -80, "B", "Nerve cuff", "pulses, then listens", state="focus", side="above")
     S.callout((ix + 1.6, iy + 2.0, z0 + .2), -90, 50, "C", "Small implant", "makes and times pulses", side="below")
     S.callout((ix + 3.0, iy + 1.0, z0 + 1.1), 70, 20, "D", "Heart-rate watchdog", "stops pulses if the heart slows", side="right", phone=False)
     S.callout((tx, ty + 1.2, z0 + .3), -40, 30, "E", "Clinician tablet", "sets the dose window", side="left", phone=False)
@@ -67,7 +67,7 @@ def nerve_scene():
 
 
 TITLE = "A cuff on the vagus nerve in the neck, wired to a small implant with a heart-rate watchdog, a clinician tablet and a test not yet run"
-CAPTION = "A to E show how the parts could work together. B is in colour: the cuff that pulses and listens."
+CAPTION = "B is in colour: the cuff sends a pulse, then listens for the nerve's reply before the next dose."
 
 if __name__ == "__main__":
     print(nerve_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

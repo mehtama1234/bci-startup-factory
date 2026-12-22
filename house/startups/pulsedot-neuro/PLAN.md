@@ -10,6 +10,10 @@ Every figure carries one evidence label:
 - **Our calculation**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
 - **Teaching picture**: example figures for planning, such as example prices we made up for planning and wait times. They are not quotes, real prices or sales.
 
+The public page (`docs/startups/pulsedot-neuro.html`) follows the identity brief in `IDENTITY.md`: the "dot under the bone"
+mark, a gentle, plain and careful voice, and the section order set there. Its "Move the cap" screen is a teaching
+picture built only from the draft screen words in section 4. Example prices on the page say "example price, not live".
+
 Sources used: our data files in `docs/atlas_data/`, plus the idea's notes and slide show (`docs/memos/pulsedot-neuro.html`,
 `docs/decks/pulsedot-neuro.html`). Anything they do not say is marked "not known yet".
 
@@ -36,6 +40,10 @@ are chosen, is not known yet.
 and networks of psychiatrists who use device treatments.
 
 **Why a buyer would care.** Our plan aims for a 20-minute placement, which would save operating-room time. This has never been measured.
+Today's deep brain stimulator surgery can take several hours (general background; source not checked here).
+
+**For a buyer, in one minute (the page opening).** Who would buy it: the buyers above. Example price: $28,000 per implant and
+$3,500 per cap (example price, not live). Earliest US approval: our notes guess after 2031. That is a guess, not a forecast.
 There would also be no chest-battery wires to fracture. These are claims from our plan.
 
 ## 3. The product

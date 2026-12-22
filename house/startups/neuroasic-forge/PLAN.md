@@ -46,7 +46,8 @@ If you have an implant, this plan is not about your device. Ask your clinic abou
 **The chip design (the core).** A licensed chip design with four parts:
 
 1. **Amplifier rows**: many identical circuits that make faint brain signals bigger. Our model sizes it for
-   1,024 channels, meaning 1,024 separate recording points (**Our calculation**).
+   1,024 channels on the brain's surface, meaning 1,024 separate recording points, and 256 channels for deep
+   implants (**Our calculation**).
 2. **Digitizer**: turns each signal into numbers.
 3. **Decoder** (not in the first version): would find patterns on the chip itself, so less data has to leave the head.
 4. **Heat and leak watcher**: checks warming and stray electric current.
@@ -131,7 +132,7 @@ without an account. The result states our model's limits in plain words, so sign
 
 1. **Fit check (web).** The fit check from step 0 is carried into the new account. Three inputs:
    - Channel count: a whole number from 16 to 1,024 (our model is sized for up to 1,024).
-   - Power budget for the chip: a number in mW (milliwatts, thousandths of a watt), from 1 to 50 mW. This range is
+   - Power budget for the chip: a number in mW (milliwatts, thousandths of a watt), from 5 to 50 mW. This range is
      planned and not checked yet.
    - Where the implant sits: a picker, not free text. Choices: "On the brain's surface", "Deep inside the brain", "Under
      the scalp, outside the skull".
@@ -214,7 +215,7 @@ These words are untested with patients. Testing them, and choosing the screen, w
 | Where | What the screen says | Safe fallback |
 |---|---|---|
 | Fit check | "Channel count must be a whole number from 16 to 1,024. You entered 2,048." | The entry stays, named and focused. No estimate is shown. |
-| Fit check | "Power budget must be a number from 1 to 50 mW (milliwatts). You entered 80." (example number) | The entry stays, named and focused. No estimate is shown. The 1 to 50 mW range is planned and not checked yet. |
+| Fit check | "Power budget must be a number from 5 to 50 mW (milliwatts). You entered 80." (example number) | The entry stays, named and focused. No estimate is shown. The 5 to 50 mW range is planned and not checked yet. |
 | Fit check | "Part of this range is above our 2.0 °C target. Try fewer channels or a lower power budget." | The whole range stays visible and hatched above 2.0 °C. It is never cut off or rounded down. |
 | Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." Shown for two mixes (our proposal, not checked): "Deep inside the brain" with more than 256 channels or more than 20 mW; "Under the scalp, outside the skull" with more than 30 mW. | The result is hatched, not shown as a number. A link offers "Ask our engineers to check". It sends the inputs to our engineers inside the tool, with no email or phone. The screen then says "Sent to our engineers. Their reply will show on this saved fit check." Reply time: not known yet. |
 | Shared fit check link | "This shared fit check link has expired. Ask the person who shared it for a new link." | Links work for 30 days. No old result is shown. A button offers "Run my own fit check". |
@@ -341,7 +342,8 @@ None of this evidence exists yet.
   most warming the design would allow, not a measured result.
 - Our own patent scan scores room to design around at 72 out of 100 (**Our calculation**). Its highest crowding
   score, across the two patent areas scanned, is 68 out of 100 (**Our calculation**). These are our scores, not a
-  lawyer's opinion.
+  lawyer's opinion. On the page this reads "our own reading, not checked by a lawyer", and the side panel defines
+  **Our calculation** as our own computer model or scoring, never measured in a person and never checked by a lawyer.
 
 **Not known yet:**
 
@@ -380,7 +382,7 @@ Example budget to first income: about $6.0M (**Teaching picture**).
 
 1. The data gives two problem costs: "$10M+" in one file and "$5M+" in another. Which should we use?
 2. The deck's outlook mentions hospital sales and billing codes. That does not fit a chip sold to device makers. Should
-   the deck be corrected?
+   the deck be corrected? Until it is, the page does not link to the deck.
 3. Is the 510(k) route in the data meant for our chip, or for a typical customer device?
 4. Do we sell design files, finished chips, or both, in the first version?
 5. Should the first chip include the on-chip decoder, or leave it for a second chip? Our proposal: leave it out of the first version (4j).
@@ -388,3 +390,41 @@ Example budget to first income: about $6.0M (**Teaching picture**).
 7. The data names large device makers as possible future buyers of this idea. Do we want to show that on public pages?
 8. Should the bench app stop a test by itself when the chip warms past the bench limit, or only warn the engineer? Our proposal: stop by itself (4h).
 9. Should the fit check be open to anyone, or only after a short sign-up, given it shows our model's limits? Our proposal: open, no sign-up (4c).
+
+## 11. How the public page tells this plan
+
+The page `docs/startups/neuroasic-forge.html` follows the identity brief in `IDENTITY.md` (mark, voice, story). Its
+sections, in order:
+
+1. What it is: the hard listening chip, designed once, for small implant makers to license. It ends with one plain
+   next step: interviews with implant teams in months 0 to 3; no evaluation kit exists yet (test kits planned for
+   months 12 to 18). It also says what a firm would license: the chip design, a test board and screened chips
+   (example price, not live: about $250,000 per program, then $45 to $120 per chip).
+2. The problem: one hard listening chip, built again by every team (part 2). It opens with the flat line "Every
+   implant team rebuilds the same hard chip.", then a set-off quote marked as our example, not a real quote.
+3. One chip, many implants: the parts we would design once (part 3, with the signature drawing and three counts).
+   The warming count reads "The design limit: the implant's surface may warm by no more than 2.0 °C. Set by an
+   implant safety standard. Not measured; no chip exists." It carries Public record, because the limit is from
+   ISO 14708-1 clause 17.1.
+4. Fit map: a working preview of the fit check in 4d step 1. It shows only the "Outside what our model covers" rule
+   from 4h (deep: above 256 channels or 20 mW; under the scalp: above 30 mW; our proposal, not checked). It shows no
+   heat number, because no chip exists and nothing has been measured. Only the picked square carries a word ("in" or
+   "out" in the disc); hatching marks the squares outside, and an ink line is drawn on the map at the edge of the
+   model for the chosen site (for Deep: after 256 channels and after 20 mW).
+5. From a web check to screened chips on the bench (how it would be used, with the example price, not live). Step 1
+   says the free web tool would give our model's heat estimate as a range, and that the model is not yet checked
+   against a real chip.
+6. What the engineer, buyer, quality lead and factory would see (part 4). Two folds only: the engineer's first day,
+   then one fold of four more screens numbered 4 to 7: the pulse test, a hot test that stops itself, "Accept this
+   batch", and "Chip 37 did not pass. Do not seal it." The other screens, hand-offs, error words and access needs
+   stay in this plan (4c to 4h). The "not tested yet" screen questions moved to part 7 on the page, and the screens
+   left out of the first version moved to the first chip run.
+7. Studies and firms on public record, and our own gaps (part 7).
+8. Four decisions about the chip we have not made (part 10).
+9. The first chip run: what goes in, what waits (part 5).
+10. How a chip part reaches the US regulator (FDA) (part 6).
+11. Five ways the chip business could fail (part 8).
+12. Eighteen months from paper to first bench reports (part 9).
+
+The signature drawing now shows one chip beside two dashed outlines of different implants other firms might build.
+Neither implant exists, and neither is a part we make.

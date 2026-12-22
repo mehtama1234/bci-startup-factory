@@ -1,5 +1,6 @@
-"""RetinaPulse Clinical's signature drawing: camera glasses send invisible light down to a tiny solar-panel chip that sits
-under the retina, drawn as layers lifted apart. Built with the house drawkit (scripts/house_drawkit, MIT).
+"""RetinaPulse Clinical's signature drawing: the one idea only this startup has. Invisible light from camera glasses is both
+the picture and the power for a tiny solar-panel chip under the retina, so no wire or battery goes into the eye.
+Drawn as layers lifted apart. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the chip under the retina. The clinic tuning software is not built, so it is a dashed ghost."""
 import sys
 from pathlib import Path
@@ -73,18 +74,19 @@ def stack():
     gx, gy = S.Q(0, D * .5, zg + .4)
     S.pts.append((gx, gy - 26))
 
-    S.callout((0, D * .5, zg + .4), -70, 0, "A", "Camera glasses", "send invisible light", side="left")
+    S.callout((0, D * .5, zg + .4), -70, 0, "A", "Camera glasses", "the light is the power", side="left")
     S.callout((0, D * .5, zr + .15), -70, 0, "B", "Retina", "the eye's thin inner layer", side="left")
-    S.callout((cx, cy + cw, zc + .3), -110, 0, "C", "Chip under the retina", "turns light into tiny pulses", state="focus", side="left")
+    S.callout((cx, cy + cw, zc + .3), -110, 0, "C", "Chip under the retina", "runs on that light alone", state="focus", side="left")
     S.callout((0, D * .5, zb + .7), -70, 0, "D", "Back of the eye", "the wall the chip rests on", side="left")
     S.callout((W + 5.2, 3.8, z0 + 1.0), 30, 30, "E", "Clinic tuning software", "planned, not built yet", state="notrun", side="right")
     return S
 
 
-TITLE = ("Camera glasses send invisible light down to a tiny chip under the retina, drawn as layers lifted apart, "
-         "with the clinic software shown dashed because it is not built")
-CAPTION = ("A and C are our planned parts, and none is built. B and D are parts of the eye. "
-           "C is in colour: it is the chip. E is software, dashed because it is not built.")
+TITLE = ("Invisible light from camera glasses carries both the picture and the power down to a tiny chip under the retina, "
+         "so no wire or battery goes into the eye; the clinic software is dashed because it is not built")
+CAPTION = ("The light carries the picture and the power, so no wire enters the eye. "
+           "A, C and E are our planned parts; none is built. B and D are parts of the eye. "
+           "C, in colour, is the chip. E is dashed software.")
 
 if __name__ == "__main__":
     print(stack().figure(TITLE, "Teaching picture", 1, CAPTION))

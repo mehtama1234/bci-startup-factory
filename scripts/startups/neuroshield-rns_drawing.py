@@ -1,6 +1,6 @@
 """NeuroShield RNS's signature drawing: the layers of the head lifted apart, with an implant set into the skull, a thin
 strip on the brain surface, a deeper lead, and a clinician's review screen. Built with the house drawkit
-(scripts/house_drawkit, MIT). One rust part: the brain-surface strip, where a seizure start would be caught. The gap
+(scripts/house_drawkit, MIT). One rust part: the brain-surface strip, which listens for weeks before it may pulse at a seizure start. The gap
 (no test in people yet) is a ghost box with a not-run callout. This is a teaching picture, not a design."""
 import sys
 from pathlib import Path
@@ -74,7 +74,7 @@ def implant_scene():
 
     S.callout((0, D * .6, za + .15), -70, 0, "A", "Scalp", "closed over the implant", side="left")
     S.callout((2.2, 2.0, zk + .75), -95, 0, "B", "Implant in the skull", "battery and detector", side="left")
-    S.callout((1.4, 3.3, zs + .1), -95, -16, "C", "Brain-surface strip", "listens, then pulses", state="focus", side="left")
+    S.callout((1.4, 3.3, zs + .1), -95, -16, "C", "Brain-surface strip", "listens first, pulses later", state="focus", side="left")
     S.callout((0, D * .6, z0 + .6), -70, 14, "D", "Brain", "a deeper lead reaches in", side="left")
     S.callout((mx + 1.3, my + .2, z0 + 3.4), 20, -40, "E", "Clinician screen", "reviews logged events", side="above")
     S.callout((mx + 1.2, 6.0, z0), 0, 40, "F", "Test in people", "not run; not a part", state="notrun", side="below")
@@ -85,7 +85,7 @@ def implant_scene():
 
 
 TITLE = "Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run"
-CAPTION = "A to E show where each part would sit. C has a ring around it, and colour: the strip meant to catch a seizure as it starts."
+CAPTION = "A to E show where each part would sit. C, ringed and coloured, is the strip that would listen for weeks before any pulse."
 
 if __name__ == "__main__":
     print(implant_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

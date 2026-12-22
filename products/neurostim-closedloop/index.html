@@ -3,268 +3,452 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroStim Closed-Loop: pre-check of brain stimulation designs against example safety limits (prototype)</title>
+  <title>NeuroStim Closed-Loop: hold one stimulator design up to three therapy checks (prototype)</title>
   <style>
-    :root {
-      --page:#f3ede2; --paper:#fbf7f0; --sand:#ece4d5; --line:#d9cdba;
-      --control:#8f7d69; --ink:#2b2622; --muted:#5a5047; --rust:#9a4a22;
-      --espresso:#3a2e26; --on-espresso:#f3ede2; --hold:#8b2e1f; --hold-wash:#f4e1d8;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+:root{
+  /* ---- colour: light = warm paper ---- */
+  --paper:#f4ede1;          /* the page */
+  --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+  --sand:#ece3d3;           /* a quiet band or ground */
+  --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+  --ink:#211a16;            /* text and edges */
+  --mute:#54493f;           /* secondary text */
+  --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+  --line:#dccfba;           /* hairlines */
+  --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+  --rust:#9b4019;           /* the one thing in focus */
+  --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+  --on-dark:#f4ede1;        /* text on espresso */
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;     /* "not known / not run" hatch */
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+  --bar:#2a1f19;            /* v2: the app bar: espresso */
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;           /* v2: the board's right-hand column */
+  --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+  --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+  color-scheme:light;
+
+  /* ---- type ---- */
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+  --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+  --t-body:1rem;            /* 16px: UI, notes, captions */
+  --t-read:1.125rem;        /* 18px: reading text */
+  --t-lede:1.3125rem;       /* 21px */
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+  --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+  --measure:62ch;
+
+  /* ---- spacing: an 8px scale, with a half step ---- */
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;            /* the page's side gutter on a phone; never less */
+  --page-w:1040px;
+  --hit:44px;               /* minimum tap target, both ways */
+  --r:6px;
+  --bar-h:56px;             /* v2: the dark app bar */
+  --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+  /* ---- focus ---- */
+  --ring:2px solid var(--ink);--ring-off:3px;
+
+  /* ---- motion: six named motions use these (see README, "Motion") ---- */
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+  --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+  --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+  --stagger:40ms;
+}
+
+/* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+        Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+        or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    [hidden]{display:none!important}
+    .defs{position:absolute;width:0;height:0}
+    .hatch-ln{stroke:var(--hatch-line);stroke-width:var(--hatch-w)}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+    .muted{color:var(--mute)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:310px;height:40px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:28ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
+    .warn-top{font:700 var(--t-body)/1.4 var(--font-ui);margin:0 0 var(--s15)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts dd>.gate-note{display:block;margin-top:var(--s1);padding-top:var(--s1);border-top:1px dashed var(--hair-2);color:var(--ink)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__head{display:flex;gap:var(--s15);align-items:flex-start}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono);margin-top:4px}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s0) var(--s15);align-items:start}
+    .row-name{font:600 var(--t-body)/1.35 var(--font-ui)}
+    .row-vals{grid-column:1 / -1;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0;max-width:none}
+    .row-vals b{color:var(--ink);font-weight:600}
+    .row-fix{grid-column:1 / -1;font:400 var(--t-body)/1.45 var(--font-ui);margin:var(--s0) 0 0;max-width:none}
+    .fixed-tag{font-weight:400;color:var(--mute);font-size:var(--t-label)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s15);min-width:0}
+    legend{font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s1);padding:0}
+    .choices{display:grid;gap:var(--s1)}
+    .choice{display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);padding:var(--s0) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);cursor:pointer;font:400 var(--t-body)/1.25 var(--font-ui)}
+    .choice:has(input:checked){border:2px solid var(--ink);background:var(--sand);font-weight:600}
+    .choice input{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+    label.f{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0;max-width:none}
+    input[type=text],input[type=number]{width:100%;max-width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.2 var(--font-ui);margin-top:var(--s0)}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[aria-invalid=true]{border:3px double var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .therapy-box{border-top:1px solid var(--line);padding-top:var(--s15);margin-top:var(--s15)}
+    .therapy-box>legend{font:400 var(--t-h3)/1.25 var(--font-display);padding-top:var(--s15)}
+    .fixed{margin:var(--s15) 0;padding:var(--s15) var(--s2);background:var(--sand);border-radius:var(--r);font:400 var(--t-label)/1.5 var(--font-ui)}
+    .fixed p{margin:0 0 var(--s0);font-weight:700}
+    .fixed ul{margin:0;padding-left:var(--s3)}
+    .fixed li{margin-bottom:var(--s0)}
+    .subhead{font:700 var(--t-body)/1.35 var(--font-ui);margin:var(--s2) 0 0;padding-top:var(--s1);border-top:1px dashed var(--hair-2)}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15);align-items:center}
+    code{font-family:var(--font-mono);font-size:var(--t-label);overflow-wrap:anywhere}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border-radius:0;background:transparent;color:var(--ink);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:hover{background:var(--sand)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--main{background:var(--ink);color:var(--paper);min-height:48px;padding:0 var(--s3);box-shadow:0 3px 0 0 var(--hair-2)}
+    .btn--main:hover{background:var(--espresso)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .status{font:400 var(--t-body)/1.5 var(--font-ui);padding:var(--s15) var(--s2);border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);max-width:none}
+    .status.error{border:3px double var(--ink);background:var(--card);font-weight:600}
+
+    /* ---- headroom: a ruler for each typed number ---- */
+    .head-row{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15) var(--s2);margin:var(--s15) 0}
+    .head-row label.f{margin-top:0}
+    .head-row__in{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr);gap:var(--s15);align-items:center}
+    .head-row__in input[type=number]{margin-top:0}
+    .ruler{display:block;width:100%;height:auto;margin-top:var(--s1)}
+    .r-base{stroke:var(--ink);stroke-width:1.2}
+    .r-side{fill:url(#nsc-hatch)}
+    .r-lim{stroke:var(--ink);stroke-width:1.8;stroke-dasharray:4 3}
+    .r-post{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;transition:transform var(--t2) var(--ease)}
+    .r-dot{fill:var(--ink);transition:transform var(--t2) var(--ease)}
+    .head-row[data-cross=yes] .r-dot{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+    .scale{display:flex;justify-content:space-between;font:400 var(--t-label)/1.3 var(--font-mono);color:var(--mute)}
+    .head-out{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1);margin-top:var(--s1)}
+    .head-txt{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--ink);margin:0;max-width:none}
+    .head-txt small{display:block;color:var(--mute);font-size:var(--t-label)}
+
+    /* ---- result ---- */
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:var(--s1) 0 var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict[data-stale=yes]{border-style:dashed}
+    .status.stale{border-style:solid;border-color:var(--ink);background:var(--card)}
+    .verdict__word{display:block;font:400 var(--t-panel)/1.15 var(--font-display);margin-bottom:var(--s0)}
+    .verdict p{max-width:none}
+    .record{font:400 var(--t-label)/1.45 var(--font-ui);border-top:1px solid var(--line);padding-top:var(--s1);overflow-wrap:anywhere}
+    .gate{list-style:none;margin:0 0 var(--s2);padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+    .gate li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s15);align-items:center;padding:var(--s1) var(--s15);border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.4 var(--font-ui)}
+    .gate li:last-child{border-bottom:0;border-top:1.25px solid var(--ink);font-weight:600}
+    .gate li small{grid-column:1 / -1;font-size:var(--t-label);color:var(--mute);font-weight:400}
+    .tally{font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s1);max-width:none}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:var(--s15);border-radius:var(--r);overflow:auto;font:400 var(--t-label)/1.45 var(--font-mono);max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere}
+    #res-h:focus{outline:var(--ring);outline-offset:4px}
+
+    /* ---- side cards ---- */
+    .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s3);align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s2) var(--s3)}
+    .card h2{font:400 var(--t-h3)/1.25 var(--font-display)}
+    .card.quiet{background:transparent;border-style:dashed}
+    .card p{font:400 var(--t-body)/1.55 var(--font-ui)}
+    .price{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s1) 0 var(--s0)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .head-row__in{grid-template-columns:minmax(0,1fr)}
     }
-    * { box-sizing:border-box; }
-    html, body { margin:0; background:var(--page); color:var(--ink); font-family:Georgia,"Source Serif 4",serif; font-size:16px; line-height:1.55; overflow-x:clip; }
-    a { color:var(--ink); }
-    :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-    .skip { position:absolute; left:-999px; top:0; background:var(--paper); padding:10px 14px; z-index:50; }
-    .skip:focus { left:8px; top:8px; }
-    .bar { background:var(--espresso); color:var(--on-espresso); padding:10px 16px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between; }
-    .brand { font-weight:600; font-size:17px; }
-    .tag { font-family:system-ui,sans-serif; font-size:14px; border:1px solid #8a7a6c; border-radius:4px; padding:2px 8px; }
-    .wrap { max-width:1080px; margin:0 auto; padding:22px 16px 56px; }
-    h1 { font-size:30px; line-height:1.2; margin:6px 0 8px; }
-    h2 { font-size:22px; margin:0 0 8px; }
-    h3 { font-size:18px; margin:0 0 6px; }
-    .lead { font-size:18px; margin:0 0 6px; max-width:760px; }
-    .muted { color:var(--muted); }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:18px; }
-    .steps { margin:8px 0 0; padding-left:22px; }
-    .steps li { margin-bottom:4px; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
-    @media (max-width:860px) { .layout { grid-template-columns:minmax(0,1fr); } }
-    fieldset { border:1px solid var(--line); border-radius:6px; padding:12px 14px 4px; margin:0 0 14px; min-width:0; }
-    legend { font-weight:700; padding:0 6px; }
-    .field { margin-bottom:12px; }
-    label { display:block; font-family:system-ui,sans-serif; font-size:15px; font-weight:600; }
-    .hint { display:block; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); margin-top:2px; }
-    input[type=text], input[type=number] { width:100%; min-height:44px; padding:8px 10px; font-size:16px; border:1.5px solid var(--control); border-radius:4px; background:#fff; color:var(--ink); margin-top:4px; }
-    input[aria-invalid=true] { border:2px solid var(--hold); }
-    .err { color:var(--hold); font-family:system-ui,sans-serif; font-size:14px; font-weight:600; margin-top:4px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:4px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:15px; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--rust); border-color:var(--rust); color:#fbf7f0; }
-    .btn[disabled] { opacity:.6; cursor:wait; }
-    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
-    .status { font-family:system-ui,sans-serif; font-size:15px; padding:12px 14px; border-radius:6px; border:1.5px dashed var(--control); background:var(--sand); }
-    .status.error { border:2px solid var(--hold); background:var(--hold-wash); color:var(--hold); }
-    .verdict { border:2px solid var(--espresso); border-radius:8px; margin-bottom:14px; background:#fff; overflow:hidden; }
-    .verdict.hold { border-color:var(--hold); background:var(--hold-wash); }
-    .verdict-band { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; background:var(--espresso); color:var(--on-espresso); padding:12px 16px; }
-    .verdict.hold .verdict-band { background:var(--hold); color:#fbf7f0; }
-    .verdict-word { font-family:system-ui,sans-serif; font-size:26px; font-weight:800; letter-spacing:.01em; line-height:1.2; }
-    .verdict-sub { font-family:system-ui,sans-serif; font-size:15px; font-weight:600; }
-    .verdict-body { padding:12px 16px 14px; }
-    .verdict-body p { margin:0 0 6px; }
-    .verdict strong { font-size:18px; }
-    .record { font-family:system-ui,sans-serif; font-size:14px; color:var(--ink); border-top:1px solid var(--line); padding-top:8px; margin-top:8px !important; overflow-wrap:anywhere; }
-    .check { border-top:1px solid var(--line); padding:10px 0; }
-    .check ul { margin:6px 0 0; padding-left:20px; }
-    .check li { margin-bottom:4px; }
-    .pill { display:inline-block; font-family:system-ui,sans-serif; font-size:14px; font-weight:700; padding:1px 8px; border-radius:4px; border:1.5px solid var(--ink); margin-left:6px; }
-    .pill.hold { border-color:var(--hold); color:var(--hold); background:var(--hold-wash); }
-    details { margin-top:10px; }
-    summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-family:system-ui,sans-serif; font-weight:600; }
-    pre { background:var(--sand); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:14px; overflow:auto; max-height:320px; white-space:pre-wrap; word-break:break-word; }
-    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-    .plan { border:1px solid var(--line); border-radius:6px; padding:14px; background:#fff; }
-    .price { font-size:22px; font-weight:700; }
-    .note { border:1.5px dashed var(--control); background:var(--sand); border-radius:8px; padding:18px; font-size:15px; }
-    .note p { margin:0 0 8px; }
-    .note p:last-child { margin-bottom:0; }
-    code { font-size:14px; }
-    .warn { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; margin:0 0 10px; }
-    .choices { display:grid; gap:8px; margin-top:6px; }
-    .choice { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 12px; border:1.5px solid var(--control); border-radius:4px; background:#fff; font-weight:600; cursor:pointer; }
-    .choice input { width:20px; height:20px; margin:0; accent-color:var(--ink); flex:none; }
-    .choice:has(input:checked) { border:2px solid var(--ink); background:var(--sand); }
-    .fixed { margin:4px 0 12px; padding:10px 12px 6px; background:var(--sand); border-radius:4px; font-family:system-ui,sans-serif; font-size:14px; }
-    .fixed p { margin:0 0 4px; font-weight:700; }
-    .fixed ul { margin:0; padding-left:20px; }
-    .fixed li { margin-bottom:4px; }
-    .subhead { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; margin:4px 0 8px; padding-top:8px; border-top:1px solid var(--line); }
-    .check .rows { list-style:none; margin:8px 0 0; padding:0; }
-    .keep strong { font-size:inherit; }
-    .row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:start; padding:12px 0; border-top:1px solid var(--line); }
-    .row:first-child { border-top:0; }
-    .row-name { font-family:system-ui,sans-serif; font-size:15px; font-weight:700; }
-    .row-vals { grid-column:1 / -1; font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); margin:0; }
-    .row-vals b { color:var(--ink); font-weight:600; }
-    .row-fix { grid-column:1 / -1; font-size:15px; margin:4px 0 0; }
-    .row .pill { margin-left:0; white-space:nowrap; }
-    .fixed-tag { font-weight:400; color:var(--muted); font-size:14px; }
-    .tally { font-family:system-ui,sans-serif; font-size:15px; margin:0 0 4px; }
-    .keep { font-family:system-ui,sans-serif; font-size:14px; margin:8px 0 0; padding-top:8px; border-top:1px dashed var(--line); }
-    @media print {
-      .verdict, .verdict-band { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-      .bar, .skip, #form-h, #form, .note, #plans-h, .plans, .actions, details, .keep, h1, .warn, .lead, .muted, .card[aria-labelledby="how"], .card[aria-labelledby="plans-h"], .card[aria-labelledby="form-h"] { display:none !important; }
-      .layout { display:block; }
-      html, body { background:#fff; }
-      .card { border:0; }
-    }
-    #res-h:focus { outline:3px solid var(--ink); outline-offset:4px; }
+    @media print{.appbar,.where,.no-print,.side,#form-panel,.counts{display:none!important}body{background:var(--card)}.grid{display:block}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to the pre-check</a>
-  <header class="bar">
-    <span class="brand">NeuroStim Closed-Loop</span>
-    <span class="tag">Prototype · not for patient care</span>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" class="defs no-print"><defs><pattern id="nsc-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-ln" x1="0" y1="0" x2="0" y2="6"/></pattern></defs></svg>
+  <a class="skip" href="#main">Skip to the design check</a>
+  <header class="appbar">
+    <a class="brand" href="#main" aria-label="NeuroStim Closed-Loop, design check"><svg class="hk-mark" width="310" height="40" viewBox="0 0 310 40" role="img" aria-label="NeuroStim Closed-Loop mark: a brain trace spikes once through a dashed limit line, then curls back underneath with one square pulse, closing the loop"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 13.6 L38.4 13.1" stroke-width="1.3" stroke-dasharray="3.1 2.5"/><path d="M3.1 24.2 Q5.4 21.1 8.0 24.0 T13.1 24.3 T18.2 23.8 L20.6 23.6 L23.1 6.9 L25.6 26.2 L27.6 23.1 Q30.1 21.4 32.6 24.1 Q35.0 26.1 36.6 25.2 C39.8 27.2 39.6 35.6 33.1 35.9 L24.2 35.8 L24.1 30.9 L19.9 31.1 L20.0 35.9 L9.1 35.7 C2.6 35.5 1.0 29.1 3.1 24.2" stroke-width="1.5"/><path d="M15.2 33.4 L12.7 35.8 L15.1 38.2" stroke-width="1.4"/></g><circle cx="22.0" cy="13.4" r="1.9" fill="currentColor"/><text x="48" y="27">NeuroStim<tspan class="hk-mark__tag" dx="12">CLOSED-LOOP</tspan></text></svg></a>
+    <span class="bar-pill">Prototype · not for patient care</span>
   </header>
+  <nav class="where" aria-label="You are here">
+    <span class="where__k">You are at</span>
+    <b class="where__now">NeuroStim Closed-Loop <span>· design check</span></b>
+    <ol class="steps" id="steps">
+      <li id="st1" aria-current="step"><span class="n">1</span>Pick a therapy</li>
+      <li id="st2"><span class="n">2</span>Set and slide the numbers</li>
+      <li id="st3"><span class="n">3</span>Read the gate</li>
+    </ol>
+  </nav>
 
-  <main class="wrap" id="main">
-    <h1>Pre-check one brain stimulation design against example safety limits</h1>
-    <p class="warn">Prototype for learning only. Not FDA-cleared. Not for patient care.</p>
-    <p class="lead">For device teams designing closed-loop brain stimulators. Pick one therapy, enter a few numbers and see which example safety limits they meet.</p>
-    <p class="muted">"Closed-loop" means the device reads a brain signal and stimulates only when needed. It gives no advice about any patient.</p>
+  <main id="main">
+    <p class="kicker">Design check · our draft limits only</p>
+    <h1>Hold one stimulator design up to three therapy checks, <em>and see which line it crosses.</em></h1>
+    <p class="warn-top">Prototype for learning only. Not cleared by the FDA. Not for patient care.</p>
+    <p class="lede">For teams designing closed-loop brain stimulators. "Closed-loop" means the device reads a brain signal and stimulates only when needed.</p>
+    <p class="muted"><strong>In one run, only one check sees your numbers.</strong> You pick one therapy and type its one or two numbers. The other two checks run on the server's fixed example values, never on your numbers. The check gives no advice about any patient.</p>
 
-    <section class="card" aria-labelledby="how">
-      <h2 id="how">How it works</h2>
-      <ol class="steps">
-        <li>Choose the therapy you are checking. Example numbers are filled in for you.</li>
-        <li>Check or change the numbers, then press <strong>Run pre-check</strong>.</li>
-        <li>Read the result: what met the limits, what did not, and what the design team could change.</li>
-      </ol>
-    </section>
+    <dl class="counts" aria-label="What this check holds">
+      <div><dt>Therapy checks</dt><dd><b class="fig">3</b><span>mood, long-term pain and child epilepsy; all run on every check</span></dd></div>
+      <div><dt>Lines you type</dt><dd><b class="fig">5</b><span>across the three therapies; the child's age is saved, not checked</span></dd></div>
+      <div><dt>Fixed example values</dt><dd><b class="fig">10</b><span>not measured data; they give the same answer every run</span></dd></div>
+      <div id="gate-count" data-state="notrun"><dt>The gate, this visit</dt><dd><b class="fig" id="gate-fig">Not run</b><span id="gate-sub">no check has run yet; this is a gap, not a zero</span><span class="gate-note">Two of the three checks never see your numbers: they run on the server's example values.</span></dd></div>
+    </dl>
 
-    <div class="layout">
-      <section class="card" aria-labelledby="form-h">
-        <h2 id="form-h">1. Your design and expected results</h2>
+    <div class="grid">
+      <section class="panel" id="form-panel" aria-labelledby="form-h">
+        <div class="panel__head"><span class="num" aria-hidden="true">1</span><div>
+          <h2 id="form-h">Your design, on its rulers</h2>
+          <p class="panel__sub">Each typed number sits on a ruler with our draft line. The hatched side is where a number crosses it.</p>
+        </div></div>
         <form id="form" novalidate>
           <fieldset id="therapy-group" aria-describedby="therapy-hint therapy-err">
             <legend>Which therapy are you checking? (required)</legend>
-            <span class="hint" id="therapy-hint">Each therapy has its own limits. The result covers only the one you choose.</span>
+            <span class="hint" id="therapy-hint">Each therapy has its own lines. Only the one you choose uses your numbers; the other two use the server's example values.</span>
             <div class="choices">
               <label class="choice"><input type="radio" name="therapy" value="psych_dbs" /> Mood therapy (deep brain stimulation)</label>
               <label class="choice"><input type="radio" name="therapy" value="pain_bci" /> Long-term pain therapy</label>
               <label class="choice"><input type="radio" name="therapy" value="pediatric_rns" /> Child epilepsy implant</label>
             </div>
-            <div class="err" id="therapy-err" hidden></div>
+            <div class="err" id="therapy-err" aria-live="polite"></div>
           </fieldset>
 
-          <div class="field">
-            <label for="program_name">Design name</label>
-            <span class="hint" id="program_name-hint">Any name you will recognise later. 1 to 80 characters. Do not enter patient names or any other details that could identify a person.</span>
-            <input id="program_name" type="text" value="NeuroStim-Adaptive-v4" maxlength="80" aria-describedby="program_name-hint program_name-err" />
-            <div class="err" id="program_name-err" hidden></div>
-          </div>
+          <label class="f" for="program_name">Design name</label>
+          <span class="hint" id="program_name-hint">Any name you will recognise later. 1 to 80 characters. Do not enter patient names or any other details that could identify a person.</span>
+          <input id="program_name" type="text" value="NeuroStim-Adaptive-v4" maxlength="80" aria-describedby="program_name-hint program_name-err" />
+          <div class="err" id="program_name-err"></div>
 
-          <p class="status" id="pick-note">Choose a therapy above to see its numbers.</p>
+          <p class="status" id="pick-note">Choose a therapy above to see its numbers and rulers.</p>
 
-          <fieldset data-therapy="psych_dbs" hidden>
+          <fieldset class="therapy-box" data-therapy="psych_dbs" hidden>
             <legend>Mood therapy: deep brain stimulation (DBS)</legend>
             <p class="hint">DBS sends small pulses through a wire placed deep in the brain.</p>
-            <div class="field">
-              <label for="biomarker_auc">How reliably the device spots low mood (0 to 1, higher is better; called AUC)</label>
-              <span class="hint" id="biomarker_auc-hint">1 means it is always right; 0.5 is no better than guessing. Limit: at least 0.80.</span>
-              <input id="biomarker_auc" type="number" step="0.01" min="0" max="1" value="0.87" aria-describedby="biomarker_auc-hint biomarker_auc-err" />
-              <div class="err" id="biomarker_auc-err" hidden></div>
+            <div class="head-row" data-field="biomarker_auc">
+              <label class="f" for="biomarker_auc">How reliably the device spots low mood (0 to 1, higher is better; called AUC)</label>
+              <span class="hint" id="biomarker_auc-hint">1 means it is always right; 0.5 is no better than guessing. Our draft limit: at least 0.80.</span>
+              <div class="head-row__in">
+                <input id="biomarker_auc" type="number" step="0.01" min="0" max="1" value="0.87" aria-describedby="biomarker_auc-hint biomarker_auc-err biomarker_auc-head" />
+                <input id="biomarker_auc-slide" type="range" step="0.01" min="0" max="1" value="0.87" aria-label="Slide mood signal accuracy" />
+              </div>
+              <div class="err" id="biomarker_auc-err"></div>
             </div>
-            <div class="field">
-              <label for="daily_charge_budget_mc">Total electric charge sent per day (in millicoulombs, called mC)</label>
-              <span class="hint" id="daily_charge_budget_mc-hint">A measure of how much stimulation is given in one day. Range 0 to 100. Limit: 15 or less.</span>
-              <input id="daily_charge_budget_mc" type="number" step="0.1" min="0" max="100" value="8.4" aria-describedby="daily_charge_budget_mc-hint daily_charge_budget_mc-err" />
-              <div class="err" id="daily_charge_budget_mc-err" hidden></div>
+            <div class="head-row" data-field="daily_charge_budget_mc">
+              <label class="f" for="daily_charge_budget_mc">Total electric charge sent per day (in millicoulombs, called mC)</label>
+              <span class="hint" id="daily_charge_budget_mc-hint">A measure of how much stimulation is given in one day. Range 0 to 100. Our draft limit: 15 or less.</span>
+              <div class="head-row__in">
+                <input id="daily_charge_budget_mc" type="number" step="0.1" min="0" max="100" value="8.4" aria-describedby="daily_charge_budget_mc-hint daily_charge_budget_mc-err daily_charge_budget_mc-head" />
+                <input id="daily_charge_budget_mc-slide" type="range" step="0.1" min="0" max="100" value="8.4" aria-label="Slide electric charge per day" />
+              </div>
+              <div class="err" id="daily_charge_budget_mc-err"></div>
             </div>
             <div class="fixed">
               <p>Also checked, fixed for now (not editable yet):</p>
               <ul>
-                <li>Mistaken stimulations: 0.35 per hour (limit 1 or less).</li>
-                <li>Night-time pause on stimulation: assumed on (must be on).</li>
-                <li>Separate alarm for unsafe mood swings: assumed on (must be on).</li>
+                <li>Mistaken stimulations: 0.35 per hour (our draft limit: 1 or less).</li>
+                <li>Night-time pause on stimulation: fixed at on (our draft limit: must be on).</li>
+                <li>Separate alarm for unsafe mood swings: fixed at on (our draft limit: must be on).</li>
               </ul>
             </div>
           </fieldset>
 
-          <fieldset data-therapy="pain_bci" hidden>
+          <fieldset class="therapy-box" data-therapy="pain_bci" hidden>
             <legend>Long-term pain therapy</legend>
             <p class="hint">A device that reads a pain signal in the brain. It stimulates the spinal cord or brain only when it detects pain.</p>
-            <div class="field">
-              <label for="pain_biomarker_auc">How reliably the device spots pain (0 to 1, higher is better; called AUC)</label>
-              <span class="hint" id="pain_biomarker_auc-hint">1 means it is always right; 0.5 is no better than guessing. Limit: at least 0.82.</span>
-              <input id="pain_biomarker_auc" type="number" step="0.01" min="0" max="1" value="0.88" aria-describedby="pain_biomarker_auc-hint pain_biomarker_auc-err" />
-              <div class="err" id="pain_biomarker_auc-err" hidden></div>
+            <div class="head-row" data-field="pain_biomarker_auc">
+              <label class="f" for="pain_biomarker_auc">How reliably the device spots pain (0 to 1, higher is better; called AUC)</label>
+              <span class="hint" id="pain_biomarker_auc-hint">1 means it is always right; 0.5 is no better than guessing. Our draft limit: at least 0.82.</span>
+              <div class="head-row__in">
+                <input id="pain_biomarker_auc" type="number" step="0.01" min="0" max="1" value="0.88" aria-describedby="pain_biomarker_auc-hint pain_biomarker_auc-err pain_biomarker_auc-head" />
+                <input id="pain_biomarker_auc-slide" type="range" step="0.01" min="0" max="1" value="0.88" aria-label="Slide pain signal accuracy" />
+              </div>
+              <div class="err" id="pain_biomarker_auc-err"></div>
             </div>
             <p class="subhead">Expected results (from your studies)</p>
-            <div class="field">
-              <label for="nrs_pain_reduction_pct">Expected drop in pain score (%)</label>
-              <span class="hint" id="nrs_pain_reduction_pct-hint">Drop on the 0 to 10 pain rating scale, as a percent. Range 0 to 100. Limit: at least 30%.</span>
-              <input id="nrs_pain_reduction_pct" type="number" step="1" min="0" max="100" value="46" aria-describedby="nrs_pain_reduction_pct-hint nrs_pain_reduction_pct-err" />
-              <div class="err" id="nrs_pain_reduction_pct-err" hidden></div>
+            <div class="head-row" data-field="nrs_pain_reduction_pct">
+              <label class="f" for="nrs_pain_reduction_pct">Expected drop in pain score (%)</label>
+              <span class="hint" id="nrs_pain_reduction_pct-hint">Drop on the 0 to 10 pain rating scale, as a percent. Range 0 to 100. Our draft limit: at least 30%.</span>
+              <div class="head-row__in">
+                <input id="nrs_pain_reduction_pct" type="number" step="1" min="0" max="100" value="46" aria-describedby="nrs_pain_reduction_pct-hint nrs_pain_reduction_pct-err nrs_pain_reduction_pct-head" />
+                <input id="nrs_pain_reduction_pct-slide" type="range" step="1" min="0" max="100" value="46" aria-label="Slide expected drop in pain score" />
+              </div>
+              <div class="err" id="nrs_pain_reduction_pct-err"></div>
             </div>
             <div class="fixed">
               <p>Also checked, fixed for now (not editable yet):</p>
               <ul>
-                <li>Missed pain episodes: 5.5% (limit 10% or less).</li>
-                <li>Drop in strong painkiller (opioid) use: 38% (limit at least 25%).</li>
-                <li>A stimulation setting patients cannot feel: assumed on (must be on).</li>
+                <li>Missed pain episodes: 5.5% (our draft limit: 10% or less).</li>
+                <li>Drop in strong painkiller (opioid) use: 38% (our draft limit: at least 25%).</li>
+                <li>A stimulation setting patients cannot feel: fixed at on (our draft limit: must be on).</li>
               </ul>
             </div>
           </fieldset>
 
-          <fieldset data-therapy="pediatric_rns" hidden>
+          <fieldset class="therapy-box" data-therapy="pediatric_rns" hidden>
             <legend>Child epilepsy implant (RNS)</legend>
             <p class="hint">RNS (responsive neurostimulation) is an implant in the skull that stops seizures as they start.</p>
-            <div class="field">
-              <label for="patient_age_years">Age of the children this design is for (years)</label>
-              <span class="hint" id="patient_age_years-hint">Whole years, 1 to 17. Saved with the result only. No limit is checked on it yet.</span>
-              <input id="patient_age_years" type="number" step="1" min="1" max="17" value="9" aria-describedby="patient_age_years-hint patient_age_years-err" />
-              <div class="err" id="patient_age_years-err" hidden></div>
-            </div>
-            <div class="field">
-              <label for="skull_thickness_mm">Skull thickness where the implant sits (mm)</label>
-              <span class="hint" id="skull_thickness_mm-hint">Bone thickness in millimetres. Range 0.5 to 15. Limit: at least 4.0.</span>
-              <input id="skull_thickness_mm" type="number" step="0.1" min="0.5" max="15" value="5.2" aria-describedby="skull_thickness_mm-hint skull_thickness_mm-err" />
-              <div class="err" id="skull_thickness_mm-err" hidden></div>
+            <label class="f" for="patient_age_years">Age of the children this design is for (years)</label>
+            <span class="hint" id="patient_age_years-hint">Whole years, 1 to 17. Saved with the result only. No limit is checked on it yet, so it has no ruler.</span>
+            <input id="patient_age_years" type="number" step="1" min="1" max="17" value="9" aria-describedby="patient_age_years-hint patient_age_years-err" />
+            <div class="err" id="patient_age_years-err"></div>
+            <div class="head-row" data-field="skull_thickness_mm">
+              <label class="f" for="skull_thickness_mm">Skull thickness where the implant sits (mm)</label>
+              <span class="hint" id="skull_thickness_mm-hint">Bone thickness in millimetres. Range 0.5 to 15. Our draft limit: at least 4.0.</span>
+              <div class="head-row__in">
+                <input id="skull_thickness_mm" type="number" step="0.1" min="0.5" max="15" value="5.2" aria-describedby="skull_thickness_mm-hint skull_thickness_mm-err skull_thickness_mm-head" />
+                <input id="skull_thickness_mm-slide" type="range" step="0.1" min="0.5" max="15" value="5.2" aria-label="Slide skull thickness" />
+              </div>
+              <div class="err" id="skull_thickness_mm-err"></div>
             </div>
             <div class="fixed">
               <p>Also checked, fixed for now (not editable yet):</p>
               <ul>
-                <li>Spare wire length for growth: 22 mm (limit at least 15 mm).</li>
-                <li>Time to spot a seizure: 0.85 seconds (limit 1.5 seconds or less).</li>
-                <li>Expected drop in seizures: 64% (limit at least 50%).</li>
-                <li>Child consent rules and a safety board: assumed in place (must be in place).</li>
+                <li>Spare wire length for growth: 22 mm (our draft limit: at least 15 mm).</li>
+                <li>Time to spot a seizure: 0.85 seconds (our draft limit: 1.5 seconds or less).</li>
+                <li>Expected drop in seizures: 64% (our draft limit: at least 50%).</li>
+                <li>Child consent rules and a safety board: fixed at in place (our draft limit: must be in place).</li>
               </ul>
             </div>
           </fieldset>
 
-          <div class="actions">
-            <button type="submit" class="btn btn-primary" id="run">Run pre-check</button>
-            <button type="button" class="btn" id="fail-example">Fill a failing example</button>
+          <p class="hint">Headroom on each ruler is plain subtraction from our draft limit printed above it. Only a run gives a verdict, and it comes from our server.</p>
+          <div class="acts">
+            <button type="submit" class="btn btn--main" id="run">Run the check</button>
+            <button type="button" class="btn" id="fail-example">Fill an example that crosses a line</button>
             <button type="button" class="btn" id="reset">Reset to example</button>
           </div>
         </form>
       </section>
 
-      <section class="card" aria-labelledby="res-h">
-        <h2 id="res-h" tabindex="-1">2. Result</h2>
+      <section class="panel" aria-labelledby="res-h">
+        <div class="panel__head"><span class="num" aria-hidden="true">2</span><div>
+          <h2 id="res-h" tabindex="-1">The gate and every line</h2>
+          <p class="panel__sub">What the server decided, for your therapy and for all three checks.</p>
+        </div></div>
         <div id="result" aria-live="polite">
-          <p class="status">No result yet. Choose a therapy in step 1, then press <strong>Run pre-check</strong>.</p>
+          <p class="status">Not run yet. Choose a therapy in step 1, then press <strong>Run the check</strong>.</p>
         </div>
       </section>
     </div>
 
-    <section class="note" aria-labelledby="limits-h">
-      <h2 id="limits-h">What this prototype is and is not</h2>
-      <p>It compares your numbers with fixed example limits on a computer. These limits are not validated clinical limits. It does not test a device, a patient or real data.</p>
-      <p>The example limits were chosen for this prototype. Their sources were not checked here.</p>
-      <p>It is not cleared or approved by the FDA (the US medical device regulator). Any real device still needs doctors, ethics review and FDA review.</p>
-      <p>There is no personal account. All pilot users share one demo space, so anything you enter can be seen by the other pilot users. Do not enter patient names or any other details that could identify a person.</p>
-      <p>Anything not built yet is marked “not built yet” or “not live”. We only describe what the prototype really does. This promise is our Truth-in-Evidence Charter.</p>
-    </section>
+    <div class="side">
+      <section class="card quiet" aria-labelledby="limits-h">
+        <h2 id="limits-h">What this prototype is and is not</h2>
+        <p>It holds your numbers up to our draft limits on a computer. No doctor, expert review or published source backs these limits yet. It does not test a device, a patient or real data.</p>
+        <p>We wrote our draft limits for this prototype. Their sources were not checked here.</p>
+        <p>It is not cleared or approved by the FDA (the US medical device regulator). Any real device still needs doctors, ethics review and FDA review.</p>
+        <p>There is no personal account, and no pilot has run. Everyone who opens this demo shares one space, so anything you enter can be seen by others. Do not enter patient names or any other details that could identify a person.</p>
+        <p>Anything not built yet is marked “not built yet” or “not live”. We only describe what the prototype really does. This promise is our Truth-in-Evidence Charter.</p>
+      </section>
 
-    <section class="card" aria-labelledby="plans-h" style="margin-top:18px;">
-      <h2 id="plans-h">Possible future pricing (not live)</h2>
-      <p class="muted">Example prices, not live. Sign-up and payment are not built yet.</p>
-      <div class="plans">
-        <div class="plan">
-          <h3>Team</h3>
-          <div class="price">$899 / month</div>
-          <p class="hint">Example price, not live. Up to 10 people. Would include the three therapy checks on this page.</p>
-        </div>
-        <div class="plan">
-          <h3>Clinic group</h3>
-          <div class="price">$3,299 / month</div>
-          <p class="hint">Example price, not live. Up to 50 people. Planned: reports that cover several therapies.</p>
-        </div>
-      </div>
-    </section></main>
+      <section class="card" aria-labelledby="plans-h">
+        <h2 id="plans-h">Possible future pricing (not live)</h2>
+        <p class="muted">Example prices, not live. Who would pay: stimulator design companies, not clinics. Sign-up and payment are not built yet.</p>
+        <ul class="rows">
+          <li><span class="row-name">Design team of up to 10</span><p class="price">$899 / month</p><span class="hint">Example price, not live. For a stimulator design team. Would include the three therapy checks on this page.</span></li>
+          <li><span class="row-name">Design team of up to 50</span><p class="price">$3,299 / month</p><span class="hint">Example price, not live. For a larger stimulator design company. Planned: reports that cover several therapies.</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
 
   <script>
     var FIELDS = {
@@ -276,28 +460,36 @@
       patient_age_years: { min:1, max:17, def:9, ex:"9", int:true, t:"pediatric_rns", name:"Age the design is for" },
       skull_thickness_mm: { min:0.5, max:15, def:5.2, ex:"5.2", t:"pediatric_rns", name:"Skull thickness" }
     };
+    // Headroom rulers: the typed lines only. kind floor = at least, cap = at most. Same limits as printed above each box.
+    var HEAD = {
+      biomarker_auc: { kind:"floor", line:0.80, dp:2, unit:"", lineTxt:"0.80 floor", code:"BIOMARKER_AUC_LOW" },
+      daily_charge_budget_mc: { kind:"cap", line:15, dp:1, unit:" mC", lineTxt:"15 mC cap", code:"DAILY_CHARGE_CAP_EXCEEDED" },
+      pain_biomarker_auc: { kind:"floor", line:0.82, dp:2, unit:"", lineTxt:"0.82 floor", code:"PAIN_DECODER_AUC_LOW" },
+      nrs_pain_reduction_pct: { kind:"floor", line:30, dp:0, unit:"%", lineTxt:"30% floor", code:"NRS_NON_RESPONDER" },
+      skull_thickness_mm: { kind:"floor", line:4.0, dp:1, unit:" mm", lineTxt:"4.0 mm floor", code:"SKULL_THIN_RISK" }
+    };
     var FAILING = { biomarker_auc:0.74, daily_charge_budget_mc:18, pain_biomarker_auc:0.88, nrs_pain_reduction_pct:22, patient_age_years:9, skull_thickness_mm:3.1 };
     var FAIL_NOTE = {
-      psych_dbs: ["Mood signal accuracy set to 0.74 and charge per day to 18 mC", "both outside the limits"],
-      pain_bci: ["Expected drop in pain score set to 22%", "below the limit of 30%"],
-      pediatric_rns: ["Skull thickness set to 3.1 mm", "below the limit of 4.0 mm"]
+      psych_dbs: ["Mood signal accuracy set to 0.74 and charge per day to 18 mC", "both cross our draft limits"],
+      pain_bci: ["Expected drop in pain score set to 22%", "below our draft limit of 30%"],
+      pediatric_rns: ["Skull thickness set to 3.1 mm", "below our draft limit of 4.0 mm"]
     };
     var PLAIN = {
-      BIOMARKER_AUC_LOW: ["Mood signal accuracy is below the example limit of 0.80.", "Improve the signal or the way it is read before testing further."],
-      FALSE_POS_STIM_HIGH: ["Mistaken stimulations are above the example limit of 1 per hour.", "Tighten when the device decides to stimulate."],
-      DAILY_CHARGE_CAP_EXCEEDED: ["Electric charge per day is above the example limit of 15 mC.", "Lower pulse strength, length or how often it fires."],
-      CIRCADIAN_LOCKOUT_OFF: ["There is no night-time pause on stimulation.", "Add a sleep-time pause."],
-      AFFECTIVE_WATCHDOG_OFF: ["There is no separate alarm for unsafe mood swings.", "Add an independent alert to the care team."],
-      PAIN_DECODER_AUC_LOW: ["Pain signal accuracy is below the example limit of 0.82.", "Improve the pain signal before testing further."],
-      BREAKTHROUGH_FNR_HIGH: ["Missed pain episodes are above the example limit of 10%.", "Make the pain detector more sensitive."],
-      NRS_NON_RESPONDER: ["The expected pain drop is below the example limit of 30%.", "Revisit the therapy settings or who it is for."],
-      OPIOID_SPARING_LOW: ["The drop in painkiller use is below the example limit of 25%.", "Check whether the design could lower the need for opioids."],
-      PARESTHESIA_BURDEN: ["The design has no stimulation setting that patients cannot feel (the example check requires one).", "Add a setting they cannot feel."],
-      SKULL_THIN_RISK: ["The skull thickness is below the example limit of 4.0 mm.", "Look at a smaller implant or a design placed in the chest."],
-      GROWTH_TETHER_RISK: ["Spare wire length is below the example limit of 15 mm.", "Add more slack to the wire."],
-      SEIZURE_DETECT_SLOW: ["Time to spot a seizure is above the example limit of 1.5 seconds.", "Speed up seizure detection."],
-      EFFICACY_BELOW_RESPONDER: ["The expected drop in seizures is below the example limit of 50%.", "Revisit the stimulation plan."],
-      SUBPART_D_MISSING: ["Child consent rules or a safety board are missing.", "Set up the child's own agreement (as well as the parents' consent) and an independent safety board before any study."]
+      BIOMARKER_AUC_LOW: ["Mood signal accuracy crosses our draft limit: it is below the 0.80 line.", "Improve the signal or the way it is read before testing further."],
+      FALSE_POS_STIM_HIGH: ["Mistaken stimulations cross our draft limit: above the line of 1 per hour.", "Tighten when the device decides to stimulate."],
+      DAILY_CHARGE_CAP_EXCEEDED: ["Electric charge per day crosses our draft limit: it is over the 15 mC line.", "Lower pulse strength, length or how often it fires."],
+      CIRCADIAN_LOCKOUT_OFF: ["There is no night-time pause on stimulation, so this line is crossed.", "Add a sleep-time pause."],
+      AFFECTIVE_WATCHDOG_OFF: ["There is no separate alarm for unsafe mood swings, so this line is crossed.", "Add an independent alert to the care team."],
+      PAIN_DECODER_AUC_LOW: ["Pain signal accuracy crosses our draft limit: it is below the 0.82 line.", "Improve the pain signal before testing further."],
+      BREAKTHROUGH_FNR_HIGH: ["Missed pain episodes cross our draft limit: above the 10% line.", "Make the pain detector more sensitive."],
+      NRS_NON_RESPONDER: ["The expected pain drop crosses our draft limit: it is below the 30% line.", "Revisit the therapy settings or who it is for."],
+      OPIOID_SPARING_LOW: ["The drop in painkiller use crosses our draft limit: below the 25% line.", "Check whether the design could lower the need for opioids."],
+      PARESTHESIA_BURDEN: ["The design has no stimulation setting that patients cannot feel, so this line is crossed (our draft limit asks for one).", "Add a setting they cannot feel."],
+      SKULL_THIN_RISK: ["The skull thickness crosses our draft limit: it is below the 4.0 mm line.", "Look at a smaller implant or a design placed in the chest."],
+      GROWTH_TETHER_RISK: ["Spare wire length crosses our draft limit: below the 15 mm line.", "Add more slack to the wire."],
+      SEIZURE_DETECT_SLOW: ["Time to spot a seizure crosses our draft limit: over the 1.5 second line.", "Speed up seizure detection."],
+      EFFICACY_BELOW_RESPONDER: ["The expected drop in seizures crosses our draft limit: below the 50% line.", "Revisit the stimulation plan."],
+      SUBPART_D_MISSING: ["Child consent rules or a safety board are missing, so this line is crossed.", "Set up the child's own agreement (as well as the parents' consent) and an independent safety board before any study."]
     };
     // Each row: violation code, name, where the value sits in the result, limit text, unit, fixed or editable.
     var LIMITS = {
@@ -323,37 +515,98 @@
         ["SUBPART_D_MISSING", "Child consent rules and a safety board", "subpart_d_assent_and_dsmb_active", "must be in place", "in place", true]
       ]}
     };
+    var CHECKS = { psych_dbs:"Mood therapy (DBS)", pain_bci:"Long-term pain therapy", pediatric_rns:"Child epilepsy implant (RNS)" };
+    var tok = "", lastResult = null, failFilled = false;
+    // What the last run sent and what the server said, so each ruler can show the server's own verdict for its line.
+    var ran = null; // { therapy, body, codes: {code:true} }
+    var $ = function (id) { return document.getElementById(id); };
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
     function showVal(v, unit) {
       if (typeof v === "boolean") return v ? unit : (unit === "in place" ? "not in place" : "off");
       if (v === undefined || v === null) return "not reported";
       return String(v) + unit;
     }
-    var CHECKS = { psych_dbs:"Mood therapy (DBS)", pain_bci:"Long-term pain therapy", pediatric_rns:"Child epilepsy implant (RNS)" };
-    var tok = "", lastResult = null, failFilled = false;
-    var $ = function (id) { return document.getElementById(id); };
-
-    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-
     function therapy() { var c = document.querySelector('input[name="therapy"]:checked'); return c ? c.value : ""; }
 
+    /* ---------- where strip ---------- */
+    function setStep(n) {
+      [1, 2, 3].forEach(function (i) {
+        var li = $("st" + i);
+        if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        if (i < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+      });
+    }
+    function syncStep() {
+      if (!therapy()) setStep(1);
+      else if ($("result").querySelector(".verdict")) setStep(3);
+      else setStep(2);
+    }
+
+    /* ---------- headroom rulers ---------- */
+    var W = 300, X0 = 8, X1 = 292;
+    function xOf(id, v) { var f = FIELDS[id]; var k = (v - f.min) / (f.max - f.min); return X0 + Math.max(0, Math.min(1, k)) * (X1 - X0); }
+    function buildRuler(id) {
+      var f = FIELDS[id], h = HEAD[id], row = document.querySelector('.head-row[data-field="' + id + '"]');
+      var lx = xOf(id, h.line);
+      var side = h.kind === "floor" ? '<rect class="r-side" x="' + X0 + '" y="10" width="' + (lx - X0) + '" height="18"/>' : '<rect class="r-side" x="' + lx + '" y="10" width="' + (X1 - lx) + '" height="18"/>';
+      var svg = '<svg class="ruler" viewBox="0 0 ' + W + ' 36" aria-hidden="true" focusable="false">' + side +
+        '<line class="r-base" x1="' + X0 + '" y1="28" x2="' + X1 + '" y2="28"/>' +
+        '<line class="r-base" x1="' + X0 + '" y1="24" x2="' + X0 + '" y2="32"/><line class="r-base" x1="' + X1 + '" y1="24" x2="' + X1 + '" y2="32"/>' +
+        '<line class="r-lim" x1="' + lx + '" y1="4" x2="' + lx + '" y2="34"/>' +
+        '<g class="r-mk"><line class="r-post" x1="0" y1="12" x2="0" y2="28"/><circle class="r-dot" cx="0" cy="12" r="4"/></g></svg>';
+      var scale = '<div class="scale" aria-hidden="true"><span>' + f.min + h.unit + '</span><span>line: ' + esc(h.lineTxt) + '</span><span>' + f.max + h.unit + '</span></div>';
+      var out = '<div class="head-out"><p class="head-txt" id="' + id + '-head" aria-live="polite"></p><span class="pill pill--notrun" id="' + id + '-pill">Not run</span></div>';
+      row.querySelector(".err").insertAdjacentHTML("beforebegin", svg + scale + out);
+    }
+    function fmt(n, dp) { return Number(n).toFixed(dp); }
+    function readNum(id) { var raw = $(id).value.trim(), n = Number(raw), f = FIELDS[id]; return (raw === "" || isNaN(n) || n < f.min || n > f.max) ? null : n; }
+    function paintRuler(id) {
+      var h = HEAD[id], row = document.querySelector('.head-row[data-field="' + id + '"]'), v = readNum(id), txt = $(id + "-head");
+      var mk = row.querySelector(".r-mk");
+      if (v === null) {
+        mk.setAttribute("visibility", "hidden"); row.removeAttribute("data-cross");
+        txt.innerHTML = "Type a number between " + FIELDS[id].min + " and " + FIELDS[id].max + " to place it on the ruler.";
+      } else {
+        mk.removeAttribute("visibility");
+        mk.setAttribute("transform", "translate(" + xOf(id, v).toFixed(1) + " 0)");
+        var gap = h.kind === "floor" ? v - h.line : h.line - v;
+        gap = Number(fmt(gap, h.dp));
+        var amt = fmt(Math.abs(gap), h.dp) + h.unit, word;
+        if (gap === 0) word = "Exactly on the " + h.lineTxt + ".";
+        else if (h.kind === "floor") word = amt + (gap > 0 ? " above" : " below") + " the " + h.lineTxt + ".";
+        else word = amt + (gap > 0 ? " under" : " over") + " the " + h.lineTxt + ".";
+        row.setAttribute("data-cross", gap < 0 ? "yes" : "no");
+        txt.innerHTML = "<strong>" + esc(word) + "</strong><small>Headroom by plain subtraction, not a verdict.</small>";
+      }
+      paintPill(id, v);
+    }
+    function paintPill(id, v) {
+      var p = $(id + "-pill"), h = HEAD[id];
+      if (!ran || ran.therapy !== FIELDS[id].t) { p.className = "pill pill--notrun"; p.textContent = "Not run"; return; }
+      if (v === null || Number(ran.body[id]) !== v) { p.className = "pill pill--stale"; p.textContent = "Changed since this run"; return; }
+      if (ran.codes[h.code]) { p.className = "pill pill--past"; p.textContent = "Server: crosses the line"; }
+      else { p.className = "pill"; p.textContent = "Server: clears the line"; }
+    }
+    function paintAll() { Object.keys(HEAD).forEach(paintRuler); }
+
+    /* ---------- form ---------- */
     function showTherapy() {
       var t = therapy();
       document.querySelectorAll("fieldset[data-therapy]").forEach(function (fs) { fs.hidden = fs.getAttribute("data-therapy") !== t; });
       $("pick-note").hidden = !!t;
-      if (t) { $("therapy-err").hidden = true; $("therapy-err").textContent = ""; }
+      if (t) $("therapy-err").textContent = "";
+      syncStep();
     }
-
     function setErr(id, msg) {
       var input = $(id), e = $(id + "-err");
-      if (msg) { e.textContent = msg; e.hidden = false; input.setAttribute("aria-invalid", "true"); }
-      else { e.textContent = ""; e.hidden = true; input.removeAttribute("aria-invalid"); }
+      e.textContent = msg || "";
+      if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
     }
-
     function validate() {
       var t = therapy(), body = {}, firstBad = null;
       if (!t) {
         $("therapy-err").textContent = "Please choose which therapy you are checking.";
-        $("therapy-err").hidden = false;
         document.querySelector('input[name="therapy"]').focus();
         return null;
       }
@@ -376,16 +629,18 @@
       if (firstBad) { $(firstBad).focus(); return null; }
       return body;
     }
-
     function showStatus(html, isError, moveFocus) {
       $("result").innerHTML = '<p class="status' + (isError ? " error" : "") + '">' + html + "</p>";
+      syncStep();
       if (moveFocus) focusResult();
     }
+    function focusResult() { var h = $("res-h"); h.focus({ preventScroll:true }); h.scrollIntoView({ block:"start" }); }
 
-    function focusResult() {
-      var h = $("res-h");
-      h.focus({ preventScroll:true });
-      h.scrollIntoView({ block:"start" });
+    function setGate(state, sub) {
+      var box = $("gate-count");
+      if (state === null) { box.setAttribute("data-state", "notrun"); $("gate-fig").textContent = "Not run"; }
+      else { box.removeAttribute("data-state"); $("gate-fig").textContent = state ? "Clear" : "Blocked"; }
+      $("gate-sub").textContent = sub;
     }
 
     async function getToken() {
@@ -406,27 +661,37 @@
       var inputs = (lastResult && lastResult.inputs) || {};
       var when = new Date().toLocaleString(undefined, { dateStyle:"medium", timeStyle:"short" });
       var h = '<div class="verdict' + (ok ? "" : " hold") + '">' +
-        '<div class="verdict-band"><span class="verdict-word">' + (ok ? "&#10003; Within limits" : "Hold") + '</span>' +
-        '<span class="verdict-sub">' + esc(CHECKS[t]) + " · example limits only</span></div>" +
-        '<div class="verdict-body"><p><strong>' +
-        (ok ? "Within the example limits (this is not a safety approval)" : "At least one limit was not met") + "</strong></p><p>" +
-        (ok ? "This only means every value below is inside its example limit. Some rows use assumed values, not your data. Next step: review the design with your clinical and safety team." :
-              "Look for the rows marked Not met below. Change the design, then run the check again.") + "</p>" +
+        '<span class="verdict__word">' + (ok ? "&#10003; Within the draft lines" : "Hold: a line was crossed") + '</span>' +
+        '<p><strong>' + esc(CHECKS[t]) + " · " + (ok ? "clears every line of our draft limits (this is not a safety approval)" : "at least one number crosses our draft limit") + "</strong></p><p>" +
+        (ok ? "This only means every value below clears its line. Some rows use fixed example values, not your data. Next step: review the design with your clinical and safety team." :
+              "Look for the rows marked Crosses below. Change the design, then run the check again.") + "</p>" +
         "<p>This is not advice about any patient. Talk to the care team about a real patient.</p>" +
-        '<p class="record">Design: ' + esc(inputs.program_name || "not named") + " · Checked: " + esc(when) + " · Record ID: " + esc(d.project_id || "unknown") + " · Prototype, example limits only</p>" +
-        '<p class="keep">To keep a copy, take a screenshot of this box and the list below, or press <strong>Print or save a readable copy</strong>.</p></div></div>';
-      h += '<div class="check"><h3>Every limit in this check</h3>';
+        '<p class="record">Design: ' + esc(inputs.program_name || "not named") + " · Checked: " + esc(when) + " · Record ID: " + esc(d.project_id || "unknown") + " · Prototype, our draft limits only</p>" +
+        '<p class="hint">To keep a copy, take a screenshot of this box and the list below, or press <strong>Print or save a readable copy</strong>.</p></div>';
+      // The gate strip: all three checks, as the server returned them.
+      h += '<h3>All three checks, and the gate</h3><ul class="gate">';
+      ["psych_dbs", "pain_bci", "pediatric_rns"].forEach(function (k) {
+        var c = d[k] || {}, pass = c.passed === true, has = typeof c.passed === "boolean";
+        h += "<li><span>" + esc(CHECKS[k]) + "</span>" +
+          (has ? '<span class="pill' + (pass ? "" : " pill--past") + '">' + (pass ? "Clears" : "Crosses a line") + "</span>" : '<span class="pill pill--notrun">Not reported</span>') +
+          "<small>" + (k === t ? "Your numbers." : "The server's example values, not your numbers.") + "</small></li>";
+      });
+      var gateHas = typeof d.therapy_safe === "boolean";
+      h += "<li><span>The gate: all three must pass</span>" +
+        (gateHas ? '<span class="pill' + (d.therapy_safe ? "" : " pill--past") + '">' + (d.therapy_safe ? "Clear" : "Blocked") + "</span>" : '<span class="pill pill--notrun">Not reported</span>') +
+        "<small>From the server's answer. Two of the three checks never saw your numbers; they ran on example values. Clear means every line in our draft limits was cleared; it does not mean safe.</small></li></ul>";
+      h += "<h3>Every line in this check</h3>";
       var tally = typed.length === 1
-        ? (typedMissed ? "The 1 number you entered did not meet its limit." : "The 1 number you entered met its limit.")
-        : (typed.length - typedMissed) + " of " + typed.length + " numbers you entered met the limits" + (typedMissed ? ", " + typedMissed + " did not." : ".");
-      if (assumed.length) tally += " " + assumed.length + (assumed.length === 1 ? " more value is" : " more values are") + " assumed by the prototype, not measured" + (assumedMissed ? " (" + assumedMissed + " of them did not meet the limit)." : ".");
+        ? (typedMissed ? "The 1 number you entered crosses its line." : "The 1 number you entered clears its line.")
+        : (typed.length - typedMissed) + " of " + typed.length + " numbers you entered clear their lines" + (typedMissed ? "; " + typedMissed + " cross." : ".");
+      if (assumed.length) tally += " " + assumed.length + (assumed.length === 1 ? " more value is a fixed example value" : " more values are fixed example values") + ", not measured" + (assumedMissed ? " (" + assumedMissed + " of them cross a line)." : ".");
       h += '<p class="tally">' + tally + "</p>";
       h += '<ul class="rows">';
       spec.rows.forEach(function (row) {
         var bad = !!codes[row[0]], p = PLAIN[row[0]];
         h += '<li class="row"><span class="row-name">' + esc(row[1]) + (row[5] ? ' <span class="fixed-tag">(fixed for now)</span>' : "") + "</span>" +
-          '<span class="pill' + (bad ? " hold" : "") + '">' + (bad ? "Not met" : "&#10003; Met") + "</span>" +
-          '<p class="row-vals">' + (row[5] ? "Assumed value (not your data): <b>" : "Your value: <b>") + esc(showVal(vals[row[2]], row[4])) + "</b> · Limit: <b>" + esc(row[3]) + "</b></p>";
+          '<span class="pill' + (bad ? " pill--past" : "") + '">' + (bad ? "Crosses" : "&#10003; Clears") + "</span>" +
+          '<p class="row-vals">' + (row[5] ? "Fixed example value (not your data): <b>" : "Your value: <b>") + esc(showVal(vals[row[2]], row[4])) + "</b> · Our draft limit: <b>" + esc(row[3]) + "</b></p>";
         if (bad && p) h += '<p class="row-fix">' + esc(p[0]) + " <em>For the design team:</em> " + esc(p[1]) + "</p>";
         h += "</li>";
       });
@@ -436,13 +701,12 @@
         if (!spec.rows.some(function (row) { return row[0] === code; })) h += '<p class="row-fix">' + esc(PLAIN[code] ? PLAIN[code][0] : line) + "</p>";
       });
       if (t === "pediatric_rns") h += '<p class="hint">Age the design is for: ' + esc(r.patient_age_years != null ? r.patient_age_years + " years" : "not reported") + ". Saved with the result only. No limit is checked on it yet.</p>";
-      h += "</div>";
-      h += '<div class="actions"><button type="button" class="btn" id="print">Print or save a readable copy</button><button type="button" class="btn" id="download">Download data file (for your technical team)</button></div>';
-      h += '<p class="hint">Viewing past checks is not built yet. A copy is kept in the shared demo space, which other pilot users can see.</p>';
-      h += "<details><summary>Show full technical result</summary>" +
+      h += '<div class="acts no-print"><button type="button" class="btn" id="print">Print or save a readable copy</button><button type="button" class="btn" id="download">Download data file (for your technical team)</button></div>';
+      h += '<p class="hint">Viewing past checks is not built yet. A copy is kept in the shared demo space, which anyone using the demo can see.</p>';
+      h += '<details class="no-print"><summary>Show full technical result</summary>' +
         '<p class="hint">Record ID: <code>' + esc(d.project_id || "unknown") + "</code></p>" +
-        '<p class="hint">Fingerprint (a code you can compare later to spot changes to this result; called SHA-256): <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "none") + "</code></p>" +
-        '<p class="hint">The raw output below also lists the other two therapies, run with example values. Words such as "clinical floor" are names for the example limits, not validated clinical limits. A field named \"therapy_safe\" only means all three example checks were within the example limits. Words ending in \"PASS\" mean one check was within its example limits. Neither means the design is safe.</p>' +
+        '<p class="hint">Fingerprint (a code you can compare later to spot changes to this result; called SHA-256): <code>' + esc(d.receipt_sha256 || "none") + "</code></p>" +
+        '<p class="hint">The raw output below also lists the other two therapies, run with example values. Words such as "clinical floor" are code names for our draft limits; no doctor has reviewed them. A field named "therapy_safe" only means all three checks cleared our draft limits. Words ending in "PASS" mean one check cleared its lines. Neither means the design is safe.</p>' +
         "<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
       $("result").innerHTML = h;
       $("print").addEventListener("click", function () { window.print(); });
@@ -454,13 +718,17 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       });
+      if (gateHas) setGate(d.therapy_safe, (d.therapy_safe ? "all three checks cleared" : "at least one check crossed a line") + "; from the server, " + CHECKS[t] + " run. Only that check saw your numbers.");
+      else setGate(null, "the server did not report the gate; shown as a gap");
+      if (ran) { ran.gate = gateHas ? d.therapy_safe : null; ran.gateSub = $("gate-sub").textContent; }
+      syncStep();
       focusResult();
     }
 
     async function run() {
       var body = validate();
       if (!body) {
-        showStatus(therapy() ? "Some numbers need fixing. See the red messages under the number boxes in step 1." : "Choose which therapy you are checking in step 1.", true);
+        showStatus(therapy() ? "Some numbers need fixing. See the messages under the number boxes in step 1." : "Choose which therapy you are checking in step 1.", true);
         return;
       }
       var t = therapy(), btn = $("run");
@@ -476,54 +744,93 @@
         if (!r.ok) throw new Error("server");
         var d = await r.json();
         if (!d.ok) throw new Error("server");
-        lastResult = { therapy_checked: CHECKS[t], inputs: body, result: d[t], record_id: d.project_id, fingerprint_sha256: d.receipt_sha256, note: "Prototype. Example limits only. Not a safety approval. Not advice about any patient." };
+        lastResult = { therapy_checked: CHECKS[t], inputs: body, result: d[t], record_id: d.project_id, fingerprint_sha256: d.receipt_sha256, note: "Prototype. Our draft limits only. Not a safety approval. Not advice about any patient." };
+        var codes = {};
+        ((d[t] || {}).violations || []).forEach(function (line) { codes[String(line).split(":")[0]] = true; });
+        ran = { therapy: t, body: body, codes: codes, gate: null, gateSub: "" };
         render(d, t);
+        paintAll();
       } catch (e) {
         showStatus(e.message === "sign-in"
-          ? "We could not start a demo session. Check your internet connection, wait a minute, then press Run pre-check again. If it keeps failing, the demo may be down; your numbers are still filled in."
-          : "The check did not finish. Check your internet connection, wait a minute, then press Run pre-check again. If it keeps failing, the demo may be down; your numbers are still filled in.", true, true);
+          ? "We could not start a demo session. Check your internet connection, wait a minute, then press Run the check again. If it keeps failing, the demo may be down; your numbers are still filled in."
+          : "The check did not finish. Check your internet connection, wait a minute, then press Run the check again. If it keeps failing, the demo may be down; your numbers are still filled in.", true, true);
       } finally {
-        btn.disabled = false; btn.textContent = "Run pre-check";
+        btn.disabled = false; btn.textContent = "Run the check";
       }
     }
 
-    var STALE = "Your numbers or therapy choice changed. Press <strong>Run pre-check</strong> again to update this result.";
-    function markStale() {
-      if (!$("result").querySelector(".verdict")) return;
-      lastResult = null;
-      showStatus(STALE);
+    // After a run, the result stays on screen. Only what changed since the run is marked, so no ruler shows half a verdict.
+    function changedSince() {
+      if (!ran) return [];
+      var out = [];
+      if (therapy() !== ran.therapy) out.push("the therapy (this result is for " + CHECKS[ran.therapy] + ")");
+      Object.keys(FIELDS).forEach(function (id) {
+        var f = FIELDS[id];
+        if (f.t && f.t !== ran.therapy) return;
+        var now = f.kind === "text" ? $(id).value.trim() : Number($(id).value.trim());
+        if (f.kind !== "text" && ($(id).value.trim() === "" || isNaN(now))) now = null;
+        if (now !== ran.body[id]) out.push(f.kind === "text" ? "the design name" : f.name.toLowerCase());
+      });
+      return out;
     }
-
+    function hasResult() { return !!$("result").querySelector(".verdict"); }
+    function markStale(extra) {
+      if (!hasResult()) return false;
+      var list = changedSince(), note = $("stale-note");
+      var verdict = $("result").querySelector(".verdict");
+      if (!list.length) {
+        if (note) note.remove();
+        verdict.removeAttribute("data-stale");
+        setGate(ran.gate, ran.gateSub);
+        return true;
+      }
+      if (!note) {
+        $("result").insertAdjacentHTML("afterbegin", '<p class="status stale" id="stale-note"></p>');
+        note = $("stale-note");
+      }
+      note.innerHTML = (extra ? esc(extra) + " " : "") + "<strong>Changed since this run:</strong> " + esc(list.join(", ")) + ". The result below is for the numbers you ran. Press <strong>Run the check</strong> again for a new verdict.";
+      verdict.setAttribute("data-stale", "yes");
+      if (typeof ran.gate === "boolean") setGate(ran.gate, "From the last run. Changed since this run; run the check again.");
+      return true;
+    }
     function fill(values) {
-      Object.keys(values).forEach(function (k) { $(k).value = values[k]; setErr(k, ""); });
+      Object.keys(values).forEach(function (k) { $(k).value = values[k]; setErr(k, ""); if ($(k + "-slide")) $(k + "-slide").value = values[k]; });
+      paintAll();
     }
 
+    Object.keys(HEAD).forEach(buildRuler);
     $("form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
     document.querySelectorAll('input[name="therapy"]').forEach(function (r) { r.addEventListener("change", function () {
-      markStale(); showTherapy();
-      if (failFilled && FAIL_NOTE[therapy()]) { var b = FAIL_NOTE[therapy()]; showStatus("Failing example. " + b[0] + " (" + b[1] + "). Press <strong>Run pre-check</strong> to see how a Hold result reads."); }
+      showTherapy(); paintAll();
+      var msg = (failFilled && FAIL_NOTE[therapy()]) ? "Example that crosses a line. " + FAIL_NOTE[therapy()][0] + " (" + FAIL_NOTE[therapy()][1] + ")." : "";
+      if (!markStale(msg) && msg) showStatus(msg + " Press <strong>Run the check</strong> to see how a Hold result reads.");
     }); });
     $("fail-example").addEventListener("click", function () {
-      var had = !!$("result").querySelector(".verdict");
       fill(FAILING); failFilled = true;
-      var t = therapy(), lead = had ? "Your numbers changed, so the old result was removed. " : "";
-      if (t) {
-        var bad = FAIL_NOTE[t];
-        showStatus(lead + "Failing example filled in. " + bad[0] + " (" + bad[1] + "). Press <strong>Run pre-check</strong> to see how a Hold result reads.");
-      } else {
-        showStatus(lead + "Failing example filled in for all three therapies. Choose a therapy in step 1 to see which numbers are outside the limits, then press <strong>Run pre-check</strong>.");
-      }
+      var t = therapy();
+      if (t) { var bad = FAIL_NOTE[t]; if (!markStale("Example that crosses a line, filled in. " + bad[0] + " (" + bad[1] + ").")) showStatus("Example that crosses a line, filled in. " + bad[0] + " (" + bad[1] + "). Press <strong>Run the check</strong> to see how a Hold result reads."); }
+      else showStatus("Example that crosses a line, filled in for all three therapies. Choose a therapy in step 1 to see which numbers cross our draft limits, then press <strong>Run the check</strong>.");
     });
     $("reset").addEventListener("click", function () {
-      var had = !!$("result").querySelector(".verdict");
       failFilled = false;
       var v = {}; Object.keys(FIELDS).forEach(function (k) { v[k] = FIELDS[k].def; }); fill(v);
-      showStatus((had ? "Your numbers changed, so the old result was removed. " : "") + "Example numbers restored. Press <strong>Run pre-check</strong> to see the result.");
+      if (!markStale("Example numbers restored.")) showStatus("Example numbers restored. Press <strong>Run the check</strong> to see the result.");
     });
     Object.keys(FIELDS).forEach(function (id) {
-      $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setErr(id, ""); failFilled = false; markStale(); });
+      $(id).addEventListener("input", function () {
+        if ($(id).getAttribute("aria-invalid")) setErr(id, "");
+        failFilled = false;
+        if (HEAD[id]) { var n = readNum(id); if (n !== null) $(id + "-slide").value = n; paintRuler(id); }
+        markStale();
+      });
+      var sl = $(id + "-slide");
+      if (sl) sl.addEventListener("input", function () {
+        $(id).value = fmt(sl.value, HEAD[id].dp); setErr(id, ""); failFilled = false;
+        paintRuler(id); markStale();
+      });
     });
     showTherapy();
+    paintAll();
   </script>
 </body>
 </html>

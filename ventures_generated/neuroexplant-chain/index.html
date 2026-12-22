@@ -1,231 +1,435 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSterile Explant Check (prototype) — check the return trail of removed brain implants</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <title>NeuroSterile Explant Check (prototype) · one failed step holds a removed implant's whole return log</title>
   <style>
-    :root {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control: #7d6c5a; --ink: #2b2622; --muted: #54493f;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --on-espresso: #f3ede2;
-      --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This file links nothing. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
-    a { color: var(--ink); text-underline-offset: 3px; }
-    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
-    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 50; }
-    .skip:focus { left: 8px; top: 8px; }
 
-    .bar { background: var(--espresso); color: var(--on-espresso); }
-    .bar-in { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
-    .brand { color: var(--on-espresso); font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 17px; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
-    .bar nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
-    .bar nav a { color: #eadfce; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; }
-    .bar nav a:hover, .bar nav a[aria-current="page"] { color: #fff; text-decoration: underline; }
-    .bar :focus-visible { outline-color: #e3b98f; }
+    /* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+            Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+            or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
 
-    main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
-    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .02em; border: 1.5px dashed var(--control); background: var(--sand); color: var(--ink); border-radius: 4px; padding: 2px 10px; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 30px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
-    h3 { font-family: system-ui, sans-serif; font-size: 17px; margin: 18px 0 8px; }
-    .lead { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
-    .muted { color: var(--muted); }
-    .small { font-size: 14px; }
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    code{font-family:var(--font-mono);font-size:var(--t-label)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
 
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-top: 18px; }
-    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    /* ---- app bar: the startup's mark and name ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s0) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none;min-width:0}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:356px;max-width:100%;height:auto}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .appbar nav{display:flex;flex-wrap:wrap;gap:0 var(--s0);margin-left:auto}
+    .appbar nav a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s15);font:500 var(--t-label)/1 var(--font-ui);color:var(--on-bar-mute);text-decoration:none}
+    .appbar nav a:hover,.appbar nav a[aria-current=page]{color:var(--on-bar);text-decoration:underline;text-decoration-color:var(--on-bar-mute)}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
-    ol.steps { margin: 0 0 6px; padding-left: 22px; }
-    ol.steps li { margin: 4px 0; }
+    /* ---- you are here ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    /* the screen's one rust mark: the step you are on */
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
 
-    label { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 14px 0 4px; }
-    .hint { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
-    textarea { width: 100%; min-height: 260px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--control); border-radius: 4px; background: #fffdf9; color: var(--ink); resize: vertical; }
-    textarea[aria-invalid="true"] { border: 3px double var(--hold); }
-    input[type="file"] { font-family: system-ui, sans-serif; font-size: 15px; min-height: 44px; max-width: 100%; color: var(--ink); }
-    input[type="file"]::file-selector-button { min-height: 44px; padding: 8px 14px; margin-right: 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 4px; font: 600 15px system-ui, sans-serif; cursor: pointer; }
-    .err { color: var(--hold); font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 6px 0 0; }
-    .err:empty { display: none; }
+    /* ---- page ---- */
+    main{max-width:1180px;margin:0 auto;padding:var(--s4) var(--s3) var(--s6)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font-size:var(--t-board);line-height:1.08;max-width:30ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:62ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
 
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; text-decoration: none; }
-    .btn:hover { background: var(--sand); }
-    .btn-main { background: var(--rust); border-color: var(--rust); color: #fff; font-size: 16px; }
-    .btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
-    .btn[disabled] { opacity: .55; cursor: not-allowed; }
+    /* ---- counts row; a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-state=stale] .fig{font-style:italic}
 
-    .status { font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--control); flex: none; }
-    .status[data-state="ready"]::before { background: var(--ink); border-color: var(--ink); }
-    .status[data-state="down"]::before { background: var(--hold); border-color: var(--hold); }
-    ul.rules { margin: 0 0 8px; padding-left: 20px; font-size: 14px; color: var(--muted); }
-    ul.rules li { margin: 2px 0; }
-    .result-empty { border: 1px solid var(--line); background: #fffdf9; border-radius: 6px; padding: 14px; }
-    .verdict { border-radius: 6px; padding: 14px; border: 2px solid var(--ink); background: #fffdf9; }
-    .verdict.hold { border: 4px double var(--hold); background: var(--hold-wash); }
-    .verdict-title { font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 700; margin: 0 0 4px; }
-    .verdict-title:focus { outline: none; }
-    .verdict-title:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
-    .fails li { margin: 6px 0; }
-    .next { display: block; font-size: 15px; color: var(--muted); }
-    .file-msg { font-family: system-ui, sans-serif; font-size: 15px; margin: 4px 0 0; }
-    .file-msg:empty { display: none; }
-    .result-empty p, .verdict p { margin: 0; }
-    .verdict .v-gap-s { margin-top: 4px; } .verdict .v-gap-m { margin-top: 8px; } .verdict .v-gap-l { margin-top: 10px; }
-    .result-empty .lead-line { margin-bottom: 6px; }
-    details .small { margin: 4px 0; }
-    .file-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-    .file-note p { margin: 0; }
-    .file-note p + p { margin-top: 6px; }
-    .limits-lead, .limits-foot { margin: 4px 0 0; }
-    .code-note { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
-    .verdict.hold .verdict-title { color: var(--ink); }
-    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-    .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px; }
-    .stat b { display: block; font-family: ui-monospace, monospace; font-size: 20px; }
-    .stat span { font-size: 14px; color: var(--muted); }
-    .fails { margin: 6px 0 0; padding-left: 20px; }
-    .mono { font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; }
-    details { margin-top: 10px; }
-    summary { cursor: pointer; font-family: system-ui, sans-serif; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
+    /* ---- panels with rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--s3);align-items:start}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li b{display:block;font-weight:600}
+    .rows>li span{color:var(--mute)}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--held{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
 
-    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .plans { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } h1 { font-size: 26px; } }
-    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: #fffdf9; }
-    .plan p { margin: 4px 0; }
-    .limits { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 14px 16px; margin-top: 18px; font-size: 15px; }
-    .limits ul { margin: 6px 0 0; padding-left: 20px; }
-    dl.gloss { margin: 0; }
-    dl.gloss dt { font-weight: 700; margin-top: 8px; }
-    dl.gloss dd { margin: 0; }
+    /* ---- form ---- */
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s2) 0 var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s1)}
+    ul.rules{margin:0 0 var(--s1);padding-left:var(--s3);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    textarea{width:100%;min-height:240px;font:400 var(--t-label)/1.5 var(--font-mono);padding:var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);resize:vertical}
+    textarea[aria-invalid=true]{border:3px double var(--ink)}
+    input[type=file]{font:400 var(--t-label)/1.4 var(--font-ui);min-height:var(--hit);max-width:100%;color:var(--ink)}
+    input[type=file]::file-selector-button{min-height:var(--hit);padding:0 var(--s2);margin-right:var(--s15);border:1.25px solid var(--ink);background:transparent;color:var(--ink);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .file-msg{font:400 var(--t-label)/1.4 var(--font-ui);margin:var(--s0) 0 0}
+    .file-msg:empty{display:none}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer;box-shadow:0 3px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in);text-decoration:none}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2);font-weight:500}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .status{margin-top:var(--s15);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1)}
+    .status[data-state=ready]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+    .status[data-state=down]{color:var(--ink);font-weight:600}
+
+    /* ---- the custody chain: one link per row of the log ---- */
+    .chain-key{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:0 0 var(--s15);padding:0;list-style:none;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .chain-key li{display:inline-flex;align-items:center;gap:var(--s1)}
+    .chain-key svg{width:34px;height:18px}
+    .chain{display:flex;flex-wrap:wrap;gap:var(--s1) 0;list-style:none;margin:0 0 var(--s15);padding:var(--s15) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:76px}
+    .chain li{display:flex}
+    .link{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:56px;padding:2px 0 0;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ink);cursor:pointer;font:500 var(--t-label)/1 var(--font-mono)}
+    .link svg{width:56px;height:26px;display:block;overflow:visible}
+    .link .ring{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .link .join{stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .link .tick{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+    .link .gapfill{fill:url(#nx-hatch);color:var(--hatch-line)}
+    .link[data-kind=fail] .ring{stroke-width:3.2}
+    .link[data-kind=gap] .ring{stroke-dasharray:3 3;stroke-width:1.6}
+    .link[data-kind=gap]{color:var(--mute)}
+    .link .ln{margin-top:4px;color:var(--mute)}
+    .link:hover{background:var(--sand)}
+    .link[aria-pressed=true]{border-bottom-color:var(--ink);background:var(--sand)}
+    .link[aria-pressed=true] .ln{color:var(--ink);font-weight:700}
+    .chain-empty{font:italic 400 var(--t-body)/1.5 var(--font-ui);color:var(--mute);padding:var(--s1) var(--s15);border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);width:100%}
+    .chain-sum{font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s15)}
+    .preview-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0 0 var(--s2)}
+    .detail{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .detail__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1);margin-bottom:var(--s1)}
+    .detail__head b{font:400 var(--t-h3)/1.2 var(--font-display)}
+    .detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s0) var(--s2);margin:0 0 var(--s1)}
+    .detail dt{color:var(--mute);font-size:var(--t-label);padding-top:2px}
+    .detail dd{margin:0}
+    .detail p{margin:0 0 var(--s1)}
+
+    /* ---- result ---- */
+    .state{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .state p{margin:0}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .panel .verdict-title{font:400 var(--t-h3)/1.2 var(--font-display);margin:0 0 var(--s1)}
+    .verdict-title:focus{outline:none}
+    .verdict-title:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    .verdict p{margin:0 0 var(--s1)}
+    .vstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:var(--s15) 0;background:var(--line);border:1px solid var(--line)}
+    .vstats div{background:var(--card);padding:var(--s1) var(--s15)}
+    .vstats b{display:block;font:400 var(--t-h3)/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+    .vstats span{font-size:var(--t-label);color:var(--mute)}
+    .fails{margin:var(--s0) 0 var(--s1);padding-left:var(--s3)}
+    .fails li{margin:var(--s1) 0}
+    .next{display:block;font-size:var(--t-label);color:var(--mute)}
+    .mono{font-family:var(--font-mono);font-size:var(--t-label);word-break:break-all}
+    .code-note{font-size:var(--t-label);color:var(--mute)}
+    .file-note{margin-top:var(--s15);padding-top:var(--s15);border-top:1px solid var(--line);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .file-note p{margin:0 0 var(--s0)}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold p{margin:var(--s0) 0}
+    dl.gloss{margin:0 0 var(--s15)}
+    dl.gloss dt{font-weight:700;color:var(--ink);margin-top:var(--s1)}
+    dl.gloss dd{margin:0}
+    .limits{border:1.25px dashed var(--line-strong);background:var(--sand);border-radius:10px;padding:var(--s3);margin-bottom:var(--s3);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .limits h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .limits ul{margin:var(--s1) 0;padding-left:var(--s3)}
+    .plans{display:grid;grid-template-columns:1fr 1fr;gap:var(--s15)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15) var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan p{margin:0 0 var(--s0)}
+    .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+
+    @media (max-width:900px){
+      .grid,.two{grid-template-columns:minmax(0,1fr)}
+      .steps{margin-left:0}
+    }
+    @media (max-width:600px){
+      main{padding:var(--s3) var(--gutter) var(--s5)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .appbar nav{margin-left:calc(-1 * var(--s15))}
+      .panel,.limits{padding:var(--s2)}
+      .plans{grid-template-columns:1fr}
+      .counts{grid-template-columns:1fr 1fr}
+      .counts>div{padding:var(--s15)}
+      .counts>div:last-child{grid-column:1/-1}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to the main task</a>
-  <header class="bar">
-    <div class="bar-in">
-      <a class="brand" href="landing">NeuroSterile Explant Check</a>
-      <nav aria-label="Main">
-        <a href="landing">Overview</a>
-        <a href="./" aria-current="page">Try the app</a>
-        <a href="deck">Pitch deck</a>
-        <a href="whitepaper">White paper</a>
-      </nav>
-    </div>
+  <a class="skip" href="#check">Skip to the log check</a>
+  <svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="nx-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.3"></line></pattern></defs></svg>
+
+  <header class="appbar">
+    <a class="brand" href="landing" aria-label="NeuroSterile Explant Check, overview">
+      <svg class="hk-mark" width="356" height="40" viewBox="0 0 356 40" role="img" aria-label="NeuroSterile Explant Check mark: three hand-drawn chain links, the last one broken open"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1 -11) scale(1.55)"><path d="M6.1 13.9 C1.6 14.2, 1.3 26.0, 6.3 26.1 L13.6 25.8 C18.4 25.6, 18.6 13.6, 13.8 13.8 Z" stroke-width="1.25"/><path d="M17.2 14.4 C12.7 14.6, 12.6 26.3, 17.4 26.2 L24.9 25.9 C29.6 25.7, 29.5 14.1, 24.7 14.2 Z" stroke-width="1.25"/><path d="M33.1 26.0 L29.2 26.1 C24.4 26.3, 24.2 14.6, 28.9 14.5 L36.4 14.3 C38.6 14.2, 39.9 15.8, 40.3 17.9" stroke-width="1.25"/><path d="M42.6 22.1 L45.8 23.6 M41.4 25.9 L43.6 29.0" stroke-width="1"/></g><text x="80" y="27">NeuroSterile</text><text class="hk-mark__tag" x="216" y="27">EXPLANT CHECK</text></svg>
+    </a>
+    <nav aria-label="Main">
+      <a href="landing">Overview</a>
+      <a href="./" aria-current="page">Try the app</a>
+      <a href="deck">Pitch deck</a>
+      <a href="whitepaper">White paper</a>
+    </nav>
   </header>
 
+  <nav class="where" aria-label="You are here">
+    <span class="where__k">You are at</span>
+    <b class="where__now">Return log check <span>· one failed step holds the log</span></b>
+    <ol class="steps" id="steps">
+      <li data-step="load" aria-current="step"><span class="n" aria-hidden="true">1</span>Load a log</li>
+      <li data-step="check"><span class="n" aria-hidden="true">2</span>Check it</li>
+      <li data-step="read"><span class="n" aria-hidden="true">3</span>Read and keep</li>
+    </ol>
+  </nav>
+
   <main id="main">
-    <span class="tag">Prototype · use example or made-up logs only</span>
-    <h1>Check the return trail of removed brain implants</h1>
-    <p class="lead">For quality teams at brain-implant makers. Paste the log of every handling step for a removed device, and this tool flags any step marked as failed.</p>
-    <p class="muted small">"Explant" means a device taken out of a patient. It must travel back to the maker, sealed and tracked, so engineers can find out why it failed.</p>
+    <p class="kicker">Software prototype · use example or made-up logs only</p>
+    <h1>Check the return log of a removed brain implant. <em>One failed step holds the whole log.</em></h1>
+    <p class="lede">For quality teams at brain-implant makers. Paste the log of every handling step for a removed device. The check names each failed line and who to ask.</p>
+    <div class="notice"><p>"Explant" means a device taken out of a patient. It is meant to travel back to the maker, sealed and tracked, so engineers can find out why it failed. Builders' notes say so; we have not checked. <strong>Not cleared or approved by the FDA. Not tested with real makers.</strong></p></div>
 
-    <div class="layout">
-      <section class="card" aria-labelledby="task-h">
-        <h2 id="task-h">Check a handling log</h2>
-        <ol class="steps">
-          <li>Use the filled example below, or paste your own log, or pick a CSV file.</li>
-          <li>Press <strong>Check this log</strong>.</li>
-          <li>Read the result on the right (or below on a phone).</li>
-          <li>If you want a working copy, download the PDF report (not an official record).</li>
-        </ol>
+    <dl class="counts" aria-label="This log, in counts">
+      <div id="cRows"><dt>Steps in the box</dt><dd><b class="fig" id="cRowsFig">0</b><span>rows below the column names</span></dd></div>
+      <div id="cBroken"><dt>Broken links</dt><dd><b class="fig" id="cBrokenFig">0</b><span>marked fail, failed, error, rejected or denied</span></dd></div>
+      <div id="cGaps"><dt>Gaps</dt><dd><b class="fig" id="cGapsFig">0</b><span>blank or unknown status</span></dd></div>
+      <div id="cAnswer" data-state="notrun"><dt>Result</dt><dd><b class="fig" id="cAnswerFig">Not run</b><span id="cAnswerSub">no check run yet</span></dd></div>
+      <div data-state="notrun"><dt>Tried by real makers</dt><dd><b class="fig">Not yet</b><span>no real device, no real log</span></dd></div>
+    </dl>
 
+    <div class="grid">
+      <section class="panel" id="check" aria-labelledby="task-h">
+        <h2 id="task-h">Paste the handling log</h2>
+        <p class="panel__sub">The box holds an example with two failed steps. You can check it as it is.</p>
         <form id="checkForm" novalidate>
-          <label for="csvText">Step 1 · Handling log (CSV: one row per step, values split by commas)</label>
+          <label for="csvText">Handling log (CSV: one row per step, values split by commas)</label>
           <ul class="rules" id="csvHint">
-            <li>The first line must name the columns and include one called <code>status</code>.</li>
+            <li>The first line names the columns. One must be called <code>status</code>.</li>
             <li>Write <code>pass</code> or <code>fail</code> in it.</li>
-            <li>If the status is blank or any other word, the step is marked unclear and the log is put on hold.</li>
+            <li>A blank or any other word is a gap. The screen puts the log on hold.</li>
           </ul>
           <p class="hint" id="privHint"><strong>Do not paste patient names or other personal health details.</strong> This is a demo server, not a safe store for real records.</p>
-          <textarea id="csvText" name="csvText" spellcheck="false" aria-describedby="csvHint privHint csvErr"></textarea>
+          <textarea id="csvText" name="csvText" wrap="off" spellcheck="false" aria-describedby="csvHint privHint csvErr"></textarea>
           <p class="err" id="csvErr" role="alert"></p>
-
-          <div class="row" role="group" aria-label="Examples">
-            <button type="button" class="btn" id="exHold">Example with 2 failed steps</button>
-            <button type="button" class="btn" id="exPass">Example with no problems</button>
-            <button type="button" class="btn" id="clearBox">Clear the box</button>
+          <div class="acts" role="group" aria-label="Examples">
+            <button type="button" class="btn btn--ghost" id="exHold">Example with 2 failed steps</button>
+            <button type="button" class="btn btn--ghost" id="exPass">Example with no problems</button>
+            <button type="button" class="btn btn--ghost" id="clearBox">Clear the box</button>
           </div>
-
           <label for="csvFile">Or pick a CSV file from your computer</label>
           <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileHint" />
-          <p class="hint" id="fileHint">The file is read in your browser and placed in the box above, so you can see it before you check it.</p>
+          <p class="hint" id="fileHint">The file is read in your browser and placed in the box, so you can see it before you check it.</p>
           <p class="file-msg" id="fileMsg" role="status" aria-live="polite"></p>
-
-          <div class="row">
-            <button type="submit" class="btn btn-main" id="runBtn">Step 2 · Check this log</button>
+          <div class="acts">
+            <button type="submit" class="btn" id="runBtn">Check this log</button>
           </div>
         </form>
         <div class="status" id="conn" role="status" aria-live="polite">Connecting to the demo server…</div>
       </section>
 
-      <section class="card" aria-labelledby="res-h">
-        <h2 id="res-h">Step 3 · Result</h2>
-        <div id="result" aria-live="polite">
-          <div class="result-empty">
-            <p class="lead-line"><strong>No check yet.</strong></p>
-            <p>Press <strong>Check this log</strong> to see which steps passed. The example is already filled in, so you can try it now.</p>
-          </div>
-        </div>
+      <div>
+        <section class="panel" id="chainPanel" aria-labelledby="chain-h">
+          <h2 id="chain-h">The custody chain</h2>
+          <p class="panel__sub">Each row of the log is one link, in order. Pick a link to see that step and who to ask.</p>
+          <ul class="chain-key" aria-label="How to read the chain">
+            <li><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="3" y="3" width="28" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="2"></rect></svg>Passed</li>
+            <li><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M20 15 H9 A6 6 0 0 1 9 3 H25 A6 6 0 0 1 30 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path></svg>Failed: link broken</li>
+            <li><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="3" y="3" width="28" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"></rect></svg>Gap: blank or unknown</li>
+          </ul>
+          <p class="chain-sum" id="chainSum" aria-live="polite"></p>
+          <ol class="chain" id="chain" aria-label="Custody chain, one link per step. Use the arrow keys to move along it."></ol>
+          <p class="preview-note" id="chainNote">Drawn by this screen from the box, as you type. It is a preview. The saved answer comes from the server when you press Check this log.</p>
+          <div class="detail" id="detail" aria-live="polite"></div>
+        </section>
 
-        <h3>Step 4 · Keep a record (optional)</h3>
-        <div class="row">
-          <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
-          <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
-        </div>
-        <p class="err" id="dlErr" role="alert"></p>
-        <div class="file-note">
-          <p><strong>Files are only made when every status is pass or fail.</strong> They hold the latest check in this tab.</p>
-          <p>The PDF is a one-page report. The ZIP adds the check data and its fingerprint. Both are prototype files, not an official record.</p>
-        </div>
-      </section>
+        <section class="panel" id="resPanel" aria-labelledby="res-h">
+          <h2 id="res-h">Result: what the server saved and what this screen says</h2>
+          <div id="result" aria-live="polite">
+            <div class="state"><p><strong>Not run yet.</strong> Press Check this log. The server saves a record, and this screen compares its answer with its own reading.</p></div>
+          </div>
+          <h3>Keep a record (optional)</h3>
+          <div class="acts">
+            <button type="button" class="btn btn--ghost" id="pdfBtn" disabled>Download PDF report</button>
+            <button type="button" class="btn btn--ghost" id="zipBtn" disabled>Download ZIP bundle</button>
+          </div>
+          <p class="err" id="dlErr" role="alert"></p>
+          <div class="file-note">
+            <p><strong>Files are only made when every status is pass or fail.</strong> They hold the latest check in this tab.</p>
+            <p>The PDF is a one-page report. The ZIP adds the check data and its fingerprint. Both are prototype files, not an official record.</p>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <section class="card" aria-labelledby="rule-h">
-      <h2 id="rule-h">How the check works</h2>
-      <p>The tool reads the <code>status</code> of every step. If any step is marked as failed, the whole log is put on hold. One failed step is enough. A blank or unclear status also puts the log on hold, because a missing record is a gap.</p>
-      <p>This strict rule fits a biohazard trail: one broken seal or missing temperature record can make the device unsafe to handle or useless for the failure lab.</p>
-      <p>It does not read dates, names or places yet. It only reads the <code>status</code> column. Checks for late steps, such as missing a reporting deadline (the exact rule is not checked here), are planned but not built yet.</p>
-      <details>
-        <summary>Words used on this page</summary>
-        <dl class="gloss">
-          <dt>CSV</dt><dd>A plain text table. Each line is a row, and commas split the columns. Spreadsheet apps can save it.</dd>
-          <dt>Chain of custody</dt><dd>The record of who held the device, when, and how it was sealed.</dd>
-          <dt>Fingerprint (SHA-256)</dt><dd>A long code worked out from your data. If one letter of the data changes, the code changes too.</dd>
-          <dt>Root-cause analysis</dt><dd>The lab work that finds out why a device failed.</dd>
-        </dl>
-      </details>
-    </section>
+    <div class="two">
+      <section class="panel" aria-labelledby="rule-h">
+        <h2 id="rule-h">How the check reads a log</h2>
+        <ul class="rows">
+          <li><b>One failed step is enough</b><span>If any step is marked as failed, the whole log is put on hold. There is no partial pass.</span></li>
+          <li><b>A gap is not a pass</b><span>On this screen, a blank or unclear status also puts the log on hold, because a missing record is a gap.</span></li>
+          <li><b>Why so strict</b><span>The builders' notes say one broken seal or missing temperature record can make the device unsafe to handle, or useless for the failure lab. We have not checked that claim.</span></li>
+          <li data-state="notrun"><b>Dates, names and places: not checked</b><span>Only the <code>status</code> column is read. Checks for late steps, such as a missed reporting deadline, are planned but not built.</span></li>
+          <li><b>The server is less strict than this screen</b><span>The server counts a blank, pending or failed status as passed. When the two disagree, this screen holds back the files.</span></li>
+        </ul>
+        <details class="fold">
+          <summary>Words used on this page</summary>
+          <dl class="gloss">
+            <dt>CSV</dt><dd>A plain text table. Each line is a row, and commas split the columns. Spreadsheet apps can save it.</dd>
+            <dt>Chain of custody</dt><dd>The record of who held the device, when, and how it was sealed.</dd>
+            <dt>Fingerprint (SHA-256)</dt><dd>A long code worked out from your data. If one letter of the data changes, the code changes too.</dd>
+            <dt>Root-cause analysis</dt><dd>The lab work that finds out why a device failed.</dd>
+          </dl>
+        </details>
+      </section>
 
+      <div>
+        <aside class="limits" aria-labelledby="lim-h">
+          <h2 id="lim-h">What this prototype does not do</h2>
+          <p>Things this prototype cannot do yet, so you are not misled:</p>
+          <ul>
+            <li>It is not cleared or approved by the FDA (the US medical device regulator).</li>
+            <li>It does not file the FDA's required device problem reports for you.</li>
+            <li>It does not replace safe handling of the device itself, which can carry blood or tissue.</li>
+            <li>It has not been tested with real makers or real devices. Results are not known yet.</li>
+          </ul>
+          <p>We only list what the prototype really does today. Internal name for this rule: Truth-in-Evidence Charter.</p>
+        </aside>
 
-    <aside class="limits" aria-labelledby="lim-h">
-      <strong id="lim-h">What this prototype does not do</strong>
-      <p class="small limits-lead">Things this prototype cannot do yet, so you are not misled:</p>
-      <ul>
-        <li>It is not cleared or approved by the FDA (the US medical device regulator).</li>
-        <li>It does not file the FDA's required device problem reports for you.</li>
-        <li>It does not replace safe handling of the device itself, which can carry blood or tissue.</li>
-        <li>It has not been tested with real makers or real devices. Results are not known yet.</li>
-      </ul>
-      <p class="small limits-foot">We only list what the prototype really does today. We call this rule our Truth-in-Evidence Charter.</p>
-    </aside>
-    <section class="card" aria-labelledby="plan-h">
-      <h2 id="plan-h">Possible future prices (not for sale)</h2>
-      <p class="small muted">Example prices, not live. Buying, accounts and team seats are not built yet.</p>
-      <div class="plans">
-        <div class="plan"><p><strong>Pro</strong> · $699 a month (example price, not live)</p><p class="small">Up to 10 people. Unlimited checks, PDF and ZIP records.</p></div>
-        <div class="plan"><p><strong>Enterprise</strong> · $2,499 a month (example price, not live)</p><p class="small">Up to 50 people. Planned: a full change log and a set support response time.</p></div>
+        <section class="panel" aria-labelledby="plan-h">
+          <h2 id="plan-h">Possible future prices (not for sale)</h2>
+          <p class="panel__sub">Example prices, not live. Buying, accounts and team seats are not built yet.</p>
+          <div class="plans">
+            <div class="plan"><p><strong>Pro</strong> · $699 a month <span class="pill pill--notrun">example price, not live</span></p><p>Up to 10 people. Unlimited checks, PDF and ZIP records.</p></div>
+            <div class="plan"><p><strong>Enterprise</strong> · $2,499 a month <span class="pill pill--notrun">example price, not live</span></p><p>Up to 50 people. Planned: a full change log and a set support response time.</p></div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   </main>
-
-  <script src="/ui/signal-desk.js"></script>
   <script>
     (function () {
       var tok = "";
@@ -246,8 +450,21 @@
         "EX-1001,Root-cause analysis started,2026-11-06,Maker lab,pass"
       ].join("\n");
       var EX_PASS = EX_HOLD.replace(/,fail/g, ",pass");
-
       var $ = function (id) { return document.getElementById(id); };
+
+      // Read a JSON reply. The API paths stay literal at each call, so the fleet server can rewrite them.
+      async function asJson(respPromise) {
+        var resp = await respPromise;
+        var txt = await resp.text();
+        var data = {};
+        try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = { raw: txt }; }
+        return { status: resp.status, ok: resp.ok, data: data };
+      }
+      function jsonPost(body, token) {
+        var headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = "Bearer " + token;
+        return { method: "POST", headers: headers, body: JSON.stringify(body) };
+      }
 
       // Each browser tab gets its own demo workspace, so a download holds this tab's check, not someone else's.
       function tabTenant() {
@@ -259,7 +476,6 @@
         }
         return t;
       }
-
       // Plain next action for a failed step, based on the step name.
       var NEXT_STEPS = [
         [/temperature|cold|temp/i, "Ask the courier or shipper for the temperature record for this trip."],
@@ -277,9 +493,8 @@
       }
       var box = $("csvText"), err = $("csvErr"), conn = $("conn"), result = $("result");
       var runBtn = $("runBtn"), pdfBtn = $("pdfBtn"), zipBtn = $("zipBtn"), dlErr = $("dlErr");
-
+      var chainEl = $("chain"), detail = $("detail"), chainSum = $("chainSum");
       function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-
       function parseLine(line) {
         var out = [], cur = "", q = false;
         for (var i = 0; i < line.length; i++) {
@@ -290,112 +505,255 @@
         out.push(cur);
         return out.map(function (v) { return v.trim(); });
       }
-
+      // Read the box. Every row becomes one link: pass, fail or gap. Line numbers match the box (line 1 is the column names).
       function readCsv(text) {
-        var lines = text.trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
-        if (!lines.length) return { error: "The box is empty. Paste a log, or press one of the example buttons." };
-        var head = parseLine(lines[0]).map(function (h) { return h.toLowerCase(); });
+        var raw = text.replace(/\s+$/, "").split(/\r?\n/);
+        var first = -1;
+        for (var k = 0; k < raw.length; k++) { if (raw[k].trim() !== "") { first = k; break; } }
+        if (first < 0) return { error: "The box is empty. Paste a log, or press one of the example buttons.", links: [] };
+        var head = parseLine(raw[first]).map(function (h) { return h.toLowerCase(); });
         var si = head.indexOf("status");
-        if (si < 0) return { error: "The first line needs a column called status. Right now it reads: " + lines[0].slice(0, 80) };
-        if (lines.length < 2) return { error: "Only the column names were found. Add at least one row below them." };
+        if (si < 0) return { error: "The first line needs a column called status. Right now it reads: " + raw[first].slice(0, 80), links: [] };
         var idi = head.indexOf("device_id"), sti = head.indexOf("step"), whi = head.indexOf("handled_by");
-        var fails = [], unclear = [];
-        for (var r = 1; r < lines.length; r++) {
-          var cells = parseLine(lines[r]);
+        var fails = [], unclear = [], links = [];
+        for (var r = first + 1; r < raw.length; r++) {
+          if (raw[r].trim() === "") continue;
+          var cells = parseLine(raw[r]);
           var st = (cells[si] || "").trim().toLowerCase();
-          if (PASS_WORDS.indexOf(st) >= 0) continue;
           var label = [idi >= 0 ? cells[idi] : "", sti >= 0 ? cells[sti] : ""].filter(Boolean).join(" · ") || cells.join(", ");
-          var item = { line: r + 1, label: label, status: st, step: sti >= 0 ? cells[sti] : "", who: whi >= 0 ? (cells[whi] || "") : "" };
-          if (FAIL_WORDS.indexOf(st.split(/[^a-z]/)[0]) >= 0) fails.push(item); else unclear.push(item);
+          var item = { line: r + 1, label: label, status: st, step: sti >= 0 ? cells[sti] : "", who: whi >= 0 ? (cells[whi] || "") : "", kind: "pass" };
+          if (PASS_WORDS.indexOf(st) < 0) {
+            if (FAIL_WORDS.indexOf(st.split(/[^a-z]/)[0]) >= 0) { item.kind = "fail"; fails.push(item); }
+            else { item.kind = "gap"; unclear.push(item); }
+          }
+          links.push(item);
         }
-        return { rows: lines.length - 1, fails: fails, unclear: unclear };
+        if (!links.length) return { error: "Only the column names were found. Add at least one row below them.", links: [] };
+        return { rows: links.length, fails: fails, unclear: unclear, links: links };
       }
-
       function setError(msg) {
         err.textContent = msg || "";
         box.setAttribute("aria-invalid", msg ? "true" : "false");
       }
 
+      // ---- you are here ----
+      function setStep(name) {
+        var order = ["load", "check", "read"], at = order.indexOf(name);
+        Array.prototype.forEach.call($("steps").children, function (li, i) {
+          if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+          if (i < at) li.dataset.state = "done"; else delete li.dataset.state;
+        });
+      }
+
+      // ---- counts row ----
+      function setCount(id, val, gap) {
+        var cell = $(id), fig = $(id + "Fig");
+        fig.textContent = val;
+        if (gap) cell.dataset.state = "notrun"; else delete cell.dataset.state;
+      }
+      function setAnswer(fig, sub, state) {
+        var c = $("cAnswer");
+        $("cAnswerFig").textContent = fig; $("cAnswerSub").textContent = sub;
+        if (state) c.dataset.state = state; else delete c.dataset.state;
+      }
+
+      // ---- the custody chain ----
+      var links = [], sel = -1;
+      function linkSvg(kind, first) {
+        var join = first ? "" : '<line class="join" x1="-4" y1="13" x2="9" y2="13"></line>';
+        if (kind === "fail") {
+          return '<svg viewBox="0 0 56 26" aria-hidden="true">' + join + '<path class="ring" d="M30 21 H15 A8 8 0 0 1 15 5 H41 A8 8 0 0 1 48.5 10"></path><line class="tick" x1="46" y1="17" x2="51" y2="19"></line><line class="tick" x1="42" y1="21.5" x2="44.5" y2="25"></line></svg>';
+        }
+        if (kind === "gap") {
+          return '<svg viewBox="0 0 56 26" aria-hidden="true">' + join + '<rect class="gapfill" x="7" y="5" width="42" height="16" rx="8"></rect><rect class="ring" x="7" y="5" width="42" height="16" rx="8"></rect></svg>';
+        }
+        return '<svg viewBox="0 0 56 26" aria-hidden="true">' + join + '<rect class="ring" x="7" y="5" width="42" height="16" rx="8"></rect></svg>';
+      }
+      function kindWord(f) {
+        if (f.kind === "fail") return 'failed (marked "' + f.status + '")';
+        if (f.kind === "gap") return f.status ? 'a gap (marked "' + f.status + '", not understood)' : "a gap (status blank)";
+        return 'passed (marked "' + f.status + '")';
+      }
+      function drawChain(local) {
+        links = local.links || [];
+        if (!links.length) {
+          chainEl.innerHTML = '<li class="chain-empty">' + esc(local.error ? "No chain to draw. " + local.error : "No chain to draw yet.") + "</li>";
+          chainSum.textContent = "";
+          sel = -1; showDetail();
+          setCount("cRows", "None", true); setCount("cBroken", "Not run", true); setCount("cGaps", "Not run", true);
+          return;
+        }
+        var html = "";
+        links.forEach(function (f, i) {
+          var what = f.kind === "fail" ? "failed" : f.kind === "gap" ? "gap" : "passed";
+          html += '<li><button type="button" class="link" data-i="' + i + '" data-kind="' + f.kind + '" aria-pressed="false" tabindex="-1" aria-label="Line ' + f.line + ", " + esc(f.label) + ", " + what + '">' + linkSvg(f.kind, i === 0) + '<span class="ln">' + f.line + "</span></button></li>";
+        });
+        chainEl.innerHTML = html;
+        var nF = local.fails.length, nG = local.unclear.length;
+        chainSum.textContent = nF + nG === 0
+          ? "All " + links.length + " links are closed. This screen sees no failed step and no gap."
+          : links.length + " links. " + (nF ? nF + (nF === 1 ? " is broken" : " are broken") + (nG ? ", " : ".") : "") + (nG ? nG + (nG === 1 ? " is a gap." : " are gaps.") : "") + " One is enough to hold the log.";
+        setCount("cRows", links.length, false);
+        setCount("cBroken", nF, false);
+        setCount("cGaps", nG, false);
+        // Keep the chosen link if it still exists; else choose the first broken link or gap, else the first link.
+        if (sel < 0 || sel >= links.length) {
+          sel = 0;
+          for (var j = 0; j < links.length; j++) { if (links[j].kind !== "pass") { sel = j; break; } }
+        }
+        choose(sel, false);
+      }
+      function choose(i, focus) {
+        if (!links.length) return;
+        sel = Math.max(0, Math.min(links.length - 1, i));
+        Array.prototype.forEach.call(chainEl.querySelectorAll(".link"), function (b, k) {
+          b.setAttribute("aria-pressed", k === sel ? "true" : "false");
+          b.tabIndex = k === sel ? 0 : -1;
+          if (k === sel && focus) b.focus();
+        });
+        showDetail();
+      }
+      function showDetail() {
+        if (sel < 0 || !links[sel]) { detail.innerHTML = '<p>Pick a link to see its step.</p>'; return; }
+        var f = links[sel];
+        var pill = f.kind === "fail" ? '<span class="pill pill--held">Broken link</span>' : f.kind === "gap" ? '<span class="pill pill--notrun">Gap, not checked</span>' : '<span class="pill">Closed link</span>';
+        var next = f.kind === "fail" ? nextStep(f)
+          : f.kind === "gap" ? "Find out what happened at this step from the person who did it. Then write pass or fail in the status column." + (f.who ? " Handled by: " + f.who + "." : "")
+          : "Nothing to follow up on this step's status. Dates, names and places are not checked.";
+        detail.innerHTML = '<div class="detail__head"><b>Line ' + f.line + "</b>" + pill + "</div>"
+          + "<dl><dt>Step</dt><dd>" + esc(f.label) + "</dd><dt>Handled by</dt><dd>" + (f.who ? esc(f.who) : "not given in the log") + "</dd><dt>Status</dt><dd>" + esc(kindWord(f)) + "</dd></dl>"
+          + "<p><strong>Next:</strong> " + esc(next) + "</p>"
+          + '<button type="button" class="btn btn--ghost" id="showLine">Show line ' + f.line + " in the log</button>";
+        $("showLine").addEventListener("click", function () { selectLine(f.line); });
+      }
+      // Select one line of the box, so it can be read or fixed in place.
+      function selectLine(n) {
+        var lines = box.value.split("\n"), start = 0;
+        for (var i = 0; i < n - 1 && i < lines.length; i++) start += lines[i].length + 1;
+        var end = start + (lines[n - 1] || "").length;
+        box.focus();
+        box.setSelectionRange(start, end);
+        var lh = parseFloat(getComputedStyle(box).lineHeight) || 21;
+        box.scrollTop = Math.max(0, (n - 3) * lh);
+      }
+      chainEl.addEventListener("click", function (e) {
+        var b = e.target.closest(".link");
+        if (b) choose(Number(b.dataset.i), true);
+      });
+      chainEl.addEventListener("keydown", function (e) {
+        var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (keys[e.key]) { e.preventDefault(); choose(sel + keys[e.key], true); }
+        else if (e.key === "Home") { e.preventDefault(); choose(0, true); }
+        else if (e.key === "End") { e.preventDefault(); choose(links.length - 1, true); }
+      });
+
+      // ---- the result: the server's saved answer and the screen's stricter reading ----
       function showResult(data, local) {
         var a = data.analysis || {};
         var nRows = Number(a.row_count || local.rows || 0);
         var nFail = Math.max(Number(a.failed_rows || 0), local.fails.length), nUnclear = local.unclear.length;
         var passed = !!data.passed && nFail === 0 && nUnclear === 0;
+        var srvPassed = !!data.passed, srvFailed = a.failed_rows == null ? -1 : Number(a.failed_rows);
+        var flagged = local.fails.length + local.unclear.length;
+        var mismatch = srvFailed !== flagged || srvPassed !== (flagged === 0);
+        var srvWords = srvPassed ? 'passed' : 'on hold' + (srvFailed > 0 ? ', with ' + esc(srvFailed) + ' failed step' + (srvFailed === 1 ? '' : 's') : '');
         var html = '<div class="verdict' + (passed ? '' : ' hold') + '">';
-        html += '<h3 class="verdict-title" id="verdictTitle" tabindex="-1">' + (passed ? 'No failed steps found' : '&#9888;&#xFE0E; On hold: the log needs a look') + '</h3>';
+        html += '<p><span class="pill' + (passed ? '' : ' pill--held') + '">' + (passed ? 'No failed steps found' : 'On hold') + '</span></p>';
+        html += '<h3 class="verdict-title" id="verdictTitle" tabindex="-1">' + (passed ? 'Every link is closed' : 'On hold: the chain is broken') + '</h3>';
+        html += '<ul class="rows"><li><b>The server saved this check as ' + srvWords + '.</b><span>That is the saved record, with its check ID and fingerprint.</span></li>'
+          + '<li><b>This screen says: ' + (passed ? 'no failed step found' : 'on hold') + '.</b><span>' + (mismatch ? 'This screen is stricter than the server, so the two disagree.' : 'This screen agrees with the server.') + '</span></li></ul>';
+        if (mismatch) {
+          var odd = oddLines(local);
+          html += '<p><strong>Why they disagree:</strong> this screen holds the log because ' + esc(oddReasons(local)) + '.' + (odd.length ? ' The server counts ' + (odd.length === 1 ? 'that line' : 'those lines') + ' as passed.' : '') + '</p>';
+          html += '<p><strong>The record files are locked.</strong> The server makes the PDF and ZIP from its own answer, so they would not match this screen. ' + esc(heldMessage(local).replace(/^Files are not ready\. /, "")) + '</p>';
+        }
         var why = [];
         if (nFail) why.push(esc(nFail) + ' of ' + esc(nRows) + ' steps failed.');
         if (nUnclear) why.push(esc(nUnclear) + ' of ' + esc(nRows) + ' steps have a blank or unclear status, so they were not checked.');
         html += '<p>' + (passed
           ? 'All ' + esc(nRows) + ' steps were marked as passed. This is not a clearance.'
           : why.join(' ') + ' Any failed or unclear step puts the log on hold.') + '</p>';
-        html += '<p class="v-gap-s"><strong>Dates were not checked.</strong> Names and places were not checked either.</p>';
-        html += '<div class="stats"><div class="stat"><b>' + esc(nRows) + '</b><span>steps read</span></div><div class="stat"><b>' + esc(nFail) + '</b><span>steps failed</span></div><div class="stat"><b>' + esc(nUnclear) + '</b><span>steps not clear</span></div></div>';
+        html += '<p><strong>Dates were not checked.</strong> Names and places were not checked either.</p>';
+        html += '<div class="vstats"><div><b>' + esc(nRows) + '</b><span>steps read</span></div><div><b>' + esc(nFail) + '</b><span>steps failed (this screen)</span></div><div><b>' + esc(nUnclear) + '</b><span>steps not clear</span></div></div>';
         if (local && local.fails.length) {
-          html += '<p class="v-gap-m"><strong>Failed steps and who to ask:</strong></p><ul class="fails">';
+          html += '<p><strong>Failed steps and who to ask:</strong></p><ul class="fails">';
           local.fails.slice(0, 20).forEach(function (f) { html += '<li>Line ' + f.line + ': ' + esc(f.label) + ' (marked "' + esc(f.status) + '")<span class="next">Next: ' + esc(nextStep(f)) + '</span></li>'; });
           if (local.fails.length > 20) html += '<li>…and ' + (local.fails.length - 20) + ' more.</li>';
           html += '</ul>';
         }
         if (nUnclear) {
-          html += '<p class="v-gap-m"><strong>Steps not checked (status blank or not understood):</strong></p><ul class="fails">';
+          html += '<p><strong>Steps not checked (status blank or not understood):</strong></p><ul class="fails">';
           local.unclear.slice(0, 20).forEach(function (f) { html += '<li>Line ' + f.line + ': ' + esc(f.label) + ' (' + (f.status ? 'marked "' + esc(f.status) + '", not understood' : 'status missing, not checked') + ')<span class="next">Next: find out what happened at this step from the person who did it, then write pass or fail in the status column. ' + esc(f.who ? "Handled by: " + f.who + "." : "") + '</span></li>'; });
           if (local.unclear.length > 20) html += '<li>…and ' + (local.unclear.length - 20) + ' more.</li>';
           html += '</ul>';
         }
-        html += '<p class="v-gap-l"><strong>What to do next:</strong> ' + (passed
+        html += '<p><strong>What to do next:</strong> ' + (passed
           ? 'Check the dates, names and places by hand, then download the PDF report as a working note (it is not an official record).'
           : 'Follow up each step listed above. Fix the record or note the reason, then check the log again.') + '</p>';
         html += '</div>';
-        html += '<details><summary>Check ID and fingerprint</summary><p class="small">Check ID: <span class="mono">' + esc(data.run_id) + '</span></p><p class="small">Fingerprint (SHA-256): <span class="mono">' + esc(data.receipt_sha256) + '</span></p><p class="small muted">If the data is changed later, its fingerprint will no longer match this one. It is a prototype feature. It is not a signature, and not an official signed record under FDA electronic-records rules (21 CFR Part 11).</p></details>';
+        html += '<details class="fold"><summary>Check ID and fingerprint</summary><p>Check ID: <span class="mono">' + esc(data.run_id) + '</span></p><p>Fingerprint (SHA-256): <span class="mono">' + esc(data.receipt_sha256) + '</span></p><p>If the data is changed later, its fingerprint will no longer match this one. It is a prototype feature. It is not a signature, and not an official signed record under FDA electronic-records rules (21 CFR Part 11).</p></details>';
         result.innerHTML = html;
-        var vt = $("verdictTitle"); if (vt) vt.focus({ preventScroll: window.innerWidth > 860 });
+        setAnswer(passed ? "Clear" : "On hold", (passed ? "no failed step found" : nFail + " failed, " + nUnclear + " not clear") + (mismatch ? "; the server saved it as " + (srvPassed ? "passed" : "on hold") : ""), "");
+        setStep("read");
+        var vt = $("verdictTitle"); if (vt) vt.focus({ preventScroll: window.innerWidth > 900 });
+        return mismatch;
       }
-
       // The report file only knows pass, fail, error, rejected and denied. Name the lines that hold the files back.
       var REPORT_FAIL = ["fail", "error", "rejected", "denied"];
-      function heldMessage(local) {
-        var odd = local.fails.filter(function (f) { return REPORT_FAIL.indexOf(f.status) < 0; }).concat(local.unclear)
+      function oddLines(local) {
+        return local.fails.filter(function (f) { return REPORT_FAIL.indexOf(f.status) < 0; }).concat(local.unclear)
           .sort(function (x, y) { return x.line - y.line; });
+      }
+      function andList(items) { return items.length === 1 ? items[0] : items.slice(0, -1).join(", ") + " and " + items[items.length - 1]; }
+      // In plain words: which lines the server reads as passed but this screen does not.
+      function oddReasons(local) {
+        var odd = oddLines(local);
+        if (!odd.length) return "its count of failed steps differs from the server's";
+        var named = odd.slice(0, 5).map(function (f) { return "line " + f.line + (f.status ? " reads \u2018" + f.status + "\u2019" : " has no status"); });
+        if (odd.length > 5) named.push((odd.length - 5) + " more lines are unclear");
+        return andList(named);
+      }
+      function heldMessage(local) {
+        var odd = oddLines(local);
         var named = odd.slice(0, 5).map(function (f) { return "line " + f.line + " (" + (f.status ? "\u2018" + f.status + "\u2019" : "blank") + ")"; });
         if (odd.length > 5) named.push((odd.length - 5) + " more");
         var list = !named.length ? "the steps listed above" : named.length === 1 ? named[0] : named.slice(0, -1).join(", ") + " and " + named[named.length - 1];
         return "Files are not ready. Change " + list + " to pass or fail, then check again.";
       }
-
       function lockFiles() { hasRun = false; pdfBtn.disabled = true; zipBtn.disabled = true; dlErr.textContent = ""; }
-
-      // When the log changes after a check, the old result no longer fits it. Clear it and lock the files.
+      // When the log changes after a check, the old answer no longer fits it. Mark it changed and lock the files.
       var shown = false;
       function logChanged() {
+        var local = readCsv(box.value);
+        drawChain(local);
         if (!shown) return;
         shown = false;
         lockFiles();
-        result.innerHTML = '<div class="result-empty"><p class="lead-line"><strong>The log has changed.</strong></p><p>Press <strong>Check this log</strong> to see a new result.</p></div>';
+        setStep("load");
+        setAnswer("Changed", "the log changed since this check", "stale");
+        result.innerHTML = '<div class="state"><p><span class="pill pill--stale">Log changed since this check</span></p><p>Press <strong>Check this log</strong> to get a new answer.</p></div>';
       }
-
       function showProblem(title, body, note, retry) {
         lockFiles();
-        result.innerHTML = '<div class="verdict hold"><h3 class="verdict-title">&#9888;&#xFE0E; ' + esc(title) + '</h3><p>' + esc(body) + '</p>' + (note ? '<p class="code-note">' + esc(note) + '</p>' : '') + (retry ? '<div class="row"><button type="button" class="btn" id="retryCheck">Try again</button></div>' : '') + '</div>';
+        setAnswer("Not run", "the check did not finish", "notrun");
+        result.innerHTML = '<div class="verdict hold"><h3 class="verdict-title">' + esc(title) + '</h3><p>' + esc(body) + '</p>' + (note ? '<p class="code-note">' + esc(note) + '</p>' : '') + (retry ? '<div class="acts"><button type="button" class="btn btn--ghost" id="retryCheck">Try again</button></div>' : '') + '</div>';
         if (retry) $("retryCheck").addEventListener("click", async function () { tok = ""; if (await connect()) runCheck(); });
       }
-
       async function connect() {
         conn.textContent = "Connecting to the demo server…"; conn.dataset.state = "";
         try {
-          const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: tabTenant(), actor: "Demo user", role: "qa_reviewer" } });
+          var r = await asJson(fetch("/api/auth/token", jsonPost({ tenant_id: tabTenant(), actor: "Demo user", role: "qa_reviewer" })));
           tok = (r.data && r.data.token) || "";
           if (!tok) throw new Error("no token");
           conn.textContent = "Ready. No sign-in needed."; conn.dataset.state = "ready";
           return true;
         } catch (e) {
           conn.dataset.state = "down";
-          conn.innerHTML = 'Could not reach the demo server. Check your connection, then <button type="button" class="btn" id="retryConn">Try again</button>';
+          conn.innerHTML = 'Could not reach the demo server. Check your connection, then <button type="button" class="btn btn--ghost" id="retryConn">Try again</button>';
           $("retryConn").addEventListener("click", connect);
           return false;
         }
       }
-
       async function runCheck(ev) {
         if (ev) ev.preventDefault();
         var text = box.value;
@@ -404,15 +762,14 @@
         setError("");
         if (!tok && !(await connect())) { showProblem("Not checked", "The demo server could not be reached. Use Try again below the form."); return; }
         runBtn.disabled = true; runBtn.textContent = "Checking…"; lockFiles(); shown = true;
-        result.innerHTML = '<div class="result-empty"><p>Checking ' + local.rows + ' steps…</p></div>';
+        setStep("check");
+        result.innerHTML = '<div class="state"><p>Checking ' + local.rows + ' steps…</p></div>';
         try {
-          let r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok });
-          if (r.status === 401) { tok = ""; if (await connect()) r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: text }, token: tok }); }
+          var r = await asJson(fetch("/api/audit/upload", jsonPost({ csv_text: text }, tok)));
+          if (r.status === 401) { tok = ""; if (await connect()) r = await asJson(fetch("/api/audit/upload", jsonPost({ csv_text: text }, tok))); }
           if (r.ok && r.data && r.data.ok) {
-            showResult(r.data, local);
-            // The server report counts fewer words as failed than this page does. If its count differs from the steps this page flags, hold back the files so they match the screen.
-            var srvFailed = r.data.analysis ? Number(r.data.analysis.failed_rows) : -1;
-            var mismatch = srvFailed !== local.fails.length + local.unclear.length || !!r.data.passed !== (local.fails.length + local.unclear.length === 0);
+            // The server counts fewer words as failed than this page does. If its count differs from the steps this page flags, hold back the files so they match the screen.
+            var mismatch = showResult(r.data, local);
             hasRun = !mismatch; pdfBtn.disabled = mismatch; zipBtn.disabled = mismatch;
             dlErr.textContent = mismatch ? heldMessage(local) : "";
           } else {
@@ -422,12 +779,14 @@
               : code === "provide_csv_text" ? "The log was empty. Paste a log or use an example."
               : code === "unauthorized" ? "The demo session ran out. Your log is still in the box. Press Try again to reconnect and check it."
               : "Something went wrong on our side. Try again, or use the example.";
+            shown = false; setStep("load");
             showProblem("Not checked", msg, known ? "" : "Error code for support: " + code, code === "unauthorized");
           }
         } catch (e) {
+          shown = false; setStep("load");
           showProblem("Not checked", "The demo server did not answer. Check your connection and press Check this log again.");
         } finally {
-          runBtn.disabled = false; runBtn.textContent = "Step 2 · Check this log";
+          runBtn.disabled = false; runBtn.textContent = "Check this log";
         }
       }
 
@@ -439,7 +798,7 @@
       async function download(kind) {
         if (!hasRun) return;
         dlErr.textContent = "";
-                var name = kind === "pdf" ? "neuroexplant-chain_check.pdf" : "neuroexplant-chain_check.zip";
+        var name = kind === "pdf" ? "neurosterile-explant-check.pdf" : "neurosterile-explant-check.zip";
         try {
           var resp = await fetchFile(kind);
           if (resp.status === 401 && (await connect())) resp = await fetchFile(kind);
@@ -458,23 +817,25 @@
         }
       }
 
+      function load(text) { box.value = text; sel = -1; logChanged(); setError(""); }
       box.value = EX_HOLD;
       box.addEventListener("input", logChanged);
-      $("exHold").addEventListener("click", function () { box.value = EX_HOLD; logChanged(); setError(""); box.focus(); });
-      $("exPass").addEventListener("click", function () { box.value = EX_PASS; logChanged(); setError(""); box.focus(); });
-      $("clearBox").addEventListener("click", function () { box.value = ""; logChanged(); $("csvFile").value = ""; $("fileMsg").textContent = ""; setError(""); box.focus(); });
+      $("exHold").addEventListener("click", function () { load(EX_HOLD); box.focus(); });
+      $("exPass").addEventListener("click", function () { load(EX_PASS); box.focus(); });
+      $("clearBox").addEventListener("click", function () { load(""); $("csvFile").value = ""; $("fileMsg").textContent = ""; box.focus(); });
       $("csvFile").addEventListener("change", async function () {
         var f = this.files && this.files[0];
         if (!f) return;
         $("fileMsg").textContent = "";
         if (!/\.csv$/i.test(f.name) && f.type !== "text/csv") { setError("That file does not look like a CSV. Save it from your spreadsheet as CSV and pick it again."); return; }
         if (f.size > 2 * 1024 * 1024) { setError("That file is larger than 2 MB. Split it into smaller logs and check each one."); return; }
-        box.value = await f.text(); logChanged(); setError("");
+        load(await f.text());
         $("fileMsg").textContent = "Loaded " + f.name + " into the box. Press Check this log.";
       });
       $("checkForm").addEventListener("submit", runCheck);
       pdfBtn.addEventListener("click", function () { download("pdf"); });
       zipBtn.addEventListener("click", function () { download("zip"); });
+      drawChain(readCsv(box.value));
       connect();
     })();
   </script>

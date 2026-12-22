@@ -1,6 +1,6 @@
 """PulseDot Neuro's signature drawing: a wearable cap would send power through the skull to a planned node, which we aim to make pea-sized, sitting in the
 skull just above the dura (the brain's tough outer cover), drawn as layers lifted apart. Built with the house drawkit (scripts/house_drawkit, MIT).
-One rust part: the node. The clinic software is not built, so it is a dashed ghost."""
+One rust part: the node, which has no battery and works only while the cap powers it. The clinic software is not built, so it is a dashed ghost."""
 import sys
 from pathlib import Path
 
@@ -79,7 +79,8 @@ def stack():
 TITLE = ("A wearable cap would send power through the skull to a planned node we aim to make pea-sized, "
          "sitting just above the brain's outer cover, "
          "drawn as layers lifted apart, with the clinic software dashed because it is not built")
-CAPTION = "A to E show how our planned parts would stack, not to scale. C is in colour: it is the node. F is not built."
+CAPTION = ("A to E show how our planned parts would stack, not to scale. C is in colour: the node, with no battery, "
+           "fed only through the bone. F is not built.")
 
 if __name__ == "__main__":
     # The value already says "not built yet"; the kit's "(not run)" would repeat it.

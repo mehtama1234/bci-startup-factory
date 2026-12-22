@@ -7,10 +7,16 @@ Every figure carries one evidence label:
 
 - **Public record**: from a public source, such as a published study or the public list of tests in people.
 - **Our calculation**: our own score or rough estimate, never measured.
-- **Teaching picture**: drawings, and example money numbers for planning, not real sales.
+- **Teaching picture**: drawings that explain how the idea would work.
+- Example money numbers for planning, not real sales, carry **Our calculation**.
 
 Sources used: the `retinapulse-clinical` entries in `docs/atlas_data/*.json`, `docs/memos/retinapulse-clinical.html` and
 `docs/decks/retinapulse-clinical.html`. Anything else is marked "not known yet".
+
+Identity (mark, voice and page order) is in `IDENTITY.md` in this folder. The landing page is
+`docs/startups/retinapulse-clinical.html`. It has a working model of the square button: a short press switches
+setting, and a hold steps the brightness by the four-state rule in section 4. It shows five steps for the picture only;
+the real number of steps is not known yet.
 
 ## 1. What it is, in one line
 
@@ -19,8 +25,9 @@ A tiny chip placed under the retina, powered by invisible light from camera glas
 ## 2. Who it is for, and the problem
 
 **The problem.** Age-related macular degeneration (AMD) is an eye disease of older age. Retinitis pigmentosa is an inherited eye disease.
-Both kill the eye's light-sensing cells. People lose central vision, the sharp middle part used for reading and faces.
-No drug can grow those cells back.
+Both kill the eye's light-sensing cells. No drug can grow those cells back.
+Advanced AMD takes central vision, the sharp middle part used for reading and faces, and leaves the edges.
+Retinitis pigmentosa usually narrows sight from the edges first, like a tunnel. It can later take the middle too.
 
 **The hard part.** The retina is paper-thin and easily harmed by heat. Light from the glasses must stay under eye safety limits.
 Each electrical pulse must also be balanced, so no charge builds up in the tissue.
@@ -96,7 +103,7 @@ If the chip is not found at step 2, see "Chip not found" in the table below.
 3. **Read.** Look at the page. Press the square button to switch setting. A voice says "Large print setting" or "Reading setting".
 4. **Brighter or dimmer.** Hold the square button down. A press shorter than 1 second switches setting. A hold of 1 second or more changes brightness.
    In plain words for the patient: "Hold square. It gets brighter each second. Let go when it looks right. If it is already as bright as it goes, holding makes it dimmer."
-   The brightness rule, in four states (the page uses the same rule):
+   The brightness rule, in four states (the page uses the same rule, and its "Hold the square button" model follows it):
    1. Start of hold: one step brighter each second, saying "Brighter" with a buzz. If already at the top, one step dimmer, saying "Dimmer".
    2. Reaching the top: it says "This is the brightest your therapist set". If still held, it steps dimmer.
    3. Reaching the bottom: it says "This is the dimmest your therapist set". If still held, it steps brighter.
@@ -245,6 +252,7 @@ A chip in the eye is in the highest-risk group of devices. The US regulator (FDA
 2. **Bench and animal tests.** Prove the chip is sealed, safe to leave in the body, and stays cool.
 3. **A small test in people.** This needs permission from the US regulator (FDA) first.
 4. **Humanitarian Device Exemption.** A US route for devices that help small groups of patients. It needs proof of safety and likely benefit. It is only for conditions that affect few people in the US each year. Advanced AMD is common, so whether our patient group would qualify is not known yet.
+   A common disease can sometimes still qualify if the device is meant for a narrower group within it.
 5. **Premarket approval, the full route.** This is the full US route for high-risk devices. It is an alternative to step 4, not an extra step after it. It needs stronger proof that the device works.
 6. **Europe.** A CE Mark is the sale mark in Europe. Our notes name it as a possible route.
 
@@ -258,19 +266,20 @@ Whether either would cover our kit is not known yet.
 **Nearest real example.** Science Corp's PRIMA chip is the closest real device. Science Corp's own website reports that it has a CE Mark in Europe.
 The website also lists two US regulator (FDA) designations, Breakthrough and Humanitarian Use Device, not approval. We checked it on 18 December 2026. **Public record**
 The dates of these designations are not in our records.
-Breakthrough means the FDA may review it faster. Humanitarian Use Device means it is meant for a rare condition.
+Breakthrough means the FDA may review it faster. Humanitarian Use Device means it is meant for a condition that affects few people in the US.
+Which condition or patient group that label covers is not checked here.
 
 ## 7. Known vs not known yet
 
 | Item | Status | Label |
 |---|---|---|
-| In a 2025 published study of a similar chip (38 people), most of the people checked at 12 months read more letters; some had serious side effects | Known | Public record |
-| The larger test of Science Corp's PRIMA chip had 38 people at European eye centres | Known | Public record |
+| In a 2025 published study of a similar chip in 38 people with late dry AMD (geographic atrophy), 32 were checked at 12 months. 26 of those 32 read clearly more letters, about 2 more lines on the eye chart. 19 of the 38 had serious side effects, most within 2 months of surgery. No result here is for retinitis pigmentosa | Known | Public record |
+| The larger test of Science Corp's PRIMA chip (PRIMAvera) had 38 people with late dry AMD at European eye centres | Known | Public record |
 | An earlier US test of the PRIMA chip had 5 people with dry AMD (the common, slow-moving form), and is completed | Known | Public record |
-| Patent crowding for chip seals, the most crowded of three patent areas we scored: 76 out of 100 (100 is most crowded) | Our estimate | Our calculation |
+| Our rough keyword count suggests many patents already cover chip seals, the most crowded of three patent areas we scored (our score 76 out of 100). Not a legal search | Our estimate | Our calculation |
 | Open room for new patents in chip circuits, the most open of the three areas: 72 out of 100 | Our estimate | Our calculation |
 | Our score for how risky tests in people would be: 68 out of 100 (100 is riskiest) | Our estimate | Our calculation |
-| Wait for thin flexible chip parts from a maker: about 18 weeks; supply risk 86 out of 100 | Our estimate | Our calculation |
+| About 18 weeks from ordering thin flexible chip parts to delivery, a rough guess; no maker asked; supply risk 86 out of 100 | Our estimate | Our calculation |
 | Light power limit for our glasses | Not known yet | |
 | How warm the retina gets | Not known yet | |
 | Chip size and number of pixels | Not known yet | |
@@ -279,12 +288,12 @@ Breakthrough means the FDA may review it faster. Humanitarian Use Device means i
 | Surgery time and training visits for our chip | Not known yet | |
 | Which hospital payment would apply | Not known yet | |
 
-**Money examples (Teaching picture, not sales):**
-- $95,000 per chip and camera-glasses kit. **Teaching picture**
-- $2,500 a year for the clinic tuning software. **Teaching picture**
-- $34 million needed before the first sale. **Teaching picture**
-- 54 months before any money comes in. **Teaching picture**
-- $85 million a year in sales by year five, as an upper example. **Teaching picture**
+**Money examples (Our calculation, examples, not sales):**
+- $95,000 per chip and camera-glasses kit; example price, not live. **Our calculation**
+- $2,500 a year for the clinic tuning software; example price, not live. **Our calculation**
+- $34 million needed before the first sale. **Our calculation**
+- 54 months before any money comes in. **Our calculation**
+- $85 million a year in sales by year five, as an upper example. **Our calculation**
 
 **Places we might approach (none has agreed to anything):** university eye centres such as Bascom Palmer and Wills Eye,
 patient registries such as the Foundation Fighting Blindness, and specialty insurers. Stanford Health Care is named in our notes as a possible test site.

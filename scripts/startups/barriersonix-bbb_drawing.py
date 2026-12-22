@@ -70,7 +70,7 @@ def scene():
 
     S.callout((13.2, 2.3, z0 + 1.2), 50, 25, "A", "Clinic console", "sets the sound, shows the echo", side="right")
     S.callout((0, D * .5, za + .15), -70, 0, "B", "Sound ring on the scalp", "sends short pulses", side="left", phone=False)
-    S.callout((CX + .2, CY - .5, za + 1.8), 60, -40, "C", "Echo listener", "would hear the bubbles and turn sound down (not built)", state="focus", side="right")
+    S.callout((CX + .2, CY - .5, za + 1.8), 60, -40, "C", "Echo listener", "would hear the bubbles ring and turn the sound down (not built)", state="focus", side="right")
     S.callout((0, D * .5, zk + .4), -70, 0, "D", "Skull", "sound must pass through bone", side="left", phone=False)
     S.callout((TX, TY, top + .22), -150, 40, "E", "Tumor spot", "barrier might stay open about 12 hours (our calculation, never measured)", side="left")
     S.callout((14.2, 1.6, z0 + 3.8), 40, -70, "F", "Bubble kit", "tiny gas bubbles sent into a vein", side="right")
@@ -79,9 +79,9 @@ def scene():
 
 
 TITLE = ("The planned BarrierSonix cap sending pulsed sound through the scalp and skull to a brain tumor, "
-         "with an echo listener at its centre, the head drawn as separate layers, and a console and bubble kit beside it")
-CAPTION = ("A to F are the planned parts and the layers of the head. C is in colour: the part we would design first. "
-           "G is a gap.")
+         "with the bubbles' echo coming back to a listener at its centre, the head drawn as separate layers, and a console and bubble kit beside it")
+CAPTION = ("Sound goes down to the tumor; the bubbles' echo comes back up the middle. C is in colour: "
+           "the listener, the part we would design first. G is a gap.")
 
 if __name__ == "__main__":
     print(defs())

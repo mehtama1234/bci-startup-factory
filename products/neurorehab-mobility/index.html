@@ -1,272 +1,493 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroRehab &amp; Mobility OS · Prototype design checker for rehab and mobility devices</title>
-  <meta name="description" content="Prototype tool. Check a brain-controlled rehab or wheelchair design against simple timing and safety rules. Computer model only, not tested on patients." />
+  <title>NeuroRehab &amp; Mobility OS (prototype): the timing bench for a rehab device design</title>
+  <meta name="description" content="Prototype tool. Race a brain-controlled rehab or wheelchair design's planned delays against three deadlines, then check fifteen limits. Computer model only, not tested on patients." />
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --focus: #2b2622;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    [data-theme="research-dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --focus: #f3ece1;
-      color-scheme: dark;
+
+    /* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+            Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+            or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:272px;height:40px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-tools{display:flex;gap:var(--s1);margin-left:auto}
+    .bar-btn{min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .bar-btn:hover{border-color:var(--on-bar-mute)}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--s3);align-items:start}
+    @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:0}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--fixed{border-style:dashed;color:var(--mute)}
+
+    /* ---- form ---- */
+    fieldset{border:0;border-top:1px solid var(--line);margin:0 0 var(--s15);padding:var(--s15) 0 0;min-width:0}
+    legend{font:400 var(--t-h3)/1.25 var(--font-display);padding:0 var(--s1) 0 0}
+    .field{margin-bottom:var(--s2)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    input[type=text],input[type=number]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    .pair{display:grid;grid-template-columns:minmax(0,1fr) 9rem;gap:var(--s15);align-items:center}
+    .inwrap{display:flex;align-items:center;gap:var(--s1)}
+    .inwrap input{flex:1 1 auto;min-width:0}
+    .unit{font:600 var(--t-label)/1.2 var(--font-ui);color:var(--mute);white-space:nowrap}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[aria-invalid=true]{border:3px double var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15)}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 3px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .btn[hidden]{display:none}
+    #formMsg:empty{display:none}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold ul{margin:var(--s0) 0 var(--s15);padding-left:var(--s3)}
+    .fold li{margin:2px 0}
+    .fold p{margin:var(--s0) 0 var(--s1)}
+
+    /* ---- the timing bench ---- */
+    .bench{border-top:1px solid var(--line);margin:0 0 var(--s2)}
+    .lane{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2)}
+    .lane:last-child{border-bottom:0}
+    .lane[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .lane__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1);margin-bottom:var(--s0)}
+    .lane__head b{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .lane__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin-right:var(--s1)}
+    .track{display:block;width:100%;max-width:480px;height:auto}
+    .lane__t{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    .lane__t strong{font:400 var(--t-h3)/1.2 var(--font-display);color:var(--ink);margin-right:var(--s1)}
+    .dk-base{stroke:var(--ink);stroke-width:1.4}
+    .dk-tick{stroke:var(--ink);stroke-width:1}
+    .dk-past{fill:url(#nr-hatch);color:var(--hatch-line)}
+    .dk-gate{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+    .dk-run{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+    .dk-ptr{fill:var(--ink);transition:transform var(--t2) var(--ease)}
+    .dk-num{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .preview-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0 0 var(--s2)}
+
+    /* ---- result ---- */
+    .state{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0}
+    .verdict p{margin:var(--s1) 0 0}
+    .verdict ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .when{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+    .mod{border-top:1px solid var(--line);padding:var(--s15) 0 var(--s1)}
+    .mod__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1)}
+    .mod__what{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s1)}
+    .rows{list-style:none;margin:0;padding:0}
+    .rows>li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s0) var(--s1);padding:var(--s1) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li[data-fixed]{color:var(--mute)}
+    .row__m{flex:1 1 14rem;min-width:0}
+    .row__m small{display:block;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .fixes{margin:var(--s1) 0 0;padding-left:var(--s3);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .fixes li{margin:0 0 var(--s1)}
+    .code{font:400 var(--t-label)/1.4 var(--font-mono);color:var(--ink);word-break:break-all}
+    .small-note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+    #verdictTitle:focus{outline:none}
+    #verdictTitle:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+
+    /* ---- plans and footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s1)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--ink)}
+    .plan h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s0)}
+    .plan ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    footer{max-width:var(--page-w);margin:0 auto;padding:var(--s3) var(--gutter) var(--s5);border-top:1px solid var(--line);font:400 var(--t-body)/1.5 var(--font-ui)}
+    footer h2{font:400 var(--t-panel)/1.2 var(--font-display)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .pair{grid-template-columns:minmax(0,1fr)}
+      .hk-mark{width:230px;height:34px}
+      .bar-tools{margin-left:0}
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    .sans { font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; }
-    a { color: var(--ink); }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .skip { position: absolute; left: -999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 50; }
-    .skip:focus { left: 8px; top: 8px; }
-
-    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 16px; flex-wrap: wrap; }
-    .sd-brand { font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-tools { display: inline-flex; gap: 6px; }
-    .sd-chip { min-height: 44px; padding: 6px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .sd-chip:focus-visible { outline-color: var(--peach); }
-
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 56px; }
-    .tag { display: inline-block; border: 1.5px solid var(--ink); border-radius: 4px; padding: 2px 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0 0 6px; }
-    h3 { font-family: Fraunces, Georgia, serif; font-size: 19px; margin: 0 0 4px; }
-    .lead { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
-    .muted { color: var(--muted); }
-    .hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
-
-    .steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .steps li { display: flex; gap: 10px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 15px; }
-    .num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-weight: 700; font-size: 14px; }
-    [data-theme="research-dark"] .num { background: var(--ink); color: var(--page); }
-
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; }
-    fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 4px; margin: 0 0 14px; }
-    legend { font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; padding: 0 6px; }
-    .hint { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-weight: 700; font-size: 15px; }
-    .field .help { display: block; font-size: 14px; color: var(--muted); }
-    .inputrow { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-    input[type="text"], input[type="number"] { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 16px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--page); color: var(--ink); font-family: inherit; }
-    .unit { flex: none; min-width: 54px; font-size: 15px; color: var(--muted); }
-    input[aria-invalid="true"] { border: 3px double var(--ink); }
-    .err { display: block; font-size: 14px; font-weight: 700; margin-top: 4px; }
-    .err:empty { display: none; }
-    .err::before { content: "\2715  "; }
-
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; font-family: "IBM Plex Sans", system-ui, sans-serif; }
-    .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
-    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
-    .btn[disabled] { opacity: 0.6; cursor: wait; }
-    .btn[hidden] { display: none; }
-
-    .status { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 14px; font-size: 15px; }
-    .verdict { border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
-    .verdict.pass { border: 2px solid var(--ink); background: var(--page); }
-    .verdict.hold { border: 4px double var(--ink); background: var(--sand); }
-    .verdict h3 { font-size: 21px; }
-    .mod { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
-    .modhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-    .pill { font-size: 14px; font-weight: 700; border: 1.5px solid var(--ink); border-radius: 4px; padding: 1px 8px; white-space: nowrap; }
-    .pill.no { border-style: double; border-width: 3px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
-    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-weight: 700; }
-    td.ok { white-space: nowrap; font-weight: 700; }
-    .fixed { color: var(--muted); }
-    tr.example td { color: var(--muted); font-style: italic; }
-    .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .tablewrap table { min-width: 420px; }
-    .stale { border: 2px dashed var(--ink); background: var(--sand); border-radius: 6px; padding: 10px 14px; margin: 0 0 12px; font-size: 15px; font-weight: 700; }
-    .stale[hidden] { display: none; }
-    .verdict h3:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .verdict .when { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
-    h3.step { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .fixes { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
-    .fixes li { margin-bottom: 4px; }
-    details { margin-top: 14px; font-size: 14px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
-    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-all; }
-    .mono { font-family: ui-monospace, monospace; word-break: break-all; }
-
-    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
-    .plan { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
-    .price { font-size: 22px; font-weight: 700; margin: 2px 0; }
-    .plan ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; }
-    section.block { margin-top: 26px; }
-
-    .notice { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 14px 16px; margin-top: 26px; font-size: 15px; }
-
-    @media (max-width: 860px) {
-      .layout { grid-template-columns: minmax(0, 1fr); }
-      .steps { grid-template-columns: 1fr; }
-      .plans { grid-template-columns: 1fr; }
-      h1 { font-size: 28px; }
-    }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      #resBody pre { display: none !important; }
-      html, body { background: #fff !important; color: #000 !important; }
-      .card, .plan { break-inside: avoid; }
-    }
+    @media print{.appbar,.where,.bar-tools,.acts,#bench{display:none}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
 <a class="skip" href="#check">Skip to the design check</a>
-<header class="sd-bar no-print">
-  <span class="sd-brand">NeuroRehab &amp; Mobility <em>OS</em></span>
-  <div class="sd-tools">
-    <button type="button" class="sd-chip sans" data-sd-theme-toggle>Dark mode</button>
-    <button type="button" class="sd-chip sans" data-sd-print>Print</button>
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="nr-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.3"></line></pattern></defs></svg>
+
+<header class="appbar">
+  <a class="brand" href="#top" aria-label="NeuroRehab and Mobility OS, top of the screen">
+    <svg class="hk-mark" width="272" height="40" viewBox="0 0 272 40" role="img" aria-label="NeuroRehab and Mobility mark: a calm line jumps into one spike, the wish to move, and a timing bracket arcs from it to a small wheel"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 28.3 C4.6 27.6, 7.4 28.6, 10.3 27.9 L12.6 28.1 L14.9 10.2 L17.3 31.2 L19.2 27.6 C20.6 28.2, 21.9 27.8, 23.4 28.1" stroke-width="1.6"/><path d="M15.6 7.4 C20.4 2.9, 29.1 2.4, 34.3 9.1" stroke-width="1.5"/><path d="M14.4 5.1 L16.9 9.6" stroke-width="1.5"/><path d="M32.1 10.2 L36.4 8.1" stroke-width="1.5"/><path d="M34.2 17.4 C39.1 17.2, 42.9 21.3, 42.6 26.2 C42.4 31.1, 38.6 34.8, 33.9 34.6 C29.1 34.5, 25.6 30.6, 25.8 25.8 C26.0 21.0, 29.6 17.5, 34.2 17.4 Z" stroke-width="1.6"/><path d="M34.1 19.6 L34.2 32.4 M27.9 26.1 L40.5 25.9" stroke-width="1.2"/></g><circle cx="34.2" cy="26.0" r="1.6" fill="currentColor"/><text x="52" y="27">NeuroRehab</text><text class="hk-mark__tag" x="186" y="27">MOBILITY</text></svg>
+  </a>
+  <span class="bar-pill">Prototype, not for patient care</span>
+  <div class="bar-tools">
+    <button type="button" class="bar-btn" data-sd-theme-toggle aria-pressed="false">Dark mode</button>
+    <button type="button" class="bar-btn" data-sd-print>Print</button>
   </div>
 </header>
 
-<main class="wrap" id="main">
-  <div class="hero">
-    <span class="tag sans">Prototype · computer model only</span>
-    <h1>Check a rehab or wheelchair design against basic timing and safety rules.</h1>
-    <p class="lead">For teams building brain-controlled rehab devices. This prototype checks three things: arm therapy after stroke, assisted walking after spinal injury, and a brain-steered wheelchair with automatic braking.</p>
-    <p class="muted sans" style="font-size:15px;margin:0;">Results come from simple formulas, not from patients. Use them to spot problems early, not to make care decisions.</p>
-    <p class="muted sans" id="saveNote" style="font-size:15px;margin:8px 0 0;">Each check, including the example run when this page opens, is saved on our server. The studio team can see it. Other visitors cannot.</p>
-    <ol class="steps sans" aria-label="How to use this page">
-      <li><span class="num" aria-hidden="true">1</span><span><strong>Name your design.</strong> Any name you like.</span></li>
-      <li><span class="num" aria-hidden="true">2</span><span><strong>Enter your numbers.</strong> An example is filled in for you.</span></li>
-      <li><span class="num" aria-hidden="true">3</span><span><strong>Press "Check design".</strong> Read what passed, what did not, and what to try next.</span></li>
-    </ol>
-  </div>
+<nav class="where" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Rehab design check <span>· three deadlines, fifteen limits</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="type" aria-current="step"><span class="n" aria-hidden="true">1</span>Type six numbers</li>
+    <li data-step="run"><span class="n" aria-hidden="true">2</span>Run the check</li>
+    <li data-step="read"><span class="n" aria-hidden="true">3</span>Read the verdict</li>
+  </ol>
+</nav>
 
-  <div class="layout" id="check">
-    <form class="card sans" id="form" novalidate aria-labelledby="formTitle">
+<main id="top">
+  <p class="kicker">Software prototype · for rehab device engineers</p>
+  <h1>Race your planned delays against three deadlines, <em>then check all fifteen limits.</em></h1>
+  <p class="lede">For teams building brain-controlled rehab devices: stroke arm therapy, assisted walking after spinal injury, and a brain-steered wheelchair with automatic braking.</p>
+  <div class="notice"><p><strong>This is a prototype.</strong> Results come from simple formulas, not from patients or real devices. Use them to spot problems early, not to make care decisions. It is not cleared or approved by the FDA (the US Food and Drug Administration) or any other regulator.</p></div>
+
+  <dl class="counts" aria-label="This visit, in counts">
+    <div><dt>Deadlines</dt><dd><b class="fig">3</b><span>80 ms for a step, 200 ms for an arm pulse, 250 ms to brake</span></dd></div>
+    <div><dt>Numbers you type</dt><dd><b class="fig">6 of 15</b><span>the other nine are fixed examples</span></dd></div>
+    <div id="cAnswer" data-state="notrun"><dt>Verdict this visit</dt><dd><b class="fig" id="cAnswerFig">Not run</b><span id="cAnswerSub">no check has finished yet</span></dd></div>
+    <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="fig">Not yet</b><span>no patient, device or clinic test</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" id="check" aria-labelledby="formTitle">
       <h2 id="formTitle">Your design</h2>
-      <p class="hint">All fields start with a working example. Change any number, then press "Check design". All limits are this model's own, not official standards. If you have no measured number, keep the example.</p>
-
-      <div class="field">
-        <label for="sys"><span class="num" aria-hidden="true" style="width:26px;height:26px;font-size:14px;">1</span> Design name</label>
-        <span class="help" id="sys-help">Shown on your saved result. 1 to 60 characters. Do not enter patient names or patient data.</span>
-        <div class="inputrow"><input id="sys" type="text" value="NeuroRehab-Suite-v2" maxlength="60" aria-describedby="sys-help sys-err" /></div>
-        <span class="err" id="sys-err" aria-live="polite"></span>
-      </div>
-
-      <h3 class="step" style="margin:8px 0 8px;"><span class="num" aria-hidden="true" style="width:26px;height:26px;font-size:14px;">2</span> Your numbers</h3>
-
-      <fieldset>
-        <legend>Stroke arm therapy</legend>
-        <p class="hint">The device reads the wish to move from the brain, then sends small electric pulses that move the arm muscles (FES, functional electrical stimulation).</p>
+      <p class="panel__sub"><strong>Every limit here is our own, not an official standard.</strong> All fields start with a working example. If you have no measured number, keep the example.</p>
+      <form id="form" novalidate>
         <div class="field">
-          <label for="fes">Delay from "try to move" to muscle pulse</label>
-          <span class="help" id="fes-help">Measure from the start of the brain signal to the pulse. Limit: 200 ms or less. Allowed entry: 10 to 2000 ms (milliseconds; 1000 ms = 1 second).</span>
-          <div class="inputrow"><input id="fes" type="number" inputmode="decimal" value="125" min="10" max="2000" step="any" aria-describedby="fes-help fes-err" /><span class="unit">ms</span></div>
-          <span class="err" id="fes-err" aria-live="polite"></span>
+          <label for="sys">Design name</label>
+          <input id="sys" type="text" value="NeuroRehab-Suite-v2" maxlength="60" autocomplete="off" aria-describedby="sys-help sys-err" />
+          <p class="hint" id="sys-help">Shown on your saved result. 1 to 60 characters. Do not enter patient names or patient data.</p>
+          <span class="err" id="sys-err" aria-live="polite"></span>
         </div>
-        <div class="field">
-          <label for="spw">Therapy sessions per week</label>
-          <span class="help" id="spw-help">Whole number, 1 to 14. The model assumes a 12-week plan.</span>
-          <div class="inputrow"><input id="spw" type="number" inputmode="numeric" value="5" min="1" max="14" step="1" aria-describedby="spw-help spw-err" /><span class="unit">per week</span></div>
-          <span class="err" id="spw-err" aria-live="polite"></span>
-        </div>
-      </fieldset>
 
-      <fieldset>
-        <legend>Assisted walking after spinal injury</legend>
-        <p class="hint">The device reads the wish to step and triggers stimulation on the spinal cord (EES, epidural spinal stimulation).</p>
-        <div class="field">
-          <label for="ees">Delay from brain signal to spinal stimulation</label>
-          <span class="help" id="ees-help">Measure from the start of the brain signal to the start of stimulation. Limit: 80 ms or less. Allowed entry: 1 to 1000 ms.</span>
-          <div class="inputrow"><input id="ees" type="number" inputmode="decimal" value="48" min="1" max="1000" step="any" aria-describedby="ees-help ees-err" /><span class="unit">ms</span></div>
-          <span class="err" id="ees-err" aria-live="polite"></span>
-        </div>
-        <div class="field">
-          <label for="walk">Expected gain in walking speed</label>
-          <span class="help" id="walk-help">From your simulation or an earlier study. If you have no figure, keep the example. Speed over a 10 metre walk, in m/s (metres per second). Limit: 0.15 m/s or more, a commonly cited figure (source not checked here). Allowed entry: 0 to 2 m/s.</span>
-          <div class="inputrow"><input id="walk" type="number" inputmode="decimal" value="0.24" min="0" max="2" step="any" aria-describedby="walk-help walk-err" /><span class="unit">m/s</span></div>
-          <span class="err" id="walk-err" aria-live="polite"></span>
-        </div>
-      </fieldset>
+        <fieldset>
+          <legend>Assisted walking after spinal injury</legend>
+          <p class="hint">The device reads the wish to step and triggers stimulation on the spinal cord (EES, epidural spinal stimulation).</p>
+          <div class="field">
+            <label for="ees">Delay from brain signal to spinal stimulation</label>
+            <div class="pair">
+              <input type="range" id="eesR" min="1" max="160" step="1" value="48" aria-label="Delay to spinal stimulation slider, in ms" />
+              <span class="inwrap"><input id="ees" type="number" inputmode="decimal" value="48" min="1" max="1000" step="any" aria-describedby="ees-help ees-err" /><span class="unit" aria-hidden="true">ms</span></span>
+            </div>
+            <p class="hint" id="ees-help">Limit: 80 ms or less. Allowed entry: 1 to 1000 ms (milliseconds; 1000 ms = 1 second). The slider covers 1 to 160.</p>
+            <span class="err" id="ees-err" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="walk">Expected gain in walking speed</label>
+            <div class="pair">
+              <input type="range" id="walkR" min="0" max="0.5" step="0.01" value="0.24" aria-label="Walking speed gain slider, in metres per second" />
+              <span class="inwrap"><input id="walk" type="number" inputmode="decimal" value="0.24" min="0" max="2" step="any" aria-describedby="walk-help walk-err" /><span class="unit" aria-hidden="true">m/s</span></span>
+            </div>
+            <p class="hint" id="walk-help">Speed over a 10 metre walk, in m/s (metres per second), from your simulation or an earlier study. Limit: 0.15 m/s or more, a commonly cited figure (source not checked here). Allowed entry: 0 to 2.</p>
+            <span class="err" id="walk-err" aria-live="polite"></span>
+          </div>
+        </fieldset>
 
-      <fieldset>
-        <legend>Brain-steered wheelchair with automatic braking</legend>
-        <p class="hint">The user steers with brain signals. Sensors on the chair can brake on their own if something is in the way.</p>
-        <div class="field">
-          <label for="estop">Time to brake after a stop signal</label>
-          <span class="help" id="estop-help">Measure from the stop signal to the moment the brakes act. Limit: 250 ms or less. Allowed entry: 10 to 5000 ms.</span>
-          <div class="inputrow"><input id="estop" type="number" inputmode="decimal" value="140" min="10" max="5000" step="any" aria-describedby="estop-help estop-err" /><span class="unit">ms</span></div>
-          <span class="err" id="estop-err" aria-live="polite"></span>
-        </div>
-        <div class="field">
-          <label for="clear">Closest the chair gets to an obstacle</label>
-          <span class="help" id="clear-help">From your bench test or simulation. Limit: 0.35 m or more. Allowed entry: 0 to 5 m.</span>
-          <div class="inputrow"><input id="clear" type="number" inputmode="decimal" value="0.45" min="0" max="5" step="any" aria-describedby="clear-help clear-err" /><span class="unit">metres</span></div>
-          <span class="err" id="clear-err" aria-live="polite"></span>
-        </div>
-      </fieldset>
+        <fieldset>
+          <legend>Stroke arm therapy</legend>
+          <p class="hint">The device reads the wish to move from the brain, then sends small electric pulses that move the arm muscles (FES, functional electrical stimulation).</p>
+          <div class="field">
+            <label for="fes">Delay from "try to move" to muscle pulse</label>
+            <div class="pair">
+              <input type="range" id="fesR" min="10" max="400" step="1" value="125" aria-label="Delay to muscle pulse slider, in ms" />
+              <span class="inwrap"><input id="fes" type="number" inputmode="decimal" value="125" min="10" max="2000" step="any" aria-describedby="fes-help fes-err" /><span class="unit" aria-hidden="true">ms</span></span>
+            </div>
+            <p class="hint" id="fes-help">From the start of the brain signal to the pulse. Limit: 200 ms or less. Allowed entry: 10 to 2000 ms. The slider covers 10 to 400.</p>
+            <span class="err" id="fes-err" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="spw">Therapy sessions per week</label>
+            <div class="inwrap"><input id="spw" type="number" inputmode="numeric" value="5" min="1" max="14" step="1" aria-describedby="spw-help spw-err" /><span class="unit" aria-hidden="true">per week</span></div>
+            <p class="hint" id="spw-help">Whole number, 1 to 14. The model assumes a 12-week plan. This range is not a pass limit; it feeds the server's arm guess.</p>
+            <span class="err" id="spw-err" aria-live="polite"></span>
+          </div>
+        </fieldset>
 
-      <h3 class="step" style="margin:0 0 6px;"><span class="num" aria-hidden="true" style="width:26px;height:26px;font-size:14px;">3</span> Run the check</h3>
-      <div class="btns">
-        <button type="submit" class="btn btn-primary" id="runBtn">Check design</button>
-        <button type="button" class="btn" id="exampleBtn">Reset to example</button>
-        <button type="button" class="btn" id="failBtn">Try an example that fails</button>
-        <button type="button" class="btn" id="undoBtn" hidden>Put my numbers back</button>
-      </div>
-      <p class="hint" id="formMsg" role="alert" style="margin-top:8px;"></p>
-    </form>
+        <fieldset>
+          <legend>Brain-steered wheelchair with automatic braking</legend>
+          <p class="hint">The user steers with brain signals. Sensors on the chair can brake on their own if something is in the way.</p>
+          <div class="field">
+            <label for="estop">Time to brake after a stop signal</label>
+            <div class="pair">
+              <input type="range" id="estopR" min="10" max="500" step="1" value="140" aria-label="Time to brake slider, in ms" />
+              <span class="inwrap"><input id="estop" type="number" inputmode="decimal" value="140" min="10" max="5000" step="any" aria-describedby="estop-help estop-err" /><span class="unit" aria-hidden="true">ms</span></span>
+            </div>
+            <p class="hint" id="estop-help">From the stop signal to the moment the brakes act. Limit: 250 ms or less. Allowed entry: 10 to 5000 ms. The slider covers 10 to 500.</p>
+            <span class="err" id="estop-err" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="clear">Closest the chair gets to an obstacle</label>
+            <div class="pair">
+              <input type="range" id="clearR" min="0" max="1" step="0.01" value="0.45" aria-label="Obstacle distance slider, in metres" />
+              <span class="inwrap"><input id="clear" type="number" inputmode="decimal" value="0.45" min="0" max="5" step="any" aria-describedby="clear-help clear-err" /><span class="unit" aria-hidden="true">m</span></span>
+            </div>
+            <p class="hint" id="clear-help">From your bench test or simulation. Limit: 0.35 m or more. Allowed entry: 0 to 5 metres. The slider covers 0 to 1.</p>
+            <span class="err" id="clear-err" aria-live="polite"></span>
+          </div>
+        </fieldset>
 
-    <section class="card" id="results" aria-labelledby="resTitle">
-      <h2 id="resTitle">Result</h2>
-      <p class="stale sans" id="staleMsg" hidden>You changed a number. Press "Check design" to update this result.</p>
-      <p class="sans" id="liveStatus" role="status" aria-live="polite" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"></p>
-      <div id="resBody">
-        <p class="status sans">Getting things ready. The filled-in example is checked for you first. Its result will appear here in a few seconds.</p>
-      </div>
+        <details class="fold"><summary>The nine example values we also check (you cannot change these yet)</summary>
+          <p>Each limit is our own, not an official one. These rows use fixed example values, not yours, but they still count towards the verdict. So part of every verdict rests on numbers that are not yours.</p>
+          <ul>
+            <li>Real attempts to move caught: fixed example (limit 80% or more)</li>
+            <li>False muscle pulses: fixed example (limit 10% or less)</li>
+            <li>Sessions attended: fixed example (limit 80% or more)</li>
+            <li>Left-right step difference: fixed example (limit 5% or less)</li>
+            <li>Blood pressure rise: fixed example (limit 20 mmHg or less; mmHg is millimetres of mercury)</li>
+            <li>Auto stop if falling: fixed example (must be on)</li>
+            <li>Indoor top speed: fixed example (limit 1.2 m/s or less)</li>
+            <li>Chair moves by mistake: fixed example (limit 0.05 times an hour or less)</li>
+            <li>Stair and kerb sensor: fixed example (must be on)</li>
+          </ul>
+          <p>The example values themselves appear in the result after a check.</p>
+        </details>
+        <p class="hint" id="saveNote"><strong>Before you press "Check design":</strong> each check, including the example run when this page opens, is saved on our server. The studio team can see it. Other visitors cannot.</p>
+        <div class="acts">
+          <button type="submit" class="btn" id="runBtn">Check design</button>
+          <button type="button" class="btn btn--ghost" id="failBtn">Try an example that fails</button>
+          <button type="button" class="btn btn--ghost" id="exampleBtn">Reset to example</button>
+          <button type="button" class="btn btn--ghost" id="undoBtn" hidden>Put my numbers back</button>
+        </div>
+        <p class="hint" id="formMsg" role="alert"></p>
+      </form>
     </section>
+
+    <div>
+      <section class="panel" id="bench" aria-labelledby="bench-h">
+        <h2 id="bench-h">The timing bench</h2>
+        <p class="panel__sub">Each lane starts at the wish to move. The tall double line is the deadline. The hatched band is past it. Drag a slider or type a number and the marker moves.</p>
+        <div class="bench">
+          <div class="lane" id="lane-ees">
+            <div class="lane__head"><b><span class="lane__k">A</span>A step: spinal stimulation</b><span class="pill" id="lane-ees-pill"></span></div>
+            <svg class="track" id="lane-ees-svg" viewBox="0 0 300 64" role="img" aria-labelledby="lane-ees-t"></svg>
+            <p class="lane__t" id="lane-ees-t"></p>
+          </div>
+          <div class="lane" id="lane-fes">
+            <div class="lane__head"><b><span class="lane__k">B</span>An arm pulse</b><span class="pill" id="lane-fes-pill"></span></div>
+            <svg class="track" id="lane-fes-svg" viewBox="0 0 300 64" role="img" aria-labelledby="lane-fes-t"></svg>
+            <p class="lane__t" id="lane-fes-t"></p>
+          </div>
+          <div class="lane" id="lane-estop">
+            <div class="lane__head"><b><span class="lane__k">C</span>A brake</b><span class="pill" id="lane-estop-pill"></span></div>
+            <svg class="track" id="lane-estop-svg" viewBox="0 0 300 64" role="img" aria-labelledby="lane-estop-t"></svg>
+            <p class="lane__t" id="lane-estop-t"></p>
+          </div>
+          <div class="lane" id="lane-walk">
+            <div class="lane__head"><b><span class="lane__k">D</span>Walking speed gain</b><span class="pill" id="lane-walk-pill"></span></div>
+            <svg class="track" id="lane-walk-svg" viewBox="0 0 300 64" role="img" aria-labelledby="lane-walk-t"></svg>
+            <p class="lane__t" id="lane-walk-t"></p>
+          </div>
+          <div class="lane" id="lane-clear">
+            <div class="lane__head"><b><span class="lane__k">E</span>Obstacle distance</b><span class="pill" id="lane-clear-pill"></span></div>
+            <svg class="track" id="lane-clear-svg" viewBox="0 0 300 64" role="img" aria-labelledby="lane-clear-t"></svg>
+            <p class="lane__t" id="lane-clear-t"></p>
+          </div>
+          <div class="lane" data-state="notrun">
+            <div class="lane__head"><b><span class="lane__k">F</span>Sessions per week</b><span class="pill pill--notrun">Decided by the server check</span></div>
+            <p class="lane__t">No preview. The arm guess is made only on the server, from a formula that is not shown here. Its limit is 5.25 points on the Fugl-Meyer arm score.</p>
+          </div>
+        </div>
+        <p class="preview-note">Preview only, drawn in your browser from the limits printed in the form. The verdict and the saved record come only from the server check.</p>
+      </section>
+
+      <section class="panel" id="results" aria-labelledby="resTitle">
+        <h2 id="resTitle">The verdict</h2>
+        <p class="stale" id="staleMsg" hidden>Numbers changed since this check. The verdict below is for the old numbers. Press "Check design" again.</p>
+        <p class="sr" id="liveStatus" role="status" aria-live="polite"></p>
+        <div id="resBody">
+          <p class="state">Getting things ready. The filled-in example is checked for you first. Its result will appear here in a few seconds.</p>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <section class="block" aria-labelledby="planTitle">
-    <h2 id="planTitle">Prices we are considering (not live)</h2>
-    <p class="muted sans" style="margin:0;">You do not need this section to use the check. Example prices, not live. Payment is not built yet, so no card is taken and no account is charged.</p>
-    <details class="sans"><summary>Show example prices</summary>
-    <div class="plans sans">
-      <div class="plan">
-        <h3>Rehab Pro (planned)</h3>
-        <div class="price">$799 a month <span class="muted" style="font-size:14px;font-weight:400;">example price, not live</span></div>
-        <ul>
-          <li>Up to 10 team members</li>
-          <li>The three checks on this page</li>
-        </ul>
+  <section class="panel" aria-labelledby="planTitle">
+    <details class="fold">
+      <summary id="planTitle">Prices we are considering (example prices, not live)</summary>
+      <p>You do not need this section to use the check. Payment is not built yet, so no card is taken and no account is charged.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Rehab Pro (planned)</h3>
+          <p class="price">$799 a month <span class="pill pill--notrun">example price, not live</span></p>
+          <ul><li>Up to 10 engineers on a device team</li><li>The three checks on this page</li></ul>
+        </div>
+        <div class="plan">
+          <h3>Rehab Network Enterprise (planned)</h3>
+          <p class="price">$2,799 a month <span class="pill pill--notrun">example price, not live</span></p>
+          <ul><li>Up to 50 engineers on a device team</li><li>Shared result history and exports: not built yet</li><li>Records for regulators: not built yet</li></ul>
+        </div>
       </div>
-      <div class="plan">
-        <h3>Rehab Network Enterprise (planned)</h3>
-        <div class="price">$2,799 a month <span class="muted" style="font-size:14px;font-weight:400;">example price, not live</span></div>
-        <ul>
-          <li>Up to 50 team members across several clinics</li>
-          <li>Shared result history and exports: not built yet</li>
-          <li>Audit-ready records for regulators: not built yet</li>
-        </ul>
-      </div>
-    </div>
     </details>
   </section>
-
-  <div class="notice sans" role="note">
-    <strong>What this is and is not:</strong> This is a prototype from a startup studio. Every result comes from simple computer formulas, not from patients or real devices. It is not cleared or approved by the FDA (the US Food and Drug Administration). Any real therapy needs a licensed physical or occupational therapist, clinical trials and regulator review. Whether these rules predict real benefit is not known yet.
-  </div>
-  <p class="hint sans" style="margin-top:12px;">Truth-in-Evidence Charter: our studio's own rule that every claim on this page must match the evidence. This is not an outside certification.</p>
 </main>
+
+<footer>
+  <h2>What this is and is not</h2>
+  <p>This is a prototype from a startup studio. Every result comes from simple computer formulas, not from patients or real devices. It is not cleared or approved by the FDA (the US Food and Drug Administration).</p>
+  <p>Any real therapy needs a licensed physical or occupational therapist, clinical trials and regulator review. Whether these rules predict real benefit is not known yet.</p>
+  <p class="small-note">Truth-in-Evidence Charter: our studio's own rule that every claim on this page must match the evidence. This is not an outside certification.</p>
+</footer>
 
 <script>
   var tok = "";
-  var lastWasExample = false, firstRun = true;
+  var lastWasExample = false, firstRun = true, undoVals = null;
   function visitorId() {
     // Each browser gets its own pilot account, so visitors do not see each other's records.
     var k = "nr_pilot_id", id = "";
@@ -286,6 +507,14 @@
     walk:  { label: "Walking speed gain", min: 0, max: 2, unit: "m/s" },
     estop: { label: "Time to brake", min: 10, max: 5000, unit: "ms" },
     clear: { label: "Obstacle distance", min: 0, max: 5, unit: "metres" }
+  };
+  // The timing bench: each lane's limit is the one printed in the form. "under" = the number must stay at or under the limit.
+  var LANES = {
+    ees:   { kind: "under", limit: 80,   max: 160, unit: "ms", ticks: [0, 40, 80, 120, 160], what: "deadline" },
+    fes:   { kind: "under", limit: 200,  max: 400, unit: "ms", ticks: [0, 100, 200, 300, 400], what: "deadline" },
+    estop: { kind: "under", limit: 250,  max: 500, unit: "ms", ticks: [0, 125, 250, 375, 500], what: "deadline" },
+    walk:  { kind: "over",  limit: 0.15, max: 0.5, unit: "m/s", ticks: [0, 0.15, 0.3, 0.5], what: "limit" },
+    clear: { kind: "over",  limit: 0.35, max: 1,   unit: "m", ticks: [0, 0.35, 0.7, 1], what: "limit" }
   };
   // Plain-words explanation and next step for each rule code the server can return.
   var RULES = {
@@ -313,9 +542,91 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function fill(v) { Object.keys(v).forEach(function (k) { $(k).value = v[k]; setErr(k, ""); }); $("formMsg").textContent = ""; }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function sv(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function round(n) { return Math.round(n * 100) / 100; }
+
+  function setStep(which) {
+    var order = ["type", "run", "read"], at = order.indexOf(which);
+    document.querySelectorAll("#steps li").forEach(function (li, i) {
+      if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (i < at) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+    });
+  }
+
+  /* ---- the timing bench ---- */
+  var X0 = 14, X1 = 286, BASE = 38;
+  function xOf(cfg, v) { return X0 + (Math.max(0, Math.min(cfg.max, v)) / cfg.max) * (X1 - X0); }
+  function buildLane(id) {
+    var cfg = LANES[id], s = $("lane-" + id + "-svg");
+    var gx = xOf(cfg, cfg.limit);
+    var pastX = cfg.kind === "under" ? gx : X0, pastW = cfg.kind === "under" ? X1 - gx : gx - X0;
+    s.appendChild(sv("rect", { "class": "dk-past", x: pastX, y: 18, width: pastW, height: BASE - 18 }));
+    s.appendChild(sv("line", { "class": "dk-base", x1: X0, y1: BASE, x2: X1, y2: BASE }));
+    cfg.ticks.forEach(function (t) {
+      var x = xOf(cfg, t);
+      s.appendChild(sv("line", { "class": "dk-tick", x1: x, y1: BASE, x2: x, y2: BASE + 5 }));
+      var anchor = t === 0 ? "start" : (t === cfg.max ? "end" : "middle");
+      s.appendChild(sv("text", { "class": "dk-num", x: x, y: 60, "text-anchor": anchor }, String(t)));
+    });
+    s.appendChild(sv("line", { "class": "dk-gate", x1: gx - 2.5, y1: 8, x2: gx - 2.5, y2: BASE + 4 }));
+    s.appendChild(sv("line", { "class": "dk-gate", x1: gx + 2.5, y1: 8, x2: gx + 2.5, y2: BASE + 4 }));
+    var run = sv("line", { "class": "dk-run", x1: X0, y1: 30, x2: X0, y2: 30, id: "lane-" + id + "-run" });
+    s.appendChild(run);
+    var ptr = sv("path", { "class": "dk-ptr", d: "M0 " + BASE + " l-7 -12 h14 z", id: "lane-" + id + "-ptr" });
+    s.appendChild(ptr);
+  }
+  function drawLane(id) {
+    var cfg = LANES[id], raw = $(id).value.trim(), v = Number(raw);
+    var pill = $("lane-" + id + "-pill"), t = $("lane-" + id + "-t");
+    var run = $("lane-" + id + "-run"), ptr = $("lane-" + id + "-ptr");
+    var f = FIELDS[id];
+    t.textContent = "";
+    if (raw === "" || isNaN(v) || v < f.min || v > f.max) {
+      pill.className = "pill pill--notrun"; pill.textContent = "No number to place";
+      ptr.setAttribute("visibility", "hidden"); run.setAttribute("visibility", "hidden");
+      t.appendChild(document.createTextNode("Type a number within the allowed entry to place it on the lane."));
+      return;
+    }
+    var x = xOf(cfg, v);
+    ptr.setAttribute("visibility", "visible"); run.setAttribute("visibility", "visible");
+    ptr.setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
+    run.setAttribute("x2", x.toFixed(1));
+    var ok = cfg.kind === "under" ? v <= cfg.limit : v >= cfg.limit;
+    var gap = round(Math.abs(v - cfg.limit));
+    var lim = cfg.limit + " " + cfg.unit;
+    t.appendChild(el("strong", null, round(v) + " " + cfg.unit));
+    var words;
+    if (cfg.kind === "under") {
+      pill.textContent = ok ? gap + " " + cfg.unit + " to spare" : "Late by " + gap + " " + cfg.unit;
+      words = ok ? "Inside the " + lim + " deadline, with " + gap + " " + cfg.unit + " to spare." : "Past the " + lim + " deadline. Cut the delay by " + gap + " " + cfg.unit + ".";
+    } else {
+      pill.textContent = ok ? gap + " " + cfg.unit + " above the limit" : "Short by " + gap + " " + cfg.unit;
+      words = ok ? "At or above the " + lim + " limit, by " + gap + " " + cfg.unit + "." : "Under the " + lim + " limit. Raise it by " + gap + " " + cfg.unit + ".";
+    }
+    if (v > cfg.max) words += " Off the end of this lane.";
+    pill.className = ok ? "pill" : "pill pill--past";
+    t.appendChild(document.createTextNode(words));
+  }
+  function drawBench() { Object.keys(LANES).forEach(drawLane); }
+
+  function syncFromRange(id) { $(id).value = $(id + "R").value; }
+  function syncToRange(id) {
+    var v = Number($(id).value);
+    if ($(id).value.trim() !== "" && !isNaN(v)) $(id + "R").value = String(Math.max(Number($(id + "R").min), Math.min(Number($(id + "R").max), v)));
+  }
+  function fill(v) {
+    Object.keys(v).forEach(function (k) { $(k).value = v[k]; setErr(k, ""); if (LANES[k]) syncToRange(k); });
+    $("formMsg").textContent = ""; drawBench(); markStale();
+  }
+  function current() { var o = {}; Object.keys(EXAMPLE).forEach(function (k) { o[k] = $(k).value; }); return o; }
   function hasResult() { return !!document.querySelector("#resBody .verdict"); }
-  function markStale() { if (hasResult()) $("staleMsg").hidden = false; }
+  function markStale() { if (hasResult()) { $("staleMsg").hidden = false; setStep("type"); } }
   function isExample() { return Object.keys(EXAMPLE).every(function (k) { return String($(k).value).trim() === String(EXAMPLE[k]); }); }
   function setErr(id, msg) {
     $(id + "-err").textContent = msg;
@@ -343,11 +654,11 @@
 
   function showStatus(text, retry) {
     var body = $("resBody"); body.innerHTML = ""; $("staleMsg").hidden = true;
-    var p = el("p", { "class": "status sans" }, text); body.appendChild(p);
+    body.appendChild(el("p", { "class": "state" }, text));
     if (retry) {
-      var b = el("button", { type: "button", "class": "btn" }, "Try again");
+      var b = el("button", { type: "button", "class": "btn btn--ghost" }, "Try again");
       b.addEventListener("click", retry);
-      var w = el("div", { "class": "btns" }); w.appendChild(b); body.appendChild(w);
+      var w = el("div", { "class": "acts" }); w.appendChild(b); body.appendChild(w);
     }
   }
 
@@ -369,8 +680,9 @@
     $("formMsg").textContent = "";
     var btn = $("runBtn"); btn.disabled = true; btn.textContent = "Checking...";
     var userAsked = !!evt || !firstRun;
-    var wasFirst = firstRun; firstRun = false;
+    firstRun = false;
     lastWasExample = isExample();
+    setStep("run");
     showStatus("Checking your design. This takes a second or two.");
     $("liveStatus").textContent = "Checking your design.";
     var r;
@@ -398,8 +710,9 @@
       }
       $("staleMsg").hidden = true;
       renderResult(data);
+      setStep("read");
       if (userAsked) {
-        var h = document.querySelector("#resBody .verdict h3");
+        var h = $("verdictTitle");
         $("results").scrollIntoView({ behavior: "smooth", block: "start" });
         if (h) h.focus({ preventScroll: true });
       }
@@ -410,6 +723,7 @@
       else if (e.message === "server") msg = "The server had a problem with this check. Nothing was saved. Try again in a moment.";
       else msg = "The check could not reach the server. Nothing was saved. Check your connection, then try again.";
       showStatus(msg, function () { runRehab(); });
+      setStep("type");
       $("liveStatus").textContent = "The check did not finish.";
     } finally {
       btn.disabled = false; btn.textContent = "Check design";
@@ -421,43 +735,34 @@
   function buildModule(title, what, passed, rows, violations) {
     var codes = ruleCodes(violations);
     var box = el("div", { "class": "mod" });
-    var head = el("div", { "class": "modhead" });
+    var head = el("div", { "class": "mod__head" });
     head.appendChild(el("h3", null, title));
-    head.appendChild(el("span", { "class": "pill sans" + (passed ? "" : " no") }, passed ? "\u2713 Passes" : "\u2715 Not met"));
+    head.appendChild(el("span", { "class": passed ? "pill" : "pill pill--past" }, passed ? "\u2713 Passes" : "\u2715 Not met"));
     box.appendChild(head);
-    box.appendChild(el("p", { "class": "hint sans", style: "margin:2px 0 4px;" }, what));
-    var t = el("table", { "class": "sans" });
-    var thead = el("thead"); var hr = el("tr");
-    ["Measure", "Value", "Rule", "Status"].forEach(function (h) { hr.appendChild(el("th", { scope: "col" }, h)); });
-    thead.appendChild(hr); t.appendChild(thead);
-    var tb = el("tbody");
+    box.appendChild(el("p", { "class": "mod__what" }, what));
+    var ul = el("ul", { "class": "rows" });
     rows.forEach(function (r) {
-      var tr = el("tr", r[4] ? { "class": "example" } : null);
-      var c0 = el("td", null, r[0]);
-      if (r[4]) { c0.appendChild(el("span", { "class": "fixed" }, " (fixed example)")); }
-      tr.appendChild(c0);
-      var c1 = el("td", null, r[1]);
-      if (r[5]) { c1.appendChild(el("br")); c1.appendChild(el("span", { "class": "fixed" }, r[5])); }
-      tr.appendChild(c1);
-      tr.appendChild(el("td", null, r[2]));
       var miss = codes.indexOf(r[3]) !== -1;
-      var st = miss ? "\u2715 Not met" : (r[4] ? "Example value, not checked" : "\u2713 Met");
-      tr.appendChild(el("td", { "class": r[4] && !miss ? "" : "ok" }, st));
-      tb.appendChild(tr);
+      var li = el("li", r[4] ? { "data-fixed": "" } : null);
+      var m = el("span", { "class": "row__m" });
+      m.appendChild(document.createTextNode(r[0] + ": " + r[1]));
+      m.appendChild(el("small", null, "Limit: " + r[2] + "." + (r[4] ? " Fixed example, not your design." : "") + (r[5] ? " " + r[5] + "." : "")));
+      li.appendChild(m);
+      var st = (r[4] ? "Fixed example: " : "") + (miss ? "\u2715 Not met" : "\u2713 Met");
+      li.appendChild(el("span", { "class": miss ? "pill pill--past" : (r[4] ? "pill pill--fixed" : "pill") }, st));
+      ul.appendChild(li);
     });
-    t.appendChild(tb);
-    var tw = el("div", { "class": "tablewrap", role: "region", tabindex: "0", "aria-label": title + " details" });
-    tw.appendChild(t); box.appendChild(tw);
+    box.appendChild(ul);
     if (codes.length) {
-      var ul = el("ul", { "class": "fixes sans" });
+      var fx = el("ul", { "class": "fixes" });
       codes.forEach(function (c) {
         var info = RULES[c];
         var li = el("li");
         if (info) { li.appendChild(el("strong", null, info[0] + " ")); li.appendChild(document.createTextNode("Try: " + info[1])); }
         else li.textContent = c;
-        ul.appendChild(li);
+        fx.appendChild(li);
       });
-      box.appendChild(ul);
+      box.appendChild(fx);
     }
     return box;
   }
@@ -470,28 +775,26 @@
 
     var v = el("div", { "class": "verdict " + (d.rehab_ready ? "pass" : "hold") });
     var name = $("sys").value.trim();
-    var headline = d.rehab_ready ? "\u2713 Your six numbers pass in this model" : "\u2715 Not ready: " + failed + " of 3 checks not met in this model";
-    v.appendChild(el("p", { "class": "when sans" }, "Result for: " + name + (lastWasExample ? " (the filled-in example)" : " (your numbers)") + ". Checked at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "."));
+    var headline = d.rehab_ready ? "\u2713 Ready in this model: all 15 limits met, 9 of them with fixed example values" : "\u2715 Hold: " + failed + " of 3 checks not met in this model";
+    v.appendChild(el("p", { "class": "when" }, "Result for: " + name + (lastWasExample ? " (the filled-in example)" : " (your numbers)") + ". Checked at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "."));
     v.appendChild(el("h3", { tabindex: "-1", id: "verdictTitle" }, headline));
     $("liveStatus").textContent = "Result for " + name + ". " + headline.replace(/^[\u2713\u2715] /, "") + ".";
-    v.appendChild(el("p", { "class": "sans", style: "margin:4px 0 0;font-size:15px;" }, d.rehab_ready
-      ? "Your six numbers meet their limits in this model. Nine rows use fixed example values, not your design, so this is not a full check."
+    v.appendChild(el("p", null, d.rehab_ready
+      ? "Your six numbers and the nine fixed example values all meet their limits in this model. Part of this verdict rests on numbers that are not yours."
       : "Some numbers break a limit used in this model. Read the notes below, change those numbers, and press \"Check design\" again."));
+    var vc = el("p", null, "Check code: "); vc.appendChild(el("span", { "class": "code" }, d.receipt_sha256)); v.appendChild(vc);
     if (d.rehab_ready) {
-      var next = el("ul", { "class": "fixes sans", style: "margin:8px 0 0;font-size:15px;" });
-      next.appendChild(el("li", null, "Next step: press Print at the top of the page. Your copy includes the receipt code."));
+      var next = el("ul");
+      next.appendChild(el("li", null, "Next step: press Print at the top of the page. Your copy includes the check code shown above."));
+      next.appendChild(el("li", null, "Then bring the printout to your therapist adviser and quality lead before a bench test."));
       next.appendChild(el("li", null, "Later: bench tests and a supervised clinical study would be needed."));
       v.appendChild(next);
     }
     body.appendChild(v);
 
-    body.appendChild(buildModule("Stroke arm therapy", "Does the timing and number of sessions meet this model's limits for arm recovery?", s.passed, [
-      ["Delay to muscle pulse", so.intent_to_actuation_ms + " ms", "200 ms or less", "HEBBIAN_WINDOW_MISSED"],
-      ["Model's estimate of arm gain after 12 weeks", so.projected_12wk_delta_fma_ue + " points", "at least " + so.fma_ue_mcid_threshold + " points", "FMA_UE_BELOW_MCID"],
-      ["Real attempts caught", so.intent_sensitivity_pct + "%", "80% or more", "INTENT_SENSITIVITY_LOW", true],
-      ["False pulses", so.false_trigger_rate_pct + "%", "10% or less", "MALADAPTIVE_FALSE_TRIGGERS", true],
-      ["Sessions attended", so.patient_adherence_pct + "%", "80% or more", "ADHERENCE_LOW", true]
-    ], s.violations));
+    var cA = $("cAnswer"); cA.removeAttribute("data-state");
+    $("cAnswerFig").textContent = d.rehab_ready ? "Ready" : "Hold";
+    $("cAnswerSub").textContent = d.rehab_ready ? "all 3 checks met, in this model only" : failed + " of 3 checks not met";
 
     body.appendChild(buildModule("Assisted walking", "Is spinal stimulation timed well and safe while walking?", g.passed, [
       ["Delay to spinal stimulation", gl.decode_to_ees_latency_ms + " ms", "80 ms or less", "GAIT_LATENCY_HIGH"],
@@ -501,6 +804,14 @@
       ["Auto stop if falling", gl.fall_arrest_harness_interlock ? "On" : "Off", "On", "FALL_INTERLOCK_OFF", true]
     ], g.violations));
 
+    body.appendChild(buildModule("Stroke arm therapy", "Do the timing and number of sessions meet this model's limits for arm recovery?", s.passed, [
+      ["Delay to muscle pulse", so.intent_to_actuation_ms + " ms", "200 ms or less", "HEBBIAN_WINDOW_MISSED"],
+      ["Model's guess of arm gain after 12 weeks", so.projected_12wk_delta_fma_ue + " points", "at least " + so.fma_ue_mcid_threshold + " points", "FMA_UE_BELOW_MCID", false, "Our own formula, not measured in anyone"],
+      ["Real attempts caught", so.intent_sensitivity_pct + "%", "80% or more", "INTENT_SENSITIVITY_LOW", true],
+      ["False pulses", so.false_trigger_rate_pct + "%", "10% or less", "MALADAPTIVE_FALSE_TRIGGERS", true],
+      ["Sessions attended", so.patient_adherence_pct + "%", "80% or more", "ADHERENCE_LOW", true]
+    ], s.violations));
+
     body.appendChild(buildModule("Brain-steered wheelchair with automatic braking", "Does the chair stop in time and keep a safe distance?", w.passed, [
       ["Time to brake", wm.emergency_stop_latency_ms + " ms", "250 ms or less", "ESTOP_LATENCY_SLOW"],
       ["Obstacle distance", wm.min_obstacle_clearance_m + " m", "0.35 m or more", "COLLISION_MARGIN_LOW"],
@@ -509,37 +820,34 @@
       ["Stair and kerb sensor", wm.cliff_stair_drop_cutoff ? "On" : "Off", "On", "CLIFF_SENSOR_OFF", true]
     ], w.violations));
 
-    body.appendChild(el("p", { "class": "hint sans", style: "margin-top:12px;" }, "Rows labelled \"(fixed example)\" use set values in this prototype. They are not checked against your design. Changing them here is not built yet."));
+    body.appendChild(el("p", { "class": "small-note" }, "Rows marked \"Fixed example\" use fixed example values, not yours, but they still count towards the verdict. Changing them here is not built yet."));
 
-    var det = el("details", { "class": "sans" });
+    var det = el("details", { "class": "fold" });
     det.appendChild(el("summary", null, "Saved record and raw data"));
-    det.appendChild(el("p", null, "Each check, including the example check run when the page opens, is saved on the studio's server under a test account linked to this browser. Other visitors cannot see it. The studio team can. The receipt code is a fingerprint (SHA-256 hash) of the inputs and results. If anything changes, the code changes. Copy this code if you want a record. Checking a code against a saved result is not built yet."));
+    det.appendChild(el("p", null, "Each check, including the example check run when the page opens, is saved on the studio's server under a test account linked to this browser. Other visitors cannot see it. The studio team can."));
+    det.appendChild(el("p", null, "The check code is a fingerprint (SHA-256 hash) of the inputs and results. If anything changes, the code changes. Copy this code if you want a record. Checking a code against a saved result is not built yet."));
     det.appendChild(el("p", null, "Past checks: viewing them is not built yet. Do not enter patient names or patient data."));
-    var p2 = el("p", null, "Receipt code: "); p2.appendChild(el("span", { "class": "mono" }, d.receipt_sha256)); det.appendChild(p2);
-    var p3 = el("p", null, "Project ID (a code for this saved check): "); p3.appendChild(el("span", { "class": "mono" }, d.project_id)); det.appendChild(p3);
+    var p2 = el("p", null, "Check code: "); p2.appendChild(el("span", { "class": "code" }, d.receipt_sha256)); det.appendChild(p2);
+    var p3 = el("p", null, "Project ID (the server's own label for this saved check, not the check code): "); p3.appendChild(el("span", { "class": "code" }, d.project_id)); det.appendChild(p3);
     det.appendChild(el("p", null, "Technical data for engineers. You can ignore it. Labels inside it such as \"ISO 7176 cap\" or \"MCID clinical target\" are internal names for this model's limits. They are not official ISO limits or clinical targets."));
     det.appendChild(el("pre", null, JSON.stringify(d, null, 2)));
     body.appendChild(det);
   }
 
-  $("form").addEventListener("submit", runRehab);
-  // Keep the visitor's own numbers before a preset replaces them, so they can be put back.
-  var saved = null;
-  function snapshot() { var o = {}; Object.keys(EXAMPLE).forEach(function (k) { o[k] = $(k).value; }); return o; }
-  function sameAs(v) { return Object.keys(v).every(function (k) { return String($(k).value).trim() === String(v[k]); }); }
-  function keepMine() {
-    if (sameAs(EXAMPLE) || sameAs(FAILING)) return;
-    saved = snapshot(); $("undoBtn").hidden = false;
-  }
-  $("exampleBtn").addEventListener("click", function () { keepMine(); fill(EXAMPLE); markStale(); if (saved) $("formMsg").textContent = "Example restored. Press \"Put my numbers back\" to get your own numbers again."; $("sys").focus(); });
-  $("failBtn").addEventListener("click", function () { keepMine(); fill(FAILING); runRehab(); if (saved) $("formMsg").textContent = "Your numbers were swapped for a failing example. Press \"Put my numbers back\" to get them again."; });
-  $("undoBtn").addEventListener("click", function () { if (!saved) return; fill(saved); saved = null; $("undoBtn").hidden = true; markStale(); $("formMsg").textContent = "Your numbers are back. Press \"Check design\" to check them."; $("sys").focus(); });
-  // Open the saved record before printing, so the copy carries the receipt code.
-  window.addEventListener("beforeprint", function () { document.querySelectorAll("#resBody details").forEach(function (x) { x.open = true; }); });
-  ["sys"].concat(Object.keys(FIELDS)).forEach(function (id) {
-    $(id).addEventListener("blur", function () { checkField(id); });
-    $(id).addEventListener("input", function () { markStale(); if ($(id).getAttribute("aria-invalid")) checkField(id); });
+  /* ---- wiring ---- */
+  Object.keys(LANES).forEach(function (id) {
+    buildLane(id);
+    $(id + "R").addEventListener("input", function () { syncFromRange(id); checkField(id); drawLane(id); markStale(); });
   });
+  ["sys"].concat(Object.keys(FIELDS)).forEach(function (id) {
+    $(id).addEventListener("input", function () { if (LANES[id]) { syncToRange(id); drawLane(id); } markStale(); });
+    $(id).addEventListener("blur", function () { checkField(id); });
+  });
+  $("form").addEventListener("submit", runRehab);
+  $("failBtn").addEventListener("click", function () { undoVals = current(); $("undoBtn").hidden = false; fill(FAILING); });
+  $("exampleBtn").addEventListener("click", function () { undoVals = current(); $("undoBtn").hidden = false; fill(EXAMPLE); });
+  $("undoBtn").addEventListener("click", function () { if (undoVals) fill(undoVals); undoVals = null; $("undoBtn").hidden = true; $("runBtn").focus(); });
+  drawBench();
 
   (async function init() {
     try { await getToken(); }
@@ -550,19 +858,19 @@
   (function () {
     var KEY = "sd_theme";
     function setTheme(t) {
-      var next = t === "research-dark" ? "research-dark" : "research-light";
+      var next = t === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem(KEY, next); } catch (_) {}
+      try { localStorage.setItem(KEY, next === "dark" ? "research-dark" : "research-light"); } catch (_) {}
       document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.textContent = next === "research-dark" ? "Light mode" : "Dark mode";
-        b.setAttribute("aria-pressed", next === "research-dark" ? "true" : "false");
+        b.textContent = next === "dark" ? "Light mode" : "Dark mode";
+        b.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
       });
     }
-    var saved = "research-light";
-    try { var v = localStorage.getItem(KEY); if (v === "research-dark" || v === "dark") saved = "research-dark"; } catch (_) {}
+    var saved = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    try { var v = localStorage.getItem(KEY); if (v === "research-dark" || v === "dark") saved = "dark"; else if (v === "research-light" || v === "light") saved = "light"; } catch (_) {}
     setTheme(saved);
     document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-      b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+      b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
     });
     document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
   })();

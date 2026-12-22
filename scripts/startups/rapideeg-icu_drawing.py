@@ -1,5 +1,5 @@
 """RapidEEG ICU's signature drawing: an intensive care bed, a dry headband lifted above the patient's head, a bedside
-hub and a remote brain doctor's screen. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the
+hub that asks and a remote brain doctor's screen that answers. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the
 headband's dry sensor pods. The gap (no test in people yet) is a ghost box with a not-run callout.
 This is a teaching picture, not a design."""
 import math
@@ -67,8 +67,8 @@ def bed_scene():
 
     S.callout((HX - 1.3, HY + .5, zb), -70, 0, "A", "Dry headband", "a nurse fits it, no gel", state="focus", side="left")
     S.callout((HX - .7, HY + .7, hz), -85, 0, "B", "Patient in a coma", "cannot show a seizure", side="left", phone=False)
-    S.callout((mx + 2.4, my + .6, z0 + 2.6), 40, 0, "C", "Bedside hub", "flags possible seizures", side="right")
-    S.callout((lx + 2.4, ly + .1, z0 + 1.4), 40, 0, "D", "Remote brain doctor", "reviews the trace", side="right")
+    S.callout((mx + 2.4, my + .6, z0 + 2.6), 40, 0, "C", "Bedside hub", "asks, never says no seizure", side="right")
+    S.callout((lx + 2.4, ly + .1, z0 + 1.4), 40, 0, "D", "Remote brain doctor", "signs the only answer", side="right")
     S.callout((8.5, 5.8, z0), 0, 40, "E", "Test in people", "not done yet", state="notrun", side="below")
     x0 = min(p[0] for p in S.pts)
     x1 = max(p[0] for p in S.pts)
@@ -77,7 +77,7 @@ def bed_scene():
 
 
 TITLE = "An intensive care bed with a dry headband lifted above the patient's head, a bedside hub, a remote doctor's screen and a test not yet run"
-CAPTION = "A to D show how a nurse-fitted band could reach a remote brain doctor. A is in colour: the part the idea is built round."
+CAPTION = "The nurse fits A, the hub C asks, the doctor D answers. A is in colour: the part the idea is built round."
 
 if __name__ == "__main__":
     print(bed_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

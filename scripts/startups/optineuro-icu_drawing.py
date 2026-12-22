@@ -147,10 +147,10 @@ WATCH_CAPTION = "The Watching screen, a draft, not built. Our proposal, not deci
 
 
 TITLE = "A light cap over the scalp, skull and brain, drawn as separate layers, with a bedside monitor and a test not yet run"
-CAPTION = "A to E show how timed light could tell brain from scalp. D is in colour: the part the cap aims to read."
+CAPTION = "Early light turns back in the scalp; late light may reach the brain. D is in colour: the part the cap aims to read."
 
 if __name__ == "__main__":
     if "--watch" in sys.argv:
-        print(watch_scene().figure(WATCH_TITLE, "Teaching picture", 2, WATCH_CAPTION, loupe=False, first=False))
+        print(watch_scene().figure(WATCH_TITLE, "Teaching picture", 3, WATCH_CAPTION, loupe=False, first=False))
     else:
         print(cap_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

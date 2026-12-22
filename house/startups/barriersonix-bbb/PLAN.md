@@ -50,9 +50,9 @@ and small bleeds in the brain can happen.
 
 **Software (planned, not built).**
 
-- Control software that turns the sound down at once, or stops it, when the echo shows bubbles near bursting.
-- Our model is designed to keep a sound-strength score, the mechanical index, between 0.30 and 0.80 (**Our
-  calculation**). This has never been tested. The mechanical index measures how hard the sound pushes on the bubbles.
+- Control software that would turn the sound down at once, or stops it, when the echo shows bubbles near bursting.
+- By our model, the planned software would aim to keep a sound-strength score, the mechanical index, between 0.30
+  and 0.80 (**Our calculation**). This has never been tested. The mechanical index measures how hard the sound pushes on the bubbles.
 - Our model estimates the barrier closes again about 12 hours after treatment (**Our calculation**; never measured in
   a person).
 - Treatment logs for the clinic, the drug maker and the test in people.
@@ -304,8 +304,8 @@ regulator (FDA). It could also count as a drug and a device used together, depen
 
 - Carthera, SonoCloud-9: a skull implant in a large test against usual care for returning brain cancer. About 560
   people planned.
-- Insightec, Exablate: finished an early barrier-opening test in Alzheimer's. Still testing it in lung cancer that has
-  spread to the brain.
+- Insightec, Exablate: finished an early barrier-opening test in Alzheimer's (US trial registry number NCT03671889).
+  Still testing it in lung cancer that has spread to the brain (NCT05317858). Public record.
 - A 2016 published study: pulsed sound and bubbles opened the barrier for a short time in people with brain tumors.
 
 **Who would pay.** An existing payment code covers sound that destroys tissue, not barrier opening (**Public
@@ -339,7 +339,7 @@ devices may help in the meantime.
 - Which hospitals would run a test. None has been asked.
 - The public source for the 98% figure.
 
-**Example money (Teaching picture; not sales).** A $120,000 system plus $1,800 for each treatment's bubble kit. In
+**Example money (Teaching picture; not sales).** A $120,000 system plus $1,800 for each treatment's bubble kit (example price, not live). In
 our example, $68 million is spent and 68 months pass before any income. There are no customers, sales or partners.
 
 ## 8. Top risks and a cheap first test for each
@@ -373,3 +373,16 @@ our example, $68 million is spent and 68 months pass before any income. There ar
 7. Should a spoken word count as a stop request, or only the button and the nurse?
 8. Who answers the phone number on the going home card at night and at weekends: the cancer team, or a line we run?
 9. If the cap loses contact with the console, should it stop the sound by itself? That would mean changing the hardware.
+
+## 11. The public page, kept in step
+
+The page `docs/startups/barriersonix-bbb.html` follows the identity brief in `IDENTITY.md` (voice: careful, plain,
+candid). It opens with the problem, then what others have shown and what is not known for our cap, then the drawing
+(FIG. 1, the echo listener in rust), one visit, and "Drive the echo": a made-up visit in six moments on the nurse's
+console (FIG. 2, Teaching picture), including the pointer settling back into the safe band after a turn-down. Its
+heading says how the machine "is meant to" back off, because none of it is built. FIG. 2 carries small labels on the
+drawing itself ("silent", "safe band", "the line", "near the line"). Each status word on the page, in the status row,
+on the gauge and in the status list, has its shape drawn beside it in ink. Its words come only from the screen
+designs in section 4. It is a demo of our design proposal, not built, not tested and not measured.
+The opening says where the idea stands (a paper plan and screen designs; no customers, sales or partners) and the
+first step (months 0 to 3). The money panel shows the example price, not live, and the billing-code gap without a fold.

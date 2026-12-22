@@ -1,228 +1,451 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroVAC Diligence Desk (prototype): first-pass checks for brain-device startups</title>
+  <title>NeuroVAC Diligence Desk (prototype): the runway ruler and first-pass checks for brain-device startups</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --code-bg: #231f1c; --code-ink: #f3ede2;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+    
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+    
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+    
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+    
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --code-bg: #30261f; --code-ink: #f3ece1;
-      color-scheme: dark;
+    
+    /* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+            Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+            or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    code{font:400 var(--t-label)/1.4 var(--font-mono)}
+    .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:320px;height:40px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-tools{display:inline-flex;gap:var(--s1);margin-left:auto}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:1180px;margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:28ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:64ch}
+    .sub{font:400 var(--t-body)/1.5 var(--font-read);color:var(--mute);max-width:64ch}
+    .notice,.boundary{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:none}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun],.gap{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:0 0 var(--s0)}
+    @media (min-width:901px){.sticky{position:sticky;top:var(--s2)}}
+    .hint{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s15)}
+    .note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    .steplist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+    .step{padding:var(--s2) 0;border-bottom:1px dashed var(--hair-2)}
+    .step:last-child{border-bottom:0;padding-bottom:0}
+    .step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono);margin-right:var(--s1)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill.hold{border:3px double var(--ink);font-weight:700}
+    .pill.context,.pill--preview{border-style:dashed;color:var(--mute)}
+    .pill--gap{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+
+    /* ---- form ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s15)}
+    legend{padding:0}
+    .choice{display:flex;align-items:flex-start;gap:var(--s15);min-height:var(--hit);padding:var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);margin-bottom:var(--s1);cursor:pointer;font:400 var(--t-body)/1.4 var(--font-ui)}
+    .choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex-shrink:0}
+    .choice:has(input:checked){border:2px solid var(--ink);background:var(--sand)}
+    .choice small{display:block;color:var(--mute);font-size:var(--t-label)}
+    label.field{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    label.field span.unit{font-weight:400;color:var(--mute)}
+    input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.3 var(--font-ui)}
+    textarea{font:400 var(--t-label)/1.5 var(--font-mono);min-height:150px;resize:vertical}
+    input[type=file]{font:400 var(--t-label)/1.4 var(--font-ui);min-height:var(--hit);max-width:100%;color:var(--ink)}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[type=range]:disabled{cursor:not-allowed;opacity:.5}
+    input[aria-invalid=true],textarea[aria-invalid=true]{border:3px double var(--ink)}
+    .err{font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"Fix this: "}
+    .err:empty{display:none}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 var(--s2)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--hit);min-width:var(--hit);padding:var(--s1) var(--s2);margin:var(--s0) var(--s1) var(--s0) 0;border-radius:var(--r);background:transparent;color:var(--ink);border:1.25px solid var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer;text-decoration:none;box-shadow:0 2px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:hover{background:var(--sand)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn-primary{background:var(--ink);color:var(--paper);min-height:48px;padding:0 var(--s3)}
+    .btn-primary:hover{background:var(--espresso);color:var(--on-dark)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .status{font:400 var(--t-body)/1.5 var(--font-ui);padding:var(--s15) var(--s2);border-radius:var(--r);border:1.25px dashed var(--hair-2);background:var(--sand);margin:var(--s15) 0 0}
+    .status:empty{display:none}
+    .status.is-error{border:3px double var(--ink);background:var(--card);font-weight:600}
+
+    /* ---- the runway ruler (signature interaction) ---- */
+    .ruler-wrap{margin:var(--s1) 0 var(--s15)}
+    .ruler-svg{display:block;width:100%;height:auto;overflow:visible}
+    .rr-base,.rr-tick{stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;fill:none}
+    .rr-bar{fill:var(--sand);stroke:var(--ink);stroke-width:1.5;transition:width var(--t2) var(--ease)}
+    .rr-grant{fill:var(--line-strong);stroke:none}
+    .rr-notch{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+    .rr-short{fill:url(#nv-hatch);color:var(--hatch-line);stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+    .rr-floor{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4}
+    .rr-pole{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+    .rr-flag{fill:var(--line-strong);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+    .rr-spare{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+    .rr-end{fill:var(--ink)}
+    .rr-txt{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .rr-big{font-family:var(--font-ui);font-size:var(--t-label);font-weight:700;fill:var(--ink)}
+    .legend{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s2);list-style:none;margin:0 0 var(--s15);padding:0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .legend b{color:var(--ink);font-weight:600}
+    .readout{font:400 var(--t-h3)/1.3 var(--font-display);margin:0 0 var(--s1);max-width:none}
+    .sliders{display:grid;gap:var(--s1);margin:var(--s1) 0 var(--s15)}
+    .slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--s15);align-items:center}
+    .slider label{font:600 var(--t-label)/1.3 var(--font-ui);grid-column:1/-1;margin:0}
+    .slider__note{grid-column:1/-1;margin:0}
+    .slider__note[hidden]{display:none}
+    .slider output{font:500 var(--t-label)/1 var(--font-mono);min-width:5.5em;text-align:right}
+    .gates{list-style:none;margin:0 0 var(--s15);padding:0;border-top:1px solid var(--line)}
+    .gates>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .gates>li:last-child{border-bottom:0}
+    .gates>li.gap{margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .gate__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1)}
+    .gate__head b{font-weight:600}
+    .gates p{margin:var(--s0) 0 0;font-size:var(--t-label);color:var(--mute)}
+    .share-svg{display:block;width:100%;height:auto;margin-top:var(--s1)}
+    .share-svg[hidden]{display:none}
+    .preview-note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0}
+
+    /* ---- result ---- */
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);background:var(--paper);margin-bottom:var(--s15);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.is-hold{border:4px double var(--ink)}
+    .verdict strong.big{display:block;font:400 var(--t-h3)/1.25 var(--font-display);margin-bottom:var(--s0)}
+    .verdict .ex-note{margin:var(--s1) 0 0;color:var(--mute)}
+    .verdict:focus{outline:none}
+    .verdict:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s2)}
+    .rcard{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui);min-width:0}
+    .rcard.is-hold{border:3px double var(--ink)}
+    .rcard h3{display:flex;justify-content:space-between;gap:var(--s1);align-items:baseline;flex-wrap:wrap;font:600 var(--t-body)/1.3 var(--font-ui)}
+    .rcard dl{margin:var(--s1) 0 0;display:grid;grid-template-columns:1fr auto;gap:var(--s0) var(--s15);font-size:var(--t-label)}
+    .rcard dt{color:var(--mute)}
+    .rcard dd{margin:0;font-weight:700;text-align:right;font-family:var(--font-mono)}
+    .rcard p{font-size:var(--t-label);margin:var(--s1) 0 0}
+    table.holders{width:100%;border-collapse:collapse;font-size:var(--t-label);margin-top:var(--s1)}
+    table.holders th,table.holders td{text-align:left;padding:var(--s0) var(--s1);border-bottom:1px solid var(--line)}
+    table.holders td:last-child,table.holders th:last-child{text-align:right}
+    ul.issues{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    ul.issues li{margin-bottom:var(--s0)}
+    details{margin-top:var(--s15);border-top:1px solid var(--line)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    .code{word-break:break-all;color:var(--ink)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+    .empty{border:1.25px dashed var(--hair-2);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+    .dl-reason{font:600 var(--t-body)/1.4 var(--font-ui);margin:var(--s0) 0 var(--s1)}
+    .dl-reason[hidden]{display:none}
+    .dl-block{margin-top:var(--s2)}
+    .dl-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s15);margin-top:var(--s1)}
+    .dl-option{border-top:1px solid var(--line);padding-top:var(--s15)}
+    .dl-option .btn{width:100%;margin:0 0 var(--s0)}
+
+    /* ---- plans and footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .plans ul{margin:var(--s1) 0 0;padding-left:var(--s3);font-size:var(--t-label)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .hk-mark{width:272px;height:34px}
+      .steps{margin-left:0}
+      .bar-tools{margin-left:0}
+      .btn{width:100%;margin-right:0}
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    a { color: var(--ink); }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-    .ui { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
-
-    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 16px; flex-wrap: wrap; }
-    .sd-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 17px; font-weight: 600; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; }
-    .sd-chip { min-height: 44px; padding: 4px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .sd-chip:focus-visible { outline-color: var(--peach); }
-
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
-    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); padding: 2px 10px; border-radius: 4px; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; margin: 0 0 10px; }
-    h3 { font-size: 18px; margin: 0 0 6px; }
-    .lead { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
-    .sub { color: var(--muted); max-width: 760px; margin: 0 0 20px; }
-
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
-    .steps { list-style: none; margin: 0; padding: 0; }
-    .step { border-top: 1px solid var(--line); padding: 16px 0; }
-    .step:first-child { border-top: 0; padding-top: 4px; }
-    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-weight: 700; font-size: 14px; margin-right: 8px; }
-    .hint { color: var(--muted); font-size: 15px; margin: 4px 0 10px; }
-
-    fieldset { border: 0; padding: 0; margin: 0 0 10px; }
-    legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
-    .choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--control-border); border-radius: 6px; background: var(--paper); margin-bottom: 8px; cursor: pointer; }
-    .choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex-shrink: 0; }
-    .choice:has(input:checked) { border-color: var(--ink); border-width: 2px; background: var(--sand); }
-    .choice small { display: block; color: var(--muted); font-size: 14px; }
-
-    label.field { display: block; font-weight: 700; margin: 10px 0 4px; }
-    label.field span.unit { font-weight: 400; color: var(--muted); }
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; min-height: 44px; padding: 9px 11px; border: 1.5px solid var(--control-border); border-radius: 6px;
-      background: #fff; color: var(--ink); font-family: system-ui, sans-serif; font-size: 16px;
+    @media print{
+      .appbar,.where,.no-print{display:none!important}
+      .panel{break-inside:avoid;box-shadow:none}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea { background: #30261f; color: var(--ink); }
-    textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; min-height: 150px; resize: vertical; }
-    input[type="file"] { font-family: system-ui, sans-serif; font-size: 15px; min-height: 44px; max-width: 100%; }
-    input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2.5px solid var(--ink); border-style: double; }
-    .err { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); margin: 4px 0 0; }
-    .err:not(:empty)::before { content: "Fix this: "; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin: 4px 8px 4px 0; text-decoration: none; }
-    .btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); font-size: 16px; padding: 10px 20px; }
-    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
-    .btn[disabled] { opacity: .55; cursor: not-allowed; }
-
-    .status { font-family: system-ui, sans-serif; font-size: 15px; padding: 10px 12px; border-radius: 6px; border: 1.5px dashed var(--control-border); background: var(--sand); margin: 10px 0 0; }
-    .status:empty { display: none; }
-    .status.is-error { border: 3px double var(--ink); background: var(--paper); font-weight: 600; }
-
-    .verdict { border: 2px solid var(--ink); border-radius: 8px; padding: 14px 16px; background: var(--paper); margin-bottom: 14px; }
-    .verdict .ex-note { margin: 8px 0 0; color: var(--muted, inherit); }
-    .verdict.is-hold { background: var(--sand); border-width: 3px; border-left-width: 10px; border-color: var(--espresso); }
-    .verdict strong.big { font-family: Fraunces, Georgia, serif; font-size: 22px; display: block; margin-bottom: 4px; }
-    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .rcard { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--page); }
-    .rcard h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-    .pill { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; padding: 1px 8px; border-radius: 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
-    .pill.hold { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
-    .pill.context { font-weight: 600; border-style: dashed; border-color: var(--control-border); color: var(--muted); background: transparent; }
-    .rcard.is-hold { border: 2px solid var(--espresso); background: var(--sand); }
-    .rcard dl { margin: 8px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; }
-    .rcard dt { color: var(--muted); }
-    .rcard dd { margin: 0; font-weight: 700; text-align: right; font-family: system-ui, sans-serif; }
-    .rcard p { font-size: 15px; margin: 8px 0 0; }
-    table.holders { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
-    table.holders th, table.holders td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-    table.holders td:last-child, table.holders th:last-child { text-align: right; }
-    ul.issues { margin: 6px 0 0; padding-left: 20px; }
-    ul.issues li { margin-bottom: 4px; }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 600; }
-    pre { background: var(--code-bg); color: var(--code-ink); padding: 14px; border-radius: 8px; overflow: auto; font-size: 14px; max-height: 360px; white-space: pre-wrap; word-break: break-word; }
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .plans ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; }
-    .boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
-    .note { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
-    .dl-reason { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; margin: 4px 0 6px; }
-    .dl-reason[hidden] { display: none; }
-    .dl-block { margin-top: 18px; }
-    .dl-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
-    .dl-option { border-top: 1px solid var(--line); padding-top: 10px; }
-    .dl-option .btn { width: 100%; margin: 0 0 4px; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
-    @media (max-width: 480px) { h1 { font-size: 26px; } .wrap { padding: 18px 14px 48px; } .card { padding: 14px; } .btn { width: 100%; margin-right: 0; } }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .card { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-<header class="sd-bar no-print">
-  <a class="sd-brand" href="./">NeuroVAC <em>Diligence Desk</em></a>
-  <div class="sd-tools">
-    <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-    <button type="button" class="sd-chip" data-sd-print>Print</button>
+<a class="skip" href="#check">Skip to the check</a>
+<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false"><defs><pattern id="nv-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.3"></line></pattern></defs></svg>
+
+<header class="appbar no-print">
+  <a class="brand" href="./" aria-label="NeuroVAC Diligence Desk, top of the screen">
+    <svg class="hk-mark" width="320" height="40" viewBox="0 0 320 40" role="img" aria-label="NeuroVAC Diligence Desk mark: a ruler of months, a stepped line of cash falling month by month, and a small flag the cash must reach"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 31.2 C10.4 30.7, 20.6 31.5, 36.4 30.9" stroke-width="1.6"/><path d="M4.1 31.1 L4.2 35.6 M10.2 31.0 L10.1 33.4 M16.3 31.1 L16.4 35.5 M22.4 31.2 L22.3 33.5 M28.5 31.0 L28.6 35.4 M34.6 30.9 L34.5 33.3" stroke-width="1.3"/><path d="M3.4 8.9 L9.3 9.1 L9.2 13.6 L15.1 13.4 L15.2 17.9 L20.9 18.1 L21.1 22.4 L26.8 22.6 L26.9 26.7 L30.6 26.5" stroke-width="1.7"/><path d="M27.9 30.6 C27.7 22.1, 28.1 13.4, 27.8 4.8" stroke-width="1.4"/><path d="M28.1 5.1 C30.8 5.9, 33.4 7.0, 35.6 8.1 C33.2 9.0, 30.7 10.1, 28.0 11.0" stroke-width="1.4"/></g><text x="46" y="27">NeuroVAC</text><text class="hk-mark__tag" x="164" y="27">DILIGENCE DESK</text></svg>
+  </a>
+  <span class="bar-pill">Prototype · example models · not advice</span>
+  <div class="bar-tools">
+    <button type="button" class="chip" data-sd-theme-toggle>Warm dark</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
   </div>
 </header>
-<main class="wrap" id="main">
-  <span class="tag">Prototype · example models · not advice</span>
-  <h1>NeuroVAC Diligence Desk</h1>
-  <p class="lead">A quick first-pass check of a brain-device startup's ownership and cash, for founders, investors and hospital buyers.</p>
+
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">First-pass check <span>· one startup, three gates</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="1" aria-current="step"><span class="n" aria-hidden="true">1</span>Choose the file</li>
+    <li data-step="2"><span class="n" aria-hidden="true">2</span>Add the numbers</li>
+    <li data-step="3"><span class="n" aria-hidden="true">3</span>Run the check</li>
+    <li data-step="4"><span class="n" aria-hidden="true">4</span>Read the verdict</li>
+  </ol>
+</nav>
+
+<main id="main">
+  <p class="kicker">Software prototype · for investors and hospital buyers</p>
+  <h1>Does the cash outrun the go-ahead, <em>and do the founders still own enough?</em></h1>
+  <p class="lede">A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.</p>
   <p class="sub">It reads a cap table (who owns what) or a short summary of the startup's cash. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
 
-  <section class="card" aria-labelledby="task-h">
-    <h2 id="task-h">Check a startup in three steps</h2>
-    <p class="boundary" id="demoWarn"><strong>Do not enter a real startup's private numbers.</strong> In the demo, other visitors can see your check. Signing up (in 'Your workspace', below the result) gives you a workspace other visitors cannot see. This is a test version, so use numbers you are comfortable sharing.</p>
-    <p class="hint">An example cap table is already filled in. Press <strong>Run the check</strong> to see a result now.</p>
-    <ol class="steps">
-      <li class="step">
-        <h3><span class="step-num" aria-hidden="true">1</span>Choose what you have</h3>
-        <p class="hint">Not sure? Use the cap table: a list of who owns shares in the startup.</p>
-        <fieldset>
-          <legend class="sr-only">What you have</legend>
-          <label class="choice"><input type="radio" name="mode" value="csv" checked />
-            <span>A cap table (who owns shares)<small>A spreadsheet file (CSV) with one row per shareholder. To make one in Excel or Google Sheets, choose File, then Save as / Download, then CSV.</small></span></label>
-          <label class="choice"><input type="radio" name="mode" value="json" />
-            <span>Just the cash numbers<small>Type in cash, monthly spending and grants.</small></span></label>
-        </fieldset>
-      </li>
-      <li class="step">
-        <h3><span class="step-num" aria-hidden="true">2</span>Add the startup's numbers</h3>
-        <p class="hint" id="exampleBoxes">These boxes start with example numbers. Replace each one with the startup's own figure.</p>
-        <label class="field" for="drFile">Open a file from your computer <span class="unit">(optional, .csv or .json)</span></label>
-        <input id="drFile" type="file" accept=".json,.csv,text/csv,application/json" aria-describedby="file-err file-note" />
-        <p class="err" id="file-err"></p>
-        <p class="note" id="file-note"></p>
+  <dl class="counts" aria-label="This visit, in counts">
+    <div><dt>Gates that decide</dt><dd><b class="fig">3</b><span>file, hospital and runway; all must pass</span></dd></div>
+    <div id="cRunway"><dt>Runway, preview</dt><dd><b class="fig" id="cRunwayFig">–</b><span id="cRunwaySub">months your cash and grants last</span></dd></div>
+    <div id="cVerdict" data-state="notrun"><dt>Verdict this visit</dt><dd><b class="fig" id="cVerdictFig">Not run</b><span id="cVerdictSub">no check run yet</span></dd></div>
+    <div data-state="notrun"><dt>Reviewed by a buyer</dt><dd><b class="fig">Not yet</b><span>no investor, lawyer or hospital has checked a result</span></dd></div>
+  </dl>
 
-        <div id="csvBox">
-          <label class="field" for="dataText">Cap table, with the columns shareholder, class, shares, investment_usd <span class="unit">(one row per shareholder)</span></label>
-          <p class="hint" id="dataHint">The first row must be exactly: <code>shareholder,class,shares,investment_usd</code>. Use plain numbers with no commas or $ signs. Founders and ordinary (common) shareholders are counted together. That includes common shares held by others, such as staff.</p>
-          <textarea id="dataText" spellcheck="false" aria-describedby="dataHint data-err"></textarea>
-          <p class="err" id="data-err"></p>
-        </div>
-        <button type="button" class="btn" id="loadExample">Put the example back</button>
+  <div class="grid">
+    <section class="panel" id="check" aria-labelledby="task-h">
+      <h2 id="task-h">Check a startup in three steps</h2>
+      <p class="boundary" id="demoWarn"><strong>Do not enter a real startup's private numbers.</strong> In the demo, other visitors can see your check. Signing up (in 'Your workspace', below the result) is meant to give you a workspace other visitors cannot see, but sign-in is not yet tested. This is a test version, so use numbers you are comfortable sharing.</p>
+      <p class="hint">An example cap table is already filled in. Press <strong>Run the check</strong> to see a result now.</p>
+      <ol class="steplist">
+        <li class="step">
+          <h3><span class="step-num" aria-hidden="true">1</span>Choose what you have</h3>
+          <p class="hint">Not sure? Use the cap table: a list of who owns shares in the startup.</p>
+          <fieldset>
+            <legend class="sr-only">What you have</legend>
+            <label class="choice"><input type="radio" name="mode" value="csv" checked />
+              <span>A cap table (who owns shares)<small>A spreadsheet file (CSV) with one row per shareholder. To make one in Excel or Google Sheets, choose File, then Save as / Download, then CSV.</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="json" />
+              <span>Just the cash numbers<small>Type in cash, monthly spending and grants.</small></span></label>
+          </fieldset>
+        </li>
+        <li class="step">
+          <h3><span class="step-num" aria-hidden="true">2</span>Add the startup's numbers</h3>
+          <p class="hint" id="exampleBoxes">These boxes start with example numbers. Replace each one with the startup's own figure.</p>
+          <label class="field" for="drFile">Open a file from your computer <span class="unit">(optional, .csv or .json)</span></label>
+          <input id="drFile" type="file" accept=".json,.csv,text/csv,application/json" aria-describedby="file-err file-note" />
+          <p class="err" id="file-err"></p>
+          <p class="note" id="file-note"></p>
 
-        <div id="fieldsBox">
-          <div class="grid2">
-            <div>
-              <label class="field" for="startupName">Startup name</label>
-              <input id="startupName" type="text" value="VenoLink Stent-16 (example)" maxlength="80" aria-describedby="name-err name-note" />
-              <p class="err" id="name-err"></p>
-              <p class="note" id="name-note"></p>
-            </div>
-            <div>
-              <label class="field" for="modality">Type of brain device</label>
-              <select id="modality" aria-describedby="modality-note">
-                <option value="endovascular" selected>Via a blood vessel (endovascular)</option>
-                <option value="intracortical">Needles in brain (intracortical)</option>
-                <option value="ecog">Sheet on brain surface (ECoG)</option>
-                <option value="wireless_me">Tiny wireless implants</option>
-                <option value="tfus">Focused ultrasound, no surgery</option>
-                <option value="rapid_icu_eeg">Hospital EEG cap (no implant)</option>
-              </select>
-              <p class="note" id="modality-note">Used only in the estimate of cash needed to reach a first study in people. It does not change the overall result.</p>
-            </div>
-            <div>
-              <label class="field" for="cash">Cash in the bank <span class="unit">($ millions, 0.5 to 500)</span></label>
-              <input id="cash" type="number" inputmode="decimal" min="0.5" max="500" step="0.1" value="28" aria-describedby="cash-err cash-note" />
-              <p class="err" id="cash-err"></p>
-              <p class="note" id="cash-note">Counts in the runway check, which is part of the overall result. Also used in the simulation.</p>
-            </div>
-            <div id="burnWrap">
-              <label class="field" for="burn">Money spent each month <span class="unit">($ millions, 0.05 to 50)</span></label>
-              <input id="burn" type="number" inputmode="decimal" min="0.05" max="50" step="0.05" value="1.2" aria-describedby="burn-err" />
-              <p class="err" id="burn-err"></p>
-            </div>
-            <div>
-              <label class="field" for="grants">Grants that need no shares in return <span class="unit">($ millions, 0 to 200)</span></label>
-              <input id="grants" type="number" inputmode="decimal" min="0" max="200" step="0.1" value="7.5" aria-describedby="grants-err" />
-              <p class="err" id="grants-err"></p>
-            </div>
-            <div>
-              <label class="field" for="asp">Price per device paid by a hospital <span class="unit">($, 1,000 to 500,000)</span></label>
-              <input id="asp" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="38000" aria-describedby="asp-err" />
-              <p class="err" id="asp-err"></p>
+          <div id="csvBox">
+            <label class="field" for="dataText">Cap table, with the columns shareholder, class, shares, investment_usd <span class="unit">(one row per shareholder)</span></label>
+            <p class="hint" id="dataHint">The first row must be exactly: <code>shareholder,class,shares,investment_usd</code>. Use plain numbers with no commas or $ signs. Founders and ordinary (common) shareholders are counted together. That includes common shares held by others, such as staff.</p>
+            <textarea id="dataText" spellcheck="false" aria-describedby="dataHint data-err"></textarea>
+            <p class="err" id="data-err"></p>
+          </div>
+          <button type="button" class="btn" id="loadExample">Put the example back</button>
+
+          <div id="fieldsBox">
+            <p class="hint" id="sameNums">Cash, grants and monthly spending also have sliders in the runway ruler. They are the same numbers and stay in step: moving a slider changes the box here too.</p>
+            <div class="grid2">
+              <div>
+                <label class="field" for="startupName">Startup name</label>
+                <input id="startupName" type="text" value="VenoLink Stent-16 (example)" maxlength="80" aria-describedby="name-err name-note" />
+                <p class="err" id="name-err"></p>
+                <p class="note" id="name-note"></p>
+              </div>
+              <div>
+                <label class="field" for="modality">Type of brain device</label>
+                <select id="modality" aria-describedby="modality-note">
+                  <option value="endovascular" selected>Via a blood vessel (endovascular)</option>
+                  <option value="intracortical">Needles in brain (intracortical)</option>
+                  <option value="ecog">Sheet on brain surface (ECoG)</option>
+                  <option value="wireless_me">Tiny wireless implants</option>
+                  <option value="tfus">Focused ultrasound, no surgery</option>
+                  <option value="rapid_icu_eeg">Hospital EEG cap (no implant)</option>
+                </select>
+                <p class="note" id="modality-note">Used only in the estimate of cash needed to reach a first study in people. It does not change the overall result.</p>
+              </div>
+              <div>
+                <label class="field" for="cash">Cash in the bank <span class="unit">($ millions, 0.5 to 500)</span></label>
+                <input id="cash" type="number" inputmode="decimal" min="0.5" max="500" step="0.1" value="28" aria-describedby="cash-err cash-note" />
+                <p class="err" id="cash-err"></p>
+                <p class="note" id="cash-note">Counts in the runway check, which is part of the overall result. Also used in the simulation.</p>
+              </div>
+              <div id="burnWrap">
+                <label class="field" for="burn">Money spent each month <span class="unit">($ millions, 0.05 to 50)</span></label>
+                <input id="burn" type="number" inputmode="decimal" min="0.05" max="50" step="0.05" value="1.2" aria-describedby="burn-err" />
+                <p class="err" id="burn-err"></p>
+              </div>
+              <div>
+                <label class="field" for="grants">Grants that need no shares in return <span class="unit">($ millions, 0 to 200)</span></label>
+                <input id="grants" type="number" inputmode="decimal" min="0" max="200" step="0.1" value="7.5" aria-describedby="grants-err" />
+                <p class="err" id="grants-err"></p>
+              </div>
+              <div>
+                <label class="field" for="asp">Price per device paid by a hospital <span class="unit">($, 1,000 to 500,000)</span></label>
+                <input id="asp" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="38000" aria-describedby="asp-err" />
+                <p class="err" id="asp-err"></p>
+              </div>
             </div>
           </div>
-        </div>
-      </li>
-      <li class="step">
-        <h3><span class="step-num" aria-hidden="true">3</span>Run the check and read the result</h3>
-        <button type="button" class="btn btn-primary" id="runBtn">Run the check</button>
-        <p class="status" id="runStatus" role="status" aria-live="polite"></p>
-      </li>
-    </ol>
-  </section>
+        </li>
+        <li class="step">
+          <h3><span class="step-num" aria-hidden="true">3</span>Run the check and read the result</h3>
+          <button type="button" class="btn btn-primary" id="runBtn">Run the check</button>
+          <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+        </li>
+      </ol>
+    </section>
 
-  <section class="card" aria-labelledby="res-h" id="results">
-    <h2 id="res-h">Result</h2>
-    <div id="resultBody"><p class="hint">No result yet. Run the check above. It takes a few seconds.</p></div>
+    <section class="panel sticky" id="ruler" aria-labelledby="ruler-h">
+      <div class="gate__head"><h2 id="ruler-h">The runway ruler</h2><span class="pill pill--preview">Preview, not the verdict</span></div>
+      <p class="hint">Drag the numbers and watch where the cash runs out. The verdict comes only from the server when you run the check.</p>
+      <p class="readout" id="rrRead" aria-live="polite">Cash and grants last about – months.</p>
+      <div class="ruler-wrap" id="rrWrap"><svg class="ruler-svg" id="rrSvg" role="img" aria-labelledby="rrRead"></svg></div>
+      <ul class="legend" aria-label="What the ruler marks">
+        <li><b>Bar</b> months the money lasts</li>
+        <li><b>Dashed line</b> the 18-month floor</li>
+        <li><b>Flag</b> FDA go-ahead, assumed at month 20</li>
+        <li><b>Bracket</b> 3 months to spare, to month 23</li>
+        <li><b>Grants 20%</b> the darker end of the bar is grants; it must reach the notch, 20% of the money</li>
+      </ul>
+      <p class="note" id="sameSliders">These sliders are the same numbers as the boxes in step 2. Moving a slider changes the matching box in step 2 too.</p>
+      <div class="sliders">
+        <div class="slider"><label for="cashR">Cash in the bank ($ millions)</label><input type="range" id="cashR" min="0.5" max="100" step="0.5" value="28" aria-describedby="cashO" /><output id="cashO" for="cashR">$28M</output></div>
+        <div class="slider"><label for="grantsR">Grants ($ millions)</label><input type="range" id="grantsR" min="0" max="40" step="0.5" value="7.5" aria-describedby="grantsO" /><output id="grantsO" for="grantsR">$7.5M</output></div>
+        <div class="slider"><label for="burnR">Money spent each month ($ millions)</label><input type="range" id="burnR" min="0.05" max="5" step="0.05" value="1.2" aria-describedby="burnO burnFixed" /><output id="burnO" for="burnR">$1.2M</output><p class="note slider__note" id="burnFixed" hidden>A cap table shows no spending, so the runway check uses a fixed example of $0.95M a month.</p></div>
+      </div>
+      <ul class="gates" aria-label="The three gates, previewed">
+        <li id="gFile"><div class="gate__head"><b>File gate</b><span class="pill pill--preview" id="gFilePill">–</span></div><p id="gFileTxt"></p><svg class="share-svg" id="shareSvg" aria-hidden="true" hidden></svg></li>
+        <li id="gRun"><div class="gate__head"><b>Runway gate</b><span class="pill pill--preview" id="gRunPill">–</span></div><p id="gRunTxt"></p></li>
+        <li id="gHosp" class="gap"><div class="gate__head"><b>Hospital gate</b><span class="pill pill--gap" id="gHospPill">Server only</span></div><p id="gHospTxt">Not previewed. It uses your device price with fixed example payment and costs, worked out on the server.</p></li>
+      </ul>
+      <p class="preview-note">Our calculation, from the same rules as the server. The runway gate also uses fixed guesses about how much the founders will own after the next funding round and how carefully the startup spends. In this prototype both always pass.</p>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="res-h" id="results">
+    <h2 id="res-h" tabindex="-1">Result</h2>
+    <p class="stale" id="stale" hidden>Numbers changed since this check. Run it again to update the verdict and the downloads.</p>
+    <div id="resultBody"><p class="empty">No result yet. Run the check above. It takes a few seconds.</p></div>
     <div class="rcard dl-block" role="group" aria-labelledby="dl-h">
       <h3 id="dl-h">Download the report</h3>
-      <p class="hint" id="dlScope">In the demo, download straight after your check. If another visitor runs a check first, the page stops the download and asks you to run yours again. Sign up to stop this happening.</p>
+      <p class="hint" id="dlScope">In the demo, download straight after your check. If another visitor runs a check first, the page stops the download and asks you to run yours again. Signing in is meant to stop this, but sign-in is not yet tested.</p>
       <p class="hint" id="dlFor" hidden></p>
       <p class="dl-reason" id="dlReason">Run the check first to unlock downloads.</p>
       <div class="dl-actions">
@@ -231,20 +454,20 @@
           <p class="note">A short written summary of the result.</p>
         </div>
         <div class="dl-option">
-          <button type="button" class="btn" id="zipBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_dossier.zip')">Download full report pack</button>
-          <p class="note">One ZIP file with the PDF memo and the raw numbers.</p>
+          <button type="button" class="btn" id="zipBtn" disabled aria-describedby="dlReason dlScope" onclick="downloadFile('/api/diligence/export.zip', 'neurovac_report_pack.zip')">Download ZIP report pack</button>
+          <p class="note">One ZIP file with the PDF memo and the raw numbers. Your computer saves it with a name ending in _dossier.zip.</p>
         </div>
       </div>
       <p class="status" id="dlStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="card no-print" aria-labelledby="acct-h">
+  <section class="panel no-print" aria-labelledby="acct-h">
     <h2 id="acct-h">Your workspace</h2>
     <p id="auth-status" class="hint" role="status" aria-live="polite">Connecting to a demo workspace…</p>
     <details>
-      <summary>Sign up or sign in so other visitors cannot see your checks (optional)</summary>
-      <p class="hint">This screen cannot reopen earlier checks yet. Downloads cover only a check you run during this visit.</p>
+      <summary>Sign up or sign in so other visitors cannot see your checks (optional, not yet tested)</summary>
+      <p class="hint">Sign-in is built but not yet tested. This screen cannot reopen earlier checks yet. Downloads cover only a check you run during this visit.</p>
       <div class="grid2">
         <div>
           <label class="field" for="email">Email</label>
@@ -265,19 +488,19 @@
     </details>
   </section>
 
-  <section class="card" aria-labelledby="plans-h">
+  <section class="panel" aria-labelledby="plans-h">
     <h2 id="plans-h">Prices (planned, not live)</h2>
-    <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
+    <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here. Two drafts are shown. Another draft goes up to $2,499 a month, example price, not live. None is settled.</p>
     <div class="plans">
-      <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> · 3 seats</p>
-        <ul><li>Cap table and cash checks</li><li>PDF memo and full report pack</li></ul></div>
-      <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> · 20 seats</p>
+      <div class="rcard"><h3>Founder Desk</h3><p><strong>$399 a month</strong> · 3 seats · example price, not live</p>
+        <ul><li>Cap table and cash checks</li><li>PDF memo and ZIP report pack</li></ul></div>
+      <div class="rcard"><h3>Fund or hospital team</h3><p><strong>$1,499 a month</strong> · 20 seats · example price, not live</p>
         <ul><li>Hospital cost and payment check with your own hospital's figures (not built yet)</li><li>Many deals in one place (planned)</li><li>Comparison with other startups (not built yet)</li></ul></div>
     </div>
   </section>
 
   <section class="boundary" aria-label="Limits of this prototype">
-    <strong>What this prototype can and cannot tell you.</strong> This is an untested early prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration). Every result card says which numbers are fixed examples. We call these rules our Truth-in-Evidence Charter. The full charter is not published yet. Every full report pack includes this short version: “Prototype, example models, not advice. Uses fixed example numbers, not real hospital or market data. Full legal, financial and clinical review is still needed.”
+    <strong>What this prototype can and cannot tell you.</strong> This is an untested early prototype. The money models use fixed example assumptions, and some numbers are fixed examples, not your startup's (each result card says which). Results are not investment, legal or medical advice. Nothing here is cleared or approved by the FDA (US Food and Drug Administration). Our own written rule is to say where every number comes from. Its name is the Truth-in-Evidence Charter, and its full text is not published yet. Every ZIP report pack includes this short version: “Prototype, example models, not advice. Uses fixed example numbers, not real hospital or market data. Full legal, financial and clinical review is still needed.”
   </section>
 </main>
 
@@ -285,7 +508,6 @@
   let tok = "";
   let hasRun = false;
   let lastName = "";
-  const BASE = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
   const $ = (id) => document.getElementById(id);
 
   const EXAMPLE_CSV = [
@@ -469,7 +691,7 @@
       '<p class="ex-note">Some checks use example values; each card says which.</p>' +
       (issues.length ? '<ul class="issues">' + issues.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "") + "</div>" +
       '<div class="results-grid">' + fileCard + coeCard + vcCard + mcCard + "</div>" +
-      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Check code: <code style="word-break:break-all;">' + esc(d.receipt_sha256 || "") + '</code>. The check code changes if any number changes.</p><p class="hint">To be sure a report pack is yours, open EXECUTIVE_SUMMARY.md inside the ZIP file. Its "Source Run Receipt SHA-256" line should match the check code above.</p><pre id="out"></pre></details>';
+      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Check code: <code class="code">' + esc(d.receipt_sha256 || "") + '</code>. The check code changes if any number changes.</p><p class="hint">To be sure a ZIP report pack is yours, open EXECUTIVE_SUMMARY.md inside the ZIP file. Its "Source Run Receipt SHA-256" line should match the check code above.</p><pre id="out"></pre></details>';
     $("out").textContent = JSON.stringify(d, null, 2);
   }
 
@@ -510,13 +732,14 @@
     data.__name = name;
     data.__used = {cash: Number($("cash").value), grants: Number($("grants").value), burn: Number($("burn").value), asp: Number($("asp").value)};
     renderResult(data);
+    if (window.nvRulerRan) window.nvRulerRan(data);
     $("verdict").focus({preventScroll: true});
     $("results").scrollIntoView({behavior: "smooth", block: "start"});
   }
 
   async function getDemoToken() {
     const {data} = await api("/api/auth/token", {method: "POST", body: {tenant_id: "vac_demo", actor: "demo@neurovac.example", role: "founder"}});
-    if (data.token) { tok = data.token; $("auth-status").textContent = "You are in a shared demo workspace. Other visitors can see checks run here. Sign up to get a workspace other visitors cannot see."; }
+    if (data.token) { tok = data.token; $("auth-status").textContent = "You are in a shared demo workspace. Other visitors can see checks run here. Signing up is meant to give you a workspace other visitors cannot see, but sign-in is not yet tested."; }
     else $("auth-status").textContent = "Could not start a demo workspace. Reload the page to try again.";
   }
 
@@ -534,10 +757,11 @@
     if (data.token) {
       tok = data.token; hasRun = false; lastName = ""; setDownloads(false); $("dlFor").hidden = true;
       $("res-h").textContent = "Result";
-      $("resultBody").innerHTML = '<p class="hint">You are in your own workspace now. This screen cannot show checks from earlier visits yet. Run the check above to see a result and unlock downloads.</p>';
-      $("demoWarn").textContent = "You are signed in. Other visitors cannot see checks you run now. This is a test version, so use numbers you are comfortable sharing.";
+      $("resultBody").innerHTML = '<p class="empty">You are in your own workspace now. This screen cannot show checks from earlier visits yet. Run the check above to see a result and unlock downloads.</p>';
+      $("demoWarn").textContent = "You are signed in. Sign-in is built but not yet tested. It is meant to stop other visitors seeing checks you run now. This is a test version, so use numbers you are comfortable sharing.";
       $("dlScope").textContent = "Downloads cover the check you run during this visit, in your own workspace.";
-      $("auth-status").textContent = verb + " as " + data.user.email + ". Other visitors cannot see your checks. Reloading the page signs you out and puts you back in the shared demo.";
+      $("auth-status").textContent = verb + " as " + data.user.email + ". Signing in is meant to hide your checks from other visitors, but sign-in is not yet tested. Reloading the page signs you out and puts you back in the shared demo.";
+      if (window.nvRulerReset) window.nvRulerReset();
       $("acctMsg").className = "status"; $("acctMsg").textContent = "Done. Earlier checks cannot be shown here yet. Run a check now to get a result and a report.";
     } else {
       $("acctMsg").className = "status is-error";
@@ -551,11 +775,10 @@
     $("pdfBtn").disabled = !on; $("zipBtn").disabled = !on; $("dlReason").hidden = on;
     const forName = on && lastName ? " for " + lastName : "";
     $("pdfBtn").textContent = "Download PDF memo" + forName;
-    $("zipBtn").textContent = "Download full report pack" + forName;
+    $("zipBtn").textContent = "Download ZIP report pack" + forName;
   }
 
   async function downloadFile(path, filename) {
-    const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
     $("dlStatus").className = "status"; $("dlStatus").textContent = "Preparing the file…";
     let r;
     try { r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}}); }
@@ -607,6 +830,7 @@
     if (want === "csv") {
       $("dataText").value = text;
       if (canName) { $("startupName").value = f.name.replace(/\.[^.]+$/, ""); $("name-note").textContent = "Name taken from your file name. Change it if needed."; }
+      if (window.nvRulerUpdate) window.nvRulerUpdate();
       $("file-note").textContent = "Cap table loaded into the box below. Now replace the example cash, grants and device price.";
     } else {
       const map = {cash: ["available_cash_usd_m", "cash_usd_m"], burn: ["monthly_burn_usd_m"], grants: ["non_dilutive_grants_usd_m", "grants_usd_m"], asp: ["device_asp_usd"]};
@@ -614,6 +838,7 @@
       Object.keys(map).forEach((id) => { for (const k of map[id]) if (doc[k] !== undefined && isFinite(Number(doc[k]))) { $(id).value = String(Number(doc[k])); filled++; break; } });
       if (doc.modality && MODALITY_PLAIN[doc.modality]) $("modality").value = doc.modality;
       if (doc.startup_name && canName) { $("startupName").value = String(doc.startup_name).slice(0, 80); $("name-note").textContent = "Name taken from your file. Change it if needed."; }
+      if (window.nvRulerUpdate) window.nvRulerUpdate();
       $("file-note").textContent = filled ? "Numbers from your file are filled in below. Check them before you run." : "No known numbers were found in the file. Type them in below.";
     }
   });
@@ -622,21 +847,238 @@
   getDemoToken();
 </script>
 <script>
+  /* The runway ruler: a live preview of the file and runway gates, from the same rules the server uses.
+     It never decides the verdict. The verdict comes only from the existing upload-dataroom call. */
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const NS = "http://www.w3.org/2000/svg";
+    const FLOOR = 18, GO = 20, SPARE = 3, CAP_BURN = 0.95, SHARE_FLOOR = 20, GRANT_FLOOR = 20;
+    let ranRef = null;   // the numbers of the last check that the server answered
+
+    function el(tag, attrs, text) {
+      const n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k]));
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function num(id, dflt) { const v = Number($(id).value); return isFinite(v) && $(id).value.trim() !== "" ? v : dflt; }
+    function isCsv() { const r = document.querySelector('input[name="mode"]:checked'); return !r || r.value === "csv"; }
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const money = (v) => "$" + (Math.round(v * 100) / 100).toLocaleString() + "M";
+
+    /* founder and common share, read with the server's rule: a holder named founder, or a common share class */
+    function shareFromCsv(txt) {
+      const lines = String(txt || "").trim().split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) return null;
+      const head = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const iH = head.findIndex((h) => h === "shareholder" || h === "holder" || h === "name");
+      const iC = head.findIndex((h) => h === "class" || h === "share_class");
+      const iS = head.indexOf("shares");
+      if (iS < 0) return null;
+      let tot = 0, fc = 0;
+      for (const line of lines.slice(1)) {
+        const c = line.split(",");
+        const s = Number((c[iS] || "").trim());
+        if (!isFinite(s)) return null;
+        tot += s;
+        const holder = iH >= 0 ? (c[iH] || "") : "";
+        const cls = iC >= 0 ? (c[iC] || "Common") : "Common";
+        if (holder.toLowerCase().indexOf("founder") !== -1 || cls.toLowerCase().indexOf("common") !== -1) fc += s;
+      }
+      return tot > 0 ? Math.round(10000 * fc / tot) / 100 : null;
+    }
+
+    function numbers() {
+      const csv = isCsv();
+      return {csv, cash: num("cash", 0), grants: num("grants", 0), burn: csv ? CAP_BURN : Math.max(0.05, num("burn", 0.05)),
+              share: csv ? shareFromCsv($("dataText").value) : null, asp: num("asp", 0), text: csv ? $("dataText").value.trim() : ""};
+    }
+
+    function drawRuler(n, runway, grantShare) {
+      const svg = $("rrSvg"), W = Math.max(260, Math.round($("rrWrap").clientWidth)), H = 124;
+      const maxM = Math.min(72, Math.max(36, Math.ceil((Math.max(runway, GO + SPARE) + 3) / 12) * 12));
+      const L = 10, R = W - 14, x = (m) => L + (Math.min(m, maxM) / maxM) * (R - L);
+      const yBar = 46, hBar = 22, yBase = 86;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W); svg.setAttribute("height", H);
+      svg.replaceChildren();
+      // the bar: months the money lasts
+      svg.appendChild(el("rect", {class: "rr-bar", x: L, y: yBar, width: Math.max(1, x(runway) - L), height: hBar, rx: 2}));
+      // the grants: the darker end of the bar, and a notch where 20% of the money would start
+      const bw = Math.max(1, x(runway) - L), gw = bw * Math.min(100, Math.max(0, grantShare)) / 100;
+      if (gw > 0.5) svg.appendChild(el("rect", {class: "rr-grant", x: L + bw - gw, y: yBar + 1, width: gw, height: hBar - 2}));
+      const nx = L + bw * (1 - GRANT_FLOOR / 100);
+      svg.appendChild(el("line", {class: "rr-notch", x1: nx, y1: yBar - 4, x2: nx, y2: yBar + hBar + 4}));
+      // a shortfall before the end of the spare months is drawn as a gap, not as an empty space
+      if (runway < GO + SPARE) svg.appendChild(el("rect", {class: "rr-short", x: x(runway), y: yBar, width: x(GO + SPARE) - x(runway), height: hBar}));
+      // where the money runs out
+      const ex = x(runway);
+      svg.appendChild(el("path", {class: "rr-end", d: "M" + ex + " " + (yBar - 3) + "l-5 -8h10z"}));
+      const lab = (runway > maxM ? "over " + maxM : r1(runway)) + " mo";
+      const tx = Math.min(R - 4, Math.max(L + 4, ex));
+      svg.appendChild(el("text", {class: "rr-big", x: tx, y: yBar - 15, "text-anchor": ex > R - 40 ? "end" : ex < L + 40 ? "start" : "middle"}, lab));
+      // the 18-month floor
+      svg.appendChild(el("line", {class: "rr-floor", x1: x(FLOOR), y1: yBar - 8, x2: x(FLOOR), y2: yBase}));
+      // the assumed go-ahead: a flag on a pole
+      const fx = x(GO);
+      svg.appendChild(el("line", {class: "rr-pole", x1: fx, y1: yBase, x2: fx, y2: 14}));
+      svg.appendChild(el("path", {class: "rr-flag", d: "M" + fx + " 14l14 5l-14 5z"}));
+      // the three months to spare, as a bracket under the ruler
+      svg.appendChild(el("path", {class: "rr-spare", d: "M" + x(GO) + " " + (yBase + 6) + "v5H" + x(GO + SPARE) + "v-5"}));
+      // the ruler of months
+      svg.appendChild(el("line", {class: "rr-base", x1: L, y1: yBase, x2: R, y2: yBase}));
+      for (let m = 0; m <= maxM; m += 3) {
+        const big = m % 12 === 0;
+        svg.appendChild(el("line", {class: "rr-tick", x1: x(m), y1: yBase, x2: x(m), y2: yBase - (big ? 9 : 5)}));
+        if (big) svg.appendChild(el("text", {class: "rr-txt", x: x(m), y: H - 6, "text-anchor": m === 0 ? "start" : m === maxM ? "end" : "middle"}, m === maxM ? m + (W < 420 ? " mo" : " months") : String(m)));
+      }
+    }
+
+    function drawShare(share) {
+      const svg = $("shareSvg");
+      if (share === null) { svg.hidden = true; return; }
+      svg.hidden = false;
+      const W = Math.max(240, Math.round($("gFile").clientWidth)), H = 30, L = 2, R = W - 2, x = (p) => L + (p / 100) * (R - L);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+      svg.replaceChildren();
+      svg.appendChild(el("rect", {class: "rr-base", x: L, y: 6, width: R - L, height: 16, rx: 2}));
+      svg.appendChild(el("rect", {class: "rr-bar", x: L, y: 6, width: Math.max(1, x(share) - L), height: 16, rx: 2}));
+      if (share < SHARE_FLOOR) svg.appendChild(el("rect", {class: "rr-short", x: x(share), y: 6, width: x(SHARE_FLOOR) - x(share), height: 16}));
+      svg.appendChild(el("line", {class: "rr-floor", x1: x(SHARE_FLOOR), y1: 1, x2: x(SHARE_FLOOR), y2: 28}));
+    }
+
+    function pill(id, ok, gapText) {
+      const p = $(id);
+      if (ok === null) { p.className = "pill pill--gap"; p.textContent = gapText; return; }
+      p.className = ok ? "pill pill--preview" : "pill hold";
+      p.textContent = ok ? "Preview: passes" : "Preview: hold";
+    }
+
+    function update() {
+      const n = numbers();
+      const runway = (n.cash + n.grants) / Math.max(0.05, n.burn);
+      const buffer = runway - GO;
+      const grantShare = (n.grants / Math.max(0.1, n.cash + n.grants)) * 100;
+      const runOk = runway >= FLOOR && buffer >= SPARE && grantShare >= GRANT_FLOOR;
+
+      // the readout, in words
+      const spareWords = buffer >= SPARE
+        ? r1(buffer) + " months past the assumed go-ahead: " + r1(buffer - SPARE) + " more than the 3 months to spare."
+        : buffer >= 0 ? "only " + r1(buffer) + " months past the assumed go-ahead: " + r1(SPARE - buffer) + " short of the 3 months to spare."
+        : "it runs out " + r1(-buffer) + " months before the assumed go-ahead.";
+      const grantWords = grantShare < GRANT_FLOOR ? " But grants are only " + r1(grantShare) + "% of the money, under the 20% the runway gate needs." : "";
+      $("rrRead").textContent = "Cash and grants last about " + r1(runway) + " months; " + spareWords + grantWords;
+      $("cRunwayFig").textContent = r1(runway);
+      $("cRunwaySub").textContent = "months at " + money(n.burn) + " a month" + (n.csv ? " (fixed example)" : "");
+      drawRuler(n, runway, grantShare);
+
+      // sliders follow the boxes; values outside a slider's range keep the box value and pin the slider
+      [["cash", "cashR", "cashO"], ["grants", "grantsR", "grantsO"], ["burn", "burnR", "burnO"]].forEach(([b, r, o]) => {
+        const v = b === "burn" ? n.burn : num(b, 0);
+        $(r).value = String(v); $(o).textContent = money(v);
+      });
+      $("burnR").disabled = n.csv; $("burnFixed").hidden = !n.csv;
+
+      // the file gate
+      if (n.csv) {
+        pill("gFilePill", n.share === null ? null : n.share >= SHARE_FLOOR, "Cannot read yet");
+        $("gFileTxt").textContent = n.share === null
+          ? "The cap table cannot be read yet, so the share is not shown. Check the header row and the shares column."
+          : "Founders and common shareholders own " + n.share + "%. The floor is 20%" + (n.share >= SHARE_FLOOR ? "; " + r1(n.share - SHARE_FLOOR) + " points to spare." : "; " + r1(SHARE_FLOOR - n.share) + " points short.");
+        drawShare(n.share);
+      } else {
+        pill("gFilePill", runway >= FLOOR);
+        $("gFileTxt").textContent = "The cash summary lasts " + r1(runway) + " months. The floor is 18" + (runway >= FLOOR ? "; " + r1(runway - FLOOR) + " months to spare." : "; " + r1(FLOOR - runway) + " months short.");
+        drawShare(null);
+      }
+
+      // the runway gate
+      pill("gRunPill", runOk);
+      $("gRunTxt").textContent = "Needs 18 months or more, 3 months past the assumed month-20 go-ahead, and grants at 20% or more of cash plus grants. Grants are " + r1(grantShare) + "% now.";
+
+      // the result says when the numbers moved after a check
+      if (ranRef) {
+        const changed = JSON.stringify([n.csv, n.cash, n.grants, n.csv ? 0 : n.burn, n.asp, n.text, $("startupName").value.trim(), $("modality").value]) !== ranRef;
+        $("stale").hidden = !changed;
+        $("cVerdictSub").textContent = changed ? "numbers changed since this check" : $("cVerdictSub").dataset.base || "";
+      }
+    }
+
+    function setStep(k) {
+      document.querySelectorAll("#steps li").forEach((li) => {
+        const s = Number(li.dataset.step);
+        if (s === k) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        if (s < k) li.dataset.state = "done"; else delete li.dataset.state;
+      });
+    }
+
+    // called by the check when the server answers
+    window.nvRulerRan = function (d) {
+      const n = numbers();
+      ranRef = JSON.stringify([n.csv, n.cash, n.grants, n.csv ? 0 : n.burn, n.asp, n.text, $("startupName").value.trim(), $("modality").value]);
+      const good = !!d.investable;
+      const c = $("cVerdict"); c.removeAttribute("data-state");
+      $("cVerdictFig").textContent = good ? "Closer look" : "Hold";
+      const base = good ? "all three gates passed on the server" : "one or more gates did not pass";
+      $("cVerdictSub").dataset.base = base; $("cVerdictSub").textContent = base;
+      const coe = d.hospital_coe || {};
+      const hp = $("gHospPill"), hl = $("gHosp");
+      hl.classList.remove("gap");
+      hp.className = coe.passed ? "pill" : "pill hold";
+      hp.textContent = coe.passed ? "Server: passes" : "Server: hold";
+      $("gHospTxt").textContent = "From your last check. It uses your device price with fixed example payment and costs. Change the price and run again to update it.";
+      $("stale").hidden = true;
+      setStep(4);
+    };
+
+    // the sliders write into the boxes, so the check always sends what the ruler shows
+    [["cashR", "cash"], ["grantsR", "grants"], ["burnR", "burn"]].forEach(([r, b]) => {
+      $(r).addEventListener("input", () => { $(b).value = $(r).value; setStep(Math.max(2, curStep())); update(); });
+    });
+    function curStep() { const li = document.querySelector('#steps li[aria-current="step"]'); return li ? Number(li.dataset.step) : 1; }
+    ["cash", "grants", "burn", "asp", "dataText", "startupName", "modality"].forEach((id) => {
+      $(id).addEventListener("input", () => { if (curStep() < 2) setStep(2); update(); });
+      $(id).addEventListener("change", update);
+    });
+    document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { setTimeout(update, 0); }));
+    $("loadExample").addEventListener("click", () => setTimeout(update, 0));
+    $("drFile").addEventListener("change", () => setTimeout(update, 60));
+    $("runBtn").addEventListener("click", () => { if (curStep() < 3) setStep(3); });
+    let rz = 0; window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(update); });
+    window.nvRulerUpdate = update;
+    window.nvRulerReset = function () {
+      ranRef = null; $("stale").hidden = true;
+      $("cVerdict").setAttribute("data-state", "notrun"); $("cVerdictFig").textContent = "Not run"; $("cVerdictSub").textContent = "no check run yet in this workspace";
+      $("gHosp").classList.add("gap"); $("gHospPill").className = "pill pill--gap"; $("gHospPill").textContent = "Server only";
+      $("gHospTxt").textContent = "Not previewed. It uses your device price with fixed example payment and costs, worked out on the server.";
+      setStep(2);
+    };
+    update();
+  })();
+</script>
+<script>
   (function () {
     var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
-    function getTheme() {
-      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
-      return "research-light";
+    function stored() {
+      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "dark"; if (v === "research-light" || v === "light") return "light"; } catch (_) {}
+      return null;
     }
+    function effective() {
+      var a = document.documentElement.getAttribute("data-theme");
+      if (a === "dark" || a === "light") return a;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function label() { document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = effective() === "dark" ? "Paper light" : "Warm dark"; }); }
     function setTheme(t) {
-      var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem(THEME_KEY, t === "dark" ? "research-dark" : "research-light"); localStorage.setItem(LEGACY_KEY, t); } catch (_) {}
+      label();
+      if (window.nvRulerUpdate) window.nvRulerUpdate();
     }
-    setTheme(getTheme());
+    var s = stored(); if (s) document.documentElement.setAttribute("data-theme", s);
+    label();
     document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-      b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "research-dark" ? "research-light" : "research-dark"); });
+      b.addEventListener("click", function () { setTheme(effective() === "dark" ? "light" : "dark"); });
     });
     document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
   })();

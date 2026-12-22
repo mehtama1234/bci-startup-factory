@@ -1,220 +1,461 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroVBC Outcomes (prototype): check milestone records against an 85% pass rate</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <title>NeuroVBC Outcomes (prototype): does a batch of rehab milestone records clear the 85% line?</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+    
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+    
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+    
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+    
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --hold: #f2a48f; --hold-wash: #4a2a22;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    .vb-wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 40px; }
-    .vb-sans { font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.15; margin: 6px 0 10px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 23px; margin: 0 0 8px; }
-    h3 { font-family: Fraunces, Georgia, serif; font-size: 18px; margin: 0 0 6px; }
-    p { margin: 0 0 10px; }
-    a { color: var(--ink); }
-    .vb-eyebrow { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); letter-spacing: 0.04em; }
-    .vb-lead { font-size: 19px; max-width: 64ch; margin-bottom: 12px; }
-    .vb-tag { display: inline-block; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 4px; padding: 2px 8px; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; }
-    .vb-note { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; margin: 14px 0; }
-    .vb-card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px 20px; margin: 18px 0; }
-    .vb-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-    .vb-step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .vb-num { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-weight: 700; font-size: 15px; }
-    [data-theme="research-dark"] .vb-num { background: var(--ink); color: var(--espresso); }
-    label, .vb-label { display: block; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 10px 0 4px; }
-    .vb-hint { font-size: 14px; color: var(--muted); margin: 2px 0 6px; }
-    textarea { width: 100%; min-height: 200px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--control-border); border-radius: 4px; background: var(--page); color: var(--ink); resize: vertical; }
-    textarea[aria-invalid="true"] { border: 2px solid var(--hold); }
-    input[type="file"] { font-size: 15px; max-width: 100%; color: var(--ink); min-height: 44px; }
-    input[type="file"]::file-selector-button { min-height: 44px; margin-right: 10px; padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
-    .vb-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; min-height: 44px; padding-top: 10px; }
-    .vb-check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--rust); flex: 0 0 auto; }
-    .vb-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
-    .vb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    
+    /* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+            Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+            or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- NeuroVBC Outcomes check screen: tokens only from here on ---- */
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.6 var(--font-read); overflow-x: clip; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+    :focus-visible { outline: var(--ring); outline-offset: var(--ring-off); }
+    a { color: inherit; text-decoration-color: var(--hair-2); text-underline-offset: 4px; }
+    a:hover { text-decoration-color: var(--ink); }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.01em; margin: 0 0 var(--s15); text-wrap: balance; }
+    h1 { font-size: var(--t-board); line-height: 1.1; }
+    h2 { font-size: var(--t-panel); line-height: 1.2; }
+    h3 { font-size: var(--t-h3); line-height: 1.25; }
+    p { margin: 0 0 var(--s15); max-width: var(--measure); }
+    code, .vb-mono { font-family: var(--font-mono); font-size: var(--t-label); overflow-wrap: anywhere; }
+    .vb-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .vb-skip { position: absolute; left: var(--gutter); top: -100px; background: var(--ink); color: var(--paper); padding: var(--s1) var(--s2); min-height: var(--hit); display: inline-flex; align-items: center; z-index: 60; }
+    .vb-skip:focus { top: var(--s1); }
+
+    /* app bar: espresso, the mark and name, the venture's own pages */
+    .vb-bar { background: var(--bar); color: var(--on-bar); border-bottom: 1px solid var(--bar-line); }
+    .vb-bar__in { max-width: var(--page-w); margin: 0 auto; padding: var(--s0) var(--gutter); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s0) var(--s2); }
+    .vb-brand { display: inline-flex; align-items: center; min-height: var(--hit); color: var(--on-bar); text-decoration: none; margin-right: auto; }
+    .vb-brand .hk-mark { display: block; color: currentColor; overflow: visible; }
+    .hk-mark text { font-family: var(--font-display); font-size: var(--t-lede); fill: currentColor; }
+    .hk-mark .hk-mark__tag { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: var(--track-kicker); }
+    .vb-bar nav { display: flex; flex-wrap: wrap; }
+    .vb-bar nav a, .vb-tool { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); min-width: var(--hit); padding: 0 var(--s15); color: var(--on-bar-mute); text-decoration: none; font: 500 var(--t-label)/1.2 var(--font-ui); background: none; border: 0; cursor: pointer; }
+    .vb-bar nav a:hover, .vb-tool:hover { color: var(--on-bar); text-decoration: underline; }
+    .vb-bar nav a[aria-current="page"] { color: var(--on-bar); text-decoration: underline; text-decoration-color: var(--on-bar); }
+    .vb-tool[aria-pressed="true"] { color: var(--on-bar); text-decoration: underline; }
+    .vb-bar :focus-visible { outline-color: var(--on-bar); }
+    .vb-tools { display: flex; flex-wrap: wrap; }
+
+    /* "you are here" strip */
+    .vb-where { border-bottom: 1px solid var(--line); background: var(--paper); }
+    .vb-where__in { max-width: var(--page-w); margin: 0 auto; padding: var(--s1) var(--gutter); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); font: 500 var(--t-label)/1.4 var(--font-ui); }
+    .vb-where__k { font-family: var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--quiet); }
+    .vb-where ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s0) var(--s2); }
+    .vb-where li { color: var(--quiet); padding: var(--s0) 0; border-bottom: 2px solid transparent; }
+    .vb-where li[aria-current="step"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+    main { max-width: var(--page-w); margin: 0 auto; padding: var(--s3) var(--gutter) var(--s6); }
+    .vb-kicker { font: 500 var(--t-label)/1.4 var(--font-mono); letter-spacing: var(--track-kicker); text-transform: uppercase; color: var(--quiet); margin: 0 0 var(--s1); }
+    .vb-lede { font-size: var(--t-read); max-width: 60ch; }
+    .vb-hint { font: 400 var(--t-label)/1.5 var(--font-ui); color: var(--mute); max-width: 70ch; }
+
+    /* panels with rows */
+    .vb-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lift); padding: var(--s3); margin: var(--s3) 0; }
+    .vb-panel--quiet { background: var(--sand); box-shadow: none; }
+    .vb-panel__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s2); border-bottom: 1px solid var(--line); padding-bottom: var(--s15); margin-bottom: var(--s2); }
+    .vb-panel__head h2 { margin: 0; }
+    .vb-rows { list-style: none; margin: 0; padding: 0; }
+    .vb-rows > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s15); padding: var(--s2) 0; border-top: 1px dashed var(--line); }
+    .vb-rows > li:first-child { border-top: 0; padding-top: var(--s0); }
+    .vb-disc { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font: 600 var(--t-label)/1 var(--font-ui); margin-top: 2px; }
+    .vb-step-h { font: 600 var(--t-body)/1.3 var(--font-ui); margin: 2px 0 var(--s1); }
+    .vb-list { margin: var(--s1) 0 0; padding-left: var(--s3); }
+    .vb-list li { margin-bottom: var(--s0); }
+
+    /* pills: words and shape carry the state, never colour alone */
+    .vb-pill { display: inline-flex; align-items: center; gap: var(--s0); padding: 2px var(--s15); border: 1px solid var(--hair-2); border-radius: 999px; font: 500 var(--t-label)/1.6 var(--font-ui); background: var(--card); color: var(--ink); white-space: nowrap; }
+    .vb-pill--notrun { border-style: dashed; background: var(--hatch-ground); color: var(--mute); }
+    .vb-pill--solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .vb-pill--double { border: 3px double var(--ink); }
+
+    /* controls */
+    label, .vb-label { display: block; font: 600 var(--t-label)/1.4 var(--font-ui); margin: var(--s15) 0 var(--s0); }
+    textarea { display: block; width: 100%; min-height: 200px; font: 400 var(--t-label)/1.5 var(--font-mono); padding: var(--s15); border: 1.25px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); resize: vertical; }
+    textarea[aria-invalid="true"] { border: 3px double var(--ink); }
+    input[type="email"], input[type="password"] { width: 100%; min-height: var(--hit); padding: 0 var(--s15); font: 400 var(--t-body)/1.2 var(--font-ui); border: 1.25px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); }
+    input[type="file"] { font: 400 var(--t-label)/1.2 var(--font-ui); max-width: 100%; color: var(--ink); min-height: var(--hit); }
+    input[type="file"]::file-selector-button { min-height: var(--hit); margin-right: var(--s15); padding: 0 var(--s2); border: 1.25px solid var(--ink); border-radius: 0; background: var(--card); color: var(--ink); font: 600 var(--t-label)/1 var(--font-ui); cursor: pointer; }
+    .vb-check { display: flex; align-items: flex-start; gap: var(--s15); font-weight: 400; min-height: var(--hit); padding-top: var(--s15); }
+    .vb-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); flex: 0 0 auto; }
+    .vb-act { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s15); align-items: center; }
+    .vb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); min-width: var(--hit); padding: 0 var(--s2); border-radius: 0; border: 1.25px solid var(--ink); background: var(--card); color: var(--ink); font: 600 var(--t-label)/1.2 var(--font-ui); cursor: pointer; text-decoration: none; box-shadow: 0 2px 0 0 var(--hair-2); transition: background var(--t1) var(--ease), transform var(--t1) var(--ease); }
     .vb-btn:hover { background: var(--sand); }
-    .vb-btn-main { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
-    .vb-btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
-    [data-theme="research-dark"] .vb-btn-main { color: #2b2622; }
-    .vb-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-    .vb-error { color: var(--hold); font-weight: 700; font-size: 15px; margin: 6px 0 0; }
+    .vb-btn:active { transform: translateY(2px); box-shadow: none; }
+    .vb-btn--main { background: var(--rust); border-color: var(--rust); color: var(--paper); min-height: 48px; padding: 0 var(--s3); font-size: var(--t-body); }
+    .vb-btn--main:hover { background: color-mix(in srgb, var(--rust) 85%, var(--ink)); }
+    .vb-btn[disabled] { cursor: not-allowed; background: transparent; color: var(--quiet); border: 1.25px dashed var(--hair-2); box-shadow: none; }
+    .vb-error { font: 600 var(--t-label)/1.5 var(--font-ui); border-left: 4px double var(--ink); padding-left: var(--s15); margin: var(--s1) 0 0; }
     .vb-error:empty { display: none; }
-    .vb-status { font-size: 15px; margin-top: 8px; }
-    .vb-result-empty { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 14px 16px; }
-    .vb-verdict { border-radius: 6px; padding: 14px 16px; border: 2px solid var(--ink); background: var(--page); }
-    .vb-verdict.is-hold { border: 4px double var(--hold); background: var(--hold-wash); }
-    .vb-verdict-title { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
-    .vb-verdict.is-hold .vb-verdict-title { color: var(--hold); }
-    .vb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
-    .vb-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
-    .vb-stat dt { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); }
-    .vb-stat dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; font-family: Fraunces, Georgia, serif; }
-    .vb-mono { font-family: ui-monospace, monospace; font-size: 14px; overflow-wrap: anywhere; }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-weight: 700; font-size: 15px; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; margin: 6px 0 0; max-height: 320px; overflow: auto; }
-    .vb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .vb-grid2 .vb-card { margin: 0; }
-    ul.vb-list { margin: 6px 0 0; padding-left: 20px; }
-    ul.vb-list li { margin-bottom: 4px; }
-    #authHost .sf-authbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
-    #authHost .vb-field { display: flex; flex-direction: column; margin: 0; flex: 1 1 180px; min-width: 0; }
-    #authHost .vb-field label { margin: 0 0 4px; }
-    #authHost .vb-field .sf-input { width: 100%; }
-    #authHost .vb-auth-msg { flex: 1 1 100%; font-size: 15px; margin: 4px 0 0; }
-    .sf-chip-btn[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
-    #authHost .sf-input { min-height: 44px; font-size: 15px; max-width: 100%; }
-    #authHost .sf-btn { min-height: 44px; font-size: 15px; }
-    #authHost .sf-pill { display: none; }
-    footer a { display: inline-flex; align-items: center; min-height: 44px; }
-    .sf-appbar__brand { min-height: 44px; display: inline-flex; align-items: center; }
-    footer { font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 24px; padding-top: 14px; }
-    .sf-chip-btn { min-height: 44px; font-size: 14px; }
-    .sf-appbar__nav a { min-height: 44px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; font-size: 14px; }
+    .vb-status { font: 500 var(--t-label)/1.5 var(--font-ui); margin-top: var(--s1); }
+    details { margin-top: var(--s15); }
+    summary { cursor: pointer; min-height: var(--hit); display: flex; align-items: center; font: 600 var(--t-label)/1.3 var(--font-ui); }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--t-label)/1.5 var(--font-mono); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s15); margin: var(--s1) 0 0; max-height: 320px; overflow: auto; }
+
+    /* the tally bar: the signature interaction */
+    .vb-tally { border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); padding: var(--s2); margin-top: var(--s2); }
+    .vb-tally__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1); margin-bottom: var(--s1); }
+    .vb-tally__head h3 { margin: 0; font-size: var(--t-body); font-family: var(--font-ui); font-weight: 600; }
+    .vb-bartrack { position: relative; margin: var(--s4) 0 var(--s1); }
+    .vb-barline { position: relative; display: flex; height: 36px; border: 1.25px solid var(--ink); background: var(--card); overflow: hidden; }
+    .vb-seg { height: 100%; transition: flex-basis var(--t2) var(--ease); flex: 0 0 auto; }
+    .vb-seg[hidden] { display: none; }
+    .vb-seg--pass { background: var(--ink); }
+    .vb-seg--loose { background: repeating-linear-gradient(135deg, var(--hatch-line) 0 var(--hatch-w), transparent var(--hatch-w) 6px), var(--hatch-ground); border-left: 1.25px dashed var(--ink); }
+    .vb-seg--fail { background: var(--card); border-left: 1.25px solid var(--ink); }
+    .vb-cells { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - 2px), var(--paper) calc(100% / var(--n, 1) - 2px) calc(100% / var(--n, 1))); }
+    .vb-cells[hidden] { display: none; }
+    .vb-tick { position: absolute; top: -10px; bottom: -10px; width: 3px; margin-left: -1.5px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); transition: left var(--t2) var(--ease); }
+    .vb-tick span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 600 var(--t-label)/1.3 var(--font-ui); white-space: nowrap; padding-bottom: 2px; }
+    .vb-tick.is-end span { left: auto; right: 0; transform: none; }
+    .vb-tick.is-start span { left: 0; transform: none; }
+    .vb-key { list-style: none; margin: var(--s15) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); font: 400 var(--t-label)/1.4 var(--font-ui); }
+    .vb-key li { display: inline-flex; align-items: center; gap: var(--s1); }
+    .vb-sw { width: 18px; height: 14px; border: 1.25px solid var(--ink); display: inline-block; }
+    .vb-sw--pass { background: var(--ink); }
+    .vb-sw--loose { background: repeating-linear-gradient(135deg, var(--hatch-line) 0 var(--hatch-w), transparent var(--hatch-w) 5px), var(--hatch-ground); border-style: dashed; }
+    .vb-sw--fail { background: var(--card); }
+    .vb-spare { font: 400 var(--t-read)/1.4 var(--font-display); margin: var(--s15) 0 var(--s1); }
+    .vb-spare b { font-weight: 600; }
+    .vb-chips { list-style: none; margin: var(--s15) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1); }
+    .vb-chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--hit); padding: 0 var(--s15); border: 1.25px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 var(--t-label)/1.2 var(--font-ui); cursor: pointer; }
+    .vb-chip:hover { background: var(--sand); }
+    .vb-chip[data-kind="fail"] { background: var(--card); border-style: solid; }
+    .vb-chip[data-kind="fail"] .vb-chip__st { text-decoration: line-through; }
+    .vb-chip[data-kind="loose"] { border-style: dashed; background: var(--hatch-ground); }
+    .vb-chip[data-kind="pass"] .vb-chip__dot { background: var(--ink); }
+    .vb-chip__dot { width: 10px; height: 10px; border-radius: 50%; border: 1.25px solid var(--ink); display: inline-block; }
+    .vb-chip[data-kind="loose"] .vb-chip__dot { border-style: dashed; }
+    .vb-chip__st { font-family: var(--font-mono); }
+
+    /* counts row: a gap is drawn as a gap, never as zero */
+    .vb-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s2) 0 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+    .vb-counts > div { padding: var(--s15) var(--s2); border-left: 1px solid var(--line); min-width: 0; }
+    .vb-counts > div:first-child { border-left: 0; }
+    .vb-counts dt { font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); }
+    .vb-counts dd { margin: var(--s0) 0 0; font: 400 var(--t-h3)/1.2 var(--font-display); }
+    .vb-counts dd small { display: block; font: 400 var(--t-label)/1.4 var(--font-ui); color: var(--mute); margin-top: 2px; }
+    .vb-counts .is-gap { background: var(--hatch-ground); outline: 1.25px dashed var(--hair-2); outline-offset: -4px; }
+    .vb-counts .is-gap dd { font: italic 400 var(--t-body)/1.3 var(--font-read); color: var(--mute); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
+    .vb-counts .is-gap dd::before { content: ""; width: 24px; height: 10px; background: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 5px), var(--hatch-ground); border: 1px dashed var(--hair-2); }
+    .vb-counts .is-gap dd small { flex-basis: 100%; font-style: normal; }
+
+    /* the result */
+    .vb-result-empty { border: 1.25px dashed var(--hair-2); background: var(--hatch-ground); border-radius: var(--r); padding: var(--s2); }
+    .vb-verdict { border-radius: var(--r); padding: var(--s2); border: 2px solid var(--ink); background: var(--paper); }
+    .vb-verdict.is-hold { border: 4px double var(--ink); }
+    .vb-verdict.is-stale { border-style: dashed; }
+    .vb-verdict-title { font: 400 var(--t-h3)/1.2 var(--font-display); margin: 0 0 var(--s1); }
+    .vb-verdict .vb-stale { margin: 0 0 var(--s1); }
+
+    .vb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+    .vb-grid2 .vb-panel { margin: 0; }
+    .vb-auth { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s15); align-items: end; }
+    .vb-auth label { margin: 0 0 var(--s0); }
+    .vb-auth .vb-act { grid-column: 1 / -1; margin-top: var(--s1); }
+    .vb-auth p { grid-column: 1 / -1; margin: var(--s0) 0 0; }
+    footer { max-width: var(--page-w); margin: 0 auto; padding: 0 var(--gutter) var(--s5); font: 400 var(--t-label)/1.5 var(--font-ui); color: var(--mute); }
+    footer p { border-top: 1px solid var(--line); padding-top: var(--s15); }
+    footer a { display: inline-flex; align-items: center; min-height: var(--hit); }
+
     @media (max-width: 760px) {
-      .vb-grid2 { grid-template-columns: 1fr; }
-      h1 { font-size: 27px; }
-      .vb-lead { font-size: 17px; }
-      .vb-wrap { padding: 18px 14px 32px; }
-      .vb-card { padding: 14px; }
+      .vb-grid2, .vb-auth { grid-template-columns: 1fr; }
+      .vb-counts { grid-template-columns: 1fr 1fr; }
+      .vb-counts > div:nth-child(3) { border-left: 0; }
+      .vb-counts > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .vb-panel { padding: var(--s2); }
+      .vb-rows > li { grid-template-columns: 1fr; gap: var(--s1); }
     }
-    @media (max-width: 760px) { .sf-appbar { flex-wrap: wrap; height: auto; max-height: none; padding: 4px 12px; position: static; overflow: visible; white-space: normal; } .sf-appbar__nav, .sf-appbar__tools { flex-wrap: wrap; gap: 4px 12px; } }
-    @media (max-width: 420px) { .vb-stats { grid-template-columns: 1fr; } .vb-row .vb-btn { width: 100%; } }
-    @media print { .no-print { display: none !important; } html, body { background: #fff; color: #000; } }
+    @media (max-width: 420px) { .vb-act .vb-btn { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+    @media print { .no-print { display: none !important; } body { background: var(--card); } .vb-panel { box-shadow: none; } }
   </style>
 </head>
 <body>
-<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">NeuroVBC <span>&middot; prototype</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="landing">Overview</a><a href="./" aria-current="page">App</a><a href="deck">Deck</a><a href="whitepaper">White paper</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" id="techToggle" aria-pressed="false">Show technical terms</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
+<a class="vb-skip no-print" href="#main">Skip to the check</a>
+<header class="vb-bar no-print">
+  <div class="vb-bar__in">
+    <a class="vb-brand" href="landing" aria-label="NeuroVBC Outcomes overview"><svg class="hk-mark" width="258" height="40" viewBox="0 0 258 40" role="img" aria-label="NeuroVBC Outcomes mark: three uneven steps rising left to right, crossed by a dashed level line, with a small tick on the top step"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 34.1 C4.6 33.8, 7.9 34.3, 10.6 34.0 L10.9 26.2 C13.8 25.9, 16.6 26.4, 19.5 26.1 L19.7 18.3 C22.5 18.0, 25.4 18.5, 28.3 18.2 L28.6 10.1 C31.3 9.9, 34.4 10.3, 37.6 10.0" stroke-width="1.7"/><path d="M1.2 22.4 L38.4 21.9" stroke-width="1.2" stroke-dasharray="2.6 2.4"/><path d="M30.1 6.2 L32.0 8.1 L35.6 3.0" stroke-width="1.5"/></g><text x="46" y="27">NeuroVBC</text><text class="hk-mark__tag" x="160" y="27">OUTCOMES</text></svg></a>
+    <nav aria-label="Primary"><a href="landing">Overview</a><a href="./" aria-current="page">App</a><a href="deck">Deck</a><a href="whitepaper">White paper</a></nav>
+    <div class="vb-tools"><button type="button" class="vb-tool" id="techToggle" aria-pressed="false">Show technical terms</button><button type="button" class="vb-tool" id="themeToggle" aria-pressed="false">Dark</button><button type="button" class="vb-tool" onclick="window.print()">Print</button></div>
+  </div>
+</header>
+<nav class="vb-where no-print" aria-label="You are here">
+  <div class="vb-where__in">
+    <span class="vb-where__k">You are at</span>
+    <b>Check a batch</b>
+    <ol id="whereSteps">
+      <li data-step="1" aria-current="step">1 · Paste records</li>
+      <li data-step="2">2 · Count against 85%</li>
+      <li data-step="3">3 · Keep the result</li>
+    </ol>
+  </div>
+</nav>
 
-<main class="vb-wrap" id="main">
-  <p class="vb-eyebrow">NeuroVBC Outcomes &middot; <span class="vb-tag">Prototype</span></p>
-  <h1>Check if a batch of rehab milestone records meets an 85% pass rate</h1>
-  <p class="vb-lead">For neurotech teams with an outcomes-based payer contract. Paste a list of patient milestone checks and see in seconds whether at least 85% of them passed.</p>
-  <p>The rate is fixed at 85%. If your contract uses a different rate, this result does not apply to it.</p>
-  <div class="vb-note">
-    <strong>What this is:</strong> an untested studio prototype. In a value-based contract (VBC), the payer pays only when patients reach agreed goals. This tool only counts rows in your file. It does not judge clinical outcomes or settle any payment. <strong>Do not upload real patient data.</strong>
+<main id="main">
+  <p class="vb-kicker">NeuroVBC Outcomes · <span class="vb-pill vb-pill--notrun">Prototype, not tested</span></p>
+  <h1>Does this batch of rehab milestone records clear the 85% line?</h1>
+  <p class="vb-lede">Paste rows of rehab milestone checks, one check per row, each with a status. The screen counts the rows against the 85% line.</p>
+  <p><strong>You get one answer:</strong> meets the 85% line or below it, with the rows to spare or the rows short.</p>
+  <p>The line is fixed at 85%. If your contract uses a different rate, this result does not apply to it.</p>
+  <div class="vb-panel vb-panel--quiet" role="note">
+    <p><strong>What this is:</strong> an untested studio prototype by NeuroForge OS, run on the builders' test server. It is not a live service. In a value-based care (VBC) contract, some or all of the payment depends on patients reaching agreed goals. This tool only counts rows in your file. It does not judge clinical outcomes or settle any payment.</p>
+    <p><strong>Do not upload real patient data.</strong></p>
   </div>
 
-  <section class="vb-card" aria-labelledby="taskTitle">
-    <h2 id="taskTitle">Check a batch in 3 steps</h2>
-    <p class="vb-note" style="margin-top:0;"><strong>Pilot users:</strong> before your first check, open "Use your own test account" in the Workspace box below and sign in. If you reload or reopen this page, sign in again before checking.</p>
+  <section class="vb-panel" aria-labelledby="taskTitle">
+    <div class="vb-panel__head">
+      <h2 id="taskTitle">Check a batch in 3 steps</h2>
+      <span class="vb-pill" id="flowPill">Step 1 of 3</span>
+    </div>
     <p class="vb-hint">An example batch is already filled in. Press "Check records" to see a result now.</p>
-    <ol class="vb-steps">
+    <ol class="vb-rows">
       <li>
-        <div class="vb-step-head"><span class="vb-num" aria-hidden="true">1</span><h3>Add your milestone records</h3></div>
-        <label for="csvText">Records as CSV text (comma-separated values)</label>
-        <p class="vb-hint" id="csvHelp">A CSV is a spreadsheet saved as text. In Excel, use File &gt; Save As &gt; CSV. In Google Sheets, use File &gt; Download &gt; CSV. First line is the column names. You need a column called <code>status</code>. A row counts as failed if its status is fail, error, rejected or denied. Any other status counts as passed. <strong>Words like "failed", "missed", "pending" or a blank status also count as passed</strong>, so use only pass or fail. Up to 10 MB.</p>
-        <textarea id="csvText" aria-describedby="csvHelp csvError" spellcheck="false"></textarea>
-        <p class="vb-error" id="csvError" role="alert"></p>
-        <p class="vb-hint" id="csvLive" aria-live="polite"></p>
-        <div class="vb-row">
-          <button type="button" class="vb-btn" id="fillPass">Fill example that meets the rate</button>
-          <button type="button" class="vb-btn" id="fillHold">Fill example that falls short</button>
+        <span class="vb-disc" aria-hidden="true">1</span>
+        <div>
+          <h3 class="vb-step-h">Paste your milestone records</h3>
+          <label for="csvText">Records as CSV text (comma-separated values)</label>
+          <p class="vb-hint" id="csvHelp">A CSV is a spreadsheet saved as text. In Excel, use File &gt; Save As &gt; CSV. In Google Sheets, use File &gt; Download &gt; CSV. First line is the column names. You need a column called <code>status</code>. A row counts as failed if its status is fail, error, rejected or denied. Any other status counts as passed. <strong>Words like "failed", "missed", "pending" or a blank status also count as passed</strong>, so use only pass or fail. Up to 10 MB.</p>
+          <textarea id="csvText" aria-describedby="csvHelp csvError" spellcheck="false"></textarea>
+          <p class="vb-error" id="csvError" role="alert"></p>
+          <p class="vb-hint" id="csvLive" aria-live="polite"></p>
+          <div class="vb-act">
+            <button type="button" class="vb-btn" id="fillPass">Fill example that meets the line</button>
+            <button type="button" class="vb-btn" id="fillHold">Fill example that falls short</button>
+          </div>
+          <label for="csvFile">Or load a CSV file from your computer</label>
+          <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileStatus" />
+          <p class="vb-hint" id="fileStatus" aria-live="polite"></p>
+          <label class="vb-check" for="scrub"><input type="checkbox" id="scrub" checked aria-describedby="scrubHelp scrubNote" /><span>Remove columns that look like personal details before sending</span></label>
+          <p class="vb-hint" id="scrubHelp">It removes columns with these exact names (any letter case): <span class="vb-mono" id="scrubList"></span>. Other columns, such as patient_id, are still sent.</p>
+          <p class="vb-hint" id="scrubNote" aria-live="polite"></p>
+
+          <section class="vb-tally" aria-labelledby="tallyTitle">
+            <div class="vb-tally__head">
+              <h3 id="tallyTitle">The tally bar: every row against the 85% line</h3>
+              <span class="vb-pill vb-pill--notrun">Preview, the server's count decides</span>
+            </div>
+            <div class="vb-bartrack" id="barTrack" aria-hidden="true">
+              <div class="vb-barline"><span class="vb-seg vb-seg--pass" id="segPass"></span><span class="vb-seg vb-seg--loose" id="segLoose"></span><span class="vb-seg vb-seg--fail" id="segFail"></span><span class="vb-cells" id="barCells"></span></div>
+              <span class="vb-tick" id="barTick"><span id="tickText">85% line</span></span>
+            </div>
+            <p class="vb-spare" id="spareLine" aria-live="polite">No rows read yet.</p>
+            <ul class="vb-key">
+              <li><span class="vb-sw vb-sw--pass" aria-hidden="true"></span>Passed</li>
+              <li><span class="vb-sw vb-sw--loose" aria-hidden="true"></span>Counted as passed: blank or a word not on the list</li>
+              <li><span class="vb-sw vb-sw--fail" aria-hidden="true"></span>Failed</li>
+            </ul>
+            <p class="vb-hint" id="chipsHelp">Each row below is a button. Press one to switch it between pass and fail in the records box.</p>
+            <ul class="vb-chips" id="chips" aria-describedby="chipsHelp"></ul>
+            <p class="vb-hint" id="chipsMore"></p>
+          </section>
         </div>
-        <label for="csvFile">Or load a CSV file from your computer</label>
-        <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileStatus" />
-        <p class="vb-hint" id="fileStatus" aria-live="polite"></p>
-        <label class="vb-check" for="scrub"><input type="checkbox" id="scrub" checked aria-describedby="scrubHelp scrubNote" /><span>Remove columns that look like personal details before sending</span></label>
-        <p class="vb-hint" id="scrubHelp">It removes columns with these exact names (any letter case): <span class="vb-mono" id="scrubList"></span>. Other columns, such as patient_id, are still sent.</p>
-        <p class="vb-hint" id="scrubNote" aria-live="polite"></p>
       </li>
       <li>
-        <div class="vb-step-head"><span class="vb-num" aria-hidden="true">2</span><h3>Check against the pass rate</h3></div>
-        <p>The <span data-plain="pass rate floor" data-tech="fail-closed gate floor">pass rate floor</span> is <strong>85%</strong>. At least 85 of every 100 rows must pass. <span id="needLine"></span> Changing the floor is not built yet.</p>
-        <div class="vb-row"><button type="button" class="vb-btn vb-btn-main" id="checkBtn">Check records</button></div>
-        <p class="vb-status" id="checkStatus" role="status" aria-live="polite">Connecting to the demo workspace&hellip;</p>
+        <span class="vb-disc" aria-hidden="true">2</span>
+        <div>
+          <h3 class="vb-step-h">Count against the 85% line</h3>
+          <p>At least 85 of every 100 rows must pass: this is <span data-plain="the 85% line" data-tech="the fail-closed gate floor (85%)">the 85% line</span>. <span id="needLine"></span> Changing the line is not built yet.</p>
+          <div class="vb-act"><button type="button" class="vb-btn vb-btn--main" id="checkBtn">Check records</button></div>
+          <p class="vb-status" id="checkStatus" role="status" aria-live="polite">Connecting to the demo workspace&hellip;</p>
+          <dl class="vb-counts" aria-label="Counts for this batch">
+            <div><dt>Rows read</dt><dd id="cRows">&ndash;<small>preview</small></dd></div>
+            <div><dt>Rows that fail</dt><dd id="cFail">&ndash;<small>preview</small></dd></div>
+            <div><dt>Loose status</dt><dd id="cLoose">&ndash;<small>counted as passed</small></dd></div>
+            <div id="cServerBox" class="is-gap"><dt>Server result</dt><dd id="cServer">Not run yet<small>press Check records</small></dd></div>
+          </dl>
+        </div>
       </li>
       <li>
-        <div class="vb-step-head"><span class="vb-num" aria-hidden="true">3</span><h3>Read the result and save it</h3></div>
-        <div id="result" aria-live="polite">
-          <div class="vb-result-empty">No result yet. Press "Check records" in step 2.</div>
+        <span class="vb-disc" aria-hidden="true">3</span>
+        <div>
+          <h3 class="vb-step-h">Read the result and keep it</h3>
+          <div id="result" aria-live="polite">
+            <div class="vb-result-empty">No result yet. Press "Check records" in step 2.</div>
+          </div>
+          <div class="vb-act">
+            <button type="button" class="vb-btn" id="dlPdf" disabled>Download prototype report (PDF)</button>
+            <button type="button" class="vb-btn" id="dlZip" disabled><span data-plain="Download report and data (ZIP)" data-tech="Download ZIP bundle (report, data, SHA-256 hash)">Download report and data (ZIP)</span></button>
+          </div>
+          <p class="vb-status" id="dlStatus" role="status" aria-live="polite"></p>
+          <p class="vb-hint" id="dlHint">Downloads unlock after a check. They hold the latest result in this workspace.</p>
+          <p class="vb-hint" id="demoHint">In the shared demo, a download may hold another visitor's latest check. Compare the Run ID in the report with the one above. Sign in with your own test account to avoid this.</p>
+          <details>
+            <summary>Show the raw server reply</summary>
+            <pre id="out">Nothing yet.</pre>
+          </details>
         </div>
-        <div class="vb-row">
-          <button type="button" class="vb-btn" id="dlPdf" disabled>Download prototype report (PDF)</button>
-          <button type="button" class="vb-btn" id="dlZip" disabled><span data-plain="Download report and data (ZIP)" data-tech="Download ZIP bundle (report, data, SHA-256 hash)">Download report and data (ZIP)</span></button>
-        </div>
-        <p class="vb-status" id="dlStatus" role="status" aria-live="polite"></p>
-        <p class="vb-hint" id="dlHint">Downloads unlock after a check. They hold the latest result in this workspace.</p>
-        <p class="vb-hint" id="demoHint">In the shared demo, a download may hold another visitor's latest check. Compare the Run ID in the report with the one above. Sign in with your own test account to avoid this.</p>
-        <details>
-          <summary>Show the raw server reply</summary>
-          <pre id="out">Nothing yet.</pre>
-        </details>
       </li>
     </ol>
   </section>
 
   <div class="vb-grid2">
-    <section class="vb-card" aria-labelledby="acctTitle">
-      <h2 id="acctTitle">Workspace</h2>
-      <p>You start in a shared demo workspace, so you can try it without signing up. Anyone using the demo may see results there.</p>
-      <details>
+    <section class="vb-panel" aria-labelledby="acctTitle">
+      <div class="vb-panel__head"><h2 id="acctTitle">Workspace</h2><span class="vb-pill" id="acctPill">Shared demo</span></div>
+      <p>This screen runs on the builders' test server, which is not open to visitors. On it, you start in a shared demo workspace. Anyone using the demo may see results there.</p>
+      <p><strong>Only the builders can make test accounts, and they do not hand them out.</strong> Everyone else uses the shared demo.</p>
+      <details id="acctBox">
         <summary>Use your own test account</summary>
-        <p class="vb-hint">Sign up or sign in to keep your results apart from the demo. Use a test email and a password you do not use anywhere else.</p>
-        <div id="authHost"></div>
+        <p class="vb-hint">This is for the builders. Sign in to keep your results apart from the demo. Do this before your first check. If you reload or reopen this page, sign in again before checking. Use a test email and a password you do not use anywhere else.</p>
+        <div id="authHost" class="vb-auth">
+          <div><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" /></div>
+          <div><label for="authPwd">Password (at least 8 characters)</label><input id="authPwd" type="password" autocomplete="current-password" /></div>
+          <div class="vb-act"><button type="button" class="vb-btn" id="btnSignUp">Sign up</button><button type="button" class="vb-btn" id="btnSignIn">Sign in</button></div>
+          <p id="authMsg" class="vb-hint" role="status">Not signed in. You are using the shared demo workspace.</p>
+        </div>
       </details>
     </section>
-    <section class="vb-card" aria-labelledby="priceTitle">
-      <h2 id="priceTitle">Planned pricing</h2>
-      <p><span class="vb-tag">Example price, not live</span></p>
+    <section class="vb-panel" aria-labelledby="priceTitle">
+      <div class="vb-panel__head"><h2 id="priceTitle">Planned pricing</h2><span class="vb-pill vb-pill--notrun">Example price, not live</span></div>
       <ul class="vb-list">
         <li><strong>Pro:</strong> $899 a month, up to 10 people.</li>
         <li><strong>Enterprise:</strong> $3,199 a month, up to 50 people.</li>
       </ul>
-      <p class="vb-hint" style="margin-top:8px;">Paying is not built yet. Nobody can buy this today.</p>
+      <p class="vb-hint">Paying is not built yet. Nobody can buy this today.</p>
     </section>
   </div>
 
-  <section class="vb-note" aria-labelledby="limitsTitle">
-    <h2 id="limitsTitle" style="font-size:19px;">What this prototype does not do</h2>
-    <p>These are the limits of this prototype. They follow our Truth-in-Evidence Charter, a promise to state only what this tool really does.</p>
+  <section class="vb-panel vb-panel--quiet" aria-labelledby="limitsTitle">
+    <div class="vb-panel__head"><h2 id="limitsTitle">What this prototype does not do</h2></div>
+    <p>These are the limits of this prototype, listed under our Truth-in-Evidence Charter.</p>
     <ul class="vb-list">
       <li>It does not check whether a patient really improved. A clinician must confirm each outcome.</li>
       <li>It does not settle payments. The payer and provider still do that under their contract.</li>
       <li>It has not been tested with real contracts or payers. Its value is not known yet.</li>
-      <li>The result fingerprint lets you check whether a saved result was changed later. It is not a legal signature or a compliance record.</li>
+      <li>Only the builders can re-check the result fingerprint today, so no outside check is possible yet. It is not a legal signature or a compliance record.</li>
     </ul>
   </section>
-
-  <footer class="no-print">
-    For developers: <a href="/docs">API reference</a> &middot; <a href="/portal">developer console</a>. Both are part of the same prototype.
-  </footer>
 </main>
 
-<script src="/ui/signal-desk.js"></script>
+<footer class="no-print">
+  <p>For developers: <a href="/docs">API reference</a> &middot; <a href="/portal">developer console</a>. Both are part of the same prototype.</p>
+</footer>
+
 <script>
   let tok = "";
   let signedIn = false, signInLost = false;
   let techMode = false;
+  let lastChecked = null;   // the exact text sent in the last check that worked
   const $ = (id) => document.getElementById(id);
   const FAIL_WORDS = ["fail", "error", "rejected", "denied"];
   const FLOOR = 85;
+  const CHIP_MAX = 60;
   const PHI_COLS = ["patient_name", "name", "full_name", "first_name", "last_name", "mrn", "dob", "date_of_birth", "birth_date", "birthdate", "ssn", "email", "email_address", "phone", "phone_number", "address"];
-  const EX_PASS = "patient_ref,milestone,measure,status\nP-101,12-week walking test,+52 m,pass\nP-102,12-week walking test,+40 m,pass\nP-103,12-week hand function,+6 points,pass\nP-104,12-week walking test,+12 m,fail\nP-105,12-week hand function,+9 points,pass\nP-106,12-week walking test,+61 m,pass\nP-107,12-week hand function,+7 points,pass\nP-108,12-week walking test,+48 m,pass\nP-109,12-week hand function,+8 points,pass\nP-110,12-week walking test,+55 m,pass";
-  const EX_HOLD = "patient_ref,milestone,measure,status\nP-201,12-week walking test,+50 m,pass\nP-202,12-week walking test,+8 m,fail\nP-203,12-week hand function,missing form,rejected\nP-204,12-week hand function,+7 points,pass\nP-205,12-week walking test,+44 m,pass\nP-206,12-week walking test,no visit,denied\nP-207,12-week hand function,+6 points,pass\nP-208,12-week walking test,+39 m,pass";
+  const EX_PASS = "patient_ref,milestone,measure,status\nP-101,12-week walking test,+52 m,pass\nP-102,12-week walking test,+40 m,pass\nP-103,12-week hand function,+6 points,pass\nP-104,12-week walking test,+12 m,fail\nP-105,12-week hand function,+9 points,pass\nP-106,12-week walking test,+47 m,\nP-107,12-week hand function,+7 points,pass\nP-108,12-week walking test,+48 m,pass\nP-109,12-week hand function,+8 points,pass\nP-110,12-week walking test,+55 m,pass\nP-111,12-week hand function,+6 points,pass\nP-112,12-week walking test,+43 m,pass\nP-113,12-week hand function,missing form,rejected\nP-114,12-week walking test,+58 m,pass\nP-115,12-week hand function,+10 points,pass\nP-116,12-week walking test,+41 m,pass\nP-117,12-week hand function,+7 points,pass\nP-118,12-week walking test,no visit,denied\nP-119,12-week walking test,+50 m,pass\nP-120,12-week hand function,+8 points,pass";
+  const EX_HOLD = "patient_ref,milestone,measure,status\nP-201,12-week walking test,+50 m,pass\nP-202,12-week walking test,+8 m,fail\nP-203,12-week hand function,missing form,rejected\nP-204,12-week hand function,+7 points,pass\nP-205,12-week walking test,+44 m,pending\nP-206,12-week walking test,no visit,denied\nP-207,12-week hand function,+6 points,pass\nP-208,12-week walking test,+39 m,pass";
   const ERR_TEXT = {
     provide_csv_text: "The records box is empty. Paste records or fill an example.",
     empty_csv: "No data rows found. Add at least one row under the column names.",
     payload_too_large_max_10mb: "That file is over 10 MB. Split it into smaller batches.",
     invalid_json: "The page sent a broken request. Reload the page and try again.",
   };
+
+  /* Every API call is written as a literal fetch("/api/...") so the fleet server can rewrite it. This reads the reply. */
+  async function reply(pending) {
+    let resp;
+    try { resp = await pending; } catch (_) { return { ok: false, status: 0, data: {} }; }
+    const txt = await resp.text();
+    let data = {};
+    try { data = txt ? JSON.parse(txt) : {}; } catch (_) { data = { raw: txt }; }
+    return { status: resp.status, ok: resp.ok, data };
+  }
+  function post(body, token) {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    return { method: "POST", headers, body: JSON.stringify(body) };
+  }
 
   $("scrubList").textContent = PHI_COLS.join(", ");
 
@@ -261,6 +502,15 @@
   }
   $("techToggle").addEventListener("click", () => setTech(!techMode));
 
+  /* Light or dark: follows the system until pressed, then pinned. */
+  function isDark() {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function syncTheme() { $("themeToggle").setAttribute("aria-pressed", isDark() ? "true" : "false"); }
+  $("themeToggle").addEventListener("click", () => { document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark"); syncTheme(); });
+  syncTheme();
+
   $("csvText").value = EX_PASS;
   $("fillPass").onclick = () => { $("csvText").value = EX_PASS; clearErr(); $("fileStatus").textContent = ""; updateLive(); };
   $("fillHold").onclick = () => { $("csvText").value = EX_HOLD; clearErr(); $("fileStatus").textContent = ""; updateLive(); };
@@ -293,15 +543,17 @@
     if (si < 0) return { error: "No column called status in the first line. Add one, for example: patient_ref,status" };
     if (rows.length < 2) return { error: ERR_TEXT.empty_csv };
     const idCol = head.indexOf("patient_ref") >= 0 ? head.indexOf("patient_ref") : (head.indexOf("id") >= 0 ? head.indexOf("id") : 0);
-    const failed = [], blank = [], odd = [];
+    const failed = [], blank = [], odd = [], list = [];
     rows.slice(1).forEach((c, i) => {
       const st = (c[si] || "").trim().toLowerCase();
       const label = (c[idCol] || "").trim() || ("row " + (i + 2));
-      if (!st) blank.push(label);
-      else if (FAIL_WORDS.includes(st)) failed.push(label + " (" + st + ")");
-      else if (st !== "pass" && st !== "passed") odd.push(label + " (" + st + ")");
+      let kind = "pass";
+      if (!st) { blank.push(label); kind = "loose"; }
+      else if (FAIL_WORDS.includes(st)) { failed.push(label + " (" + st + ")"); kind = "fail"; }
+      else if (st !== "pass" && st !== "passed") { odd.push(label + " (" + st + ")"); kind = "loose"; }
+      list.push({ label, st, kind });
     });
-    return { failed, blank, odd, count: rows.length - 1 };
+    return { failed, blank, odd, list, count: rows.length - 1 };
   }
 
   function updateLive() {
@@ -309,10 +561,95 @@
     $("scrubNote").textContent = $("scrub").checked
       ? (p.removed.length ? "Will remove: " + p.removed.join(", ") + "." : "No matching columns found, so nothing will be removed.")
       : "Off: every column will be sent.";
+    renderTally(p.pv);
+    markStale(p);
     if (p.pv.error) { $("csvLive").textContent = ""; $("needLine").textContent = ""; return; }
     const n = p.pv.count;
     $("needLine").textContent = "With " + n + " row" + (n === 1 ? "" : "s") + ", at least " + minPass(n) + " must pass.";
     $("csvLive").textContent = oddWarning(p.pv, "will count");
+  }
+
+  /* The tally bar: passed, loose and failed rows, sorted, against the 85% line. A preview only. */
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function renderTally(pv) {
+    const chips = $("chips");
+    if (pv.error) {
+      ["segPass", "segLoose", "segFail"].forEach((id) => { $(id).style.flexBasis = "0%"; });
+      $("barTick").style.left = FLOOR + "%"; $("tickText").textContent = "85% line";
+      $("spareLine").textContent = "No rows read yet. Fix the records box to see the bar.";
+      chips.innerHTML = ""; $("chipsMore").textContent = "";
+      setCount("cRows", null, "nothing read"); setCount("cFail", null, "nothing read"); setCount("cLoose", null, "nothing read");
+      return;
+    }
+    const n = pv.count, fail = pv.failed.length, loose = pv.blank.length + pv.odd.length, pass = n - fail - loose;
+    const need = minPass(n), counted = n - fail, spare = counted - need;
+    $("segPass").style.flexBasis = (100 * pass / n) + "%";
+    $("segLoose").style.flexBasis = (100 * loose / n) + "%";
+    $("segFail").style.flexBasis = (100 * fail / n) + "%";
+    $("segLoose").hidden = loose === 0; $("segFail").hidden = fail === 0; $("segPass").hidden = pass === 0;
+    $("barCells").hidden = n > 100;
+    $("barCells").style.setProperty("--n", String(n));
+    const at = 100 * need / n;
+    const tick = $("barTick");
+    tick.style.left = at + "%";
+    tick.classList.toggle("is-end", at > 80); tick.classList.toggle("is-start", at < 20);
+    $("tickText").textContent = "85% line: " + need + " of " + n;
+    let line = spare >= 0
+      ? "<b>Meets the 85% line (preview).</b> " + (spare === 0 ? "No rows to spare: one more fail drops it below." : plural(spare, "more row", "more rows") + " can fail and it still meets the line.")
+      : "<b>Below the 85% line (preview).</b> Short by " + plural(-spare, "row", "rows") + ": " + plural(-spare, "more row", "more rows") + " would need to pass.";
+    if (loose) line += " " + plural(loose, "row passes", "rows pass") + " only because of a blank or a loose word.";
+    $("spareLine").innerHTML = line;
+    setCount("cRows", n, "preview"); setCount("cFail", fail, "fail, error, rejected or denied"); setCount("cLoose", loose, "counted as passed");
+    const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.row : undefined;
+    chips.innerHTML = pv.list.slice(0, CHIP_MAX).map((r, i) => {
+      const shown = r.st || "blank";
+      const next = r.kind === "fail" ? "pass" : "fail";
+      return '<li><button type="button" class="vb-chip" data-row="' + i + '" data-kind="' + r.kind + '" aria-label="' + esc(r.label + ", status " + shown + ". Press to mark " + next + ".") + '">' +
+        '<span class="vb-chip__dot" aria-hidden="true"></span>' + esc(r.label) + ' <span class="vb-chip__st">' + esc(shown) + "</span></button></li>";
+    }).join("");
+    $("chipsMore").textContent = n > CHIP_MAX ? "Showing the first " + CHIP_MAX + " rows as buttons. The bar counts all " + n + "." : "";
+    if (keep !== undefined) { const b = chips.querySelector('[data-row="' + keep + '"]'); if (b) b.focus(); }
+  }
+  function setCount(id, val, note) {
+    const dd = $(id), box = dd.parentElement;
+    box.classList.toggle("is-gap", val === null);
+    dd.innerHTML = (val === null ? "Not read" : String(val)) + "<small>" + esc(note) + "</small>";
+  }
+  /* Flip one row between pass and fail in the records box itself, then redraw. */
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".vb-chip");
+    if (!b) return;
+    const idx = Number(b.dataset.row);
+    const rows = parseCsv($("csvText").value.trim());
+    const si = rows[0].map((h) => h.trim().toLowerCase()).indexOf("status");
+    const r = rows[idx + 1];
+    if (si < 0 || !r) return;
+    while (r.length <= si) r.push("");
+    r[si] = b.dataset.kind === "fail" ? "pass" : "fail";
+    $("csvText").value = toCsv(rows);
+    clearErr();
+    b.focus();
+    updateLive();
+  });
+
+  /* After a check, any change to the records marks the result as out of date until the next check. */
+  function markStale(p) {
+    if (lastChecked === null) return;
+    const stale = p.body !== lastChecked;
+    const v = document.querySelector("#result .vb-verdict");
+    if (v) {
+      v.classList.toggle("is-stale", stale);
+      const s = v.querySelector(".vb-stale");
+      if (s) s.hidden = !stale;
+    }
+    const box = $("cServerBox");
+    if (stale) { box.classList.add("is-gap"); $("cServer").innerHTML = "Out of date<small>records changed since this check</small>"; }
+    else if (box.dataset.text) { box.classList.remove("is-gap"); $("cServer").innerHTML = box.dataset.text; }
+    setWhere(stale ? 2 : 3);
+  }
+  function setWhere(step) {
+    document.querySelectorAll("#whereSteps li").forEach((li) => { if (Number(li.dataset.step) === step) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $("flowPill").textContent = "Step " + step + " of 3";
   }
 
   /* Lists rows whose status is not pass/passed and not a fail word. The server counts these as passed. */
@@ -329,10 +666,8 @@
 
   async function getDemoToken() {
     $("checkStatus").textContent = "Connecting to the demo workspace\u2026";
-    try {
-      const r = await SignalDesk.apiFetch("/api/auth/token", { method: "POST", body: { tenant_id: "neurovbc-outcomes_demo", actor: "dev@neurovbc-outcomes.io", role: "founder" } });
-      tok = (r.data && r.data.token) || "";
-    } catch (_) { tok = ""; }
+    const r = await reply(fetch("/api/auth/token", post({ tenant_id: "neurovbc-outcomes_demo", actor: "dev@neurovbc-outcomes.io", role: "founder" })));
+    tok = (r.data && r.data.token) || "";
     $("checkStatus").textContent = tok ? "Ready. Press \"Check records\"." : "Could not reach the demo workspace. Check your connection, then press \"Check records\" to try again.";
     return Boolean(tok);
   }
@@ -346,10 +681,7 @@
     const btn = $("checkBtn");
     btn.disabled = true; btn.textContent = "Checking\u2026";
     $("checkStatus").textContent = "Checking your records\u2026";
-    let r;
-    try {
-      r = await SignalDesk.apiFetch("/api/audit/upload", { method: "POST", body: { csv_text: p.body }, token: tok });
-    } catch (_) { r = { ok: false, status: 0, data: {} }; }
+    const r = await reply(fetch("/api/audit/upload", post({ csv_text: p.body }, tok)));
     btn.disabled = false; btn.textContent = "Check records";
     $("out").textContent = JSON.stringify(r.data, null, 2);
     if (r.ok && r.data && r.data.analysis) {
@@ -376,17 +708,15 @@
     const a = d.analysis, pv = p.pv;
     const ok = Boolean(d.passed);
     const pct = a.pass_rate_pct, floor = a.pass_floor_pct;
-    const need = Math.max(0, Math.ceil((floor / 100) * a.row_count) - (a.row_count - a.failed_rows));
+    const need = Math.max(0, minPass(a.row_count) - (a.row_count - a.failed_rows)); /* same rule as the tally bar */
     const agrees = pv.count === a.row_count && pv.failed.length === a.failed_rows;
     let html = '<div class="vb-verdict' + (ok ? "" : " is-hold") + '">';
-    html += '<p class="vb-verdict-title">' + (ok ? "&#10003; Meets the " + floor + "% pass rate" : "Below the " + floor + "% pass rate") + "</p>";
+    html += '<p class="vb-stale" hidden><span class="vb-pill vb-pill--notrun">Records changed since this check</span> Press "Check records" again to save a new result.</p>';
+    html += '<p class="vb-verdict-title">' + (ok ? "&#10003; Meets the " + floor + "% line" : "Below the " + floor + "% line") + "</p>";
     html += "<p>" + (ok
       ? "At least " + floor + "% of rows have a passing status. Whether this counts toward payment depends on your contract and on a clinician confirming each outcome."
-      : "Fewer than " + floor + "% of rows have a passing status. About " + need + " more row" + (need === 1 ? "" : "s") + " would need to pass.") + "</p>";
-    html += '<dl class="vb-stats">' +
-      '<div class="vb-stat"><dt>Rows checked</dt><dd>' + a.row_count + "</dd></div>" +
-      '<div class="vb-stat"><dt>Rows failed</dt><dd>' + a.failed_rows + "</dd></div>" +
-      '<div class="vb-stat"><dt>Pass rate</dt><dd>' + pct + "%</dd></div></dl>";
+      : "Fewer than " + floor + "% of rows have a passing status. Short by " + plural(need, "row", "rows") + ": " + plural(need, "more row", "more rows") + " would need to pass.") + "</p>";
+    html += "<p><strong>Server count:</strong> " + a.row_count + " rows checked, " + a.failed_rows + " failed, " + pct + "% passed.</p>";
     if (agrees) {
       if (pv.failed.length) html += "<p><strong>Failed rows:</strong> " + esc(pv.failed.join(", ")) + "</p>";
       const warn = oddWarning(pv, "counted");
@@ -398,24 +728,35 @@
     html += "<p><strong>What to do next:</strong> " + (ok
       ? "Share this with your team for review. This prototype report is not for payers."
       : "Fix or follow up the failed rows, then check the batch again.") + "</p>";
-    html += '<p class="vb-hint" style="margin-bottom:0;">Run ID <span class="vb-mono">' + esc(d.run_id) + '</span><br><span data-plain="Result fingerprint" data-tech="SHA-256 receipt">' + (techMode ? "SHA-256 receipt" : "Result fingerprint") + '</span> (a code that changes if the saved result is changed): <span class="vb-mono">' + esc(d.receipt_sha256) + "</span></p>";
+    html += '<p class="vb-hint">Run ID <span class="vb-mono">' + esc(d.run_id) + '</span><br><span data-plain="Result fingerprint" data-tech="SHA-256 receipt">' + (techMode ? "SHA-256 receipt" : "Result fingerprint") + '</span> (a code that changes if the saved result is changed): <span class="vb-mono">' + esc(d.receipt_sha256) + "</span></p>";
     html += "</div>";
     $("result").innerHTML = html;
+    const box = $("cServerBox");
+    box.dataset.text = (ok ? "Meets the 85% line" : "Below the 85% line") + "<small>" + esc(String(pct)) + "% passed, server count</small>";
+    lastChecked = p.body;
+    markStale(prepare());
     $("dlPdf").disabled = false; $("dlZip").disabled = false;
     $("dlStatus").textContent = "";
     $("dlHint").textContent = "Downloads hold the latest result in this workspace. They are prototype reports, not signed or compliance records.";
+  }
+  function clearResult(text) {
+    lastChecked = null;
+    const box = $("cServerBox"); delete box.dataset.text; box.classList.add("is-gap");
+    $("cServer").innerHTML = "Not run yet<small>press Check records</small>";
+    $("result").innerHTML = '<div class="vb-result-empty">' + esc(text) + "</div>";
+    setWhere(1);
   }
 
   const SIGNIN_LOST = "Your sign-in ran out. Sign in again to keep your checks apart from the demo.";
   function loseSignIn() {
     tok = ""; signedIn = false; signInLost = true;
-    const msg = $("authMsg"); if (msg) msg.textContent = SIGNIN_LOST;
-    const pill = document.querySelector("#authHost [data-sf-status]"); if (pill) pill.textContent = "Signed out";
+    $("authMsg").textContent = SIGNIN_LOST;
+    $("acctPill").textContent = "Signed out";
     $("dlPdf").disabled = true; $("dlZip").disabled = true;
   }
   function askSignInAgain() {
     $("checkStatus").textContent = SIGNIN_LOST + " Use the Workspace box below.";
-    const box = $("authHost").closest("details"); if (box) box.open = true;
+    $("acctBox").open = true;
   }
   function authHeaders() { return tok ? { Authorization: "Bearer " + tok } : {}; }
   async function download(doFetch, filename, btn) {
@@ -450,52 +791,36 @@
   $("dlPdf").onclick = () => download(() => fetch("/api/export.pdf", { headers: authHeaders() }), "neurovbc-outcomes_prototype_report.pdf", $("dlPdf"));
   $("dlZip").onclick = () => download(() => fetch("/api/export.zip", { headers: authHeaders() }), "neurovbc-outcomes_prototype_bundle.zip", $("dlZip"));
 
-  const AUTH_ERR = { email_already_registered: "That email already has an account. Press Sign In instead.", invalid_credentials: "Email or password is wrong. Try again.", rate_limit_exceeded: "Too many tries. Wait a minute, then try again." };
-  SignalDesk.mountAuthBar("#authHost", { defaultEmail: "", defaultPassword: "", onAuth: (t, u, raw) => {
-    $("out").textContent = JSON.stringify(raw, null, 2);
-    const msg = $("authMsg");
+  /* Sign up and sign in with a test account. Plain checks run before anything is sent. */
+  const AUTH_ERR = { email_already_registered: "That email already has an account. Press Sign in instead.", invalid_credentials: "Email or password is wrong. Try again.", rate_limit_exceeded: "Too many tries. Wait a minute, then try again." };
+  function authReady() {
+    const email = $("authEmail").value.trim(), pwd = $("authPwd").value;
+    let err = "";
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) err = "Enter an email address, for example you@example.com.";
+    else if (pwd.length < 8) err = "Use a password of at least 8 characters.";
+    if (err) { $("authMsg").textContent = err; (email && /@/.test(email) ? $("authPwd") : $("authEmail")).focus(); return null; }
+    $("authMsg").textContent = "Working\u2026";
+    return { email, password: pwd };
+  }
+  function onAuth(r) {
+    $("out").textContent = JSON.stringify(r.data, null, 2);
+    const t = r.ok && r.data && r.data.token ? r.data.token : "";
     if (!t) {
-      const code = (raw && raw.error) || "";
-      msg.textContent = AUTH_ERR[code] || ("Could not sign in. Check the email and use a password of at least 8 characters. (" + (code || "no reply") + ")");
+      const code = (r.data && r.data.error) || "";
+      $("authMsg").textContent = AUTH_ERR[code] || ("Could not sign in. Check the email and use a password of at least 8 characters. (" + (code || "no reply") + ")");
       return;
     }
+    const u = r.data.user || {};
     tok = t; signedIn = true; signInLost = false;
     $("demoHint").hidden = true;
-    msg.textContent = "You are signed in as " + (u && u.email ? u.email : "your account") + ". Your checks are now kept apart from the demo.";
+    $("acctPill").textContent = "Your test account";
+    $("authMsg").textContent = "You are signed in as " + (u.email || "your account") + ". Your checks are now kept apart from the demo.";
     $("checkStatus").textContent = "Signed in. Press \"Check records\".";
     $("dlPdf").disabled = true; $("dlZip").disabled = true; $("dlStatus").textContent = "";
-    $("result").innerHTML = '<div class="vb-result-empty">No result yet in this account. Press "Check records" in step 2.</div>';
-  } });
-  (function labelAuthFields() {
-    const host = $("authHost");
-    const bar = host.querySelector(".sf-authbar");
-    const strong = bar && bar.querySelector("strong");
-    if (strong) strong.remove();
-    const em = host.querySelector("[data-sf-email]"), pw = host.querySelector("[data-sf-pwd]");
-    [[em, "authEmail", "Email"], [pw, "authPwd", "Password (at least 8 characters)"]].forEach(([inp, id, text]) => {
-      if (!inp) return;
-      inp.id = id; inp.removeAttribute("placeholder"); inp.value = "";
-      inp.setAttribute("autocomplete", id === "authEmail" ? "email" : "current-password");
-      const wrap = document.createElement("div"); wrap.className = "vb-field";
-      const lab = document.createElement("label"); lab.setAttribute("for", id); lab.textContent = text;
-      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(lab); wrap.appendChild(inp);
-    });
-    host.querySelectorAll("button").forEach((b) => b.setAttribute("type", "button"));
-    const msg = document.createElement("p"); msg.id = "authMsg"; msg.className = "vb-auth-msg"; msg.setAttribute("role", "status");
-    msg.textContent = "Not signed in. You are using the shared demo workspace.";
-    if (bar) bar.appendChild(msg);
-    /* Plain checks before anything is sent (runs before the sign-up and sign-in handlers). */
-    host.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-sf-signup],[data-sf-signin]");
-      if (!b) return;
-      const email = em ? em.value.trim() : "", pwd = pw ? pw.value : "";
-      let err = "";
-      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) err = "Enter an email address, for example you@example.com.";
-      else if (pwd.length < 8) err = "Use a password of at least 8 characters.";
-      if (err) { e.stopPropagation(); e.preventDefault(); msg.textContent = err; (email && /@/.test(email) ? pw : em).focus(); }
-      else msg.textContent = "Working\u2026";
-    }, true);
-  })();
+    clearResult("No result yet in this account. Press \"Check records\" in step 2.");
+  }
+  $("btnSignUp").onclick = async () => { const c = authReady(); if (c) onAuth(await reply(fetch("/api/auth/register", post(c)))); };
+  $("btnSignIn").onclick = async () => { const c = authReady(); if (c) onAuth(await reply(fetch("/api/auth/login", post(c)))); };
 
   updateLive();
   getDemoToken();

@@ -1,122 +1,276 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroWellness Claims Check (prototype): screen wearable ad copy for medical-sounding words</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #54493f;
-      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
-      --focus: #2b2622;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);--t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);--track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    [data-theme="research-dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f;
-      --focus: #f3ece1;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    a { color: var(--ink); }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 60; }
-    .skip:focus { left: 8px; top: 8px; }
-    .bar { position: sticky; top: 0; z-index: 40; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 12px; flex-wrap: wrap; }
-    .brand { color: var(--on-espresso); font-family: Georgia, serif; font-size: 17px; font-weight: 600; }
-    .brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .tools { display: flex; gap: 6px; flex-wrap: wrap; }
-    @media (max-width: 480px) { .brand-long { display: none; } }
-    .optional { border-top: 1px dashed var(--line); margin-top: 18px; padding-top: 6px; }
-    .optional summary { font-size: 16px; }
-    .wordlist { columns: 2 140px; padding-left: 20px; margin: 6px 0; }
-    .note { border-left: 3px solid var(--ink); padding: 4px 0 4px 10px; margin: 8px 0; font-size: 15px; }
-    .linkbtn { background: none; border: 0; padding: 0; min-height: 44px; color: var(--ink); text-decoration: underline; font: inherit; font-weight: 600; cursor: pointer; }
-    .chip { min-height: 44px; padding: 6px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
-    .chip:focus-visible { outline-color: var(--peach); }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 56px; }
-    .tag { display: inline-block; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 4px; padding: 2px 10px; font: 700 14px system-ui, sans-serif; }
-    h1 { font-family: Georgia, serif; letter-spacing: -0.01em; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 10px; }
-    h3 { font-family: Georgia, serif; font-size: 19px; margin: 18px 0 6px; }
-    .lede { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
-    .muted { color: var(--muted); }
-    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin: 18px 0; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-    @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-    ol.steps > li { counter-increment: s; position: relative; padding-left: 40px; margin-bottom: 16px; }
-    ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: center; font: 700 14px system-ui, sans-serif; }
-    label { display: block; font: 600 16px system-ui, sans-serif; margin-bottom: 4px; }
-    .hint { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-    input, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--page); color: var(--ink); font: 16px system-ui, sans-serif; }
-    textarea { min-height: 130px; resize: vertical; line-height: 1.45; }
-    [aria-invalid="true"] { border: 2.5px solid var(--ink); }
-    .err { font: 600 14px system-ui, sans-serif; margin-top: 6px; }
-    .err:empty { display: none; }
-    .err::before { content: "Fix this: "; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; }
-    .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
-    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
-    .btn[disabled] { opacity: 0.6; cursor: wait; }
-    .status { border: 1.5px dashed var(--control-border); background: var(--sand); padding: 12px 14px; border-radius: 6px; }
-    .verdict { border: 2px solid var(--ink); background: var(--paper); padding: 12px 14px; border-radius: 6px; font-size: 17px; }
-    .verdict.is-risk { border: 2px solid var(--rust); border-left: 10px solid var(--rust); background: var(--sand); }
-    .vlabel { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 3px 10px; border-radius: 4px; font: 700 14px system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
-    .vlabel .ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font: 800 14px system-ui, sans-serif; }
-    .vlabel.ok { border: 1.5px solid var(--ink); color: var(--ink); }
-    .vlabel.ok .ico { border: 1.5px solid var(--ink); }
-    .vlabel.risk { background: var(--rust); color: #fbf7f0; }
-    [data-theme="research-dark"] .vlabel.risk { color: #2b2622; }
-    .vlabel.risk .ico { background: #fbf7f0; color: var(--rust); }
-    [data-theme="research-dark"] .vlabel.risk .ico { background: #2b2622; }
-    .verdict .vtext { display: block; }
-    .verdict strong { font-family: system-ui, sans-serif; }
-    ul.plain { padding-left: 20px; margin: 6px 0; }
-    ul.plain li { margin-bottom: 6px; }
-    .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin: 6px 0; }
-    .kv dt { color: var(--muted); }
-    .kv dd { margin: 0; font-weight: 700; font-family: system-ui, sans-serif; text-align: right; }
-    mark { background: var(--sand); color: var(--ink); border-bottom: 2px solid var(--ink); padding: 0 2px; }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 600 15px system-ui, sans-serif; }
-    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 14px ui-monospace, monospace; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .plan { border: 1px solid var(--line); border-radius: 6px; padding: 14px; background: var(--page); }
-    .plan .price { font: 700 20px system-ui, sans-serif; }
-    .boundary { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
-    code { font: 14px ui-monospace, monospace; overflow-wrap: anywhere; }
-    @media (max-width: 480px) { h1 { font-size: 27px; } .lede { font-size: 17px; } .wrap { padding: 18px 14px 48px; } }
-    @media print { .bar, .no-print { display: none !important; } html, body { background: #fff !important; color: #000 !important; } }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the NeuroWellness Claims mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:262px;height:44px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .appbar__end{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1);margin-left:auto}
+    .bar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-body)/1 var(--font-ui);cursor:pointer}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:58ch}
+    .muted{color:var(--mute)}
+    /* ---- opening: words on the left, a small rewrite-tray preview on the right ---- */
+    .opening{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);align-items:center}
+    @media (min-width:960px){.opening{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+    .preview{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--card);padding:var(--s2)}
+    .preview__head{display:flex;align-items:center;gap:var(--s15);margin-bottom:var(--s1)}
+    .preview__head .kicker{margin:0}
+    .preview__mark{flex:none;width:44px;height:54px;color:var(--ink)}
+    .preview .rows>li{grid-template-columns:minmax(0,1fr)}
+    .preview .was{text-decoration:line-through;text-decoration-thickness:1.5px}
+    .preview__foot{margin:var(--s1) 0 0;font:400 var(--t-label)/1.45 var(--font-ui)}
+    .topnote{font:600 var(--t-body)/1.45 var(--font-ui);margin:var(--s15) 0;border-left:2px solid var(--ink);padding-left:var(--s15)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s1) var(--s15);align-items:center;padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    /* a limit or an open question is drawn as a hatched row, like the gaps on the landing page */
+    .rows>li[data-state=limit],.rows>li[data-state=notrun]{padding-inline:var(--s15);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .rows b{display:block;font-weight:600}
+    .rows>li>div>span{display:block;color:var(--mute)}
+    .disc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono)}
+    .disc--open{background:transparent;color:var(--ink);border:1.25px dashed var(--ink)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--hold{border:3px double var(--ink);font-weight:700;white-space:normal;border-radius:var(--r)}
+    @media (max-width:480px){.rows>li{grid-template-columns:auto minmax(0,1fr)}.rows>li>.pill,.rows>li>.swap{grid-column:2;justify-self:start}}
+
+    /* ---- form ---- */
+    ol.fsteps{margin:0;padding:0;list-style:none;counter-reset:s}
+    ol.fsteps>li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:var(--s2)}
+    ol.fsteps>li::before{content:counter(s,upper-alpha);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font:500 var(--t-label)/1 var(--font-mono)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s1)}
+    input,textarea{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.45 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    textarea{min-height:130px;resize:vertical}
+    [aria-invalid="true"]{border:3px double var(--ink)}
+    .err{font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:empty{display:none}
+    .err::before{content:"Fix this: "}
+    .btns{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;font:600 var(--t-body)/1.1 var(--font-ui);background:transparent;color:var(--ink);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 var(--hair-2);transition:transform var(--t1) var(--ease)}
+    .btn:hover{background:var(--sand)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn-primary{background:var(--ink);color:var(--paper);box-shadow:0 2px 0 0 color-mix(in srgb,var(--ink) 40%,transparent)}
+    .btn-primary:hover{background:var(--ink)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .linkbtn{background:none;border:0;padding:0;min-height:var(--hit);color:var(--ink);text-decoration:underline;text-underline-offset:4px;font:600 var(--t-body)/1.3 var(--font-ui);cursor:pointer}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s2) 0 0}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold__body{padding:0 0 var(--s2)}
+
+    /* ---- result ---- */
+    .status{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.is-risk{border:4px double var(--ink)}
+    .vlabel{display:inline-flex;align-items:center;gap:var(--s1);margin-bottom:var(--s1);padding:2px var(--s15);border-radius:999px;font:600 var(--t-label)/1.6 var(--font-ui)}
+    .vlabel .ico{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:700 var(--t-label)/1 var(--font-ui)}
+    .vlabel.ok{border:1.25px solid var(--ink)}
+    .vlabel.ok .ico{border:1.25px solid var(--ink)}
+    .vlabel.risk{border:3px double var(--ink)}
+    .vlabel.risk .ico{background:var(--ink);color:var(--paper)}
+    .verdict .vtext{display:block}
+    .note{border-left:2px solid var(--line-strong);padding:var(--s0) 0 var(--s0) var(--s15);margin:var(--s1) 0;font:400 var(--t-body)/1.5 var(--font-ui)}
+    #res-body{font:400 var(--t-body)/1.55 var(--font-ui)}
+    #res-body h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s3) 0 var(--s1)}
+    ul.plain{padding-left:var(--s3);margin:var(--s1) 0;font:400 var(--t-body)/1.5 var(--font-ui)}
+    ul.plain li{margin-bottom:var(--s1)}
+    .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s0) var(--s15);margin:var(--s1) 0}
+    .kv dt{color:var(--mute)}
+    .kv dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+    mark{background:var(--sand);color:var(--ink);border-bottom:2px solid var(--ink);padding:0 2px}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    code{font:400 var(--t-label)/1.4 var(--font-mono);overflow-wrap:anywhere}
+    #res-h:focus{outline:none}
+    #res-h:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+
+    /* ---- the rewrite tray: swap each marked word, see the edited ad, check again ---- */
+    .tray{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--paper);padding:var(--s2);margin:var(--s2) 0}
+    .tray h3{margin-top:0!important}
+    .tray .rows>li{grid-template-columns:minmax(0,1fr) auto}
+    .tray .rows>li .was{text-decoration:line-through;text-decoration-thickness:1.5px}
+    .swap{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);padding:0 var(--s15);border:1.25px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:600 var(--t-label)/1.2 var(--font-ui);cursor:pointer;white-space:nowrap}
+    .swap .box{display:inline-block;width:16px;height:16px;border:1.25px solid var(--ink);border-radius:3px}
+    .swap[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+    .swap[aria-pressed=true] .box{background:var(--paper);box-shadow:inset 0 0 0 3px var(--ink)}
+    .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s15);margin:var(--s15) 0}
+    @media (max-width:560px){.ba{grid-template-columns:minmax(0,1fr)}}
+    .ba>div{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);background:var(--card);min-width:0}
+    .ba .k{display:block;font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin-bottom:var(--s0)}
+    .ba ins{text-decoration:none;border-bottom:2px dashed var(--ink);font-style:italic}
+    .ba .gone{border:1px dashed var(--ink);padding:0 4px;font-style:italic;color:var(--mute)}
+    .tally{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;margin:var(--s1) 0 var(--s15)}
+
+    /* ---- plans, limits ---- */
+    .wordlist{columns:2 140px;padding-left:var(--s3);margin:var(--s1) 0;font:400 var(--t-body)/1.6 var(--font-ui)}
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan h3{margin-top:0!important}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    .boundary{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:none}
+    @media (max-width:480px){.panel{padding:var(--s2)}.appbar,.where{padding-inline:var(--gutter)}.steps{margin-left:0}.hk-mark{width:220px;height:37px}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.appbar,.where,.no-print{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none}}
   </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main task</a>
-<header class="bar no-print">
-  <span class="brand"><span class="brand-long">NeuroWellness </span><em>Claims Check</em></span>
-  <div class="tools">
-    <button type="button" class="chip" data-sd-theme-toggle>Dark mode</button>
-    <button type="button" class="chip" data-sd-print>Print</button>
+<header class="appbar no-print">
+  <a class="brand" href="#main" aria-label="NeuroWellness Claims, go to the main task">
+    <svg class="hk-mark" width="262" height="44" viewBox="0 0 262 44" role="img" aria-label="NeuroWellness Claims mark: a headband arc over two lines of ad copy, with one word held in square brackets and a small caret under it for a gentler wording"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 18.6 C5.8 7.6, 29.8 7.1, 31.6 18.3" stroke-width="1.7"/><path d="M4.1 18.4 C3.9 19.4, 4.2 20.5, 4.0 21.4 M31.8 18.1 C32 19.1, 31.7 20.2, 31.9 21.1" stroke-width="2.4"/><path d="M4.3 26.1 C10.2 25.8, 20.4 26.4, 31.4 25.9" stroke-width="1.3"/><path d="M4.2 33.2 C5.9 33.1, 7.8 33.3, 9.4 33.1 M28.1 33.2 C29.1 33.1, 30.2 33.3, 31.3 33.2" stroke-width="1.3"/><path d="M13.1 29.6 L11.7 29.7 L11.6 36.6 L13.1 36.5 M24.4 29.6 L25.8 29.7 L25.9 36.6 L24.4 36.5" stroke-width="1.2"/><path d="M14.4 33.2 C17.2 32.9, 20.3 33.5, 23.2 33.1" stroke-width="2.6"/><path d="M16.4 41.4 L18.7 38.9 L21.1 41.3" stroke-width="1.2"/></g><text x="42" y="28">NeuroWellness<tspan class="hk-mark__tag" dx="8">CLAIMS</tspan></text></svg>
+  </a>
+  <span class="bar-pill">Prototype · not legal advice</span>
+  <div class="appbar__end">
+    <button type="button" class="bar-btn" data-sd-theme-toggle>Dark mode</button>
+    <button type="button" class="bar-btn" data-sd-print>Print</button>
   </div>
 </header>
 
-<main class="wrap" id="main">
-  <span class="tag">Prototype · not legal advice · not tested with real brands</span>
-  <h1>Check your wellness-gadget ad copy for words that sound like medical claims</h1>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Claims check <span>· one ad at a time</span></b>
+  <ol class="steps" id="steps" aria-label="Steps">
+    <li aria-current="step"><span class="n" aria-hidden="true">1</span>Paste the ad</li>
+    <li><span class="n" aria-hidden="true">2</span>See marked words</li>
+    <li><span class="n" aria-hidden="true">3</span>Swap in gentler words</li>
+    <li><span class="n" aria-hidden="true">4</span>Check again</li>
+  </ol>
+</nav>
+
+<main id="main">
+  <div class="opening">
+  <div class="opening__text">
+  <p class="kicker">Prototype · not legal advice · not tested with real brands</p>
+  <h1>Find the words that make your wellness-gadget ad <em>sound like a medical claim</em></h1>
   <p class="lede">For makers of consumer brain and muscle-sensing wearables, such as EEG headbands (brain-wave sensors) and sEMG wristbands (muscle-signal sensors).</p>
   <p class="muted">Paste your marketing text. We flag words from a short list of 19 that could make US regulators treat your gadget as a medical device. This is a simple word match, not a lawyer.</p>
-  <p class="note"><strong>Shared demo space.</strong> All pilot users share one demo server. Do not paste confidential copy.</p>
+  <p class="topnote"><strong>One shared demo server.</strong> Everyone who tries this demo shares one server. Do not paste confidential copy.</p>
+  </div>
+  <aside class="preview" aria-labelledby="prev-h">
+    <div class="preview__head"><svg class="preview__mark" viewBox="0 0 36 44" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 18.6 C5.8 7.6, 29.8 7.1, 31.6 18.3" stroke-width="1.7"/><path d="M4.1 18.4 C3.9 19.4, 4.2 20.5, 4.0 21.4 M31.8 18.1 C32 19.1, 31.7 20.2, 31.9 21.1" stroke-width="2.4"/><path d="M4.3 26.1 C10.2 25.8, 20.4 26.4, 31.4 25.9" stroke-width="1.3"/><path d="M4.2 33.2 C5.9 33.1, 7.8 33.3, 9.4 33.1 M28.1 33.2 C29.1 33.1, 30.2 33.3, 31.3 33.2" stroke-width="1.3"/><path d="M13.1 29.6 L11.7 29.7 L11.6 36.6 L13.1 36.5 M24.4 29.6 L25.8 29.7 L25.9 36.6 L24.4 36.5" stroke-width="1.2"/><path d="M14.4 33.2 C17.2 32.9, 20.3 33.5, 23.2 33.1" stroke-width="2.6"/><path d="M16.4 41.4 L18.7 38.9 L21.1 41.3" stroke-width="1.2"/></g></svg><p class="kicker" id="prev-h">What a swap looks like</p></div>
+    <ul class="rows">
+      <li><div><b><span class="was">treats</span> → “supports a calm wind-down routine”</b><span>From the fixed table in the code.</span></div></li>
+      <li><div><b><span class="was">ADHD</span> → “supports focus during study sessions”</b><span>A rough draft. Use it only if true.</span></div></li>
+    </ul>
+    <p class="preview__foot muted">The real tray opens in your result, after a check that marks words.</p>
+  </aside>
+  </div>
 
-  <div class="layout">
-    <section class="card" aria-labelledby="task-h">
-      <h2 id="task-h">Check your copy in 2 steps</h2>
-      <p class="muted">An example is filled in. Press "Check my copy" to see a result now.</p>
+  <dl class="counts" id="counts" aria-label="This check, in four numbers">
+    <div><dt>Words on our list</dt><dd><b class="fig">19</b><span>fixed in the code; no lawyer has read it</span></dd></div>
+    <div data-state="notrun" id="c-found"><dt>Found in this ad</dt><dd><b class="fig">Not run</b><span>press “Check my copy”</span></dd></div>
+    <div data-state="notrun" id="c-swap"><dt>Swapped in the tray</dt><dd><b class="fig">Not run</b><span>needs a check with marked words</span></dd></div>
+    <div data-state="notrun" id="c-after"><dt>Edited ad, checked again</dt><dd><b class="fig">Not run</b><span>use “Check the edited ad”</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="task-h">
+      <h2 id="task-h">Step 1: paste the ad and check it</h2>
+      <p class="panel__sub">An example is filled in. Press "Check my copy" to see a result now. Steps 2 to 4 happen in the result.</p>
       <form id="form" novalidate>
-        <ol class="steps">
+        <ol class="fsteps">
           <li>
             <label for="prod">Product name</label>
             <span class="hint" id="prod-hint">Shown on this result. 2 to 80 characters.</span>
@@ -135,52 +289,56 @@
           </li>
         </ol>
         <button type="submit" class="btn btn-primary" id="run">Check my copy</button>
-        <details class="optional" id="biz">
+        <details class="fold" id="biz">
           <summary>Optional: business check</summary>
-          <p class="hint">Not needed for the copy check. It guesses profit per customer from a shop price and fixed example numbers.</p>
-          <label for="price">Shop price per device (US dollars)</label>
-          <span class="hint" id="price-hint">From $1 to $10,000. Filled in with $299 as an example. Whatever price is here is used, even when this section is closed.</span>
-          <input id="price" name="retail_price_usd" type="number" inputmode="decimal" min="1" max="10000" step="0.01" value="299" aria-describedby="price-hint price-err" required />
-          <div class="err" id="price-err" role="alert"></div>
+          <div class="fold__body">
+            <p class="hint">Not needed for the copy check. It guesses profit per customer from a shop price and fixed example numbers.</p>
+            <label for="price">Shop price per device (US dollars)</label>
+            <span class="hint" id="price-hint">From $1 to $10,000. Filled in with $299 as an example. Whatever price is here is used, even when this section is closed.</span>
+            <input id="price" name="retail_price_usd" type="number" inputmode="decimal" min="1" max="10000" step="0.01" value="299" aria-describedby="price-hint price-err" required />
+            <div class="err" id="price-err" role="alert"></div>
+          </div>
         </details>
       </form>
     </section>
 
-    <section class="card" aria-labelledby="res-h" aria-live="polite" id="results">
+    <section class="panel" aria-labelledby="res-h" aria-live="polite" id="results">
       <h2 id="res-h">Your result</h2>
-      <div id="res-body"><p class="status">No result yet. Fill in the 2 steps and press "Check my copy".</p></div>
+      <div id="res-body"><p class="status">No result yet. Fill in A and B, then press "Check my copy".</p></div>
     </section>
   </div>
 
-  <section class="card" aria-labelledby="how-h">
-    <h2 id="how-h">How the check works</h2>
-    <ul class="plain">
-      <li><strong>Copy check.</strong> The US FDA (Food and Drug Administration) lets "general wellness" gadgets skip device rules. That only holds if the ads avoid disease and treatment claims. We search your text for words like "treat", "cure", "diagnose", "ADHD" or "depression".</li>
-      <li><strong>It is a plain word match.</strong> It misses risky phrasing that is not on the list, such as "FDA cleared", "therapy" or "reduces anxiety". We also catch "FDA-approved" written with a hyphen or line break. We count whole words only. A list word inside a longer word, like "cure" inside "secure", is shown separately.</li>
-      <li><strong>Optional business check.</strong> We estimate profit per customer from your shop price plus fixed example numbers. Those numbers are listed with each result. You cannot change them yet.</li>
-      <li><strong>Saved copy.</strong> We keep a copy of each check on our server. You cannot see or delete past checks yet. How long we keep copies, and who can read them, is not decided yet.</li>
-    </ul>
-    <details id="wordlist">
+  <section class="panel" aria-labelledby="how-h">
+    <h2 id="how-h">What the check looks for, and what it misses</h2>
+    <ol class="rows">
+      <li><span class="disc" aria-hidden="true">1</span><div><b>Copy check</b><span>The US Food and Drug Administration (FDA) says it does not plan to enforce device rules on low-risk "general wellness" gadgets. That holds only for low-risk products whose ads avoid disease and treatment claims. We search your text for words like "treat", "cure", "diagnose", "ADHD" or "depression".</span></div></li>
+      <li data-state="limit"><span class="disc disc--open" aria-hidden="true">2</span><div><b>It is a plain word match</b><span>It misses risky phrasing that is not on the list, such as "FDA cleared", "therapy" or "reduces anxiety". Our server looks for each list word anywhere in the text, so it finds "cure" inside "secure". This screen then sorts the results. Whole words are marked and counted. A list word inside a longer word is shown apart. This screen also looks for "FDA-approved" written with a hyphen or line break.</span></div><span class="pill pill--notrun">Limit</span></li>
+      <li><span class="disc" aria-hidden="true">3</span><div><b>The rewrite tray</b><span>Each suggested wording comes from a fixed table in the code. No lawyer has reviewed it. Swapping a word makes a rough draft; read it, fix the grammar, and use a wording only if it is true.</span></div></li>
+      <li><span class="disc" aria-hidden="true">4</span><div><b>Optional business check</b><span>We estimate profit per customer from your shop price plus fixed example numbers. Those numbers are listed with each result. You cannot change them yet.</span></div></li>
+      <li data-state="notrun"><span class="disc disc--open" aria-hidden="true">5</span><div><b>Saved copy</b><span>We keep a copy of each check on our server. You cannot see or delete past checks yet. How long we keep copies, and who can read them, is not decided yet.</span></div><span class="pill pill--notrun">Not decided</span></li>
+    </ol>
+    <details class="fold" id="wordlist">
       <summary>See the full list of 19 words we look for</summary>
-      <ul class="wordlist">
-        <li>cure</li><li>cures</li><li>treat</li><li>treats</li><li>treatment</li><li>diagnose</li><li>diagnoses</li><li>prevent</li><li>Alzheimer's</li><li>epilepsy</li><li>seizure</li><li>ADHD</li><li>depression</li><li>Parkinson's</li><li>stroke</li><li>PTSD</li><li>autism</li><li>FDA approved</li><li>clinically proven to cure</li>
-      </ul>
-      <p class="muted">Many other medical claims are not on this list. Examples: "FDA cleared", "heals", "therapy", "medical-grade", "reduces anxiety or insomnia", "clinically proven to improve memory".</p>
+      <div class="fold__body">
+        <ul class="wordlist">
+          <li>cure</li><li>cures</li><li>treat</li><li>treats</li><li>treatment</li><li>diagnose</li><li>diagnoses</li><li>prevent</li><li>Alzheimer's</li><li>epilepsy</li><li>seizure</li><li>ADHD</li><li>depression</li><li>Parkinson's</li><li>stroke</li><li>PTSD</li><li>autism</li><li>FDA approved</li><li>clinically proven to cure</li>
+        </ul>
+        <p class="muted">Many other medical claims are not on this list. Examples: "FDA cleared", "heals", "therapy", "medical-grade", "reduces anxiety or insomnia", "clinically proven to improve memory".</p>
+      </div>
     </details>
   </section>
 
-  <section class="card" aria-labelledby="plans-h">
+  <section class="panel" aria-labelledby="plans-h">
     <h2 id="plans-h">Prices we plan to charge</h2>
-    <p class="muted">Sign-up and payment are not built yet. Prices below are example prices, not live.</p>
+    <p class="panel__sub">Sign-up and payment are not built yet. Prices below are example prices, not live.</p>
     <div class="plans">
-      <div class="plan"><h3>Pro (planned)</h3><p class="price">$499 / month</p><p class="muted">Example price, not live. Up to 10 people. Copy checks and the business check.</p></div>
-      <div class="plan"><h3>Brand team (planned)</h3><p class="price">$1,799 / month</p><p class="muted">Example price, not live. Up to 40 people. Many products at once (not built yet). Exports for your lawyer (not built yet).</p></div>
+      <div class="plan"><h3>Pro (planned) <span class="pill pill--notrun">not live</span></h3><p class="price">$499 / month</p><p class="muted">Example price, not live. Up to 10 people. Copy checks and the business check.</p></div>
+      <div class="plan"><h3>Brand team (planned) <span class="pill pill--notrun">not live</span></h3><p class="price">$1,799 / month</p><p class="muted">Example price, not live. Up to 40 people. Many products at once (not built yet). Exports for your lawyer (not built yet).</p></div>
     </div>
   </section>
 
-  <p class="boundary"><strong>Limits.</strong> This prototype is not legal or regulatory advice. Ask a regulatory lawyer before you launch. Whether it helps real brands is not known yet. We label anything we have not checked. We call this rule our Truth-in-Evidence Charter.</p>
+  <p class="boundary"><strong>Limits.</strong> This prototype is not legal or regulatory advice. Ask a regulatory lawyer before you launch. Whether it helps real brands is not known yet. We label anything we have not checked, and show each gap as a gap. Our code names this house rule the Truth-in-Evidence Charter.</p>
 </main>
-
 <script>
 (function () {
   var tok = "";
@@ -243,7 +401,7 @@
     });
     var allSpans = [], shown = {};
     whole.forEach(function (t) { allSpans = allSpans.concat(spans[t]); shown[t] = copy.slice(spans[t][0][0], spans[t][0][1]); });
-    return {whole: whole, partial: partial, spans: allSpans, shown: shown};
+    return {whole: whole, partial: partial, spans: allSpans, shown: shown, byTerm: spans};
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function money(n) { n = Number(n); return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
@@ -265,9 +423,95 @@
     return ok ? {product_name: name, marketing_copy: copy, retail_price_usd: price} : null;
   }
 
+  // ---- the "you are here" strip and the counts row ----
+  function setStep(n) {
+    var lis = document.querySelectorAll("#steps li");
+    lis.forEach(function (li, i) {
+      if (i + 1 < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+      if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+  function setCount(id, fig, note, notrun) {
+    var el = $(id);
+    if (notrun) el.setAttribute("data-state", "notrun"); else el.removeAttribute("data-state");
+    el.querySelector(".fig").textContent = fig;
+    el.querySelector("dd > span").textContent = note;
+  }
+
+  // ---- the rewrite tray: swap each marked word for its gentler wording, then check the edited ad again ----
+  var tray = null, pending = null;
+  function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Capital letter only at the start of a sentence, not because the word was an abbreviation like ADHD.
+  function swapText(t, before) {
+    var rw = REWRITE[t];
+    if (!rw || /^remove/.test(rw)) return "";
+    return /(^|[.!?])\s*$/.test(before || "") ? capFirst(rw) : rw;
+  }
+  function trayEdits() {
+    var copy = tray.input.marketing_copy, list = [];
+    tray.terms.forEach(function (t) {
+      if (!tray.on[t]) return;
+      (tray.an.byTerm[t] || []).forEach(function (sp) { list.push({a: sp[0], b: sp[1], t: t, to: swapText(t, copy.slice(0, sp[0]))}); });
+    });
+    list.sort(function (x, y) { return x.a - y.a || y.b - x.b; });
+    var text = "", html = "", last = 0;
+    list.forEach(function (e) {
+      if (e.a < last) return;
+      text += copy.slice(last, e.a) + e.to;
+      html += esc(copy.slice(last, e.a)) + (e.to ? "<ins>" + esc(e.to) + "</ins>" : '<span class="gone">removed</span>');
+      last = e.b;
+    });
+    text += copy.slice(last); html += esc(copy.slice(last));
+    text = text.replace(/[ \t]{2,}/g, " ").replace(/ +([.,;:!?])/g, "$1").trim();
+    return {text: text, html: html};
+  }
+  function trayCount() { return tray.terms.filter(function (t) { return tray.on[t]; }).length; }
+  function drawTray() {
+    if (!tray) return;
+    var n = trayCount(), total = tray.terms.length, ed = trayEdits();
+    tray.terms.forEach(function (t) {
+      var b = document.querySelector('[data-swap="' + t + '"]');
+      if (b) b.setAttribute("aria-pressed", tray.on[t] ? "true" : "false");
+    });
+    $("tray-after").innerHTML = n ? ed.html : '<span class="muted">Nothing swapped yet. Press a word above.</span>';
+    $("tray-tally").innerHTML = '<span class="pill">' + n + " of " + total + " swapped</span>" + (n === total ? '<span class="pill">every marked word swapped</span>' : '<span class="pill pill--notrun">' + (total - n) + " still marked</span>");
+    $("tray-run").disabled = !n;
+    setCount("c-swap", n + " of " + total, n ? "a rough draft; read it before you use it" : "press a word in the tray", false);
+    setStep(n ? 4 : 3);
+  }
+  function trayHtml(an) {
+    var copy = tray.input.marketing_copy;
+    return '<div class="tray" id="tray"><h3>Rewrite tray: swap a word, see the edited ad</h3>' +
+      '<p class="muted">Press a word to swap in its gentler wording. Swaps are a rough draft from a fixed table. Use one only if it is true.</p>' +
+      '<ol class="rows">' + tray.terms.map(function (t) {
+        var shown = an.shown[t] || t, to = swapText(t, "x");
+        return '<li><div><b><span class="was">' + esc(shown) + "</span> \u2192 " + (to ? "\u201c" + esc(to) + "\u201d" : "remove the word") + "</b><span>" + esc(TERM_HELP[t] || "Medical-sounding word.") + "</span></div>" +
+          '<button type="button" class="swap" data-swap="' + esc(t) + '" aria-pressed="false"><span class="box" aria-hidden="true"></span>' + (to ? "Swap" : "Remove") + '<span class="sr"> ' + esc(shown) + "</span></button></li>";
+      }).join("") + "</ol>" +
+      '<div class="btns"><button type="button" class="btn" id="tray-all">Swap every word</button><button type="button" class="btn" id="tray-none">Undo all swaps</button></div>' +
+      '<div class="tally" id="tray-tally" aria-live="polite"></div>' +
+      '<div class="ba"><div><span class="k">Before</span>' + highlight(copy, an.spans) + '</div><div><span class="k">After your swaps</span><p class="note"><strong>This will not read well yet.</strong> A swap changes one word, not the sentence. Rewrite each sentence by hand.</p><span id="tray-after"></span></div></div>' +
+      '<div class="btns"><button type="button" class="btn" id="tray-run">Check the edited ad</button></div>' +
+      '<p class="muted">This puts the edited ad in the text box and runs the same check again. Your original text is replaced; copy it first if you need it.</p></div>';
+  }
+  function wireTray() {
+    document.querySelectorAll("[data-swap]").forEach(function (b) {
+      b.addEventListener("click", function () { var t = b.getAttribute("data-swap"); tray.on[t] = !tray.on[t]; drawTray(); });
+    });
+    $("tray-all").addEventListener("click", function () { tray.terms.forEach(function (t) { tray.on[t] = true; }); drawTray(); });
+    $("tray-none").addEventListener("click", function () { tray.on = {}; drawTray(); });
+    $("tray-run").addEventListener("click", function () {
+      var ed = trayEdits();
+      if (!trayCount()) return;
+      pending = {before: tray.terms.length};
+      $("copy").value = ed.text; setErr("copy", "");
+      run();
+    });
+  }
+
   function showStatus(html) { $("res-body").innerHTML = '<div class="status">' + html + '</div>'; }
   function showError(msg, dev) {
-    $("res-body").innerHTML = '<div class="status" role="alert"><strong>The check did not run.</strong> ' + esc(msg) + '</div><div class="btns" style="margin-top:10px"><button type="button" class="btn" id="retry">Try again</button></div>' + (dev ? '<details><summary>Developer details</summary><pre>' + esc(dev) + '</pre></details>' : '');
+    $("res-body").innerHTML = '<div class="status" role="alert"><strong>The check did not run.</strong> ' + esc(msg) + '</div><div class="btns"><button type="button" class="btn" id="retry">Try again</button></div>' + (dev ? '<details><summary>Developer details</summary><pre>' + esc(dev) + '</pre></details>' : '');
     $("retry").addEventListener("click", run);
   }
 
@@ -302,6 +546,7 @@
   }
 
   function render(d, input) {
+    tray = null;
     var c = d.wellness_claims || {}, sc = d.consumer_scale || {};
     var flagged = c.flagged_terms || [];
     var copyOk = !!c.passed, moneyOk = !!sc.passed;
@@ -319,13 +564,19 @@
     var h = [], headline;
     if (fdaMiss) headline = "<strong>Check by hand.</strong> Your text says \u201cFDA approved\u201d with a hyphen, line break or extra space. Our main check misses this form, so we flag it here. Treat it as a flagged phrase." + listLink;
     else if (copyOk) headline = "<strong>None of the 19 words on our list were found. This does not mean your copy is safe.</strong>" + listLink;
-    else if (n) headline = "<strong>Likely needs changes.</strong> Your text has " + n + " word" + (n === 1 ? "" : "s") + " from our list of medical-sounding words. These words usually need changing. A word used in a non-medical sense, like \u201cstroke\u201d in swimming, may be fine." + listLink;
+    else if (n) headline = "<strong>Has listed words.</strong> Your text has " + n + " word" + (n === 1 ? "" : "s") + " from our list of medical-sounding words. Read each one; a lawyer still needs to read the ad. A word used in a non-medical sense, like \u201cstroke\u201d in swimming, may be fine." + listLink;
     else headline = "<strong>Check by hand.</strong> Words from our list appear inside longer words. Other forms of a list word, like \u201ctreating\u201d or \u201ccured\u201d, are just as risky. Unrelated words, like \u201ccure\u201d inside \u201csecure\u201d, are fine." + listLink;
     var clean = copyOk && !fdaMiss;
-    var vlabel = clean ? '<span class="vlabel ok"><span class="ico" aria-hidden="true">&#10003;</span>Nothing from our list</span>' : '<span class="vlabel risk"><span class="ico" aria-hidden="true">!</span>' + (n && !copyOk ? "Needs changes" : "Check by hand") + '</span>';
+    var vlabel = clean ? '<span class="vlabel ok"><span class="ico" aria-hidden="true"></span>Nothing from our list</span>' : '<span class="vlabel risk"><span class="ico" aria-hidden="true">!</span>' + (n && !copyOk ? "Has listed words" : "Check by hand") + '</span>';
+    if (pending) {
+      var gone = pending.before - an.whole.length;
+      // Proof words are not on the list, so a count of 0 can hide them. Say so next to the count.
+      var proof = /(clinically|scientifically|medically)\s+proven/i.exec(input.marketing_copy);
+      h.push('<p class="tally"><span class="pill">Before: ' + pending.before + " listed word" + (pending.before === 1 ? "" : "s") + '</span><span class="pill' + (an.whole.length || fdaHy.length ? " pill--hold" : "") + '">After: ' + an.whole.length + '</span>' + (proof ? '<span class="pill pill--hold">Still says \u201c' + esc(proof[0].toLowerCase()) + '\u201d: our list does not catch this.</span>' : "") + '<span class="muted">' + (gone > 0 ? gone + " fewer after your swaps." : "No fewer after your swaps.") + " A gentler word can still be a claim if it is not true.</span></p>");
+    }
     h.push('<div class="verdict' + (clean ? "" : " is-risk") + '">' + vlabel + '<span class="vtext">' + headline + "</span></div>");
 
-    h.push("<h3>Copy check: " + (fdaMiss ? "check by hand" : copyOk ? "nothing from our list" : n ? "likely needs changes" : "check by hand") + "</h3>");
+    h.push("<h3>Copy check: " + (fdaMiss ? "check by hand" : copyOk ? "nothing from our list" : n ? "has listed words" : "check by hand") + "</h3>");
     if (fdaMiss) {
       h.push("<p>Saying a gadget is \u201cFDA approved\u201d when it is not can bring an FDA warning letter. Remove the phrase unless the FDA really approved it.</p><p><strong>Next:</strong> rewrite that sentence, then check again. Other phrasing can still count as a medical claim, so ask a regulatory lawyer.</p>");
     } else if (copyOk) {
@@ -343,6 +594,7 @@
         h.push('<p class="note"><strong>Found inside longer words:</strong> ' + an.partial.map(function (p) { return "\u201c" + esc(p.term) + "\u201d inside \u201c" + esc(p.word) + "\u201d"; }).join(", ") + ". Other forms of a list word, like \u201ctreating\u201d, \u201ccured\u201d or \u201cprevention\u201d, are risky in the same way. Only unrelated words, like \u201ccure\u201d inside \u201csecure\u201d, are safe to ignore." + (n ? " They are not counted above." : "") + "</p>");
       }
       if (n) h.push("<p><strong>Your text, with flagged words marked:</strong></p><p>" + highlight(input.marketing_copy, an.spans.concat(fdaHy)) + "</p>");
+      if (an.whole.length) { tray = {input: input, an: an, terms: an.whole.slice(), on: {}}; h.push(trayHtml(an)); }
       h.push("<p><strong>Next:</strong> " + (n ? "rewrite each sentence with a marked word, not just the word. Use the suggestions above as a guide. Also remove proof claims like \u201cclinically proven\u201d, which our list does not catch. Then check again." : "rewrite any sentence where a longer word is a form of a list word, like \u201ctreating\u201d. Then check again. Even with no list words, other phrasing can still count as a medical claim.") + "</p>");
     }
 
@@ -364,6 +616,18 @@
     h.push("<details><summary>Developer details</summary><p class=\"muted\">Record: <code>" + esc(d.project_id || "") + "</code>. Fingerprint code (SHA-256, a tamper check): <code>" + esc((d.receipt_sha256 || "").slice(0, 16)) + "…</code>. Pass or fail labels and raw rule codes are removed below, because a word match cannot clear a product. Their plain meaning is shown above.</p><pre>" + esc(JSON.stringify(devData(d), null, 2)) + "</pre></details>");
     $("res-h").textContent = "Your result for " + input.product_name;
     $("res-body").innerHTML = h.join("");
+    var found = an.whole.length + (fdaHy.length ? 1 : 0);
+    setCount("c-found", String(found), found ? "listed word" + (found === 1 ? "" : "s") + " marked in your text" : "none from our list; not proof of safety", false);
+    if (pending) {
+      setCount("c-after", pending.before + " → " + found, proof ? "listed words before and after; \u201c" + proof[0].toLowerCase() + "\u201d is still there, and not on our list" : "listed words before and after your swaps", false);
+    } else {
+      setCount("c-after", "Not run", "use “Check the edited ad”", true);
+    }
+    if (tray) { wireTray(); drawTray(); }
+    else if (pending) { setStep(4); }
+    else { setCount("c-swap", found ? "Nothing to swap" : "None needed", found ? "no gentler wording for this form" : "no listed words were found", !found ? false : true); setStep(pending ? 4 : 2); }
+    if (tray && pending) setStep(4);
+    pending = null;
   }
 
   async function run(ev) {
@@ -381,8 +645,9 @@
       if (!r.ok || !d.ok) { var se = new Error("server"); se.dev = "HTTP " + r.status + (d.error ? " " + d.error : ""); throw se; }
       render(d, input);
       $("res-h").focus({preventScroll: true});
-      if (window.innerWidth < 860) $("results").scrollIntoView({behavior: "smooth", block: "start"});
+      if (window.innerWidth < 860) $("results").scrollIntoView({behavior: (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth", block: "start"});
     } catch (e) {
+      pending = null;
       var dev = e && e.dev ? e.dev : String(e && e.message || e);
       if (e && e.dev) showError("Something went wrong on our side. Your text is still here. Press Try again, or wait a minute.", dev);
       else if (e && /fetch|network/i.test(String(e.message))) showError("We could not reach the server. Your text is still here. Check your connection, then press Try again.", dev);
@@ -396,7 +661,7 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest && ev.target.closest("[data-open-wordlist]");
     if (!t) return;
-    var w = $("wordlist"); w.open = true; w.scrollIntoView({behavior: "smooth", block: "start"}); w.querySelector("summary").focus({preventScroll: true});
+    var w = $("wordlist"); w.open = true; w.scrollIntoView({behavior: (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth", block: "start"}); w.querySelector("summary").focus({preventScroll: true});
   });
   $("form").addEventListener("submit", run);
   $("ex-risky").addEventListener("click", function () { $("copy").value = RISKY; setErr("copy", ""); $("copy").focus(); });
@@ -404,14 +669,15 @@
   ["prod", "copy", "price"].forEach(function (id) { $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setErr(id, ""); }); });
 
   function setTheme(t) {
-    var next = t === "research-dark" ? "research-dark" : "research-light";
+    var next = t === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("sd_theme", next); } catch (_) {}
-    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Light mode" : "Dark mode"; });
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "dark" ? "Light mode" : "Dark mode"; });
   }
-  var saved = "research-light"; try { saved = localStorage.getItem("sd_theme") || saved; } catch (_) {}
-  setTheme(saved === "dark" ? "research-dark" : saved);
-  document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); }); });
+  var saved = ""; try { saved = localStorage.getItem("sd_theme") || ""; } catch (_) {}
+  if (!saved && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) saved = "dark";
+  setTheme(/dark/.test(saved) ? "dark" : "light");
+  document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }); });
   document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
 })();
 </script>

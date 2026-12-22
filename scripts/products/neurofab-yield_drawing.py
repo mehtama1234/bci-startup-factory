@@ -1,76 +1,81 @@
-"""NeuroFab Yield signature drawing: the path a wafer's chip test results take, from a table to a hold or ready-for-QA-review answer.
-Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the check against the 70% yield floor.
-Real cleanroom measurements and a QA sign-off are not part of the tool, so they are drawn as a ghost (a gap, not a part)."""
+"""NeuroFab Yield signature drawing: one wafer, counted die by die, against the yield floor.
+The example wafer has 20 dies (chips). 18 pass and stand up; 2 fail and lie flat. Beside the wafer, the passing dies
+are lined up in a tally of 20 slots. The one rust part is the yield floor at slot 14 (70% of 20): below it, hold.
+The gap between 14 and 18 is the margin, the number of extra failures the wafer could take before it is held.
+The QA (quality assurance) sign-off is not part of the tool, so it is a ghost (a gap, not a part).
+Built with the house drawkit (scripts/house_drawkit, MIT)."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
+ROWS = [2, 4, 4, 4, 4, 2]       # 20 dies laid out on a round wafer
+FAILED = {(1, 0), (4, 3)}       # the two failing dies in the example (row, position)
+SLOT = .52                      # tally slot width
+TX = 8.6                        # tally start
+FLOOR = 14                      # 70% of 20 dies
 
-def wafer_path():
+
+def wafer_tally():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 23.0, 7.4, .5, grid=1.5)
+    S.slab(-1.4, -1.6, 23.4, 8.4, .5, grid=1.5)
     z0 = .5
 
-    # A: the wafer, a thin silicon disc ruled into a grid of dies (the chips)
+    # A: the wafer, a thin silicon disc with a flat edge (the cut that shows its direction)
     S.sub("wafer")
-    S.shadow(0, .4, 3.2, 3.2, .7, .7)
-    S.cyl("z", (1.6, 2.0), 1.6, z0, z0 + .18, key=0)
-    top = z0 + .18 + .001
-    for i in range(-2, 3):
-        d = i * .55
-        h = (1.6 ** 2 - d ** 2) ** .5 - .1
-        S.line((1.6 + d, 2.0 - h, top), (1.6 + d, 2.0 + h, top), "ln", key=.5)
-        S.line((1.6 - h, 2.0 + d, top), (1.6 + h, 2.0 + d, top), "ln", key=.5)
+    S.shadow(0, 0, 6.0, 6.0, .7, .7)
+    S.cyl("z", (3.0, 3.0), 3.0, z0, z0 + .16, key=0)
+    top = z0 + .161
 
-    # B: the server reads one table row per die: contact resistance, leakage (stray) current, tester result
-    S.sub("server")
-    S.line((3.4, 2.0, z0 + .3), (5.2, 2.0, z0 + .3), "dash", key=1)
-    S.shadow(5.2, .6, 2.8, 2.8, .8, .8)
-    S.box(5.2, .6, z0, 2.8, 2.8, 1.6, key=2)
-    for k in range(3):
-        S.line((5.6, 3.4, z0 + .35 + k * .4), (7.6, 3.4, z0 + .35 + k * .4), "ln", key=2.5)
+    # B and D: 20 dies on the wafer. Passing dies stand up; failing dies lie flat
+    pitch = .92
+    for r, n in enumerate(ROWS):
+        y = 3.0 + (r - 2.5) * pitch - .37
+        for i in range(n):
+            x = 3.0 + (i - (n - 1) / 2) * pitch - .37
+            if (r, i) in FAILED:
+                S.sub("failed die")
+                S.box(x, y, top, .74, .74, .04, key=1 + r * .1 + i * .01)
+            else:
+                S.sub("passing die")
+                S.box(x, y, top, .74, .74, .34, key=1 + r * .1 + i * .01)
 
-    # C: the check against the yield floor (the one part in focus)
-    S.sub("yield floor check")
-    S.line((8.0, 2.0, z0 + .3), (9.4, 2.0, z0 + .3), "dash", key=3)
-    S.box(9.4, 1.3, z0, 1.4, 1.4, .5, key=4)
-    S.box(9.55, 1.45, z0 + .5, 1.1, 1.1, .5, cls="focus", key=5)
-    S.halo((10.1, 2.0, z0 + .02), 1.5)
+    # The tally: 20 slots on a low rail. 18 hold a passing die; slots 19 and 20 are empty outlines
+    S.sub("tally")
+    S.line((6.4, 3.0, z0 + .2), (TX - .2, 3.0, z0 + .2), "dash", key=3)
+    S.shadow(TX, 2.4, 20 * SLOT, 1.2, .6, .6)
+    S.box(TX, 2.4, z0, 20 * SLOT, 1.2, .14, key=4)
+    rail = z0 + .141
+    for k in range(20):
+        x = TX + k * SLOT + .05
+        if k < 18:
+            S.box(x, 2.6, rail, SLOT - .1, .8, .7, key=5 + k * .01)
+        else:
+            S.path([(x, 2.6, rail), (x + SLOT - .1, 2.6, rail), (x + SLOT - .1, 3.4, rail), (x, 3.4, rail), (x, 2.6, rail)], "dash", key=5 + k * .01)
 
-    # D: three simulated checks (cleanroom dust, chip power, parts supply), drawn as three small blocks
-    S.sub("simulated checks")
-    S.line((10.8, 2.0, z0 + .3), (12.2, 2.0, z0 + .3), "dash", key=6)
-    S.shadow(12.2, .6, 2.8, 2.8, .7, .7)
-    for i in range(3):
-        S.box(12.2 + i * .95, 1.2, z0, .8, 1.6, 1.1 - .25 * i, key=7 + i * .1)
+    # C: the yield floor at slot 14 (the one part in focus): a thin upright plate across the rail
+    S.sub("yield floor")
+    xf = TX + FLOOR * SLOT
+    S.box(xf - .07, 2.1, z0, .14, 1.8, 1.7, cls="focus", key=7)
+    S.halo((xf, 3.0, z0 + .02), 1.4)
 
-    # E: the report, a PDF page and a ZIP pack with a fingerprint file
-    S.sub("report")
-    S.line((15.0, 2.0, z0 + .3), (16.4, 2.0, z0 + .3), "dash", key=8)
-    S.box(16.4, 1.0, z0, 1.8, 2.2, .12, key=9)
-    S.box(16.6, 1.2, z0 + .12, .2, 1.8, 2.0, key=10)
-    for k in range(4):
-        zz = z0 + 1.8 - k * .4
-        S.line((16.599, 1.45, zz), (16.599, 1.45 + (1.2 if k % 2 == 0 else .8), zz), "ln", key=11)
+    # E: the QA sign-off stays outside the tool: a ghost box at the end of the rail
+    S.line((TX + 20 * SLOT + .2, 3.0, z0 + .2), (20.0, 3.0, z0 + .2), "dash", key=8)
+    S.ghost(20.0, 2.0, z0, 1.8, 2.0, 1.2, key=9)
 
-    # F: real cleanroom measurements and the QA team's sign-off stay outside the tool: a ghost box
-    S.line((18.2, 2.0, z0 + .3), (19.4, 2.0, z0 + .3), "dash", key=12)
-    S.ghost(19.4, .9, z0, 2.4, 2.2, 1.4, key=13)
-
-    S.callout((.0, 2.0, z0 + .2), -60, 10, "A", "Wafer test results", "one row per chip", side="left")
-    S.callout((6.6, 3.4, z0 + 1.0), -30, 70, "B", "Server reads it", "resistance, leakage, pass", side="below")
-    S.callout((10.1, 2.0, z0 + 1.0), -20, -80, "C", "Yield floor", "hold, or ready for QA review", state="focus", side="above")
-    S.callout((13.2, 2.0, z0 + 1.0), -10, 80, "D", "Simulated checks", "always example numbers", side="below", phone=False)
-    S.callout((17.3, 2.0, z0 + 1.8), 40, -60, "E", "Report", "PDF and ZIP", side="above")
-    S.callout((20.6, 2.0, z0 + 1.4), 40, 70, "F", "QA sign-off", "outside the tool; a gap", state="notrun", side="right")
+    S.callout((3.0, 6.0, top), -60, 40, "A", "Example wafer", "20 dies (chips) on one silicon disc", side="left", phone=False)
+    S.callout((3.0 - .5 * pitch, 3.0 - 1.5 * pitch, top + .04), -20, 80, "B", "A die that fails", "lies flat: 2 in this example", side="below")
+    S.callout((xf, 3.0, z0 + 1.7), -10, -80, "C", "Yield floor: 14 of 20", "70%; below it, hold", state="focus", side="above")
+    S.callout((TX + 16 * SLOT, 3.0, rail + .7), 20, 70, "D", "Passing dies, counted", "18 of 20: 4 to spare", side="below")
+    S.callout((20.9, 3.0, z0 + 1.2), 30, -60, "E", "QA sign-off", "outside the tool; a gap", state="notrun", side="right")
     return S
 
 
-TITLE = ("The path a wafer's test results take in NeuroFab Yield: a wafer, a server, a check against the yield floor, "
-         "simulated checks, a report and a quality sign-off the tool does not do")
-CAPTION = "A to F follow one wafer. C is in colour because the yield floor is the core step. D does not change the result. F is a gap."
+TITLE = ("One example wafer of 20 dies, counted against the yield floor. 18 dies pass and 2 fail. The floor is 14 of 20, "
+         "so the wafer has 4 dies to spare. The QA sign-off is outside the tool.")
+CAPTION = ("One example wafer, not real data. C is in colour because the floor decides hold or ready for QA review. "
+           "E is a gap.")
 
 if __name__ == "__main__":
-    print(wafer_path().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(wafer_tally().figure(TITLE, "Teaching picture", 1, CAPTION))

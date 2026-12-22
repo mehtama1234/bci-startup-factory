@@ -233,7 +233,7 @@ This is the moment most likely to go wrong, so it gets its own screen.
 - the decoder for cursor control and typing only;
 - the eight safety checks, tested on a bench;
 - the clinician tuning and review screens;
-- the evidence folder for a first request to test in people.
+- the 14-document folder for a first request to test in people.
 
 **Out (for later):**
 
@@ -264,7 +264,7 @@ a named data set; real programmes vary widely).
 It also needs a quality system, and safety and benefit data from tests in people. A software change plan (a PCCP: a plan agreed in advance for how
 self-updating software may change) would be needed for the adapting decoder.
 
-**Getting paid.** Existing payment routes include a hospital payment group for brain surgery with a major implant
+**Getting paid.** Existing payment routes include a Medicare payment group (a DRG, diagnosis-related group) for brain surgery with a major implant
 (MS-DRG 023), and an extra new-technology payment.
 The extra amount is set device by device; one recent device, Ceribell's delirium monitor, won up to $2,171 per case from October 2026 (**Public record**). It is not an implant; it only shows how the add-on works. Source: CMS FY 2027 IPPS final rule page, https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2027-ipps-final-rule-home-page.
 No lasting Medicare payment category for brain implants of this kind exists yet; that is the main payment hurdle (our summary; source not checked here).
@@ -309,11 +309,14 @@ No lasting Medicare payment category for brain implants of this kind exists yet;
 
 **Money picture (Teaching picture, examples only):** $45,000 to $65,000 per implant kit, plus $600 a month for
 decoder software updates and support (example price, not live). About $78 million and about 72 months before any first income.
+That total is our example for the whole company, not only the studies. The $65 million and 6.5 years in section 6 are a
+general example for the studies alone. Our 72 months is shorter than that, which may be hopeful. On the page, this money
+paragraph sits in the six-gates section, just after the $65 million example.
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
 
 - **Months 0 to 3.** Confirm the first version scope. Build the bench heat model. Start the patent review. Get maker quotes.
-- **Months 3 to 6.** Run the safety checks in software on recorded signals. Draft the evidence folder.
+- **Months 3 to 6.** Run the safety checks in software on recorded signals. Draft the 14-document folder.
 - **Months 6 to 12.** Build bench prototypes of the wire array and housing. Run heat and charge tests. Ask the US regulator
   (FDA) for an early pre-submission meeting.
 - **Months 12 to 18.** Choose how the signal leaves the head. Book animal safety studies, since slots take months.
@@ -328,3 +331,20 @@ decoder software updates and support (example price, not live). About $78 millio
 5. How do we fund the roughly $78 million picture (**Teaching picture**): grants, investors, or both?
 6. Should "OS" stay in the working name, since it needs explaining every time?
 7. Who can see the patient's typed words? This gap must be closed before any test in people.
+
+## 11. The public page (docs/startups/spikelink-os.html)
+
+The page follows the identity brief in `IDENTITY.md`: voice steady, exact, frank, and a hand-drawn mark (brain spikes ending in a typing cursor).
+Section order: what it is; what stands between a thought and a typed word; the signal drawing; a safety-stop rehearsal;
+from operation to typing; what others have shown and what we have not; six ways it could fail; six gates to US sale;
+a first build on the bench; every screen; six choices not made.
+The reading-progress bar has 11 parts, one per section. The hero names the "8 safety checks and 14-document folder";
+the page uses "14-document folder" everywhere for the same thing.
+
+**Safety-stop rehearsal (Teaching picture, our design, not built).** The reader warms the implant surface in 0.1 °C steps.
+Check 3 of 8 stops the device at 1.8 °C, before the 2.0 °C limit, using the words in section 4.2 and 4.1.
+Once the device is off, warming stops at the stop point: the off device adds no more heat. Cooling does not restart it. Only the research team can restart it, in person, with a second person confirming; a night nurse may not.
+Check 3 has not been tested on a bench, in an animal or in a person.
+The patient screen is drawn as a small framed bedside screen: the mark, one large status word ("Ready" or "Paused"), then "Paused for safety. You did nothing wrong." as the main line.
+The signal drawing's caption is conditional: in our design, every command would pass the safety checks, which would stop the device for some faults.
+Above each fold in the second half, one line stays open: risk 6, step 2, the rule that a person must be in the room after a safety stop, and the first open choice.

@@ -15,7 +15,8 @@ A living patch of engineered cells, laid on the brain surface, meant to grow a g
 reader on the scalp would read its signal by sound.
 
 There is no trial to join and no way to get this patch. The first thing we would build is lab record software.
-Working software is planned for months 3 to 6. No price has been set.
+We plan to have the three record books working 3 to 6 months after we start. No start date is set.
+No price has been set.
 
 ## 2. Who it is for, and the problem
 
@@ -31,6 +32,8 @@ Who it is for, as named in our data (planned users named in our own data, not cu
   living tissue.
 - **Buyers.** Our data names regenerative medicine centres and drug company research partners as the target buyers.
   Hospitals are not the first buyer, because hospital billing is years away.
+- **Who uses version one.** Lab scientists and quality reviewers in those centres use the record software. Surgeons
+  and theatre teams come much later, with the patch.
 
 Gap: we have no interviews with patients, surgeons or buyers on file. That is not known yet.
 
@@ -43,6 +46,7 @@ Three parts. All are designs, not built hardware.
 2. **The sound reader.** A small reader that sits on the scalp and sends sound through the skull to read the patch.
    Our data names gas-vesicle proteins, which are tiny gas pockets inside cells that show up in sound pictures, and
    acoustic coupling models. Acoustic coupling means how well sound crosses from the reader into the head.
+   Whether these cells could report brain activity is unknown. We hold no paper showing they do in a living brain.
 3. **The software.** Three record books, which our data calls the core of the idea: a check that no engineered gene
    sequence is a safety hazard, a check that the proteins stay stable, and clean-room sterilisation records. All three
    go into one filing folder a regulator can audit.
@@ -226,6 +230,24 @@ Every failure stops forward movement at the step it affects. Nothing is ever sho
 
 The dates, names, numbers and batch code above are made-up examples (Teaching picture).
 
+### The release gate on the page (a demonstration, not built software)
+
+The page has one working demonstration of the core job: the release gate. A reader sets four checks on made-up batch
+BM-0412 (gene sequence safety check, protein stability, clean-room record, who releases it). The gate lists what
+blocks release, gaps before flags. The page's no-script default lists the missing clean-room record first, then the
+low stability flag, matching what the script shows. It runs in the browser only and saves nothing. Label: Teaching picture.
+
+It reuses the exact words above where they exist. These words are new, for the demonstration only:
+
+| State | Words on the page |
+|---|---|
+| One or more items open | "Held in the lab: 2 open items" (the count changes) |
+| No stability reading | "No stability reading yet. A gap is never shown as passed." |
+| Same person releases | "Cannot release. No one releases a batch they worked on." |
+| All four clear | "All four checks are in. A reviewer may now press Release, with badge and PIN." Then: "A person signs every release. Software never passes a living product alone." |
+
+The page's look and voice (mark, voice words, section order) are set in `IDENTITY.md` beside this file.
+
 ### Accessibility for the real users
 
 - **Scientists in clean-room gloves.** Large targets, at least 44 pixels across. PIN keys at least 64 pixels across. Routine steps work by scanning labels
@@ -283,8 +305,8 @@ The dates, names, numbers and batch code above are made-up examples (Teaching pi
 
 ## 5. First version scope
 
-**In.** The three record books as working software: sequence safety checks, protein stability checks, clean-room
-records, and one auditable filing folder. Bench and laboratory work on the patch. Computer models of the sound
+**In.** The three record books as working software: gene sequence safety checks, protein stability checks, clean-room
+records, and one filing folder an inspector can check. Bench and laboratory work on the patch. Computer models of the sound
 reading. A sound reader test rig.
 
 **Out.** Any use in a person. Any claim of a medical benefit. Hospital billing. A built, sterile, regulator-grade
@@ -304,8 +326,9 @@ This idea sits in the hardest lane, because it is both a living thing and a devi
 - **Precedent** (a claim in our planning file, source not checked here): our file notes that no living brain device has yet been approved
   by the US regulator (FDA) on this lane. The earliest step is an early feedback meeting with the regulator, before any application.
 - **Typical length and cost on this lane** (Our calculation, from the same planning file): about 8.5 years to
-  clearance and about 95 million US dollars of evidence cost. These are typical figures for this kind of product, not
-  figures worked out for this idea. No regulator has told us this, and it is not a promise.
+  clearance and about 95 million US dollars of evidence cost. Source not checked here: the file calls these typical
+  figures for this kind of product and names no outside source. They were not worked out for this idea. No regulator
+  has told us this, and it is not a promise.
 
 **Evidence it needs, in order.** Bench data on the patch. Proof the engineered cells or proteins stay what they are
 meant to be. Sterile manufacturing that can be repeated. Animal safety work to the recognised biological safety
@@ -330,10 +353,11 @@ people. Then, much later, an approval application.
 - Supply chain (Our calculation, planning estimates, not vendor quotes): the animal safety laboratory slot is the
   slowest step at about 22 weeks. Sound transducer arrays take about 16 weeks. A transducer is the part that turns
   electricity into sound.
-- Science on file (Public record): 2 supporting sources, neither clinic-ready. One is Farhadi, Ho, Sawyer, Bourdeau and
-  Shapiro, "Ultrasound imaging of gene expression in mammalian cells", Science, 2019 (doi 10.1126/science.aax4804).
-  The other is the curated brain-interface track of the Society for Neuroscience meeting, Neuroscience 2025, a list of
-  early abstracts. Source: https://www.sfn.org/meetings/neuroscience-2025. Gap: we hold no abstract numbers from it.
+- Science on file (Public record): 1 supporting paper, not clinic-ready, which does not test this patch. It is Farhadi,
+  Ho, Sawyer, Bourdeau and Shapiro, "Ultrasound imaging of gene expression in mammalian cells", Science, 2019 (doi
+  10.1126/science.aax4804). Also on file, not counted as support: the curated brain-interface track of the Society for
+  Neuroscience meeting, Neuroscience 2025, a list of early abstracts. Source:
+  https://www.sfn.org/meetings/neuroscience-2025. Gap: we hold no abstract numbers from it, so it is unchecked.
 - Threatening papers on file (Public record): 3, because they show faster or competing routes.
   - Carpentier, Canney, Vignot and others, "Clinical trial of blood-brain barrier disruption by pulsed ultrasound",
     Science Translational Medicine, 2016. Its doi is 10.1126/scitranslmed.aaf6086. A test in people with brain tumours.
@@ -382,6 +406,8 @@ section 6, so it carries the same label there: Our calculation.
 | The patent-crowded electrode area blocks us | Ask a patent lawyer whether surface placement and our sound proteins would break anyone's patents |
 
 ## 9. Milestones, 0 to 18 months (plans, not promises)
+
+Months count from the day we start. No start date is set.
 
 - **Months 0 to 3.** Pick one illness and one patient group as the first target, in writing. Write the reading quality
   the sound link must reach. Book the animal safety laboratory slot, because it runs about 22 weeks.

@@ -1,6 +1,7 @@
 """SteerDBS Neuro signature drawing: the planned deep brain lead with split contacts, steering its pulses toward a target
 area and away from a nearby nerve pathway. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the
-one contact segment that is switched on. The gap (no test in people yet) is a ghost box with a not-run callout.
+one contact segment that is switched on. The gap (no test in people yet) is a ghost box with a not-run callout. H, the dashed safety line between the lead and
+the nerve pathway, is the one idea this startup adds: settings that cross it cannot be sent.
 Run:  python3 scripts/startups/steerdbs-neuro_drawing.py  (prints the shared hatch patterns, then the figure)."""
 import sys
 from pathlib import Path
@@ -45,6 +46,13 @@ def scene():
         for dy in (-.2, .2):
             S.line((LX + R + .04, LY + dy, top + zz), (LX + R + .04, LY + dy, top + zz + .42), "ln", key=14.5)
 
+    # H: the safety line, drawn as a dashed fence between the lead and the pathway. Settings past it cannot be sent.
+    S.sub("safety line")
+    sx = 1.7
+    S.path([(sx, .3, top), (sx, 5.7, top), (sx, 5.7, top + 3.4), (sx, .3, top + 3.4), (sx, .3, top)], "ghost", key=6)
+    for yy in (1.4, 2.5, 3.6, 4.7):
+        S.line((sx, yy, top), (sx, yy, top + 3.4), "dash", key=6.1)
+
     # C: the one switched-on segment (the part in focus), facing the target
     zc = top + levels[1]
     S.box(LX + R - .02, LY - .3, zc, .14, .36, .42, cls="focus", key=15)
@@ -73,14 +81,16 @@ def scene():
     S.callout((LX + R + .1, LY - .12, zc + .3), 110, -100, "C", "Switched-on segment", "faces the target", state="focus", side="right")
     S.callout((TX + 1.2, TY, top + 1.6), 70, -30, "D", "Target area", "where pulses should go", side="right")
     S.callout((.4, 3.0, top + 2.0), -60, 0, "E", "Nerve pathway", "keep pulses away: speech, muscles", side="left")
+    S.callout((sx, 5.4, top + .4), -70, 50, "H", "Safety line", "settings past it cannot be sent", side="left")
     S.callout((8.4, 4.6, z0 + .1), -40, 60, "F", "Clinic tablet", "shows the safety line", side="left", phone=False)
     S.callout((13.8, 2.6, z0 + .6), 40, 60, "G", "Tests in people", "not done yet; a gap, not a part", state="notrun", side="right")
     return S
 
 
 TITLE = ("The planned SteerDBS lead in a slice of deep brain, one contact segment switched on and steering pulses "
-         "toward a target area and away from a nerve pathway")
-CAPTION = "A to F are planned parts and places. C is in colour: the one segment switched on. G is a gap."
+         "toward a target area, with a safety line fenced off in front of a nerve pathway")
+CAPTION = ("A to F are planned parts and places. H is the safety line the tablet would draw. C is in colour: the one "
+           "segment switched on. G is a gap. Each contact's current would be set on its own, so the pulses lean one way.")
 
 if __name__ == "__main__":
     print(defs())

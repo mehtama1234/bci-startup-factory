@@ -1,7 +1,8 @@
-"""VenoLink Clinical Suite signature drawing: one case of vein measurements going through the fit check for the
-planned Stent-16, then two fixed example results (wear, MRI heating) and a fixed six-item checklist, to a downloadable report.
+"""VenoLink Clinical Suite signature drawing: one vein laid out as four measured segments, with the planned Stent-16
+held against each one, then two fixed example results (wear, MRI heating) to a report.
+The study planning checklist is planned but not built, so it is drawn as a ghost.
 Built with the house drawkit (scripts/house_drawkit, MIT).
-One rust part: the vein fit check, the only step that reads the user's own numbers.
+One rust part: the planned stent inside the vein, the fit that is checked segment by segment.
 The multi-site portal and the patient model are not built yet, so they are drawn as a ghost."""
 import sys
 from pathlib import Path
@@ -12,8 +13,9 @@ from house_drawkit.scene import Scene  # noqa: E402
 
 def fit_path():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 23.0, 7.4, .5, grid=1.5)
+    S.slab(-1.2, -1.2, 25.0, 7.4, .5, grid=1.5)
     z0 = .5
+    cz = z0 + 1.0  # the vein's centre height
 
     # A: the measurements, a standing page: one row per vein segment (width, narrowing, bend)
     S.sub("vein measurements")
@@ -23,52 +25,59 @@ def fit_path():
         zz = z0 + 1.9 - k * .45
         S.line((.199, 1.45, zz), (.199, 2.85, zz), "ln", key=2)
 
-    # B: the vein fit check (the one part in focus): a vein segment with the planned stent inside it
-    S.sub("vein fit check")
-    S.line((1.8, 2.1, z0 + .3), (3.0, 2.1, z0 + .3), "dash", key=3)
-    S.shadow(3.0, 1.2, 2.8, 1.8, .6, .6)
-    S.cyl("x", (2.1, z0 + .9), .9, 3.0, 5.8, key=4)
-    S.cyl("x", (2.1, z0 + .9), .5, 3.4, 5.9, cls="focus", key=5)
-    S.halo((4.4, 2.1, z0 + .02), 1.7)
+    # B: the vein, laid out as four measured segments of different inside widths, with the planned stent through them
+    S.sub("vein segments")
+    S.line((1.8, 2.1, z0 + .3), (2.6, 2.1, z0 + .3), "dash", key=3)
+    S.shadow(2.6, 1.0, 8.4, 2.2, .6, .6)
+    widths = (.62, .78, .86, .98)  # drawn in step with the example case: 3.4, 4.1, 4.6 and 5.2 mm
+    x = 2.6
+    for i, r in enumerate(widths):
+        S.cyl("x", (2.1, cz), r, x, x + 2.0, key=4 + i * .01)
+        # a tick on the ground under each joint: each segment is measured on its own
+        S.line((x, 3.3, z0), (x, 3.7, z0), "ln", key=3.9)
+        x += 2.1
+    S.line((x - .1, 3.3, z0), (x - .1, 3.7, z0), "ln", key=3.9)
+    S.line((2.6, 3.5, z0), (x - .1, 3.5, z0), "ln", key=3.9)
+    # the planned stent: the one part in focus, running the length of the vein
+    S.sub("planned stent")
+    S.cyl("x", (2.1, cz), .34, 3.0, 10.6, cls="focus", key=5)
+    S.halo((6.8, 2.1, z0 + .02), 2.2)
 
-    # C, D: two fixed example results; E: a fixed checklist. None of them read the user's numbers
+    # D: two fixed example results; they do not read the user's numbers. E: the study checklist, not built: a ghost
     S.sub("fixed models")
-    S.line((5.9, 2.1, z0 + .3), (7.4, 2.1, z0 + .3), "dash", key=6)
-    S.shadow(7.4, .0, 3.4, 4.4, .7, .7)
-    # C: wear of the stent wires (a fixed example number)
-    S.box(7.4, .0, z0, 1.2, 1.2, .9, key=7)
-    # D: heating in a 3 tesla MRI scanner
-    S.box(7.4, 1.6, z0, 1.2, 1.2, .7, key=8)
-    # E: six built-in checklist items, the same for every case, drawn as a stack of thin layers
-    for i in range(6):
-        S.box(7.4, 3.2, z0 + i * .16, 1.2, 1.2, .12, key=9 + i * .01)
+    S.line((11.0, 2.1, z0 + .3), (12.4, 2.1, z0 + .3), "dash", key=6)
+    S.shadow(12.4, .0, 3.4, 4.4, .7, .7)
+    S.box(12.4, .0, z0, 1.2, 1.2, .9, key=7)
+    S.box(12.4, 1.6, z0, 1.2, 1.2, .7, key=8)
+    S.ghost(12.4, 3.2, z0, 1.2, 1.2, .9, key=9)
 
     # F: the result and the report: a PDF report, and a ZIP pack with a check code
     S.sub("report")
-    S.line((8.8, 2.1, z0 + .3), (11.6, 2.1, z0 + .3), "dash", key=10)
-    S.shadow(11.6, .8, 3.0, 2.6, .7, .7)
-    S.box(11.6, .8, z0, 1.2, 1.6, .12, key=11)
-    S.box(11.8, 1.0, z0 + .12, .18, 1.2, 1.6, key=12)
-    S.box(13.2, 1.6, z0, 1.6, 1.6, .9, key=13)
-    S.line((13.2, 2.4, z0 + .9), (14.8, 2.4, z0 + .9), "ln", key=14)
+    S.line((13.8, 2.1, z0 + .3), (15.6, 2.1, z0 + .3), "dash", key=10)
+    S.shadow(15.6, .8, 3.0, 2.6, .7, .7)
+    S.box(15.6, .8, z0, 1.2, 1.6, .12, key=11)
+    S.box(15.8, 1.0, z0 + .12, .18, 1.2, 1.6, key=12)
+    S.box(17.2, 1.6, z0, 1.6, 1.6, .9, key=13)
+    S.line((17.2, 2.4, z0 + .9), (18.8, 2.4, z0 + .9), "ln", key=14)
 
     # G: several hospital sites and a patient model are not built: a ghost box, never a solid part
-    S.line((14.8, 2.1, z0 + .3), (16.8, 2.1, z0 + .3), "dash", key=15)
-    S.ghost(16.8, 1.0, z0, 2.4, 2.2, 1.2, key=16)
+    S.line((18.8, 2.1, z0 + .3), (19.8, 2.1, z0 + .3), "dash", key=15)
+    S.ghost(19.8, 1.0, z0, 2.4, 2.2, 1.2, key=16)
 
     S.callout((.0, 2.1, z0 + 1.0), -60, 10, "A", "Vein measurements", "one row per segment", side="left")
-    S.callout((4.4, 2.1, z0 + 1.8), -10, -70, "B", "Vein fit check", "width, narrowing, bend", state="focus", side="above")
-    S.callout((8.0, .6, z0 + .9), -120, 55, "C", "Wire wear", "fixed example number", side="below", phone=False)
-    S.callout((8.0, 2.2, z0 + .7), 10, -80, "D", "MRI heating", "fixed example number", side="above", phone=False)
-    S.callout((8.0, 3.8, z0 + .9), -20, 95, "E", "Six checklist items", "a fixed list, same every case", side="below")
-    S.callout((14.0, 2.4, z0 + .9), 60, -70, "F", "Result and report", "PDF report; ZIP with a check code", side="above", phone=False)
-    S.callout((18.0, 2.1, z0 + 1.2), 50, 40, "G", "Several sites, patient model", "not built yet; a gap", state="notrun", side="right")
+    S.callout((4.6, 2.1, cz + .7), -90, -75, "B", "Four vein segments", "each one measured on its own", side="above", phone=False)
+    S.callout((9.6, 2.1, cz + .34), 130, -70, "C", "Planned stent", "held against every segment", state="focus", side="above")
+    S.callout((13.0, .6, z0 + .9), -120, 60, "D", "Wear and MRI heating", "fixed example numbers", side="below", phone=False)
+    S.callout((13.0, 3.8, z0 + .9), -20, 95, "E", "Study checklist", "planned, not built yet; a gap", state="notrun", side="below")
+    S.callout((18.0, 2.4, z0 + .9), 60, -70, "F", "Result and report", "PDF report; ZIP with a check code", side="above", phone=False)
+    S.callout((21.0, 2.1, z0 + 1.2), 50, 40, "G", "Several sites, patient model", "not built yet; a gap", state="notrun", side="right")
     return S
 
 
-TITLE = ("One case of vein measurements through VenoLink Clinical Suite: a vein fit check, two fixed example results, "
-         "a fixed checklist, a result and a report. Several sites and a patient model are a gap")
-CAPTION = "A to G follow one case. Only B reads your vein file. C and D use fixed numbers unless you change them in the separate try-out panel. E is the same every time. G is a gap."
+TITLE = ("One vein laid out as four measured segments, with the planned stent held against each one. Then two fixed "
+         "example results, a result and a report. A study checklist, several sites and a patient model are gaps")
+CAPTION = ("The vein is drawn as four segments of different widths. The stent, C, is held against each one, so the weakest segment decides. "
+           "Only B and C use your vein file. D uses fixed numbers in the main check; the separate try-out panel does not change B's result. E and G are gaps: not built yet.")
 
 if __name__ == "__main__":
     print(fit_path().figure(TITLE, "Teaching picture", 1, CAPTION))

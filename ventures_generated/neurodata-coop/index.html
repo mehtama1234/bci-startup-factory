@@ -1,115 +1,238 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NeuroData Co-Op: consent log check (prototype)</title>
-  <link rel="stylesheet" href="/ui/signal-desk.css" />
   <style>
-    :root {
-      --nd-page: #f3ede2; --nd-paper: #fbf7f0; --nd-sand: #ece4d5; --nd-line: #cdbfa9;
-      --nd-border: #7d6c5a; --nd-ink: #2b2622; --nd-muted: #51483f; --nd-rust: #9a4a22;
-      --nd-rust-dark: #7a3815; --nd-espresso: #3a2e26; --nd-cream: #f3ede2; --nd-peach: #e3b98f;
+    /* ---- house design tokens, copied from docs/sd-kit/house-kit/tokens.css (this screen is served alone, so nothing is linked) ---- */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--wax:#2a1f19;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);--t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);--t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+      --track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    * { box-sizing: border-box; }
-    html body.nd { margin: 0; background: var(--nd-page); color: var(--nd-ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
-    .nd a { color: var(--nd-ink); text-underline-offset: 3px; }
-    .nd :focus-visible { outline: 3px solid var(--nd-ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--nd-paper); }
-    .nd-skip { position: absolute; left: -9999px; top: 0; background: var(--nd-paper); padding: 10px 14px; z-index: 99; }
-    .nd-skip:focus { left: 8px; top: 8px; }
-    .nd-bar { background: var(--nd-espresso); color: var(--nd-cream); }
-    .nd-bar__in { max-width: 1040px; margin: 0 auto; padding: 4px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
-    .nd-brand { color: var(--nd-cream) !important; text-decoration: none; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 18px; display: inline-flex; align-items: center; min-height: 44px; }
-    .nd-nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
-    .nd-nav a { color: #eadfcf !important; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; }
-    .nd-nav a:hover, .nd-nav a[aria-current="page"] { color: var(--nd-peach) !important; text-decoration: underline; }
-    .nd-nav a:focus-visible { outline-color: var(--nd-peach); box-shadow: none; }
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; }
-    .nd-tag { display: inline-block; border: 1.5px dashed var(--nd-border); background: var(--nd-sand); color: var(--nd-ink); border-radius: 4px; padding: 2px 10px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; margin: 12px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
-    h3 { font-size: 17px; margin: 16px 0 6px; font-family: system-ui, sans-serif; }
-    .nd-lead { font-size: 18px; max-width: 760px; margin: 0 0 12px; }
-    .nd-note { border-left: 4px solid var(--nd-ink); background: var(--nd-paper); padding: 10px 14px; margin: 16px 0 24px; max-width: 760px; font-size: 15px; }
-    .nd-card { background: var(--nd-paper); border: 1px solid var(--nd-line); border-top: 3px solid var(--nd-ink); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
-    .nd-step { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--nd-espresso); color: var(--nd-cream); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin-right: 8px; vertical-align: 2px; }
-    .nd-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
-    @media (max-width: 860px) { .nd-grid { grid-template-columns: 1fr; } }
-    label, .nd-label { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 10px 0 4px; }
-    .nd-help { color: var(--nd-muted); font-size: 15px; margin: 0 0 8px; }
-    .nd-status { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--nd-line); border-radius: 4px; margin: 4px 0 8px; background: #fffdf9; }
-    .nd-status > div { padding: 8px 12px; }
-    .nd-status > div + div { border-left: 1px solid var(--nd-line); }
-    .nd-status__h { margin: 0 0 2px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--nd-ink); }
-    .nd-status__w { margin: 0; font-size: 15px; line-height: 1.7; }
-    .nd-status code { font-size: 14px; margin-right: 6px; white-space: nowrap; }
-    textarea { width: 100%; min-height: 180px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--nd-border); border-radius: 4px; background: #fffdf9; color: var(--nd-ink); resize: vertical; }
-    textarea[aria-invalid="true"] { border: 3px solid var(--nd-rust); background: #fbefe6; }
-    input[type="file"] { font-size: 15px; min-height: 44px; max-width: 100%; padding: 8px 0; }
-    .nd-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .nd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--nd-ink); background: var(--nd-paper); color: var(--nd-ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .nd-btn:hover { background: var(--nd-sand); }
-    .nd-btn[disabled] { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
-    .nd-btn-main { background: var(--nd-rust); border-color: var(--nd-rust); color: #fbf7f0; font-size: 16px; padding: 10px 22px; }
-    .nd-btn-main:hover { background: var(--nd-rust-dark); }
-    .nd a.nd-btn-main { color: #fbf7f0; }
-    .nd a.nd-btn { text-decoration: none; }
-    .nd-err { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; margin: 6px 0 0; }
-    .nd-err:not(:empty) { display: flex; gap: 8px; align-items: flex-start; border-left: 4px solid var(--nd-rust); background: #fbefe6; color: var(--nd-rust-dark); padding: 8px 10px; border-radius: 0 4px 4px 0; }
-    .nd-err:not(:empty)::before { content: "!"; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nd-rust-dark); color: #fbf7f0; font-weight: 800; font-size: 14px; }
-    .nd-warn { border-left: 4px solid var(--nd-ink); background: var(--nd-sand); padding: 8px 10px; color: var(--nd-ink); font-family: system-ui, sans-serif; font-size: 15px; }
-    .nd-tip.nd-warn { color: var(--nd-ink); }
-    details.nd-tech { margin: 10px 0 0; font-size: 15px; }
-    details.nd-tech summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 600; }
-    .nd-small { font-size: 14px; color: var(--nd-muted); }
-    .nd-tablewrap { overflow-x: auto; max-width: 100%; }
-    @media (max-width: 560px) {
-      .nd-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      .nd-rows tr { display: block; border: 1px solid var(--nd-line); margin-bottom: 8px; }
-      .nd-rows td { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--nd-line); }
-      .nd-rows td:last-child { border-bottom: 0; }
-      .nd-rows td::before { content: attr(data-label); font-weight: 700; font-family: system-ui, sans-serif; overflow-wrap: anywhere; }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s4)}
+    html,body{margin:0;padding:0;overflow-x:clip}
+    body{background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h1 em{font-style:italic}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-read);line-height:1.3;font-family:var(--font-ui);font-weight:600;letter-spacing:0;margin:var(--s3) 0 var(--s1)}
+    p{margin:0 0 var(--s15);max-width:var(--measure);text-wrap:pretty}
+    a{color:inherit;text-decoration-color:var(--hair-2);text-underline-offset:4px}
+    a:hover{text-decoration-color:var(--ink)}
+    code{font-family:var(--font-mono);font-size:var(--t-label)}
+    svg{max-width:100%}
+    .hk-skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:60;min-height:var(--hit)}
+    .hk-skip:focus{left:var(--s1);top:var(--s1)}
+    .hk-mute{color:var(--mute)}
+    .hk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+    /* ---- app bar: espresso, the mark and the name ---- */
+    .hk-appbar{position:sticky;top:0;z-index:40;min-height:var(--bar-h);background:var(--bar);color:var(--on-bar);border-bottom:1px solid var(--bar-line)}
+    .hk-appbar__in{max-width:var(--page-w);margin:0 auto;padding:var(--s0) var(--gutter);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s0) var(--s2)}
+    .hk-appbar__brand{display:flex;align-items:center;gap:var(--s15);min-height:var(--hit);color:var(--on-bar);text-decoration:none}
+    .hk-mark{display:block;color:currentColor;overflow:visible;max-width:100%;height:auto}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .hk-appbar__nav{display:flex;flex-wrap:wrap;gap:0 var(--s0)}
+    .hk-appbar__nav a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s15);color:var(--on-bar-mute);font:600 var(--t-label)/1 var(--font-ui);text-decoration:none;border-radius:var(--r)}
+    .hk-appbar__nav a:hover,.hk-appbar__nav a[aria-current="page"]{color:var(--on-bar);text-decoration:underline;text-decoration-color:var(--on-bar-mute)}
+    .hk-appbar :focus-visible{outline-color:var(--on-bar)}
+
+    /* ---- "you are here": the current stop carries the screen's one rust mark ---- */
+    .hk-where{background:var(--sand);border-bottom:1px solid var(--line)}
+    .hk-where__in{max-width:var(--page-w);margin:0 auto;padding:0 var(--gutter);display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--s2)}
+    .hk-where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .hk-where__stops{display:flex;flex-wrap:wrap;gap:0 var(--s1);list-style:none;margin:0;padding:0}
+    .hk-where__stops a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font:500 var(--t-label)/1.2 var(--font-ui);color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
+    .hk-where__stops a:hover{color:var(--ink)}
+    .hk-where__stops a[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    .hk-wrap{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .hk-kicker{font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s15)}
+    .hk-lede{font-size:var(--t-read);max-width:var(--measure)}
+    .hk-boundary{border:1px dashed var(--hatch-line);background:var(--sand);border-radius:10px;padding:var(--s2) var(--s3);margin:0 0 var(--s3);font:400 var(--t-body)/1.6 var(--font-read)}
+    .hk-boundary p{max-width:none;margin:0}
+
+    /* ---- counts row: gaps drawn as gaps, never zero ---- */
+    .hk-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s3) 0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .hk-counts>div{padding:var(--s2);border-left:1px solid var(--line);min-width:0}
+    .hk-counts>div:first-child{border-left:0}
+    .hk-counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .hk-counts dd{margin:0}
+    .hk-counts .hk-fig{display:block;font:400 var(--t-panel)/1.25 var(--font-display);margin:var(--s0) 0}
+    .hk-counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .hk-hatch,.hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .hk-counts>div[data-state=notrun] .hk-fig{font-style:italic;color:var(--mute)}
+    @media (max-width:760px){.hk-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-counts>div{border-left:0;border-top:1px solid var(--line)}.hk-counts>div:nth-child(-n+2){border-top:0}.hk-counts>div:nth-child(even){border-left:1px solid var(--line)}}
+
+    /* ---- panels and rows ---- */
+    .hk-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--s3);align-items:start}
+    @media (max-width:860px){.hk-grid{grid-template-columns:minmax(0,1fr)}}
+    .hk-panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);margin-bottom:var(--s3);box-shadow:var(--shadow-sheet);scroll-margin-top:calc(var(--bar-h) + var(--s2))}
+    .hk-panel__head{display:flex;align-items:baseline;gap:var(--s15);border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .hk-panel__head h2{margin:0}
+    .hk-disc{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--espresso);color:var(--on-dark);font:500 var(--t-label)/1 var(--font-mono)}
+    .hk-disc--open{background:transparent;color:var(--ink);border:1px dashed var(--hatch-line)}
+    .hk-rows{list-style:none;margin:0 0 var(--s2);padding:0}
+    .hk-rows>li{display:flex;gap:var(--s15);align-items:flex-start;padding:var(--s15) 0;border-top:1px dashed var(--line);font:400 var(--t-body)/1.5 var(--font-read)}
+    .hk-rows>li:first-child{border-top:0}
+    .hk-rows>li>div{min-width:0;flex:1}
+    .hk-rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground);padding-left:var(--s1);padding-right:var(--s1)}
+
+    /* ---- pills for state: ink, never colour ---- */
+    .hk-pills{display:flex;flex-wrap:wrap;gap:var(--s1);margin:0 0 var(--s15)}
+    .hk-pill{display:inline-flex;align-items:center;gap:var(--s0);min-height:28px;padding:var(--s0) var(--s15);border:1px solid var(--ink);border-radius:999px;font:600 var(--t-label)/1.2 var(--font-ui);background:var(--card);color:var(--ink)}
+    .hk-pill--hold{border-width:3px;border-style:double;padding:2px 10px}
+    .hk-pill--notrun{border-style:dashed;border-color:var(--hatch-line);background:var(--hatch-ground);color:var(--mute);font-weight:500}
+    .hk-words{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);margin:var(--s1) 0 var(--s15);background:var(--paper)}
+    .hk-words>div{padding:var(--s1) var(--s15)}
+    .hk-words>div+div{border-left:1px solid var(--line)}
+    .hk-words b{display:block;font:600 var(--t-label)/1.4 var(--font-ui);margin-bottom:var(--s0)}
+    .hk-words code{display:inline-block;margin:0 var(--s0) var(--s0) 0}
+
+    /* ---- forms ---- */
+    label{display:block;font:600 var(--t-body)/1.4 var(--font-ui);margin:var(--s2) 0 var(--s0)}
+    .hint{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s1)}
+    textarea{width:100%;min-height:180px;font:400 var(--t-label)/1.5 var(--font-mono);padding:var(--s15);border:1px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);resize:vertical}
+    textarea:hover{border-color:var(--ink)}
+    textarea[aria-invalid="true"]{border:2px solid var(--ink)}
+    input[type="file"]{font:400 var(--t-label)/1.4 var(--font-ui);min-height:var(--hit);max-width:100%;padding:var(--s1) 0;color:var(--ink)}
+    .field-error{font:600 var(--t-label)/1.5 var(--font-ui);margin:var(--s1) 0 0}
+    .field-error:not(:empty){border-left:4px solid var(--ink);padding:var(--s0) var(--s15);background:var(--sand)}
+    .hk-tip{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s1) 0 0}
+    .hk-tip.is-warn{color:var(--ink);border-left:3px dashed var(--ink);background:var(--sand);padding:var(--s1) var(--s15)}
+
+    /* ---- buttons ---- */
+    .hk-acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s15) 0 0}
+    .hk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer;text-decoration:none;transition:transform var(--t-press) var(--ease-in)}
+    .hk-btn:hover{background:var(--sand)}
+    .hk-btn:active{transform:translateY(1px)}
+    .hk-btn--solid{background:var(--ink);color:var(--paper)}
+    .hk-btn--solid:hover{background:var(--espresso);color:var(--on-dark)}
+    .hk-btn[disabled]{cursor:not-allowed;border-style:dashed;opacity:.6}
+
+    /* ---- result ---- */
+    .hk-result{border:1px dashed var(--hatch-line);border-radius:var(--r);padding:var(--s2);min-height:120px;font:400 var(--t-body)/1.55 var(--font-read)}
+    .hk-result.is-ok{border:2px solid var(--ink);border-left-width:8px;background:var(--paper)}
+    .hk-result.is-hold{border:4px double var(--ink);border-left-width:10px;background:var(--paper)}
+    .hk-result.is-check{border:2px dashed var(--ink);border-left-width:8px}
+    .hk-result.is-error{border:2px dotted var(--ink);background:var(--sand)}
+    .hk-result.is-stale{border:1px dashed var(--ink);background:var(--sand)}
+    .hk-result.is-check,.hk-result.is-stale{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 18%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .hk-result p{margin:var(--s1) 0;max-width:none}
+    .hk-kind{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s0)}
+    .hk-verdict{font:400 var(--t-h3)/1.3 var(--font-display);margin:0 0 var(--s1)}
+    #resHead:focus{outline:none}
+    #resHead:focus-visible{outline:var(--ring);outline-offset:2px}
+    .hk-facts{display:grid;grid-template-columns:auto 1fr;gap:var(--s0) var(--s15);font:400 var(--t-body)/1.5 var(--font-ui);margin:var(--s15) 0}
+    .hk-facts dt{font-weight:600}
+    .hk-facts dd{margin:0;overflow-wrap:anywhere}
+    .hk-mono{font:400 var(--t-label)/1.5 var(--font-mono);overflow-wrap:anywhere}
+    .hk-tablewrap{overflow-x:auto;max-width:100%;margin:0 0 var(--s15)}
+    table{width:100%;border-collapse:collapse;font:400 var(--t-body)/1.45 var(--font-ui)}
+    th,td{text-align:left;padding:var(--s1);border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+    th{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    @media (max-width:560px){
+      .hk-rowtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      .hk-rowtable tr{display:block;border:1px solid var(--line);border-radius:var(--r);margin-bottom:var(--s1)}
+      .hk-rowtable td{display:grid;grid-template-columns:8.5em 1fr;gap:var(--s1);border-bottom:1px solid var(--line)}
+      .hk-rowtable td:last-child{border-bottom:0}
+      .hk-rowtable td::before{content:attr(data-label);font-weight:600}
     }
-    #resHead:focus { outline: none; }
-    #resHead:focus-visible { outline: 3px solid var(--nd-ink); outline-offset: 2px; }
-    .nd-tip { font-size: 15px; margin: 6px 0 0; color: var(--nd-muted); }
-    .nd-result { border: 1.5px dashed var(--nd-border); background: var(--nd-sand); border-radius: 6px; padding: 14px; min-height: 120px; }
-    .nd-result.is-stale { border: 1.5px dashed var(--nd-ink); background: var(--nd-sand); }
-    .nd-result.is-ok { border: 2px solid var(--nd-espresso); border-left-width: 8px; background: #fffdf9; }
-    .nd-result.is-hold { border: 2px solid var(--nd-rust); border-left-width: 8px; background: #fbefe6; }
-    .nd-result.is-check { border: 2px dashed var(--nd-border); border-left: 8px solid var(--nd-border); background: #f6ead6; }
-    .nd-result.is-error { border: 2px dotted var(--nd-muted); background: #ebe6df; }
-    .nd-verdict { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
-    .nd-result.is-ok .nd-verdict, .nd-result.is-hold .nd-verdict, .nd-result.is-check .nd-verdict, .nd-result.is-error .nd-verdict { display: flex; gap: 10px; align-items: flex-start; }
-    .nd-result .nd-verdict::before { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: 1px; border-radius: 50%; font-family: system-ui, sans-serif; font-size: 18px; font-weight: 800; line-height: 1; box-sizing: border-box; }
-    .nd-result.is-ok .nd-verdict::before { content: "\2713"; background: var(--nd-espresso); color: var(--nd-cream); }
-    .nd-result.is-hold .nd-verdict::before { content: "\2016"; background: var(--nd-rust); color: #fbf7f0; }
-    .nd-result.is-check .nd-verdict::before { content: "?"; background: #fffdf9; color: var(--nd-ink); border: 2px solid var(--nd-border); }
-    .nd-result.is-error .nd-verdict::before { content: "!"; background: transparent; color: var(--nd-ink); border: 2px dotted var(--nd-ink); border-radius: 6px; }
-    .nd-kind { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nd-muted); margin: 0 0 4px; }
-    .nd-result p { margin: 6px 0; }
-    .nd-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; margin: 10px 0; }
-    .nd-facts dt { font-weight: 700; font-family: system-ui, sans-serif; }
-    .nd-facts dd { margin: 0; overflow-wrap: anywhere; }
-    .nd-mono { font-family: ui-monospace, Menlo, monospace; font-size: 14px; overflow-wrap: anywhere; }
-    table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 6px 0; }
-    th, td { border: 1px solid var(--nd-line); padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
-    th { background: var(--nd-sand); font-family: system-ui, sans-serif; }
-    ul.nd-list { margin: 6px 0; padding-left: 20px; }
-    ul.nd-list li { margin: 4px 0; }
-    .nd-foot { border-top: 1px solid var(--nd-line); padding-top: 14px; margin-top: 24px; font-size: 15px; color: var(--nd-muted); }
-    .nd-foot-link { margin: 4px 0 0; font-size: 15px; }
-    .nd-foot-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--nd-muted); }
-    .nd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    @media print { .nd-bar, .nd-row, .nd-skip { display: none !important; } }
+    details{margin-top:var(--s15);font:400 var(--t-body)/1.5 var(--font-ui)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-weight:600}
+    ul.plain{font:400 var(--t-body)/1.55 var(--font-read);margin:var(--s0) 0 var(--s15);padding-left:var(--s3)}
+    ul.plain li{margin:var(--s0) 0}
+
+    /* ---- flip one row (signature interaction) ---- */
+    .hk-gate{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s15);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--paper)}
+    .hk-gate__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .hk-gate__v{font:400 var(--t-h3)/1.25 var(--font-display)}
+    .hk-gate svg{flex:0 0 auto;color:var(--ink)}
+    .hk-gate[data-gate=notrun]{border-style:dashed;border-color:var(--hatch-line);background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .hk-gate[data-gate=notrun] .hk-gate__v{font-style:italic;color:var(--mute)}
+    .hk-gate[data-gate=hold]{border:4px double var(--ink)}
+    .hk-gate[data-gate=check]{border:2px dashed var(--ink)}
+    .hk-gate[data-gate=clear]{border:2px solid var(--ink)}
+    .hk-gate .bar-open{display:none}
+    .hk-gate[data-gate=clear] .bar-open{display:inline}
+    .hk-gate[data-gate=clear] .bar-shut{display:none}
+    .hk-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s1);list-style:none;margin:0 0 var(--s15);padding:0}
+    .hk-tile{width:100%;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:var(--s1) var(--s15);border:1px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font:400 var(--t-label)/1.3 var(--font-ui);transition:transform var(--t-press) var(--ease-in)}
+    .hk-tile:hover{background:var(--sand)}
+    .hk-tile:active{transform:translateY(1px)}
+    .hk-tile b{font:600 var(--t-label)/1.3 var(--font-mono);overflow-wrap:anywhere}
+    .hk-tile .st{display:flex;align-items:center;gap:var(--s0);font:400 var(--t-body)/1.3 var(--font-display)}
+    .hk-tile .st::before{content:"\2713";font:700 var(--t-label)/1 var(--font-ui)}
+    .hk-tile[data-kind=block]{border:4px double var(--ink);padding:5px 9px}
+    .hk-tile[data-kind=block] .st::before{content:"\2715"}
+    .hk-tile[data-kind=check]{border:1px dashed var(--ink);background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .hk-tile[data-kind=check] .st::before{content:"?"}
+    .hk-tile[disabled]{cursor:progress;opacity:.7}
+    .hk-tile[data-just]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+    .hk-legend{display:flex;flex-wrap:wrap;gap:var(--s1);list-style:none;margin:0 0 var(--s1);padding:0}
+
+    .hk-foot{background:var(--sand);border-top:1px solid var(--line)}
+    .hk-foot__in{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5);font:400 var(--t-body)/1.6 var(--font-ui);color:var(--mute)}
+    .hk-foot__in a{display:inline-flex;align-items:center;min-height:var(--hit)}
+    @media (max-width:600px){.hk-appbar{position:static}.hk-panel{padding:var(--s2)}.hk-words{grid-template-columns:1fr}.hk-words>div+div{border-left:0;border-top:1px solid var(--line)}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.hk-appbar,.hk-where,.hk-acts,.hk-skip{display:none!important}}
   </style>
 </head>
-<body class="nd">
-  <a class="nd-skip" href="#main">Skip to the check</a>
-  <header class="nd-bar">
-    <div class="nd-bar__in">
-      <a class="nd-brand" href="./">NeuroData Co-Op</a>
-      <nav class="nd-nav" aria-label="Main">
+<body>
+  <a class="hk-skip" href="#main">Skip to the check</a>
+  <header class="hk-appbar">
+    <div class="hk-appbar__in">
+      <a class="hk-appbar__brand" href="./"><svg class="hk-mark" width="300" height="42" focusable="false" viewBox="0 0 300 42" role="img" aria-label="NeuroData Co-Op mark: a consent log with a status column of three ticks and one cross, and a bracket that runs from the cross down the whole list"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 3.2 C9.6 2.9, 17.2 3.4, 31.6 3.1 C31.9 14.6, 31.4 26.8, 31.7 38.6 C22.4 38.9, 12.6 38.4, 2.3 38.7 C2.6 26.9, 2.1 15.1, 2.4 3.2Z" stroke-width="1.6"/><path d="M6.2 10.4 C10.4 10.2, 15.6 10.6, 21.4 10.3 M6.3 18.6 C11.2 18.4, 15.4 18.8, 20.2 18.5 M6.1 26.8 C10.8 26.6, 16.1 27, 21.6 26.7 M6.4 34.6 C10.2 34.4, 14.8 34.8, 19.4 34.5" stroke-width="1.1"/><path d="M24.6 4.4 C24.8 15.6, 24.4 26.4, 24.7 37.6" stroke-width="1"/><path d="M26.4 10.2 C27.1 10.9, 27.7 11.7, 28.2 12.4 C28.9 10.8, 29.8 9.3, 30.4 8.2 M26.5 18.4 C27.2 19.1, 27.8 19.9, 28.3 20.6 C29 19, 29.9 17.5, 30.5 16.4 M26.4 34.4 C27.1 35.1, 27.7 35.9, 28.2 36.6 C28.9 35, 29.8 33.5, 30.4 32.4" stroke-width="1.3"/><path d="M26.2 24.6 C27.6 25.9, 28.8 27.4, 30.2 28.9 M30.3 24.5 C28.9 25.9, 27.7 27.3, 26.3 28.8" stroke-width="1.9"/><path d="M32.6 26.7 C34.4 26.6, 36.2 26.9, 38 26.7" stroke-width="1.3"/><path d="M35.6 3.4 C37.4 3.6, 38.1 4.6, 38.1 6.6 C38.2 16.4, 37.9 26.2, 38.1 35.6 C38.1 37.6, 37.4 38.5, 35.6 38.7" stroke-width="1.6"/></g><text x="48" y="27">NeuroData Co-Op<tspan class="hk-mark__tag" dx="8">CONSENT</tspan></text></svg><span class="hk-sr">NeuroData Co-Op, home of the check</span></a>
+      <nav class="hk-appbar__nav" aria-label="Main">
         <a href="landing">Overview</a>
         <a href="./" aria-current="page">Try the check</a>
         <a href="whitepaper">Technical notes</a>
@@ -117,93 +240,139 @@
     </div>
   </header>
 
-  <main id="main">
-    <h1>Check a brain-data consent log before you share it</h1>
-    <p class="nd-lead"><span class="nd-tag">Prototype</span> For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em>.</p>
-    <p class="nd-note"><strong>Use the examples or made-up rows only.</strong> Do not paste a real consent log. This is an early test version made by a small startup team. It has not been tested with real data teams.</p>
+  <nav class="hk-where" aria-label="You are here">
+    <div class="hk-where__in">
+      <span class="hk-where__k">You are at</span>
+      <ol class="hk-where__stops" id="stops">
+        <li><a href="#s1" data-stop="1" aria-current="step">1. Add the consent log</a></li>
+        <li><a href="#s2" data-stop="2">2. Run the check</a></li>
+        <li><a href="#flip" data-stop="3">3. Flip one row</a></li>
+        <li><a href="#s3" data-stop="4">4. Keep the result</a></li>
+      </ol>
+    </div>
+  </nav>
 
-    <div class="nd-grid">
-      <section class="nd-card" aria-labelledby="s1">
-        <h2 id="s1"><span class="nd-step" aria-hidden="true">1</span>Add your consent log</h2>
-        <p class="nd-help">One row per recording, as a CSV (comma-separated) list. The first line holds the column names. You need a column called <code>status</code>.</p>
-        <div class="nd-status" role="group" aria-label="Which status words count">
-          <div><p class="nd-status__h">Blocks sharing</p><p class="nd-status__w"><code>fail</code> <code>error</code> <code>rejected</code> <code>denied</code></p></div>
-          <div><p class="nd-status__h">Clear</p><p class="nd-status__w"><code>pass</code> <code>yes</code> <code>consented</code></p></div>
+  <main id="main" class="hk-wrap">
+    <p class="hk-kicker">Prototype · made-up rows only · not reviewed by any regulator</p>
+    <h1>Check a brain-data consent log: <em>one row that says no holds the whole share</em></h1>
+    <p class="hk-lede">For biobanks and hospital research teams that pool brain recordings. The tool tells you if any row in your list blocks sharing. Try the filled example: press <em>Run the check</em>.</p>
+    <div class="hk-boundary"><p><strong>Use the examples or made-up rows only.</strong> Do not paste a real consent log. This is a software prototype by NeuroForge OS. It has not been tested with real data teams.</p></div>
+
+    <dl class="hk-counts" aria-label="This consent log">
+      <div id="cRows"><dt>Rows in your list</dt><dd><b class="hk-fig" id="cRowsV">Not read</b><span id="cRowsN">counted on this screen</span></dd></div>
+      <div id="cBlock" data-state="notrun"><dt>Rows that block</dt><dd><b class="hk-fig" id="cBlockV">Not run</b><span id="cBlockN">from the server, after a run</span></dd></div>
+      <div id="cCheck" data-state="notrun"><dt>Check needed</dt><dd><b class="hk-fig" id="cCheckV">Not run</b><span id="cCheckN">blank or unknown status, after a run</span></dd></div>
+      <div data-state="notrun"><dt>Columns read</dt><dd><b class="hk-fig">1</b><span>status only; scope and expiry not read yet</span></dd></div>
+    </dl>
+
+    <div class="hk-grid">
+      <section class="hk-panel" id="s1" aria-labelledby="s1h">
+        <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">1</span><h2 id="s1h">Add your consent log</h2></div>
+        <p class="hint">One row per recording, as a CSV (comma-separated) list. The first line holds the column names. You need a column called <code>status</code>.</p>
+        <div class="hk-words" role="group" aria-label="Which status words count">
+          <div><b>Blocks sharing</b><code>fail</code> <code>error</code> <code>rejected</code> <code>denied</code></div>
+          <div><b>Clear</b><code>pass</code> <code>yes</code> <code>consented</code></div>
         </div>
-        <p class="nd-help">Any other word, or a blank, gets a &ldquo;Check needed&rdquo; result. You must check those rows yourself.</p>
-        <div class="nd-row" role="group" aria-label="Examples">
-          <button type="button" class="nd-btn" id="exOk">Load example: all clear</button>
-          <button type="button" class="nd-btn" id="exHold">Load example: one problem</button>
+        <p class="hint">Any other word, or a blank, gets a &ldquo;Check needed&rdquo; result. You must check those rows yourself. The server only blocks the four words. The screen adds its own &ldquo;check needed&rdquo; for a blank or any word that is not pass, yes or consented.</p>
+        <div class="hk-acts" role="group" aria-label="Examples">
+          <button type="button" class="hk-btn" id="exOk">Load example: all clear</button>
+          <button type="button" class="hk-btn" id="exHold">Load example: one problem</button>
         </div>
         <label for="csv">Consent log (CSV text)</label>
-        <p class="nd-help" id="csvLimits">Up to 10 MB. Any number of rows. Column names are not case-sensitive. To get a CSV from Excel or Google Sheets, choose File &gt; Download or Save as &gt; CSV.</p>
+        <p class="hint" id="csvLimits">Up to 10 MB. Column names are not case-sensitive. To get a CSV from Excel or Google Sheets, choose File &gt; Download or Save as &gt; CSV.</p>
         <textarea id="csv" spellcheck="false" aria-describedby="csvLimits csvErr csvTip" autocomplete="off"></textarea>
-        <p class="nd-err" id="csvErr" role="alert"></p>
-        <p class="nd-tip" id="csvTip"></p>
+        <p class="field-error" id="csvErr" role="alert"></p>
+        <p class="hk-tip" id="csvTip"></p>
         <label for="csvFile">Or open a CSV file from your computer (up to 10 MB)</label>
         <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="fileErr" />
-        <p class="nd-err" id="fileErr" role="alert"></p>
+        <p class="field-error" id="fileErr" role="alert"></p>
       </section>
 
       <div>
-        <section class="nd-card" aria-labelledby="s2">
-          <h2 id="s2"><span class="nd-step" aria-hidden="true">2</span>Run the check</h2>
-          <p class="nd-help">It takes about a second. Each check gets a reference code, shown in the PDF.</p>
-          <p class="nd-help">Your results are saved on a shared test server and linked to this browser. Other testers cannot open them.</p>
-          <button type="button" class="nd-btn nd-btn-main" id="runBtn">Run the check</button>
-          <p class="nd-tip" id="connTip" role="status">Getting ready…</p>
+        <section class="hk-panel" id="s2" aria-labelledby="s2h">
+          <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">2</span><h2 id="s2h">Run the check</h2></div>
+          <p class="hint">Each check gets a reference code, shown in the PDF.</p>
+          <p class="hint">Your results are saved on a shared test server. Other testers in the shared demo may be able to see your runs. Use made-up rows only.</p>
+          <button type="button" class="hk-btn hk-btn--solid" id="runBtn">Run the check</button>
+          <p class="hk-tip" id="connTip" role="status">Getting ready…</p>
         </section>
 
-        <section class="nd-card" aria-labelledby="s3">
-          <h2 id="s3"><span class="nd-step" aria-hidden="true">3</span>Read the result</h2>
-          <div class="nd-result" id="result" aria-live="polite">
-            <p><strong>No check run yet.</strong></p>
-            <p>Load an example in step 1, then press <em>Run the check</em>.</p>
-          </div>
-          <h3>Save a copy</h3>
-          <p class="nd-help" id="dlHelp">Run a check first. Then you can save it as a report.</p>
-          <div class="nd-row">
-            <button type="button" class="nd-btn" id="pdfBtn" disabled aria-describedby="dlHelp">Download PDF report</button>
-          </div>
-          <p class="nd-err" id="dlErr" role="alert"></p>
-        </section>
       </div>
     </div>
 
-    <section class="nd-card" aria-labelledby="s4">
-      <h2 id="s4">What this prototype does not do yet</h2>
-      <ul class="nd-list">
+    <section class="hk-panel" id="flip" aria-labelledby="flh">
+      <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">3</span><h2 id="flh">Flip one row and watch the whole list wait</h2></div>
+      <p>Each tile is one row of your list, in order. Press a tile to change its status: pass, denied, withdrawn, blank, then pass again. The check runs again at once.</p>
+      <div class="hk-gate" id="gate" data-gate="notrun" aria-live="polite">
+        <svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 3v23M48 3v23"/><path class="bar-shut" d="M4 10h44M4 17h44"/><path class="bar-open" d="M4 10l14 -8M4 17l14 -8"/></g></svg>
+        <span class="hk-gate__k">The gate</span>
+        <span class="hk-gate__v" id="gateV">Not run</span>
+        <span class="hk-tip" id="gateN">Run the check to set the gate.</span>
+      </div>
+      <ul class="hk-legend" aria-label="What the tiles mean">
+        <li class="hk-pill">&#10003; Clear word</li>
+        <li class="hk-pill hk-pill--hold">&#10005; Blocks the whole list</li>
+        <li class="hk-pill hk-pill--notrun">? Check needed: not cleared, check this row yourself</li>
+      </ul>
+      <ol class="hk-strip" id="strip" aria-label="Rows of your consent log"></ol>
+      <p class="hk-tip" id="stripNote"></p>
+    </section>
+
+    <section class="hk-panel" id="s3" aria-labelledby="s3h">
+      <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">4</span><h2 id="s3h">Read the result and keep a copy</h2></div>
+      <div class="hk-result" id="result" aria-live="polite">
+        <p><strong>No check run yet.</strong></p>
+        <p>Load an example in step 1, then press <em>Run the check</em>.</p>
+      </div>
+      <h3>Save a copy</h3>
+      <p class="hint" id="dlHelp">Run a check first. Then you can save it as a report.</p>
+      <div class="hk-acts">
+        <button type="button" class="hk-btn" id="pdfBtn" disabled aria-describedby="dlHelp">Download PDF report</button>
+      </div>
+      <p class="field-error" id="dlErr" role="alert"></p>
+    </section>
+
+    <section class="hk-panel" aria-labelledby="s4">
+      <div class="hk-panel__head"><h2 id="s4">What this prototype does not do yet</h2></div>
+      <ul class="plain">
         <li>It does not open brain recordings (EEG files). It only reads the consent list you paste.</li>
         <li>It does not remove personal details from data. It does not replace a privacy review under HIPAA (the US health privacy law).</li>
         <li>It does not replace ethics board (IRB) approval or a signed data use agreement.</li>
         <li>It only reads the <code>status</code> column. Checking consent scope or expiry dates is planned, not built yet.</li>
+        <li>Withdrawn, revoked and blank rows are not caught by the server. This screen marks them &ldquo;check needed&rdquo;.</li>
         <li>Sign-up and team accounts are not built yet.</li>
         <li>You cannot delete saved results yet.</li>
-        <li>Payments are not built yet. Example prices, not live: Pro $799 a month, Enterprise $2,999 a month.</li>
+        <li>A ZIP bundle download is not on this screen yet. Only the PDF report is.</li>
+        <li>Payments are not built yet. Example prices, not live: Pro, $799 a month for 10 user seats. Enterprise, $2,999 a month for 50 user seats.</li>
       </ul>
     </section>
-
-    <p class="nd-foot">NeuroData Co-Op is an early test version from a small startup team. Results here are not legal or medical advice. Whether real teams need this is not known yet. We only claim what we have tested ourselves. We call this house rule our Truth-in-Evidence Charter.</p>
-    <p class="nd-foot-link"><a href="deck">For investors: our business plan slides</a></p>
   </main>
 
-  <script src="/ui/signal-desk.js"></script>
+  <footer class="hk-foot">
+    <div class="hk-foot__in">
+      <p>NeuroData Co-Op is a software prototype by NeuroForge OS, the code project that builds the prototypes shown on Sense.Silicon. Results here are not legal or medical advice. Whether real teams need this is not known yet.</p>
+      <p>&ldquo;Truth-in-Evidence Charter&rdquo; is the builders&rsquo; name for one writing rule: say what is not tested next to what works. No one outside has checked that we keep it.</p>
+    </div>
+  </footer>
   <script>
     (function () {
       var tok = "";
       var lastRun = null; /* the run shown on screen; the PDF is built from this, so it always matches */
+      var busy = false;
       var FAIL = ["fail", "error", "rejected", "denied"];
       var CLEAR = ["pass", "yes", "consented"];
+      var CYCLE = ["pass", "denied", "withdrawn", ""];
       var EX_OK = "recording_id,donor_code,consent_scope,status\nREC-001,D-104,research only,pass\nREC-002,D-117,research only,pass\nREC-003,D-121,research and AI training,pass\nREC-004,D-130,research only,pass\nREC-005,D-142,research only,pass";
       var EX_HOLD = "recording_id,donor_code,consent_scope,status\nREC-001,D-104,research only,pass\nREC-002,D-117,research only,pass\nREC-003,D-121,consent withdrawn,denied\nREC-004,D-130,research only,pass\nREC-005,D-142,research only,pass";
       var $ = function (id) { return document.getElementById(id); };
       var csvEl = $("csv"), result = $("result"), runBtn = $("runBtn");
       var NO_STATUS = "Your list needs a column called status. Without it the tool cannot check anything.";
+      var STRIP_MAX = 60;
 
       function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
       function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 
-      /* One demo workspace per browser, so one tester never downloads another tester's report. */
+      /* A random demo workspace ID kept in this browser. It is not a lock: other testers may be able to see runs. */
       function workspaceId() {
         var k = "nd_demo_ws", v = "";
         try { v = localStorage.getItem(k) || ""; } catch (_) {}
@@ -230,6 +399,9 @@
         row.push(f); row.line = start; rows.push(row);
         return rows.filter(function (r) { return r.some(function (v) { return v.trim() !== ""; }); });
       }
+      function csvField(v) { v = String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+
+      function kindOf(v) { return FAIL.indexOf(v) >= 0 ? "block" : CLEAR.indexOf(v) >= 0 ? "clear" : "check"; }
 
       function inspect(text) {
         var rows = parseCsv(text || "");
@@ -240,18 +412,20 @@
         if (si < 0) return { error: NO_STATUS };
         var col = function (name) { return head.indexOf(name); };
         var ci = { id: col("recording_id") >= 0 ? col("recording_id") : 0, donor: col("donor_code"), scope: col("consent_scope") };
-        var flagged = [], unknownRows = [], unknown = {}, unknownCount = 0;
-        rows.slice(1).forEach(function (r) {
+        var flagged = [], unknownRows = [], unknown = {}, unknownCount = 0, all = [];
+        rows.slice(1).forEach(function (r, idx) {
           var v = (r[si] || "").trim().toLowerCase();
-          var entry = { line: r.line, id: r[ci.id] || "", donor: ci.donor >= 0 ? (r[ci.donor] || "") : "", scope: ci.scope >= 0 ? (r[ci.scope] || "") : "", status: v || "(blank)" };
-          if (FAIL.indexOf(v) >= 0) {
+          var entry = { idx: idx, line: r.line, id: r[ci.id] || "", donor: ci.donor >= 0 ? (r[ci.donor] || "") : "", scope: ci.scope >= 0 ? (r[ci.scope] || "") : "", status: v || "(blank)", raw: v };
+          entry.kind = kindOf(v);
+          all.push(entry);
+          if (entry.kind === "block") {
             flagged.push(entry);
-          } else if (CLEAR.indexOf(v) < 0) {
+          } else if (entry.kind === "check") {
             unknownRows.push(entry);
             unknown[entry.status] = (unknown[entry.status] || 0) + 1; unknownCount++;
           }
         });
-        return { head: head, rows: rows.length - 1, flagged: flagged, unknownRows: unknownRows, unknown: unknown, unknownCount: unknownCount, hasDonor: ci.donor >= 0, hasScope: ci.scope >= 0, idName: head[ci.id] || "First column" };
+        return { head: head, si: si, parsed: rows, all: all, rows: rows.length - 1, flagged: flagged, unknownRows: unknownRows, unknown: unknown, unknownCount: unknownCount, hasDonor: ci.donor >= 0, hasScope: ci.scope >= 0, idName: head[ci.id] || "First column" };
       }
 
       function unknownText(info) {
@@ -259,19 +433,78 @@
         return "We found these status words we do not know: " + parts.join(", ") + ". The tool cannot clear these rows. Check them first.";
       }
 
+      /* ---- "you are here": one stop at a time carries the rust underline ---- */
+      function setStop(n) {
+        Array.prototype.forEach.call(document.querySelectorAll("#stops a"), function (a) {
+          if (a.getAttribute("data-stop") === String(n)) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+        });
+      }
+
+      /* ---- counts row: a count the server has not given yet is a hatched gap, never zero ---- */
+      function setCount(id, value, note, ran) {
+        var cell = $(id);
+        if (ran) cell.removeAttribute("data-state"); else cell.setAttribute("data-state", "notrun");
+        $(id + "V").textContent = value; $(id + "N").textContent = note;
+      }
+      function resetRunCounts() {
+        setCount("cBlock", "Not run", "from the server, after a run", false);
+        setCount("cCheck", "Not run", "blank or unknown status, after a run", false);
+      }
+
+      /* ---- the gate line: set only from the server's answer ---- */
+      function setGate(state, value, note) {
+        $("gate").setAttribute("data-gate", state); $("gateV").textContent = value; $("gateN").textContent = note;
+      }
+
+      /* ---- the row strip (signature interaction) ---- */
+      function nextStatus(v) { var i = CYCLE.indexOf(v); return i < 0 ? "pass" : CYCLE[(i + 1) % CYCLE.length]; }
+      function renderStrip(info, justIdx) {
+        var strip = $("strip"), note = $("stripNote");
+        if (!info || info.error) { strip.innerHTML = ""; note.textContent = "Add a list with a status column to see its rows here."; return; }
+        var list = info.all.slice(0, STRIP_MAX);
+        var name = { clear: "clear word", block: "blocks the whole list", check: "check needed" };
+        strip.innerHTML = list.map(function (e) {
+          var nx = nextStatus(e.raw);
+          var label = "Row " + (e.idx + 1) + ", " + (e.id || "no ID") + ", status " + e.status + ", " + name[e.kind] + ". Press to change it to " + (nx || "blank") + " and run the check again.";
+          return "<li><button type=\"button\" class=\"hk-tile\" data-idx=\"" + e.idx + "\" data-kind=\"" + e.kind + "\"" + (e.idx === justIdx ? " data-just" : "") +
+            (busy || !tok ? " disabled" : "") + " aria-label=\"" + esc(label) + "\"><b>" + esc(e.id || "Row " + (e.idx + 1)) + "</b><span class=\"st\">" + esc(e.status) + "</span></button></li>";
+        }).join("");
+        note.textContent = info.rows > STRIP_MAX ? "Showing the first " + STRIP_MAX + " of " + info.rows + " rows. Every row is still checked." : "";
+      }
+
+      async function flip(idx) {
+        if (busy || !tok) return;
+        var info = inspect(csvEl.value);
+        if (info.error) return;
+        var r = info.parsed[idx + 1];
+        while (r.length <= info.si) r.push("");
+        r[info.si] = nextStatus(info.all[idx].raw);
+        csvEl.value = info.parsed.map(function (row) { return row.map(csvField).join(","); }).join("\n");
+        $("fileErr").textContent = "";
+        await run(idx);
+      }
+      $("strip").addEventListener("click", function (e) {
+        var b = e.target.closest("button.hk-tile");
+        if (b && !b.disabled) flip(+b.getAttribute("data-idx"));
+      });
+
       function validate() {
         var info = inspect(csvEl.value);
         $("csvErr").textContent = info.error || "";
         csvEl.setAttribute("aria-invalid", info.error ? "true" : "false");
         var tip = $("csvTip");
-        if (info.error) { tip.textContent = ""; tip.className = "nd-tip"; }
-        else if (info.unknownCount) { tip.textContent = unknownText(info); tip.className = "nd-tip nd-warn"; }
-        else { tip.textContent = "Found " + plural(info.rows, "row", "rows") + " and a status column."; tip.className = "nd-tip"; }
-        runBtn.disabled = !tok || !!info.error;
+        if (info.error) { tip.textContent = ""; tip.className = "hk-tip"; }
+        else if (info.unknownCount) { tip.textContent = unknownText(info); tip.className = "hk-tip is-warn"; }
+        else { tip.textContent = "Found " + plural(info.rows, "row", "rows") + " and a status column."; tip.className = "hk-tip"; }
+        runBtn.disabled = !tok || !!info.error || busy;
+        $("cRowsV").textContent = info.error ? "Not read" : String(info.rows);
+        $("cRows").toggleAttribute("data-state", !!info.error);
+        if (info.error) $("cRows").setAttribute("data-state", "notrun");
+        renderStrip(info);
         return info;
       }
 
-      function setResult(cls, html) { result.className = "nd-result" + (cls ? " " + cls : ""); result.innerHTML = html; }
+      function setResult(cls, html) { result.className = "hk-result" + (cls ? " " + cls : ""); result.innerHTML = html; }
       function setDownloads(on) {
         if (!on) lastRun = null;
         $("pdfBtn").disabled = !on; $("dlErr").textContent = "";
@@ -298,7 +531,7 @@
       function rowsTable(list, caption) {
         var th = "<th scope=\"col\">Line in your list</th><th scope=\"col\">" + esc(lastInfoIdName) + "</th>" +
           (lastInfoHasDonor ? "<th scope=\"col\">donor_code</th>" : "") + (lastInfoHasScope ? "<th scope=\"col\">consent_scope</th>" : "") + "<th scope=\"col\">Status</th>";
-        var out = "<div class=\"nd-tablewrap\"><table class=\"nd-rows\"><caption class=\"nd-sr\">" + esc(caption) + "</caption><thead><tr>" + th + "</tr></thead><tbody>" +
+        var out = "<div class=\"hk-tablewrap\"><table class=\"hk-rowtable\"><caption class=\"hk-sr\">" + esc(caption) + "</caption><thead><tr>" + th + "</tr></thead><tbody>" +
           list.slice(0, 50).map(function (f) {
             var td = function (label, v) { return "<td data-label=\"" + esc(label) + "\">" + esc(v) + "</td>"; };
             return "<tr>" + td("Line in your list", f.line) + td(lastInfoIdName, f.id) + (lastInfoHasDonor ? td("donor_code", f.donor) : "") +
@@ -317,32 +550,39 @@
           var d = await readJson(resp);
           tok = (resp.ok && d.token) || "";
         } catch (_) { tok = ""; }
-        if (tok) { $("connTip").textContent = "Ready."; validate(); }
+        if (tok) { $("connTip").textContent = "Ready."; validate(); setStop(2); }
         else {
-          $("connTip").innerHTML = "Could not get ready. Check your connection, then try again. <button type=\"button\" class=\"nd-btn\" id=\"retryBtn\">Try again</button>";
+          $("connTip").innerHTML = "Could not get ready. Check your connection, then try again. <button type=\"button\" class=\"hk-btn\" id=\"retryBtn\">Try again</button>";
           $("retryBtn").addEventListener("click", connect);
         }
       }
 
-      async function run() {
+      /* run(): fromTile is the row index when a strip tile started it; focus then stays on the strip. */
+      async function run(fromTile) {
+        var viaTile = typeof fromTile === "number";
         var info = validate();
         if (info.error) { csvEl.focus(); return; }
-        runBtn.disabled = true;
-        setDownloads(false);
+        busy = true; runBtn.disabled = true;
+        renderStrip(info, viaTile ? fromTile : undefined);
+        setDownloads(false); resetRunCounts();
+        setGate("notrun", "Checking…", "The gate waits for the server's answer.");
         setResult("", "<p><strong>Checking " + plural(info.rows, "row", "rows") + "…</strong></p>");
         var r;
         try {
           var resp = await fetch("/api/audit/upload", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify({ csv_text: csvEl.value }) });
           r = { ok: resp.ok, status: resp.status, data: await readJson(resp) };
         } catch (_) { r = { ok: false, data: { error: "network" } }; }
-        runBtn.disabled = false;
+        busy = false; runBtn.disabled = false;
+        renderStrip(info, viaTile ? fromTile : undefined);
+        if (viaTile) { var t = document.querySelector(".hk-tile[data-idx=\"" + fromTile + "\"]"); if (t) t.focus(); }
         if (!r.ok || !r.data || !r.data.ok) {
           var code = (r.data && r.data.error) || "unknown";
           var msg = ERR[code] || "Something went wrong on the test server. Check your connection, then press Run the check again.";
-          setResult("is-error", "<p class=\"nd-kind\">Error, not a result</p><p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">The check did not run</p><p>" + esc(msg) + "</p>" +
-            (ERR[code] ? "" : "<p class=\"nd-small\">Error code for support: " + esc(code) + "</p>"));
+          setResult("is-error", "<p class=\"hk-kind\">Error, not a result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">The check did not run</p><p>" + esc(msg) + "</p>" +
+            (ERR[code] ? "" : "<p class=\"hint\">Error code for support: " + esc(code) + "</p>"));
+          setGate("notrun", "Not run", "The check did not run, so the gate is not set.");
           if (code === "missing_status_column") { $("csvErr").textContent = NO_STATUS; csvEl.setAttribute("aria-invalid", "true"); }
-          focusResult();
+          if (!viaTile) focusResult();
           return;
         }
         var a = r.data.analysis || {}, total = a.row_count, bad = a.failed_rows;
@@ -353,29 +593,35 @@
           : "";
         if (r.data.passed && info.unknownCount) {
           state = "is-check";
-          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: " + plural(info.unknownCount, "row has", "rows have") + " a status the tool does not know</p>" +
+          html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: " + plural(info.unknownCount, "row has", "rows have") + " a status the tool does not know</p>" +
             "<p><strong>These rows are not cleared. Do not share them until you confirm consent.</strong> No row has a blocking status, but a blank or unknown status is not proof of consent.</p>" + unknownBlock +
             "<p><strong>Next:</strong> confirm consent for these rows and fix their status. Then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
+          setGate("check", "Check needed: do not share yet", "The server found no blocking word, but " + plural(info.unknownCount, "row has", "rows have") + " a blank or unknown status.");
         } else if (r.data.passed) {
           state = "is-ok";
-          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">No blocking status found</p>" +
+          html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">No blocking status found</p>" +
             "<p>All " + total + " rows have a clear status. The tool only checked the status column.</p>" +
             "<p><strong>Next:</strong> this is a practice result. Do not use it in a real sharing request.</p>";
+          setGate("clear", "No blocking status found", "All " + total + " rows have a clear word. Only the status column was read.");
         } else {
           state = "is-hold";
-          html = "<p class=\"nd-verdict\" id=\"resHead\" tabindex=\"-1\">Hold: do not share yet</p>" +
+          html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">Hold: do not share</p>" +
             "<p>" + bad + " of " + total + " rows " + (bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.</p>";
           if (info.flagged.length) html += "<h3>Rows that block sharing</h3>" + rowsTable(info.flagged, "Rows that block sharing");
           html += unknownBlock + "<p><strong>Next:</strong> remove these recordings from the share. If you think a status is wrong, check the signed consent form, fix the status, then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
+          setGate("hold", "Hold: do not share", plural(bad, "row blocks", "rows block") + ", so all " + total + " rows wait.");
         }
-        html += "<dl class=\"nd-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows that block sharing</dt><dd>" + bad + "</dd></dl>" +
-          "<details class=\"nd-tech\"><summary>Show technical details</summary><dl class=\"nd-facts\"><dt>Reference code</dt><dd class=\"nd-mono\">" + esc(r.data.run_id) + "</dd>" +
-          "<dt>Fingerprint</dt><dd class=\"nd-mono\">" + esc(r.data.receipt_sha256) + "</dd></dl>" +
-          "<p class=\"nd-tip\">The fingerprint (a SHA-256 hash) is a code made from this result. It is not a digital signature. There is no way to check a fingerprint here yet.</p></details>";
+        html += "<dl class=\"hk-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows that block sharing</dt><dd>" + bad + "</dd></dl>" +
+          "<details><summary>Show technical details</summary><dl class=\"hk-facts\"><dt>Reference code</dt><dd class=\"hk-mono\">" + esc(r.data.run_id) + "</dd>" +
+          "<dt>Fingerprint</dt><dd class=\"hk-mono\">" + esc(r.data.receipt_sha256) + "</dd></dl>" +
+          "<p class=\"hk-tip\">The fingerprint (a SHA-256 hash) is a code made from this result. It is not a digital signature. There is no way to check a fingerprint here yet.</p></details>";
         setResult(state, html);
+        setCount("cBlock", String(bad), "of " + total + " rows, from the server", true);
+        setCount("cCheck", String(info.unknownCount), "blank or unknown status; the server counts these as clear", true);
         lastRun = { info: info, passed: !!r.data.passed, total: total, bad: bad, runId: r.data.run_id, sha: r.data.receipt_sha256, at: new Date() };
         setDownloads(true);
-        focusResult();
+        setStop(viaTile ? 3 : 4);
+        if (!viaTile) focusResult();
       }
 
       /* Plain-language PDF built from the run on screen (Helvetica, one page). */
@@ -390,7 +636,7 @@
         text("Consent log check (prototype)", 18, true); y -= 20;
         para("NeuroData Co-Op. Prototype. Use the examples or made-up rows only.", 10, false); y -= 10;
         var check = run.passed && run.info.unknownCount > 0;
-        para(check ? "Result: Check needed: " + plural(run.info.unknownCount, "row has", "rows have") + " a status the tool does not know" : run.passed ? "Result: No blocking status found" : "Result: Hold: do not share yet", 15, true); y -= 4;
+        para(check ? "Result: Check needed: " + plural(run.info.unknownCount, "row has", "rows have") + " a status the tool does not know" : run.passed ? "Result: No blocking status found" : "Result: Hold: do not share", 15, true); y -= 4;
         para(check ? "These rows are not cleared. Do not share them until you confirm consent. A blank or unknown status is not proof of consent." : run.passed ? "All " + run.total + " rows have a clear status. The tool only checked the status column." : run.bad + " of " + run.total + " rows " + (run.bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.", 10, false);
         if (run.info.unknownCount) para("Warning: " + unknownText(run.info), 10, true);
         y -= 8;
@@ -450,8 +696,10 @@
 
       function markStale() {
         if (!lastRun && !/is-(ok|hold|check|error)/.test(result.className)) return;
-        setDownloads(false);
+        setDownloads(false); resetRunCounts();
+        setGate("notrun", "Not run", "Your list changed. Run the check again to set the gate.");
         setResult("is-stale", "<p><strong>Your list changed.</strong> Run the check again to update the result.</p>");
+        setStop(2);
       }
 
       function loadExample(txt) { csvEl.value = txt; $("fileErr").textContent = ""; markStale(); validate(); }
@@ -466,7 +714,7 @@
         if (!/\.csv$/i.test(f.name) && f.type !== "text/csv") { $("fileErr").textContent = "That is not a CSV file. Save your sheet as CSV and try again."; return; }
         csvEl.value = await f.text(); markStale(); validate();
       });
-      runBtn.addEventListener("click", run);
+      runBtn.addEventListener("click", function () { run(); });
       $("pdfBtn").addEventListener("click", function () { download("pdf"); });
 
       loadExample(EX_OK);

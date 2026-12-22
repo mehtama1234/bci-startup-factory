@@ -1,5 +1,6 @@
-"""NeuroVision Sensory signature drawing: how one limit check flows through the prototype.
-Typed settings go to three rule checks (sight, touch, hearing). All three must pass for one combined verdict,
+"""NeuroVision Sensory signature drawing: three senses, one verdict.
+Typed settings go to three rule checks, each drawn with its own sense on top: a grid of light dots for sight,
+a ridged fingertip pad for touch, a small coil for hearing. All three must pass for one combined verdict,
 which comes back as a result and is saved with a check code.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the combined "all three must pass" verdict.
 Not built yet, so drawn as a ghost: real bench, animal or patient test data."""
@@ -34,9 +35,17 @@ def check_flow():
     for k, y in enumerate((-.4, 2.1, 4.6)):
         S.shadow(6.2, y - .8, 2.6, 1.6, .6, .6)
         S.box(6.2, y - .8, z0, 2.6, 1.6, .9, key=3 + k * .1)
-        for j in range(3):
-            S.line((6.6 + j * .6, y + .8, z0 + .25), (6.6 + j * .6, y + .8, z0 + .65), "ln", key=3.05 + k * .1)
         S.tube([(8.8, y, z0 + .2), (10.0, y, z0 + .2), (10.0, 2.1, z0 + .2), (11.0, 2.1, z0 + .2)], .08, key=3.5 + k * .1)
+    tz = z0 + .91
+    # sight: a grid of dots of light (phosphenes) on the first check
+    for i in range(4):
+        for j in range(2):
+            S.disc("z", (6.7 + i * .55, -.75 + j * .7), .13, tz, "fd", key=3.06)
+    # touch: the ridges of a fingertip pad on the second check
+    for j in range(4):
+        S.line((6.6, 1.55 + j * .37, tz), (8.4, 1.55 + j * .37, tz), "ln", key=3.16)
+    # hearing: a small coil standing on the third check
+    S.cyl("z", (7.5, 4.6), .45, tz, tz + .5, key=3.26, rings=((.3, "ln-fill"), (.15, "ln")))
 
     # E: the combined verdict, the one part in focus: within our example limits only if all three checks pass
     S.sub("combined verdict")
@@ -63,20 +72,20 @@ def check_flow():
     S.ghost(11.2, 4.6, z0, 2.0, 1.4, 1.0, key=4.5)
     S.line((11.2, 5.3, z0 + .3), (8.8, 4.8, z0 + .3), "dash", key=4.6)
 
-    S.callout((0, 2.1, z0 + .2), -40, -60, "A", "Your settings", "name and six numbers", side="left", phone=False)
-    S.callout((7.5, -1.2, z0 + .9), -20, -70, "B", "Sight check", "dots of light, channels", side="above", phone=False)
-    S.callout((7.5, 2.1, z0 + .9), -60, 20, "C", "Touch check", "charge, delay", side="left", phone=False)
-    S.callout((7.5, 5.4, z0 + .5), -20, 60, "D", "Hearing check", "delay, speech in noise", side="below", phone=False)
-    S.callout((12.2, 1.2, z0 + 1.5), 20, -90, "E", "One verdict", "within limits only if all three pass (one hearing rule cannot fail yet; see 'What is known')", state="focus", side="right")
+    S.callout((0, 2.1, z0 + .2), -40, -60, "A", "Your settings", "name and five numbers", side="left", phone=False)
+    S.callout((7.5, -1.2, z0 + .9), -20, -70, "B", "Sight check", "a grid of light dots", side="above", phone=False)
+    S.callout((7.5, 2.1, z0 + .9), -60, 20, "C", "Touch check", "fingertip pad: charge, delay", side="left", phone=False)
+    S.callout((7.5, 5.4, z0 + .5), -20, 60, "D", "Hearing check", "coil: delay, speech in noise", side="below", phone=False)
+    S.callout((12.2, 1.2, z0 + 1.5), 20, -90, "E", "One verdict", "within limits only if all three pass (one hearing rule cannot fail yet)", state="focus", side="right")
     S.callout((16.1, 3.4, z0 + .2), 10, 60, "F", "Result", "problems in plain words", side="below", phone=False)
     S.callout((19.8, 1.2, z0 + 1.6), 40, -50, "G", "Saved record", "with a check code", side="right", phone=False)
     S.callout((12.2, 6.0, z0 + .6), 40, 50, "H", "Gap", "no real test data connected yet", state="notrun", side="right")
     return S
 
 
-TITLE = ("How one limit check flows through NeuroVision Sensory: typed settings go to sight, touch and hearing "
-         "checks, which give one verdict, a result and a saved record")
-CAPTION = "A to G follow one check. E marks the main idea: one verdict for all three senses. H is a gap, not built yet."
+TITLE = ("Three senses, one verdict: typed settings go to a sight check (light dots), a touch check (fingertip pad) "
+         "and a hearing check (coil), which must all pass for one verdict, a result and a saved record")
+CAPTION = "A to G follow one run. E is the idea: one verdict, only if sight, touch and hearing all pass. H is a gap."
 
 if __name__ == "__main__":
     print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))

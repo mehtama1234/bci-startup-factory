@@ -1,77 +1,81 @@
-"""NeuroBaro Cardio signature drawing: how one settings check flows through the prototype.
-Typed numbers go into two rule checks (blood pressure and vagus nerve). Both must pass for one verdict, which is saved with a
-code that would stop matching if the result were edited. Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the verdict where both checks must pass.
-Real device or patient data is never connected, so it is drawn as a ghost (a gap, not a part)."""
+"""NeuroBaro Cardio signature drawing: the dip and the line.
+When a stimulator switches on, blood pressure and heart rate dip. The check asks how much room is left before each dip
+reaches a fixed example limit. Two upright trace cards stand on a drafting slab: the blood pressure dip with its limit line,
+and the heart rate dip with its floor. Built with the house drawkit (scripts/house_drawkit, MIT).
+One rust part: the room left between the bottom of the pressure dip and its line.
+A real device trace is never connected, so it is drawn as a ghost (a gap, not a part). Example numbers only."""
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
+Z0 = .5           # top of the slab
+TOP = Z0 + 4.8    # the starting level of each trace
+UNIT = .1        # drawing units per mmHg on the pressure card
 
-def check_flow():
+
+def dip(x0, x1, y, depth, n=24):
+    """A soft dip from the starting level and back, drawn on the card face at depth y."""
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        pts.append((x0 + (x1 - x0) * t, y, TOP - depth * (1 - math.cos(2 * math.pi * t)) / 2))
+    return pts
+
+
+def card(S, x, y, w, name):
+    S.sub(name)
+    S.shadow(x, y, w, .15, .6, .6)
+    S.box(x, y, Z0, w, .15, 5.4, key=2)
+
+
+def dip_and_line():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 22.4, 7.4, .5, grid=1.5)
-    z0 = .5
+    S.slab(-5.4, -1.0, 26.0, 5.6, .5, grid=1.6)
+    y = 1.0
+    face = y + .16
 
-    # A: the form where an engineer types planned settings: a tilted screen with three entry lines
-    S.sub("settings form")
-    S.shadow(0, .8, 2.8, 2.4, .7, .7)
-    S.box(0, .8, z0, 2.8, 2.4, .2, key=0)
-    S.box(.4, 1.0, z0 + .2, .25, 2.0, 2.6, key=1)
-    for k in range(3):
-        zz = z0 + 2.3 - k * .7
-        S.line((.399, 1.3, zz), (.399, 2.7, zz), "ln", key=2)
+    # the blood pressure card: a level trace, a tick where stimulation starts, a dip of 18 mmHg, a limit line at 35
+    card(S, 0, y, 9.0, "blood pressure card")
+    bp_drop, bp_limit = 18 * UNIT, 35 * UNIT
+    S.path([(.5, face, TOP), (2.2, face, TOP)], "ln", key=3)
+    S.line((2.2, face, TOP + .5), (2.2, face, TOP - .2), "ln", key=3.1)
+    S.path(dip(2.2, 7.0, face, bp_drop), "ln", key=3.2)
+    S.path([(7.0, face, TOP), (8.5, face, TOP)], "ln", key=3.3)
+    S.line((.5, face, TOP - bp_limit), (8.5, face, TOP - bp_limit), "dash", key=3.4)
 
-    # wires from the form into the two checks
-    S.line((2.8, 2.0, z0 + .4), (5.0, 1.0, z0 + .4), "ln", key=2.5)
-    S.line((2.8, 2.0, z0 + .4), (5.0, 3.6, z0 + .4), "ln", key=2.6)
+    # the one part in focus: the room left between the bottom of the dip and the line
+    S.sub("room left")
+    S.box(4.3, face, TOP - bp_limit, .6, .08, bp_limit - bp_drop, cls="focus", key=4)
 
-    # B: the blood-pressure (baroreflex) rule check, four limits drawn as four slots
-    S.sub("blood pressure check")
-    S.shadow(5.0, 0, 3.0, 1.8, .7, .7)
-    S.box(5.0, 0, z0, 3.0, 1.8, 1.0, key=3)
-    for k in range(4):
-        S.line((5.4 + k * .6, 1.8, z0 + .3), (5.4 + k * .6, 1.8, z0 + .7), "ln", key=3.5)
+    # the heart rate card: the same shape, with a floor at 45 beats a minute
+    card(S, 11.5, y, 9.0, "heart rate card")
+    S.path([(12.0, face, TOP), (13.7, face, TOP)], "ln", key=5)
+    S.line((13.7, face, TOP + .5), (13.7, face, TOP - .2), "ln", key=5.1)
+    S.path(dip(13.7, 18.5, face, 2.3), "ln", key=5.2)
+    S.path([(18.5, face, TOP), (20.0, face, TOP)], "ln", key=5.3)
+    S.line((12.0, face, TOP - 3.5), (20.0, face, TOP - 3.5), "dash", key=5.4)
 
-    # C: the vagus-nerve rule check, four limits drawn as four slots
-    S.sub("vagus nerve check")
-    S.shadow(5.0, 2.8, 3.0, 1.8, .7, .7)
-    S.box(5.0, 2.8, z0, 3.0, 1.8, 1.0, key=4)
-    for k in range(4):
-        S.line((5.4 + k * .6, 4.6, z0 + .3), (5.4 + k * .6, 4.6, z0 + .7), "ln", key=4.5)
+    # a real device trace that could feed the cards: never connected, so a ghost joined by a dashed line
+    S.sub("real device trace")
+    S.ghost(-4.6, 2.4, Z0, 3.0, 1.8, 1.4, key=-1)
+    S.line((-1.6, 3.3, Z0 + .7), (0, face + .6, Z0 + .7), "dash", key=-.5)
 
-    S.line((8.0, .9, z0 + .4), (10.2, 2.3, z0 + .4), "ln", key=4.8)
-    S.line((8.0, 3.7, z0 + .4), (10.2, 2.3, z0 + .4), "ln", key=4.9)
-
-    # D: the verdict (the one part in focus): both checks must pass, or the result is a hold
-    S.sub("verdict")
-    S.box(10.2, 1.6, z0, 1.4, 1.4, .5, key=5)
-    S.box(10.35, 1.75, z0 + .5, 1.1, 1.1, .5, cls="focus", key=6)
-    S.halo((10.9, 2.3, z0 + .02), 1.5)
-
-    # E: the saved record with its fingerprint code: a short stack of sheets
-    S.sub("saved record")
-    S.line((11.6, 2.3, z0 + .4), (13.6, 2.3, z0 + .4), "ln", key=6.5)
-    for k in range(3):
-        S.box(13.6, 1.4, z0 + k * .25, 2.2, 1.8, .2, key=7 + k * .1)
-
-    # F: real device or patient data that could feed the form: never connected, so a ghost box joined by a dashed line
-    S.ghost(-.4, 4.2, z0, 2.4, 1.6, 1.0, key=-1)
-    S.line((.8, 4.2, z0 + .4), (.8, 3.2, z0 + .4), "dash", key=-.5)
-
-    S.callout((.4, 2.0, z0 + 2.4), -40, -20, "A", "Typed settings", "a name and two numbers", side="left")
-    S.callout((6.5, 0, z0 + 1.0), 30, -70, "B", "Blood pressure check", "four fixed limits", side="above")
-    S.callout((6.5, 4.6, z0 + .2), 50, 60, "C", "Vagus nerve check", "four fixed limits", side="below")
-    S.callout((10.9, 2.3, z0 + 1.0), 90, -40, "D", "One verdict", "both must pass, or hold", state="focus", side="above")
-    S.callout((15.8, 2.3, z0 + .7), 40, -30, "E", "Saved record", "a code that would stop matching if edited; not checked yet", side="right")
-    S.callout((.2, 5.8, z0 + .5), -20, 50, "F", "Real device data", "not connected; a gap", state="notrun", side="below")
+    S.callout((2.2, face, TOP + .5), -30, -40, "A", "Stimulation starts", "the tick on each trace", side="left")
+    S.callout((4.0, face, TOP - bp_drop + .1), -90, 30, "B", "Pressure dip", "18 mmHg drop, an example", side="left")
+    S.callout((8.0, face, TOP - bp_limit), 30, 95, "C", "Example limit", "35 mmHg; no heart doctor has reviewed it", side="below")
+    S.callout((4.6, face, TOP - bp_limit + .6), 35, -95, "D", "Room left", "17 mmHg in this example", state="focus", side="above")
+    S.callout((16.1, face, TOP - 2.3), 75, -100, "E", "Heart rate dip", "lowest 56 a minute; floor 45", side="above")
+    S.callout((-3.1, 3.3, Z0 + 1.4), -40, 105, "F", "Real device trace", "not connected; a gap", state="notrun", side="below")
     return S
 
 
-TITLE = ("How one settings check flows through NeuroBaro Cardio: typed settings, a blood pressure check, a vagus nerve check, "
-         "one verdict, a saved record, and real device data that is not connected")
-CAPTION = "A simplified drawing, not a screenshot. A to E follow one check. D is in colour because it is the single verdict, which needs both checks to pass. F is a gap."
+TITLE = ("The dip and the line: a blood pressure dip and a heart rate dip after stimulation starts, each with a dashed example "
+         "limit, the room left above the pressure limit, and a real device trace that is not connected")
+CAPTION = ("A simplified drawing, not a screenshot. Each dip must stay above its dashed line. D is in colour: the room left is "
+           "what the check reads. F is a gap.")
 
 if __name__ == "__main__":
-    print(check_flow().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(dip_and_line().figure(TITLE, "Teaching picture", 1, CAPTION))

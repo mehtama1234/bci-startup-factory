@@ -1,72 +1,78 @@
-"""NeuroExit signature drawing: how one patent desk check runs, from four typed details to a timing answer,
-a draft claim outline, a fixed example checklist and a saved record. Built with the house drawkit
-(scripts/house_drawkit, MIT). One rust part: the 12-month timing check, the only part that uses your own details.
-The EU and health-data checklist is not built yet, and the buyer-review folders are not built, so both are ghosts."""
+"""NeuroExit signature drawing: the year ruler. A founder's own first public showing plants a flag at day 0.
+From that day the US gives about 365 days to file; Europe and most other countries give no general grace period.
+The one rust part is the stretch of the US window still left on an example date (240 days in, about 125 left):
+the only number that changes with the founder's own date. Other people's earlier papers are not searched, so they
+are a ghost. Built with the house drawkit (scripts/house_drawkit, MIT)."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
+DAY = 18.0 / 365   # drawing units per day: the US ruler is 18 units long
+USED = 240         # example: days since the first public showing
 
-def desk_check():
+
+def year_ruler():
     S = Scene(12, gp=False)
-    S.slab(-1.2, -1.2, 25.0, 7.4, .5, grid=1.5)
+    S.slab(-3.0, -3.2, 24.0, 8.6, .5, grid=1.5)
     z0 = .5
+    xt = USED * DAY   # today, on the ruler
 
-    # A: the founder's form: name, device type, days since first public showing, EU risk class
-    S.sub("four details")
-    S.shadow(0, .8, 3.0, 2.6, .7, .7)
-    S.box(0, .8, z0, 3.0, 2.6, .25, key=0)
-    top = z0 + .251
-    for i in range(4):
-        y = 1.2 + i * .55
-        S.line((.4, y, top), (2.0 + (.5 if i % 2 == 0 else 0), y, top), "ln", key=0.5)
+    # The US ruler: a long, low bar from the showing (day 0) to day 365, with a tick for each month
+    S.sub("US ruler")
+    S.shadow(0, 0, 18.0, 1.8, .6, .6)
+    S.box(0, 0, z0, 18.0, 1.8, .3, key=1)
+    top = z0 + .301
+    for m in range(1, 12):
+        x = m * 18.0 / 12
+        S.line((x, 0, top), (x, .3 if m % 3 else .5, top), "ln", key=1.5)
 
-    # B: the timing check (the one part in focus): more than 365 days since first public showing closes the US window
-    S.sub("timing check")
-    S.line((3.0, 2.1, z0 + .2), (5.4, 2.1, z0 + .3), "ln", key=0.8)
-    S.box(5.4, 1.3, z0, 1.6, 1.6, .5, key=1)
-    S.box(5.65, 1.55, z0 + .5, 1.1, 1.1, .7, cls="focus", key=2)
-    S.halo((6.2, 2.1, z0 + .02), 1.6)
+    # A: the flag: the founder's own first public showing (a talk, paper, poster, demo or web page) starts the clock
+    S.sub("first public showing")
+    S.box(-.2, .75, z0, .4, .4, 3.4, key=2)
+    S.box(.2, .82, z0 + 2.3, 2.2, .26, 1.0, key=2.1)
 
-    # C: the draft claim outline and the patent-or-secret list: three stacked sheets
-    S.sub("draft claims and patent-or-secret list")
-    S.line((7.0, 2.1, z0 + .3), (9.4, 2.1, z0 + .3), "ln", key=2.5)
-    S.shadow(9.4, 1.1, 2.4, 2.0, .6, .6)
-    for k in range(3):
-        S.box(9.4, 1.1, z0 + k * .22, 2.4, 2.0, .18, key=3 + k * .1)
-    for i in range(3):
-        y = 1.5 + i * .45
-        S.line((9.8, y, z0 + .661), (11.0 + (.4 if i % 2 == 0 else 0), y, z0 + .661), "ln", key=3.5)
+    # B: days already used, as a plain raised strip
+    S.sub("days used")
+    S.box(0, .6, top, xt, 1.0, .3, key=3)
 
-    # D: the EU device and US health-data checklist: not built yet, every item reads not checked, so a ghost, not a part
-    S.line((6.2, 2.9, z0 + .3), (6.6, 4.6, z0 + .3), "dash", key=3.8)
-    S.ghost(5.4, 4.6, z0, 2.6, 1.8, 1.0, key=4)
+    # C: the days still left in the US window (the one part in focus)
+    S.sub("days left")
+    S.box(xt, .6, top, 18.0 - xt, 1.0, .3, cls="focus", key=4)
+    S.halo((xt + (18.0 - xt) / 2, 1.1, top), 3.8)
 
-    # E: the saved record, with a fingerprint code (SHA-256)
-    S.sub("saved record")
-    S.line((11.8, 2.1, z0 + .3), (14.2, 2.1, z0 + .3), "ln", key=4.5)
-    S.shadow(14.2, 1.2, 2.0, 1.8, .6, .6)
-    S.box(14.2, 1.2, z0, 2.0, 1.8, .6, key=5)
-    S.line((14.6, 1.6, z0 + .601), (15.8, 1.6, z0 + .601), "ln", key=5.5)
+    # D: today's pin, on the example date
+    S.sub("today")
+    S.box(xt - .1, 1.0, top + .3, .2, .2, 1.8, key=5)
 
-    # F: shared folders for buyer review and EU paperwork export: not built yet, so a ghost
-    S.line((16.2, 2.1, z0 + .3), (18.4, 2.1, z0 + .3), "dash", key=5.8)
-    S.ghost(18.4, 1.1, z0, 2.4, 2.0, 1.2, key=6)
+    # E: day 365, where the US window likely closes: an upright end stop
+    S.sub("day 365")
+    S.box(18.0, -.1, z0, .5, 2.0, 1.6, key=6)
 
-    S.callout((1.5, 2.1, top), -60, -20, "A", "Your four details", "name, device, days, EU class", side="left")
-    S.callout((6.2, 2.1, z0 + 1.2), -20, -70, "B", "12-month timing check", "is the US window still open?", state="focus", side="above")
-    S.callout((10.6, 2.1, z0 + .7), 30, -80, "C", "Draft claims", "plus what to patent or keep secret", side="above", phone=False)
-    S.callout((6.7, 6.4, z0 + .8), -50, 30, "D", "EU and health-data checklist", "not built yet; nothing checked", state="notrun", side="left", phone=False)
-    S.callout((15.2, 2.1, z0 + .6), -30, 70, "E", "Saved record", "with a fingerprint code", side="below")
-    S.callout((19.6, 2.1, z0 + 1.2), 40, -50, "F", "Folders for buyers", "not built yet", state="notrun", side="right")
+    # F: Europe and most other countries: a second, short bar that stops at the flag (no general grace period)
+    S.sub("Europe")
+    S.box(-2.2, 2.4, z0, 2.2, .8, .2, key=0.5)
+    S.box(-.15, 2.2, z0, .3, 1.2, 1.2, key=0.6)
+    S.line((0.3, 2.8, z0 + .05), (4.0, 2.8, z0 + .05), "dash", key=0.7)
+
+    # G: other people's earlier papers and patents: not searched, so a ghost behind the ruler
+    S.ghost(4.0, -2.6, z0, 2.4, 1.4, 1.0, key=0.2)
+
+    S.callout((1.3, .95, z0 + 3.0), -40, -40, "A", "Your first public showing", "day 0: the clock starts", side="above")
+    S.callout((xt * .5, 1.1, top + .3), -90, 60, "B", "Days used", "240 in this example", side="below", phone=False)
+    S.callout((xt + (18.0 - xt) / 2, 1.1, top + .3), 40, -70, "C", "Days left in the US window", "about 125 in this example", state="focus", side="above")
+    S.callout((xt, 1.6, top + .6), 10, 95, "D", "Today", "on the example date", side="below", phone=False)
+    S.callout((18.25, .9, z0 + 1.6), 40, -30, "E", "Day 365", "US window likely closes", side="right")
+    S.callout((-.9, 2.8, z0 + .2), -40, 50, "F", "Europe and most others", "no general grace period", side="left")
+    S.callout((5.2, -1.9, z0 + 1.0), 30, -50, "G", "Other people's earlier papers", "not searched", state="notrun", side="right", phone=False)
     return S
 
 
-TITLE = ("How one NeuroExit desk check runs: four typed details, a 12-month timing check, draft claims, "
-         "a planned checklist, a saved record and planned folders for buyers")
-CAPTION = "A to F follow one check. B is in colour because the timing check is the only part that uses your own details. D and F are not built yet."
+TITLE = ("The year ruler: your own first public showing starts a 365-day US clock. In this example 240 days are used "
+         "and about 125 are left. Europe gives no general grace period. Other people's papers are not searched.")
+CAPTION = ("One example date, not a real case. C is in colour because the days left are the only number that changes "
+           "with your own date. Other people's papers (G) are not searched.")
 
 if __name__ == "__main__":
-    print(desk_check().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(year_ruler().figure(TITLE, "Teaching picture", 1, CAPTION))

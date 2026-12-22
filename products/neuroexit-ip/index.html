@@ -1,221 +1,407 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroExit (prototype) · Patent timing check and claim outline for brain-tech founders</title>
+  <title>NeuroExit (prototype) · The year ruler: days left to file a US patent after a public showing</title>
   <style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
-      --hold: #7c2d23; --hold-wash: #f4e1d8; --focus: #2b2622;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--wax:#2a1f19;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);--t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);--track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --espresso: #30261f; --on-espresso: #f3ede2; --peach: #e3b98f;
-      --hold: #f2a48f; --hold-wash: #4a2a22; --focus: #f3ece1;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    a { color: var(--ink); }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .skip { position: absolute; left: -9999px; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    #resTitle { scroll-margin-top: 72px; }
-    @media (max-width: 600px) { #resTitle { scroll-margin-top: 12px; } }
-    #resTitle:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .warn { border-left: 4px solid var(--rust); padding: 6px 10px; background: var(--sand); margin: 8px 0 0; }
-    .verdict .actions { margin-top: 10px; }
-    .skip:focus { left: 12px; top: 8px; z-index: 50; background: var(--paper); padding: 10px 14px; }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
 
-    .sd-bar { position: sticky; top: 0; z-index: 40; min-height: 52px; background: var(--espresso); color: var(--on-espresso); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 16px; flex-wrap: wrap; }
-    .sd-brand { color: var(--on-espresso); font-family: Fraunces, Georgia, serif; font-size: 18px; font-weight: 600; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); font-size: 15px; }
-    .sd-tools { display: flex; gap: 6px; flex-wrap: wrap; }
-    .sd-chip { min-height: 44px; padding: 6px 12px; background: transparent; color: var(--on-espresso); border: 1px solid #8f7d69; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .sd-chip:focus-visible { outline-color: var(--peach); }
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
 
-    main { max-width: 1080px; margin: 0 auto; padding: 24px 18px 56px; }
-    .kicker { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border: 1.5px dashed var(--control-border); padding: 2px 8px; border-radius: 4px; color: var(--muted); }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
-    h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0 0 8px; }
-    h3 { font-family: Fraunces, Georgia, serif; font-size: 19px; margin: 18px 0 6px; }
-    .lede { font-size: 18px; max-width: 760px; margin: 0 0 6px; }
-    .muted { color: var(--muted); }
-    .hero { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 22px; }
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;gap:var(--s15);min-height:var(--hit);color:inherit;text-decoration:none}
+    .mark{display:block;color:inherit;overflow:visible;width:196px;height:40px}
+    .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .appbar__end{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1);margin-left:auto}
+    .bar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .bar-btn[aria-pressed=true]{background:var(--on-bar);color:var(--bar)}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
-    .layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0; }
+    /* ---- the "you are here" strip ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 
-    ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
-    ol.steps > li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 16px; }
-    ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    label { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
-    .hint { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
-    input, select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--page); color: var(--ink); font-size: 16px; font-family: inherit; }
-    input[aria-invalid="true"] { border: 2px solid var(--hold); }
-    .field-error { font-size: 14px; color: var(--hold); font-weight: 600; margin: 4px 0 0; min-height: 0; }
-    .field-error:empty { display: none; }
-    .unit-row { display: flex; align-items: center; gap: 8px; }
-    .unit-row input { max-width: 160px; }
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:58ch}
+    .topnote{font:600 var(--t-body)/1.45 var(--font-ui);margin:var(--s15) 0}
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .btn-primary { color: #2b2622; }
-    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
 
-    .status { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 14px; }
-    .status.is-error { border: 2px solid var(--hold); background: var(--hold-wash); }
-    .verdict { border: 2px solid var(--ink); border-radius: 6px; padding: 14px; background: var(--page); }
-    .verdict.is-blocked { border: 4px double var(--ink); }
-    .verdict p.big { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 600; margin: 0 0 6px; }
-    ul.plain { padding-left: 20px; margin: 6px 0; }
-    ul.plain li { margin-bottom: 6px; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 600px) { .two { grid-template-columns: 1fr; } }
-    table { width: 100%; border-collapse: collapse; font-size: 15px; }
-    th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
-    th { font-family: system-ui, sans-serif; font-size: 14px; }
-    details { margin-top: 14px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; }
-    pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
-    code.fp { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; }
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--s3);align-items:start}
+    @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s3) 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s1) var(--s15);align-items:center;padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows b{display:block;font-weight:600}
+    .rows>li>span:not(.disc):not(.pill){color:var(--mute)}
+    .rows>li>span>b{color:var(--ink)}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .disc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono)}
+    .disc--open{background:transparent;color:var(--ink);border:1.25px dashed var(--ink)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
+    @media (max-width:480px){.rows>li{grid-template-columns:auto minmax(0,1fr)}.rows>li>.pill{grid-column:2;justify-self:start;white-space:normal}}
 
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
-    .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
-    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; border: 1.5px dashed var(--control-border); border-radius: 4px; padding: 1px 8px; color: var(--muted); }
-    section.block { margin-top: 26px; }
-    .notice { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 14px 16px; margin-top: 26px; font-size: 15px; }
-    @media (max-width: 600px) { .sd-bar { position: static; } }
-    @media (max-width: 480px) { h1 { font-size: 27px; } .lede { font-size: 17px; } main { padding: 18px 14px 48px; } }
-    @media print { .sd-bar, .no-print { display: none !important; } html, body { background: #fff !important; color: #000 !important; } }
+    /* ---- form ---- */
+    .field{margin-bottom:var(--s2)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    input[type=text],input[type=date],select{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    input[aria-invalid=true]{border:3px double var(--ink)}
+    .err{font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;font:600 var(--t-body)/1.1 var(--font-ui);background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 color-mix(in srgb,var(--ink) 40%,transparent);transition:transform var(--t1) var(--ease)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn--small{min-height:var(--hit);padding:0 var(--s2);font-size:var(--t-label)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s2) 0}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold__body{padding:0 0 var(--s2)}
+
+    /* ---- the year ruler (the signature interaction) ---- */
+    .ruler{margin:0 0 var(--s2);padding:var(--s15) 0 0;border-top:1px solid var(--line)}
+    .ruler__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1)}
+    .ruler__head b{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .ruler svg{display:block;width:100%;height:auto;margin:var(--s1) 0}
+    .ruler__stage{position:relative}
+    .ruler .bar{fill:var(--card);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+    .ruler .bar.off{stroke-dasharray:5 5;fill:url(#ne-hatch)}
+    .ruler .used{fill:var(--line-strong);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+    .ruler .left{fill:var(--rust);stroke:var(--rust);stroke-width:1;stroke-linejoin:round}
+    .ruler .past{fill:url(#ne-hatch);stroke:var(--ink);stroke-width:1;stroke-dasharray:4 3;stroke-linejoin:round}
+    .ruler .tk{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round}
+    /* Short labels lettered on the ruler itself, like FIG. 1 on the landing page. HTML text, so it stays 14px at any width. */
+    .rl{position:absolute;transform:translate(0,-50%);font:500 var(--t-label)/1.2 var(--font-mono);letter-spacing:.02em;color:var(--ink);white-space:nowrap;pointer-events:none}
+    .rl[data-a=middle]{transform:translate(-50%,-50%)}
+    .rl[data-a=end]{transform:translate(-100%,-50%)}
+    .rl--d0{left:5.3%;top:60%}
+    .rl--d365{left:82.3%;top:60%}
+    .rl--eu{left:52.8%;top:85.5%}
+    .rl--today{top:14%}
+    .rl[hidden]{display:none}
+    .ruler .pen{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .ruler .stop{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
+    .ruler .pin{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ruler .eu{fill:var(--card);stroke:var(--ink);stroke-width:1.25}
+    .ruler .dash{fill:none;stroke:var(--quiet);stroke-width:1.4;stroke-dasharray:3 4}
+    .ruler .hl{stroke:var(--hatch-line);stroke-width:1.2}
+    .ruler__slide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s15);align-items:center}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    .ruler__out{font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s1)}
+    .ruler__out strong{font-weight:700}
+    .ruler__eu{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0}
+    .ruler__key{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s1)}
+    @media (max-width:480px){.rl--today{top:12%}}
+    .preview-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:var(--s15) 0 0}
+
+    /* ---- result ---- */
+    .status{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .status p{margin:0 0 var(--s1)}
+    .status p:last-child{margin:0}
+    .status.is-error{border:3px double var(--ink);background:var(--card)}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin-bottom:var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.is-blocked{border:4px double var(--ink)}
+    .verdict .big{display:block;font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s1)}
+    .verdict p{margin:var(--s1) 0 0}
+    .warn{border-left:3px double var(--ink);padding:var(--s1) var(--s15);background:var(--sand);font-weight:600}
+    .verdict .acts{margin-top:var(--s15)}
+    .small-note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .res-body{font:400 var(--t-body)/1.5 var(--font-ui)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+    @media (max-width:600px){.two{grid-template-columns:1fr}}
+    table{width:100%;border-collapse:collapse;font:400 var(--t-body)/1.4 var(--font-ui);margin-bottom:var(--s15)}
+    th,td{text-align:left;padding:var(--s1) var(--s0);border-bottom:1px solid var(--line);vertical-align:top}
+    th{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    .code{font:400 var(--t-label)/1.4 var(--font-mono);word-break:break-all}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    ul.plain,ol.plain{padding-left:var(--s3);margin:var(--s1) 0;font:400 var(--t-body)/1.5 var(--font-ui)}
+    ul.plain li,ol.plain li{margin-bottom:var(--s1)}
+    #resTitle{scroll-margin-top:var(--s3)}
+    #resTitle:focus{outline:none}
+    #resTitle:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    @media (max-width:480px){.panel{padding:var(--s2)}.appbar,.where{padding-inline:var(--gutter)}.steps{margin-left:0}}
+
+    /* ---- plans, notice, footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper)}
+    .plan h3{margin-top:0}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);margin-bottom:var(--s2)}
+    .charter{font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.appbar,.where,.no-print{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none}}
   </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the check</a>
-<header class="sd-bar no-print">
-  <span class="sd-brand">NeuroExit <em>prototype</em></span>
-  <div class="sd-tools">
-    <button type="button" class="sd-chip" data-sd-jargon aria-pressed="false">Show technical wording</button>
-    <button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button>
-    <button type="button" class="sd-chip" data-sd-print>Print</button>
+<a class="skip" href="#check">Skip to the check</a>
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="ne-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hl" x1="0" y1="0" x2="0" y2="6"></line></pattern></defs></svg>
+<header class="appbar no-print">
+  <a class="brand" href="#top" aria-label="NeuroExit, top of the screen">
+    <svg class="mark" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="NeuroExit mark: a flag planted at a first public showing, a hand-drawn year ruler running to an end stop at day 365, and a small pin marking today"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 33.4 C5.4 25.1, 4.9 14.2, 5.3 5.6" stroke-width="1.6"/><path d="M5.4 6.1 C8.6 6.6, 11.9 7.9, 14.8 9.6 C11.8 11.1, 8.7 12.3, 5.3 12.8" stroke-width="1.4"/><path d="M5.3 30.6 C12.4 30.2, 22.1 30.9, 33.6 30.4" stroke-width="1.8"/><path d="M12.6 30.5 L12.7 27.9 M19.9 30.6 L19.8 27.4 M27.1 30.5 L27.2 28" stroke-width="1"/><path d="M33.8 33.6 C33.6 29.1, 34 24.8, 33.7 20.2" stroke-width="1.8"/><path d="M23.4 17.6 C23.5 20.4, 23.3 23.6, 23.5 26.6 M21.2 24.3 L23.5 26.8 L25.7 24.2" stroke-width="1.2"/></g><text x="44" y="26">NeuroExit</text><text class="mark__tag" x="152" y="26">IP</text></svg>
+  </a>
+  <span class="bar-pill">Prototype · not legal advice</span>
+  <div class="appbar__end">
+    <button type="button" class="bar-btn" data-sd-jargon aria-pressed="false">Show technical wording</button>
+    <button type="button" class="bar-btn" data-sd-theme-toggle>Dark</button>
+    <button type="button" class="bar-btn" data-sd-print>Print</button>
   </div>
 </header>
 
-<main id="main">
-  <div class="hero">
-    <span class="kicker">Prototype · not legal advice</span>
-    <h1>See if your US patent filing window is still open after a public showing, and see an example claim outline.</h1>
-    <p class="lede">For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers.</p>
-    <p class="muted" style="margin:0;">This is an untested studio prototype. A patent attorney must review anything it gives you.</p>
-  </div>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Patent timing check <span>· one invention at a time</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="date" aria-current="step"><span class="n" aria-hidden="true">1</span>Pick the showing date</li>
+    <li data-step="read"><span class="n" aria-hidden="true">2</span>Read the ruler</li>
+    <li data-step="run"><span class="n" aria-hidden="true">3</span>Run the check</li>
+    <li data-step="take"><span class="n" aria-hidden="true">4</span>Take it to an attorney</li>
+  </ol>
+</nav>
 
-  <div class="layout">
-    <section class="card" aria-labelledby="formTitle">
+<main id="top">
+  <p class="kicker">Software prototype · for brain-tech founders</p>
+  <h1>Count the days your public showing has left you <em>to file a US patent.</em></h1>
+  <p class="lede">For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers. Pick the date you first showed the work in public. The ruler counts the days.</p>
+  <p class="topnote">This is an untested software prototype by NeuroForge OS. It is not legal advice. A patent attorney must review anything it gives you.</p>
+
+  <dl class="counts" aria-label="This visit, in counts">
+    <div id="cRuns" data-state="notrun"><dt>Checks this visit</dt><dd><b class="fig">Not run</b><span>nothing checked yet</span></dd></div>
+    <div id="cWindow" data-state="notrun"><dt>US window</dt><dd><b class="fig">Not run</b><span>from the last check</span></dd></div>
+    <div id="cLeft" data-state="notrun"><dt>Days left</dt><dd><b class="fig">Not run</b><span>of 365, from the last check</span></dd></div>
+    <div data-state="notrun"><dt>EU items checked</dt><dd><b class="fig">Not built</b><span>the EU and health-data checklist is not built yet</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" id="check" aria-labelledby="formTitle">
       <h2 id="formTitle">Run the check</h2>
-      <p class="muted" style="margin-top:0;">An example is filled in. Press <strong>Run check</strong> to see a result now, then change the details.</p>
+      <p class="panel__sub">An example is filled in. Press <strong>Run check</strong> to see a result now, then change the details.</p>
       <form id="form" novalidate>
-        <ol class="steps">
-          <li>
-            <label for="st">Startup or device name</label>
-            <span class="hint" id="stHint">1 to 80 characters. Used as the project name.</span>
-            <input id="st" name="startup_name" value="SpikeLink OS" maxlength="80" autocomplete="organization" aria-describedby="stHint stErr" required />
-            <p class="field-error" id="stErr" role="alert"></p>
-          </li>
-          <li>
-            <label for="mod">Type of device</label>
-            <span class="hint" id="modHint">How the device reads brain signals. It only changes which device the example claims name.</span>
-            <select id="mod" name="modality" aria-describedby="modHint">
-              <option value="intracortical" selected>Implant inside the brain (intracortical)</option>
-              <option value="ecog">Thin sheet on the brain surface (ECoG)</option>
-              <option value="endovascular">Implant inside a blood vessel (endovascular)</option>
-              <option value="eeg">Cap or headset on the scalp (EEG)</option>
-              <option value="ultrasound">Focused ultrasound</option>
-              <option value="optogenetic">Light-based (optogenetic)</option>
-            </select>
-          </li>
-          <li>
-            <label for="dt">Date you first showed it in public (leave empty if never)</label>
-            <span class="hint" id="dtHint">A talk, paper, poster, demo or web page counts. Must be today or earlier, and within the last 10 years. We work out the days for you.</span>
-            <input id="dt" name="first_public_date" type="date" aria-describedby="dtHint dtDays dtErr" />
-            <p class="hint" id="dtDays" style="margin-top:4px;"></p>
-            <p class="field-error" id="dtErr" role="alert"></p>
-          </li>
-        </ol>
-        <details class="later">
+        <div class="field">
+          <label for="st">Startup or device name</label>
+          <input type="text" id="st" name="startup_name" value="SpikeLink OS" maxlength="80" autocomplete="organization" aria-describedby="stHint stErr" required />
+          <p class="hint" id="stHint">1 to 80 characters. Used as the project name.</p>
+          <p class="err" id="stErr" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="mod">Type of device</label>
+          <select id="mod" name="modality" aria-describedby="modHint">
+            <option value="intracortical" selected>Implant inside the brain (intracortical)</option>
+            <option value="ecog">Thin sheet on the brain surface (ECoG)</option>
+            <option value="endovascular">Implant inside a blood vessel (endovascular)</option>
+            <option value="eeg">Cap or headset on the scalp (EEG)</option>
+            <option value="ultrasound">Focused ultrasound</option>
+            <option value="optogenetic">Light-based (optogenetic)</option>
+          </select>
+          <p class="hint" id="modHint">How the device reads brain signals. It only changes which device the example claims name.</p>
+        </div>
+        <div class="field">
+          <label for="dt">Date you first showed it in public (leave empty if never)</label>
+          <input id="dt" name="first_public_date" type="date" aria-describedby="dtHint dtDays dtErr" />
+          <p class="hint" id="dtHint">A talk, paper, poster, demo or web page counts. Must be today or earlier, and within the last 10 years. You can also drag the slider under the ruler.</p>
+          <p class="hint" id="dtDays"></p>
+          <p class="err" id="dtErr" role="alert"></p>
+        </div>
+        <details class="fold">
           <summary>Coming later: EU risk class (not used yet)</summary>
+          <div class="fold__body">
             <label for="cls">EU risk class (not used yet)</label>
-            <span class="hint" id="clsHint">EU medical device rules (EU MDR) sort devices by risk. Most brain implants are Class III, the highest. This prototype saves your choice but does not use it yet.</span>
             <select id="cls" name="eu_mdr_class" aria-describedby="clsHint">
               <option value="Class I">Class I (lowest risk)</option>
               <option value="Class IIa">Class IIa</option>
               <option value="Class IIb">Class IIb</option>
               <option value="Class III" selected>Class III (highest risk)</option>
             </select>
+            <p class="hint" id="clsHint">EU medical device rules (EU MDR) sort devices by risk. Most brain implants are Class III, the highest. This prototype saves your choice but does not use it yet.</p>
+          </div>
         </details>
-        <div class="actions">
-          <button type="submit" class="btn btn-primary" id="runBtn">Run check</button>
-          <button type="button" class="btn" id="resetBtn">Reset example</button>
+        <div class="acts">
+          <button type="submit" class="btn" id="runBtn">Run check</button>
+          <button type="button" class="btn btn--ghost" id="resetBtn">Reset example</button>
         </div>
-        <p class="hint" id="saveNote" style="margin-top:10px;">Your inputs are saved on this test server under a demo account. Other pilot users can see records saved under this demo account. Do not enter confidential invention details.</p>
+        <p class="hint" id="saveNote">Your inputs are saved on this test server under a demo account. Anyone using this demo account can see records saved under it. Do not enter confidential invention details.</p>
       </form>
     </section>
 
-    <section class="card" aria-labelledby="resTitle" aria-busy="false" id="resultCard">
-      <h2 id="resTitle" tabindex="-1">Your result</h2>
-      <p class="sr-only" id="liveSummary" role="status" aria-live="polite"></p>
-      <div id="result">
-        <div class="status" id="emptyState">
-          <p style="margin:0;"><strong>No result yet.</strong> Press <strong>Run check</strong> on the form. The example gives a result in a few seconds.</p>
+    <section class="panel" id="rulerPanel" aria-labelledby="rulerTitle">
+      <h2 id="rulerTitle">The year ruler: days left in the US window</h2>
+      <p class="panel__sub">Your own first public showing plants the flag. The US gives about 365 days from there. Drag the slider to move the date.</p>
+      <div class="ruler">
+        <div class="ruler__head"><b>US window</b><span class="pill" id="rPill">Likely still open</span></div>
+        <div class="ruler__stage">
+          <svg viewBox="0 0 640 200" role="img" aria-labelledby="rOut">
+            <path class="bar" id="rBar" d="M40.3 72.2 C170 71.3 350 73.1 527.4 71.8 C527.9 77.6 527.2 84.1 527.6 90.1 C380 89.3 190 90.7 39.8 89.6 C40.2 83.8 39.7 77.9 40.3 72.2 Z"></path>
+            <g id="rTicks"></g>
+            <path class="used" id="rUsed" d=""></path>
+            <path class="left" id="rLeft" d=""></path>
+            <path class="past" id="rPast" d=""></path>
+            <path class="pen" d="M40.4 100.2 C40.1 74.3 40.8 41.6 40.2 14.6 M40.5 16.1 C53.8 17.4 66.3 21.7 78.4 28.3 C66.1 34.2 53.6 38.3 40.3 40.4"></path>
+            <path class="stop" d="M527.3 56.2 C527.8 71.9 526.9 88.4 527.5 104.1"></path>
+            <path class="pin" id="rPin" d=""></path>
+            <path class="eu" d="M4.4 166.3 C16.1 165.8 28.2 166.6 39.8 166.1 C40.1 169.4 39.7 172.8 40.1 176.2 C28.3 176.6 15.9 175.9 4.2 176.4 C4.6 173.1 4.1 169.6 4.4 166.3 Z"></path>
+            <path class="stop" d="M40.3 156.2 C40.7 166.1 39.9 176.3 40.4 186.1"></path>
+            <path class="dash" d="M48 171.2 C140 170.4 240 171.9 330 170.8"></path>
+          </svg>
+          <span class="rl rl--d0" aria-hidden="true">day 0</span>
+          <span class="rl rl--d365" aria-hidden="true" data-a="middle">day 365</span>
+          <span class="rl rl--eu" aria-hidden="true">Europe</span>
+          <span class="rl rl--today" id="rToday" aria-hidden="true" data-a="middle">today</span>
         </div>
+        <p class="ruler__key">The drawn scale runs from day 0 to day 450.</p>
+        <div class="ruler__slide">
+          <input type="range" id="dRange" min="0" max="730" step="1" value="240" aria-label="Days since your first public showing" aria-describedby="rOut" />
+          <button type="button" class="btn btn--ghost btn--small" id="neverBtn">Never shown</button>
+        </div>
+        <p class="ruler__out" id="rOut" aria-live="polite"></p>
+        <p class="ruler__eu" id="rEu"></p>
       </div>
+      <p class="preview-note">This is a preview: simple date arithmetic on this screen. Only <strong>Run check</strong> gives an answer and saves a record. It does not search other people's papers or patents.</p>
     </section>
   </div>
 
-  <section class="block card" aria-labelledby="plansTitle">
-    <h2 id="plansTitle">Planned prices</h2>
-    <p class="muted" style="margin-top:0;">Example prices, not live. You cannot buy anything here yet. Checkout is not built yet.</p>
+  <section class="panel" id="resultCard" aria-labelledby="resTitle" aria-busy="false">
+    <h2 id="resTitle" tabindex="-1">Your result</h2>
+    <p class="sr" id="liveSummary" role="status" aria-live="polite"></p>
+    <p class="stale" id="stale" hidden>Date changed since this check. Run the check again to update the answer. <span class="pill pill--stale">Out of date</span></p>
+    <div id="result">
+      <div class="status" id="emptyState"><p><strong>No result yet.</strong> Press <strong>Run check</strong> on the form. The example gives a result in a few seconds.</p></div>
+    </div>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="plansTitle">
+    <h2 id="plansTitle">Planned prices (not for sale)</h2>
+    <p class="panel__sub">Example prices, not live. You cannot buy anything here yet. Checkout is not built yet.</p>
     <div class="plans">
-      <div class="card" style="background:var(--page);">
-        <h3 style="margin-top:0;">Founder plan</h3>
-        <p class="price">$999 a month <span class="tag">example price, not live</span></p>
+      <div class="plan">
+        <h3>Founder plan</h3>
+        <p class="price">$999 a month</p>
+        <span class="pill pill--notrun">example price, not live</span>
         <ul class="plain">
           <li>Up to 10 team members (planned)</li>
           <li>Patent timing check and example claim outline (planned: claims based on your invention)</li>
-          <li>Advice on what to patent and what to keep secret (today: fixed example list; planned: based on your invention)</li>
+          <li>An example list of what founders often patent or keep secret (today: fixed, the same for everyone; planned: based on your invention)</li>
         </ul>
-        <button type="button" class="btn" disabled aria-disabled="true">Checkout not built yet</button>
+        <button type="button" class="btn btn--ghost" disabled aria-disabled="true">Checkout not built yet</button>
       </div>
-      <div class="card" style="background:var(--page);">
-        <h3 style="margin-top:0;">Deal advisor plan</h3>
-        <p class="price">$3,499 a month <span class="tag">example price, not live</span></p>
+      <div class="plan">
+        <h3>Buyer review plan</h3>
+        <p class="price">$3,499 a month</p>
+        <span class="pill pill--notrun">example price, not live</span>
         <ul class="plain">
-          <li>Up to 50 team members (planned)</li>
-          <li>Shared folders for buyer review (not built yet)</li>
+          <li>For teams of up to 50 who need shared folders for buyer review (not built yet)</li>
           <li>Export for EU device paperwork (not built yet)</li>
         </ul>
-        <button type="button" class="btn" disabled aria-disabled="true">Checkout not built yet</button>
+        <button type="button" class="btn btn--ghost" disabled aria-disabled="true">Checkout not built yet</button>
       </div>
     </div>
   </section>
 
   <div class="notice"><strong>Important:</strong> NeuroExit is a prototype that makes planning drafts only. It is not legal advice. A registered patent attorney must check patent claims and timing. An EU notified body (an approved device reviewer) must check EU device readiness.</div>
-<p>Parts marked "not built yet" do not work yet. Parts marked "example" show fixed sample content, not your own result. This is our own honesty rule, which we call the Truth-in-Evidence Charter.</p>
+  <p class="charter">Parts marked "not built yet" do not work yet. Parts marked "example" show fixed sample content, not your own result. We never show a gap as a result. Our written rule for this is the Truth-in-Evidence Charter.</p>
 </main>
 
 <script>
 (function () {
   var tok = "";
   var techMode = false;
-  var lastRun = null;
-  var EXAMPLE = { st: "SpikeLink OS", mod: "intracortical", daysAgo: 120, cls: "Class III" };
-  var MAX_DAYS = 3650;
+  var lastRun = null, lastInput = null, runs = 0;
+  var EXAMPLE = { st: "SpikeLink OS", mod: "intracortical", daysAgo: 240, cls: "Class III" };
+  var MAX_DAYS = 3650, SLIDE_MAX = 730;
+  var X0 = 40, X365 = 527, SCALE_DAYS = 450, XMAX = X0 + (X365 - X0) * SCALE_DAYS / 365;
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) {
@@ -272,13 +458,119 @@
   function currentDays() { var v = $("dt").value; return v === "" ? 0 : daysSince(v); }
   function showDays() {
     var v = $("dt").value, d = daysSince(v), el = $("dtDays");
-    if (v === "") el.textContent = "No date: we count this as never shown in public (0 days).";
+    if (v === "") el.textContent = "No date: clock not started.";
     else if (d === null || d < 0 || d > MAX_DAYS) el.textContent = "";
     else el.textContent = "That is " + d + (d === 1 ? " day" : " days") + " ago.";
+    drawRuler();
   }
   function setErr(id, msg) {
     $(id + "Err").textContent = msg;
     $(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  /* ---- the year ruler: redraws from the date field alone; it never calls the server ---- */
+  function xFor(days) { return X0 + (X365 - X0) * Math.min(days, SCALE_DAYS) / 365; }
+  // Small, fixed wobble so every edge looks drawn by hand, like the mark and FIG. 1. Same input, same line.
+  function wob(n) { var v = Math.sin(n * 12.9898) * 43758.5453; return (v - Math.floor(v)) - 0.5; }
+  function f(n) { return n.toFixed(1); }
+  function setRect(id, x, w) {
+    var r = $(id);
+    if (w < 0.5) { r.setAttribute("d", ""); return; }
+    var y0 = 75, y1 = 87, a = wob(x) * 1.2, b = wob(x + w) * 1.2;
+    r.setAttribute("d",
+      "M" + f(x) + " " + f(y0 + a * .4) +
+      " C" + f(x + w / 3) + " " + f(y0 - .6 + a) + " " + f(x + 2 * w / 3) + " " + f(y0 + .6 + b) + " " + f(x + w) + " " + f(y0 + b * .4) +
+      " C" + f(x + w + b * .6) + " " + f(y0 + 4) + " " + f(x + w - b * .6) + " " + f(y1 - 4) + " " + f(x + w) + " " + f(y1 - b * .4) +
+      " C" + f(x + 2 * w / 3) + " " + f(y1 + .6 - b) + " " + f(x + w / 3) + " " + f(y1 - .6 - a) + " " + f(x) + " " + f(y1 - a * .4) +
+      " C" + f(x - a * .6) + " " + f(y1 - 4) + " " + f(x + a * .6) + " " + f(y0 + 4) + " " + f(x) + " " + f(y0 + a * .4) + " Z");
+  }
+  function drawTicks() {
+    var out = "";
+    for (var m = 1; m < 12; m++) {
+      var x = X0 + (X365 - X0) * m / 12, lean = wob(m) * 1.4;
+      out += "M" + f(x) + " 90.4 L" + f(x + lean) + " " + (m % 3 ? "96.2" : "100.6") + " ";
+    }
+    $("rTicks").innerHTML = '<path class="tk" d="' + out + '"></path>';
+  }
+  // The "today" label rides above the pin. Near the flag it moves right of the pennant; near the edge it turns left.
+  function placeToday(x) {
+    var t = $("rToday");
+    if (x === null) { t.hidden = true; return; }
+    t.hidden = false;
+    var a = "middle", at = x;
+    if (x < 130) { a = "start"; at = Math.max(x + 8, 98); }
+    else if (x > 590) { a = "end"; at = x + 4; }
+    t.setAttribute("data-a", a);
+    t.style.left = (at / 640 * 100).toFixed(2) + "%";
+  }
+  function drawRuler() {
+    var v = $("dt").value, d = daysSince(v);
+    var valid = v === "" || (d !== null && d >= 0 && d <= MAX_DAYS);
+    var pill = $("rPill"), out = $("rOut"), eu = $("rEu");
+    if (!valid) {
+      $("rBar").setAttribute("class", "bar off");
+      setRect("rUsed", X0, 0); setRect("rLeft", X0, 0); setRect("rPast", X365, 0); $("rPin").setAttribute("d", ""); placeToday(null);
+      pill.className = "pill pill--notrun"; pill.textContent = "Not drawn";
+      out.textContent = "Not drawn: fix the date in the form first.";
+      eu.textContent = "";
+      return;
+    }
+    if (v === "") {
+      $("rBar").setAttribute("class", "bar off");
+      setRect("rUsed", X0, 0); setRect("rLeft", X0, 0); setRect("rPast", X365, 0);
+      $("rPin").setAttribute("d", pinPath(X0)); placeToday(X0);
+      pill.className = "pill pill--notrun"; pill.textContent = "Clock not started";
+      out.innerHTML = "<strong>Clock not started.</strong> No public showing entered, so the 12-month US clock has not begun.";
+      eu.textContent = "Europe and most others: filing before any talk or paper keeps patents open there.";
+      return;
+    }
+    $("rBar").setAttribute("class", "bar");
+    var xt = xFor(d);
+    if (d <= 365) {
+      setRect("rUsed", X0, xt - X0); setRect("rLeft", xt, X365 - xt); setRect("rPast", X365, 0);
+      var left = 365 - d;
+      if (left === 0) {
+        pill.className = "pill"; pill.textContent = "Last day, about today";
+        out.innerHTML = "<strong>Today is about the last US day.</strong> Talk to a patent attorney today.";
+      } else {
+      pill.className = "pill"; pill.textContent = left < 30 ? "Likely open: under 30 days left" : "Likely still open";
+      out.innerHTML = "<strong>" + d + (d === 1 ? " day" : " days") + " used, about " + left + (left === 1 ? " day" : " days") + " left.</strong> Last US day: about " + esc(usDeadline(d)) + ".";
+      }
+    } else {
+      setRect("rUsed", X0, X365 - X0); setRect("rLeft", X365, 0); setRect("rPast", X365, xt - X365);
+      pill.className = "pill pill--past"; pill.textContent = "Likely closed";
+      out.innerHTML = "<strong>" + (d - 365) + (d - 365 === 1 ? " day" : " days") + " past day 365.</strong> The US window likely closed on about " + esc(usDeadline(d)) + "." + (d > SCALE_DAYS ? " The pin stops at the edge of the drawn scale." : "");
+    }
+    $("rPin").setAttribute("d", pinPath(xt)); placeToday(xt);
+    eu.textContent = d === 0
+      ? "Europe and most others: a showing today, before filing, can already block a patent there."
+      : "Europe and most others: no general grace period, so this showing can already block a patent there unless you filed before it.";
+  }
+  function pinPath(x) { return "M" + f(x + .3) + " 46 C" + f(x - .5) + " 54 " + f(x + .5) + " 62 " + f(x) + " 70 M" + f(x - 6) + " 63.3 L" + f(x) + " 70.2 L" + f(x + 6.2) + " 62.8"; }
+  function syncSlider() {
+    var d = daysSince($("dt").value);
+    if ($("dt").value === "") $("dRange").value = 0;
+    else if (d !== null && d >= 0) $("dRange").value = Math.min(d, SLIDE_MAX);
+  }
+
+  function setStep(name) {
+    var order = ["date", "read", "run", "take"], at = order.indexOf(name);
+    document.querySelectorAll("#steps li").forEach(function (li, i) {
+      if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (i < at) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+    });
+  }
+  function markStale() {
+    if (!lastInput) return;
+    var changed = currentDays() !== lastInput.public_disclosure_days_ago || $("st").value.trim() !== lastInput.startup_name || $("mod").value !== lastInput.modality;
+    $("stale").hidden = !changed;
+  }
+  function onDateMoved() { setStep(lastInput ? "run" : "read"); markStale(); }
+
+  function setCount(id, fig, note) {
+    var el = $(id); el.removeAttribute("data-state");
+    el.querySelector(".fig").textContent = fig;
+    el.querySelector("dd>span").textContent = note;
   }
 
   function showStatus(html, isError) {
@@ -296,7 +588,8 @@
     btn.disabled = true; btn.textContent = "Checking…";
     $("resultCard").setAttribute("aria-busy", "true");
     $("liveSummary").textContent = "Checking…";
-    showStatus("<p style='margin:0;'><strong>Checking…</strong> This usually takes a few seconds.</p>", false);
+    setStep("run");
+    showStatus("<p><strong>Checking…</strong> This usually takes a few seconds.</p>", false);
     var payload = {
       startup_name: $("st").value.trim(),
       modality: $("mod").value,
@@ -309,13 +602,15 @@
       if (r.status === 401) { tok = ""; await getToken(); r = await post(payload); }
       var data = await r.json().catch(function () { return null; });
       if (!r.ok || !data || !data.ok) throw new Error("server " + r.status);
-      lastRun = data;
+      lastRun = data; lastInput = payload; runs += 1;
+      $("stale").hidden = true;
       render(data, payload);
+      setStep("take");
       var title = $("resTitle");
       title.focus({ preventScroll: true });
-      title.scrollIntoView({ behavior: "smooth", block: "start" });
+      title.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     } catch (e) {
-      showStatus("<p style='margin:0 0 6px;'><strong>The check did not run.</strong> The server may be off or busy.</p><p style='margin:0 0 10px;'>Your details are still in the form. Please try again.</p><button type='button' class='btn' id='retryBtn'>Try again</button>", true);
+      showStatus("<p><strong>The check did not run.</strong> The server may be off or busy.</p><p>Your details are still in the form. Please try again.</p><button type='button' class='btn btn--ghost' id='retryBtn'>Try again</button>", true);
       $("liveSummary").textContent = "The check did not run. Please try again.";
       var rb = $("retryBtn"); if (rb) rb.addEventListener("click", function () { runExit(); });
     } finally {
@@ -382,19 +677,19 @@
     h.push('<div class="verdict' + (eligible ? "" : " is-blocked") + '">');
     if (eligible) {
       h.push('<p class="big">✓ You can likely still file a US provisional patent.</p>');
-      h.push("<p style='margin:0 0 6px;'>This only means your own public showing has not yet closed the US window. It does not mean your invention is new or will be granted a patent.</p>");
-      h.push("<p style='margin:0;'>A provisional patent is a cheaper first filing. It holds your date for 12 months while you prepare the full patent.</p>");
-      if (days > 0 && 365 - days < 30) h.push("<p class='warn'><strong>Act now.</strong> " + (365 - days === 0 ? "Today is the last day of the US window." : "Fewer than 30 days are left in the US window.") + " Talk to a patent attorney today.</p>");
+      h.push("<p>This only means your own public showing has not yet closed the US window. It does not mean your invention is new or will be granted a patent.</p>");
+      h.push("<p>A provisional patent is a cheaper first filing. It holds your date for 12 months while you prepare the full patent.</p>");
+      if (days > 0 && 365 - days < 30) h.push("<p class='warn'>Act now. " + (365 - days === 0 ? "Today is the last day of the US window." : "Fewer than 30 days are left in the US window.") + " Talk to a patent attorney today.</p>");
     } else {
       h.push('<p class="big">✗ The US 12-month window has likely closed.</p>');
-      h.push("<p style='margin:0;'>US law gives inventors 12 months after their own first public showing. The date you entered was " + esc(days) + " days ago, which is more than 365.</p>");
-      h.push("<p style='margin:6px 0 0;'>If the date was close to a year ago, ask a patent attorney today. Leap years and the exact rules can add a day.</p>");
+      h.push("<p>US law gives inventors 12 months after their own first public showing. The date you entered was " + esc(days) + " days ago, which is more than 365.</p>");
+      h.push("<p>If the date was close to a year ago, ask a patent attorney today. Leap years and the exact rules can add a day.</p>");
     }
-    h.push("<p style='margin:10px 0 0;'><strong>What this check looks at:</strong> We only compare your days with the 365-day US rule for your own public showing. We do not search other people's patents or earlier publications.</p>");
-    h.push("<div class='actions no-print'><button type='button' class='btn' id='copyBtn'>Copy summary for my attorney</button><button type='button' class='btn' id='printBtn'>Print result</button></div><p class='hint' id='copyMsg' role='status' style='margin:6px 0 0;'></p>");
+    h.push("<p><strong>What this check looks at:</strong> We only compare your days with the 365-day US rule for your own public showing. We do not search other people's patents or earlier publications.</p>");
+    h.push("<div class='acts no-print'><button type='button' class='btn btn--ghost btn--small' id='copyBtn'>Copy summary for my attorney</button><button type='button' class='btn btn--ghost btn--small' id='printBtn'>Print result</button></div><p class='hint' id='copyMsg' role='status'></p>");
     h.push("</div>");
 
-    h.push("<h3>What to do next</h3><ul class='plain'>");
+    h.push("<div class='res-body'><h3>What to do next</h3><ul class='plain'>");
     if (eligible) {
       if (days > 0) {
         var left = 365 - days;
@@ -411,7 +706,7 @@
     }
     h.push("</ul>");
 
-    h.push("<h3>Example claim outline</h3><p style='margin-top:0;'><strong>These are fixed example claims about a safety cut-off. They are not based on your invention. This prototype does not read your invention yet.</strong></p><p class='muted'>Claims are the sentences that say what a patent covers.</p><ol class='plain'>");
+    h.push("<h3>Example claim outline</h3><p><strong>These are fixed example claims about a safety cut-off. They are not based on your invention. This prototype does not read your invention yet.</strong></p><p class='small-note'>Claims are the sentences that say what a patent covers.</p><ol class='plain'>");
     (p.claim_architecture || []).forEach(function (c, i) {
       var plain = claimPlain(i, input.modality) || c.focus;
       var typePlain = CLAIM_TYPE_PLAIN[c.claim_type] || c.claim_type;
@@ -420,38 +715,41 @@
     h.push("</ol>");
 
     var split = p.patent_vs_trade_secret_strategy || {};
-    h.push("<h3>Patent it or keep it secret?</h3><p style='margin-top:0;'><strong>These are fixed example lists, the same for everyone. They are not based on your invention.</strong></p><div class='two'><div><strong>Example: often patented</strong><ul class='plain'>");
+    h.push("<h3>Patent it or keep it secret?</h3><p><strong>These are fixed example lists, the same for everyone. They are not based on your invention.</strong></p><div class='two'><div><strong>Example: often patented</strong><ul class='plain'>");
     (split.file_as_patent || []).forEach(function (x, i) { h.push(dual(PATENT_PLAIN[i] || x, x)); });
     h.push("</ul></div><div><strong>Example: often kept secret</strong><ul class='plain'>");
     (split.keep_as_trade_secret || []).forEach(function (x, i) { h.push(dual(SECRET_PLAIN[i] || x, x)); });
     h.push("</ul></div></div>");
 
-    h.push("<details><summary>EU checklist (not built yet)</summary>");
-    h.push("<p class='muted' style='margin-top:0;'>This checklist for EU device rules and the US health-data law (HIPAA) is not built yet. Nothing here has been checked. Your chosen class (" + esc(m.eu_mdr_class || input.eu_mdr_class) + ") is saved but not used.</p>");
-    h.push("<table><thead><tr><th scope='col'>Item</th><th scope='col'>Status</th></tr></thead><tbody>");
+    h.push("<details class='fold'><summary>EU checklist (not built yet)</summary><div class='fold__body'>");
+    h.push("<p class='small-note'>This checklist for EU device rules and the US health-data law (HIPAA) is not built yet. Nothing here has been checked. Your chosen class (" + esc(m.eu_mdr_class || input.eu_mdr_class) + ") is saved but not used.</p>");
+    h.push("<ol class='rows'>");
     var g = m.gspr_checklist || {};
-    Object.keys(g).forEach(function (k) {
-      h.push("<tr><td>" + esc(GSPR_PLAIN[k] || k) + "</td><td>Not checked yet</td></tr>");
+    var items = Object.keys(g).map(function (k) { return GSPR_PLAIN[k] || k; });
+    items.push("US health-data law (HIPAA): unique log-ins and audit log", "HIPAA: data encrypted when stored and sent", "HIPAA: auto log-out after no use (30 minutes or less)");
+    items.forEach(function (t) {
+      h.push("<li data-state='notrun'><span class='disc disc--open' aria-hidden='true'>?</span><span>" + esc(t) + "</span><span class='pill pill--notrun'>Not checked yet</span></li>");
     });
-    h.push("<tr><td>US health-data law (HIPAA): unique log-ins and audit log</td><td>Not checked yet</td></tr>");
-    h.push("<tr><td>HIPAA: data encrypted when stored and sent</td><td>Not checked yet</td></tr>");
-    h.push("<tr><td>HIPAA: auto log-out after no use (30 minutes or less)</td><td>Not checked yet</td></tr>");
-    h.push("</tbody></table></details>");
+    h.push("</ol></div></details>");
 
-    h.push("<h3>Ready for buyer review?</h3><p style='margin-top:0;'>" + (eligible
+    h.push("<h3>Ready for buyer review?</h3><p>" + (eligible
       ? "Patent window: likely still open. EU checklist: not checked yet. A patent attorney must confirm before any buyer review."
       : "Patent window: likely closed. EU checklist: not checked yet. Talk to a patent attorney before any buyer review.") + "</p>");
 
-    h.push("<details><summary>Saved record and raw data</summary>");
-    h.push("<p>This record is saved on the test server under a demo account. Other pilot users can see records saved under this demo account. The raw data below includes fixed example values that were not checked.</p>");
-    h.push("<p>Project ID: <code class='fp'>" + esc(d.project_id) + "</code></p>");
-    h.push("<p>Fingerprint (SHA-256, a code that changes if the record changes): <code class='fp'>" + esc(d.receipt_sha256) + "</code></p>");
-    h.push("<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>");
+    h.push("<details class='fold'><summary>Saved record and raw data</summary><div class='fold__body'>");
+    h.push("<p>This record is saved on the test server under a demo account. Anyone using this demo account can see records saved under it. The raw data below includes fixed example values that were not checked.</p>");
+    h.push("<p>Project ID: <code class='code'>" + esc(d.project_id) + "</code></p>");
+    h.push("<p>Fingerprint (SHA-256, a code that changes if the record changes): <code class='code'>" + esc(d.receipt_sha256) + "</code></p>");
+    h.push("<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></div></details></div>");
 
     $("result").innerHTML = h.join("");
     $("liveSummary").textContent = eligible
       ? "Result ready: you can likely still file a US provisional patent."
       : "Result ready: the US 12-month window has likely closed.";
+    setCount("cRuns", String(runs), runs === 1 ? "check run on this screen" : "checks run on this screen");
+    setCount("cWindow", eligible ? "Likely open" : "Likely closed", "from the last check, " + days + (days === 1 ? " day" : " days") + " in");
+    if (eligible) setCount("cLeft", days === 0 ? "Not started" : String(365 - days), days === 0 ? "no showing entered; the clock has not begun" : "of 365, from the last check");
+    else setCount("cLeft", "None", (days - 365) + " days past day 365, from the last check");
     var summary = buildSummary(input, days, eligible);
     $("printBtn").addEventListener("click", function () { window.print(); });
     $("copyBtn").addEventListener("click", function () {
@@ -479,19 +777,19 @@
 
   function resetExample() {
     $("st").value = EXAMPLE.st; $("mod").value = EXAMPLE.mod; $("dt").value = isoDaysAgo(EXAMPLE.daysAgo); $("cls").value = EXAMPLE.cls;
-    setErr("st", ""); setErr("dt", ""); showDays();
+    setErr("st", ""); setErr("dt", ""); showDays(); syncSlider(); markStale();
     $("st").focus();
   }
 
   function getTheme() {
-    try { var v = localStorage.getItem("sd_theme") || localStorage.getItem("sf_theme"); if (v === "research-dark" || v === "dark") return "research-dark"; } catch (_) {}
-    return "research-light";
+    try { var v = localStorage.getItem("sd_theme") || localStorage.getItem("sf_theme"); if (v === "research-dark" || v === "dark") return "dark"; if (v === "research-light" || v === "light") return "light"; } catch (_) {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   function setTheme(t) {
-    var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+    var next = t === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("sd_theme", next); localStorage.setItem("sf_theme", next === "research-dark" ? "dark" : "light"); } catch (_) {}
-    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+    try { localStorage.setItem("sd_theme", next === "dark" ? "research-dark" : "research-light"); localStorage.setItem("sf_theme", next); } catch (_) {}
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "dark" ? "Light" : "Dark"; });
   }
   function setJargon(isTech) {
     techMode = !!isTech;
@@ -504,17 +802,27 @@
   }
 
   setTheme(getTheme());
+  drawTicks();
   $("dt").max = isoDaysAgo(0);
   $("dt").min = isoDaysAgo(MAX_DAYS);
   $("dt").value = isoDaysAgo(EXAMPLE.daysAgo);
-  showDays();
+  showDays(); syncSlider();
   $("form").addEventListener("submit", runExit);
   $("resetBtn").addEventListener("click", resetExample);
   $("st").addEventListener("blur", function () { if ($("stErr").textContent) validate(); });
-  $("dt").addEventListener("input", function () { if ($("dtErr").textContent) validate(); else showDays(); });
-  $("dt").addEventListener("change", function () { if ($("dtErr").textContent) validate(); else showDays(); });
+  $("st").addEventListener("input", markStale);
+  $("mod").addEventListener("change", markStale);
+  $("dt").addEventListener("input", function () { if ($("dtErr").textContent) validate(); else showDays(); syncSlider(); onDateMoved(); });
+  $("dt").addEventListener("change", function () { if ($("dtErr").textContent) validate(); else showDays(); syncSlider(); onDateMoved(); });
+  $("dRange").addEventListener("input", function () {
+    $("dt").value = isoDaysAgo(Number($("dRange").value));
+    setErr("dt", ""); showDays(); onDateMoved();
+  });
+  $("neverBtn").addEventListener("click", function () {
+    $("dt").value = ""; setErr("dt", ""); showDays(); syncSlider(); onDateMoved();
+  });
   document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-    b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "research-dark" ? "research-light" : "research-dark"); });
+    b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
   });
   document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
   document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });

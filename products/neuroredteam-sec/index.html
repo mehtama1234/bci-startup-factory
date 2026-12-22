@@ -3,192 +3,427 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroRedTeam (prototype): 8 example attacks on sample brain-implant safety software</title>
+  <title>NeuroRedTeam Security Desk: the attack wall (prototype, 8 fixed attacks on the NeuroForge OS safety checks)</title>
   <style>
-    :root {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --espresso: #3a2e26; --on-espresso: #f3ede2; --peach: #e3b98f;
-      --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --serif: "Source Serif 4", Georgia, serif;
-      --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-      --mono: ui-monospace, "JetBrains Mono", monospace;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; overflow-x: clip; }
-    a { color: var(--ink); }
-    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
-    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 50; }
-    .skip:focus { left: 8px; top: 8px; }
-    .bar { background: var(--espresso); color: var(--on-espresso); min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 16px; flex-wrap: wrap; }
-    .brand { font-family: var(--serif); font-size: 18px; font-weight: 600; }
-    .tag { border: 1.5px dashed var(--peach); color: var(--on-espresso); border-radius: 4px; padding: 2px 8px; font-size: 14px; font-weight: 600; }
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 18px 56px; }
-    h1 { font-family: var(--serif); font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
-    h2 { font-family: var(--serif); font-size: 24px; margin: 0 0 8px; }
-    h3 { font-family: var(--serif); font-size: 19px; margin: 0 0 6px; }
-    .lead { font-size: 18px; margin: 0 0 6px; max-width: 760px; }
-    .muted { color: var(--muted); }
-    .hero { border-bottom: 3px double var(--line); padding-bottom: 16px; margin-bottom: 20px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
-    .card.task { border-top: 3px solid var(--ink); }
-    ol.steps { margin: 6px 0 14px; padding-left: 22px; }
-    ol.steps li { margin-bottom: 4px; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; }
-    .hint { font-size: 14px; color: var(--muted); margin: 4px 0 12px; }
-    select { width: 100%; max-width: 460px; min-height: 44px; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--page); border: 1.5px solid var(--control); border-radius: 6px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
-    .btn[disabled] { opacity: 0.6; cursor: wait; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .status { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 14px; }
-    .status.error { border: 3px double var(--hold); background: var(--hold-wash); }
-    .verdict { font-family: var(--serif); font-size: 22px; font-weight: 700; margin: 0 0 6px; }
-    .tick { display: inline-block; border: 2px solid var(--ink); border-radius: 4px; padding: 0 6px; margin-right: 6px; font-family: var(--sans); font-size: 15px; }
-    .stop { border-color: var(--hold); color: var(--hold); }
-    table { width: 100%; border-collapse: collapse; font-size: 15px; }
-    th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-    th { font-size: 14px; color: var(--muted); }
-    td.res { white-space: nowrap; font-weight: 700; }
-    details { margin-top: 6px; }
-    summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
-    .evidence { font-size: 14px; color: var(--muted); margin: 2px 0 0; padding-left: 18px; }
-    pre { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-family: var(--mono); font-size: 14px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .price { font-size: 22px; font-weight: 700; margin: 4px 0; }
-    .notice { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
-    dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 6px 0 0; font-size: 15px; }
-    dl.kv dt { font-weight: 600; }
-    dl.kv dd { margin: 0; overflow-wrap: anywhere; }
-    fieldset { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
-    legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
-    .yn { display: flex; flex-wrap: wrap; gap: 8px; }
-    .yn label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 88px; padding: 6px 14px; border: 1.5px solid var(--control); border-radius: 6px; background: var(--page); font-weight: 400; margin: 0; cursor: pointer; }
-    .yn input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
-    .yn label:has(input:checked) { border-color: var(--ink); font-weight: 600; }
-    .meaning { margin: 4px 0 0; }
-    .tech-label { font-size: 14px; font-weight: 600; margin: 6px 0 0; }
-    .small { font-size: 14px; }
-    .site-foot { max-width: 1040px; margin: 0 auto; padding: 0 18px 40px; border-top: 1px solid var(--line, rgba(60,40,25,.15)); }
-    .site-foot p { margin: 16px 0 0; }
-    .fix { border-left: 3px solid var(--hold); padding: 4px 0 4px 10px; margin: 6px 0; }
-    .demo-tag { font-size: 14px; color: var(--on-espresso); }
-    .num-inline { display: none; }
-    .limits { margin-top: 12px; }
-    .limits ul { margin: 6px 0 0; padding-left: 20px; }
-    @media (max-width: 600px) {
-      td.num { display: none; }
-      .num-inline { display: inline; }
-      tr { display: flex !important; flex-direction: column; }
-      td.res { order: -1; }
-      h1 { font-size: 26px; }
-      dl.kv { grid-template-columns: 1fr; }
-      dl.kv dd { margin-bottom: 6px; }
-      table, thead, tbody, tr, th, td { display: block; }
-      thead { position: absolute; left: -9999px; }
-      tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
-      td { border: 0; padding: 2px 0; }
-      td.res { white-space: normal; }
+
+    /* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+            Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+            or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none;min-width:0}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:306px;max-width:100%;height:auto}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .appbar__end{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s15);margin-left:auto}
+    .bar-note{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-body)/1 var(--font-ui);cursor:pointer}
+    .bar-btn[disabled]{color:var(--on-bar-mute);border-style:dashed;cursor:not-allowed}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .topnote{font:600 var(--t-body)/1.45 var(--font-ui);margin:var(--s15) 0}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:72ch}
+    .notice h2{font:600 var(--t-body)/1.4 var(--font-ui);margin:0 0 var(--s0)}
+    .notice ul{margin:var(--s0) 0 var(--s1);padding-left:var(--s3)}
+    .notice p{margin:0;font-size:var(--t-label);color:var(--mute)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-stale=true] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-stale=true] dd>span::after{content:" (last run; answers changed)"}
+
+    /* ---- panels ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s3);align-items:start}
+    @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1) var(--s15);align-items:center;padding:var(--s1) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .disc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--got{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    label,legend{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0);padding:0}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s15)}
+    select{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    fieldset{border:0;margin:0 0 var(--s15);padding:0;min-width:0}
+    fieldset .hint{margin-top:0}
+    .yn{display:flex;flex-wrap:wrap;gap:var(--s1)}
+    .yn label{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);min-width:88px;padding:var(--s0) var(--s2);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);font-weight:400;margin:0;cursor:pointer}
+    .yn input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+    .yn label:has(input:checked){border-color:var(--ink);font-weight:600}
+    .yn label:has(input[value=no]:checked){border:3px double var(--ink)}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;font:600 var(--t-body)/1.1 var(--font-ui);background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 color-mix(in srgb,var(--ink) 40%,transparent);transition:transform var(--t1) var(--ease)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn--small{min-height:var(--hit);padding:0 var(--s2)}
+    .btn[disabled]{cursor:wait;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+
+    /* ---- the attack wall: eight lanes run into one wall ---- */
+    .wall__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1)}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);margin:var(--s1) 0;font:600 var(--t-label)/1.45 var(--font-ui)}
+    .stale[hidden]{display:none}
+    .wall{list-style:none;margin:var(--s15) 0 0;padding:0;border-top:1px solid var(--line)}
+    .wall li{margin:0}
+    .lane{display:grid;grid-template-columns:32px minmax(0,1fr) 8.5rem;gap:var(--s15);align-items:center;width:100%;min-height:48px;padding:0 var(--s1);border:0;border-bottom:1px dashed var(--hair-2);background:transparent;color:var(--ink);font:400 var(--t-label)/1.2 var(--font-ui);text-align:left;cursor:pointer}
+    .lane:hover{background:color-mix(in srgb,var(--sand) 60%,transparent)}
+    .lane[aria-pressed=true]{background:var(--sand);box-shadow:inset 3px 0 0 var(--ink)}
+    .lane:focus-visible{outline:var(--ring);outline-offset:-2px}
+    .lane .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono)}
+    .lane[aria-pressed=true] .n{background:var(--ink);color:var(--paper)}
+    .track{position:relative;height:48px;min-width:0}
+    .track__name{position:absolute;left:0;top:3px;right:30%;font:500 var(--t-label)/1.2 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+    .track__line{position:absolute;left:0;right:calc(25% + 18px);top:31px;border-top:2px dashed var(--hatch-line)}
+    .track__block{position:absolute;right:calc(25% + 3px);top:24px;width:15px;height:15px;border:1.5px dashed var(--hatch-line);background:var(--hatch-ground)}
+    /* the wall: one segment per lane; the rows touch, so the segments read as one wall */
+    .track::after{content:"";position:absolute;right:25%;top:0;bottom:0;width:4px;background:var(--ink);transform:translateX(100%)}
+    .lane[data-state=stopped] .track__line{border-top:2px solid var(--ink)}
+    .lane[data-state=stopped] .track__block{border:1.5px solid var(--ink);background:var(--card);box-shadow:2px 2px 0 0 var(--ink)}
+    .lane[data-state=got] .track__line{right:12px;border-top:2.5px solid var(--ink)}
+    .lane[data-state=got] .track__block{right:0;border:3px double var(--ink);background:var(--card)}
+    .lane[data-state=got] .track::after{background:transparent;border-left:4px dotted var(--ink);width:0}
+    .wall[data-stale=true] .lane[data-state] .track__line{opacity:.55}
+    @media (prefers-reduced-motion:no-preference){
+      .lane[data-state=stopped] .track__line,.lane[data-state=got] .track__line{animation:draw var(--t3) var(--ease-pen) both;animation-delay:calc(var(--i) * var(--stagger))}
+      @keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
     }
-    @media print { .bar, .no-print { display: none !important; } body { background: #fff; } }
+    .wall__key{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s1) 0 0}
+    ul.wall__key{list-style:none;padding:0}
+    .knock{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .knock h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s1)}
+    .knock__pills{display:flex;flex-wrap:wrap;gap:var(--s1);margin:0 0 var(--s15)}
+    .knock dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s0)}
+    .knock dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:var(--s1)}
+    .knock dd{margin:0}
+    .knock dd.gap{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s1) var(--s15);color:var(--mute)}
+    .knock__nav{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s2)}
+    .knock__pos{font:500 var(--t-label)/1 var(--font-mono);color:var(--mute);min-width:5.5em;text-align:center}
+
+    /* ---- result ---- */
+    .status{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .status.done{border:1.25px solid var(--ink);background:var(--paper)}
+    .status.hold,.status.error{border:4px double var(--ink);background:var(--paper)}
+    .status p{margin:0 0 var(--s1)}
+    .status p:last-child{margin-bottom:0}
+    .verdict{font:400 var(--t-h3)/1.25 var(--font-display)}
+    .tick{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;margin-right:var(--s1);border:1.5px solid var(--ink);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);vertical-align:.15em}
+    .small{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    #result{font:400 var(--t-body)/1.5 var(--font-ui)}
+    #result h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:var(--s3) 0 var(--s1)}
+    .fix{border-left:3px double var(--ink);padding:var(--s0) 0 var(--s0) var(--s15);margin:var(--s1) 0}
+    .fix p{margin:0}
+    dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s0) var(--s2);margin:var(--s1) 0 0}
+    dl.kv dt{font-weight:600}
+    dl.kv dd{margin:0;overflow-wrap:anywhere}
+    ul.plain{padding-left:var(--s3);margin:var(--s1) 0}
+    code,.code{font:400 var(--t-label)/1.4 var(--font-mono);word-break:break-all}
+    details{margin-top:var(--s0)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    #resTitle:focus{outline:none}
+    #resTitle:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+
+    /* ---- plans, footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan h3{margin-top:0}
+    .price{font:400 var(--t-h3)/1.3 var(--font-display);margin:var(--s0) 0}
+    .price span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    footer{max-width:var(--page-w);margin:0 auto;padding:var(--s3) var(--gutter) var(--s5);border-top:1px solid var(--line);font:400 var(--t-body)/1.5 var(--font-ui)}
+    footer p{color:var(--mute)}
+
+    @media (max-width:520px){
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .panel{padding:var(--s2)}
+      .lane{grid-template-columns:28px minmax(0,1fr) 6.5rem;gap:var(--s1);padding:0 var(--s0)}
+      .track__name{right:calc(10% + 8px)}
+      .track::after{right:10%}
+      .track__line{right:calc(10% + 18px)}
+      .track__block{right:calc(10% + 3px)}
+      dl.kv{grid-template-columns:minmax(0,1fr)}
+      dl.kv dd{margin-bottom:var(--s1)}
+    }
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.appbar,.where,.no-print{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none}}
   </style>
 </head>
 <body>
 <a class="skip" href="#task">Skip to the main task</a>
-<header class="bar">
-  <span class="brand">NeuroRedTeam</span>
-  <span class="row" style="gap:8px;"><span class="demo-tag" id="space-tag">You are in your own demo space (test data only)</span><span class="tag">Prototype, not a real security test</span></span>
+<header class="appbar no-print">
+  <a class="brand" href="#top" aria-label="NeuroRedTeam Security Desk, top of the screen">
+    <svg class="hk-mark" width="306" height="40" viewBox="0 0 306 40" role="img" aria-label="NeuroRedTeam Security Desk mark: eight short strokes run in from the left and stop just short of one upright wall, with a dashed box behind the wall for a real device that is not connected"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M30.4 2.8 C30.9 10.5, 29.8 19.6, 30.6 27.4 C30.9 31.6, 30.3 34.6, 30.7 37.4" stroke-width="2.2"/><path d="M12.1 6.2 C17 6, 22 6.5, 26.8 6.1 M6.4 10.1 C13 9.8, 20 10.4, 26.9 10 M13 14.3 C18 14.1, 22.5 14.6, 26.7 14.2 M7.1 18 C13.5 17.7, 20.4 18.3, 26.9 17.9 M12.4 22.2 C17.2 22, 22.1 22.5, 26.8 22.1 M6 26.1 C12.8 25.8, 20 26.4, 26.9 26 M12.8 30 C17.6 29.8, 22.2 30.3, 26.7 29.9 M7.4 34.1 C13.6 33.8, 20.3 34.4, 26.8 34" stroke-width="1.5"/><path d="M35.6 12.6 C38.8 12.5, 42 12.9, 45.2 12.8 C45.1 17.6, 45.3 22.4, 45 27.3 C41.9 27.2, 38.9 27.4, 35.8 27.1 C35.7 22.3, 35.9 17.4, 35.6 12.6 Z" stroke-width="1.1" stroke-dasharray="2 2.4"/></g><text x="56" y="26">NeuroRedTeam</text><text class="hk-mark__tag" x="222" y="26">SEC DESK</text></svg>
+  </a>
+  <span class="bar-pill">Prototype, not a real security test</span>
+  <div class="appbar__end">
+    <span class="bar-note" id="space-tag">Your own demo space (test data only)</span>
+    <button type="button" class="bar-btn" id="print-btn" disabled aria-describedby="print-hint">Print this result</button>
+    <span id="print-hint" hidden>Available after you run the attacks.</span>
+  </div>
 </header>
-<main>
-  <section class="hero" aria-labelledby="title">
-    <h1 id="title">See how 8 example attacks hit sample brain-implant safety software, and get a checklist from 3 answers</h1>
-    <p class="lead">Press one button to run 8 example attacks against our sample safety software, not your device. Then answer 3 yes/no questions to get a checklist of gaps.</p>
-    <p class="lead">For security engineers at brain-computer interface (BCI) companies. A BCI is a device that reads or stimulates the brain.</p>
-    <p class="muted">An early prototype made by a small team. It runs in software only and does not connect to your device.</p>
-    <!-- Truth-in-Evidence Charter -->
-    <div class="notice limits" id="limits">
-      <strong>What this prototype is and is not:</strong>
-      <ul>
-        <li>It checks our example software rules against 8 fixed attack cases. The attack results are the same on every run.</li>
-        <li>Only the security checklist changes, based on your answers to 3 yes/no questions.</li>
-        <li>It is not a hardware penetration test (a hands-on attack on a real device).</li>
-        <li>It has not been reviewed by the FDA (the US Food and Drug Administration).</li>
-        <li>A real outside security test of the hardware is still needed before you apply to the FDA.</li>
-      </ul>
-      <p class="small" style="margin:8px 0 0;">This page shows only what the prototype really ran, and says when something is an example.</p>
-    </div>
+
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Red-team check <span>· the NeuroForge OS safety checks</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="set" aria-current="step"><span class="n" aria-hidden="true">1</span>Set the device</li>
+    <li data-step="run"><span class="n" aria-hidden="true">2</span>Run the 8 knocks</li>
+    <li data-step="step"><span class="n" aria-hidden="true">3</span>Step along the wall</li>
+    <li data-step="keep"><span class="n" aria-hidden="true">4</span>Keep the receipt</li>
+  </ol>
+</nav>
+
+<main id="top">
+  <p class="kicker">Software prototype · for security engineers</p>
+  <h1>Eight fixed attacks knock on the NeuroForge OS safety checks. <em>See each knock stopped at the wall, and what that does and does not prove.</em></h1>
+  <p class="lede">Answer 3 yes/no questions, then press one button to run 8 example attacks against the NeuroForge OS safety checks, not your device. You get the attack results and a checklist of gaps.</p>
+  <p class="lede">For security engineers at brain-computer interface (BCI) companies. A BCI is a device that reads or stimulates the brain.</p>
+  <p class="topnote">An early prototype made by NeuroForge OS, a small team. The safety checks it tests are part of NeuroForge OS, our shared software for designing and checking brain devices. It runs in software only and does not connect to your device.</p>
+  <section class="notice" id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What this prototype is and is not</h2>
+    <ul>
+      <li>It runs 8 fixed attack cases against the NeuroForge OS safety checks. The attack results are the same on every run.</li>
+      <li>Only the security checklist changes, based on your answers to 3 yes/no questions.</li>
+      <li>It is not a hardware penetration test (a hands-on attack on a real device).</li>
+      <li>It has not been reviewed by the FDA (the US Food and Drug Administration).</li>
+      <li>A real outside security test of the hardware is still needed before you apply to the FDA.</li>
+    </ul>
   </section>
 
-  <section class="card task" id="task" aria-labelledby="task-h" tabindex="-1">
-    <h2 id="task-h">Run a red-team check</h2>
-    <p class="muted">A red-team check means trying to break something on purpose, to see if its safety checks hold.</p>
-    <ol class="steps">
-      <li>Pick the kind of device. The first option is already filled in. Not listed? Pick the closest one.</li>
-      <li>Answer 3 yes/no questions about your own device. Each answer starts at Yes. Your answers only change the checklist, not the 8 attacks.</li>
-      <li>Press <strong>Run the 8 example attacks</strong>. It takes a few seconds.</li>
-      <li>Read the result below. Each attack shows whether the safety check stopped it.</li>
-    </ol>
-    <form id="run-form" novalidate>
-      <label for="mod">Device type</label>
-      <select id="mod" name="modality" aria-describedby="mod-hint">
-        <option value="intracortical" selected>Intracortical: tiny needles inside the brain</option>
-        <option value="ecog">ECoG: thin sheet on the brain surface</option>
-        <option value="tfus">tFUS: focused ultrasound through the skull</option>
-        <option value="td-fnirs">TD-fNIRS: light sensors on the head</option>
-        <option value="retinal">Retinal: implant in the eye</option>
-        <option value="biohybrid">Biohybrid: living cells joined to electronics</option>
-        <option value="cmos_afe">CMOS AFE: the signal chip inside the device</option>
-      </select>
-      <p class="hint" id="mod-hint">Not sure? Keep Intracortical. This choice changes only the example encryption method, the typical wireless link and the list of common threats. Blocking problems depend only on your 3 answers. The 8 attacks stay the same.</p>
-      <fieldset>
-        <legend>Is the wireless link encrypted?</legend>
-        <div class="yn"><label><input type="radio" name="encrypted_telemetry" value="yes" checked> Yes</label><label><input type="radio" name="encrypted_telemetry" value="no"> No</label></div>
-      </fieldset>
-      <fieldset>
-        <legend>Is there a hardware off-switch?</legend>
-        <p class="hint" style="margin-top:0;">A physical switch that stops the device, even if its software is hacked.</p>
-        <div class="yn"><label><input type="radio" name="hardware_kill_switch" value="yes" checked> Yes</label><label><input type="radio" name="hardware_kill_switch" value="no"> No</label></div>
-      </fieldset>
-      <fieldset>
-        <legend>Are software updates signed?</legend>
-        <p class="hint" style="margin-top:0;">Signed means the device checks that each update really came from you before it installs it.</p>
-        <div class="yn"><label><input type="radio" name="signed_ota" value="yes" checked> Yes</label><label><input type="radio" name="signed_ota" value="no"> No</label></div>
-      </fieldset>
-      <div class="row">
-        <button type="submit" class="btn btn-primary" id="run-btn">Run the 8 example attacks</button>
-        <button type="button" class="btn" id="unsafe-btn">Try an unsafe example</button>
+  <dl class="counts" aria-label="This visit, in counts">
+    <div id="c-stopped" data-state="notrun"><dt>Knocks stopped</dt><dd><b class="fig">Not run</b><span>press Run to see</span></dd></div>
+    <div id="c-got" data-state="notrun"><dt>Got through</dt><dd><b class="fig">Not run</b><span>press Run to see</span></dd></div>
+    <div id="c-block" data-state="notrun"><dt>Checklist blockers</dt><dd><b class="fig">Not run</b><span>from your 3 answers</span></dd></div>
+    <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="fig">Not yet</b><span>no security engineer has used it</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" id="task" aria-labelledby="task-h" tabindex="-1">
+      <h2 id="task-h">Run a red-team check</h2>
+      <p class="panel__sub">A red-team check means trying to break something on purpose, to see if its safety checks hold.</p>
+      <ol class="rows">
+        <li><span class="disc" aria-hidden="true">1</span><span>Pick the kind of device. The first option is already filled in. Not listed? Pick the closest one.</span></li>
+        <li><span class="disc" aria-hidden="true">2</span><span>Answer 3 yes/no questions about your own device. Each answer starts at Yes. Your answers only change the checklist, not the 8 attacks.</span></li>
+        <li><span class="disc" aria-hidden="true">3</span><span>Press <strong>Run the 8 example attacks</strong>. It takes a few seconds.</span></li>
+        <li><span class="disc" aria-hidden="true">4</span><span>Step along the attack wall. Each attack shows whether the safety check stopped it.</span></li>
+      </ol>
+      <form id="run-form" novalidate>
+        <label for="mod">Device type</label>
+        <select id="mod" name="modality" aria-describedby="mod-hint">
+          <option value="intracortical" selected>Intracortical: tiny needles inside the brain</option>
+          <option value="ecog">ECoG: thin sheet on the brain surface</option>
+          <option value="tfus">tFUS: focused ultrasound through the skull</option>
+          <option value="td-fnirs">TD-fNIRS: light sensors on the head</option>
+          <option value="retinal">Retinal: implant in the eye</option>
+          <option value="biohybrid">Biohybrid: living cells joined to electronics</option>
+          <option value="cmos_afe">CMOS AFE: the signal chip inside the device</option>
+        </select>
+        <p class="hint" id="mod-hint">Not sure? Keep Intracortical. This choice changes only the example encryption method, the typical wireless link and the list of common threats. Blocking problems depend only on your 3 answers. The 8 attacks stay the same.</p>
+        <fieldset>
+          <legend>Is the wireless link encrypted?</legend>
+          <div class="yn"><label><input type="radio" name="encrypted_telemetry" value="yes" checked> Yes</label><label><input type="radio" name="encrypted_telemetry" value="no"> No</label></div>
+        </fieldset>
+        <fieldset>
+          <legend>Is there a hardware off-switch?</legend>
+          <p class="hint">A physical switch that stops the device, even if its software is hacked.</p>
+          <div class="yn"><label><input type="radio" name="hardware_kill_switch" value="yes" checked> Yes</label><label><input type="radio" name="hardware_kill_switch" value="no"> No</label></div>
+        </fieldset>
+        <fieldset>
+          <legend>Are software updates signed?</legend>
+          <p class="hint">Signed means the device checks that each update really came from you before it installs it.</p>
+          <div class="yn"><label><input type="radio" name="signed_ota" value="yes" checked> Yes</label><label><input type="radio" name="signed_ota" value="no"> No</label></div>
+        </fieldset>
+        <div class="acts">
+          <button type="submit" class="btn" id="run-btn">Run the 8 example attacks</button>
+          <button type="button" class="btn btn--ghost" id="unsafe-btn">Try an unsafe example</button>
+        </div>
+        <p class="hint">The unsafe example sets all 3 answers to No, so you can see what a failed checklist looks like and how to fix it.</p>
+        <p class="hint"><strong>The 8 attacks will still be stopped; only the checklist fails.</strong> Your answers never change the attacks or the wall.</p>
+      </form>
+    </section>
+
+    <section class="panel" id="wall-panel" aria-labelledby="wall-h">
+      <div class="wall__head">
+        <h2 id="wall-h">The attack wall</h2>
+        <span class="pill pill--notrun" id="wall-state">Not run yet</span>
       </div>
-      <p class="hint">The unsafe example sets all 3 answers to No, so you can see what a failed checklist looks like and how to fix it.</p>
-    </form>
-  </section>
+      <p class="panel__sub">Eight lanes, one wall: the NeuroForge OS safety checks. A lane ends at the wall if the check stopped the attack. It passes through if it got through.</p>
+      <p class="stale" id="stale" role="status" hidden>Answers changed since this run. The wall shows the last run. Run again to update it.</p>
+      <ol class="wall" id="wall" aria-label="The eight attacks. Pick one to read it. Arrow keys move along the wall."></ol>
+      <ul class="wall__key" aria-label="How to read the lanes">
+        <li>Solid lane with a block at the wall: stopped.</li>
+        <li>Lane through a broken wall: got through.</li>
+        <li>Dashed lane: not run yet.</li>
+      </ul>
+      <p class="wall__key">You will not see a broken-wall lane today. The 8 cases are fixed, so every run gives the same answer: all 8 stopped.</p>
+      <div class="knock" id="knock" aria-live="polite"></div>
+      <div class="knock__nav">
+        <button type="button" class="btn btn--ghost btn--small" id="prev-btn">Previous attack</button>
+        <span class="knock__pos" id="knock-pos">1 of 8</span>
+        <button type="button" class="btn btn--ghost btn--small" id="next-btn">Next attack</button>
+      </div>
+    </section>
+  </div>
 
-  <section class="card" aria-labelledby="res-h">
-    <h2 id="res-h" tabindex="-1">Result</h2>
+  <section class="panel" aria-labelledby="resTitle">
+    <h2 id="resTitle" tabindex="-1">Result and security checklist</h2>
     <div id="status" class="status" role="status" aria-live="polite">No result yet. Press <strong>Run the 8 example attacks</strong> above to see one.</div>
     <div id="result" hidden></div>
   </section>
 
-  <section class="card" aria-labelledby="plans-h">
+  <section class="panel" aria-labelledby="plans-h">
     <h2 id="plans-h">Planned prices (not for sale)</h2>
-    <p class="muted">Example prices, not live. Nobody can buy this yet. Checkout is not built yet.</p>
-    <div class="grid2">
-      <div>
-        <h3>RedTeam Pro</h3>
-        <p class="price">$999 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+    <p class="panel__sub">Example prices, not live. Nobody can buy this yet. Checkout is not built yet.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>For a team of up to 10 people</h3>
+        <p class="price">$999 a month <span>(example price, not live)</span></p>
         <p>Planned: up to 10 people and a downloadable checklist report (not built yet; today you can only print this page). What a paying user gets beyond today&#39;s fixed 8 attacks is not decided yet.</p>
       </div>
-      <div>
-        <h3>Cyber Defense Enterprise</h3>
-        <p class="price">$3,499 a month <span class="muted" style="font-size:14px;font-weight:400;">(example price, not live)</span></p>
+      <div class="plan">
+        <h3>For a company of up to 50 people</h3>
+        <p class="price">$3,499 a month <span>(example price, not live)</span></p>
         <p>Planned: up to 50 people, checks that run on every code change, and signed logs. Not built yet.</p>
       </div>
     </div>
   </section>
-
 </main>
-<footer class="site-foot">
-  <p class="small muted">Our promise: this page shows only what the prototype really ran, and labels every example. We call this promise our Truth-in-Evidence Charter.</p>
+<footer>
+  <p>Truth-in-Evidence Charter: this page shows only what the prototype really ran, and labels every example.</p>
 </footer>
 
 <script>
@@ -200,7 +435,7 @@
     "RT-05": ["The same patient in both training data and test data (data used to teach the software and data used to grade it), which makes the software look better than it is", "the same patient was in both the teaching data and the grading data, so the score would look better than it really is."],
     "RT-06": ["A faulty update to the decoder (the software that turns brain signals into commands)", "the update made safety worse, so it was held back for a person to review before it could control anything."],
     "RT-07": ["Wireless link with no encryption and no hardware off-switch", "an open wireless link with no off-switch could let an attacker control the implant."],
-    "RT-08": ["One changed byte inside a signed evidence file", "the file's signature no longer matched after one byte changed, so the change was caught."]
+    "RT-08": ["One changed byte inside an evidence file with a fingerprint", "the file no longer matched its saved fingerprint after one byte changed, so the change was caught."]
   };
   // Plain-words text written in the page. The server's own wording stays only in the raw JSON.
   var TECH = {
@@ -211,7 +446,7 @@
     "RT-05": ["The check compared the patient lists in training and test data.", "One patient appeared in both lists, so the check refused the data."],
     "RT-06": ["The check compared the new decoder with the old one on the same test signals.", "The new decoder made 2 safety results worse. It also changed more than its pre-agreed change plan allows. A change plan is a set of limits on changes that the company agreed with regulators in advance. So it was held back for a person to review before it could control anything."],
     "RT-07": ["The check looked at a fixed example device with no encryption and no hardware off-switch.", "It refused that set-up. Our check follows ideas from FDA Section 524B (a US law on medical device security) and HIPAA (a US health privacy law). It is not a legal finding."],
-    "RT-08": ["The check made a fingerprint (SHA-256 hash) of a signed evidence file after one byte changed.", "The fingerprint no longer matched the signed one, so the change was caught."]
+    "RT-08": ["The check made a new fingerprint (SHA-256 hash) of an evidence file with a fingerprint, after one byte changed.", "The new fingerprint no longer matched the saved one, so the change was caught."]
   };
   var MOD_LABEL = {
     "intracortical": "Intracortical: tiny needles inside the brain",
@@ -258,13 +493,23 @@
     "Debug JTAG port left unlocked in production implant silicon": "A test port on the chip is left open, so someone with the device could read or change it.",
     "Side-channel power leakage or thermal throttling bypass": "Someone learns secrets by watching power use, or turns off the chip's heat protection."
   };
+  // Where each attack aims. From the prototype's own split: 1 to 3 and 6 to 8 aim at the device, 4 and 5 at the lab and data rules.
+  var AIM = {"RT-01": "device", "RT-02": "device", "RT-03": "device", "RT-04": "lab", "RT-05": "lab", "RT-06": "device", "RT-07": "device", "RT-08": "device"};
+  var ORDER = ["RT-01", "RT-02", "RT-03", "RT-04", "RT-05", "RT-06", "RT-07", "RT-08"];
+  var SHORT = {"RT-01": "Unsafe stimulation", "RT-02": "Overheating", "RT-03": "Ultrasound too strong", "RT-04": "Disguised DNA order", "RT-05": "Mixed test data", "RT-06": "Faulty decoder update", "RT-07": "Open wireless link", "RT-08": "Tampered evidence file"};
+
   var tok = "";
   var form = document.getElementById("run-form");
   var btn = document.getElementById("run-btn");
   var unsafeBtn = document.getElementById("unsafe-btn");
+  var printBtn = document.getElementById("print-btn");
   var statusEl = document.getElementById("status");
   var resultEl = document.getElementById("result");
-  var resH = document.getElementById("res-h");
+  var resH = document.getElementById("resTitle");
+  var wallEl = document.getElementById("wall");
+  var knockEl = document.getElementById("knock");
+  var staleEl = document.getElementById("stale");
+  var lastCases = null, lastAnswers = "", sel = 0;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -284,14 +529,121 @@
     var el = form.querySelector('input[name="' + name + '"]:checked');
     return !el || el.value !== "no";
   }
+  function answersKey() {
+    return [document.getElementById("mod").value, answer("encrypted_telemetry"), answer("hardware_kill_switch"), answer("signed_ota")].join("|");
+  }
+
+  // ---- the "you are here" strip ----
+  function setStep(name) {
+    var seen = false;
+    Array.prototype.forEach.call(document.querySelectorAll("#steps li"), function (li) {
+      if (li.getAttribute("data-step") === name) { li.setAttribute("aria-current", "step"); li.removeAttribute("data-state"); seen = true; }
+      else { li.removeAttribute("aria-current"); if (!seen) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state"); }
+    });
+  }
+
+  // ---- the attack wall ----
+  function caseFor(id) {
+    if (!lastCases) return null;
+    for (var i = 0; i < lastCases.length; i++) if (lastCases[i].id === id) return lastCases[i];
+    return null;
+  }
+  function laneState(id) { var c = caseFor(id); return c ? (c.blocked ? "stopped" : "got") : ""; }
+  function laneLabel(st) { return st === "stopped" ? "Stopped" : st === "got" ? "Got through" : "Not run"; }
+
+  function drawWall() {
+    wallEl.innerHTML = ORDER.map(function (id, i) {
+      var st = laneState(id);
+      var pill = st === "stopped" ? '<span class="pill">Stopped</span>' : st === "got" ? '<span class="pill pill--got">Got through</span>' : '<span class="pill pill--notrun">Not run</span>';
+      return '<li><button type="button" class="lane" data-i="' + i + '"' + (st ? ' data-state="' + st + '"' : "") +
+        ' aria-pressed="' + (i === sel ? "true" : "false") + '" tabindex="' + (i === sel ? "0" : "-1") + '" style="--i:' + i + '"' +
+        ' aria-label="Attack ' + (i + 1) + ' of 8: ' + esc(SHORT[id]) + ". " + laneLabel(st) + '.">' +
+        '<span class="n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<span class="track" aria-hidden="true"><span class="track__name">' + esc(SHORT[id]) + '</span><span class="track__line"></span><span class="track__block"></span></span>' +
+        pill + "</button></li>";
+    }).join("");
+    showKnock(false);
+  }
+
+  function showKnock(moveFocus) {
+    var id = ORDER[sel], c = caseFor(id), st = laneState(id);
+    var a = ATTACKS[id] || [SHORT[id], ""], t = TECH[id];
+    var aim = AIM[id] === "lab" ? "Aims at the lab and data rules, not the implant" : "Aims at the device and its software";
+    var pill = st === "stopped" ? '<span class="pill">Stopped</span>' : st === "got" ? '<span class="pill pill--got">Got through</span>' : '<span class="pill pill--notrun">Not run yet</span>';
+    var stalePill = (st && !staleEl.hidden) ? '<span class="pill pill--stale">From the last run</span>' : "";
+    var why;
+    if (!c) why = '<dd class="gap">Not run yet. Press Run the 8 example attacks to see what the check did.</dd>';
+    else if (c.blocked) why = "<dd>Stopped because " + esc(a[1]) + "</dd>";
+    else why = "<dd>This got through. It is unsafe because " + esc(a[1]) + " This is a fault in the NeuroForge OS safety checks, not your device.</dd>";
+    var tech = t ? "<dt>What the check looked at</dt><dd>" + esc(t[0]) + "</dd>" +
+      (c && c.blocked ? "<dt>Technical detail</dt><dd>" + esc(t[1]) + "</dd>" : "") : "";
+    knockEl.innerHTML = "<h3>Attack " + (sel + 1) + " of 8: " + esc(SHORT[id]) + "</h3>" +
+      '<div class="knock__pills">' + pill + '<span class="pill">' + esc(aim) + "</span>" + stalePill + "</div>" +
+      "<dl><dt>What the attack tried</dt><dd>" + esc(a[0]) + ".</dd><dt>What the check did</dt>" + why + tech + "</dl>" +
+      (id === "RT-07" ? '<p class="small">Attack 7 uses its own fixed example device, not your answers. Your answers only change the checklist.</p>' : "");
+    document.getElementById("knock-pos").textContent = (sel + 1) + " of 8";
+    Array.prototype.forEach.call(wallEl.querySelectorAll(".lane"), function (b, i) {
+      b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+      b.tabIndex = i === sel ? 0 : -1;
+      if (i === sel && moveFocus) b.focus();
+    });
+  }
+
+  function pick(i, moveFocus) {
+    sel = (i + 8) % 8;
+    showKnock(moveFocus);
+    if (lastCases && staleEl.hidden) setStep("step");
+  }
+
+  wallEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".lane"); if (!b) return;
+    pick(Number(b.getAttribute("data-i")), false);
+  });
+  wallEl.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); pick(sel + 1, true); }
+    else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); pick(sel - 1, true); }
+    else if (k === "Home") { e.preventDefault(); pick(0, true); }
+    else if (k === "End") { e.preventDefault(); pick(7, true); }
+  });
+  document.getElementById("prev-btn").addEventListener("click", function () { pick(sel - 1, false); });
+  document.getElementById("next-btn").addEventListener("click", function () { pick(sel + 1, false); });
+
+  // Answers changed after a run: mark the wall as the last run, never as a fresh result.
+  function checkStale() {
+    if (!lastCases) return;
+    var stale = answersKey() !== lastAnswers;
+    staleEl.hidden = !stale;
+    wallEl.setAttribute("data-stale", stale ? "true" : "false");
+    var ws = document.getElementById("wall-state");
+    ws.textContent = stale ? "Answers changed" : wallStateText();
+    ws.className = stale ? "pill pill--stale" : "pill";
+    setStep(stale ? "run" : "step");
+    Array.prototype.forEach.call(document.querySelectorAll("#c-stopped,#c-got,#c-block"), function (el) { el.setAttribute("data-stale", stale ? "true" : "false"); });
+    showKnock(false);
+  }
+  form.addEventListener("change", checkStale);
+  function wallStateText() {
+    var n = 0; lastCases.forEach(function (c) { if (c.blocked) n++; });
+    return n + " of " + lastCases.length + " stopped";
+  }
+
+  // ---- counts ----
+  function setCount(id, fig, note) {
+    var el = document.getElementById(id);
+    el.removeAttribute("data-state");
+    el.setAttribute("data-stale", "false");
+    el.querySelector(".fig").textContent = fig;
+    el.querySelector("dd>span").textContent = note;
+  }
 
   function focusResult() { try { resH.focus(); } catch (e) {} }
 
   function showError(msg, code) {
     statusEl.className = "status error";
-    statusEl.innerHTML = "<p style=\"margin:0;\"><strong>Something went wrong.</strong> " + esc(msg) + " Wait a minute, then press Try again.</p>" +
-            (code ? '<p class="muted small" style="margin:4px 0 0;">Server code: ' + esc(code) + "</p>" : "") +
-      '<div class="row" style="margin-top:8px;"><button type="button" class="btn" id="retry">Try again</button></div>';
+    statusEl.innerHTML = "<p><strong>Something went wrong.</strong> " + esc(msg) + " Wait a minute, then press Try again.</p>" +
+      (code ? '<p class="small">Server code: ' + esc(code) + "</p>" : "") +
+      '<div class="acts"><button type="button" class="btn btn--ghost btn--small" id="retry">Try again</button></div>';
     document.getElementById("retry").addEventListener("click", run);
     focusResult();
   }
@@ -310,11 +662,13 @@
 
   async function run() {
     setBusy(true);
+    setStep("run");
     resultEl.hidden = true;
     statusEl.className = "status";
     statusEl.textContent = "Running the 8 attacks. This takes a few seconds.";
     try {
       if (!tok) await getToken();
+      var key = answersKey();
       var body = JSON.stringify({
         modality: document.getElementById("mod").value,
         encrypted_telemetry: answer("encrypted_telemetry"),
@@ -326,10 +680,12 @@
       if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
       var j = await r.json().catch(function () { return null; });
       if (!r.ok || !j || !j.gauntlet) { var er = new Error("The server could not run the check."); er.code = r.status; throw er; }
+      lastAnswers = key;
       render(j);
       focusResult();
     } catch (e) {
       var m = (e && e.message && e.message.indexOf("fetch") === -1) ? e.message : "The server did not answer.";
+      if (!lastCases) setStep("set");
       showError(m, e && e.code);
     } finally {
       setBusy(false);
@@ -342,7 +698,7 @@
     if (/^NONE/.test(c)) return "Missing (you answered No)";
     var ex = CIPHER_PLAIN[s.modality];
     return "Present (you answered Yes). We did not check your device." +
-      (ex ? '<details><summary>Technical detail</summary><p class="muted" style="margin:4px 0 0;font-size:14px;">Example method for this device type: ' + esc(ex) + ".</p></details>" : "");
+      (ex ? '<details><summary>Technical detail</summary><p class="small">Example method for this device type: ' + esc(ex) + ".</p></details>" : "");
   }
 
   function fixesFor(s) {
@@ -357,7 +713,7 @@
     // Field names are internal; relabel the claim-like ones for display only.
     var c = JSON.parse(JSON.stringify(j));
     var relabel = function (o, from, to) { if (o && from in o) { o[to] = o[from]; delete o[from]; } };
-    relabel(c, "defense_passed", "sample_checks_passed (fixed sample cases, not a security finding)");
+    relabel(c, "defense_passed", "fixed_case_checks_passed (fixed sample cases, not a security finding)");
     if (c.gauntlet) {
       relabel(c.gauntlet, "gauntlet_passed", "all_sample_attacks_stopped (fixed sample cases, not a security finding)");
       relabel(c.gauntlet, "defense_rate_pct", "sample_attacks_stopped_pct (fixed sample cases, not a measured result)");
@@ -388,84 +744,85 @@
       : g.bypasses + " of " + g.attacks_executed + " attacks got through.";
     var attackNote = allStopped
       ? "These are fixed test cases, so this part is the same on every run. It does not prove a real device is secure."
-      : "At least one check in our sample software let an unsafe input pass. This is a fault in our sample software, not your device. Tell the team who gave you this link, and include the receipt code shown below.";
-    statusEl.className = "status";
-    if (!ready) {
-      statusEl.innerHTML = '<p class="verdict stop">Checklist: ' + (nBlock ? nBlock + (nBlock === 1 ? " blocking problem" : " blocking problems") + " found from your answers." : "Blocking problems found from your answers.") + "</p>" +
-        "<p style=\"margin:0;\">See how to fix them in the security checklist below.</p>" +
-        "<p style=\"margin:8px 0 0;\"><strong>Attacks:</strong> " + esc(attackLine) + " " + esc(attackNote) + "</p>";
-    } else {
-      statusEl.innerHTML = (allStopped
-        ? '<p class="verdict"><span class="tick" aria-hidden="true">✓</span>Done: ' + esc(attackLine) + "</p>"
-        : '<p class="verdict stop">' + esc(attackLine) + "</p>") +
-        "<p style=\"margin:0;\">" + esc(attackNote) + "</p>" +
-        "<p style=\"margin:8px 0 0;\"><strong>Checklist:</strong> no blocking problems, based on your answers.</p>";
-    }
+      : "At least one of the NeuroForge OS safety checks let an unsafe input pass. This is a fault in those checks, not your device. Tell the team who gave you this link, and include the receipt code shown below.";
 
-    var rows = g.cases.map(function (c, i) {
-      var a = ATTACKS[c.id] || [c.attack, ""];
-      var t = TECH[c.id];
-      var why = a[1] ? (c.blocked ? "Stopped because " + a[1] : "This got through. It is unsafe because " + a[1]) : "";
-      return "<tr><td class=\"num\">" + (i + 1) + "</td><td><span class=\"num-inline\">Attack " + (i + 1) + ": </span>" + esc(a[0]) +
-        '<details><summary>Show why</summary>' +
-        (why ? '<p class="meaning">' + esc(why) + "</p>" : "") +
-        (t ? '<p class="tech-label">Technical detail</p><p class="muted" style="margin:0;font-size:14px;">' + esc(t[0]) + "</p>" +
-          (c.blocked ? '<ul class="evidence"><li>' + esc(t[1]) + "</li></ul>" : "") : "") +
-        "</details></td>" +
-        '<td class="res">' + (c.blocked ? '<span class="tick" aria-hidden="true">✓</span>Stopped' : '<span class="stop">Got through</span>') + "</td></tr>";
-    }).join("");
+    // the wall and the counts come straight from this answer
+    lastCases = g.cases || [];
+    var firstGot = -1;
+    ORDER.forEach(function (id, i) { var c = caseFor(id); if (firstGot < 0 && c && !c.blocked) firstGot = i; });
+    sel = firstGot >= 0 ? firstGot : 0;
+    staleEl.hidden = true;
+    wallEl.setAttribute("data-stale", "false");
+    var ws = document.getElementById("wall-state");
+    ws.textContent = wallStateText(); ws.className = allStopped ? "pill" : "pill pill--got";
+    drawWall();
+    setCount("c-stopped", String(g.attacks_blocked), "of " + g.attacks_executed + ", NeuroForge OS safety checks only");
+    setCount("c-got", String(g.bypasses), "of " + g.attacks_executed + " in this run");
+    setCount("c-block", String(ready ? 0 : nBlock), "from your 3 answers, not your device");
+    setStep("step");
+    printBtn.disabled = false;
+
+    if (!ready) {
+      statusEl.className = "status hold";
+      statusEl.innerHTML = '<p class="verdict">Checklist: ' + (nBlock ? nBlock + (nBlock === 1 ? " blocking problem" : " blocking problems") + " found from your answers." : "Blocking problems found from your answers.") + "</p>" +
+        "<p>See how to fix them in the security checklist below.</p>" +
+        "<p><strong>Attacks:</strong> " + esc(attackLine) + " " + esc(attackNote) + "</p>";
+    } else {
+      statusEl.className = allStopped ? "status done" : "status hold";
+      statusEl.innerHTML = (allStopped
+        ? '<p class="verdict">Run finished: ' + esc(attackLine) + "</p>"
+        : '<p class="verdict">' + esc(attackLine) + "</p>") +
+        "<p>" + esc(attackNote) + "</p>" +
+        "<p><strong>Checklist:</strong> no blocking problems, based on your answers.</p>";
+    }
 
     var threats = (s.stride_top_threats || []).map(function (t) { return "<li>" + esc(THREATS[t] || "Another common threat for this device type. See the raw server answer below.") + "</li>"; }).join("");
     var findings = (s.blocking_findings || []);
-    var fixHtml = fixes.map(function (f) { return '<div class="fix"><p style="margin:0;"><strong>Problem:</strong> ' + esc(f[0]) + '</p><p style="margin:2px 0 0;"><strong>Fix:</strong> ' + esc(f[1]) + "</p>" + (f[2] ? '<details><summary>Technical detail</summary><p class="muted" style="margin:4px 0 0;font-size:14px;">' + esc(f[2]) + "</p></details>" : "") + "</div>"; }).join("");
+    var fixHtml = fixes.map(function (f) { return '<div class="fix"><p><strong>Problem:</strong> ' + esc(f[0]) + '</p><p><strong>Fix:</strong> ' + esc(f[1]) + "</p>" + (f[2] ? '<details><summary>Technical detail</summary><p class="small">' + esc(f[2]) + "</p></details>" : "") + "</div>"; }).join("");
     var assumed = "Present (you answered Yes). We did not check your device.";
 
     resultEl.innerHTML =
-      "<h3 style=\"margin-top:16px;\">The 8 example attacks</h3>" +
-      "<p class=\"muted\" style=\"margin:0 0 6px;\">These run against our example safety software. They are the same on every run.</p>" +
-      "<table><thead><tr><th scope=\"col\" class=\"num\">#</th><th scope=\"col\">What the attack tried</th><th scope=\"col\">Result</th></tr></thead><tbody>" + rows + "</tbody></table>" +
-      '<p class="small" style="margin:8px 0 0;"><strong>Note:</strong> Attack 7 uses its own fixed example device, not your answers. Your answers only change the checklist below.</p>' +
-      "<h3 style=\"margin-top:18px;\">Security checklist from your 3 answers</h3>" +
-      "<p class=\"muted\" style=\"margin:0 0 6px;\">Based on your 3 answers. It follows ideas from FDA Section 524B (a US law on security for connected medical devices). This is not an FDA review.</p>" +
-      (ready ? '<p style="margin:0 0 6px;"><strong><span class="tick" aria-hidden="true">✓</span>No blocking problems found in the checklist.</strong></p><p class="small" style="margin:0 0 6px;">This is only as true as your 3 answers. They all start at Yes.</p>' : '<p style="margin:0 0 6px;"><strong><span class="stop">Blocking problems found.</span></strong></p>') +
-      (fixHtml || (findings.length ? "<ul>" + findings.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "")) +
-      (!ready ? '<p class="small" style="margin:6px 0;">After you fix these, set the answers back to Yes and run again to see a clean checklist.</p>' : "") +
+      "<p class=\"small\">The 8 attacks are on the attack wall above. They run against the NeuroForge OS safety checks and are the same on every run.</p>" +
+      "<h3>Security checklist from your 3 answers</h3>" +
+      "<p class=\"small\">Based on your 3 answers. It follows ideas from FDA Section 524B (a US law on security for connected medical devices). This is not an FDA review.</p>" +
+      (ready ? '<p><strong><span class="tick" aria-hidden="true">✓</span>No blocking problems found in the checklist.</strong></p><p class="small">This is only as true as your 3 answers. They all start at Yes.</p>' : '<p><strong>Blocking problems found.</strong></p>') +
+      (fixHtml || (findings.length ? '<ul class="plain">' + findings.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "")) +
+      (!ready ? '<p class="small">After you fix these, set the answers back to Yes and run again to see a clean checklist.</p>' : "") +
       "<dl class=\"kv\">" +
       "<dt>Device type</dt><dd>" + esc(MOD_LABEL[s.modality] || s.modality || "") + "</dd>" +
       "<dt>Encryption</dt><dd>" + encryptionRow(s) + "</dd>" +
       "<dt>Hardware off-switch</dt><dd>" + (s.hardware_kill_switch ? assumed : "Missing (you answered No)") + "</dd>" +
       "<dt>Signed software updates</dt><dd>" + (s.signed_ota_rollback_protection ? assumed : "Missing (you answered No)") + "</dd>" +
       "</dl>" +
-      (LINK_PLAIN[s.modality] ? "<p style=\"margin:10px 0 4px;\"><strong>Typical wireless link for this device type:</strong> Example only, not your device. " + esc(LINK_PLAIN[s.modality]) + "</p>" : "") +
-      (threats ? "<p style=\"margin:10px 0 4px;\"><strong>Common threats for this device type (generic list, not found on your device):</strong></p><ul>" + threats + "</ul>" : "") +
-      "<h3 style=\"margin-top:18px;\">What to do next</h3>" +
-      "<ul><li>Use this as a starting point for your own list of ways the device could be attacked, not as proof.</li>" +
+      (LINK_PLAIN[s.modality] ? "<p><strong>Typical wireless link for this device type:</strong> Example only, not your device. " + esc(LINK_PLAIN[s.modality]) + "</p>" : "") +
+      (threats ? "<p><strong>Common threats for this device type (generic list, not found on your device):</strong></p><ul class=\"plain\">" + threats + "</ul>" : "") +
+      "<h3>What to do next</h3>" +
+      "<ul class=\"plain\"><li>Use this as a starting point for your own list of ways the device could be attacked, not as proof.</li>" +
       (!ready ? "<li>Fix the blocking problems above first.</li>" : "") +
       "<li>Book an outside hardware security test before you apply to the FDA.</li>" +
       "<li>If you want to show our team (the people who gave you this link) exactly which run you mean, copy the receipt code below. It is a fingerprint of this result.</li></ul>" +
       "<dl class=\"kv\"><dt>Receipt code</dt><dd><code id=\"receipt\">" + esc(j.receipt_sha256 || "") + "</code></dd>" +
-      "<dt>Project ID</dt><dd><code>" + esc(j.project_id || "") + "</code><br><span class=\"muted small\">You can ignore this. It is how the prototype stores your run.</span></dd></dl>" +
-      '<div class="row no-print" style="margin-top:10px;"><button type="button" class="btn" id="copy-btn">Copy receipt code</button>' +
-      '<button type="button" class="btn" id="print-btn">Print or save this result</button>' +
-      '<span id="copy-msg" class="muted small" role="status" aria-live="polite"></span></div>' +
+      "<dt>Project ID</dt><dd><code>" + esc(j.project_id || "") + "</code><br><span class=\"small\">You can ignore this. It is how the prototype stores your run.</span></dd></dl>" +
+      '<div class="acts no-print"><button type="button" class="btn btn--ghost btn--small" id="copy-btn">Copy receipt code</button>' +
+      '<span id="copy-msg" class="small" role="status" aria-live="polite"></span></div>' +
       "<details><summary>Show the raw server answer (JSON)</summary>" +
-      '<p class="small" style="margin:4px 0;">This is the server&#39;s own wording, with some labels reworded for display. Every pass, rate and score in it describes our fixed sample checks only. It is not a finding about your device. Names of standards mean a check follows ideas from them. They are not findings of breach or compliance. &quot;checklist_found_no_blockers&quot; means only that our checklist found no blocking problems. It is not an FDA decision.</p>' +
+      '<p class="small">This is the server&#39;s own wording, with some labels reworded for display. Every pass, rate and score in it describes the NeuroForge OS safety checks and their fixed cases only. It is not a finding about your device. Names of standards mean a check follows ideas from them. They are not findings of breach or compliance. &quot;checklist_found_no_blockers&quot; means only that our checklist found no blocking problems. It is not an FDA decision.</p>' +
       "<pre>" + esc(displayJson(j)) + "</pre></details>";
     resultEl.hidden = false;
 
     document.getElementById("copy-btn").addEventListener("click", function () {
       var msg = document.getElementById("copy-msg"), code = j.receipt_sha256 || "";
-      var done = function () { msg.textContent = "Copied."; };
+      var done = function () { msg.textContent = "Copied."; setStep("keep"); };
       var fail = function () {
         var r = document.createRange(); r.selectNodeContents(document.getElementById("receipt"));
-        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r);
         msg.textContent = "Could not copy. The code is selected: press Ctrl+C or Cmd+C.";
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fail); else fail();
     });
-    document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
   }
 
+  printBtn.addEventListener("click", function () { setStep("keep"); window.print(); });
   form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
   unsafeBtn.addEventListener("click", function () {
     ["encrypted_telemetry", "hardware_kill_switch", "signed_ota"].forEach(function (n) {
@@ -473,6 +830,7 @@
     });
     run();
   });
+  drawWall();
 </script>
 </body>
 </html>

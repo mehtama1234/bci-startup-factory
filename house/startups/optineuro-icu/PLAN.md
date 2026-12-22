@@ -36,7 +36,8 @@ brain damage. We have not checked this yet.
 Our data says some of today's options need a hole
 drilled in the skull for a probe, or a trip to a scanner. Moving an unstable patient to a scanner carries its own risk.
 We have not checked these points or asked nurses about them yet.
-Brain oxygen monitors that use light already exist, and our notes name them as the nearest kind of device (section 6).
+Our notes say brain oxygen monitors that use light already exist. They name this kind, cerebral oximetry ("measuring
+brain oxygen"), as the nearest kind of device (section 6). Source not checked here.
 No single device has been chosen or checked.
 Whether this cap would do better than them is not known yet.
 
@@ -62,8 +63,8 @@ flow, our approach is to time light in picoseconds. A picosecond is a millionth 
 - Later, not in the first version: an automatic report for the hospital that estimates cost savings. It stays out
   until its method has been checked (section 5).
 
-**How it is used.** A nurse places the cap at the bedside. The monitor checks contact and light safety. The care team
-then watches the trend during the stay. The cap is thrown away when the stay ends.
+**How it would be used.** A nurse would place the cap at the bedside. The monitor would check contact and light safety.
+The care team would then watch the trend during the stay. The cap would be thrown away when the stay ends.
 
 ## 4. Product UX: screens and steps for each user
 
@@ -150,7 +151,7 @@ is back, End of stay. During Watching, four more can appear: Shift check, Skin c
   "Go on with sensor 3 weak", and that sensor's part shows a striped gap. Two or more weak sensors: only "Check again".
 - **Each sensor's number** is printed large on the cap itself, so at 3 a.m. a nurse can find sensor 3 without counting.
 
-**Watching screen layout (our proposal, not decided; the page shows it as FIG. 2, a Teaching picture, draft, not built).**
+**Watching screen layout (our proposal, not decided; the page shows it as FIG. 3, a Teaching picture, draft, not built; FIG. 2 on the page is the "Step through one stay" interaction, a made-up stay drawn from the screens in this section).**
 
 - A light bar along the top of the monitor flashes with any alert.
 - While the starting level is set, a banner across the top reads "Setting the starting level: no alerts yet, 18 minutes
@@ -386,8 +387,8 @@ Evidence it would need:
 - Software and cyber security records.
 - A quality system for making medical devices (ISO 13485, the international standard for it).
 
-Hospitals also need proof that it shortens intensive care stays, which needs larger tests in people. Our data names
-this as the main barrier to getting paid.
+We expect hospitals to want proof that it shortens intensive care stays, which would need larger tests in people. No
+hospital has been asked yet. Our data names this as the main barrier to getting paid.
 
 ## 7. Known vs not known yet
 
@@ -430,8 +431,8 @@ this as the main barrier to getting paid.
 
 **Example numbers (Teaching picture only):**
 
-- Bedside monitor: $35,000 each. **Teaching picture.**
-- Single-use cap: $220 per intensive care stay. **Teaching picture.**
+- Bedside monitor: $35,000 each. Example price, not live. **Teaching picture.**
+- Single-use cap: $220 per intensive care stay. Example price, not live. **Teaching picture.**
 - Possible hospital saving: $6,000 to $12,000 per monitored patient. **Teaching picture.**
 - Money to first sale: about $14 million. An example for teaching, not a budget or a forecast. **Teaching picture.**
 - Time to first sale: about 22 months. **Teaching picture.**
@@ -480,3 +481,17 @@ this as the main barrier to getting paid.
 8. How often should nurses lift the cap to check the skin, and who sets that interval?
 9. Is the central-desk Ward view needed in the first version, or is the bedside screen enough?
 10. Should families ever see the trend, for example with a nurse beside them?
+
+## Page identity (kept in step with docs/startups/optineuro-icu.html)
+
+The page's mark, voice and order of sections are set in `house/startups/optineuro-icu/IDENTITY.md`. Voice: steady,
+exact, brief. FIG. 1 is the light-cap drawing (late light may be the brain's light). FIG. 2 is "Step through one stay": the
+reader picks a time in a made-up six-hour stay, and the page shows what the Watching screen would say then. It uses only
+the screen words in section 4. It is a teaching picture, not data from any patient.
+The opening states where the idea stands, what a hospital would buy (one bedside monitor, plus a single-use cap for each
+stay; nothing is for sale), how it differs from the light brain-oxygen monitors our notes say exist, called cerebral
+oximeters (timing each pulse to tell brain from scalp; no single device named or checked; whether that works better is
+not known yet), and the next step: a hospital interview, not a pilot, on what proof a buying committee would need.
+FIG. 2 is drawn inside a screen frame: the banner strip on top, the light and alerts line, the two lines, and one large
+main button at the bottom left, as in FIG. 3. The moments are 0:12, 1:30, 2:40, 3:40, 4:00 and 5:00. Each "No reading"
+label sits inside the drawn past and shows only once the time line has passed the whole label.

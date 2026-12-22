@@ -24,8 +24,10 @@ nerve's own reply, with a separate heart-rate check that would stop the pulses.
   attacks the gut) may come later; it is out of the first version.
 - **Clinicians:** joint doctors (rheumatologists), gut doctors, and the neck or nerve surgeons who would place the
   implant.
-- **Buyers:** specialist arthritis centres first (bowel centres only if Crohn's is added later), health plans, and
-  employers who pay their staff's health costs directly.
+- **Buyers:** specialist arthritis centres first, then health plans, and employers who pay their staff's health
+  costs directly. Gut-disease (Crohn's) centres come in only if that illness is added later.
+- **What already exists:** SetPoint Medical's implant for rheumatoid arthritis is already approved in the US (see
+  section 6). Nobody has shown that our idea would do better than it.
 
 **The problem.** Many patients take biologic drugs, made from living cells. Our notes give an example cost of over
 $60,000 a year per patient (Teaching picture). These drugs weaken the immune system. For many patients they stop
@@ -228,6 +230,21 @@ The phone wording for "If you feel faint" needs review by clinicians before any 
 | MRI scanners leave the implant and patient safe | Not known yet; ask an MRI safety expert to review the design before any bench test |
 | Airport scanners leave the implant working | Not known yet; pass a bench unit through a walk-through metal detector and check its settings after |
 | Buyers want an evidence summary before any cost figure | Show a paper summary in the 10 buyer interviews already planned |
+
+### 4.11 The dosing example on the startup page
+
+The startup page (`docs/startups/vaguspulse-bio.html`) has a small teaching example: the reader picks what happens after
+one pulse, and sees what the implant would do next. It uses only the screen wording above. Teaching picture; made up,
+not from any patient. The dosing rule in it is our proposal, not decided.
+
+| After one pulse | What the implant does next | Patient's Today screen | Clinic list |
+| --- | --- | --- | --- |
+| Clear reply | Next dose stays at this strength, inside the window | "Today's doses ran", with a tick | Dose and reply added to the history |
+| Faint reply | Next dose one step stronger, never above the window the doctor set below the voice limit | "Today's doses ran", with a tick | History shows doses rising; doctor keeps or changes the window at the next visit |
+| No clear reply | "Dose paused ... It will try again in one hour." No dose on a guess | "One dose paused ..." with a half circle (our proposal) | Paused all day: patient moves up the list |
+| Heart slows below 45 beats a minute | Heart check stops every pulse until a doctor checks | "After a stop" screen, warning triangle | Urgent call; stopped doses first |
+
+The page's identity brief is `house/startups/vaguspulse-bio/IDENTITY.md`.
 
 ## 5. First version scope
 

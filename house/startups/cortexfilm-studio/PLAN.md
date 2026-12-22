@@ -3,9 +3,16 @@
 CortexFilm Studio is a made-up working name for one of our 15 ideas. It is a plan, not a company or a product.
 Nobody has tested it in people. It is not allowed for sale by the US regulator (FDA) or any other regulator.
 
-Evidence labels: **Public record** means public sources. **Our calculation** means our engineering models, never
-measured in a person. **Teaching picture** means example figures for planning, not sales or measurements. Facts come only from `docs/atlas_data/*.json`,
+Evidence labels: **Public record** means public sources. **Our calculation** means our own calculation, never
+measured in a person. Nothing has been modelled in a computer yet. **Teaching picture** means example figures for planning, not sales or measurements. Facts come only from `docs/atlas_data/*.json`,
 `docs/memos/cortexfilm-studio.html` and `docs/decks/cortexfilm-studio.html`. Where the data is silent, we write "not known yet".
+
+**The page and its identity.** The landing page (`docs/startups/cortexfilm-studio.html`) follows the brief in
+`IDENTITY.md`: mark, voice (steady, exact, spoken), and this order: what it is; today's grids are thick and stiff;
+a film thin enough to follow the folds (FIG. 1, a teaching picture); one operation; a practice film check; the evidence;
+the path to approval; five risks; every word on screen; nine choices (the open questions in section 10); eighteen months.
+The practice film check uses only section 4.1's film check and its stand-in 75 percent minimum. It draws the 24 contacts as solid (touching) and hatched (not touching) dots, like FIG. 3. Below the minimum, "Film ready" is visibly greyed out, a flag beside it reads "Greyed out: too few contacts touch", and pressing it only explains why. The dot key reads "Hatched: not touching (no signal, never zero)". It saves nothing.
+Example prices on the page are marked "example price, not live".
 
 ## 1. What it is, in one line
 
@@ -24,8 +31,8 @@ and do not follow its folds. So they can miss the fine borders of speech and mov
 ## 3. The product
 
 - **Device:** a sterile, single-use film of polyimide (a tough, bendable plastic) with a grid of contact points.
-  - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. *Our calculation.*
-  - Gap between contact points: 0.4 mm. Our calculation suggests it may be close enough to read fast brain signals tied to speech and movement. *Our calculation.*
+  - Target film thickness: 12 microns, a micron being a thousandth of a millimetre. A target we set; not yet modelled in a computer or made. *Our calculation.*
+  - Gap between contact points: 0.4 mm. Our aim: close contacts to record finer detail. Whether that helps find speech and movement areas is not known yet. *Our calculation.*
 - **Cable:** a flat cable from the film's edge to a cart beside the operating table.
 - **Software:** mapping software on a workstation (a computer on the cart) that aims to draw a live map of activity under the film. Whether recording alone, without small currents, can show speech and movement areas is not known yet.
 - **How it is used:** the surgeon lays the film on the open brain, the team maps, and the film is lifted off before
@@ -45,8 +52,8 @@ US regulator's (FDA's) check that a device matches one already allowed for sale.
 One rule shapes every screen: **the cart never blocks surgery.** If anything fails, the team goes back to the
 hospital's usual mapping method, and the screen says so in plain words.
 
-**Screens for the prototype.** We assume the theatre's own wall screen shows the wall view, fed from the cart.
-The cart's screen stays with the specialist. This settles open question 8 for the prototype only; it stays open for the product.
+**Screens for the planned prototype.** We assume the theatre's own wall screen shows the wall view, fed from the cart.
+The cart's screen stays with the specialist. This settles open question 8 for the planned prototype only; it stays open for the product.
 
 ### 4.1 Signal specialist (runs the cart during surgery)
 
@@ -86,9 +93,9 @@ A typed number goes through the same checks as a scanned one. If the pack is the
 Two buttons show: "Run the check again" and "Stop and map the usual way". "Next" stays greyed out until all three items are ready.
 The film case is blocked, but surgery is never held up.
 
-**Step 4, when too few contacts touch.** "Film ready" is greyed out and cannot be pressed. The screen shows the
+**Step 4, when too few contacts touch.** "Film ready" is greyed out and does nothing when pressed. The screen shows the
 "too few contacts" message from 4.7, with two buttons: "Re-lay the film" and "Stop and map the usual way". The minimum
-number of contacts is open question 7. Until it is answered, the prototype uses a stand-in minimum of 75 percent
+number of contacts is open question 7. Until it is answered, the planned prototype would use a stand-in minimum of 75 percent
 of contacts touching. The screen shows "Stand-in minimum: 75%, not a clinical value". This is our proposal, not decided.
 
 **Step 6, naming and changing a mark.**
@@ -171,7 +178,7 @@ These are planned screens, our design proposal, not built.
 
 | Step | What it shows | The one action |
 |---|---|---|
-| 1. Product sheet | Example price (*Teaching picture*), what the cart needs, and the regulator's status: "Not allowed for sale. A 510(k) review is planned." | Ask for a demo set for mock operations, never for patients |
+| 1. Product sheet | Example price, not live (*Teaching picture*), what the cart needs, and the regulator's status: "Not allowed for sale. A 510(k) review is planned." | Ask for a demo set for mock operations, never for patients |
 | 2. Planned order screen | Films the hospital would hold, with use-by dates; films within 30 days of their date are flagged in words | Reorder films |
 
 ### 4.6 Handovers between people
@@ -283,7 +290,7 @@ When the film would first be used in a patient is not known yet. It cannot be us
 
 **Design target (planned, not made or measured)**
 
-- Target film: 12 microns thick, contacts 0.4 mm apart. *Our calculation.*
+- Target film: 12 microns thick, contacts 0.4 mm apart. Targets from our own sums; not yet modelled in a computer, made or measured. *Our calculation.*
 
 **Known**
 
@@ -311,9 +318,9 @@ When the film would first be used in a patient is not known yet. It cannot be us
 | Risk | Cheapest first test |
 |---|---|
 | The film tears, leaks current or corrodes | Bend sample films many times and soak them in warm salt water on a bench |
-| We think very few factories can make it (our view, not checked); example wait 18 weeks (*Teaching picture*) | Order small sample batches from two factories early |
+| Few factories may make it (our view, not checked); example wait 18 weeks (*Teaching picture*, for the wait only) | Order small sample batches from two factories early |
 | Surgical teams do not change habits | Interviews, then a mock operation with a model brain and the cart |
-| Crowded patents on contacts and materials; rough crowding score 86 out of 100 (*Our calculation*) | A paid patent search before the design is fixed |
+| Crowded patents on contacts and materials; rough crowding score 86 out of 100 from public patent filings, not checked by a patent lawyer (*Our calculation*) | A paid patent search before the design is fixed |
 | Rivals set a high bar for speech: a 2024 study in one person reported 97.5% word accuracy with implants that go into brain tissue. Source: Card and colleagues, New England Journal of Medicine, DOI (lasting web address) 10.1056/NEJMoa2314132 (*Public record*) | Keep the first product on mapping in surgery; review the speech plan later |
 | Mapping without surgery may improve: a 2025 study in animals mapped the brain with focused sound from outside. Source: Yuan and colleagues, IEEE Transactions on Biomedical Engineering (IEEE is an engineers' body), DOI (lasting web address) 10.1109/TBME.2025.3612200 (*Public record*) | Follow such studies each quarter |
 
@@ -343,5 +350,5 @@ Money, all *Teaching picture*, not sales:
 5. When, if ever, do we start the long-term implant plan, and how is it paid for separately?
 6. Which hospitals would host the first screen tests? A screen test means surgeons, signal specialists and scrub nurses try printed or mock screens in a mock theatre. No patients and no film are involved. None has been asked.
 7. How many contacts must touch before the map counts as reliable? This sets the "too few contacts" message.
-8. Does the cart's screen double as the wall view, or does the theatre's own wall screen show it? The prototype assumes the theatre's wall screen (see 4).
+8. Does the cart's screen double as the wall view, or does the theatre's own wall screen show it? The planned prototype assumes the theatre's wall screen (see 4).
 9. Should the report go into the hospital record system directly, or as a printed and scanned page at first?
