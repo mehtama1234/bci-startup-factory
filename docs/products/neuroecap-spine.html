@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroECAP Spine · A prototype that checks spinal and bladder stimulator test settings against our own limits</title>
+<meta name="description" content="NeuroECAP Spine is a software prototype that checks test settings for spinal cord and bladder nerve stimulators against limits we set, not yet checked against any standard. Not tested with users.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroECAP Spine <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: main section 1 of 5">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">The problem</span></li>
+    <li><span class="hk-sr">How it works</span></li>
+    <li><span class="hk-sr">Known and not known</span></li>
+    <li><span class="hk-sr">First version</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="ne-h">
+      <div class="hk-board__top">
+        <div>
+          <p class="hk-kicker"><span>Software prototype</span></p>
+          <h1 id="ne-h" class="hk-board__head">NeuroECAP Spine: <em>checks stimulator test settings against limits we set, not yet checked against any standard.</em></h1>
+        </div>
+        <div class="hk-board__meta">
+          <span class="hk-flag">page updated 22 December 2026</span>
+        </div>
+      </div>
+      <p class="hk-lede">It is for engineers who build implanted nerve stimulators for back pain and bladder control. They type a few test numbers and see if each one passes.</p>
+      <p>Built for device makers' engineering teams, not for use with patients or in clinics.</p>
+      <p><b>A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</b></p>
+      <p>NeuroForge OS is the team behind this site, Sense.Silicon.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Explore our other tools and ideas</a>
+      </div>
+      <p>The product screen is not public yet. To ask for early access: there is no sign-up form or contact address yet. We will add one here first.</p>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
+      <div class="hk-panel__head">
+        <h2 id="pr-h" class="hk-panel__sub">The problem, as we imagine an engineer would put it</h2>
+      </div>
+      <p>"I changed the stimulator settings again. Before I book time on the test bench, I want to know if any number crosses a basic limit."</p>
+      <p>This is our summary of the worry, not a quote from a real person. We have not interviewed engineers yet.</p>
+      <p>Two kinds of implant are covered. A spinal cord stimulator eases back pain with small electric pulses. A bladder stimulator sits on the third sacral nerve (S3), low in the back, and calms a sudden bladder squeeze.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
+      <div class="hk-panel__head">
+        <h2 id="how-h" class="hk-panel__sub">How the check works, in three steps <span>· all built in the prototype</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Type three test numbers</b><span>Sensor recovery time after each pulse, time spent in the target range, and the bladder calming delay. The boxes start with a filled example.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The tool holds each number against a fixed limit</b><span>Five more values are fixed sample numbers you cannot change yet. All eight are compared with limits we wrote in our code.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>See pass or fail, then a saved record</b><span>Each failed limit comes with a suggested fix, not checked by an expert. Every run is saved with a fingerprint code. It shows if a record was changed after saving; it does not stop changes.</span></div></li>
+      </ol>
+      <details class="hk-fold"><summary><span>What the words mean</span></summary><div class="hk-fold__body"><ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>ECAP</b><span>Evoked compound action potential: the nerve's electrical reply to each pulse. Some spinal stimulators listen for it and adjust the next pulse.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Sensor recovery time</b><span>How fast the sensor can listen again after a pulse, so it can catch the nerve's reply.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Fingerprint code</b><span>A SHA-256 hash (Secure Hash Algorithm): a long code worked out from the saved record. It shows a later edit but cannot block one.</span></div></li>
+      </ol></div></details>
+    </section>
+
+    <section id="picture" data-hk-step aria-labelledby="pic-h">
+      <h2 id="pic-h" class="hk-panel__sub">The path of one check, from typed numbers to a saved record</h2>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.420"><svg class="dk" viewBox="-74.59 -97.20 463.24 326.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="How one NeuroECAP Spine check runs: typed test numbers go to a spinal cord check and a bladder check, through a limit gate, into a saved record"><title>How one NeuroECAP Spine check runs: typed test numbers go to a spinal cord check and a bladder check, through a limit gate, into a saved record</title><polygon class="sh" points="35.3,34.8 64.4,51.6 35.3,68.4 6.2,51.6"/><polygon class="sh" points="92.5,61.8 113.3,73.8 94.6,84.6 73.8,72.6"/><polygon class="sh" points="70.7,76.8 89.4,87.6 70.7,98.4 52.0,87.6"/><polygon class="sh" points="172.5,118.8 195.4,132.0 172.5,145.2 149.6,132.0"/><polygon class="ft e" points="0.0,-20.4 245.3,121.2 176.7,160.8 -68.6,19.2"/><polygon class="fl e" points="-68.6,25.2 176.7,166.8 176.7,160.8 -68.6,19.2"/><polygon class="fr e" points="245.3,127.2 176.7,166.8 176.7,160.8 245.3,121.2"/><polygon class="side-h" points="-68.6,25.2 176.7,166.8 176.7,160.8 -68.6,19.2"/><path class="gl" d="M15.6 -11.4L-53.0 28.2M31.2 -2.4L-37.4 37.2M46.8 6.6L-21.8 46.2M62.4 15.6L-6.2 55.2M77.9 24.6L9.4 64.2M93.5 33.6L24.9 73.2M109.1 42.6L40.5 82.2M124.7 51.6L56.1 91.2M140.3 60.6L71.7 100.2M155.9 69.6L87.3 109.2M171.5 78.6L102.9 118.2M187.1 87.6L118.5 127.2M202.6 96.6L134.1 136.2M218.2 105.6L149.6 145.2M233.8 114.6L165.2 154.2M-15.6 -11.4L229.7 130.2M-31.2 -2.4L214.1 139.2M-46.8 6.6L198.5 148.2M-62.4 15.6L182.9 157.2"/><g data-state="notrun"><polygon class="tex" points="-9.4,-0.6 15.6,13.8 -7.3,27.0 -32.2,12.6"/><path class="ghost" d="M-9.4 -0.6L15.6 13.8M15.6 13.8L-7.3 27.0M-7.3 27.0L-32.2 12.6M-32.2 12.6L-9.4 -0.6M-9.4 -15.0L15.6 -0.6M15.6 -0.6L-7.3 12.6M-7.3 12.6L-32.2 -1.8M-32.2 -1.8L-9.4 -15.0M-9.4 -0.6L-9.4 -15.0M15.6 13.8L15.6 -0.6M-7.3 27.0L-7.3 12.6M-32.2 12.6L-32.2 -1.8"/></g><path class="dash" d="M4.2 14.4L20.8 24.0"/><g data-sp="typed test numbers"><polygon class="ft e" points="35.3,18.6 64.4,35.4 35.3,52.2 6.2,35.4"/><polygon class="fl e" points="6.2,38.4 35.3,55.2 35.3,52.2 6.2,35.4"/><polygon class="fr e" points="64.4,38.4 35.3,55.2 35.3,52.2 64.4,35.4"/></g><g data-sp="typed test numbers"><path class="ln" d="M34.3 24.0L55.1 36.0"/></g><g data-sp="typed test numbers"><path class="ln" d="M26.0 28.8L40.5 37.2"/></g><g data-sp="typed test numbers"><path class="ln" d="M17.7 33.6L38.5 45.6"/></g><g data-sp="spinal cord check"><path class="ln" d="M56.1 40.8L83.1 51.6"/></g><g data-sp="bladder check"><path class="ln" d="M41.6 49.2L62.4 66.0"/></g><g data-sp="spinal cord check"><polygon class="fr e" points="81.8,55.0 81.9,53.9 82.3,52.9 83.0,51.9 84.0,51.0 85.2,50.2 86.6,49.5 88.2,48.9 89.9,48.5 91.7,48.3 93.5,48.2 95.4,48.3 97.2,48.5 98.9,48.9 100.4,49.5 101.8,50.2 103.0,51.0 104.0,51.9 104.7,52.9 105.1,53.9 105.3,55.0 105.3,60.0 105.1,61.1 104.7,62.1 104.0,63.1 103.0,64.0 101.8,64.8 100.4,65.5 98.9,66.0 97.2,66.5 95.4,66.7 93.5,66.8 91.7,66.7 89.9,66.5 88.2,66.0 86.6,65.5 85.2,64.8 84.0,64.0 83.0,63.1 82.3,62.1 81.9,61.1 81.8,60.0"/><polygon class="ft e" points="101.8,59.8 100.4,60.5 98.9,61.0 97.2,61.4 95.4,61.7 93.5,61.7 91.7,61.7 89.9,61.4 88.2,61.0 86.6,60.5 85.2,59.8 84.0,59.0 83.1,58.0 82.3,57.1 81.9,56.0 81.8,55.0 81.9,53.9 82.3,52.9 83.1,51.9 84.0,51.0 85.2,50.2 86.6,49.5 88.2,48.9 89.9,48.5 91.7,48.3 93.5,48.2 95.4,48.3 97.2,48.5 98.9,48.9 100.4,49.5 101.8,50.2 103.0,51.0 104.0,51.9 104.7,52.9 105.1,53.9 105.3,55.0 105.1,56.0 104.7,57.1 104.0,58.0 103.0,59.0"/></g><g data-sp="spinal cord check"><polygon class="fr e" points="81.8,48.4 81.9,47.3 82.3,46.3 83.0,45.3 84.0,44.4 85.2,43.6 86.6,42.9 88.2,42.3 89.9,41.9 91.7,41.7 93.5,41.6 95.4,41.7 97.2,41.9 98.9,42.3 100.4,42.9 101.8,43.6 103.0,44.4 104.0,45.3 104.7,46.3 105.1,47.3 105.3,48.4 105.3,53.4 105.1,54.5 104.7,55.5 104.0,56.5 103.0,57.4 101.8,58.2 100.4,58.9 98.9,59.5 97.2,59.9 95.4,60.1 93.5,60.2 91.7,60.1 89.9,59.9 88.2,59.5 86.6,58.9 85.2,58.2 84.0,57.4 83.0,56.5 82.3,55.5 81.9,54.5 81.8,53.4"/><polygon class="ft e" points="101.8,53.2 100.4,53.9 98.9,54.4 97.2,54.8 95.4,55.1 93.5,55.1 91.7,55.1 89.9,54.8 88.2,54.4 86.6,53.9 85.2,53.2 84.0,52.4 83.1,51.4 82.3,50.5 81.9,49.4 81.8,48.4 81.9,47.3 82.3,46.3 83.1,45.3 84.0,44.4 85.2,43.6 86.6,42.9 88.2,42.3 89.9,41.9 91.7,41.7 93.5,41.6 95.4,41.7 97.2,41.9 98.9,42.3 100.4,42.9 101.8,43.6 103.0,44.4 104.0,45.3 104.7,46.3 105.1,47.3 105.3,48.4 105.1,49.4 104.7,50.5 104.0,51.4 103.0,52.4"/></g><g data-sp="spinal cord check"><polygon class="fr e" points="81.8,41.8 81.9,40.7 82.3,39.7 83.0,38.7 84.0,37.8 85.2,37.0 86.6,36.3 88.2,35.7 89.9,35.3 91.7,35.1 93.5,35.0 95.4,35.1 97.2,35.3 98.9,35.7 100.4,36.3 101.8,37.0 103.0,37.8 104.0,38.7 104.7,39.7 105.1,40.7 105.3,41.8 105.3,46.8 105.1,47.9 104.7,48.9 104.0,49.9 103.0,50.8 101.8,51.6 100.4,52.3 98.9,52.9 97.2,53.3 95.4,53.5 93.5,53.6 91.7,53.5 89.9,53.3 88.2,52.9 86.6,52.3 85.2,51.6 84.0,50.8 83.0,49.9 82.3,48.9 81.9,47.9 81.8,46.8"/><polygon class="ft e" points="101.8,46.6 100.4,47.3 98.9,47.8 97.2,48.2 95.4,48.5 93.5,48.5 91.7,48.5 89.9,48.2 88.2,47.8 86.6,47.3 85.2,46.6 84.0,45.8 83.1,44.8 82.3,43.9 81.9,42.8 81.8,41.8 81.9,40.7 82.3,39.7 83.1,38.7 84.0,37.8 85.2,37.0 86.6,36.3 88.2,35.7 89.9,35.3 91.7,35.1 93.5,35.0 95.4,35.1 97.2,35.3 98.9,35.7 100.4,36.3 101.8,37.0 103.0,37.8 104.0,38.7 104.7,39.7 105.1,40.7 105.3,41.8 105.1,42.8 104.7,43.9 104.0,44.8 103.0,45.8"/></g><g data-sp="spinal cord check"><polygon class="fr e" points="81.8,35.2 81.9,34.1 82.3,33.1 83.0,32.1 84.0,31.2 85.2,30.4 86.6,29.7 88.2,29.1 89.9,28.7 91.7,28.5 93.5,28.4 95.4,28.5 97.2,28.7 98.9,29.1 100.4,29.7 101.8,30.4 103.0,31.2 104.0,32.1 104.7,33.1 105.1,34.1 105.3,35.2 105.3,40.2 105.1,41.3 104.7,42.3 104.0,43.3 103.0,44.2 101.8,45.0 100.4,45.7 98.9,46.2 97.2,46.7 95.4,46.9 93.5,47.0 91.7,46.9 89.9,46.7 88.2,46.2 86.6,45.7 85.2,45.0 84.0,44.2 83.0,43.3 82.3,42.3 81.9,41.3 81.8,40.2"/><polygon class="ft e" points="101.8,40.0 100.4,40.7 98.9,41.2 97.2,41.6 95.4,41.9 93.5,41.9 91.7,41.9 89.9,41.6 88.2,41.2 86.6,40.7 85.2,40.0 84.0,39.2 83.1,38.2 82.3,37.3 81.9,36.2 81.8,35.2 81.9,34.1 82.3,33.1 83.1,32.1 84.0,31.2 85.2,30.4 86.6,29.7 88.2,29.1 89.9,28.7 91.7,28.5 93.5,28.4 95.4,28.5 97.2,28.7 98.9,29.1 100.4,29.7 101.8,30.4 103.0,31.2 104.0,32.1 104.7,33.1 105.1,34.1 105.3,35.2 105.1,36.2 104.7,37.3 104.0,38.2 103.0,39.2"/></g><g data-sp="bladder check"><circle class="ft e" cx="70.7" cy="64.2" r="12.5"/></g><g data-sp="limit gate"><path class="ln" d="M102.9 53.4L123.7 83.4"/></g><g data-sp="limit gate"><path class="ln" d="M79.0 69.6L120.6 85.2"/></g><g data-sp="limit gate"><polygon class="ft e" points="129.9,78.6 146.5,88.2 129.9,97.8 113.3,88.2"/><polygon class="fl e" points="113.3,94.2 129.9,103.8 129.9,97.8 113.3,88.2"/><polygon class="fr e" points="146.5,94.2 129.9,103.8 129.9,97.8 146.5,88.2"/></g><g data-sp="limit gate"><g class="focus"><polygon class="ft e" points="129.9,73.2 143.4,81.0 129.9,88.8 116.4,81.0"/><polygon class="fl e" points="116.4,88.2 129.9,96.0 129.9,88.8 116.4,81.0"/><polygon class="fr e" points="143.4,88.2 129.9,96.0 129.9,88.8 143.4,81.0"/></g></g><g data-sp="saved record"><path class="ln" d="M138.2 94.2L161.1 107.4"/></g><g data-sp="saved record"><polygon class="ft e" points="172.5,102.5 195.4,115.7 172.5,128.9 149.6,115.7"/><polygon class="fl e" points="149.6,118.8 172.5,132.0 172.5,128.9 149.6,115.7"/><polygon class="fr e" points="195.4,118.8 172.5,132.0 172.5,128.9 195.4,115.7"/></g><g data-sp="saved record"><polygon class="ft e" points="172.5,98.9 195.4,112.1 172.5,125.3 149.6,112.1"/><polygon class="fl e" points="149.6,115.2 172.5,128.4 172.5,125.3 149.6,112.1"/><polygon class="fr e" points="195.4,115.2 172.5,128.4 172.5,125.3 195.4,112.1"/></g><g data-sp="saved record"><polygon class="ft e" points="172.5,95.3 195.4,108.5 172.5,121.7 149.6,108.5"/><polygon class="fl e" points="149.6,111.6 172.5,124.8 172.5,121.7 149.6,108.5"/><polygon class="fr e" points="195.4,111.6 172.5,124.8 172.5,121.7 195.4,108.5"/></g><g data-sp="saved record"><g data-state="notrun"><polygon class="tex" points="205.8,124.8 222.4,134.4 199.5,147.6 182.9,138.0"/><path class="ghost" d="M205.8 124.8L222.4 134.4M222.4 134.4L199.5 147.6M199.5 147.6L182.9 138.0M182.9 138.0L205.8 124.8M205.8 112.8L222.4 122.4M222.4 122.4L199.5 135.6M199.5 135.6L182.9 126.0M182.9 126.0L205.8 112.8M205.8 124.8L205.8 112.8M222.4 134.4L222.4 122.4M199.5 147.6L199.5 135.6M182.9 138.0L182.9 126.0"/></g></g><g data-sp="limit gate"><polygon class="halo" points="146.5,103.6 144.2,104.7 141.7,105.7 138.9,106.5 136.0,107.1 133.0,107.4 129.9,107.5 126.8,107.4 123.8,107.1 120.9,106.5 118.1,105.7 115.6,104.7 113.3,103.6 111.2,102.2 109.5,100.7 108.2,99.2 107.2,97.5 106.6,95.7 106.4,94.0 106.6,92.2 107.2,90.4 108.2,88.8 109.5,87.2 111.2,85.7 113.3,84.4 115.6,83.2 118.1,82.2 120.9,81.4 123.8,80.8 126.8,80.5 129.9,80.4 133.0,80.5 136.0,80.8 138.9,81.4 141.7,82.2 144.2,83.2 146.5,84.4 148.6,85.7 150.3,87.2 151.6,88.8 152.6,90.4 153.2,92.2 153.4,94.0 153.2,95.7 152.6,97.5 151.6,99.2 150.3,100.7 148.6,102.2"/></g><path class="co-l" d="M-8.3 -1.2L-48.3 -61.2"/><circle class="co-d" cx="-8.3" cy="-1.2" r="2.6"/><path class="co-l" d="M35.3 34.8L-44.7 74.8"/><circle class="co-d" cx="35.3" cy="34.8" r="2.6"/><path class="co-l" d="M93.5 34.8L73.5 -35.2"/><circle class="co-d" cx="93.5" cy="34.8" r="2.6"/><path class="co-l co-off" d="M70.7 55.2L100.7 150.2"/><circle class="co-d co-off" cx="70.7" cy="55.2" r="2.6"/><path class="co-l co-f" d="M129.9 81.0L159.9 1.0"/><circle class="co-d co-f" cx="129.9" cy="81.0" r="2.6"/><path class="co-l" d="M172.5 108.0L162.5 193.0"/><circle class="co-d" cx="172.5" cy="108.0" r="2.6"/><path class="co-l" d="M202.6 124.2L232.6 64.2"/><circle class="co-d" cx="202.6" cy="124.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-state="notrun" style="--x:5.67%;--y:11.04%"><span class="hk-co__k" aria-hidden="true">A</span><b>Real device</b><span class="hk-co__v">not read yet; a gap, not a part</span></span><span class="hk-co" data-side="below" style="--x:6.46%;--y:52.73%"><span class="hk-co__k" aria-hidden="true">B</span><b>Typed numbers</b><span class="hk-co__v">three test values</span></span><span class="hk-co" data-side="above" style="--x:31.97%;--y:19.01%"><span class="hk-co__k" aria-hidden="true">C</span><b>Spinal cord check</b><span class="hk-co__v">nerve reply timing</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:37.83%;--y:75.84%"><span class="hk-co__k" aria-hidden="true">D</span><b>Bladder check</b><span class="hk-co__v">calming delay</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:50.62%;--y:30.10%"><span class="hk-co__k" aria-hidden="true">E</span><b>Limit gate</b><span class="hk-co__v">pass or fail</span></span><span class="hk-co" data-side="below" style="--x:51.18%;--y:88.96%"><span class="hk-co__k" aria-hidden="true">F</span><b>Saved record</b><span class="hk-co__v">with a fingerprint code</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:66.32%;--y:49.48%"><span class="hk-co__k" aria-hidden="true">G</span><b>Payment, many devices</b><span class="hk-co__v">planned, not built</span></span></div></div><ul class="hk-sr"><li>A: Real device, not read yet; a gap, not a part (not run)</li><li>B: Typed numbers, three test values</li><li>C: Spinal cord check, nerve reply timing</li><li>D: Bladder check, calming delay</li><li>E: Limit gate, pass or fail</li><li>F: Saved record, with a fingerprint code</li><li>G: Payment, many devices, planned, not built (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">B to F are built. E is in colour because the limit gate is the core of the tool. A and G are gaps.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+    </section>
+
+    <dl class="hk-counts" aria-label="Limits in the code and status">
+      <div><dt>Sensor recovery limit</dt><dd><b class="hk-fig">150 or less</b><span>millionths of a second after each pulse</span></dd></div>
+      <div><dt>Time in range limit</dt><dd><b class="hk-fig">90% or more</b><span>of the time the nerve reply stays in its planned range</span></dd></div>
+      <div><dt>Bladder calming limit</dt><dd><b class="hk-fig">500 or less</b><span>thousandths of a second to calm a sudden squeeze; a number set in our code, not a measured response</span></dd></div>
+      <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no engineer has used it on real work</span></dd></div>
+    </dl>
+    <p><span class="hk-pill">Our calculation</span> These three limits are written in our code. We have not checked them against any device maker's own limits.</p>
+    <details class="hk-fold"><summary><span>The five other limits and their fixed sample values</span></summary><div class="hk-fold__body"><ol class="hk-rows">
+      <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Pulse overshoot</b><span>Limit: 12% or less when the person coughs or bends. Fixed sample value: 4.5%.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Charge balance error</b><span>Limit: 1% or less. Fixed sample value: 0.4%.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Wire resistance</b><span>Limit: 250 to 3,000 ohms for the bladder lead. Fixed sample value: 950 ohms.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Battery life</b><span>Limit: 10 years or more. Fixed sample value: 15 years.</span></div></li>
+      <li><span class="hk-disc" aria-hidden="true">8</span><div><b>Symptom drop</b><span>Limit: 50% fewer bladder episodes or more. Fixed sample value: 78%, made up, not measured.</span></div></li>
+    </ol><p><span class="hk-pill">Our calculation</span> All five limits are set in our code, like the three above.</p></div></details>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">What is known and not known yet</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check runs</b><span>The prototype compares eight values with eight fixed limits and says pass or fail for each. Checked by our own automated tests.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Each run is saved</b><span>Records are kept per team account, with the fingerprint code and a count of runs. Our automated tests check that a record is saved.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the limits are right</b><span>Not known yet. The limits come from our code, not from bench tests or a checked standard.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Reading a real device</b><span>Not built. The tool only sees numbers a person types.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether engineers want it</b><span>Not known yet. No one outside our team has tried it.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">What the first version covers <span>· what is in, what waits</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Three typed checks</b><span>Sensor recovery, time in range and bladder calming delay, each with its limit.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Plain results</b><span>Pass or fail per item, what went wrong, and a suggested fix, not checked by an expert.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Saved records</b><span>One record per run, with a fingerprint code.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Editing the five fixed values, reading real devices, checks for many devices at once, record exports and payment.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Teaching picture</span> Two example prices: $899 a month for up to 10 people, and $3,199 a month for up to 50. Each is an example price, not live. Nothing can be bought.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this prototype stands and open questions">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A prototype <em>on a test server.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Working software prototype. Not public.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Reviewed by any regulator</b><span>No.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Money figures</b><span>Examples only. No sales, no customers.</span></div></li>
+      </ol>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Go to the Explore page</a>
+      </div>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· three labels</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study. No number on this page comes from a public record yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b><span>our own model or code, never measured in a person</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Questions we still have to answer <span>· three to settle</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Where do the limits come from?</b><span>Which published source or bench data should set each of the eight limits?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>One tool or two?</b><span>Spinal cord and bladder stimulators are built by different teams. Should they get separate checks?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should the fixed values open up?</b><span>Five values cannot be changed yet. Engineers may need to enter them too.</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-board__foot" aria-label="Site footer">
+  <p><b>Sense.Silicon</b> · Brain devices in plain English. This page describes a prototype, not a medical product.</p>
+  <nav aria-label="More to read">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/><path d="M12 16v.5"/></svg>What</a>
+  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How</a>
+  <a href="../explore.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Explore</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroFab Yield · A software prototype that checks a wafer's chip test results</title>
+<meta name="description" content="NeuroFab Yield is a software prototype. Chip quality staff load a wafer's test results and get a hold-or-review answer, plus a report.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroFab Yield <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 6">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">The problem</span></li>
+    <li><span class="hk-sr">How it works</span></li>
+    <li><span class="hk-sr">Known and not known</span></li>
+    <li><span class="hk-sr">First version</span></li>
+    <li><span class="hk-sr">Open questions</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nf-h">
+      <div class="hk-board__top">
+        <div>
+          <p class="hk-kicker"><span>Software prototype</span><span>Chip quality checks</span></p>
+          <h1 id="nf-h" class="hk-board__head">NeuroFab Yield: <em>should this batch of chips be held?</em></h1>
+        </div>
+      </div>
+      <p class="hk-lede">It checks a wafer's chip test results and says hold, or send on for quality review. It is for quality staff at teams that make brain-implant chips.</p>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
+      <p>NeuroForge OS is the name of a set of twenty brain-device software prototypes; this is number 8. No contact address has been published yet.</p>
+      <p><b>Not for hospitals or clinicians:</b> it does not touch patients or implanted devices.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Compare it with the other prototypes</a>
+      </div>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
+      <div class="hk-panel__head">
+        <h2 id="pb-h" class="hk-panel__sub">The problem, as a quality lead might say it <span>· our guess, not an interview</span></h2>
+      </div>
+      <p>"Every wafer comes back from testing as a long table. Each chip on it has its own numbers."</p>
+      <p>"Before a batch moves on, someone has to read that table and decide. Then we write it up for our records."</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
+      <div class="hk-panel__head">
+        <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the prototype does today</span></h2>
+      </div>
+      <p>A wafer is the thin silicon disc that chips are cut from. Each chip on it is called a die.</p>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Load the test results</b><span>A CSV file (a plain text table with commas), one die per row. An example wafer of 20 dies comes ready.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the check</b><span>The server counts the dies that pass. It compares that share with a yield floor of 70%.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and download</b><span>The result says hold, or ready for quality review. You can download a PDF summary and a ZIP pack.</span></div></li>
+      </ol>
+      <div class="hk-board__lead">
+<figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:2.498"><svg class="dk" viewBox="-236.78 -61.40 626.08 250.60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The path a wafer&#x27;s test results take in NeuroFab Yield: a wafer, a server, a check against the yield floor, simulated checks, a report and a quality sign-off the tool does not do"><title>The path a wafer&#x27;s test results take in NeuroFab Yield: a wafer, a server, a check against the yield floor, simulated checks, a report and a quality sign-off the tool does not do</title><polygon class="sh" points="-4.2,10.8 29.1,30.0 -4.2,49.2 -37.4,30.0"/><polygon class="sh" points="47.8,44.4 76.9,61.2 47.8,78.0 18.7,61.2"/><polygon class="sh" points="120.6,85.2 149.6,102.0 120.6,118.8 91.5,102.0"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="wafer"><polygon class="fr e" points="-27.7,13.4 -27.4,11.3 -26.5,9.2 -25.1,7.3 -23.2,5.5 -20.8,3.8 -18.0,2.5 -14.8,1.3 -11.4,0.5 -7.8,0.0 -4.2,-0.1 -0.5,0.0 3.1,0.5 6.5,1.3 9.7,2.5 12.5,3.8 14.9,5.5 16.8,7.3 18.2,9.2 19.1,11.3 19.4,13.4 19.4,15.6 19.1,17.7 18.2,19.8 16.8,21.8 14.9,23.6 12.5,25.2 9.7,26.6 6.5,27.7 3.1,28.5 -0.5,29.0 -4.2,29.2 -7.8,29.0 -11.4,28.5 -14.8,27.7 -18.0,26.6 -20.8,25.2 -23.2,23.6 -25.1,21.8 -26.5,19.8 -27.4,17.7 -27.7,15.6"/><polygon class="ft e" points="12.5,23.0 9.7,24.4 6.5,25.5 3.1,26.4 -0.5,26.8 -4.2,27.0 -7.8,26.8 -11.4,26.4 -14.8,25.5 -18.0,24.4 -20.8,23.0 -23.2,21.4 -25.1,19.6 -26.5,17.6 -27.4,15.6 -27.7,13.4 -27.4,11.3 -26.5,9.2 -25.1,7.3 -23.2,5.5 -20.8,3.8 -18.0,2.5 -14.8,1.3 -11.4,0.5 -7.8,0.0 -4.2,-0.1 -0.5,0.0 3.1,0.5 6.5,1.3 9.7,2.5 12.5,3.8 14.9,5.5 16.8,7.3 18.2,9.2 19.1,11.3 19.4,13.4 19.1,15.6 18.2,17.6 16.8,19.6 14.9,21.4"/></g><g data-sp="wafer"><path class="ln" d="M-4.6 0.5L-26.6 13.2"/></g><g data-sp="wafer"><path class="ln" d="M-3.8 0.5L18.3 13.2"/></g><g data-sp="wafer"><path class="ln" d="M4.7 1.7L-24.4 18.5"/></g><g data-sp="wafer"><path class="ln" d="M-13.0 1.7L16.1 18.5"/></g><g data-sp="wafer"><path class="ln" d="M11.4 4.4L-19.7 22.4"/></g><g data-sp="wafer"><path class="ln" d="M-19.7 4.4L11.4 22.4"/></g><g data-sp="wafer"><path class="ln" d="M16.1 8.3L-13.0 25.1"/></g><g data-sp="wafer"><path class="ln" d="M-24.4 8.3L4.7 25.1"/></g><g data-sp="wafer"><path class="ln" d="M18.3 13.7L-3.8 26.4"/></g><g data-sp="wafer"><path class="ln" d="M-26.6 13.7L-4.6 26.4"/></g><g data-sp="server"><path class="dash" d="M14.5 22.8L33.3 33.6"/></g><g data-sp="server"><polygon class="ft e" points="47.8,9.6 76.9,26.4 47.8,43.2 18.7,26.4"/><polygon class="fl e" points="18.7,45.6 47.8,62.4 47.8,43.2 18.7,26.4"/><polygon class="fr e" points="76.9,45.6 47.8,62.4 47.8,43.2 76.9,26.4"/></g><g data-sp="server"><path class="ln" d="M22.9 43.8L43.6 55.8"/></g><g data-sp="server"><path class="ln" d="M22.9 39.0L43.6 51.0"/></g><g data-sp="server"><path class="ln" d="M22.9 34.2L43.6 46.2"/></g><g data-sp="yield floor check"><path class="dash" d="M62.4 50.4L76.9 58.8"/></g><g data-sp="yield floor check"><polygon class="ft e" points="84.2,52.2 98.7,60.6 84.2,69.0 69.6,60.6"/><polygon class="fl e" points="69.6,66.6 84.2,75.0 84.2,69.0 69.6,60.6"/><polygon class="fr e" points="98.7,66.6 84.2,75.0 84.2,69.0 98.7,60.6"/></g><g data-sp="yield floor check"><g class="focus"><polygon class="ft e" points="84.2,48.0 95.6,54.6 84.2,61.2 72.7,54.6"/><polygon class="fl e" points="72.7,60.6 84.2,67.2 84.2,61.2 72.7,54.6"/><polygon class="fr e" points="95.6,60.6 84.2,67.2 84.2,61.2 95.6,54.6"/></g></g><g data-sp="simulated checks"><path class="dash" d="M91.5 67.2L106.0 75.6"/></g><g data-sp="simulated checks"><polygon class="ft e" points="114.3,61.2 122.6,66.0 106.0,75.6 97.7,70.8"/><polygon class="fl e" points="97.7,84.0 106.0,88.8 106.0,75.6 97.7,70.8"/><polygon class="fr e" points="122.6,79.2 106.0,88.8 106.0,75.6 122.6,66.0"/></g><g data-sp="simulated checks"><polygon class="ft e" points="124.2,69.9 132.5,74.7 115.9,84.3 107.6,79.5"/><polygon class="fl e" points="107.6,89.7 115.9,94.5 115.9,84.3 107.6,79.5"/><polygon class="fr e" points="132.5,84.9 115.9,94.5 115.9,84.3 132.5,74.7"/></g><g data-sp="simulated checks"><polygon class="ft e" points="134.1,78.6 142.4,83.4 125.7,93.0 117.4,88.2"/><polygon class="fl e" points="117.4,95.4 125.7,100.2 125.7,93.0 117.4,88.2"/><polygon class="fr e" points="142.4,90.6 125.7,100.2 125.7,93.0 142.4,83.4"/></g><g data-sp="report"><path class="dash" d="M135.1 92.4L149.6 100.8"/></g><g data-sp="report"><polygon class="ft e" points="160.0,97.0 178.7,107.8 155.9,121.0 137.2,110.2"/><polygon class="fl e" points="137.2,111.6 155.9,122.4 155.9,121.0 137.2,110.2"/><polygon class="fr e" points="178.7,109.2 155.9,122.4 155.9,121.0 178.7,107.8"/></g><g data-sp="report"><polygon class="ft e" points="160.0,75.4 162.1,76.6 143.4,87.4 141.3,86.2"/><polygon class="fl e" points="141.3,110.2 143.4,111.4 143.4,87.4 141.3,86.2"/><polygon class="fr e" points="162.1,100.6 143.4,111.4 143.4,87.4 162.1,76.6"/></g><g data-sp="report"><path class="ln" d="M157.4 80.7L145.0 87.9"/></g><g data-sp="report"><path class="ln" d="M157.4 85.5L149.1 90.3"/></g><g data-sp="report"><path class="ln" d="M157.4 90.3L145.0 97.5"/></g><g data-sp="report"><path class="ln" d="M157.4 95.1L149.1 99.9"/></g><g data-sp="report"><path class="dash" d="M168.4 111.6L180.8 118.8"/></g><g data-sp="report"><g data-state="notrun"><polygon class="tex" points="192.3,115.8 217.2,130.2 194.3,143.4 169.4,129.0"/><path class="ghost" d="M192.3 115.8L217.2 130.2M217.2 130.2L194.3 143.4M194.3 143.4L169.4 129.0M169.4 129.0L192.3 115.8M192.3 99.0L217.2 113.4M217.2 113.4L194.3 126.6M194.3 126.6L169.4 112.2M169.4 112.2L192.3 99.0M192.3 115.8L192.3 99.0M217.2 130.2L217.2 113.4M194.3 143.4L194.3 126.6M169.4 129.0L169.4 112.2"/></g></g><g data-sp="yield floor check"><polygon class="halo" points="99.8,75.4 97.6,76.5 95.2,77.4 92.6,78.1 89.9,78.7 87.1,79.0 84.2,79.1 81.3,79.0 78.5,78.7 75.7,78.1 73.2,77.4 70.8,76.5 68.6,75.4 66.7,74.1 65.1,72.7 63.8,71.2 62.9,69.7 62.3,68.0 62.1,66.4 62.3,64.7 62.9,63.1 63.8,61.5 65.1,60.0 66.7,58.6 68.6,57.4 70.8,56.3 73.2,55.3 75.7,54.6 78.5,54.1 81.3,53.7 84.2,53.6 87.1,53.7 89.9,54.1 92.6,54.6 95.2,55.3 97.6,56.3 99.8,57.4 101.7,58.6 103.3,60.0 104.5,61.5 105.5,63.1 106.0,64.7 106.2,66.4 106.0,68.0 105.5,69.7 104.5,71.2 103.3,72.7 101.7,74.1"/></g><path class="co-l" d="M-20.8 3.6L-80.8 13.6"/><circle class="co-d" cx="-20.8" cy="3.6" r="2.6"/><path class="co-l" d="M33.3 42.0L3.3 112.0"/><circle class="co-d" cx="33.3" cy="42.0" r="2.6"/><path class="co-l co-f" d="M84.2 54.6L64.2 -25.4"/><circle class="co-d co-f" cx="84.2" cy="54.6" r="2.6"/><path class="co-l co-off" d="M116.4 73.2L106.4 153.2"/><circle class="co-d co-off" cx="116.4" cy="73.2" r="2.6"/><path class="co-l" d="M159.0 88.2L199.0 28.2"/><circle class="co-d" cx="159.0" cy="88.2" r="2.6"/><path class="co-l" d="M193.3 112.8L233.3 182.8"/><circle class="co-d" cx="193.3" cy="112.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:24.92%;--y:29.93%"><span class="hk-co__k" aria-hidden="true">A</span><b>Wafer test results</b><span class="hk-co__v">one row per chip</span></span><span class="hk-co" data-side="below" style="--x:38.34%;--y:69.19%"><span class="hk-co__k" aria-hidden="true">B</span><b>Server reads it</b><span class="hk-co__v">resistance, leakage, pass</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:48.07%;--y:14.37%"><span class="hk-co__k" aria-hidden="true">C</span><b>Yield floor</b><span class="hk-co__v">hold or send on</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:54.81%;--y:85.63%"><span class="hk-co__k" aria-hidden="true">D</span><b>Simulated checks</b><span class="hk-co__v">always example numbers</span></span><span class="hk-co" data-side="above" style="--x:69.61%;--y:35.75%"><span class="hk-co__k" aria-hidden="true">E</span><b>Report</b><span class="hk-co__v">PDF and ZIP</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:75.08%;--y:97.45%"><span class="hk-co__k" aria-hidden="true">F</span><b>QA sign-off</b><span class="hk-co__v">outside the tool; a gap</span></span></div></div><ul class="hk-sr"><li>A: Wafer test results, one row per chip</li><li>B: Server reads it, resistance, leakage, pass</li><li>C: Yield floor, hold or send on</li><li>D: Simulated checks, always example numbers</li><li>E: Report, PDF and ZIP</li><li>F: QA sign-off, outside the tool; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one wafer. C is in colour because the yield floor is the core step. F is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+      <p>The ZIP holds a fingerprint file (a SHA-256 code). The code changes if any byte of the report changes, so you can show later that the report was not edited.</p>
+    </section>
+
+    <dl class="hk-counts" aria-label="Pass rules and status">
+      <div><dt>Contact resistance limit</dt><dd><b class="hk-fig">150 kΩ</b><span>or less for a die to pass (kΩ means kilo-ohms)</span></dd></div>
+      <div><dt>Leakage (stray) current limit</dt><dd><b class="hk-fig">5 nA</b><span>or less for a die to pass (nA means nanoamps)</span></dd></div>
+      <div><dt>Yield floor</dt><dd><b class="hk-fig">70%</b><span>or more of the dies must pass</span></dd></div>
+      <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no chip team has used it</span></dd></div>
+    </dl>
+    <p>These are draft settings chosen by the builders, not taken from any standard or customer. Nobody outside the team has agreed them.</p>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">What is known and what is not known yet <span>· gaps shown as gaps</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The die count is real arithmetic</b><span>The share of passing dies comes straight from your file.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Other checks use fixed numbers</b><span>Three more checks run in software only. These three checks always use fixed example numbers, never your data.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Blank cells count as passes</b><span>A blank cell is counted as a pass, which can raise the yield. This needs fixing before real use.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b><span>Not known yet. No chip maker or quality team has reviewed them.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save teams time?</b><span>Not known yet. It has not been tried with real users.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can it release a batch?</b><span>No. Real cleanroom measurements and a QA (quality assurance) sign-off are still needed.</span></div></li>
+      </ol>
+      <details class="hk-fold"><summary><span>The three simulated checks</span></summary><div class="hk-fold__body"><ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Cleanroom dust</b><span>A dust count for the clean room where chips are made, against a set limit.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Chip power</b><span>How much power the implant's signal chip would use, worked out for a chip that reads 2,048 signals. These are example numbers.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Parts supply</b><span>Whether the parts list has backup suppliers, and months of battery stock held in reserve.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Public record</span> The report cites 21 CFR 820.184, the US rule on device history records, the file kept for each batch.</p>
+      <p>The US Food and Drug Administration (FDA) changed its quality rule on 2 February 2026. The report's citation needs checking against that change.</p></div></details>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">What the prototype does today, and what is not built</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Wafer check</b><span>Upload a test table, or use the example, and get hold or send on.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Take-away files</b><span>A PDF summary and a ZIP pack for the latest check.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Accounts</b><span>Optional. Sign up and log in, so a team's checks stay apart from the shared demo.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later</b><span>Payments, links to factory systems, and batch history audits.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Teaching picture</span> Possible prices, not decided and not on sale. Example price, not live: $999 a month for up to 10 people, or $3,499 a month for up to 50.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this prototype stands and what to ask">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A prototype <em>on a test server.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Working software, checked by its builders only.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No. It reads test files you upload; it does not take its own measurements. No regulator has reviewed it.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Money</b><span>Payments are not built. No sales, no customers.</span></div></li>
+      </ol>
+      <p>No contact address or pilot sign-up exists yet.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn hk-btn--line" href="../explore.html">Compare the other prototypes</a>
+      </div>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· two labels</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Teaching picture</b><span>a drawing, example numbers or possible prices, not real sales</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Questions the NeuroForge OS team has not decided</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who sets the limits?</b><span>Should each team set its own pass rules and yield floor?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Keep the simulated checks?</b><span>Or show only the check that uses the team's own file?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which test file formats?</b><span>Which tester exports should it read first?</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+
+<footer class="hk-wrap hk-section" aria-label="Site footer">
+  <p class="hk-kicker">Sense.Silicon</p>
+  <p>Brain devices in plain English. This page describes a prototype, not a product on sale.</p>
+  <p class="hk-panel__acts"><a class="hk-btn hk-btn--ghost" href="../index.html">Home</a><a class="hk-btn hk-btn--ghost" href="../explore.html">Explore</a></p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/></svg>What</a>
+  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Known</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

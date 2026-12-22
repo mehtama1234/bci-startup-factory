@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroReg Copilot · A software prototype that checks a medical device's software parts list for known security flaws</title>
+<meta name="description" content="NeuroReg Copilot is a software prototype. Medical device teams upload a software parts list and get a first pass for known security flaws.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroReg Copilot <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 6">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">The problem</span></li>
+    <li><span class="hk-sr">How it works</span></li>
+    <li><span class="hk-sr">Known and not known</span></li>
+    <li><span class="hk-sr">First version</span></li>
+    <li><span class="hk-sr">Open questions</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nr-h">
+      <div class="hk-board__top">
+        <div>
+          <p class="hk-kicker"><span>Software prototype</span></p>
+          <h1 id="nr-h" class="hk-board__head">NeuroReg Copilot: <em>a first look for known security flaws in a connected medical device's software, such as an implant.</em></h1>
+        </div>
+      </div>
+      <p class="hk-lede">It is for medical device teams who must show the US regulator, the FDA (Food and Drug Administration), that a connected device's software is secure. You upload its software parts list and get a quick first pass.</p>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator. The material safety result in your report is not about your device: it uses fixed example lab numbers.</p>
+      <p><b>Next step.</b> No pilots are open yet. NeuroForge OS has no public contact address or sign-up form for this prototype. For now, compare it with the other ideas.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Compare it on the Explore page</a>
+      </div>
+      <p>Sense.Silicon is a guide site; NeuroForge OS is the team building this prototype.</p>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
+      <div class="hk-panel__head">
+        <h2 id="pb-h" class="hk-panel__sub">The problem, as a device team might say it <span>· our guess, not an interview</span></h2>
+      </div>
+      <p>"Our implant runs on dozens of software libraries made by others. Any old one could carry a known security flaw."</p>
+      <p>"The FDA wants a full parts list and a plan for flaws. Missing pieces can send our filing back."</p>
+      <p>"Checking every library by hand before each filing is slow. We want a quick first pass before the experts look."</p>
+      <p><span class="hk-pill">Public record</span> Section 524B of the US Federal Food, Drug, and Cosmetic Act (FD&amp;C Act) covers "cyber devices". Makers must give the FDA a software parts list and a plan to find and fix flaws. Source: <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-system-considerations-and-content-premarket-submissions">FDA premarket cybersecurity guidance</a>.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
+      <div class="hk-panel__head">
+        <h2 id="hw-h" class="hk-panel__sub">How it works, in three steps <span>· what the prototype does today</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Give it a parts list</b><span>Upload or paste an SBOM (software bill of materials: a list of every library in the firmware). It reads the two common layouts, CycloneDX and SPDX.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>It scans for known flaws</b><span>It counts serious flaws the file already lists as unfixed. It also matches each library's name and version against a built-in list of six known flaws.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read the result and download it</b><span>Four checks each show pass or hold. Hold means a person must look before filing. You can download a short PDF summary, or a ZIP bundle (a packed folder).</span></div></li>
+      </ol>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:2.330"><svg class="dk" viewBox="-237.82 -86.20 606.34 260.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One parts list through NeuroReg Copilot: the file is read, each library is matched against known flaws, four checks give pass or hold, and a report is made. The patch plan check is not built"><title>One parts list through NeuroReg Copilot: the file is read, each library is matched against known flaws, four checks give pass or hold, and a report is made. The patch plan check is not built</title><polygon class="sh" points="27.0,33.6 52.0,48.0 24.9,63.6 -0.0,49.2"/><polygon class="sh" points="115.4,85.8 140.3,100.2 115.4,114.6 90.4,100.2"/><polygon class="sh" points="164.2,112.8 191.2,128.4 164.2,144.0 137.2,128.4"/><polygon class="ft e" points="0.0,-20.4 239.0,117.6 162.1,162.0 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><polygon class="fr e" points="239.0,123.6 162.1,168.0 162.1,162.0 239.0,117.6"/><polygon class="side-h" points="-76.9,30.0 162.1,168.0 162.1,162.0 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M233.8 114.6L156.9 159.0M-15.6 -11.4L223.4 126.6M-31.2 -2.4L207.8 135.6M-46.8 6.6L192.3 144.6M-62.4 15.6L176.7 153.6"/><g data-sp="parts list file"><polygon class="ft e" points="-10.4,-1.4 8.3,9.4 -14.5,22.6 -33.3,11.8"/><polygon class="fl e" points="-33.3,13.2 -14.5,24.0 -14.5,22.6 -33.3,11.8"/><polygon class="fr e" points="8.3,10.8 -14.5,24.0 -14.5,22.6 8.3,9.4"/></g><g data-sp="parts list file"><polygon class="ft e" points="-10.4,-25.4 -8.3,-24.2 -27.0,-13.4 -29.1,-14.6"/><polygon class="fl e" points="-29.1,11.8 -27.0,13.0 -27.0,-13.4 -29.1,-14.6"/><polygon class="fr e" points="-8.3,2.2 -27.0,13.0 -27.0,-13.4 -8.3,-24.2"/></g><g data-sp="parts list file"><path class="ln" d="M-13.0 -20.1L-25.5 -12.9"/></g><g data-sp="parts list file"><path class="ln" d="M-13.0 -15.5L-21.3 -10.7"/></g><g data-sp="parts list file"><path class="ln" d="M-13.0 -11.0L-25.5 -3.8"/></g><g data-sp="parts list file"><path class="ln" d="M-13.0 -6.4L-21.3 -1.6"/></g><g data-sp="parts list file"><path class="ln" d="M-13.0 -1.9L-25.5 5.3"/></g><g data-sp="reader"><path class="dash" d="M-3.1 13.8L13.5 23.4"/></g><g data-sp="reader"><polygon class="ft e" points="27.0,4.8 52.0,19.2 24.9,34.8 -0.0,20.4"/><polygon class="fl e" points="-0.0,34.8 24.9,49.2 24.9,34.8 -0.0,20.4"/><polygon class="fr e" points="52.0,33.6 24.9,49.2 24.9,34.8 52.0,19.2"/></g><g data-sp="reader"><path class="ln" d="M4.2 33.6L4.2 26.4"/></g><g data-sp="reader"><path class="ln" d="M10.4 37.2L10.4 30.0"/></g><g data-sp="reader"><path class="ln" d="M16.6 40.8L16.6 33.6"/></g><g data-sp="flaw scan"><path class="dash" d="M38.5 37.8L55.1 47.4"/></g><g data-sp="flaw scan"><polygon class="ft e" points="62.4,40.8 76.9,49.2 62.4,57.6 47.8,49.2"/><polygon class="fl e" points="47.8,55.2 62.4,63.6 62.4,57.6 47.8,49.2"/><polygon class="fr e" points="76.9,55.2 62.4,63.6 62.4,57.6 76.9,49.2"/></g><g data-sp="flaw scan"><g class="focus"><polygon class="ft e" points="62.4,36.6 73.8,43.2 62.4,49.8 50.9,43.2"/><polygon class="fl e" points="50.9,49.2 62.4,55.8 62.4,49.8 50.9,43.2"/><polygon class="fr e" points="73.8,49.2 62.4,55.8 62.4,49.8 73.8,43.2"/></g></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,57.2 89.4,62.6 80.0,68.0 70.7,62.6"/><polygon class="fl e" points="70.7,64.8 80.0,70.2 80.0,68.0 70.7,62.6"/><polygon class="fr e" points="89.4,64.8 80.0,70.2 80.0,68.0 89.4,62.6"/></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,54.6 89.4,60.0 80.0,65.4 70.7,60.0"/><polygon class="fl e" points="70.7,62.2 80.0,67.6 80.0,65.4 70.7,60.0"/><polygon class="fr e" points="89.4,62.2 80.0,67.6 80.0,65.4 89.4,60.0"/></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,52.0 89.4,57.4 80.0,62.8 70.7,57.4"/><polygon class="fl e" points="70.7,59.5 80.0,64.9 80.0,62.8 70.7,57.4"/><polygon class="fr e" points="89.4,59.5 80.0,64.9 80.0,62.8 89.4,57.4"/></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,49.3 89.4,54.7 80.0,60.1 70.7,54.7"/><polygon class="fl e" points="70.7,56.9 80.0,62.3 80.0,60.1 70.7,54.7"/><polygon class="fr e" points="89.4,56.9 80.0,62.3 80.0,60.1 89.4,54.7"/></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,46.7 89.4,52.1 80.0,57.5 70.7,52.1"/><polygon class="fl e" points="70.7,54.2 80.0,59.6 80.0,57.5 70.7,52.1"/><polygon class="fr e" points="89.4,54.2 80.0,59.6 80.0,57.5 89.4,52.1"/></g><g data-sp="flaw scan"><polygon class="ft e" points="80.0,44.0 89.4,49.4 80.0,54.8 70.7,49.4"/><polygon class="fl e" points="70.7,51.6 80.0,57.0 80.0,54.8 70.7,49.4"/><polygon class="fr e" points="89.4,51.6 80.0,57.0 80.0,54.8 89.4,49.4"/></g><g data-sp="section checks"><path class="dash" d="M86.3 65.4L102.9 75.0"/></g><g data-sp="section checks"><polygon class="ft e" points="115.4,61.8 126.8,68.4 115.4,75.0 103.9,68.4"/><polygon class="fl e" points="103.9,78.0 115.4,84.6 115.4,75.0 103.9,68.4"/><polygon class="fr e" points="126.8,78.0 115.4,84.6 115.4,75.0 126.8,68.4"/></g><g data-sp="section checks"><polygon class="ft e" points="128.3,71.7 139.8,78.3 128.3,84.9 116.9,78.3"/><polygon class="fl e" points="116.9,85.5 128.3,92.1 128.3,84.9 116.9,78.3"/><polygon class="fr e" points="139.8,85.5 128.3,92.1 128.3,84.9 139.8,78.3"/></g><g data-sp="section checks"><polygon class="ft e" points="115.4,80.4 126.8,87.0 115.4,93.6 103.9,87.0"/><polygon class="fl e" points="103.9,93.0 115.4,99.6 115.4,93.6 103.9,87.0"/><polygon class="fr e" points="126.8,93.0 115.4,99.6 115.4,93.6 126.8,87.0"/></g><g data-sp="section checks"><g data-state="notrun"><polygon class="tex" points="102.4,78.9 113.8,85.5 102.4,92.1 90.9,85.5"/><path class="ghost" d="M102.4 78.9L113.8 85.5M113.8 85.5L102.4 92.1M102.4 92.1L90.9 85.5M90.9 85.5L102.4 78.9M102.4 69.3L113.8 75.9M113.8 75.9L102.4 82.5M102.4 82.5L90.9 75.9M90.9 75.9L102.4 69.3M102.4 78.9L102.4 69.3M113.8 85.5L113.8 75.9M102.4 92.1L102.4 82.5M90.9 85.5L90.9 75.9"/></g></g><g data-sp="report"><path class="dash" d="M129.9 90.6L150.7 102.6"/></g><g data-sp="report"><polygon class="ft e" points="164.2,97.0 176.7,104.2 160.0,113.8 147.6,106.6"/><polygon class="fl e" points="147.6,108.0 160.0,115.2 160.0,113.8 147.6,106.6"/><polygon class="fr e" points="176.7,105.6 160.0,115.2 160.0,113.8 176.7,104.2"/></g><g data-sp="report"><polygon class="ft e" points="164.2,80.2 166.1,81.2 153.6,88.4 151.7,87.4"/><polygon class="fl e" points="151.7,106.6 153.6,107.6 153.6,88.4 151.7,87.4"/><polygon class="fr e" points="166.1,100.4 153.6,107.6 153.6,88.4 166.1,81.2"/></g><g data-sp="report"><polygon class="ft e" points="172.5,102.0 189.1,111.6 172.5,121.2 155.9,111.6"/><polygon class="fl e" points="155.9,122.4 172.5,132.0 172.5,121.2 155.9,111.6"/><polygon class="fr e" points="189.1,122.4 172.5,132.0 172.5,121.2 189.1,111.6"/></g><g data-sp="report"><path class="ln" d="M164.2 106.8L180.8 116.4"/></g><g data-sp="flaw scan"><polygon class="halo" points="77.9,64.0 75.8,65.1 73.4,66.0 70.8,66.7 68.1,67.3 65.2,67.6 62.4,67.7 59.5,67.6 56.6,67.3 53.9,66.7 51.3,66.0 48.9,65.1 46.8,64.0 44.9,62.7 43.3,61.3 42.0,59.8 41.1,58.3 40.5,56.6 40.3,55.0 40.5,53.3 41.1,51.7 42.0,50.1 43.3,48.6 44.9,47.2 46.8,46.0 48.9,44.9 51.3,43.9 53.9,43.2 56.6,42.7 59.5,42.3 62.4,42.2 65.2,42.3 68.1,42.7 70.8,43.2 73.4,43.9 75.8,44.9 77.9,46.0 79.8,47.2 81.4,48.6 82.7,50.1 83.6,51.7 84.2,53.3 84.4,55.0 84.2,56.6 83.6,58.3 82.7,59.8 81.4,61.3 79.8,62.7"/></g><path class="co-l" d="M-21.8 -5.4L-81.8 4.6"/><circle class="co-d" cx="-21.8" cy="-5.4" r="2.6"/><path class="co-l co-off" d="M26.0 19.8L6.0 -50.2"/><circle class="co-d co-off" cx="26.0" cy="19.8" r="2.6"/><path class="co-l co-f" d="M62.4 43.2L52.4 113.2"/><circle class="co-d co-f" cx="62.4" cy="43.2" r="2.6"/><path class="co-l co-off" d="M127.8 76.2L197.8 136.2"/><circle class="co-d co-off" cx="127.8" cy="76.2" r="2.6"/><path class="co-l" d="M101.8 75.6L151.8 20.6"/><circle class="co-d" cx="101.8" cy="75.6" r="2.6"/><path class="co-l" d="M172.5 111.6L212.5 81.6"/><circle class="co-d" cx="172.5" cy="111.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:25.73%;--y:34.90%"><span class="hk-co__k" aria-hidden="true">A</span><b>Parts list file</b><span class="hk-co__v">CycloneDX or SPDX</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:40.21%;--y:13.84%"><span class="hk-co__k" aria-hidden="true">B</span><b>Reader</b><span class="hk-co__v">counts the libraries</span></span><span class="hk-co" data-side="below" data-state="focus" style="--x:47.86%;--y:76.63%"><span class="hk-co__k" aria-hidden="true">C</span><b>Flaw scan</b><span class="hk-co__v">six known flaws</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:71.85%;--y:85.47%"><span class="hk-co__k" aria-hidden="true">D</span><b>Four checks</b><span class="hk-co__v">pass, or hold for a person</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:64.27%;--y:41.05%"><span class="hk-co__k" aria-hidden="true">E</span><b>Patch plan check</b><span class="hk-co__v">shows pass; nothing checked</span></span><span class="hk-co" data-side="right" style="--x:74.27%;--y:64.49%"><span class="hk-co__k" aria-hidden="true">F</span><b>Report</b><span class="hk-co__v">PDF and fingerprinted ZIP</span></span></div></div><ul class="hk-sr"><li>A: Parts list file, CycloneDX or SPDX</li><li>B: Reader, counts the libraries</li><li>C: Flaw scan, six known flaws</li><li>D: Four checks, pass, or hold for a person</li><li>E: Patch plan check, shows pass; nothing checked (not run)</li><li>F: Report, PDF and fingerprinted ZIP</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one parts list. C, the flaw scan, is the main step. E, the patch plan check, is not built.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+      <h3 class="hk-panel__sub">The four checks, by name</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Parts list given</b><span>Pass if the file names at least one library. It does not judge whether the list is complete.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>No unfixed serious flaws</b><span>Hold if the file lists an unfixed serious flaw, or a library matches the six-flaw list.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Patch and flaw-reporting plan</b><span>The report shows "pass" here even though nothing was checked. No plan is read yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Fingerprint made</b><span>Always pass. It seals the saved files with a SHA-256 code (a fingerprint that changes if anyone edits them).</span></div></li>
+      </ol>
+      <p>The report also shows a fifth item, outside the four checks: an ISO 10993 material safety result. On upload, it is not about your device.</p>
+    </section>
+
+    <dl class="hk-counts" aria-label="Fixed settings and status">
+      <div><dt>Known flaws in its list</dt><dd><b class="hk-fig">6</b><span>far fewer than a real flaw database; libraries not on the list are never flagged</span></dd></div>
+      <div><dt>Section checks</dt><dd><b class="hk-fig">4</b><span>two always show pass</span></dd></div>
+      <div><dt>File layouts read</dt><dd><b class="hk-fig">2</b><span>CycloneDX and SPDX, as JSON (a common data file format)</span></dd></div>
+      <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no device team has used it</span></dd></div>
+    </dl>
+    <p><b>What a pass means.</b> A pass is the prototype's own rule, not a regulator's verdict. Nothing it shows is a measured result.</p>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">What is known and what is not known yet <span>· gaps shown as gaps</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check runs</b><span>Two example parts lists are built in. One is up to date. One has an old mbedTLS (an encryption library) with a known flaw.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The flaw list is short</b><span>Six public flaw IDs (CVE numbers): CVE-2023-45199 (mbedTLS), CVE-2022-3602 (OpenSSL), CVE-2021-31571 (FreeRTOS), CVE-2023-5152 (Zephyr), CVE-2020-22283 (lwIP), CVE-2023-3724 (wolfSSL). The code gives no date for the list. Matching uses library name and version only.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>One check is not really done</b><span>For the patch and flaw-reporting plan, the report shows "pass" even though nothing was checked. A filing team could be misled by this.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>The material safety result is not about your device</b><span>The report adds an ISO 10993 check (the standard for implant material safety). On upload, it uses fixed example lab numbers, not your lab results.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would experts trust the first pass?</b><span>Not known yet. No regulatory expert or device team has reviewed a result.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How would the flaw list stay current?</b><span>Not known yet. No process to add new flaws is built.</span></div></li>
+      </ol>
+      <p>The prototype does not replace lab tests, a qualified expert or a formal filing with the US regulator (FDA).</p>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">What the prototype does today, and what is not built</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Built: parts list check</b><span>Upload a file up to 2 MB, paste the text, or pick an example.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Built: downloads</b><span>A short PDF summary and a ZIP bundle with a fingerprint.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Built, not public: a shared demo space</b><span>Inside, you can try it without signing up. There is no public link yet.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not built</b><span>Payments, checks for several devices, a formal audit trail, a real patch plan check, and your own lab results.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Teaching picture</span> Planned prices (not on sale): $499 a month for up to 5 people, or $1,999 a month for up to 25. Example price, not live.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this prototype stands and what to ask">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">Working prototype; <em>not used by any device team.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Working software, checked by its builders only.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No. It gives no regulatory advice.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Money</b><span>Payments are not built. No sales, no customers.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Material safety result</b><span>Not about your device. It uses fixed example lab numbers.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Pilots</b><span>No pilots are open yet. No public contact address.</span></div></li>
+      </ol>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Compare it on the Explore page</a>
+      </div>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· three labels</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b><span>our own rules and model, never measured with real users</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Open questions for the NeuroForge OS team <span>· not decided yet</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Where should the flaw list come from?</b><span>A public flaw database, or a list the team keeps by hand?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Keep the material safety check?</b><span>Or keep this tool to software security only?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>What should the patch plan check read?</b><span>Today the report shows pass without checking. It should read a real document.</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-wrap hk-section" aria-label="Site footer">
+  <p class="hk-kicker">Sense.Silicon</p>
+  <p>Brain devices in plain English. This page describes a prototype, not a product on sale.</p>
+  <p class="hk-panel__acts"><a class="hk-btn hk-btn--ghost" href="../index.html">Home</a><a class="hk-btn hk-btn--ghost" href="../explore.html">Explore</a></p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/></svg>What it is</a>
+  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How it works</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Known and unknown</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

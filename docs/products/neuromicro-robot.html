@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroMicro · A software prototype that checks brain micro-robot and DBS lead numbers against fixed limits</title>
+<meta name="description" content="NeuroMicro is a software prototype. You type four numbers for a brain micro-robot and a directional DBS lead, and it says which fixed limits pass.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroMicro <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 5">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">How it works</span></li>
+    <li><span class="hk-sr">Known and not known</span></li>
+    <li><span class="hk-sr">What the first version includes</span></li>
+    <li><span class="hk-sr">Open questions</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nm-h">
+      <div class="hk-board__top">
+        <div>
+          <p class="hk-kicker"><span>Software prototype</span><span>Plain English</span></p>
+          <h1 id="nm-h" class="hk-board__head">NeuroMicro: <em>a quick limit check for brain micro-robot plans and DBS lead settings.</em></h1>
+        </div>
+        <div class="hk-board__meta">
+          <span class="hk-flag">page updated 22 December 2026</span>
+        </div>
+      </div>
+      <p class="hk-lede">For device companies' R&amp;D (research and development) teams who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. Not for hospitals or clinical use yet.</p>
+      <p>You type four numbers and see which limits pass. The aim is to catch a plan that breaks a limit before lab bench testing. That benefit is unproven.</p>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
+      <p><a class="hk-btn" href="../explore.html">See our other products on the Explore page</a> <a class="hk-btn hk-btn--line" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it with your team</a></p>
+      <p><b>What a pilot would involve.</b> No pilot has run yet, and the terms are not set. Team size, length and any cost would be agreed with you first.</p>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
+      <div class="hk-panel__head">
+        <h2 id="pr-h" class="hk-panel__sub">The problem, as a device engineer might put it <span>· our words, not a quote</span></h2>
+      </div>
+      <p>A magnet steers our tiny robot through brain tissue. If it moves too fast, or the scanner shows it in the wrong spot, it could harm tissue.</p>
+      <p>Our DBS lead has split contacts that aim the current. We worry about current leaking into a nearby nerve bundle. We want a quick check of our planned numbers.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
+      <div class="hk-panel__head">
+        <h2 id="how-h" class="hk-panel__sub">How it works, in three steps <span>· one screen, one button</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Enter two robot numbers</b><span>Travel speed through brain tissue, in mm (millimetres) per second. Tracking error: how far the real spot may be from the scanner's spot.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Enter two DBS lead numbers</b><span>Target coverage: the share of the target area the current reaches. Spill: the share that leaks into a nearby nerve bundle.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Press Run the check</b><span>The result comes back in two parts, robot and lead. Each says pass or fail and lists any limit that was crossed.</span></div></li>
+      </ol>
+      <p>Each run is saved under a name you choose, with a receipt code.</p>
+    </section>
+
+    <section id="drawing" data-hk-step aria-labelledby="dr-h">
+      <h2 id="dr-h" class="hk-panel__sub">The path one check takes, from typed numbers to a saved record</h2>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.462"><svg class="dk" viewBox="-74.59 -109.60 430.63 294.60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="How one check moves through NeuroMicro: a live feed that is not built, a form with four typed numbers, fixed rule checks, a two-part result, and a saved record with a receipt code"><title>How one check moves through NeuroMicro: a live feed that is not built, a form with four typed numbers, fixed rule checks, a two-part result, and a saved record with a receipt code</title><polygon class="sh" points="33.3,32.4 64.4,50.4 31.2,69.6 0.0,51.6"/><polygon class="sh" points="74.8,61.2 99.8,75.6 74.8,90.0 49.9,75.6"/><polygon class="sh" points="116.4,82.8 145.5,99.6 116.4,116.4 87.3,99.6"/><polygon class="sh" points="160.0,110.4 185.0,124.8 160.0,139.2 135.1,124.8"/><polygon class="ft e" points="0.0,-20.4 222.4,108.0 153.8,147.6 -68.6,19.2"/><polygon class="fl e" points="-68.6,25.2 153.8,153.6 153.8,147.6 -68.6,19.2"/><polygon class="fr e" points="222.4,114.0 153.8,153.6 153.8,147.6 222.4,108.0"/><polygon class="side-h" points="-68.6,25.2 153.8,153.6 153.8,147.6 -68.6,19.2"/><path class="gl" d="M15.6 -11.4L-53.0 28.2M31.2 -2.4L-37.4 37.2M46.8 6.6L-21.8 46.2M62.4 15.6L-6.2 55.2M77.9 24.6L9.4 64.2M93.5 33.6L24.9 73.2M109.1 42.6L40.5 82.2M124.7 51.6L56.1 91.2M140.3 60.6L71.7 100.2M155.9 69.6L87.3 109.2M171.5 78.6L102.9 118.2M187.1 87.6L118.5 127.2M202.6 96.6L134.1 136.2M218.2 105.6L149.6 145.2M-15.6 -11.4L206.8 117.0M-31.2 -2.4L191.2 126.0M-46.8 6.6L175.6 135.0M-62.4 15.6L160.0 144.0"/><g data-state="notrun"><polygon class="tex" points="-8.3,-1.2 16.6,13.2 -8.3,27.6 -33.3,13.2"/><path class="ghost" d="M-8.3 -1.2L16.6 13.2M16.6 13.2L-8.3 27.6M-8.3 27.6L-33.3 13.2M-33.3 13.2L-8.3 -1.2M-8.3 -18.0L16.6 -3.6M16.6 -3.6L-8.3 10.8M-8.3 10.8L-33.3 -3.6M-33.3 -3.6L-8.3 -18.0M-8.3 -1.2L-8.3 -18.0M16.6 13.2L16.6 -3.6M-8.3 27.6L-8.3 10.8M-33.3 13.2L-33.3 -3.6"/></g><path class="dash" d="M4.2 13.2L16.6 20.4"/><g data-sp="form with four numbers"><polygon class="ft e" points="33.3,13.8 64.4,31.8 31.2,51.0 0.0,33.0"/><polygon class="fl e" points="0.0,37.2 31.2,55.2 31.2,51.0 0.0,33.0"/><polygon class="fr e" points="64.4,36.0 31.2,55.2 31.2,51.0 64.4,31.8"/></g><g data-sp="form with four numbers"><polygon class="ft e" points="32.2,16.5 42.6,22.5 33.3,27.9 22.9,21.9"/><polygon class="fl e" points="22.9,23.4 33.3,29.4 33.3,27.9 22.9,21.9"/><polygon class="fr e" points="42.6,24.0 33.3,29.4 33.3,27.9 42.6,22.5"/></g><g data-sp="form with four numbers"><polygon class="ft e" points="45.2,24.0 55.6,30.0 46.2,35.4 35.9,29.4"/><polygon class="fl e" points="35.9,30.9 46.2,36.9 46.2,35.4 35.9,29.4"/><polygon class="fr e" points="55.6,31.5 46.2,36.9 46.2,35.4 55.6,30.0"/></g><g data-sp="form with four numbers"><polygon class="ft e" points="18.7,24.3 29.1,30.3 19.7,35.7 9.4,29.7"/><polygon class="fl e" points="9.4,31.2 19.7,37.2 19.7,35.7 9.4,29.7"/><polygon class="fr e" points="29.1,31.8 19.7,37.2 19.7,35.7 29.1,30.3"/></g><g data-sp="form with four numbers"><polygon class="ft e" points="31.7,31.8 42.1,37.8 32.7,43.2 22.3,37.2"/><polygon class="fl e" points="22.3,38.7 32.7,44.7 32.7,43.2 22.3,37.2"/><polygon class="fr e" points="42.1,39.3 32.7,44.7 32.7,43.2 42.1,37.8"/></g><g data-sp="form with four numbers"><path class="ln" d="M47.8 43.2L62.4 51.6"/></g><g data-sp="rule checks"><polygon class="ft e" points="74.8,34.8 99.8,49.2 74.8,63.6 49.9,49.2"/><polygon class="fl e" points="49.9,61.2 74.8,75.6 74.8,63.6 49.9,49.2"/><polygon class="fr e" points="99.8,61.2 74.8,75.6 74.8,63.6 99.8,49.2"/></g><g data-sp="rule checks"><g class="focus"><polygon class="ft e" points="74.8,27.6 93.5,38.4 74.8,49.2 56.1,38.4"/><polygon class="fl e" points="56.1,49.2 74.8,60.0 74.8,49.2 56.1,38.4"/><polygon class="fr e" points="93.5,49.2 74.8,60.0 74.8,49.2 93.5,38.4"/></g></g><g data-sp="rule checks"><path class="ln" d="M87.3 62.4L101.8 70.8"/></g><g data-sp="result card"><polygon class="ft e" points="116.4,64.2 145.5,81.0 116.4,97.8 87.3,81.0"/><polygon class="fl e" points="87.3,85.2 116.4,102.0 116.4,97.8 87.3,81.0"/><polygon class="fr e" points="145.5,85.2 116.4,102.0 116.4,97.8 145.5,81.0"/></g><g data-sp="result card"><polygon class="ft e" points="116.4,66.3 139.3,79.5 128.9,85.5 106.0,72.3"/><polygon class="fl e" points="106.0,73.8 128.9,87.0 128.9,85.5 106.0,72.3"/><polygon class="fr e" points="139.3,81.0 128.9,87.0 128.9,85.5 139.3,79.5"/></g><g data-sp="result card"><polygon class="ft e" points="103.9,73.5 126.8,86.7 116.4,92.7 93.5,79.5"/><polygon class="fl e" points="93.5,81.0 116.4,94.2 116.4,92.7 93.5,79.5"/><polygon class="fr e" points="126.8,88.2 116.4,94.2 116.4,92.7 126.8,86.7"/></g><g data-sp="result card"><path class="ln" d="M130.9 91.2L147.6 100.8"/></g><g data-sp="saved record"><polygon class="fr e" points="143.9,91.2 144.1,89.7 144.7,88.3 145.6,87.0 147.0,85.7 148.6,84.6 150.5,83.7 152.7,82.9 155.1,82.3 157.5,82.0 160.0,81.9 162.6,82.0 165.0,82.3 167.4,82.9 169.5,83.7 171.5,84.6 173.1,85.7 174.4,87.0 175.4,88.3 176.0,89.7 176.2,91.2 176.2,110.4 176.0,111.9 175.4,113.3 174.4,114.6 173.1,115.9 171.5,117.0 169.5,118.0 167.4,118.7 165.0,119.3 162.6,119.6 160.0,119.7 157.5,119.6 155.1,119.3 152.7,118.7 150.5,118.0 148.6,117.0 147.0,115.9 145.6,114.6 144.7,113.3 144.1,111.9 143.9,110.4"/><polygon class="ft e" points="171.5,97.8 169.5,98.8 167.4,99.5 165.0,100.1 162.6,100.4 160.0,100.5 157.5,100.4 155.0,100.1 152.7,99.5 150.5,98.8 148.6,97.8 147.0,96.7 145.6,95.4 144.7,94.1 144.1,92.7 143.9,91.2 144.1,89.7 144.7,88.3 145.6,87.0 147.0,85.7 148.6,84.6 150.5,83.6 152.7,82.9 155.0,82.3 157.5,82.0 160.0,81.9 162.6,82.0 165.0,82.3 167.4,82.9 169.5,83.6 171.5,84.6 173.1,85.7 174.4,87.0 175.4,88.3 176.0,89.7 176.2,91.2 176.0,92.7 175.4,94.1 174.4,95.4 173.1,96.7"/><polygon class="ln-fill" points="167.3,95.4 166.1,96.0 164.7,96.5 163.2,96.8 161.7,97.1 160.0,97.1 158.4,97.1 156.9,96.8 155.4,96.5 154.0,96.0 152.8,95.4 151.7,94.7 150.9,93.9 150.3,93.0 149.9,92.1 149.8,91.2 149.9,90.3 150.3,89.4 150.9,88.5 151.7,87.7 152.8,87.0 154.0,86.4 155.4,85.9 156.9,85.6 158.4,85.3 160.0,85.3 161.7,85.3 163.2,85.6 164.7,85.9 166.1,86.4 167.3,87.0 168.4,87.7 169.2,88.5 169.8,89.4 170.2,90.3 170.3,91.2 170.2,92.1 169.8,93.0 169.2,93.9 168.4,94.7"/></g><g data-sp="rule checks"><polygon class="halo" points="94.6,72.4 91.8,73.8 88.8,74.9 85.5,75.9 82.1,76.5 78.5,76.9 74.8,77.1 71.2,76.9 67.6,76.5 64.1,75.9 60.9,74.9 57.8,73.8 55.1,72.4 52.7,70.8 50.6,69.0 49.0,67.1 47.9,65.1 47.1,63.1 46.9,61.0 47.1,58.9 47.9,56.8 49.0,54.8 50.6,52.9 52.7,51.1 55.1,49.6 57.8,48.2 60.9,47.0 64.1,46.1 67.6,45.4 71.2,45.0 74.8,44.8 78.5,45.0 82.1,45.4 85.5,46.1 88.8,47.0 91.8,48.2 94.6,49.6 97.0,51.1 99.0,52.9 100.6,54.8 101.8,56.8 102.5,58.9 102.7,61.0 102.5,63.1 101.8,65.1 100.6,67.1 99.0,69.0 97.0,70.8"/></g><path class="co-l" d="M-8.3 -3.6L-48.3 -73.6"/><circle class="co-d" cx="-8.3" cy="-3.6" r="2.6"/><path class="co-l" d="M39.5 19.2L-20.5 79.2"/><circle class="co-d" cx="39.5" cy="19.2" r="2.6"/><path class="co-l co-f" d="M74.8 38.4L104.8 -41.6"/><circle class="co-d co-f" cx="74.8" cy="38.4" r="2.6"/><path class="co-l" d="M122.6 69.0L112.6 149.0"/><circle class="co-d" cx="122.6" cy="69.0" r="2.6"/><path class="co-l" d="M160.0 91.2L200.0 31.2"/><circle class="co-d" cx="160.0" cy="91.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-state="notrun" style="--x:6.10%;--y:12.22%"><span class="hk-co__k" aria-hidden="true">A</span><b>Live scanner or lead feed</b><span class="hk-co__v">not built; you type the numbers</span></span><span class="hk-co" data-side="below" style="--x:12.56%;--y:64.09%"><span class="hk-co__k" aria-hidden="true">B</span><b>Form</b><span class="hk-co__v">four numbers you type</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:41.66%;--y:23.08%"><span class="hk-co__k" aria-hidden="true">C</span><b>Rule checks</b><span class="hk-co__v">compare each number with a fixed limit</span></span><span class="hk-co" data-side="below" style="--x:43.48%;--y:87.78%"><span class="hk-co__k" aria-hidden="true">D</span><b>Result</b><span class="hk-co__v">robot part and lead part, pass or fail</span></span><span class="hk-co" data-side="right" style="--x:63.77%;--y:47.79%"><span class="hk-co__k" aria-hidden="true">E</span><b>Saved record</b><span class="hk-co__v">with a receipt code</span></span></div></div><ul class="hk-sr"><li>A: Live scanner or lead feed, not built; you type the numbers (not run)</li><li>B: Form, four numbers you type</li><li>C: Rule checks, compare each number with a fixed limit</li><li>D: Result, robot part and lead part, pass or fail</li><li>E: Saved record, with a receipt code</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E follow one check. C is in colour because the rule checks are the work the product does. A is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+    </section>
+
+    <dl class="hk-counts" aria-label="The fixed limits in the prototype">
+      <div><dt>Robot speed limit</dt><dd><b class="hk-fig">2.0 mm/s</b><span>or less, through brain tissue</span></dd></div>
+      <div><dt>Tracking error limit</dt><dd><b class="hk-fig">0.5 mm</b><span>or less</span></dd></div>
+      <div><dt>Target coverage limit</dt><dd><b class="hk-fig">70%</b><span>or more of the target area</span></dd></div>
+      <div><dt>Spill limit</dt><dd><b class="hk-fig">10%</b><span>or less, a separate limit</span></dd></div>
+    </dl>
+    <p><span class="hk-pill">Our calculation</span> These are the prototype's built-in rules. No clinician or regulator has reviewed them.</p>
+    <p><b>Where these limits came from.</b> Our own rule-of-thumb guesses. They are not taken from a cited study.</p>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">What is known and not known yet <span>· open marks show what is missing</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>It compares typed numbers with fixed limits</b><span>That is all it does. It does not simulate tissue, magnets or electric current.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Both parts must pass</b><span>The run counts as passing only when the robot part and the lead part both pass.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Each run gets a receipt code</b><span>The code is a fingerprint (a SHA-256 hash) of the run. If you keep a copy of the code, you can later check whether the record was changed.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Four more rules always use made-up values</b><span>They cover tissue strain, robot retrieval, the safe current range and current balance. They always pass, so they say nothing about your device.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the limits fit a real device</b><span>Not known yet. It has no lab, animal or human data behind it.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether device teams want it</b><span>Not known yet. No one outside the team has tried it.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">What the first version includes <span>· and what waits</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>The four-number check</b><span>Robot speed, tracking error, target coverage and spill, with a passing and a failing example.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Saved runs</b><span>Each run is kept under its name with a receipt code.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not built yet</b><span>A live feed from a scanner or stimulator, checkout, shared records across research sites, and export formats.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Teaching picture</span> Possible future prices (examples, not for sale): $1,199 a month for up to 10 people; $3,999 for up to 50. Each is an example price, not live. Pilot cost is not set yet.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this product stands and open questions">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A working screen, <em>not a tested tool.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Software prototype: compares typed numbers with fixed limits.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Customers or revenue</b><span>None.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Money figures</b><span>Example prices only. Nothing to buy.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">How far to trust a number <span>· three labels</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b><span>our own rules or model, never measured in a person</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Decisions still open</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who is the first user?</b><span>Micro-robot teams, or DBS lead teams?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should the form ask for the four hidden values?</b><span>Today those rules use made-up values and always pass.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>What would a pilot involve?</b><span>Team size, length and cost are not set yet.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who reviews the limits?</b><span>A clinician should check them before anyone relies on the result.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>One product or two?</b><span>The robot check and the lead check could stand apart.</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-wrap" aria-label="Site footer">
+  <p><b>Sense.Silicon</b> · Brain devices in plain English. NeuroMicro is a software prototype by NeuroForge OS. Do not use it to make medical decisions.</p>
+  <p><a class="hk-btn hk-btn--line" href="../index.html">Home</a> <a class="hk-btn hk-btn--line" href="../explore.html">Explore</a> <a class="hk-btn hk-btn--line" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it with your team</a></p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Top</a>
+  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Known</a>
+  <a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><circle cx="12" cy="17" r="3.5"/></svg>Questions</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

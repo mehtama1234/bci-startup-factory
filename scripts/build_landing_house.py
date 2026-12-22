@@ -60,6 +60,43 @@ def tool_rows():
     return "\n              ".join(out)
 
 
+def _page_info(path):
+    import re, html
+    t = path.read_text(encoding="utf-8")
+    title = html.unescape(re.search(r"<title>(.*?)</title>", t, re.S).group(1))
+    desc = html.unescape(re.search(r'<meta name="description" content="(.*?)"', t, re.S).group(1))
+    name = title.split(" · ")[0].split(":")[0].strip()
+    parts = re.split(r"(?<=[.!?])\s", desc.strip())
+    first = parts[0]
+    if len(first) < 70 and len(parts) > 1:
+        first = parts[1]
+    if ": " in first and len(first.split()) > 20:
+        first = first.split(": ", 1)[1]
+        first = first[0].upper() + first[1:]
+    words = first.split()
+    if len(words) > 24:
+        cut = " ".join(words[:24])
+        for sep in ("; ", ", "):
+            i = cut.rfind(sep)
+            if i > 40:
+                cut = cut[:i]
+                break
+        first = cut.rstrip(",;:") + "."
+    return name, first
+
+
+def startup_rows():
+    rows = []
+    for kind, folder in (("Device idea", "startups"), ("Software idea", "products")):
+        for f in sorted((ROOT / "docs" / folder).glob("*.html")):
+            if f.name == "index.html":
+                continue
+            name, what = _page_info(f)
+            rows.append(f'<tr><td><a href="{folder}/{f.name}">{escape(name)}</a></td>'
+                        f'<td>{escape(what)}</td><td><span class="hk-pill">{kind}</span></td></tr>')
+    return rows
+
+
 def fill(name, fig):
     src = (ROOT / "house" / name).read_text(encoding="utf-8")
     counts = {g: sum(1 for t in TOOLS if t[0] == g) for g in GROUP}
@@ -67,7 +104,9 @@ def fill(name, fig):
     for g, n in counts.items():
         src = src.replace("{{N:" + g + "}}", str(n))
     src = src.replace("{{N:all}}", str(len(TOOLS)))
-    for left in ("<!--DEFS-->", "<!--FIG-->", "<!--TOOLS-->", "{{N:"):
+    rows = startup_rows()
+    src = src.replace("<!--STARTUPS-->", "\n              ".join(rows)).replace("{{N:startups}}", str(len(rows)))
+    for left in ("<!--DEFS-->", "<!--FIG-->", "<!--TOOLS-->", "<!--STARTUPS-->", "{{N:"):
         assert left not in src, f"unfilled marker {left} in {name}"
     return src, counts
 

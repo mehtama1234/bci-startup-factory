@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroSterile Explant Check · Checks the return log of removed brain implants</title>
+<meta name="description" content="NeuroSterile Explant Check is a software prototype. Quality teams at brain-implant makers paste a handling log. It gives the whole log a pass or on-hold result.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroSterile Explant Check <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 6">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">The problem</span></li>
+    <li><span class="hk-sr">How it works</span></li>
+    <li><span class="hk-sr">Known and not known</span></li>
+    <li><span class="hk-sr">First version</span></li>
+    <li><span class="hk-sr">Open questions</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nx-h">
+      <div class="hk-board__top">
+        <div>
+          <p class="hk-kicker"><span>Software prototype</span><span>Screen not public yet</span></p>
+          <h1 id="nx-h" class="hk-board__head">NeuroSterile Explant Check: <em>see at a glance if more than 1 in 20 steps in a removed implant's return log failed.</em></h1>
+        </div>
+        <div class="hk-board__meta">
+          <span class="hk-flag">Read from the code</span>
+        </div>
+      </div>
+      <p class="hk-lede">It is for quality teams at brain-implant makers. They paste the log of every handling step for a removed device. It gives the whole log a pass or on-hold result and counts the failed steps. It does not list which rows failed.</p>
+      <p><b>A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</b></p>
+      <p>Facts on this page come from reading the code in December 2026, not from tests with users.</p>
+      <p>NeuroForge OS is our name for the brain device software prototypes on this site, Sense.Silicon. To ask about this one, use the Sense.Silicon request form.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../explore.html">Compare it with similar tools</a>
+        <a class="hk-btn hk-btn--line" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it on one of your logs</a>
+      </div>
+      <p>The request form is shared by all our prototypes. No pilot has run yet.</p>
+      <p><b>Two things a quality lead should know first.</b> A log with one failed step in twenty still passes. A blank status counts as passed. The owner has not decided whether either should change.</p>
+      <p>"Explant" means a device taken out of a patient.</p>
+    </section>
+
+    <dl class="hk-counts" aria-label="What the check reads and where it stands">
+      <div><dt>Reads only</dt><dd><b class="hk-fig">Status</b><span>the status column of each handling step</span></dd></div>
+      <div><dt>Pass rule (a setting, not a result)</dt><dd><b class="hk-fig">95%</b><span>of steps not failed</span></dd></div>
+      <div data-state="notrun"><dt>Tried by real users</dt><dd><b class="hk-fig">Not yet</b><span>no implant maker has used it</span></dd></div>
+    </dl>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
+      <div class="hk-panel__head">
+        <h2 id="pr-h" class="hk-panel__sub">The problem, as a quality lead might put it <span>· not a real quote</span></h2>
+      </div>
+      <p>"A removed implant went back to our lab. Was it sealed and tracked at every step? Our log lives in a spreadsheet, and gaps are easy to miss."</p>
+      <p>A removed device can carry blood or tissue. The makers' notes say FDA rules and the ISO 13485 quality standard expect it to travel back sealed and tracked. Engineers then find out why it failed.</p>
+      <p>We wrote these words ourselves. The idea that teams rely on spreadsheets is the makers' own view, not yet checked with buyers.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
+      <div class="hk-panel__head">
+        <h2 id="how-h" class="hk-panel__sub">How the log check works, in three steps</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Paste or pick a handling log</b><span>A CSV file (a plain text table split by commas), one row per step. It needs a column called status. Buyers cannot paste a real log today, because the screen is not public.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The status check runs</b><span>Fail, error, rejected and denied count as failed. If 95% or more of the steps passed, the log passes. Below that, it is put on hold.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>You get a result and a record</b><span>Each check is saved in a database file on the server that runs the tool. It carries a fingerprint code (SHA-256 hash) that changes if the data changes.</span></div></li>
+      </ol>
+      <p>You can download a PDF report and a ZIP bundle. The ZIP holds the PDF, the result as a data file, a short summary and a fingerprint code for each file. The demo screen uses one shared workspace, so it is not for patient details.</p>
+      <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:2.164"><svg class="dk" viewBox="-209.12 -96.60 564.77 261.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="How NeuroSterile Explant Check reads a handling log: the log, a status check with a 95% pass rule, an unbuilt date check, a result and record files"><title>How NeuroSterile Explant Check reads a handling log: the log, a status check with a 95% pass rule, an unbuilt date check, a result and record files</title><polygon class="sh" points="-6.2,12.0 29.1,32.4 0.0,49.2 -35.3,28.8"/><polygon class="sh" points="49.9,46.8 76.9,62.4 52.0,76.8 24.9,61.2"/><polygon class="sh" points="97.7,75.6 120.6,88.8 99.8,100.8 76.9,87.6"/><polygon class="sh" points="145.5,99.6 182.9,121.2 153.8,138.0 116.4,116.4"/><polygon class="ft e" points="0.0,-20.4 222.4,108.0 145.5,152.4 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 145.5,158.4 145.5,152.4 -76.9,24.0"/><polygon class="fr e" points="222.4,114.0 145.5,158.4 145.5,152.4 222.4,108.0"/><polygon class="side-h" points="-76.9,30.0 145.5,158.4 145.5,152.4 -76.9,24.0"/><path class="gl" d="M15.6 -11.4L-61.3 33.0M31.2 -2.4L-45.7 42.0M46.8 6.6L-30.1 51.0M62.4 15.6L-14.5 60.0M77.9 24.6L1.0 69.0M93.5 33.6L16.6 78.0M109.1 42.6L32.2 87.0M124.7 51.6L47.8 96.0M140.3 60.6L63.4 105.0M155.9 69.6L79.0 114.0M171.5 78.6L94.6 123.0M187.1 87.6L110.2 132.0M202.6 96.6L125.7 141.0M218.2 105.6L141.3 150.0M-15.6 -11.4L206.8 117.0M-31.2 -2.4L191.2 126.0M-46.8 6.6L175.6 135.0M-62.4 15.6L160.0 144.0"/><g data-sp="handling log"><polygon class="ft e" points="-6.2,-4.1 29.1,16.3 0.0,33.1 -35.3,12.7"/><polygon class="fl e" points="-35.3,14.4 0.0,34.8 0.0,33.1 -35.3,12.7"/><polygon class="fr e" points="29.1,18.0 0.0,34.8 0.0,33.1 29.1,16.3"/></g><g data-sp="handling log"><polygon class="ft e" points="-6.2,-6.2 29.1,14.2 0.0,31.0 -35.3,10.6"/><polygon class="fl e" points="-35.3,12.2 0.0,32.6 0.0,31.0 -35.3,10.6"/><polygon class="fr e" points="29.1,15.8 0.0,32.6 0.0,31.0 29.1,14.2"/></g><g data-sp="handling log"><polygon class="ft e" points="-6.2,-8.4 29.1,12.0 0.0,28.8 -35.3,8.4"/><polygon class="fl e" points="-35.3,10.1 0.0,30.5 0.0,28.8 -35.3,8.4"/><polygon class="fr e" points="29.1,13.7 0.0,30.5 0.0,28.8 29.1,12.0"/></g><g data-sp="handling log"><path class="ln" d="M-6.2 -5.3L22.9 11.5"/></g><g data-sp="handling log"><path class="ln" d="M-11.4 -2.3L17.7 14.5"/></g><g data-sp="handling log"><path class="ln" d="M-16.6 0.7L12.5 17.5"/></g><g data-sp="handling log"><path class="ln" d="M-21.8 3.7L7.3 20.5"/></g><g data-sp="handling log"><path class="ln" d="M-27.0 6.7L2.1 23.5"/></g><g data-sp="handling log"><path class="ln" d="M16.6 6.7L-8.3 21.1"/></g><g data-sp="handling log"><path class="dash" d="M16.6 24.0L37.4 36.0"/></g><g data-sp="status check"><polygon class="ft e" points="49.9,24.0 76.9,39.6 52.0,54.0 24.9,38.4"/><polygon class="fl e" points="24.9,46.8 52.0,62.4 52.0,54.0 24.9,38.4"/><polygon class="fr e" points="76.9,48.0 52.0,62.4 52.0,54.0 76.9,39.6"/></g><g data-sp="status check"><g class="focus"><polygon class="ft e" points="49.9,20.4 66.5,30.0 52.0,38.4 35.3,28.8"/><polygon class="fl e" points="35.3,38.4 52.0,48.0 52.0,38.4 35.3,28.8"/><polygon class="fr e" points="66.5,39.6 52.0,48.0 52.0,38.4 66.5,30.0"/></g></g><g data-sp="status check"><g data-state="notrun"><polygon class="tex" points="16.6,51.6 43.6,67.2 27.0,76.8 0.0,61.2"/><path class="ghost" d="M16.6 51.6L43.6 67.2M43.6 67.2L27.0 76.8M27.0 76.8L0.0 61.2M0.0 61.2L16.6 51.6M16.6 39.6L43.6 55.2M43.6 55.2L27.0 64.8M27.0 64.8L0.0 49.2M0.0 49.2L16.6 39.6M16.6 51.6L16.6 39.6M43.6 67.2L43.6 55.2M27.0 76.8L27.0 64.8M0.0 61.2L0.0 49.2"/></g></g><g data-sp="status check"><path class="dash" d="M66.5 52.8L87.3 64.8"/></g><g data-sp="result"><polygon class="ft e" points="97.7,58.8 120.6,72.0 99.8,84.0 76.9,70.8"/><polygon class="fl e" points="76.9,74.4 99.8,87.6 99.8,84.0 76.9,70.8"/><polygon class="fr e" points="120.6,75.6 99.8,87.6 99.8,84.0 120.6,72.0"/></g><g data-sp="result"><polygon class="ft e" points="98.7,59.4 113.3,67.8 98.7,76.2 84.2,67.8"/><polygon class="fl e" points="84.2,71.4 98.7,79.8 98.7,76.2 84.2,67.8"/><polygon class="fr e" points="113.3,71.4 98.7,79.8 98.7,76.2 113.3,67.8"/></g><g data-sp="result"><path class="dash" d="M112.2 79.2L130.9 90.0"/></g><g data-sp="record files"><polygon class="ft e" points="145.5,79.2 162.1,88.8 133.0,105.6 116.4,96.0"/><polygon class="fl e" points="116.4,102.0 133.0,111.6 133.0,105.6 116.4,96.0"/><polygon class="fr e" points="162.1,94.8 133.0,111.6 133.0,105.6 162.1,88.8"/></g><g data-sp="record files"><polygon class="ft e" points="166.3,86.4 182.9,96.0 153.8,112.8 137.2,103.2"/><polygon class="fl e" points="137.2,114.0 153.8,123.6 153.8,112.8 137.2,103.2"/><polygon class="fr e" points="182.9,106.8 153.8,123.6 153.8,112.8 182.9,96.0"/></g><g data-sp="record files"><path class="ln" d="M151.7 94.8L168.4 104.4"/></g><g data-sp="status check"><polygon class="halo" points="70.7,58.6 67.9,60.0 64.9,61.1 61.6,62.1 58.1,62.7 54.6,63.1 50.9,63.3 47.3,63.1 43.7,62.7 40.2,62.1 37.0,61.1 33.9,60.0 31.2,58.6 28.8,57.0 26.7,55.2 25.1,53.3 23.9,51.3 23.2,49.3 23.0,47.2 23.2,45.1 23.9,43.0 25.1,41.0 26.7,39.1 28.8,37.3 31.2,35.8 33.9,34.4 37.0,33.2 40.2,32.3 43.7,31.6 47.3,31.2 50.9,31.0 54.6,31.2 58.1,31.6 61.6,32.3 64.9,33.2 67.9,34.4 70.7,35.8 73.1,37.3 75.1,39.1 76.7,41.0 77.9,43.0 78.6,45.1 78.8,47.2 78.6,49.3 77.9,51.3 76.7,53.3 75.1,55.2 73.1,57.0"/></g><path class="co-l" d="M-3.1 9.0L-53.1 -51.0"/><circle class="co-d" cx="-3.1" cy="9.0" r="2.6"/><path class="co-l co-f" d="M50.9 29.4L30.9 -60.6"/><circle class="co-d co-f" cx="50.9" cy="29.4" r="2.6"/><path class="co-l" d="M21.8 52.2L61.8 122.2"/><circle class="co-d" cx="21.8" cy="52.2" r="2.6"/><path class="co-l" d="M98.7 67.8L128.7 -2.2"/><circle class="co-d" cx="98.7" cy="67.8" r="2.6"/><path class="co-l" d="M149.6 93.6L199.6 133.6"/><circle class="co-d" cx="149.6" cy="93.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:27.62%;--y:17.47%"><span class="hk-co__k" aria-hidden="true">A</span><b>Handling log</b><span class="hk-co__v">one row per step</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:42.50%;--y:13.79%"><span class="hk-co__k" aria-hidden="true">B</span><b>Status check</b><span class="hk-co__v">pass rule: 95% not failed</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:47.97%;--y:83.83%"><span class="hk-co__k" aria-hidden="true">C</span><b>Date check</b><span class="hk-co__v">planned, not built</span></span><span class="hk-co" data-side="above" style="--x:59.82%;--y:36.17%"><span class="hk-co__k" aria-hidden="true">D</span><b>Result</b><span class="hk-co__v">one verdict for the log</span></span><span class="hk-co" data-side="right" style="--x:72.38%;--y:88.20%"><span class="hk-co__k" aria-hidden="true">E</span><b>Record files</b><span class="hk-co__v">PDF and ZIP</span></span></div></div><ul class="hk-sr"><li>A: Handling log, one row per step</li><li>B: Status check, pass rule: 95% not failed</li><li>C: Date check, planned, not built (not run)</li><li>D: Result, one verdict for the log</li><li>E: Record files, PDF and ZIP</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E follow one log. B is in colour because it is the check itself. C is planned and not built.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+    </section>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">What is known and what is not known yet</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check reads only the status column</b><span>It does not read dates, names or places. A blank status counts as passed.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The record files are not an official filing</b><span>It does not send device problem reports to the FDA, the US medical device regulator.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>It does not touch the device</b><span>Safe handling of blood and tissue is still done by people, by hand.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether late steps can be caught</b><span>Not known yet. A date check is planned, not built. The makers' notes say the FDA's device problem rule (21 CFR part 803) sets a 30-day limit for the failure study. We have not checked that claim.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether quality teams find it useful</b><span>Not known yet. No implant maker or lab has tried it with a real device.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">What the first version includes and leaves out</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>The status check</b><span>Paste a log or pick a file, then read a pass or on-hold result.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Saved checks and record files</b><span>Each check is stored with its fingerprint code, plus a PDF and a ZIP to download.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>A way for other software to send logs</b><span>An API (a set of web addresses that programs can call) does the same check.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not in the first version: date checks, buying, real accounts</b><span>Team seats are left out too.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Example price, not live</span> Two plans are sketched: $699 or $2,499 a month. They are a teaching picture, not an offer. Nobody can buy it yet.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this prototype stands and open questions">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A working log check, <em>untested with people.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>A software prototype: a web page you paste a log into, plus an API (a set of web addresses programs can call). The page is not public yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tried by real users</b><span>Not yet.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Approved by the FDA</b><span>No. It is not cleared or approved. Not known whether a tool like this needs approval or clearance at all.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Sales</b><span>None. Buying is not built.</span></div></li>
+      </ol>
+      <div class="hk-panel__acts">
+        <a class="hk-btn hk-btn--line" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it on one of your logs</a>
+      </div>
+    </section>
+
+    <section id="questions" class="hk-panel" aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Open questions the owner has not decided</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>When will dates be checked?</b><span>Late steps matter as much as failed ones.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who is the first buyer?</b><span>Implant makers, trial teams, or the labs that study removed devices.</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-wrap" aria-label="Site footer">
+  <p class="hk-kicker">Sense.Silicon</p>
+  <p>Brain and nerve devices in plain English. Public records are kept apart from our own models and examples.</p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>About</a>
+  <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>How</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Known</a>
+  <a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><circle cx="12" cy="17" r="3.5"/></svg>Questions</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>
