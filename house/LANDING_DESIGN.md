@@ -93,3 +93,11 @@ point, an unlabelled counts strip, which now has a Public record line. The build
 
 Kit pieces readers questioned but that stay as the kit defines them: the "FIG. 1" plate, "Magnify: off", the progress
 sliver and the "[+ Show all ]" fold control.
+
+## Slim home (owner decision, 22 December 2026)
+
+After round 16 the owner chose to slim the home page. The home page is now the guide only: headline, who we are, one
+start button (the four-step tour), the drawing, the counts and the trust key, plus four plain links to Explore. The role
+picker, tool table, search and heat check moved to a new page, `docs/explore.html` (source `house/explore.src.html`,
+drawing `scripts/explore_drawing.py`), served at `/explore`. The atlas test now runs the role, heat and search checks
+on `/explore` with the same assertions, and checks that the home page links to it. Home: 4.6 phone screens (was 8.7).

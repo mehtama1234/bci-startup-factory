@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from house_drawkit.scene import defs  # noqa: E402
 import landing_drawing as L  # noqa: E402
+import explore_drawing as X  # noqa: E402
 
 LABELS = tuple(x.strip() for x in (ROOT / "house" / "bci-labels.txt").read_text().splitlines() if x.strip())
 
@@ -59,18 +60,26 @@ def tool_rows():
     return "\n              ".join(out)
 
 
-def build():
-    src = (ROOT / "house" / "index.src.html").read_text(encoding="utf-8")
-    fig = L.depths().figure(L.TITLE, "Teaching picture", 1, L.CAPTION, labels_ok=LABELS)
+def fill(name, fig):
+    src = (ROOT / "house" / name).read_text(encoding="utf-8")
     counts = {g: sum(1 for t in TOOLS if t[0] == g) for g in GROUP}
     src = src.replace("<!--DEFS-->", defs()).replace("<!--FIG-->", fig).replace("<!--TOOLS-->", tool_rows())
     for g, n in counts.items():
         src = src.replace("{{N:" + g + "}}", str(n))
     src = src.replace("{{N:all}}", str(len(TOOLS)))
     for left in ("<!--DEFS-->", "<!--FIG-->", "<!--TOOLS-->", "{{N:"):
-        assert left not in src, f"unfilled marker {left}"
-    (ROOT / "docs" / "index.html").write_text(src, encoding="utf-8")
-    return {"status": "PASS", "tools": len(TOOLS), "groups": counts}
+        assert left not in src, f"unfilled marker {left} in {name}"
+    return src, counts
+
+
+def build():
+    """Home is the guide only; the role picker, tool table, search and heat check live on explore.html."""
+    fig = L.depths().figure(L.TITLE, "Teaching picture", 1, L.CAPTION, labels_ok=LABELS)
+    home, counts = fill("index.src.html", fig)
+    explore, _ = fill("explore.src.html", X.heat().figure(X.TITLE, "Teaching picture", 1, X.CAPTION, labels_ok=LABELS))
+    (ROOT / "docs" / "index.html").write_text(home, encoding="utf-8")
+    (ROOT / "docs" / "explore.html").write_text(explore, encoding="utf-8")
+    return {"status": "PASS", "pages": ["index.html", "explore.html"], "tools": len(TOOLS), "groups": counts}
 
 
 if __name__ == "__main__":
