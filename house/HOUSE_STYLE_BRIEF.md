@@ -42,6 +42,9 @@ Evidence labels map one-to-one onto the project's tiers:
 | Our calculation | `in_silico_engineering_model` |
 | Teaching picture | `illustrative_commercial_model` |
 
+"Teaching picture" covers both teaching drawings and example money figures, so it is the right label for a
+signature drawing. Use "Our calculation" only when the drawing shows computed numbers.
+
 ## Order of work (for each page)
 
 1. **Read** the page you are replacing, its data, and the landing page as the quality bar.
