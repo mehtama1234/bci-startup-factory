@@ -62,7 +62,7 @@ def surgery():
     return S
 
 
-TITLE = ("The first version in use during surgery: a thin film on the brain surface, "
+TITLE = ("A sketch of how the planned first version would sit during surgery: a thin film on the brain surface, "
          "a flat cable, and a cart whose screen shows the map")
 CAPTION = ("A to D show surgery with the first version. B is in colour: the film is what this idea is about. "
            "E is dashed: a later plan, not a part.")

@@ -72,7 +72,7 @@ def scene():
     S.callout((0, D * .5, za + .15), -70, 0, "B", "Sound ring on the scalp", "sends short pulses", side="left", phone=False)
     S.callout((CX + .2, CY - .5, za + 1.8), 60, -40, "C", "Echo listener", "hears the bubbles, turns sound down", state="focus", side="right")
     S.callout((0, D * .5, zk + .4), -70, 0, "D", "Skull", "sound must pass through bone", side="left", phone=False)
-    S.callout((TX, TY, top + .22), -150, 40, "E", "Tumor spot", "planned: barrier opens here for hours", side="left")
+    S.callout((TX, TY, top + .22), -150, 40, "E", "Tumor spot", "planned: open for about 12 hours", side="left")
     S.callout((14.2, 1.6, z0 + 3.8), 40, -70, "F", "Bubble kit", "tiny gas bubbles sent into a vein", side="right")
     S.callout((13.0, 5.8, z0 + .8), 70, 30, "G", "Tests in people", "not done yet; a gap, not a part", state="notrun", side="right")
     return S

@@ -1,5 +1,5 @@
 """IDE-Pilot QMS signature drawing: one safety record moving down a bench, from a written requirement, to a lab test,
-to a reviewer's sign-off, into one sealed bundle of 14 documents. Built with the house drawkit (scripts/house_drawkit, MIT).
+to a reviewer's sign-off, into one sealed bundle (document list not yet known). Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the sealed bundle. The review by the US regulator (FDA) has not happened, so it is drawn as a ghost."""
 import sys
 from pathlib import Path
@@ -47,7 +47,7 @@ def bench():
     S.tube([(6.5, 4.6, z + .25), (6.5, 4.9, z + .25), (10.8, 4.9, z + .25), (10.8, 4.4, z + .25)], .13, key=41)
     S.tube([(10.8, 4.4, z + .25), (10.8, 4.9, z + .25), (14.6, 4.9, z + .25), (14.6, 4.6, z + .25)], .13, key=42)
 
-    # E: the sealed bundle of 14 documents (the one in focus)
+    # E: the sealed bundle (document list not yet known) (the one in focus)
     S.sub("sealed bundle")
     S.shadow(13.4, 1.5, 2.6, 2.8, .9, .9)
     S.box(13.4, 1.5, z, 2.6, 2.8, 1.4, cls="focus", key=50)
@@ -64,13 +64,13 @@ def bench():
     S.callout((6.5, 2.8, z + 2.45), 0, -105, "B", "Bench test", "a lab check, not in people", side="above")
     S.callout((10.8, 2.7, z + 1.95), 0, -45, "C", "Sign-off", "a named person agrees", side="above")
     S.callout((8.6, 4.9, z + .25), 0, 55, "D", "Links", "each step tied to the last", side="below")
-    S.callout((16.0, 2.4, z + 1.1), 60, -40, "E", "Sealed bundle", "14 documents, one file", state="focus", side="right")
+    S.callout((16.0, 2.4, z + 1.1), 60, -40, "E", "Sealed bundle", "document list not yet known", state="focus", side="right")
     S.callout((19.6, 3.0, z + .6), 40, 40, "F", "Regulator review", "not done; a step, not a part", state="notrun", side="right")
     return S
 
 
 TITLE = ("One safety record moving along a bench: a written requirement, a lab test, a sign-off, "
-         "links between them, and a sealed bundle of 14 documents")
+         "links between them, and a sealed bundle (document list not yet known)")
 CAPTION = ("A to D are the steps our software would tie together. E is in colour: the sealed bundle a team would send on. "
            "F has not happened.")
 

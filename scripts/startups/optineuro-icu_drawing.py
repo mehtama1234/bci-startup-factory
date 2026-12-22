@@ -70,7 +70,7 @@ def cap_scene():
     S.callout((.3, 1.8, zc + .2), -70, 0, "A", "Light cap", "light in, light out", side="left")
     S.callout((0, D * .6, za + .15), -70, 0, "B", "Scalp", "early light turns back", side="left")
     S.callout((0, D * .6, zk + .35), -70, 0, "C", "Skull", "bone scatters light", side="left")
-    S.callout((2.3, 4.4, top + .1), -95, 0, "D", "Brain surface", "late light gets here", state="focus", side="left")
+    S.callout((2.3, 4.4, top + .1), -95, 0, "D", "Brain surface", "late light may reach here", state="focus", side="left")
     S.callout((mx + 1.3, my + .2, z0 + 3.4), 20, -40, "E", "Bedside monitor", "times each pulse", side="above")
     S.callout((mx + 1.2, 6.0, z0), 0, 40, "F", "Test in people", "not run; not a part", state="notrun", side="below")
     # room round the labels, so no label is cut at the drawing's edge

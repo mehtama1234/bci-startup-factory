@@ -69,7 +69,7 @@ def bed_scene():
     S.callout((HX - .7, HY + .7, hz), -85, 0, "B", "Patient in a coma", "cannot show a seizure", side="left", phone=False)
     S.callout((mx + 2.4, my + .6, z0 + 2.6), 40, 0, "C", "Bedside hub", "flags possible seizures", side="right")
     S.callout((lx + 2.4, ly + .1, z0 + 1.4), 40, 0, "D", "Remote brain doctor", "reviews the trace", side="right")
-    S.callout((8.5, 5.8, z0), 0, 40, "E", "Test in people", "not run; not a part", state="notrun", side="below")
+    S.callout((8.5, 5.8, z0), 0, 40, "E", "Test in people", "not done yet", state="notrun", side="below")
     x0 = min(p[0] for p in S.pts)
     x1 = max(p[0] for p in S.pts)
     S.pts += [(x0 - 40, 0), (x1 + 40, 0)]
