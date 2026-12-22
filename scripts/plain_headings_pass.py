@@ -195,6 +195,12 @@ JS_TITLES = {
     "Build from First Principles. Ship to Real Patients.": "Start With What Physics Allows. Finish With Real Patients.",
 }
 
+RAW_ALL = [
+    (">surgical film. Clear 1-to-2-year US safety review fast<", ">surgical film. Quick FDA review, fast<"),
+    (">WAVE 3 · CLASS III permanent-implant approval (58-96 MO)<", ">WAVE 3 · PERMANENT IMPLANTS (58-96 MO)<"),
+    (">WAVE 2 · DE NOVO / HDE (34-54 MO)<", ">WAVE 2 · NEW-DEVICE REVIEW (34-54 MO)<"),
+]
+
 RAW = {
     "BCI_FIRST_PRINCIPLES_WHITEPAPER.html": [
         ('<a href="#sec-abstract">1. Executive Summary</a>', '<a href="#sec-abstract">1. The Short Version</a>'),
@@ -302,7 +308,7 @@ def main() -> int:
             dbl += t.count(old)
             t = t.replace(old, new)
         rel = p.relative_to(DOCS).as_posix()
-        for old, new in RAW.get(rel, []):
+        for old, new in RAW_ALL + RAW.get(rel, []):
             t = t.replace(old, new)
         if rel in PAGES:
             t = fix_subheads(rewrite_js(rewrite_headings(t, heads), heads))

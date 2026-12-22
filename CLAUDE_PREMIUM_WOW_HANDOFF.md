@@ -204,3 +204,11 @@ python scripts/insert_spot_art.py         # hand-drawn spot illustrations beside
 - Shared styles: `docs/sd-kit/premium-wow.css` (coffee scale `--pw-c900 … --pw-c100`, rust reserved for one accent per chart).
 - Shared SVG builders: `scripts/premium_svg.py` (scatter, scorecard, outlook, hbar, flow).
 - Community Hub and Pricing additions (run filter, member monograms, invite link, savings estimator) are edited in place in those two pages.
+
+### House finish (borrowed from the Sense to Silicon house style)
+
+`docs/sd-kit/house-finish.css` is linked LAST on every page by `python scripts/apply_house_finish.py` (idempotent; re-run after adding pages).
+It sets the binding palette (light #211a16 ink / #9b4019 rust / #f4ede1 page / #fbf8f2 paper / #8f7d69 rules; dark #0f0b09 page / #ef8a57 rust / #f1e6d6 ink),
+the three house fonts bundled in `sd-kit/fonts/` (Fraunces display cut, Inter Tight, JetBrains Mono; licences alongside), light Fraunces headlines,
+mono kickers, quiet buttons with no rust fills, ink underlined links, hairline cards with one sheet shadow, and neutral status badges.
+Rust marks only the one thing in focus. `docs/ux-kit/` holds the gateway chrome so the 40 gateway pages are styled on static hosting too.

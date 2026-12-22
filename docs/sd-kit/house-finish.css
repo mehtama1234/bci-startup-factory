@@ -1,0 +1,207 @@
+/* house-finish.css — the premium finishing layer, loaded LAST on every page.
+   Borrowed from the Sense to Silicon house style (binding standard, 12 Dec 2026):
+   light  #211a16 ink · #9b4019 rust · #f4ede1 page · #fbf8f2 paper · #8f7d69 strong rules
+   dark   #0f0b09 page · #ef8a57 rust · #f1e6d6 ink  (an instrument panel, not a brown wash)
+   Fonts: Fraunces (display cut: opsz 144, SOFT 50, light weights), Inter Tight (labels and buttons),
+   JetBrains Mono (metadata, kickers), Source Serif 4 stays for long reading text.
+   Rules: calm ink on warm paper; rust only for the one thing in focus; links are ink and underlined;
+   quiet buttons; hairline cards with one soft sheet shadow; no green, no blue. */
+
+/* ---------------------------------------------------------------- fonts */
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/fraunces-opsz-wght-soft-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/fraunces-opsz-wght-soft-italic.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-normal.woff2) format('woff2')}
+
+/* ---------------------------------------------------------------- tokens */
+:root,[data-theme="research-light"]{
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Source Serif 4','Source Serif Pro',Georgia,serif;
+  --font-label:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;
+  --font-ui:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --hf-ink:#211a16; --hf-mute:#54493f; --hf-quiet:#6b5f54;
+  --hf-page:#f4ede1; --hf-paper:#fbf8f2; --hf-sand:#ece3d3;
+  --hf-line:#dccfba; --hf-rule:#8f7d69; --hf-rust:#9b4019; --hf-bar:#2a1f19; --hf-on-bar:#f4ede1; --hf-on-bar-mute:#cdbfad;
+  --hf-hair:rgba(33,26,22,.14); --hf-hair-2:rgba(33,26,22,.28);
+  --hf-shadow:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --hf-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+  --page:var(--hf-page); --paper:var(--hf-paper); --sand:var(--hf-sand);
+  --ink:var(--hf-ink); --muted:var(--hf-mute); --line:var(--hf-line); --line-strong:var(--hf-rule);
+  --rust:var(--hf-rust); --rust-accent:var(--hf-rust); --link:var(--hf-ink); --link-hover:var(--hf-ink);
+  --espresso:var(--hf-bar); --espresso-mid:var(--hf-bar); --espresso-deep:#1c1511;
+  --cream-page:var(--hf-page); --cream-paper:var(--hf-paper); --cream-sand:var(--hf-sand);
+  --on-espresso:var(--hf-on-bar); --on-espresso-muted:var(--hf-on-bar-mute);
+  --primary:var(--hf-ink); --on-primary:var(--hf-paper);
+  --shadow-float:var(--hf-shadow);
+}
+[data-theme="research-dark"]{
+  --hf-ink:#f1e6d6; --hf-mute:#cdbfad; --hf-quiet:#ab9d8b;
+  --hf-page:#0f0b09; --hf-paper:#1a1411; --hf-sand:#221a16;
+  --hf-line:#3b3029; --hf-rule:#5a4a3e; --hf-rust:#ef8a57; --hf-bar:#060403; --hf-on-bar:#f1e6d6; --hf-on-bar-mute:#ab9d8b;
+  --hf-hair:rgba(241,230,214,.14); --hf-hair-2:rgba(241,230,214,.28);
+  --hf-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --hf-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --page:var(--hf-page); --paper:var(--hf-paper); --sand:var(--hf-sand);
+  --ink:var(--hf-ink); --muted:var(--hf-mute); --line:var(--hf-line); --line-strong:var(--hf-rule);
+  --rust:var(--hf-rust); --rust-accent:var(--hf-rust); --peach:var(--hf-rust); --link:var(--hf-ink); --link-hover:var(--hf-ink);
+  --espresso:#1f1814; --espresso-mid:#1f1814; --espresso-deep:#060403; --espresso-soft:#2a211b;
+  --cream-page:var(--hf-page); --cream-paper:var(--hf-paper); --cream-sand:var(--hf-sand);
+  --on-espresso:var(--hf-on-bar); --on-espresso-muted:var(--hf-on-bar-mute);
+  --primary:var(--hf-ink); --on-primary:var(--hf-page);
+  --shadow-float:var(--hf-shadow);
+  /* chart coffee scale for the premium-wow charts */
+  --pw-c900:#f1e6d6; --pw-c700:#e0d2bf; --pw-c600:#cdbfad; --pw-c500:#ab9d8b; --pw-c400:#8a7c6c;
+  --pw-c300:#6b5d50; --pw-c200:#463a31; --pw-c100:#2a211b; --pw-cream:#1a1411;
+}
+
+/* ---------------------------------------------------------------- base type */
+html body{background:var(--hf-page);color:var(--hf-ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:var(--hf-ink);color:var(--hf-page)}
+:focus-visible{outline:2px solid var(--hf-ink)!important;outline-offset:3px}
+
+/* Headlines: Fraunces display cut, light, softly tracked. */
+h1,h2,.slide-h,.sl-h1,.sl-h2,.wp-h1,.wp-h2,.pl-h2{
+  font-family:var(--font-display)!important;font-weight:350!important;
+  font-optical-sizing:auto;font-variation-settings:"opsz" 144,"SOFT" 50;
+  letter-spacing:-.018em!important;text-wrap:balance;
+}
+h1{font-weight:320!important;letter-spacing:-.024em!important;line-height:1.04}
+h1 em,h2 em,h1 i,h2 i{font-style:italic;font-weight:300}
+h3{font-family:var(--font-display);font-weight:420!important;font-variation-settings:"opsz" 48,"SOFT" 30;letter-spacing:-.008em;text-wrap:balance}
+h4,h5{font-family:var(--font-ui)!important;font-weight:600!important;letter-spacing:-.005em}
+p,li,td{text-wrap:pretty}
+strong,b{font-weight:600}
+
+/* Kickers and metadata: JetBrains Mono capitals, widely tracked, quiet. */
+.slide-kicker,.kicker,.wp-kicker,.sd-band-kicker,.atlas-kicker,.sd-gw-kicker,.sl-kicker,.wp-chapter-kicker,
+.pw-sub,.ns-kicker,.pl-kicker,.memo-kicker,[class$="-kicker"]{
+  font-family:var(--font-mono)!important;font-weight:500!important;letter-spacing:.14em!important;
+  text-transform:uppercase;font-size:max(.75rem,12px)!important;
+}
+.slide-kicker,.kicker,.wp-kicker,.sd-band-kicker,.atlas-kicker,.sd-gw-kicker,.sl-kicker,.wp-chapter-kicker,.pw-sub,.ns-kicker,.pl-kicker,.memo-kicker,[class$="-kicker"]{color:var(--hf-quiet)!important}
+.sd-espresso-band [class*="kicker"],.slide--cover [class*="kicker"],.sl-cover [class*="kicker"]{color:var(--hf-on-bar-mute)!important}
+/* the italic turn in a headline is ink, as in the house board */
+h1 em,h2 em,h3 em,h1 i,h2 i,.slide-h em,.sl-h1 em,.sl-h2 em{color:inherit!important}
+.sd-espresso-bar em,.pub-top em,.sd-gw-bar em,.sd-gw-brand em{color:var(--hf-on-bar-mute)!important;font-family:var(--font-display);font-style:italic}
+/* "hold" is a status, never rust or red */
+:root,[data-theme]{--hold:var(--hf-ink);--hold-wash:var(--hf-sand)}
+
+/* Labels, buttons, pills, nav: Inter Tight. */
+button,input,select,textarea,label,nav,th,
+.pub-btn,.btn,.memo-btn,.cm-btn,.dk-btn,.atlas-btn,.preset-btn,.pill-btn,.sd-gw-btn,.sd-gw-link,
+[class$="-btn"],[class*="-btn "],[class*="-pill"],[class*="-chip"],[class*="-badge"],[class*="-tag"]{
+  font-family:var(--font-ui)!important;
+}
+
+/* Links: ink and underlined, never rust, never blue. */
+main a:not([class]),article a:not([class]),p a:not([class]),li a:not([class]),td a:not([class]),.pw-note a{
+  color:var(--hf-ink)!important;text-decoration:underline;text-decoration-color:var(--hf-hair-2);text-underline-offset:4px;text-decoration-thickness:1px;
+}
+main a:not([class]):hover,article a:not([class]):hover,p a:not([class]):hover,li a:not([class]):hover{text-decoration-color:var(--hf-ink)}
+
+/* ---------------------------------------------------------------- app bar */
+.sd-espresso-bar,.pub-top,header.topbar,nav.topbar,.sd-gw-bar,header.ns-top,.dk-top,.wp-top{
+  background:var(--hf-bar)!important;border-bottom:1px solid #4a3a30!important;box-shadow:none!important;
+}
+.sd-espresso-bar a,.pub-top a,header.topbar a,nav.topbar a,.sd-gw-bar a,.sd-gw-nav a{
+  font-family:var(--font-ui)!important;font-weight:450;letter-spacing:0;color:var(--hf-on-bar-mute)!important;
+  border:0!important;background:transparent!important;border-radius:0!important;
+  box-shadow:inset 0 -2px 0 transparent;transition:color .16s,box-shadow .16s;
+}
+.sd-espresso-bar a:hover,.pub-top a:hover,.topbar a:hover,.sd-gw-nav a:hover{color:var(--hf-on-bar)!important}
+.sd-espresso-bar a[aria-current],.sd-espresso-bar a.is-active,.sd-espresso-bar a.active,.pub-top a[aria-current],.topbar a.active,.topbar a[aria-current],.sd-gw-nav a[aria-current]{
+  color:var(--hf-on-bar)!important;box-shadow:inset 0 -2px 0 var(--hf-on-bar)!important;
+}
+/* bar buttons: quiet outlines; one cream "main" button allowed */
+.sd-espresso-bar button,.pub-top button,header.topbar button,.sd-gw-bar button,
+.sd-espresso-bar .ns-btn,.sd-espresso-bar .pub-btn,.pub-top .pub-btn,.topbar .pub-btn{
+  font-family:var(--font-ui)!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;
+  background:transparent!important;color:var(--hf-on-bar)!important;border:1px solid #5a4636!important;border-radius:8px!important;
+  box-shadow:none!important;
+}
+.sd-espresso-bar button:hover,.pub-top button:hover,.topbar button:hover,.sd-espresso-bar .ns-btn:hover,.pub-top .pub-btn:hover{border-color:var(--hf-on-bar-mute)!important}
+.sd-espresso-bar .ns-btn[download],.sd-espresso-bar a[download],.pub-top a[download]{
+  background:var(--hf-on-bar)!important;color:#211a16!important;border-color:var(--hf-on-bar)!important;
+}
+
+/* ---------------------------------------------------------------- buttons */
+/* Primary actions: solid ink on paper (cream on dark bands). Rust is reserved for focus, so no rust fills. */
+.ns-cta-primary,.ns-cta--rust,.pl-cta--rust,.sd-gw-action--fail,[class$="-btn--rust"],[class*="-btn--rust "],.btn-primary,.sd-workbench-cta,
+.pub-btn[style*="--rust"],.pub-btn[style*="9a4a22"],a[style*="background:#9a4a22"],a[style*="background:var(--rust"],button[style*="background:var(--rust"]{
+  background:var(--hf-ink)!important;color:var(--hf-page)!important;border:1px solid var(--hf-ink)!important;
+  border-radius:8px!important;font-family:var(--font-ui)!important;font-weight:550!important;letter-spacing:0!important;text-transform:none!important;
+  box-shadow:var(--hf-lift)!important;transition:transform .08s,box-shadow .16s,background .16s;
+}
+.ns-cta-primary:hover,.ns-cta--rust:hover,[class$="-btn--rust"]:hover,.btn-primary:hover{background:#000!important;transform:translateY(-1px)}
+[data-theme="research-dark"] .ns-cta-primary:hover,[data-theme="research-dark"] [class$="-btn--rust"]:hover{background:#fff!important}
+.sd-espresso-band .ns-cta-primary,.sd-espresso-band [class$="-btn--rust"],.sd-espresso-band .ns-cta--rust,.sd-espresso-band .btn-primary,
+.slide--cover [class$="-btn--rust"]{
+  background:var(--hf-on-bar)!important;color:#211a16!important;border-color:var(--hf-on-bar)!important;
+}
+/* Secondary buttons: hairline outline, Inter Tight, gentle radius. */
+.pub-btn,.btn,.memo-btn,.cm-btn,.dk-btn,.atlas-btn,.preset-btn,.pill-btn,.pw-act,.ns-cta,.roi-btn,.pr-btn,.wp-btn,.pl-btn,.sc-btn,.si-btn,.pm-btn,.ph-btn{
+  border-radius:8px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;
+}
+input[type=range]{accent-color:var(--hf-ink)}
+
+/* ---------------------------------------------------------------- badges, pills, chips */
+/* Status is never rust: rust badges become ink outlines. */
+.memo-badge--rust,.pub-badge--rust,.atlas-badge--rust,.atlas-pill--rust,.kg-badge--rust,.st-a--rust{
+  background:transparent!important;color:var(--hf-ink)!important;border:1px solid var(--hf-hair-2)!important;
+}
+.memo-badge,.pub-badge,.atlas-badge,.atlas-pill,.kg-badge,.sd-kf-tag,.hub-tag,.pw-tier,.pw-chip,.ns-pillar-btn,.ns-role-btn{
+  border-radius:999px!important;font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;
+}
+.pw-chip.is-active,.pw-chip[aria-pressed="true"],.ns-pillar-btn.is-active,.ns-pillar-btn[aria-pressed="true"],.ns-role-btn.is-active,.ns-role-btn[aria-pressed="true"]{
+  background:var(--hf-ink)!important;color:var(--hf-page)!important;border-color:var(--hf-ink)!important;
+}
+.sd-espresso-band .ns-role-btn.is-active,.sd-espresso-band .ns-role-btn[aria-pressed="true"]{background:var(--hf-on-bar)!important;color:#211a16!important}
+
+/* ---------------------------------------------------------------- cards and sheets */
+.pub-box,.memo-card,.sd-kf-card,.pw-card,.pw-panel,.sl-card,.card,.g-card,.hub-card,.atlas-subcard,.atlas-chart-card,.fp-card,.law-card,.sd-card,
+.wp-sec,.wp-chapter,.pl-card,.cm-card,.slide{
+  border:1px solid var(--hf-line)!important;border-radius:12px!important;box-shadow:var(--hf-shadow)!important;
+}
+.pub-box,.memo-card,.sd-kf-card,.sl-card,.card,.g-card,.atlas-subcard,.fp-card,.law-card,.sd-card,.pw-card{
+  box-shadow:none!important;border-radius:10px!important;
+}
+/* heavy 4px coloured top edges read as cheap: a hairline instead */
+.slide,.wp-sec,.wp-chapter,.hub-card,.pl-card,.cm-card,.memo-card,.pw-panel,[class*="card"]{border-top-width:1px!important}
+main section,main article,.slide{border-top-width:1px!important}
+/* a card inside a sheet never casts its own shadow */
+:is(section,article,.pw-panel,.wp-sec,.wp-chapter,.slide) :is(.pl-card,.cm-card,.pub-box,.memo-card,.sl-card,.card,.g-card,.hub-card,.pw-card){box-shadow:none!important}
+.hub-card:hover,.pw-panel:hover{box-shadow:var(--hf-lift),var(--hf-shadow)!important}
+
+/* ---------------------------------------------------------------- dark bands */
+.sd-espresso-band{
+  background:var(--hf-bar)!important;color:var(--hf-on-bar)!important;border:0!important;border-radius:14px!important;
+  box-shadow:var(--hf-shadow)!important;
+  background-image:radial-gradient(120% 80% at 85% 0%,rgba(244,237,225,.06),transparent 60%)!important;
+}
+[data-theme="research-dark"] .sd-espresso-band{background-color:#17110e!important;border:1px solid var(--hf-line)!important}
+.sd-espresso-band h1,.sd-espresso-band h2{color:var(--hf-on-bar)!important}
+.sd-espresso-band p{color:var(--hf-on-bar-mute)!important}
+
+/* secondary actions and counts inside a dark band */
+.sd-espresso-band .ns-cta:not(.ns-cta--rust),.sd-espresso-band .pub-btn:not([style*="rust"]):not([style*="9a4a22"]),.sd-espresso-band .ns-cta-secondary{
+  background:transparent!important;color:var(--hf-on-bar)!important;border:1px solid rgba(244,237,225,.32)!important;box-shadow:none!important;
+}
+.sd-espresso-band .ns-cta:not(.ns-cta--rust):hover,.sd-espresso-band .ns-cta-secondary:hover{border-color:var(--hf-on-bar)!important}
+.sd-espresso-band [class*="badge--rust"],.sd-espresso-band [class*="pill--rust"]{color:var(--hf-on-bar)!important;border-color:rgba(244,237,225,.4)!important;background:transparent!important}
+/* inline 4px rust top edges: a hairline instead (rust is for focus only) */
+[style*="border-top:4px solid var(--rust)"],[style*="border-top: 4px solid var(--rust)"],[style*="border-top:4px solid #9a4a22"]{border-top:1px solid var(--hf-line)!important}
+.sd-espresso-band[style*="border-top"]{border-top:0!important}
+.sd-espresso-band .pw-metrics a{color:var(--hf-on-bar-mute)!important;border-color:rgba(244,237,225,.22)!important;background:transparent!important}
+.sd-espresso-band .pw-metrics a b{color:var(--hf-on-bar)!important}
+.sd-espresso-bar a[download] .sd-ico,.pub-top a[download] .sd-ico{background-color:#211a16!important}
+
+/* ---------------------------------------------------------------- figures and numbers */
+.pw-figcap b,.pw-figcap strong{font-family:var(--font-mono);font-weight:500;letter-spacing:.12em}
+.pw-metrics b,.pw-metric b,.kpi-value,.ns-kpi b{font-family:var(--font-display)!important;font-weight:300!important;font-variation-settings:"opsz" 144,"SOFT" 50;letter-spacing:-.02em}
+table th{font-family:var(--font-mono)!important;font-weight:500!important;letter-spacing:.12em!important;text-transform:uppercase;font-size:max(.72rem,12px)!important}
+
+/* ---------------------------------------------------------------- floating helpers */
+.sense-cmdk-fab,[class*="cmdk"] > button,#sense-primer-fab{font-family:var(--font-ui)!important;font-weight:500!important;letter-spacing:0!important}
+
+@media print{.sd-espresso-band{box-shadow:none!important;background-image:none!important}}
