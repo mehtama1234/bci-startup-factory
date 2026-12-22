@@ -70,12 +70,12 @@ def depths():
     S.callout((0, 3.4, zv + .5), -70, 0, "C", "Blood vein", "a sensor inside it", side="left")
     S.callout((1.6, 5.2, zs + .3), -90, 0, "D", "Brain surface", "a thin sheet", state="focus", side="left")
     S.callout((0, D * .6, zt + .8), -70, 0, "E", "Brain tissue", "hair-thin wires", side="left")
-    S.callout((W + 6.0, 2.5, z0 + 1.5), 40, 30, "F", "Not a place: our 15 ideas", "not tested in people", state="notrun", side="below")
+    S.callout((W + 6.0, 2.5, z0 + 1.5), 40, 30, "F", "Not tested: our 15 ideas", "not a place in the head", state="notrun", side="below")
     return S
 
 
 TITLE = "Five places in the head a brain device can sit, from the scalp down to brain tissue, drawn as separate layers"
-CAPTION = "A to E are places in the head. Some of our ideas sit elsewhere, such as the eye. F shows none of our ideas has been tested in people."
+CAPTION = "A to E are places in the head. Some companies and ideas sit outside these places, such as the eye or spine. F shows none of our ideas has been tested in people."
 
 if __name__ == "__main__":
     print(depths().figure(TITLE, "Teaching picture", 1, CAPTION))

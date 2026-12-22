@@ -81,11 +81,11 @@
 
   /* ---- 2. heat check (an engineering model; never measured in a person) ---- */
   var layers = [
-    { id: "scalp", name: "Scalp", how: "no surgery", heat: 0.012, match: "rapideeg-icu", matchName: "RapidEEG ICU", peer: "Ceribell", peerStatus: "has several clearances from the FDA" },
-    { id: "skull", name: "Skull", how: "sound through bone", heat: 0.022, match: "sonofocus-os", matchName: "SonoFocus OS", peer: "Insightec", peerStatus: "is approved by the FDA for tremor; its use for opening the brain barrier is still being tested in people" },
-    { id: "vein", name: "Blood vein", how: "a sensor inside it", heat: 0.018, match: "venolink-stent", matchName: "VenoLink Stent-16", peer: "Synchron", peerStatus: "is being tested in people and is not approved by the FDA" },
-    { id: "surface", name: "Brain surface", how: "a thin sheet", heat: 0.031, match: "cortexfilm-studio", matchName: "CortexFilm Studio", peer: "Precision Neuroscience", peerStatus: "has a short-term version cleared by the FDA; its long-term version is still being tested in people" },
-    { id: "cortex", name: "Brain tissue", how: "hair-thin wires", heat: 0.033, match: "spikelink-os", matchName: "SpikeLink OS", peer: "Neuralink", peerStatus: "is being tested in people and is not approved by the FDA" }
+    { id: "scalp", name: "Scalp", how: "no surgery", heat: 0.012, match: "rapideeg-icu", matchName: "RapidEEG ICU", peer: "Ceribell", peerStatus: "has several devices allowed for sale by the US regulator (FDA)" },
+    { id: "skull", name: "Skull", how: "sound through bone", heat: 0.022, match: "sonofocus-os", matchName: "SonoFocus OS", peer: "Insightec", peerStatus: "is allowed for sale by the US regulator (FDA) for tremor; its use for opening the brain barrier is still being tested in people" },
+    { id: "vein", name: "Blood vein", how: "a sensor inside it", heat: 0.018, match: "venolink-stent", matchName: "VenoLink Stent-16", peer: "Synchron", peerStatus: "is being tested in people and is not allowed for sale by the US regulator (FDA)" },
+    { id: "surface", name: "Brain surface", how: "a thin sheet", heat: 0.031, match: "cortexfilm-studio", matchName: "CortexFilm Studio", peer: "Precision Neuroscience", peerStatus: "has a version for short use, up to 30 days, allowed for sale by the US regulator (FDA); its version for long use is not allowed yet" },
+    { id: "cortex", name: "Brain tissue", how: "hair-thin wires", heat: 0.033, match: "spikelink-os", matchName: "SpikeLink OS", peer: "Neuralink", peerStatus: "is being tested in people and is not allowed for sale by the US regulator (FDA)" }
   ];
   var active = layers[3];
   var layersEl = $("#wb-layers"), powerEl = $("#wb-power"), powerVal = $("#wb-power-val"), out = $("#wb-output");
@@ -102,19 +102,20 @@
     powerVal.textContent = mw + " milliwatts";
     var lo = dt * 0.6, hi = dt * 1.4;
     var cross = lo <= 2 && hi > 2;
-    var verdict = over ? (cross ? "Estimate: over the 2 °C line at our best guess" : "Estimate: over the 2 °C line even at our lowest guess") : (cross ? "Estimate: under the 2 °C line at our best guess" : "Estimate: under the 2 °C line even at our highest guess");
-    var strict = lo > 1 ? " It is over the stricter 1 °C limit too." : hi > 1 ? " It could go over the stricter 1 °C limit." : "";
+    var verdict = over ? "Estimate: over the 2 °C line" : "Estimate: under the 2 °C line";
+    var strict = lo > 1 ? " It is over the stricter 1 °C line too." : hi > 1 ? " It could go over the stricter 1 °C line." : "";
     out.setAttribute("data-state", over ? "over" : "ok");
     out.innerHTML = '<p class="lp-out__k">Our rough estimate: ' + esc(active.name).toLowerCase() + " at " + mw + " milliwatts</p>"
-      + '<div class="lp-out__head"><span class="lp-out__dt">Our guess: ' + lo.toFixed(1) + " to " + hi.toFixed(1) + "\u00a0°C warmer</span>"
+      + '<div class="lp-out__head"><span class="lp-out__dt">' + lo.toFixed(1) + " to " + hi.toFixed(1) + "\u00a0°C warmer</span>"
       + '<span class="hk-flag lp-verdict">' + verdict + "</span></div>"
-      + '<p class="lp-out__say">' + (cross ? (over ? "Our best guess is over the 2 °C limit, but the low end of the range is under it." : "Our best guess is under the 2 °C limit, but the high end of the range is over it.")
-        : over ? "All of the range is over the 2 °C limit. A real device would need less power."
-        : "All of the range is under the 2 °C limit.") + strict + " Somewhere in the middle is most likely. Only tests on a real device can show if it is safe.</p>"
-      + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts. Our guess could be 40 per cent too high or too low; we chose that spread ourselves. The rule is ours, not from a published study. It ignores the device's size, how long it is switched on, and blood flow."
-        + (active.id === "scalp" ? " Scalp devices are not put inside the body; the limit is for comparison." : active.id === "skull" ? " Sound warms tissue in another way, so this row is a loose guide." : active.id === "vein" ? " Flowing blood carries heat away, so we use a lower rule here." : "") + "</p></details>"
+      + '<p class="lp-out__say">This is our own rough rule, not a test. The middle of the range is about ' + dt.toFixed(1) + "\u00a0°C."
+        + (cross ? " Part of the range is on the other side of the line." : over ? " A real device would need less power." : "") + strict
+        + (active.id === "scalp" ? " Scalp devices are not put inside the body, so the line is only for comparison." : active.id === "skull" ? " Sound warms tissue in another way, so this row is only a loose guide." : "")
+        + " Only tests on a real device can show if it is safe.</p>"
+      + '<details class="lp-how"><summary>How we work it out</summary><p class="lp-out__fine">Our rough rule here: about ' + (active.heat * 10).toFixed(2) + " °C for every 10 milliwatts. We guessed it could be up to 40 per cent too high or too low. The rule is ours, not from a published study. It leaves out the device's size and how long it is switched on."
+        + (active.id === "vein" ? " Flowing blood carries heat away, so we use a lower rule for the vein; for other places we leave blood flow out." : " It also leaves out blood flow, which carries heat away.") + "</p></details>"
       + '<p class="lp-out__fine">A real company at this depth: ' + esc(active.peer) + ". It " + esc(active.peerStatus) + ". None of that covers our ideas.</p>"
-      + '<p class="lp-out__links">One of our ideas at this depth: ' + esc(active.matchName) + ' (a working name). <a href="memos/' + active.match + '.html">Read about it</a></p>';
+      + '<p class="lp-out__links">One of our ideas at this depth: ' + esc(active.matchName) + ' (a name we made up for now). <a href="memos/' + active.match + '.html">Read about it</a></p>';
   }
   if (layersEl) layersEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-wb-layer]");
@@ -158,7 +159,7 @@
       var blob = [s.name, s.modality_label, PLAIN[s.modality] || "", s.stage_summary, s.cohort, (s.playbook && s.playbook.problem_solved) || ""].join(" ").toLowerCase();
       return blob.indexOf(q) !== -1;
     });
-    count.textContent = q ? hits.length + " of " + all.length : "23 + 15";
+    count.textContent = q ? hits.length + " of " + all.length : "23 real, 15 ours";
     if (!q) {   /* before typing: three real companies and three of our ideas */
       hits = hits.filter(function (s) { return s.cohort !== "ours"; }).slice(0, 3).concat(hits.filter(function (s) { return s.cohort === "ours"; }).slice(0, 3));
     }
