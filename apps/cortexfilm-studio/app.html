@@ -220,6 +220,69 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="cf-sim" aria-label="CortexFilm 30-Day 510k Mapping Wedge and Hospital Margin Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED COMMERCIAL WEDGE SIMULATOR · WAVE-1 510(K) TO CHRONIC</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">30-Day Surgical Mapping Resolution &amp; Hospital Case Margin</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="cf-pill">POSITIVE HOSPITAL MARGIN</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Thin-Film Contact Density: <strong id="cf-ch-lbl" style="color:var(--rust);">512 contacts</strong>
+            <input type="range" id="cf-ch" min="64" max="1024" step="64" value="512" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Hospital Mapping Kit Price: <strong id="cf-asp-lbl" style="color:var(--rust);">$18,000</strong>
+            <input type="range" id="cf-asp" min="8000" max="42000" step="1000" value="18000" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="cf-ex-safe">Wave-1 510(k) Wedge ($18k)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="cf-ex-fail">Negative-Margin Price ($38k)</button>
+          </div>
+          <p id="cf-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="cf-svg" viewBox="0 0 420 128" role="img" aria-label="Hospital margin gauge against zero break-even line" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Acute-to-Chronic Bridge:</strong> Generates hospital revenue under existing 30-day epilepsy/tumor surgical mapping codes while building human surface-sheet safety data for permanent speech implants. <em>Illustrative model; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var chEl = document.getElementById("cf-ch"), aspEl = document.getElementById("cf-asp");
+        function draw() {
+          var ch = parseInt(chEl.value, 10), asp = parseInt(aspEl.value, 10);
+          document.getElementById("cf-ch-lbl").textContent = ch + " contacts";
+          document.getElementById("cf-asp-lbl").textContent = "$" + asp.toLocaleString();
+          var pitchMm = +(Math.max(0.4, 3.2 - (ch / 1024) * 2.6)).toFixed(2);
+          var drg = 34500, orCost = 9200;
+          var margin = drg - asp - orCost;
+          var ok = margin >= 0;
+          var pill = document.getElementById("cf-pill");
+          pill.textContent = ok ? ("HOSPITAL PROFIT +$" + margin.toLocaleString()) : ("HOSPITAL LOSS -$" + Math.abs(margin).toLocaleString());
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("cf-room").innerHTML = ok
+            ? "<strong>+$" + margin.toLocaleString() + " net hospital margin per OR case</strong> (" + pitchMm + " mm speech-border precision under $34.5k Medicare mapping bundle)."
+            : "<strong>Hospital loses $" + Math.abs(margin).toLocaleString() + " per surgery</strong> — CFO will reject adoption unless kit price drops below $" + (drg - orCost).toLocaleString() + ".";
+          var zeroX = 190;
+          var barW = Math.min(180, Math.round((Math.abs(margin) / 20000) * 180));
+          document.getElementById("cf-svg").innerHTML =
+            '<defs><pattern id="cf-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="16" y="26" width="' + (zeroX - 16) + '" height="48" fill="url(#cf-h)" opacity="0.22"/>'
+            + '<rect x="' + (ok ? zeroX : zeroX - barW) + '" y="36" width="' + Math.max(4, barW) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + zeroX + '" y1="16" x2="' + zeroX + '" y2="86" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (zeroX - 48) + '" y="104" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">$0 HOSPITAL BREAK-EVEN</text>'
+            + '<text x="16" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">SPEECH PITCH: ' + pitchMm + ' mm · MEDICARE BUNDLE: $34,500 · OR: $9,200</text>';
+        }
+        chEl.addEventListener("input", draw); aspEl.addEventListener("input", draw);
+        document.getElementById("cf-ex-safe").addEventListener("click", function () { chEl.value = 512; aspEl.value = 18000; draw(); });
+        document.getElementById("cf-ex-fail").addEventListener("click", function () { chEl.value = 512; aspEl.value = 38000; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

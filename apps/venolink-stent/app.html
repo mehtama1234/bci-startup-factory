@@ -222,6 +222,69 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="vl-sim" aria-label="VenoLink Endovascular Vein Occlusion and Cath-Lab Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED ENDOVASCULAR SIMULATOR · NO OPEN-SKULL SURGERY</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Superior Sagittal Sinus Vein Flow &amp; Cath-Lab Clearance Check</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="vl-pill">FLOW CLEAR (&le; 25%)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Target Vein Inner Diameter: <strong id="vl-dia-lbl" style="color:var(--rust);">6.5 mm</strong>
+            <input type="range" id="vl-dia" min="4.0" max="9.0" step="0.1" value="6.5" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Stent-Electrode Strut Profile: <strong id="vl-str-lbl" style="color:var(--rust);">65 &mu;m</strong>
+            <input type="range" id="vl-str" min="40" max="140" step="5" value="65" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="vl-ex-safe">Nominal 6.5 mm Sinus</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="vl-ex-fail">Narrow 4.1 mm Vessel Risk</button>
+          </div>
+          <p id="vl-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="vl-svg" viewBox="0 0 420 132" role="img" aria-label="Cross-sectional vein lumen clearance diagram" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Hospital Reach Check:</strong> Placed via neck catheter in 2,000+ stroke cath labs (10&times; broader access than open-skull brain surgery), requiring 180-day dual blood thinners. <em>In-silico model only; not tested in people.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var dEl = document.getElementById("vl-dia"), sEl = document.getElementById("vl-str");
+        function draw() {
+          var dia = parseFloat(dEl.value), strut = parseInt(sEl.value, 10);
+          document.getElementById("vl-dia-lbl").textContent = dia.toFixed(1) + " mm";
+          document.getElementById("vl-str-lbl").textContent = strut + " µm";
+          var occPct = Math.min(60, +((strut * 1.15) / (dia * dia) * 6.4).toFixed(1));
+          var ok = occPct <= 25.0;
+          var pill = document.getElementById("vl-pill");
+          pill.textContent = ok ? ("FLOW CLEAR · " + occPct + "%") : ("OCCLUSION RISK · " + occPct + "%");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("vl-room").innerHTML = ok
+            ? "<strong>" + (25 - occPct).toFixed(1) + "% flow margin left</strong> below the 25% venous-occlusion ceiling. Estimated cath-lab block: 72 min."
+            : "<strong>Exceeded 25% occlusion limit by " + (occPct - 25).toFixed(1) + "%</strong> — patient vein too narrow for this strut profile; abort implantation.";
+          var rOuter = Math.round(28 + (dia - 4.0) * 5.2);
+          var rInner = Math.max(10, Math.round(rOuter * Math.sqrt(Math.max(0.1, 1 - occPct / 100))));
+          document.getElementById("vl-svg").innerHTML =
+            '<defs><pattern id="vl-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<circle cx="88" cy="66" r="' + rOuter + '" fill="' + (ok ? '#ece4d5' : 'url(#vl-h)') + '" stroke="#2b2622" stroke-width="2"/>'
+            + '<circle cx="88" cy="66" r="' + rInner + '" fill="#fbf7f0" stroke="' + (ok ? '#9a4a22' : '#8b2e1f') + '" stroke-width="2.5" stroke-dasharray="5 3"/>'
+            + '<text x="166" y="42" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#2b2622">VEIN LUMEN OCCLUSION: ' + occPct + '%</text>'
+            + '<rect x="166" y="54" width="230" height="22" rx="3" fill="#ece4d5" stroke="#8f7d69"/>'
+            + '<rect x="166" y="54" width="' + Math.min(230, Math.round((occPct / 50) * 230)) + '" height="22" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + (166 + 115) + '" y1="46" x2="' + (166 + 115) + '" y2="86" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="242" y="102" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">25% SAFETY CEILING</text>';
+        }
+        dEl.addEventListener("input", draw); sEl.addEventListener("input", draw);
+        document.getElementById("vl-ex-safe").addEventListener("click", function () { dEl.value = 6.5; sEl.value = 65; draw(); });
+        document.getElementById("vl-ex-fail").addEventListener("click", function () { dEl.value = 4.1; sEl.value = 125; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

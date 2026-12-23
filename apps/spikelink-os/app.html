@@ -225,6 +225,71 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="sl-sim" aria-label="SpikeLink 1024-Channel Thermal and Compression Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED HARDWARE SIMULATOR · ISO 14708-3</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">1,024-Channel Brain Heat &amp; On-Chip Compression Margin</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="sl-pill">WITHIN 2.0 &deg;C LIMIT</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Active Recording Channels: <strong id="sl-ch-lbl" style="color:var(--rust);">1,024 ch</strong>
+            <input type="range" id="sl-ch" min="64" max="2048" step="64" value="1024" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">On-Chip Spike Compression: <strong id="sl-cmp-lbl" style="color:var(--rust);">18&times;</strong>
+            <input type="range" id="sl-cmp" min="1" max="24" step="1" value="18" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="sl-ex-safe">SpikeLink-1024 Safe (18&times;)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="sl-ex-fail">Raw Wireless Fault (1&times;)</button>
+          </div>
+          <p id="sl-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="sl-svg" viewBox="0 0 420 128" role="img" aria-label="SpikeLink thermal power gauge against 35 mW limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Caregiver &amp; OR Check:</strong> Keeps coin housing under 2.0 &deg;C during 12-hour daily home speech use without external cooling. <em>In-silico model only; 5-year glial scar drift has not been measured in people.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var chEl = document.getElementById("sl-ch"), cmpEl = document.getElementById("sl-cmp");
+        function draw() {
+          var ch = parseInt(chEl.value, 10), cmp = parseInt(cmpEl.value, 10);
+          document.getElementById("sl-ch-lbl").textContent = ch.toLocaleString() + " ch";
+          document.getElementById("sl-cmp-lbl").textContent = cmp + "×";
+          var afe = ch * 0.009, dsp = ch * 0.006, rf = Math.min(95, (ch * 0.092) / cmp);
+          var tot = +(afe + dsp + rf).toFixed(1);
+          var deg = +(tot * 0.055).toFixed(2);
+          var ok = tot <= 35.0 && deg <= 2.0;
+          var pill = document.getElementById("sl-pill");
+          pill.textContent = ok ? ("SAFE · " + deg.toFixed(2) + " °C") : ("TRIPPED · " + deg.toFixed(2) + " °C");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("sl-room").innerHTML = ok
+            ? "<strong>" + (35 - tot).toFixed(1) + " mW of headroom left</strong> below the 35 mW (2.0 °C) safety ceiling (" + afe.toFixed(1) + " mW AFE + " + dsp.toFixed(1) + " mW DSP + " + rf.toFixed(1) + " mW RF)."
+            : "<strong>Crossed ceiling by " + (tot - 35).toFixed(1) + " mW</strong> — hardware thermal interlock halts radio transmission before skull warming exceeds 2.0 °C.";
+          var scale = function (mw) { return Math.min(380, Math.round((mw / 90) * 380)); };
+          var limX = 20 + scale(35);
+          document.getElementById("sl-svg").innerHTML =
+            '<defs><pattern id="sl-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#sl-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(afe) + '" height="28" fill="#2b2622"/>'
+            + '<rect x="' + (20 + scale(afe)) + '" y="34" width="' + scale(dsp) + '" height="28" fill="#6e3214"/>'
+            + '<rect x="' + (20 + scale(afe + dsp)) + '" y="34" width="' + scale(rf) + '" height="28" fill="' + (ok ? '#9a4a22' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 38) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 mW / 2.0 °C LIMIT</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TOTAL: ' + tot + ' mW (' + deg.toFixed(2) + ' °C) · AFE + DSP + RF</text>';
+        }
+        chEl.addEventListener("input", draw); cmpEl.addEventListener("input", draw);
+        document.getElementById("sl-ex-safe").addEventListener("click", function () { chEl.value = 1024; cmpEl.value = 18; draw(); });
+        document.getElementById("sl-ex-fail").addEventListener("click", function () { chEl.value = 1024; cmpEl.value = 1; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
