@@ -221,6 +221,68 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="rp-sim" aria-label="RetinaPulse Subretinal Photovoltaic Acuity and Thermal Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED RETINAL IMPLANT SIMULATOR · CENTRAL READING VISION</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Subretinal Pixel Acuity &amp; Near-Infrared Ocular Thermal Limit</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="rp-pill">SAFE · 20/280 ACUITY</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Near-Infrared Glasses Power: <strong id="rp-ir-lbl" style="color:var(--rust);">2.4 mW/mm&sup2;</strong>
+            <input type="range" id="rp-ir" min="0.5" max="6.0" step="0.1" value="2.4" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Photovoltaic Pixel Pitch: <strong id="rp-px-lbl" style="color:var(--rust);">70 &mu;m</strong>
+            <input type="range" id="rp-px" min="35" max="140" step="5" value="70" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="rp-ex-safe">70 &mu;m Reading Mode (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="rp-ex-fail">Retinal Thermal Over-Drive Fault</button>
+          </div>
+          <p id="rp-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="rp-svg" viewBox="0 0 420 128" role="img" aria-label="Retinal warming gauge against 2.0 C ocular safety limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Ophthalmology Fit:</strong> Wireless photovoltaic chip powered by near-infrared glasses—zero trans-scleral wires—targeting severe geographic atrophy (AMD) patients. <em>In-silico model only; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var irEl = document.getElementById("rp-ir"), pxEl = document.getElementById("rp-px");
+        function draw() {
+          var ir = parseFloat(irEl.value), px = parseInt(pxEl.value, 10);
+          document.getElementById("rp-ir-lbl").textContent = ir.toFixed(1) + " mW/mm²";
+          document.getElementById("rp-px-lbl").textContent = px + " µm";
+          var deg = +(ir * 0.48).toFixed(2);
+          var snellen = Math.round(px * 4.0);
+          var ok = deg <= 2.0 && ir >= 1.2;
+          var pill = document.getElementById("rp-pill");
+          pill.textContent = ok ? ("SAFE · 20/" + snellen) : (deg > 2.0 ? ("THERMAL TRIP · +" + deg + " °C") : "LOW SIGNAL");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("rp-room").innerHTML = ok
+            ? "<strong>" + (2.0 - deg).toFixed(2) + " °C ocular safety margin</strong> below the 2.0 °C retinal heating cap; geometric acuity ~<strong>20/" + snellen + "</strong> (large-print reading)."
+            : (deg > 2.0 ? "<strong>Retinal warming (+" + deg + " °C) exceeds 2.0 °C limit</strong> — glasses projector automatically throttles near-infrared duty cycle." : "<strong>Irradiance below 1.2 mW/mm²</strong> — photovoltaic pixels will not reach retinal bipolar firing threshold.");
+          var scale = function (c) { return Math.min(380, Math.round((c / 3.2) * 380)); };
+          var limX = 20 + scale(2.0);
+          document.getElementById("rp-svg").innerHTML =
+            '<defs><pattern id="rp-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#rp-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(deg) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 48) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C OCULAR LIMIT</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">RETINAL WARMING: +' + deg.toFixed(2) + ' °C · ACUITY: ~20/' + snellen + '</text>';
+        }
+        irEl.addEventListener("input", draw); pxEl.addEventListener("input", draw);
+        document.getElementById("rp-ex-safe").addEventListener("click", function () { irEl.value = 2.4; pxEl.value = 70; draw(); });
+        document.getElementById("rp-ex-fail").addEventListener("click", function () { irEl.value = 5.1; pxEl.value = 70; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

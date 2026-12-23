@@ -222,6 +222,67 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="iq-sim" aria-label="IDE-Pilot QMS 14-Document FDA Readiness and Burn Savings Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED REGULATORY OS SIMULATOR · 21 CFR 812 / 820 QMS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">14-Document FDA Pre-Sub Readiness &amp; Delay-Burn Avoidance</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="iq-pill">14 / 14 READY FOR Q-SUB</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Completed FDA IDE / Q-Sub Artifacts: <strong id="iq-doc-lbl" style="color:var(--rust);">14 / 14 docs</strong>
+            <input type="range" id="iq-doc" min="0" max="14" step="1" value="14" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Startup Monthly Engineering Burn: <strong id="iq-burn-lbl" style="color:var(--rust);">$300k / mo</strong>
+            <input type="range" id="iq-burn" min="100" max="600" step="25" value="300" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="iq-ex-safe">14/14 Complete Binder</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="iq-ex-fail">6/14 Refuse-to-Accept Risk</button>
+          </div>
+          <p id="iq-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="iq-svg" viewBox="0 0 420 128" role="img" aria-label="14-document FDA IDE readiness progress bar" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM B2B SaaS Advantage:</strong> Automates FDA 524B SBOM, ISO 14708 thermal evidence, and Design History File traceability across every BCI startup—avoiding 6–12 month Refuse-to-Accept delays. <em>Illustrative model.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var dEl = document.getElementById("iq-doc"), bEl = document.getElementById("iq-burn");
+        function draw() {
+          var docs = parseInt(dEl.value, 10), burnK = parseInt(bEl.value, 10);
+          document.getElementById("iq-doc-lbl").textContent = docs + " / 14 docs";
+          document.getElementById("iq-burn-lbl").textContent = "$" + burnK + "k / mo";
+          var missing = 14 - docs;
+          var delayMo = missing === 0 ? 0 : Math.min(12, Math.ceil(missing * 1.1));
+          var burnAtRiskM = +((delayMo * burnK) / 1000).toFixed(2);
+          var ok = missing === 0;
+          var pill = document.getElementById("iq-pill");
+          pill.textContent = ok ? "14 / 14 READY FOR Q-SUB" : ("RTA RISK · " + missing + " MISSING");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("iq-room").innerHTML = ok
+            ? "<strong>Zero missing FDA artifacts</strong> — ready to file Q-Sub / IDE package without Refuse-to-Accept cycle delay."
+            : "<strong>" + missing + " missing DHF / 524B artifacts</strong> — estimated <strong>" + delayMo + "-month delay</strong> putting <strong>$" + burnAtRiskM + "M</strong> of startup runway at risk.";
+          var W = 380, doneW = Math.round((docs / 14) * W);
+          document.getElementById("iq-svg").innerHTML =
+            '<defs><pattern id="iq-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="20" y="34" width="' + W + '" height="28" rx="3" fill="url(#iq-h)" stroke="#8f7d69"/>'
+            + '<rect x="20" y="34" width="' + doneW + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#9a4a22') + '"/>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">COMPLETENESS: ' + Math.round((docs / 14) * 100) + '% (' + docs + '/14) · DELAY RISK: ' + delayMo + ' MO</text>'
+            + '<text x="20" y="86" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '">RUNWAY AT RISK FROM MISSING DOCS: $' + burnAtRiskM + 'M</text>';
+        }
+        dEl.addEventListener("input", draw); bEl.addEventListener("input", draw);
+        document.getElementById("iq-ex-safe").addEventListener("click", function () { dEl.value = 14; bEl.value = 300; draw(); });
+        document.getElementById("iq-ex-fail").addEventListener("click", function () { dEl.value = 6; bEl.value = 300; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

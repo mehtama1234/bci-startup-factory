@@ -221,6 +221,66 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="bm-sim" aria-label="BioMerge Living Neuron Viability and Hydrogel Stiffness Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED BIOHYBRID SIMULATOR · LIVING-CELL + SILICON INTERFACE</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Brain-Matched Hydrogel Softness &amp; 90-Day Graft Viability</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="bm-pill">SYNAPSE STABLE (&ge; 80%)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Hydrogel Scaffold Stiffness (Brain = ~1–4 kPa): <strong id="bm-st-lbl" style="color:var(--rust);">2.5 kPa</strong>
+            <input type="range" id="bm-st" min="0.5" max="40.0" step="0.5" value="2.5" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">90-Day Grafted Neuron Survival: <strong id="bm-vi-lbl" style="color:var(--rust);">88%</strong>
+            <input type="range" id="bm-vi" min="40" max="98" step="1" value="88" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="bm-ex-safe">Brain-Matched 2.5 kPa Gel (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="bm-ex-fail">Stiff 32 kPa Scar Fault</button>
+          </div>
+          <p id="bm-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="bm-svg" viewBox="0 0 420 128" role="img" aria-label="Hydrogel stiffness vs glial scar threshold gauge" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Combo-Product Regulatory Note:</strong> Requires joint FDA device + living-cell review (CDRH + CBER). Matching brain softness prevents chronic scar loss. <em>In-silico model only; not tested in people.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var stEl = document.getElementById("bm-st"), viEl = document.getElementById("bm-vi");
+        function draw() {
+          var st = parseFloat(stEl.value), vi = parseInt(viEl.value, 10);
+          document.getElementById("bm-st-lbl").textContent = st.toFixed(1) + " kPa";
+          document.getElementById("bm-vi-lbl").textContent = vi + "%";
+          var ok = st <= 8.0 && vi >= 80;
+          var pill = document.getElementById("bm-pill");
+          pill.textContent = ok ? ("STABLE · " + vi + "% VIABLE") : (st > 8.0 ? ("SCAR RISK · " + st.toFixed(1) + " kPa") : ("LOW VIABILITY · " + vi + "%"));
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("bm-room").innerHTML = ok
+            ? "<strong>" + (8.0 - st).toFixed(1) + " kPa softness margin</strong> below the 8.0 kPa scar-trigger threshold with <strong>" + vi + "%</strong> living neuron survival."
+            : (st > 8.0 ? "<strong>Scaffold stiffness (" + st.toFixed(1) + " kPa) exceeds 8.0 kPa</strong> — mechanical mismatch triggers immune scar encapsulation around graft." : "<strong>Cell viability (" + vi + "%) fell below 80% floor</strong> — synaptic signal transfer will degrade rapidly.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 40.0) * 380)); };
+          var limX = 20 + scale(8.0);
+          document.getElementById("bm-svg").innerHTML =
+            '<defs><pattern id="bm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#bm-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(st)) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 18) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">8.0 kPa SCAR CEILING</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">STIFFNESS: ' + st.toFixed(1) + ' kPa · 90-DAY VIABILITY: ' + vi + '%</text>';
+        }
+        stEl.addEventListener("input", draw); viEl.addEventListener("input", draw);
+        document.getElementById("bm-ex-safe").addEventListener("click", function () { stEl.value = 2.5; viEl.value = 88; draw(); });
+        document.getElementById("bm-ex-fail").addEventListener("click", function () { stEl.value = 32.0; viEl.value = 62; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
