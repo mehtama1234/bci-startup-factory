@@ -400,6 +400,66 @@
     <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The buttons switch on after that.</p>
   </section>
 
+  <section class="panel" id="rp2-sim" aria-label="Hospital DRG and NTAP Contribution Margin Simulator">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <p class="kicker" style="margin:0;">MARKET-ACCESS SIMULATOR · HOSPITAL VAC ECONOMICS</p>
+        <h2 style="margin:2px 0 0;">Implant ASP vs. Medicare DRG + NTAP Hospital Margin</h2>
+      </div>
+      <span id="rp2-pill" style="display:inline-flex;align-items:center;padding:4px 12px;border:1.25px solid var(--ink);border-radius:999px;font:600 13px/1.2 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap;">VAC POSITIVE · +$18K</span>
+    </div>
+    <div class="grid" style="margin-bottom:0;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Implant Device ASP (Selling Price): <strong id="rp2-asp-lbl" style="color:var(--rust);">$34,000</strong>
+          <input type="range" id="rp2-asp" min="15000" max="75000" step="1000" value="34000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Medicare DRG Base + NTAP Add-On: <strong id="rp2-pay-lbl" style="color:var(--rust);">$52,000</strong>
+          <input type="range" id="rp2-pay" min="25000" max="95000" step="1000" value="52000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div class="acts no-print" style="margin-top:2px;">
+          <button type="button" class="btn" id="rp2-ex-safe">$34k ASP / $52k DRG+NTAP (Safe)</button>
+          <button type="button" class="btn btn--solid" id="rp2-ex-fail">$46k ASP Underwater Fault</button>
+        </div>
+        <p class="hint" id="rp2-room" style="margin:0;"></p>
+      </div>
+      <div>
+        <svg id="rp2-svg" viewBox="0 0 420 124" role="img" aria-label="Hospital contribution margin gauge against 5000 dollar VAC floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="hint" style="margin:8px 0 0;"><strong>PM Market-Access Note:</strong> Hospital Value Analysis Committees reject implants when DRG + NTAP reimbursement minus device ASP falls below +$5,000 per case. <em>Illustrative model only; not coding advice.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var aspEl = document.getElementById("rp2-asp"), payEl = document.getElementById("rp2-pay");
+      function draw() {
+        var asp = parseInt(aspEl.value, 10), pay = parseInt(payEl.value, 10);
+        document.getElementById("rp2-asp-lbl").textContent = "$" + asp.toLocaleString();
+        document.getElementById("rp2-pay-lbl").textContent = "$" + pay.toLocaleString();
+        var margin = pay - asp;
+        var ok = margin >= 5000;
+        var pill = document.getElementById("rp2-pill");
+        pill.textContent = ok ? ("VAC POSITIVE · +$" + Math.round(margin / 1000) + "K") : ("UNDERWATER · " + (margin < 0 ? "-$" + Math.round(Math.abs(margin) / 1000) : "+$" + Math.round(margin / 1000)) + "K");
+        document.getElementById("rp2-room").innerHTML = ok
+          ? "<strong>+$" + (margin - 5000).toLocaleString() + " above the $5,000 hospital margin floor</strong> (net $" + margin.toLocaleString() + " per implant episode)."
+          : "<strong>Hospital margin ($" + margin.toLocaleString() + ") falls below +$5,000 floor</strong> — hospital VAC will block adoption unless NTAP add-on or ASP discount is secured.";
+        var clamped = Math.max(0, Math.min(40000, margin + 10000));
+        var scale = function (v) { return Math.min(380, Math.round((v / 40000) * 380)); };
+        var limX = 20 + scale(15000);
+        document.getElementById("rp2-svg").innerHTML =
+          '<defs><pattern id="rp2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#rp2-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + Math.max(8, scale(clamped)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 52) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">+$5K VAC MARGIN FLOOR</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">NET MARGIN: ' + (margin >= 0 ? '+$' : '-$') + Math.abs(margin).toLocaleString() + ' · PAYMENT: $' + Math.round(pay / 1000) + 'K</text>';
+      }
+      aspEl.addEventListener("input", draw); payEl.addEventListener("input", draw);
+      document.getElementById("rp2-ex-safe").addEventListener("click", function () { aspEl.value = 34000; payEl.value = 52000; draw(); });
+      document.getElementById("rp2-ex-fail").addEventListener("click", function () { aspEl.value = 46000; payEl.value = 44000; draw(); });
+      draw();
+    })();
+  </script>
+
   <div class="grid">
     <section class="panel no-print" aria-labelledby="s5">
       <h2 id="s5">Your account (optional)</h2>

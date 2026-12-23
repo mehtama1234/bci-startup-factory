@@ -401,6 +401,65 @@
     <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
   </section>
 
+  <section class="panel" id="rc-sim" aria-label="FDA 524B Cybersecurity Patch SLA and Refuse-to-Accept Risk Simulator">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <p class="kicker" style="margin:0;">FDA 524B CYBER SIMULATOR · PRE-SUBMISSION READINESS</p>
+        <h2 style="margin:2px 0 0;">Firmware Patch SLA &amp; FDA 524B Refuse-to-Accept Gate</h2>
+      </div>
+      <span class="bar-pill" id="rc-pill" style="color:var(--ink);border-color:var(--ink);">524B READY · 21 DAYS</span>
+    </div>
+    <div class="grid" style="margin-bottom:0;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Unmitigated High/Critical Firmware CVEs: <strong id="rc-cv-lbl" style="color:var(--rust);">0 CVEs</strong>
+          <input type="range" id="rc-cv" min="0" max="12" step="1" value="0" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Vulnerability Patch Turnaround SLA: <strong id="rc-sl-lbl" style="color:var(--rust);">21 days</strong>
+          <input type="range" id="rc-sl" min="5" max="90" step="1" value="21" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;">
+          <button type="button" class="btn btn--ghost" id="rc-ex-safe">0 CVEs / 21d SLA (Safe)</button>
+          <button type="button" class="btn" id="rc-ex-fail">3 CVEs / 65d RTA Hold Fault</button>
+        </div>
+        <p class="hint" id="rc-room" style="margin:0;"></p>
+      </div>
+      <div>
+        <svg id="rc-svg" viewBox="0 0 420 124" role="img" aria-label="Firmware patch SLA gauge against 30 day FDA 524B ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="hint" style="margin:8px 0 0;"><strong>PM Regulatory Note:</strong> FDA Section 524B authorizes Refuse-to-Accept holds for unmitigated critical firmware CVEs or slow patch-response plans. <em>Illustrative model only; not FDA advice.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var cvEl = document.getElementById("rc-cv"), slEl = document.getElementById("rc-sl");
+      function draw() {
+        var cv = parseInt(cvEl.value, 10), sl = parseInt(slEl.value, 10);
+        document.getElementById("rc-cv-lbl").textContent = cv + " CVE" + (cv === 1 ? "" : "s");
+        document.getElementById("rc-sl-lbl").textContent = sl + " days";
+        var ok = cv === 0 && sl <= 30;
+        var pill = document.getElementById("rc-pill");
+        pill.textContent = ok ? ("524B READY · " + sl + " DAYS") : (cv > 0 ? ("RTA HOLD · " + cv + " OPEN CVES") : ("SLA BREACH · " + sl + " DAYS"));
+        pill.style.borderStyle = ok ? "solid" : "dashed";
+        document.getElementById("rc-room").innerHTML = ok
+          ? "<strong>" + (30 - sl) + " days of patch-SLA headroom</strong> below the 30-day target with <strong>0 unmitigated Critical/High CVEs</strong>."
+          : (cv > 0 ? "<strong>" + cv + " unmitigated Critical/High CVE" + (cv === 1 ? "" : "s") + " open</strong> — triggers mandatory FDA 524B Refuse-to-Accept cybersecurity hold." : "<strong>Patch SLA (" + sl + " days) exceeds 30-day target</strong> — shorten OTA signing and verification cycle before filing.");
+        var scale = function (v) { return Math.min(380, Math.round((v / 90) * 380)); };
+        var limX = 20 + scale(30);
+        document.getElementById("rc-svg").innerHTML =
+          '<defs><pattern id="rc-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#rc-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + Math.max(8, scale(sl)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 24) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">30-DAY PATCH CEILING</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">PATCH SLA: ' + sl + ' DAYS · OPEN HIGH CVES: ' + cv + '</text>';
+      }
+      cvEl.addEventListener("input", draw); slEl.addEventListener("input", draw);
+      document.getElementById("rc-ex-safe").addEventListener("click", function () { cvEl.value = 0; slEl.value = 21; draw(); });
+      document.getElementById("rc-ex-fail").addEventListener("click", function () { cvEl.value = 3; slEl.value = 65; draw(); });
+      draw();
+    })();
+  </script>
+
   <section class="panel" aria-labelledby="acct-title">
     <h2 id="acct-title">Your account (optional)</h2>
     <p class="panel__sub">You can try the check without an account. This browser gets its own private demo space that other visitors cannot see.</p>

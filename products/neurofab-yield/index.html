@@ -390,6 +390,67 @@ DIE-07,210.5,6.40,fail</pre>
     <p class="err" id="dlErr" role="alert"></p>
   </section>
 
+  <section class="hk-panel" id="fy-sim" aria-label="Cleanroom Wafer Yield and Per-Die COGS Simulator">
+    <div class="hk-panel__head" style="justify-content:space-between;flex-wrap:wrap;">
+      <div>
+        <p class="hint" style="margin:0;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;">CLEANROOM YIELD SIMULATOR · 200MM SILICON + THIN-FILM</p>
+        <h2 style="margin:2px 0 0;">Wafer Yield &amp; Per-Die COGS Sensitivity</h2>
+      </div>
+      <span class="hk-pill" id="fy-pill">RELEASE · $122 / DIE</span>
+    </div>
+    <div class="two" style="margin-top:12px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Good-Die Wafer Yield (120 gross dies): <strong id="fy-yd-lbl" style="color:var(--rust);">82%</strong>
+          <input type="range" id="fy-yd" min="30" max="98" step="1" value="82" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Foundry Lot Cost per Wafer: <strong id="fy-wc-lbl" style="color:var(--rust);">$12,000</strong>
+          <input type="range" id="fy-wc" min="4000" max="28000" step="500" value="12000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div class="hk-acts no-print" style="margin-top:2px;">
+          <button type="button" class="hk-btn" id="fy-ex-safe">82% Yield / $12k (Safe)</button>
+          <button type="button" class="hk-btn hk-btn--solid" id="fy-ex-fail">52% Etch-Drift Hold Fault</button>
+        </div>
+        <p class="hint" id="fy-room" style="margin:0;"></p>
+      </div>
+      <div>
+        <svg id="fy-svg" viewBox="0 0 420 124" role="img" aria-label="Wafer yield gauge against 70 percent lot release floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="hint" style="margin:8px 0 0;"><strong>PM Fab-Ops Note:</strong> Dropping below 70% good dies spikes per-implant silicon COGS and triggers cleanroom lot-hold CAPA before wire-bonding. <em>Illustrative model only.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var ydEl = document.getElementById("fy-yd"), wcEl = document.getElementById("fy-wc");
+      function draw() {
+        var yd = parseInt(ydEl.value, 10), wc = parseInt(wcEl.value, 10);
+        document.getElementById("fy-yd-lbl").textContent = yd + "%";
+        document.getElementById("fy-wc-lbl").textContent = "$" + wc.toLocaleString();
+        var good = Math.max(1, Math.round(120 * (yd / 100)));
+        var cogs = Math.round(wc / good);
+        var ok = yd >= 70;
+        var pill = document.getElementById("fy-pill");
+        pill.textContent = ok ? ("RELEASE · $" + cogs + " / DIE") : ("LOT HOLD · $" + cogs + " / DIE");
+        pill.className = "hk-pill" + (ok ? "" : " hk-pill--notrun");
+        document.getElementById("fy-room").innerHTML = ok
+          ? "<strong>+" + (yd - 70) + " percentage points above</strong> the 70% release floor (" + good + " good dies at <strong>$" + cogs + "/die</strong>)."
+          : "<strong>Wafer yield (" + yd + "%) fell below 70% floor</strong> — " + good + " good dies push COGS to <strong>$" + cogs + "/die</strong> and trigger QA lot hold.";
+        var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
+        var limX = 20 + scale(70);
+        document.getElementById("fy-svg").innerHTML =
+          '<defs><pattern id="fy-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#fy-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + Math.max(8, scale(yd)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 66) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">70% RELEASE FLOOR</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">GOOD DIES: ' + good + '/120 (' + yd + '%) · UNIT COGS: $' + cogs + '</text>';
+      }
+      ydEl.addEventListener("input", draw); wcEl.addEventListener("input", draw);
+      document.getElementById("fy-ex-safe").addEventListener("click", function () { ydEl.value = 82; wcEl.value = 12000; draw(); });
+      document.getElementById("fy-ex-fail").addEventListener("click", function () { ydEl.value = 52; wcEl.value = 18000; draw(); });
+      draw();
+    })();
+  </script>
+
   <section class="hk-panel no-print" aria-labelledby="acct-h">
     <div class="hk-panel__head"><h2 id="acct-h">Account</h2><span class="hk-pill hk-pill--notrun">Optional, early version</span></div>
     <p class="hint" id="auth-status" role="status">Starting a demo session...</p>
