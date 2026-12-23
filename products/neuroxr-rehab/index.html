@@ -208,6 +208,7 @@
     .dk-base{stroke:var(--ink);stroke-width:1.4}
     .dk-tick{stroke:var(--ink);stroke-width:1}
     .dk-band{fill:url(#xr-hatch);color:var(--hatch-line)}
+    .dk-fail{fill:color-mix(in srgb,var(--ink) 16%,transparent)}
     .dk-edge{stroke:var(--ink);stroke-width:1.2}
     .dk-gate{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
     .dk-stem{stroke:var(--ink);stroke-width:2}
@@ -320,13 +321,12 @@
   <main id="top">
     <p class="kicker">Software prototype · for AR speech board teams and VR rehab clinics</p>
     <h1>Check a speech board's blink rate and a VR room's lag, <em>against seven simple rules.</em></h1>
-    <p class="lede">For teams building brain-signal speech boards in AR glasses (see-through smart glasses), and clinics planning VR rehab (in a headset that fills your view).</p>
-    <p class="lede-small">A brain-signal speech board lets someone spell by looking at blinking letters while a cap reads their brain signal. If you only run a VR rehab clinic, you can skip that half.</p>
+    <p class="lede">For speech boards in AR (see-through) glasses, where a cap reads which blinking letter you look at, and for rehab clinics using VR (full-view) headsets.</p>
     <div class="notice"><p><strong>Prototype.</strong> This is an early, untested idea. The rules are our own limits, rough rules of thumb, not medical or legal advice. Nothing here is cleared by any regulator. <a class="inl" href="#testers">Who this is meant for and how to give feedback</a></p></div>
 
     <dl class="counts" aria-label="This check, in counts">
       <div><dt>Rules in all</dt><dd><b class="fig">7</b><span>four for the speech board, three for the VR clinic</span></dd></div>
-      <div><dt>Rules that can fail on your numbers</dt><dd><b class="fig">3 of 7</b><span>The blink rule always passes at the fixed 22% dimming, so we mark it not tested. Three rules use fixed examples.</span></dd></div>
+      <div><dt>Rules that can fail on your numbers</dt><dd><b class="fig">3 of 7</b><span>Typing speed, VR screen delay and patients per therapist. The blink rule always passes at the fixed 22% dimming, so we mark it not tested. Three rules use fixed examples.</span></dd></div>
       <div id="cRes" data-state="notrun"><dt>Result this visit</dt><dd><b class="fig" id="cResFig">Not run</b><span id="cResSub">no check has finished yet</span></dd></div>
       <div data-state="notrun"><dt>Tested with a real headset</dt><dd><b class="fig">Not yet</b><span>no headset, patient or user test</span></dd></div>
     </dl>
@@ -357,7 +357,7 @@
                 <input type="range" id="hzR" min="1" max="60" step="0.5" value="34" aria-label="Blink rate slider, in blinks a second" />
                 <span class="inwrap"><input id="hz" type="number" inputmode="decimal" step="0.5" min="1" max="100" value="34" aria-describedby="hz-hint hz-err" /><span class="unit" aria-hidden="true">blinks a second</span></span>
               </div>
-              <p class="hint" id="hz-hint"><strong>Avoid the 14 to 26 blinks a second warning band: it may trigger seizures in some people.</strong> This screen cannot test seizure risk, so avoid the band whatever the result says. The band is our own limit, a rough rule of thumb; source not checked here. Allowed: 1 to 100 blinks a second. The slider covers 1 to 60.</p>
+              <p class="hint" id="hz-hint"><strong>Some blink rates can trigger seizures. We warn about 14 to 26 blinks a second</strong> (our own limit, a rough rule of thumb; source not checked here). This screen cannot test seizure risk, so avoid the band whatever the result says. Allowed: 1 to 100 blinks a second. The slider covers 1 to 60.</p>
               <p class="hint">Where do I find this number? In the speech board software settings. It is often shown in Hz (hertz, blinks a second). It may be called "stimulus frequency" or "SSVEP frequency" (the brain's steady echo of a blinking light).</p>
               <p class="err" id="hz-err" aria-live="polite"></p>
             </div>
@@ -409,7 +409,7 @@
       <div>
         <section class="panel" id="ruler" aria-labelledby="ruler-h">
           <h2 id="ruler-h">The blink ruler</h2>
-          <p class="panel__sub">The hatched block is the 14 to 26 blinks a second warning band. Drag a slider or type a number and the marker moves. This screen never blinks or flashes.</p>
+          <p class="panel__sub">On the blink ruler, the hatched block is the 14 to 26 blinks a second warning band. On the three short rulers, the plain shaded part is the side that fails. Drag a slider or type a number and the marker moves. This screen never blinks or flashes.</p>
           <div class="rulers">
             <div class="lane" id="lane-hz">
               <div class="lane__head"><b><span class="lane__k">B1</span>Letter blink rate</b><span class="pill" id="lane-hz-pill"></span></div>
@@ -418,17 +418,17 @@
             </div>
             <div class="lane" id="lane-wpm">
               <div class="lane__head"><b><span class="lane__k">B2</span>Typing speed</b><span class="pill" id="lane-wpm-pill"></span></div>
-              <svg class="track track--small" id="lane-wpm-svg" viewBox="0 0 320 58" role="img" aria-labelledby="lane-wpm-t"></svg>
+              <svg class="track track--small" id="lane-wpm-svg" viewBox="0 0 320 74" role="img" aria-labelledby="lane-wpm-t"></svg>
               <p class="lane__t" id="lane-wpm-t"></p>
             </div>
             <div class="lane" id="lane-vr">
               <div class="lane__head"><b><span class="lane__k">C1</span>VR screen delay</b><span class="pill" id="lane-vr-pill"></span></div>
-              <svg class="track track--small" id="lane-vr-svg" viewBox="0 0 320 58" role="img" aria-labelledby="lane-vr-t"></svg>
+              <svg class="track track--small" id="lane-vr-svg" viewBox="0 0 320 74" role="img" aria-labelledby="lane-vr-t"></svg>
               <p class="lane__t" id="lane-vr-t"></p>
             </div>
             <div class="lane" id="lane-ppt">
               <div class="lane__head"><b><span class="lane__k">C2</span>Patients per therapist</b><span class="pill" id="lane-ppt-pill"></span></div>
-              <svg class="track track--small" id="lane-ppt-svg" viewBox="0 0 320 58" role="img" aria-labelledby="lane-ppt-t"></svg>
+              <svg class="track track--small" id="lane-ppt-svg" viewBox="0 0 320 74" role="img" aria-labelledby="lane-ppt-t"></svg>
               <p class="lane__t" id="lane-ppt-t"></p>
             </div>
           </div>
@@ -450,14 +450,14 @@
     <section class="panel" aria-labelledby="fixed-h">
       <h2 id="fixed-h">Five values this screen keeps fixed</h2>
       <p class="panel__sub">The check also uses these example values. You cannot change them here yet. They are guesses, not measured.</p>
-      <p class="panel__sub">The payment, build cost and profit margin rows only matter to teams building the speech device. Clinic staff can ignore them.</p>
+      <p class="panel__sub">The payment, build cost and gross margin rows only matter to teams building the speech device. Clinic staff can ignore them.</p>
       <table class="tbl">
         <thead><tr><th scope="col">Value</th><th scope="col">Example used</th><th scope="col">Rule</th></tr></thead>
         <tbody>
           <tr><td>Dimming (how much darker the letters go on each blink)</td><td>22%</td><td>The blink rule always passes at the fixed 22% dimming, so we mark it not tested. This screen cannot test seizure risk. Avoid the 14 to 26 warning band.</td></tr>
           <tr><td>Eye-tracking plus brain-signal delay</td><td>85 ms</td><td>Must be 120 ms or less (our own limit, a rough rule of thumb; source not checked here)</td></tr>
-          <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td>Device profit margin must be 60% or more (our own rough target)</td></tr>
-          <tr><td>Cost to build one device</td><td>$1,950</td><td>Used with the payment above for the profit margin</td></tr>
+          <tr><td>Medicare payment per speech device (E2510 is the Medicare billing code for speech devices)</td><td>$8,400 (a guess, not a real Medicare rate)</td><td>Device gross margin (before other costs) must be 60% or more (our own rough target)</td></tr>
+          <tr><td>Cost to build one device</td><td>$1,950</td><td>Used with the payment above for the gross margin</td></tr>
           <tr><td>Noise cleaned from brain signal during muscle stimulation (FES: small electric pulses that move muscles)</td><td>26 dB (dB = how much noise is removed; higher is better)</td><td>Must be 18 dB or more (our own limit, a rough rule of thumb; source not checked here)</td></tr>
         </tbody>
       </table>
@@ -527,16 +527,16 @@
       ppt: { min: 1, max: 20, name: "Patients per therapist", unit: "patients", whole: true }
     };
     var CODES = {
-      IEEE_1789_PHOTOSENSITIVE_RISK: { title: "Blink rate", plain: "The letters blink at a rate that can trigger seizures.", next: "Move the blink rate below 14 or above 26 blinks a second." },
+      IEEE_1789_PHOTOSENSITIVE_RISK: { title: "Blink rate", plain: "The blink rate is in our own 14 to 26 warning band (source not checked here).", next: "Move the blink rate below 14 or above 26 blinks a second." },
       XR_FUSION_LATENCY_HIGH: { title: "Eye plus brain delay", plain: "Picking a letter takes too long to feel comfortable.", next: "Cut the delay to 120 ms or less." },
       AAC_THROUGHPUT_LOW: { title: "Typing speed", plain: "Typing is slower than 12 words per minute, so it may not help much day to day.", next: "Improve letter layout or word prediction, then measure again." },
-      DMEPOS_MARGIN_THIN: { title: "Device profit margin", plain: "The device costs too much to build for the Medicare payment.", next: "Lower the build cost." },
+      DMEPOS_MARGIN_THIN: { title: "Device gross margin (before other costs)", plain: "The device costs too much to build for the Medicare payment.", next: "Lower the build cost." },
       VR_CYBERSICKNESS_RISK: { title: "VR screen delay", plain: "The picture lags behind head turns, which can make people feel sick.", next: "Get the delay to 20 ms or less with a faster headset or lighter scenes." },
       FES_EEG_CONTAMINATION: { title: "Signal cleaning", plain: "Muscle stimulation noise may swamp the brain signal.", next: "Improve noise cleaning to 18 dB or more." },
       CLINIC_ROI_BOTTLENECK: { title: "Patients per therapist", plain: "By a rough guess, one therapist with one patient may not cover the cost of a session.", next: "Plan for at least 2 patients per therapist at once." }
     };
     var TALLY = [
-      { k: "B1", t: "Blink rate" }, { k: "B2", t: "Typing speed" }, { k: "B3", t: "Eye plus brain delay" }, { k: "B4", t: "Profit margin" },
+      { k: "B1", t: "Blink rate" }, { k: "B2", t: "Typing speed" }, { k: "B3", t: "Eye plus brain delay" }, { k: "B4", t: "Gross margin" },
       { k: "C1", t: "VR screen delay" }, { k: "C2", t: "Patients per therapist" }, { k: "C3", t: "Signal cleaning" }
     ];
     var lastSent = null;
@@ -571,7 +571,8 @@
         '<line class="dk-edge" x1="' + sx(o.band[0]) + '" y1="' + (y - 18) + '" x2="' + sx(o.band[0]) + '" y2="' + y + '"></line>' +
         '<line class="dk-edge" x1="' + sx(o.band[1]) + '" y1="' + (y - 18) + '" x2="' + sx(o.band[1]) + '" y2="' + y + '"></line>' +
         '<text class="dk-word" x="' + (sx(o.band[0]) - 4) + '" y="' + (y - 4) + '" text-anchor="end">band</text>';
-      if (o.bad) h += '<rect class="dk-band" x="' + sx(o.bad[0]) + '" y="' + (y - 10) + '" width="' + (sx(o.bad[1]) - sx(o.bad[0])) + '" height="10"></rect>';
+      if (o.bad) h += '<rect class="dk-fail" x="' + sx(o.bad[0]) + '" y="' + (y - 10) + '" width="' + (sx(o.bad[1]) - sx(o.bad[0])) + '" height="10"></rect>' +
+        '<text class="dk-word" x="' + (o.bad[0] <= o.lo ? X0 : X1) + '" y="' + (y + 38) + '" text-anchor="' + (o.bad[0] <= o.lo ? "start" : "end") + '">' + esc(o.badWord) + "</text>";
       if (o.gate != null) h += '<line class="dk-gate" x1="' + sx(o.gate) + '" y1="' + (y - 18) + '" x2="' + sx(o.gate) + '" y2="' + (y + 4) + '"></line>';
       h += '<line class="dk-base" x1="' + X0 + '" y1="' + y + '" x2="' + X1 + '" y2="' + y + '"></line>';
       o.ticks.forEach(function (t) {
@@ -599,13 +600,13 @@
         !isFinite(hz) ? "Type a blink rate to place the marker." :
         hz >= 14 && hz <= 26 ? "<strong>" + num(hz) + " a second</strong> inside 14 to 26. The server rule cannot fail at the fixed 22% dimming, so its pass means nothing here. Move the rate below 14 or above 26." :
         "<strong>" + num(hz < 14 ? 14 - hz : hz - 26) + " a second " + (hz < 14 ? "below" : "above") + "</strong> the warning band." + off + " Outside the band does not make a rate safe. This screen cannot test seizure risk.");
-      lane("wpm", svgRuler({ lo: 0, hi: 40, ticks: [0, 10, 20, 30, 40], bad: [0, 12], gate: 12, v: wpm }),
+      lane("wpm", svgRuler({ lo: 0, hi: 40, ticks: [0, 10, 20, 30, 40], bad: [0, 12], badWord: "shaded side fails: under 12", gate: 12, v: wpm }),
         !isFinite(wpm) ? "No number" : wpm < 12 ? "Under the floor (preview)" : "Within the limit (preview)", !isFinite(wpm) ? "notrun" : wpm < 12 ? "over" : "",
         !isFinite(wpm) ? "Type a typing speed." : wpm < 12 ? "<strong>" + num(12 - wpm) + " short</strong> of the floor of 12 words a minute." : "<strong>" + num(wpm - 12) + " to spare</strong> above the floor of 12 words a minute." + (wpm > 40 ? " Your number is off the ruler's right end." : ""));
-      lane("vr", svgRuler({ lo: 0, hi: 40, ticks: [0, 10, 20, 30, 40], bad: [20, 40], gate: 20, v: vr }),
+      lane("vr", svgRuler({ lo: 0, hi: 40, ticks: [0, 10, 20, 30, 40], bad: [20, 40], badWord: "shaded side fails: over 20 ms", gate: 20, v: vr }),
         !isFinite(vr) ? "No number" : vr > 20 ? "Over the limit (preview)" : "Within the limit (preview)", !isFinite(vr) ? "notrun" : vr > 20 ? "over" : "",
         !isFinite(vr) ? "Type a screen delay." : vr > 20 ? "<strong>" + num(vr - 20) + " ms late</strong> past the 20 ms limit." + (vr > 40 ? " Your number is off the ruler's right end." : "") : "<strong>" + num(20 - vr) + " ms to spare</strong> under the 20 ms limit.");
-      lane("ppt", svgRuler({ lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8], bad: [0, 2], gate: 2, v: ppt }),
+      lane("ppt", svgRuler({ lo: 0, hi: 8, ticks: [0, 2, 4, 6, 8], bad: [0, 2], badWord: "shaded side fails: under 2", gate: 2, v: ppt }),
         !isFinite(ppt) ? "No number" : ppt < 2 ? "Under the floor (preview)" : "Within the limit (preview)", !isFinite(ppt) ? "notrun" : ppt < 2 ? "over" : "",
         !isFinite(ppt) ? "Type a number of patients." : ppt < 2 ? "<strong>" + num(2 - ppt) + " short</strong> of the floor of 2 patients at once." : "<strong>" + num(ppt - 2) + " above</strong> the floor of 2 patients at once." + (ppt > 8 ? " Your number is off the ruler's right end." : ""));
     }
@@ -758,7 +759,7 @@
       ].join("");
       var fixedRows = [
         ruleRow("Eye plus brain delay", xr.gaze_eeg_fusion_latency_ms + " ms", "120 ms or less", "our own limit, a rough rule of thumb; source not checked here", by("XR_FUSION_LATENCY_HIGH"), false),
-        ruleRow("Device profit margin", xr.dme_gross_margin_pct + "% (from guessed cost and payment)", "60% or more", "our own rough target", by("DMEPOS_MARGIN_THIN"), false),
+        ruleRow("Device gross margin (before other costs)", xr.dme_gross_margin_pct + "% (from a guessed cost and payment)", "60% or more", "our own rough target", by("DMEPOS_MARGIN_THIN"), false),
         ruleRow("Signal cleaning", vr.fes_artifact_rejection_db + " dB (how much noise is removed; higher is better)", "18 dB or more", "our own limit, a rough rule of thumb; source not checked here", by("FES_EEG_CONTAMINATION"), false)
       ].join("");
       var code = String(d.receipt_sha256 || "");
@@ -767,7 +768,7 @@
         : "<p>Result code: not returned.</p>";
       $("result").innerHTML = head + '<h3 class="sub3">Rules that use your numbers (3)</h3><ul class="rules">' + rows + "</ul>" +
         '<h3 class="sub3">Not tested here: blink rate</h3><ul class="rules">' + flickerRow(xr, risky) + "</ul>" +
-        '<h3 class="sub3">Example values we filled in (you cannot change these yet)</h3><p class="rule-meta">The profit margin row only matters to teams building the speech device. Clinic staff can ignore it.</p><ul class="rules">' + fixedRows + "</ul>" +
+        '<h3 class="sub3">Example values we filled in (you cannot change these yet)</h3><p class="rule-meta">The gross margin row only matters to teams building the speech device. Clinic staff can ignore it.</p><ul class="rules">' + fixedRows + "</ul>" +
         '<div class="receipt"><p><strong>Saved to the shared demo account.</strong> Results from everyone on this demo are stored together. We saved the device name, your four numbers and the result. The demo team can see them, but this page does not show them to other invited testers. Viewing or deleting past checks is not built yet.</p>' + codeHtml + "</div>" +
         '<details class="fold"><summary>Technical data for developers</summary><p class="rule-meta">Code names in this data, such as IEEE_1789, do not mean the product meets IEEE 1789 or any other standard.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
       if (code) $("copy-code").addEventListener("click", function () { copyCode(code); });

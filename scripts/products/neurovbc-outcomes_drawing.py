@@ -56,8 +56,8 @@ def batch_against_the_line():
 
 TITLE = ("Twenty rehab milestone records stand as cards in a tray. A divider marks the 85% line after card 17. "
          "One blank card counts as passed. Three short cards failed. Payment is a gap")
-CAPTION = ("A batch of 20 meets the line if 17 pass. C is in colour because the 85% line is the one rule checked. "
-           "B and E are gaps.")
+CAPTION = "A batch of 20 meets the line if 17 pass. C is in colour: it is the 85% line. B and E are gaps."
 
 if __name__ == "__main__":
-    print(batch_against_the_line().figure(TITLE, "Teaching picture", 1, CAPTION))
+    # the kit adds "(not run)" to gap labels for screen readers; on a drawing that reads oddly, so "a gap" says it here
+    print(batch_against_the_line().figure(TITLE, "Teaching picture", 1, CAPTION).replace(" (not run)</li>", "</li>"))

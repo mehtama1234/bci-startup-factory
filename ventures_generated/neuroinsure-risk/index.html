@@ -261,7 +261,7 @@
   <p class="kicker">Software prototype · for trial insurers</p>
   <h1>Count an implant test log's failures against the 90% line</h1>
   <p class="lede">For insurers who cover clinical trials of brain implants. Paste the results of the implant's lab tests (bench tests). The tool checks whether at least 90% of tests passed.</p>
-  <p class="proto"><strong>Prototype.</strong> An early test version built by NeuroForge OS, a small product team. It is not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. The 90% line is an example we chose, not an insurance or FDA (US Food and Drug Administration) standard.</p>
+  <p class="proto"><strong>Prototype.</strong> An early test version built by NeuroForge OS, a small product team. It is not a live product. It gives no insurance quote or advice. A licensed actuary (a risk and pricing specialist) must still review any decision. The 90% line is a fixed number we chose in the code. No insurer, actuary or regulator set it.</p>
 
   <section class="panel" aria-labelledby="logTitle">
     <div class="panel-head"><h2 id="logTitle">1. Paste the test log</h2><span class="sub">one bench test per row</span></div>
@@ -283,8 +283,8 @@
   </section>
 
   <section class="panel" aria-labelledby="stressTitle">
-    <div class="panel-head"><h2 id="stressTitle">Stress the log: tap a row to try it as a failure</h2><span class="pill" data-state="wait">Preview in your browser</span></div>
-    <p class="help">A log can pass by one row. Each tile is one row of the log above. Solid tiles passed. Crossed tiles failed. Hatched tiles have a blank or unknown word, which the server counts as a pass.</p>
+    <div class="panel-head"><h2 id="stressTitle">Optional: stress the log before you count it</h2><span class="pill" data-state="wait">Preview in your browser</span></div>
+    <p class="help">You can skip this and go straight to step 2. A log can pass by one row, so tap a row to try it as a failure. Each tile is one row of the log above. Solid tiles passed. Crossed tiles failed. Hatched tiles have a blank or unknown word, which the server counts as a pass.</p>
     <div id="stressGap" class="gap" hidden><p>Not drawn yet. Paste a log with a status column to see its rows here.</p></div>
     <div id="stressBody">
       <div class="ruler-wrap" aria-hidden="true">
@@ -294,7 +294,7 @@
           <div class="ruler-line" id="rulerLine"><span>90% line</span></div>
         </div>
         <div class="ruler-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-        <div class="ruler-key"><span><i class="k-fill"></i>Pass rate with your changes</span><span><i class="k-base"></i>Pass rate as the server counts it</span><span><i class="k-line"></i>The 90% line</span></div>
+        <div class="ruler-key"><span><i class="k-fill"></i>Pass rate with your changes</span><span><i class="k-base"></i><span id="keyBase">Pass rate as the server will count it (worked out here)</span></span><span><i class="k-line"></i>The 90% line</span></div>
       </div>
       <p class="room" id="roomText" aria-live="polite"></p>
       <label class="switch" for="worstCase"><input type="checkbox" id="worstCase" /> Worst case: count every hatched row as a failure</label>
@@ -316,7 +316,7 @@
     <div id="printArea">
       <div class="print-only">
         <h2>NeuroInsure Risk Desk: test log check</h2>
-        <p>Prototype built by NeuroForge OS, a small product team. Not an insurance quote or advice. A licensed actuary must review any decision. The 90% line is an example we chose, not an insurance or FDA standard. Result below: our calculation.</p>
+        <p>Prototype built by NeuroForge OS, a small product team. Not an insurance quote or advice. A licensed actuary must review any decision. The 90% line is a fixed number we chose in the code. No insurer, actuary or regulator set it. Result below: our calculation.</p>
         <p id="printWhen"></p>
       </div>
       <dl class="counts" id="counts" aria-label="Counts from the server check">
@@ -343,7 +343,7 @@
       <div class="panel-head"><h2 id="howTitle">How the count works</h2></div>
       <ol class="rows">
         <li><span class="disc" aria-hidden="true">1</span><div><b>Rows and failed rows</b><span class="t">We count the rows and the failed rows. Pass rate = passed rows ÷ all rows.</span></div></li>
-        <li><span class="disc" aria-hidden="true">2</span><div><b>The 90% line</b><span class="t">At 90% or more, the log meets the 90% line. Below 90%, it is flagged for review. The 90% line is an example we chose, not an insurance or FDA standard.</span></div></li>
+        <li><span class="disc" aria-hidden="true">2</span><div><b>The 90% line</b><span class="t">At 90% or more, the log meets the 90% line. Below 90%, it is flagged for review. The 90% line is a fixed number we chose in the code. No insurer, actuary or regulator set it.</span></div></li>
         <li><span class="disc" aria-hidden="true">3</span><div><b>Run number and tamper check</b><span class="t">Each check gets a run number and a tamper check. The tamper check is a code our test server makes when it stores your check. Quote the run number when you share the report.</span></div></li>
         <li><span class="disc" aria-hidden="true">4</span><div><b>What the tamper check cannot do</b><span class="t">The tamper check only names this check on our test server. It cannot catch an edited report today. Do not treat the PDF as proof against changes.</span></div></li>
       </ol>
@@ -357,7 +357,7 @@
         <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Looking up past checks</b><span class="t">Not built yet.</span></div></li>
         <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Spotting an edited report</b><span class="t">Not built yet. A later version could compare a report with its tamper check.</span></div></li>
         <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>Payment</b><span class="t">Not built yet.</span></div></li>
-        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>The server's own report file</b><span class="t">Paused for pilots. It still uses old labels and may hold another visitor's check. Save this page's result instead. Our proposal, not decided.</span></div></li>
+        <li data-state="notrun"><span class="disc open" aria-hidden="true">?</span><div><b>The server's own report file</b><span class="t">Paused. It still uses old labels and may hold another visitor's check. Save this page's result instead. Our proposal, not decided.</span></div></li>
       </ol>
     </section>
   </div>
@@ -505,9 +505,13 @@
     $("rulerBase").style.left = pct(baseRate) + "%";
     $("rulerLine").style.left = FLOOR + "%";
 
+    /* Before Count the failures has run on this exact log, the base rate is only our in-browser forecast. */
+    var counted = lastRunText !== null && $("csvText").value === lastRunText;
+    var asServer = counted ? "As the server counted it" : "As the server will count it (worked out here)";
+    $("keyBase").textContent = counted ? "Pass rate as the server counted it" : "Pass rate as the server will count it (worked out here)";
     var head = (flips || (worst && unclear))
-      ? "With your changes: " + nowPass + " of " + n + " passed (" + nowRate + "%). As the server counts it: " + baseRate + "%. "
-      : "As the server counts it: " + nowPass + " of " + n + " passed (" + nowRate + "%). ";
+      ? "With your changes: " + nowPass + " of " + n + " passed (" + nowRate + "%). " + asServer + ": " + baseRate + "%. "
+      : asServer + ": " + nowPass + " of " + n + " passed (" + nowRate + "%). ";
     var tail;
     if (meets(nowPass, n)) {
       var room = 0;
@@ -521,6 +525,7 @@
       tail = "That is under the 90% line. It needs " + plural(need, "fewer failure", "fewer failures") + " to reach it.";
     }
     if (worst && unclear && meets(basePass, n) && !meets(n - baseFail - unclear, n)) tail += " So this log's pass rests on unclear words.";
+    else if (worst && unclear && meets(nowPass, n)) tail += " Even with every hatched row counted as a failure, this log meets the 90% line.";
     $("roomText").textContent = head + tail;
 
     var ul = $("tiles"), html = "", shown = Math.min(n, MAX_TILES);
@@ -626,7 +631,13 @@
       html += '<p class="caution"><strong>Please check first:</strong> ' + esc(blank) + (blank === 1 ? " row has" : " rows have") +
         " a blank status. Blank rows were counted as passes. Fill in fail if they were failures, then check again.</p>";
     }
-    var unsure = ok && (otherKeys.length || blank);
+    /* Not sure yet only when the pass needs the unclear rows: passes minus unclear rows fall under the line. */
+    var unclearRows = blank;
+    for (var k = 0; k < otherKeys.length; k++) unclearRows += local.other[otherKeys[k]] || 0;
+    var rowCount = a.row_count || 0;
+    var strictPass = passedRows - unclearRows;
+    var unsure = ok && unclearRows > 0 && !(rowCount > 0 && meets(strictPass, rowCount));
+    var safeAnyway = ok && unclearRows > 0 && !unsure;
     var counts = esc(passedRows) + " of " + esc(a.row_count) + " tests passed (" + esc(a.pass_rate_pct) + "%)";
     var verdictText;
     if (unsure) verdictText = "Not sure yet: " + counts + ", but only if the unclear rows named above really passed.";
@@ -635,6 +646,9 @@
     html += '<div class="verdict' + (ok && !unsure ? "" : " hold") + '">' + verdictText + "</div>";
     html += "<h3>What this means</h3><p>" + (unsure
       ? "This log meets the 90% line only if the rows named above really passed. Fix their status words first, then check again."
+      : safeAnyway
+      ? "This log meets the 90% line even if every unclear row named above failed. Still fix their status words, so the report is exact. It is not a quote."
+        + " Our guess, not checked with any insurer: an underwriter might treat it as one input when pricing trial cover."
       : ok
       ? "This log meets the 90% line. It is not a quote. Our guess, not checked with any insurer: an underwriter might treat it as one input when pricing trial cover."
       : "This log is under the 90% line, so it is flagged for review. Our guess, not checked with any insurer: cover might wait until the failures are explained.") + "</p>";
@@ -677,7 +691,7 @@
       }
       if (r.ok && r.data.ok) {
         var unsure = showResult(r.data, local);
-        hasRun = !unsure; lastRunId = String(r.data.run_id || ""); lastRunText = text;
+        hasRun = !unsure; lastRunId = String(r.data.run_id || ""); lastRunText = text; drawStress();
         $("saveBtn").disabled = Boolean(unsure); $("dlErr").textContent = "";
         $("printWhen").textContent = "Checked on " + new Date().toLocaleString() + ". Run number " + lastRunId + ".";
         $("dlNote").textContent = unsure

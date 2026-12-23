@@ -16,7 +16,18 @@ verdict, and all three must pass for "Worth a closer look". Any one failing give
 - **The runway gate.** Cash plus grants must last 18 months or more, and 3 months past the assumed FDA (US Food and
   Drug Administration) go-ahead at month 20. Grants must also be at least 20% of cash plus grants. This third rule
   is named wherever the gates are listed: in the counts row, the steps, FIG. 1's caption and the ruler's words.
+  The runway gate also checks two fixed guesses. Founders still own at least 40% after the next funding round, and
+  spending is not too high for the progress made. In this prototype both always pass, so their "Hold" lines
+  never show. The landing page's gate step and the screen's ruler note both say so, in the same words. (Checked
+  in the code: the server passes 46.5% and a burn multiple of 1.25, against floors of 40% and 1.6.)
 - **The hospital gate.** Your device price, with fixed example payment and costs. Worked out on the server only.
+  It passes only if, at your price, the hospital makes money on each case, breaks even within 12 cases a year,
+  and the startup keeps at least 65% of the price after making the device. It also checks fixed example insurer
+  figures: approval within 14 days, and at least 65% of refusals overturned on appeal. Those two always pass
+  today (9 days, 74%). With the fixed numbers, only prices from about $36,600 to $41,000 pass. The landing page
+  names all five rules where the gates are listed, marked fixed example numbers not drawn from real contracts.
+  The screen's Hospital gate text says it "also checks fixed example insurer approval times and appeal rates".
+  Each result card shows the pass line next to each figure, for example "(12 or fewer to pass)".
 
 A 500-run cash simulation sits alongside and never changes the verdict. All rules are the prototype's own. None is
 drawn from real hospital contracts or real startups.
@@ -24,7 +35,9 @@ drawn from real hospital contracts or real startups.
 ## Real user
 
 Investors and hospital buyers. A hospital buyer is the value analysis committee (VAC) that decides which devices to
-buy. Both the landing page and the screen use these same words: "for investors and hospital buyers". The open
+buy. Both the landing page and the screen use these same words: "for investors and hospital buyers".
+Both ledes also explain the headline word at once: "The go-ahead is FDA (US device regulator) permission to start
+a first study in people, assumed at month 20." The open
 question stays on the page: one tool may not serve both well.
 
 ## Voice: blunt, plain, honest about gaps
@@ -43,7 +56,12 @@ One name for each thing, on both the landing page and the screen:
 - the download with the raw numbers is the **ZIP report pack**. The screen notes that the saved file name ends in
   `_dossier.zip`, because the server names it;
 - the short written summary is the **PDF memo**;
-- the verdicts are **"Worth a closer look"** and **"Hold"**.
+- the verdicts are **"Worth a closer look"** and **"Hold"**, in full everywhere, including the screen's counts
+  tile (never shortened to "Closer look");
+- the code that shows whether a ZIP report pack changed is the **fingerprint**. Each page explains SHA-256 once,
+  next to it: a standard way to turn every number into one long code. Both pages note that the ZIP's
+  "Source Run Receipt SHA-256" line is the same fingerprint. It covers the check's numbers, not the PDF or other
+  files, so never say it is worked out "from every file".
 
 ## Mark: the ruler and the flag
 
@@ -58,8 +76,8 @@ paths are used in the landing page's opening and in the product screen's app bar
 2. **Counts row.** The four fixed rules: 20% founder and common share, 18 months of cash, 20% grant share, 500
    simulated runs. Label: Our calculation.
 3. **Three blunt questions.** The buyer's worry in our words, marked as our guess, not an interview.
-4. **Three gates and one verdict.** The steps, including all three runway rules.
-5. **The runway ruler.** What moves as you drag, and what only the server decides.
+4. **Three gates and one verdict.** The steps, including all three runway rules and the five hospital rules. A fold under the steps holds the fixed hospital numbers, the passing price range and the fingerprint, to keep the page within 12 phone screens.
+5. **The runway ruler.** What only the server decides; a fold holds what moves as you drag, and the hospital gap.
 6. **Your numbers and fixed numbers.** Then the gaps, drawn as gaps.
 7. **In the desk now, and left for later.** Then example prices, marked not live.
 8. **Side column.** Where it stands, the three labels, and the team's open questions.
@@ -94,6 +112,11 @@ to say where every number comes from, full text not published yet. The screen al
 yet tested" wherever it offers a private workspace. Any promise of privacy from signing in carries that caveat in
 the same sentence, for example "Signing in is meant to stop this, but sign-in is not yet tested." The limits box
 says once, not twice, that each result card names its fixed example numbers.
+
+## What the tests cover
+
+The landing page names it: the team's own automated tests cover the 20% share rule, the 18-month cash rule, and
+the PDF and ZIP downloads. They do not say the tests cover the hospital or runway gates.
 
 ## Prices
 

@@ -14,12 +14,12 @@ lines" is a first look at six numbers, never a verdict on the design.
 
 ## Real user
 
-A bench engineer in an R&D (research and development) lab with early numbers for a new design. They want a quick,
-dry first look before paying for the next round of tests. Not hospitals, not patient care.
+A bench engineer in an R&D (research and development) lab with early numbers for a new design. They want a dry first look at six numbers
+before the next round of tests. The check never stands in for those tests. Not hospitals, not patient care.
 
 ## Voice: dry, exact, candid
 
-- **Dry.** A lab-notebook tone. No praise, no alarm, no sales talk. A miss is "past the line by 4 points".
+- **Dry.** A lab-notebook tone. No praise, no alarm, no sales talk. A miss is "past the line by 4 points". No alarm words such as "may harm" or "users may feel lag": only the fact and the distance.
 - **Exact.** Every number with its unit, its line and the room to spare. "Line 94% or more, 2.4 points to spare."
 - **Candid.** Say what the check does not test, in the same breath: lines we drew ourselves, 8 rules set to pass.
 
@@ -48,11 +48,14 @@ The same SVG is used in the landing page's opening and in the product screen's a
 
 1. **Opening.** Mark, then: hold six early bench numbers against fixed lines we drew ourselves. Status and who builds it.
    One plain link to the screen: "Try the desk check (prototype, example numbers filled in)".
-2. **A first look at six bench numbers, before the next round of tests.** The engineer's worry, marked as our guess.
-3. **Each of the six numbers meets one line we drew ourselves.** Three steps, the designs fold, FIG. 1, sample lines,
-   and the gap: no one has reviewed the lines.
-4. **Eight of the fourteen rules are set to pass and do not test your design.** Counts row (8 drawn as a gap),
-   ethics consent set to yes, and the receipt code that the same server could rewrite.
+2. **A first look at six bench numbers, before the next round of tests.** The hero says "for a dry first look before the next round of tests", never "before you pay for more tests". The engineer's worry, marked as our guess.
+3. **Each of the six numbers is held against one line we drew ourselves.** Three steps, the designs fold, FIG. 1, sample
+   lines labelled "The lines are our own choice, typed into the code", and the gap: no one has reviewed the lines. Never
+   write that a number "meets" its line where it could read as a pass for every number.
+4. **Eight of the fourteen rules are set to pass and do not test your design.** Counts row: numbers you can type, rules
+   in the code, and the screen's own rule-cell row (14 cells, 6 filled, 8 hatched as the gap), drawn with the kit sliver.
+   One paragraph on the 8 fixed values, ethics consent set to yes, then the receipt code set apart in an open (dashed)
+   kit seal: the same server could rewrite it.
 5. **Settled by the code, and open until a real lab tries it.** The example numbers (Teaching picture) and three
    open questions drawn as gaps.
 6. **On the bench now, and still on the shelf.** In and out, with example prices marked "example price, not live".
@@ -66,15 +69,16 @@ to pass, which do not test the design. A result card sits at the end. Label: Tea
 
 ## Signature interaction
 
-"The line sheet." On the product screen each number has a box and a slider. As the engineer types or drags, a ruler for
+"The line sheet." On the product screen (lede: "watch each one against its line") each number has a box and a slider. As the engineer types or drags, a ruler for
 each number redraws: the line, the side past the line as a hatched band, a mark at the number, and the room to spare in
 words. Each design gets a pill. Under the rulers, a row of rule cells shows the whole choice: filled cells meet their
 line, double-ruled cells miss, hatched cells are set to pass and not tested (14 cells for all three designs: 6 live, 8
 hatched). An empty number gets its own blank, dashed gap cell, never a hatched one, so the row never shows a false
 count. Under the counts row one plain line says a pass means only your numbers are inside our lines. A counts row shows numbers typed, lines met (preview), rules set to pass, and the server answer as "not run"
-until a check runs. The sheet is marked as a preview. The answer and the saved run come only from the existing
+until a check runs. The counts row reads in plain grammar for one design ("the design misses a line") and for several ("1 of 3 designs misses a line"). Under it, one line links the screen to the landing page count: "With all three designs chosen, there are 14 rules: 6 use your numbers, 8 are set to pass." Each next step after a miss reads "Next step (our suggestion, not reviewed):". Fixed values never say "safe": skin safety reads "set to pass, not tested". The sheet is marked as a preview. The answer and the saved run come only from the existing
 `/api/frontier/verify` call. If a number changes after a check, the answer is marked "numbers changed since this check"
-until it runs again. The demo notice says "Our builders can see them too." Future plan features that are not built
+until it runs again, and so is the counts-row "Server answer" tile (dashed, italic, same words). Each miss in the server
+answer gives the number, the line and "Past the line by X", matching the line sheet. The demo notice says "Our builders can see them too." Future plan features that are not built
 are marked "not built, not decided", never "planned". Ink only; the screen's one rust mark is the "you are here" step.
 
 ## Rules carried from the house

@@ -1,6 +1,7 @@
 # PulseDot Neuro: end-to-end plan
 
-This is our untested idea. PulseDot Neuro is a made-up working name. Nothing has been built or tested in people.
+This is our untested idea. PulseDot Neuro is a made-up working name.
+It is close to Motif Neurotech's implant, "DOT" in our notes, so it will change. Nothing has been built or tested in people.
 We plan brain-device companies and raise money for our ideas, so we are not a neutral judge of this one.
 This is not available to anyone. If you are struggling now, talk to your own doctor or call your local crisis line.
 
@@ -9,6 +10,7 @@ Every figure carries one evidence label:
 - **Public record**: from a public source, such as a published study or the public list of tests in people.
 - **Our calculation**: our own design targets, scores and money estimates, from computer models, our spreadsheet model or our own analysis. None has been checked on a real device.
 - **Teaching picture**: example figures for planning, such as example prices we made up for planning and wait times. They are not quotes, real prices or sales.
+  On the public page this label marks drawings only. Example prices there carry their own words, "example price, not live".
 
 The public page (`docs/startups/pulsedot-neuro.html`) follows the identity brief in `IDENTITY.md`: the "dot under the bone"
 mark, a gentle, plain and careful voice, and the section order set there. Its "Move the cap" screen is a teaching
@@ -42,7 +44,7 @@ and networks of psychiatrists who use device treatments.
 **Why a buyer would care.** Our plan aims for a 20-minute placement, which would save operating-room time. This has never been measured.
 Today's deep brain stimulator surgery can take several hours (general background; source not checked here).
 
-**For a buyer, in one minute (the page opening).** Who would buy it: the buyers above. Example price: $28,000 per implant and
+**For a buyer, in one minute (the page opening).** The buyers we have in mind are those above (none asked yet). Example price: $28,000 per implant and
 $3,500 per cap (example price, not live). Earliest US approval: our notes guess after 2031. That is a guess, not a forecast.
 There would also be no chest-battery wires to fracture. These are claims from our plan.
 
@@ -50,7 +52,7 @@ There would also be no chest-battery wires to fracture. These are claims from ou
 
 **Device.**
 
-- **The node.** A sealed implant we aim to make pea-sized. It would sit in the skull above the dura, the brain's tough outer cover. It would send
+- **The node.** A sealed implant we aim to make pea-sized. It would sit just under the skull bone, above the dura, the brain's tough outer cover. It would send
   small electrical pulses to a chosen area on the brain's surface. It would have no battery and no wires into the brain.
 - **The wearable cap.** It would send power to the node through the skull, using a magnetic field. The node would turn that field
   into electricity with a magnetoelectric layer (a material that makes a voltage when a magnetic field squeezes it).
@@ -312,7 +314,8 @@ is not known yet. A treatment insurers already pay for would need to be shown to
 
 **A real company for comparison.** Motif Neurotech has a similar wireless implant over the dura for depression. The
 US regulator (FDA) allowed it to start an early test in people, called RESONATE. It is still being tested and is not
-allowed for sale. Our notes say this; source not checked here.
+allowed for sale. Our notes say this; source not checked here. Powering an implant from outside, with no battery,
+is not new: our notes say Motif's is battery-free too (not checked here). What would set PulseDot apart is open question 7.
 
 ## 7. Known vs not known yet
 
@@ -396,7 +399,8 @@ Months count from the start of work. The start date is not known yet.
 4. Who would make our chip, and our sealed case?
 5. Is a 20-minute placement a firm design goal, and who would check it?
 6. Which university hospitals would we approach first?
-7. How do we stay clearly apart from Motif Neurotech, which is already testing a similar implant?
+7. How do we stay clearly apart from Motif Neurotech, which is already testing a similar implant? Our name is close
+   to its implant, "DOT", so the name will change.
 8. We chose a lent tablet for the first prototypes. Should a phone app follow, and when?
 9. Who gets a crisis alert out of clinic hours? The patient's screen text is drafted in section 4.
 10. Should carers be able to start a session for a patient who cannot use the screen?

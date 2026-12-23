@@ -33,12 +33,29 @@ enrollment will finish in time, to bring to the trial manager. Second: the regul
 Words we use: screening list, qualified, hospital, the climb, target month, month 18 (for an upload), full number, pass, hold, limit we chose,
 built-in example numbers, public trial listing (the ClinicalTrials.gov item), follow-up registry (only the after-sale
 study), not tested, a gap.
-Words we avoid: ready (on its own), compliant, approved, validated, guaranteed, seamless, "within limits" or "needs
+Words we avoid: screen-fail rate (say "did not qualify"), seats (say "team members"), ready (on its own), readiness, compliant, approved, validated, guaranteed, seamless, "within limits" or "needs
 attention" as a verdict (say pass or hold), "registry" for the public trial listing, any claim of results, users or
 customers.
 
 One maker line, the same on the landing page and the screen: "NeuroForge OS, the small team that runs the Sense.Silicon
-site". One question, the same on both: "will this screening list fill the trial by its target month?"
+site". One question, the same on both: "will this screening list fill the trial by its target month?" One lede, the
+same on both: "For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the
+month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report. For an uploaded list
+it checks timing, not whether the list is big enough." That last sentence sits right under the question, so the
+headline never claims more than an upload can answer.
+
+One count of checks, the same everywhere: four pass-or-hold checks (who qualified, the forecast, the public trial
+listing, follow-up after sale). The planning form runs the last three. Never call the forecast a "rule check".
+
+Verdict lines say pass or hold, then name the check and its limit. Examples: "Pass on all 4 checks, judged against
+limits we chose; checks 3 and 4 use fixed example answers." "Hold on 1 of 2 checks: screening list (more than 45% did
+not qualify)." After an example run, the next step says plainly what an upload adds: it checks your list, but the
+listing and follow-up checks still use example numbers and the target stays month 18. Never promise "a report worth
+sharing", and never tell a visitor in the shared workspace to share the PDF: there the file may be someone else's run.
+Before the download buttons the screen says "This may not be your run" in plain words, and the next step says to sign
+in and run again for a report of their own. Signed in, it says the PDF holds this run. No check code is shown on the
+screen; the raw server answer stays in the fold for IT staff. The PDF downloads as "neurotrial_screening_report.pdf", and the screen code does not match on the server's
+own file word.
 
 One file rule, the same on both: a blank "eligible" cell counts as qualified; yes, y, true, 1, pass or eligible also
 count; any other value does not. With no "eligible" or "included" column, the server counts every row as qualified.
@@ -60,26 +77,40 @@ A small hand-drawn mark in one ink colour (`currentColor`), no rust, no fill col
 
 The wordmark sits beside it in the same SVG: "NeuroTrial" in the house display serif and "OPS" in the house mono.
 The same SVG is used in the landing page's opening and in the product screen's app bar.
+The landing opening also carries the mark's climb drawn large beside the question (no wordmark, same ink, same
+hand-drawn steps), so the product's one idea shows on the first screen. On phones it shrinks to 150 wide and keeps
+its "TARGET" label at the house's smallest text size.
 
 ## Story: the order of the argument
 
-1. **Opening.** Mark, then the question: will this screening list fill the trial by its target month? Then a short
-   lede (the month your qualified people would all be enrolled, pass-or-hold checks, a report) and ONE status line:
-   the maker line, not tested, not approved. Then FIG. 1. The fuller status sits in the side column, and what an
+1. **Opening.** Mark, then the question: will this screening list fill the trial by its target month? Beside the
+   question, in the board's right-hand slot, the mark's climb drawn large (200 by 124, ink only): the ticked list
+   feeding the stepped climb, the dotted full number, the dashed target with "TARGET" in mono, and the months past it
+   hatched. So the climb is on the first screen, not first met in FIG. 2. Then a short lede (the month your qualified
+   people would all be enrolled, pass-or-hold checks, a report, and "for an uploaded list it checks timing, not
+   whether the list is big enough") and ONE plain, not bold, status line: the maker line, not tested, not approved.
+   Then FIG. 1. The fuller status sits in the side column, and what an
    upload checks sits in step 5; do not repeat them as a stack of bold lines in the opening.
 2. **Eight hospitals, and one month that matters.** The operations lead's worry, in our words, and marked as our
    guess, not an interview.
 3. **From screening list to the month the last person joins.** The steps and the ZIP fingerprint note. Step 3 says
-   what the full number is for an upload (the qualified count, at least 20) and that month 18 is fixed only for uploads.
-4. **The four limits written into the code.** Count row, labelled Our calculation, with the "not yet tried in a real
-   trial" gap. Month 18 is "fixed for an upload; the planning form lets you choose 1 to 48", never "cannot be changed".
-5. **Where the numbers come from, and where they stop.** Plain arithmetic, fixed guesses (with the plain sentence:
-   for an upload, the full number is just the people your list already qualified, so it cannot tell you if the list is
-   big enough), file problems the screen
-   warns about but the server does not check, and
-   the three open questions drawn as gaps. The rules fold (Public record).
+   what the full number is for an upload (the qualified count, at least 20), that month 18 is fixed only for uploads,
+   and, beside "an upload cannot take the trial's real target", that it cannot tell you if the list is big enough:
+   the real target goes in the planning form. Step 5 is the one place that says the last two checks use built-in
+   numbers after an upload and always pass.
+4. **Seven limits written into the code, in four checks: five we chose, and two deadlines from US law.** Every limit
+   the code checks is counted: 45% did not qualify, target month 18, grade 9 plain summary, 85% followed and 90% of
+   implants in place (ours); listing within 21 days and results within 12 months (FDAAA 801, source not checked here).
+   The listing cell says it bundles three limits, the follow-up cell two. Count row, labelled Our calculation, with
+   the "not yet tried in a real trial" gap. Month 18 is "fixed for an upload; the planning form lets you choose 1 to 48", never "cannot be changed".
+5. **Where the numbers come from, and where they stop.** Three short items, each said once: the counts are plain
+   arithmetic (with the file rule), the forecast uses fixed guesses (with the raise to 6 and 20), and "only the screen
+   warns, never the server" (missing columns, the raised numbers; a gap). Then the three open questions drawn as
+   gaps, and the rules fold (Public record). Do not repeat here the "built-in example numbers" line from step 5 of
+   the steps, or the "cannot tell you if the list is big enough" line from step 3.
 6. **What you can run today, and what waits.** In and out, FIG. 2 (a small static climb with its readout, drawn in
-   the screen's style), and the example prices marked not live.
+   the screen's style), and the example prices marked not live, named by team size ("a team of up to 10", "up to 10 team members"), never
+   "seats" or "users".
 7. **Side column.** Where it stands, the three evidence labels, and three decisions still open.
 
 ## Signature drawing
@@ -92,7 +123,8 @@ Teaching picture.
 
 FIG. 2, drawn by hand in the landing page (no drawkit): the screen's own stepped climb for the made-up example list
 (28 qualified at 8 hospitals, all enrolled by month 8), the dotted full-number level, the dashed target month 18, the
-hatched months past it, and a marker at month 5 with the screen's readout: "By month 5: about 13 of 28 enrolled. 8
+hatched months past it, and a marker at month 5. The caption names where 28 comes from: "Dotted: all 28 who
+qualified (of 32 screened)". The marker carries the screen's readout: "By month 5: about 13 of 28 enrolled. 8
 hospitals open. 13 months before the target month." Ink only. Label: Our calculation.
 
 ## Signature interaction

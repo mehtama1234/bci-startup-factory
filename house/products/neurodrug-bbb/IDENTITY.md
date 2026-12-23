@@ -61,7 +61,8 @@ with kit tokens only. The same SVG paths are used in the landing page's opening 
 ## Story: the order of the argument
 
 1. **Opening.** A check that a planned ultrasound session sits inside its window, before the session. The mark, what
-   you take away (a within or outside result for each number and a receipt code), the status line, and FIG. 1.
+   you take away, merged into the first paragraph in plain words ("inside" or "outside" for each number, and a
+   receipt code; the rulers stay the per-number preview), the status line, and FIG. 1.
 2. **Too weak keeps the barrier shut; too strong can cause small bleeds.** The trial team's worry in our words, with
    no quotation marks (nobody said it), marked as general background claims, source not checked here, with the gap:
    no published study attached yet.
@@ -88,8 +89,8 @@ ceiling) and the repeat-test ruler starts with a raised step (the floor). A ghos
 which is not built. A drum at the end is the saved record with its receipt code. Label: Teaching picture.
 
 FIG. 2, from the same script (`rulers` argument): a flat ink still of the screen's three limit rulers, with the
-passing ultrasound numbers typed in and the brain-signal step skipped. Its title and caption say both, because the
-screen's "Fill passing example" button also fills a passing score (0.88, "0.08 above the floor"). The strength marker stands inside the window, the bubble noise marker stands under the
+inside-limits example's ultrasound numbers typed in and the brain-signal step skipped. Its title and caption say both, because the
+screen's "Fill inside-limits example" button also fills a passing score (0.88, "0.08 above the floor"). The strength marker stands inside the window, the bubble noise marker stands under the
 ceiling wall, and the skipped repeat-test ruler is hatched with a dashed edge, never a marker at zero. No rust, since
 the page's one rust mark is in FIG. 1. Label: Teaching picture.
 
@@ -109,7 +110,14 @@ ceiling."). The landing page quotes these exact words. If the brain-signal step 
 third ruler is drawn hatched with the word "skipped", never as zero. The rulers use only the limits already printed
 on the screen. They are marked "preview, not the check". The verdict and the receipt code come only from the existing
 `/api/bbb/verify` call. If a number changes after a check, the result is marked "numbers changed since this check".
-Ink only; the screen's one rust mark is the "you are here" step. Counts that have not run say "Not run" and "filled
+Ink only; the screen's one rust mark is the "you are here" step. On first load the pre-filled numbers count as example values until the user edits them, so the first result says
+"Example numbers inside this tool's limits" and "Enter your own numbers to check your plan." Editing only the device label does not change that: the numbers are still the example values. Only typing in
+the MI, bubble noise or score boxes makes them "the numbers you entered". A number outside a limit
+is always "outside the limits", never "fail". The example buttons say so too: "Fill inside-limits example" and
+"Fill outside-limits example". Every outside-the-limit message opens the same way, naming the prototype's rule:
+"Outside this tool's limit (MI below 0.30).", "(MI above 0.80)", "(bubble noise above 3.5 dB)", "(repeat-test score
+below 0.80)". Any reason after that is marked as background or a "may", never stated as fact. The tool marks readings; it never tells anyone to stop a session.
+Counts that have not run say "Not run" and "filled
 in after you press Run check", never zero.
 
 The screen's footer keeps the words "Truth-in-Evidence Charter", explained in one plain sentence as a rule we wrote

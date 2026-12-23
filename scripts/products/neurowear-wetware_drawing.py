@@ -1,6 +1,6 @@
 """NeuroWear Lab Check signature drawing: six bench numbers held up against lines we drew ourselves.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the line bar, the fixed lines in the code.
-Three very different designs (skin, light, living cells) each send up two numbers as rods. Each rod meets one line.
+Three very different designs (skin, light, living cells) each send up two numbers as rods. Each rod is held against one line.
 The eight rules that use fixed example values are set to pass, so they are drawn as a ghost (a gap, not a part)."""
 import sys
 from pathlib import Path
@@ -70,7 +70,7 @@ def limit_bar():
 
 TITLE = ("Six bench numbers from a wristband, a light probe and an organoid chip stand as rods against one line bar, "
          "beside eight more rules that are set to pass")
-CAPTION = ("Each design sends up two numbers. Each number meets one line we drew ourselves (D). "
+CAPTION = ("Each design sends up two numbers. Each number is held against one line we drew ourselves (D). "
            "E is a gap: 8 more rules use fixed values set to pass.")
 
 if __name__ == "__main__":

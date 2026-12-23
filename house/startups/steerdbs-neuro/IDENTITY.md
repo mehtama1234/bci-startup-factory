@@ -71,8 +71,9 @@ segment facing the target. Label: Teaching picture.
 ## Signature interaction
 
 "Lean the pulses." FIG. 2 is the tuning screen seen from above: the nerve pathway (hatched), the dashed safety line, the
-lead with three segments, and the target area. The clinician picks a direction (toward target, upward, downward, all
-ways) and a strength (low, medium, high). A circle shows the drawn reach. If it crosses the safety line it turns hatched,
+lead with three segments, and the target area. The clinician picks a direction (toward target; up, toward the pathway; down, toward the pathway; all
+ways). Up and down lean left, toward the safety line, so they are the ones that can be refused. A line under the
+intro says "Try Up at High to see a refusal." so a first visitor sees the safety line work and a strength (low, medium, high). A circle shows the drawn reach. If it crosses the safety line it turns hatched,
 the words "Cannot be sent" appear inside FIG. 2 beside the safety line, so the refusal reads at a glance, and the page
 shows the exact blocked words from the failure screens: "This setting reaches the nerve pathway. It cannot
 be sent. Pick another setting." The last safe setting keeps running. Otherwise it shows the send confirm already

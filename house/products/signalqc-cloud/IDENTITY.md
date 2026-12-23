@@ -69,16 +69,23 @@ The same SVG is used in the landing page's opening and in the product screen's a
 ## Story: the order of the argument
 
 1. **Opening.** Find the flat or overloaded channel before the analysis starts. One example result under the lede
-   (the sample with problems: "6 of 8 usable: 75%, under 85%", labelled Teaching picture). Status and the pilot note.
+   (the sample with problems: "6 of 8 usable: 75%, under 85%", labelled Teaching picture), and right beside it a small
+   fix-list drawing, so the signature interaction is the first thing a reader sees. Status. The main button is
+   "What a pilot could involve" (to the pilot note); "Explore the other ideas" is a secondary ghost button.
 2. **A loose sensor can cost an afternoon of analysis.** The researcher's problem, in our words, marked as a guess.
 3. **Upload a recording, and each channel is checked on its own.** Upload, flags, limits, the hum caveat.
 4. **One bad channel in eight still passes; two do not.** The 85% pass line. FIG. 1 and the limits row.
 5. **A fix list: which sensors to re-seat to clear the line.** The product screen's signature interaction, with FIG. 2.
 6. **Two checks in the report do not read your file.** Known and not known, gaps drawn as gaps.
-7. **Checks, reports and demo sign-in work today; payments wait.** In and out, with example prices marked not live.
+7. **Checks, reports and demo sign-in work today; payments wait.** In and out. Prices lead with the tag "Example price,
+   not live", never with "Our calculation" (they are figures we set, not worked out). Then the pilot note (`#pilot`):
+   no pilot on offer, no contact address yet.
 8. **Side column.** Where it stands, the three labels, four open choices.
 
 ## Signature drawing
+
+Small fix list, from the same script (`fix_list_small()`): the opening's drawing. The FIG. 2 bar and eight tiles, two
+callouts only (usable now, 85% pass line), no FIG number. Ink only. Label: Teaching picture.
 
 FIG. 1, from `scripts/products/signalqc-cloud_drawing.py`: a drafting slab. A recording file feeds a tray of eight
 channel bars, like the eight-channel sample. One bar is flat: the one rust part, in a dashed halo. One bar is far too tall:
@@ -96,9 +103,15 @@ itself the pass line is the one rust mark.) Label: Teaching picture.
 "The fix list." After a check, the product screen draws every channel as a tile on a bar, with the 85% pass line marked
 in rust (the screen's one rust mark). Flagged channels are buttons: tap one to mark it as a sensor you would re-seat.
 The bar, the count and one plain sentence update at once: "If you fix C3, 7 of 8 would be usable: 87.5%. That clears the
-85% line." The screen also says the fewest channels you would need to fix. Channels with no data are drawn as hatched
+85% line. Next, re-seat the marked sensors, record again, then run the check again in step 2." The screen also says the
+fewest channels you would need to fix. Channels with no data are drawn as hatched
 gaps and cannot be marked. It is labelled a preview worked out in the browser. Only the existing
-`/api/qc/upload-recording` call gives a real result, so the user records and checks again.
+`/api/qc/upload-recording` call gives a real result, so the user records and checks again. The panel's hint says the
+same bench step: re-seat the marked sensors, record again, then run the check again in step 2.
+
+The screen opens with the sample with problems already chosen, listed first, so a first-time user who presses "Run the
+check" meets the fix list straight away. The clean sample is still offered, with a note that it passes and leaves the
+fix list nothing to mark.
 
 ## Rules carried from the house
 
@@ -110,4 +123,7 @@ gaps and cannot be marked. It is labelled a preview worked out in the browser. O
 - The screen's opening pill reads "Early prototype · not approved for medical use", never "not a medical device" (a
   legal classification nobody has made).
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.
-- "Not run" is never shown as zero.
+- "Not run" is never shown as zero. A check that was skipped is never shown as run: the screen's mains hum count reads
+  "Run" only when every listed channel takes enough readings per second (more than 100 for 50 Hz, more than 120 for
+  60 Hz); otherwise "Part run" or "Not run", with the reason.
+- The screen's limits panel is titled "How the check decides: what each flag means" (it lists six items, so no count).

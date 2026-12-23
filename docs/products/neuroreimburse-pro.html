@@ -31,6 +31,10 @@
 .nr-still__billed{fill:var(--paper);stroke:var(--ink);stroke-width:1.2px}
 .nr-still__paid{fill:var(--line-strong)}
 .nr-still__denied{fill:url(#dk-hatch);stroke:var(--ink);stroke-width:1.2px}
+/* Keep each rule figure, such as $28,000, on one line and inside its cell at 1280px. */
+#rules .hk-fig{white-space:nowrap}
+#rules>div:not([data-state=notrun]) .hk-fig{font-size:var(--t-board)}
+#rules>div[data-state=notrun] .hk-fig{line-height:var(--t-board)}
 </style>
 <script src="../sd-kit/house-kit/premium.js"></script>
 </head>
@@ -86,7 +90,7 @@
         <h2 id="pb-h" class="hk-panel__sub">One denied claim on a brain-device operation leaves a large bill unpaid <span>· our guess, not an interview</span></h2>
       </div>
       <p>A billing team sends insurers a claim for each brain-device operation. Some come back denied, and others are paid only in part.</p>
-      <p>Adding up denials and money paid takes a spreadsheet and an afternoon. The team also needs to know if the hospital loses money on each case.</p>
+      <p>Adding up denials and money paid takes a spreadsheet and an afternoon. The team also wants to see the device price set against the hospital's standard payment.</p>
       <p>So the prototype shows each denial on its own, not only as a percent.</p>
     </section>
 
@@ -100,7 +104,7 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Paste or upload a claims list</b><span>A CSV file (a plain text table with commas), one claim per row. An example of 6 made-up claims comes filled in. Use made-up claims only, never real patient data.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the check</b><span>The server counts denied claims and compares money paid with money billed. It then runs a hospital money check.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and download</b><span>The result says "ready" when the <a href="#rules">denial limit and payment-over-device-price floor below</a> are both met, or "hold" when one is missed. You can download a PDF report and a ZIP bundle.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and download</b><span>The result says "ready" when the <a href="#rules">denial limit and the $5,000 money check below</a> are both met. It says "hold" when one is missed. A batch where insurers paid nothing is held. If some claims have no status, a pass shows "Check statuses" instead. You can download a PDF report and a ZIP bundle.</span></div></li>
       </ol>
       <p>On the product screen, a ledger draws every claim as a bar before you send it. Tap a denied claim to preview a won appeal. The answer still comes from the server.</p>
       <figure class="hk-figure" aria-labelledby="still-cap"><svg class="nr-still" width="300" height="214" viewBox="0 0 300 214" role="img" aria-label="The denial line on the product screen: a ruler from 0 to 100% with a solid mark at 25% and a dashed mark at 35%. A pointer sits at 25%. Below, four claims as bars; one denied claim is hatched"><title>The denial line on the product screen: a ruler from 0 to 100% with a solid mark at 25% and a dashed mark at 35%. A pointer sits at 25%. Below, four claims as bars; one denied claim is hatched</title><rect class="nr-still__past" x="81.0" y="36" width="207.0" height="10"/><path class="nr-still__ink" d="M12 46H288"/><path class="nr-still__thin" d="M12.0 46v7"/><path class="nr-still__thin" d="M150.0 46v7"/><path class="nr-still__thin" d="M219.0 46v7"/><path class="nr-still__thin" d="M288.0 46v7"/><path class="nr-still__lim" d="M81.0 30V57"/><path class="nr-still__flag" d="M108.6 32V57"/><path class="nr-still__ptr" d="M81.0 28l-7 -13h14z"/><text class="nr-still__n nr-still__n--lim" x="81.0" y="75" text-anchor="middle">25%</text><text class="nr-still__n" x="116.6" y="75">35%</text><text class="nr-still__n" x="288" y="75" text-anchor="end">100%</text><path class="nr-still__rule" d="M12 124H288"/><rect class="nr-still__billed" x="12" y="104" width="176.0" height="14"/><rect class="nr-still__paid" x="12" y="104" width="166.5" height="14"/><text class="nr-still__n" x="202" y="116">paid</text><path class="nr-still__rule" d="M12 151H288"/><rect class="nr-still__billed" x="12" y="131" width="15.0" height="14"/><rect class="nr-still__paid" x="12" y="131" width="13.5" height="14"/><text class="nr-still__n" x="202" y="143">paid</text><path class="nr-still__rule" d="M12 178H288"/><rect class="nr-still__denied" x="12" y="158" width="176.0" height="14"/><text class="nr-still__n nr-still__n--lim" x="202" y="170">denied</text><path class="nr-still__rule" d="M12 205H288"/><rect class="nr-still__billed" x="12" y="185" width="176.0" height="14"/><rect class="nr-still__paid" x="12" y="185" width="165.3" height="14"/><text class="nr-still__n" x="202" y="197">paid</text></svg><figcaption id="still-cap"><b>FIG. 2</b><span>A still of the product screen. 1 of 4 made-up claims is denied, so the pointer sits on the 25% line. That still counts as within the limit. Tap a hatched row there to preview a won appeal.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
@@ -109,7 +113,7 @@
 
     <dl id="rules" class="hk-counts" aria-label="The three fixed rules behind every answer, and status">
       <div><dt>Denial limit</dt><dd><b class="hk-fig">25%</b><span>or fewer claims denied, or the check says hold</span></dd></div>
-      <div><dt>Payment-over-device-price floor</dt><dd><b class="hk-fig">$5,000</b><span>standard payment plus add-on must beat the device price by at least this. It is not a real margin; other costs of the stay are left out.</span></dd></div>
+      <div><dt>The $5,000 money check</dt><dd><b class="hk-fig">$5,000</b><span>standard payment plus add-on must beat the device price by at least this. It is not a real margin; other costs of the stay are left out.</span></dd></div>
       <div><dt>Add-on cap</dt><dd><b class="hk-fig">$28,000</b><span>a made-up example cap, not the current CMS cap for any device</span></dd></div>
       <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no hospital or insurer has used it</span></dd></div>
     </dl>
@@ -196,7 +200,7 @@
       <ol class="hk-rows">
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which buyer comes first?</b><span>Hospital billing staff, or device market access teams?</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Keep the four-market trial check?</b><span>It uses fixed numbers, always passes on an upload, and does not change the answer.</span></div></li>
-        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should teams set their own limits?</b><span>Today the denial limit and payment-over-device-price floor are fixed for everyone.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should teams set their own limits?</b><span>Today the denial limit and the $5,000 money check are fixed for everyone.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should the upload ask about Breakthrough status and codes?</b><span>Today it assumes the device has Breakthrough status and an existing code.</span></div></li>
       </ol>
     </section>

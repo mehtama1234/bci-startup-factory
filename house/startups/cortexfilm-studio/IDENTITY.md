@@ -39,7 +39,8 @@ Headings are short statements a specialist could say out loud. No sales words.
 
 ## Story order (the argument)
 
-1. What it is: a planned film that would map the brain during surgery.
+1. What it is. The headline is one short spoken line: "a planned film thin enough to follow the brain's folds".
+   "Target thickness thinner than a hair" goes in the lede below it, with who it is for.
 2. The problem: today's grids are thick and stiff, and the brain is folded.
 3. The idea, drawn: a film thin enough to follow the folds (FIG. 1), its three target facts, what it leaves out.
 4. One operation, start to finish: lay it, map and read back, count it out.
@@ -68,6 +69,8 @@ The "Film ready" button turns a clearly greyed, flat grey when too few touch, wi
 touch"; pressing it then only explains the refusal. That refusal is the moment to remember. The planned prototype's
 stand-in minimum is 75 percent ("not a clinical value"). The reader taps dots to lift them. The count, the words on screen ("No signal here", "Too few contacts are
 touching...") and the button follow. No server, no saved data. Marked "PRACTICE. NOT A PATIENT."
+The note under it is two or three full spoken sentences, not fragments: 18 of the 24 must touch; the 75 percent
+is a stand-in, "not a clinical value", our proposal, not decided; the real contact count is not set; nothing is saved.
 
 ## Must stay true
 
@@ -80,5 +83,9 @@ touching...") and the button follow. No server, no saved data. Marked "PRACTICE.
 - Keep every "not known yet", "not tested" and evidence label. A label must fit what it labels: an unchecked view is
   called "our view, not checked", never a calculation or a picture. Say what a figure comes from: no computer model of the film exists yet.
   Keep the sources already on the page; add none.
+- The made-up surgeon's line is softened ("I worry it presses...") and marked "our view, not checked".
+  Untested safety claims are worded as expectations: "We expect spoken read-back ... to be safer; not tested."
+- Every Public record fact says where it comes from. The nearest-match file number K242618 comes from Precision's own
+  news release, as listed in our data, and is not checked against the FDA's public 510(k) list. Say so beside it.
 - No contact route: no email, form, phone or booking link.
 - House palette: coffee, cream, ink; one rust mark per page (the film in FIG. 1).

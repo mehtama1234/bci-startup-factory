@@ -6,7 +6,6 @@
   <title>NeuroTrial Ops: check a brain-implant trial screening list against its target month (prototype)</title>
   <style>
     /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
-    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
     :root{
       /* ---- colour: light = warm paper ---- */
       --paper:#f4ede1;          /* the page */
@@ -291,8 +290,8 @@
 <main id="top">
   <p class="kicker">Made by NeuroForge OS, the small team that runs the Sense.Silicon site · prototype, not tested in a real trial</p>
   <h1>NeuroTrial Ops: <em>will this screening list fill the trial by its target month?</em></h1>
-  <p class="lede">For clinical operations teams running brain-implant trials: check a screening list, see a rough enrollment forecast, and download a summary report. This is an untested prototype.</p>
-  <div class="notice"><p><strong>Please use made-up data only.</strong> Do not upload real patient records. The demo workspace is shared with other visitors, so others could see your runs.</p></div>
+  <p class="lede">For teams who run brain-implant trials at several hospitals. Give it a screening list. It forecasts the month your qualified people would all be enrolled, gives pass-or-hold checks and writes a report. For an uploaded list it checks timing, not whether the list is big enough.</p>
+  <div class="notice"><p><strong>This is an untested prototype. Please use made-up data only.</strong> Do not upload real patient records. The demo workspace is shared with other visitors, so others could see your runs.</p></div>
 
   <dl class="counts" aria-label="This visit, in counts">
     <div><dt>Checks in a run</dt><dd><b class="fig">4</b><span>screening list, forecast, public trial listing, follow-up</span></dd></div>
@@ -365,7 +364,7 @@
     <div id="resultBody"><div class="climb-gap"><b>Not run</b>No results yet. Run a check above, and your results will show here.</div></div>
     <div id="downloads" hidden>
       <h3 class="subhead">Download</h3>
-      <p class="small-note" id="dlNote">Files cover the most recent run by anyone in this shared workspace. Sign in for a private one.</p>
+      <p class="small-note" id="dlNote"><strong>This may not be your run.</strong> In this shared workspace, files hold the latest run by anyone. Sign in for a private one.</p>
       <p id="dlFor" class="small-note"></p>
       <button type="button" class="btn btn--ghost" id="pdfBtn">PDF report</button>
       <button type="button" class="btn btn--ghost" id="zipBtn">ZIP file: report plus raw data (not a signed or official record)</button>
@@ -427,8 +426,8 @@
     <h2 id="prices-h">Prices (examples, not live)</h2>
     <p><strong>Example prices, not live.</strong> Payments are not built yet, and nobody can buy this today.</p>
     <div class="plans">
-      <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · 10 seats (team accounts: planned, not built yet)</p><ul><li>Screening list checks</li><li>Public trial listing check (uses your planning numbers, not your file)</li><li>PDF and ZIP downloads</li></ul></div>
-      <div class="plan"><h3>Multi-Center Enterprise</h3><p>$2,999 a month (example price, not live) · 50 seats (team accounts: planned, not built yet)</p><ul><li>Everything in Pro</li><li>Private database: planned, not built yet</li><li>Signed audit records: planned, not built yet</li></ul></div>
+      <div class="plan"><h3>Trial Ops Pro</h3><p>$799 a month (example price, not live) · up to 10 team members (team accounts are planned, not built yet)</p><ul><li>Screening list checks</li><li>Public trial listing check (uses your planning numbers, not your file)</li><li>PDF and ZIP downloads</li></ul></div>
+      <div class="plan"><h3>Multi-Center Enterprise</h3><p>$2,999 a month (example price, not live) · up to 50 team members (team accounts are planned, not built yet)</p><ul><li>Everything in Pro</li><li>Private database: planned, not built yet</li><li>Signed audit records: planned, not built yet</li></ul></div>
     </div>
   </section>
 
@@ -502,11 +501,11 @@
   }
   function setDlNote() {
     $("pdfBtn").hidden = dlBlocked; $("zipBtn").hidden = dlBlocked;
-    $("dlNote").textContent = dlBlocked
+    $("dlNote").innerHTML = dlBlocked
       ? "Downloads are off for this run. Your file could not be read correctly, so a report would be wrong. Fix the file as shown above, then run the check again."
       : signedInEmail
       ? "Files cover the most recent run in your private workspace."
-      : "This is a shared workspace. If someone else runs a check after you, the files will hold their run. Sign in for a private workspace.";
+      : "<strong>This may not be your run.</strong> This workspace is shared, so the files hold the latest run by anyone, maybe not yours. Sign in for a private workspace.";
     $("dlFor").hidden = dlBlocked || !lastRunLabel;
     $("dlFor").innerHTML = lastRunLabel ? "<strong>Your last run:</strong> " + esc(lastRunLabel.name) + ", run at " + esc(lastRunLabel.time) + (signedInEmail ? "" : ". The file may hold a newer run by someone else.") : "";
   }
@@ -679,7 +678,7 @@
       const arms = Object.entries(c.arm_counts || {}).map(([k, v]) => esc(prettyArm(k)) + ": " + v).join(", ") || "none";
       const screenOk = c.passed && !colProblem;
       h += card(screenOk, "1. Screening list", colHtml +
-        '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not (the screen-fail rate). The limit is 45%, a working number we chose, not a published standard.</p>' +
+        '<p><strong>' + c.eligible_subjects + ' of ' + c.screened_subjects + '</strong> people qualified. ' + c.screen_fail_rate_pct + '% did not qualify. The limit is 45%, a working number we chose, not a published standard.</p>' +
         '<ul><li>Hospitals with at least one qualified person: ' + c.active_sites + '</li><li>Qualified people by treatment group: ' + arms + '</li></ul>' +
         (c.passed || colProblem ? '' : '<p><strong>What to do:</strong> ' + (c.eligible_subjects === 0 ? 'No one qualified. Check the <code>eligible</code> column uses yes/no or true/false.' : 'Too many people did not qualify. Review your entry rules or how sites pick people to screen.') + '</p>'));
       if (!screenOk) next.push("Screening list");
@@ -689,7 +688,7 @@
     if (c) {
       assume = '<p>This forecast uses your list\'s hospital and qualified-people counts, plus cautious example numbers for everything else, so it may come out late.</p>' +
         '<details class="fold"><summary>How this forecast works</summary>' +
-        '<p>It does not use your list\'s screen-fail rate (' + c.screen_fail_rate_pct + '%). It assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify. That is a harder case than the 45% limit in check 1, on purpose.</p>' +
+        '<p>It does not use the share of your list who did not qualify (' + c.screen_fail_rate_pct + '%). It assumes ' + e.screen_failure_rate_pct + '% of screened people do not qualify. That is a harder case than the 45% limit in check 1, on purpose.</p>' +
         '<p>It assumes 1.6 people are screened per hospital each month.</p>' +
         '<p>It uses at least 6 hospitals and 20 people. Your list had ' + c.active_sites + ' hospitals and ' + c.eligible_subjects + ' qualified people, so it uses ' + e.clinical_sites + ' hospitals and ' + e.target_enrollment + ' people.</p>' +
         '<p class="muted">All of these are working numbers we chose, not published standards.</p></details>';
@@ -731,16 +730,23 @@
 
     const counted = fileRun ? 2 : (c ? 4 : 3);
     const ok = next.length === 0;
+    const limitOf = {
+      "Screening list": colProblem ? "screening list (the file's columns could not be read)" : "screening list (more than 45% did not qualify)",
+      "Enrollment forecast": "forecast (last person at month " + e.projected_lpi_month + ", after target month " + e.target_lpi_months + ")",
+      "Public trial listing": "public trial listing (past the 21-day, grade 9 or 12-month limit)",
+      "After-sale follow-up study": "follow-up (below the 85% or 90% limit)"
+    };
     const heading = ok
-      ? (fileRun ? "Pass: your list passed both checks that use it. Checks 3 and 4 are examples only." : (c ? "Pass: all 4 checks are within the limits we chose (2 use fixed example answers)." : "Pass: all " + counted + " checks are within the limits this prototype uses."))
-      : "Hold: " + next.length + " of " + counted + " checks are outside the limits this prototype uses.";
+      ? (fileRun ? "Pass on both checks that read your list: screening list (45% limit) and forecast (month " + e.target_lpi_months + "). Checks 3 and 4 are examples only."
+        : (c ? "Pass on all 4 checks, judged against limits we chose; checks 3 and 4 use fixed example answers."
+          : "Pass on all 3 checks: forecast (month " + e.target_lpi_months + "), public trial listing (21 days) and follow-up (85% and 90%)."))
+      : "Hold on " + next.length + " of " + counted + " checks: " + next.map((k) => limitOf[k] || k).join("; ") + ".";
     const nextHtml = ok
-      ? '<p><strong>Next steps:</strong></p><ul><li>' + (c && !fileRun ? 'This used made-up example data. Upload your own CSV (comma-separated values) file to get a report worth sharing.' : signedInEmail ? 'Download the PDF report below and share it with your trial manager.' : 'Download the PDF report below and share it with your trial manager. To be sure the file is your run, sign in, run the check again, then download.') + '</li><li>Confirm the 21-day public trial listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
+      ? '<p><strong>Next steps:</strong></p><ul><li>' + (c && !fileRun ? 'This used made-up example data. Upload your own CSV (comma-separated values) file to check your list. The listing and follow-up checks will still use example numbers, and the target stays month 18.' : signedInEmail ? 'Download the PDF report below. It holds this run, from your private workspace.' : 'This workspace is shared, so the PDF below may hold someone else\'s run, not yours. To get a report of your own run, sign in and run the check again.') + '</li><li>Confirm the 21-day public trial listing deadline with your regulatory lead.</li></ul><p>This is a model result, not an approval.</p>'
       : '<p><strong>Next step:</strong> read the "What to do" notes in ' + next.join(", ") + '. Fix them, then run the check again.</p>';
     const verdict = '<div class="verdict' + (ok ? "" : " hold") + '"><h3>' + heading + '</h3>' + nextHtml + '</div>';
 
     const tech = '<details class="fold"><summary>Technical data for IT staff</summary>' +
-      '<p class="small-note">Check code for this saved result. It changes if the result is edited: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '...</code></p>' +
       '<p class="small-note">Raw server response. Some field names refer to US rules. They are labels in the model, not approvals.</p>' +
       '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
     $("resultBody").innerHTML = verdict + h + tech;
@@ -764,8 +770,10 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       $("dlStatus").textContent = "Done: " + filename + " downloaded.";
       const cd = r.headers.get("Content-Disposition") || "";
-      const m = cd.match(/filename="neurotrial_(.*?)_(readiness|report_and_data)/);
-      if (m && lastRunLabel && m[1] !== lastRunLabel.name.toLowerCase().replace(/ /g, "_")) {
+      const served = (cd.match(/filename="([^"]*)"/) || [])[1] || "";
+      const mine = lastRunLabel ? "neurotrial_" + lastRunLabel.name.toLowerCase().replace(/ /g, "_") + "_" : "";
+      const rest = mine && served.indexOf(mine) === 0 ? served.slice(mine.length) : null;
+      if (served && mine && !(rest && /^(?:[a-z]+\.pdf|report_and_data\.zip)$/.test(rest))) {
         $("dlStatus").textContent += " Note: this file holds a newer run by someone else in the shared workspace, not your trial. Sign in for a private workspace, then run your check again.";
       }
     } catch (e) {
@@ -815,7 +823,7 @@
   $("trialName").addEventListener("input", () => setErr("trialName", ""));
   $("runBtn").addEventListener("click", runCheck);
   $("planForm").addEventListener("submit", runPlan);
-  $("pdfBtn").addEventListener("click", () => downloadFile('/api/trial/export.pdf', 'neurotrial_readiness_report.pdf'));
+  $("pdfBtn").addEventListener("click", () => downloadFile('/api/trial/export.pdf', 'neurotrial_screening_report.pdf'));
   $("zipBtn").addEventListener("click", () => downloadFile('/api/trial/export.zip', 'neurotrial_report_and_data.zip'));
   $("sampleDl").addEventListener("click", () => {
     const bad = document.querySelector('input[name="src"]:checked').value === "sample_bad";

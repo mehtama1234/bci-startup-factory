@@ -40,11 +40,29 @@ One name for each thing, on the landing page and the product screen alike:
 | The number typed for the implant | push force (peak push force) | insertion force |
 | The thin lead that goes into the inner ear | implant wire, wire | electrode |
 | The points along the wire that send signals | contacts on the wire | electrodes |
+| Board row 1 | Implant push force | Push force, insertion force |
+| Board row 2 | Skin current density | Skin current |
+| Board row 3 | Sound processing delay | Processing delay, sound delay |
+| Board row 4 | Signal overlap between wire contacts | Wire contact overlap, crosstalk |
+| Board row 5 | Microphone signal over noise | signal-to-noise ratio, microphone noise |
+| Board row 6 | Nightly use rate | adherence |
+| Board row 7 | Share of users who improve | Improvement rate, responder rate |
+| Tests on donated inner-ear bone | tests on donated ear bones | temporal-bone tests |
+
+The seven board names are the same on the landing page's limit list, the screen's board, its limits table, its
+result boxes and its problem text.
+
+The opening line is word for word the same on both surfaces: "Check an implant wire's push and a skin pad's current
+against limits we set, before the lab." (On the landing page it follows "NeuroCochlear Hear:".)
+
+The honesty rule is said in the house voice, not as a document title: "We say what is built, what is planned and what
+is not known yet." The screen then names it once, because the fleet contract needs the words: "We call this rule our
+Truth-in-Evidence Charter. It is not published yet."
 
 "Line" means only the dashed mark drawn on a ruler or in FIG. 1. A pass is "inside the limits we set" and
 "not a safety finding". A harm we name without a source says "can" and "no source linked yet".
 The push harm has one wording everywhere (landing page, limits table, problem text): too much push "can tear the soft
-wall inside the inner ear and harm hearing". The pad harm: too much current "can irritate" the skin.
+wall inside the inner ear and harm hearing". The pad harm: too much current "can irritate" the skin, on both pages; name no other pad harm (no "burn") until a source is linked.
 Prices: no real price is set. The screen shows two example prices, $799 and $2,799 a month, each marked "example price,
 not live", and the landing page says so. Where a pilot team's numbers would be stored, and who could see them, is not
 decided yet; today every run goes into one shared demo account.

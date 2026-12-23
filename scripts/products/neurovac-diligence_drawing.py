@@ -90,7 +90,7 @@ def runway_ruler():
 TITLE = ("The runway ruler: a startup's cash and grants drawn down along a ruler of months, past an 18-month floor, "
          "to an assumed FDA go-ahead and three months to spare. Comparison with other startups is a gap")
 CAPTION = ("A runs out along B. The cash summary must pass C. The runway check needs the cash to last past D and through E, "
-           "which is in colour. It also needs grants to be at least 20% of cash plus grants. D is a fixed guess. F mixes your price with fixed costs. G is shown only. H is a gap.")
+           "which is in colour. It also needs grants to be at least 20% of cash plus grants. D is a fixed guess. F mixes your price with fixed costs and insurer figures. G is shown only. H is a gap.")
 
 if __name__ == "__main__":
     print(runway_ruler().figure(TITLE, "Teaching picture", 1, CAPTION))

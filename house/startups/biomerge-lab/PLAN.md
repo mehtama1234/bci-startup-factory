@@ -15,7 +15,8 @@ A living patch of engineered cells, laid on the brain surface, meant to grow a g
 reader on the scalp would read its signal by sound.
 
 There is no trial to join and no way to get this patch. The first thing we would build is lab record software.
-We plan to have the three record books working 3 to 6 months after we start. No start date is set.
+We plan to have the three record books working 3 to 6 months after we start: gene sequence safety, protein stability
+and the clean-room record. No start date is set. Nothing can be bought or trialled yet.
 No price has been set.
 
 ## 2. Who it is for, and the problem
@@ -49,7 +50,7 @@ Three parts. All are designs, not built hardware.
    Whether these cells could report brain activity is unknown. We hold no paper showing they do in a living brain.
 3. **The software.** Three record books, which our data calls the core of the idea: a check that no engineered gene
    sequence is a safety hazard, a check that the proteins stay stable, and clean-room sterilisation records. All three
-   go into one filing folder a regulator can audit.
+   would go into one filing folder we design for a regulator to audit. No inspector has read it yet.
 
 **How it is used (planned).** A surgeon places the patch in an open-skull operation (our own reading of the design: the patch sits under the skull).
 A trained technician holds the sound reader
@@ -237,6 +238,9 @@ BM-0412 (gene sequence safety check, protein stability, clean-room record, who r
 blocks release, gaps before flags. The page's no-script default lists the missing clean-room record first, then the
 low stability flag, matching what the script shows. It runs in the browser only and saves nothing. Label: Teaching picture.
 
+On the page it is set out as a batch record sheet: a ruled header (batch record BM-0412, living patch, asked by a lab
+scientist, made-up example), then one ruled row per check, check name left and choice right.
+
 It reuses the exact words above where they exist. These words are new, for the demonstration only:
 
 | State | Words on the page |
@@ -245,6 +249,9 @@ It reuses the exact words above where they exist. These words are new, for the d
 | No stability reading | "No stability reading yet. A gap is never shown as passed." |
 | Same person releases | "Cannot release. No one releases a batch they worked on." |
 | All four clear | "All four checks are in. A reviewer may now press Release, with badge and PIN." Then: "A person signs every release. Software never passes a living product alone." |
+| Release button | Shown disabled, "Release is off while items are open", while anything is open. With all four clear it becomes "Release batch BM-0412" |
+| Made-up badge and PIN step | "Badge and PIN, made up. On the real tablet you would scan your badge, then type a four-digit PIN. Here one press stands in for both." Buttons: "Scan badge and sign", "Not now" |
+| After signing | Stamp "Released". "Released: batch BM-0412, signed by a second person." Then: "Made-up badge and PIN. Nothing was signed or saved." Changing any check starts again |
 
 The page's look and voice (mark, voice words, section order) are set in `IDENTITY.md` beside this file.
 
@@ -306,7 +313,7 @@ The page's look and voice (mark, voice words, section order) are set in `IDENTIT
 ## 5. First version scope
 
 **In.** The three record books as working software: gene sequence safety checks, protein stability checks, clean-room
-records, and one filing folder an inspector can check. Bench and laboratory work on the patch. Computer models of the sound
+records. Their records would go into one filing folder we design for an inspector to check (untested). Bench and laboratory work on the patch. Computer models of the sound
 reading. A sound reader test rig.
 
 **Out.** Any use in a person. Any claim of a medical benefit. Hospital billing. A built, sterile, regulator-grade
@@ -324,7 +331,7 @@ This idea sits in the hardest lane, because it is both a living thing and a devi
   a living or biological product. Such mixed products usually go in as one application, led by one part of the FDA.
   Two sets of rules, one application.
 - **Precedent** (a claim in our planning file, source not checked here): our file notes that no living brain device has yet been approved
-  by the US regulator (FDA) on this lane. The earliest step is an early feedback meeting with the regulator, before any application.
+  by the US regulator (FDA) as a combined living product and device. The earliest step is an early feedback meeting with the regulator, before any application.
 - **Typical length and cost on this lane** (Our calculation, from the same planning file): about 8.5 years to
   clearance and about 95 million US dollars of evidence cost. Source not checked here: the file calls these typical
   figures for this kind of product and names no outside source. They were not worked out for this idea. No regulator
@@ -343,8 +350,8 @@ people. Then, much later, an approval application.
   weakens the signal.
 - The lane (Our calculation): a combination product, reviewed as both device and living product in one application,
   with no approved living brain device precedent.
-- Patent picture (Our calculation): the electrode and bio-material area scores 86 out of 100 for crowding. The sound
-  area scores 74 out of 100 for open room. Both are our scores on our own 0-to-100 scales, not legal advice.
+- Patent picture (Our calculation): the electrode and bio-material area scores 86 out of 100 for crowding (high means many patents already exist there). The sound
+  area scores 74 out of 100 for open room (high means room is left to patent). Both are our scores on our own 0-to-100 scales, not legal advice.
   The 74 is for the focused ultrasound area as a whole. The next item is one crowded corner inside it, so both hold.
 - The sound area is not empty (Our calculation): our patent file lists gas-vesicle reporter genes in a crowded zone.
   Those are the proteins this idea relies on. Thin sheets laid on the brain surface are also in a crowded zone.
@@ -353,7 +360,7 @@ people. Then, much later, an approval application.
 - Supply chain (Our calculation, planning estimates, not vendor quotes): the animal safety laboratory slot is the
   slowest step at about 22 weeks. Sound transducer arrays take about 16 weeks. A transducer is the part that turns
   electricity into sound.
-- Science on file (Public record): 1 supporting paper, not clinic-ready, which does not test this patch. It is Farhadi,
+- Science on file (Public record): 1 related paper, not clinic-ready, which does not test this patch. It is Farhadi,
   Ho, Sawyer, Bourdeau and Shapiro, "Ultrasound imaging of gene expression in mammalian cells", Science, 2019 (doi
   10.1126/science.aax4804). Also on file, not counted as support: the curated brain-interface track of the Society for
   Neuroscience meeting, Neuroscience 2025, a list of early abstracts. Source:
@@ -399,7 +406,7 @@ section 6, so it carries the same label there: Our calculation.
 |---|---|
 | The living patch scars as much as a stiff wire | A side-by-side animal study: patch, soft thread, stiff wire, same animal. The tissue is read by someone who does not know which sample is which |
 | Sound cannot read the patch through a human skull | A bench test through real or printed human skull bone, before any animal work |
-| The mixed device and living-product lane makes this too slow to fund | Pay for one early feedback meeting with the regulator and write down what they ask for |
+| Rules for a living device may take too long to fund | Pay for one early feedback meeting with the regulator and write down what they ask for |
 | The cells or proteins drift over time | A long shelf and bench test of stability, months before any animal work |
 | A faster, synthetic route wins | Read the three threatening papers on file against our own targets, in writing, and set a bar we must beat |
 | Nobody pays for the checking work | Show the filing folder to ten research groups and ask what they would pay, with the answers written down |

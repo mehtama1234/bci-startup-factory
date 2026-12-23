@@ -220,7 +220,7 @@
   <section aria-labelledby="title">
     <p class="kicker">Hearing implants and skin pads · design check</p>
     <span class="pill pill--quiet">Prototype · not a medical device · no FDA clearance</span>
-    <h1 id="title">Check a hearing implant wire's push and a skin pad's current against limits we set</h1>
+    <h1 id="title">Check an implant wire's push and a skin pad's current against limits we set, before the lab</h1>
     <p class="lede">For engineers designing a cochlear implant (an inner-ear hearing implant) or a skin-pad stimulator (for migraine or ADHD, attention deficit hyperactivity disorder).</p>
     <p class="lede"><strong>This is a design tool for engineers. It cannot check a person's implant or stimulator.</strong> For questions about a patient's device, ask their audiologist or doctor.</p>
     <p class="muted">You set two design numbers. The tool compares them, plus a few fixed example values, against limits we set. We picked these limits for this prototype. They are not official standards.</p>
@@ -313,9 +313,9 @@
           <tbody>
             <tr><td>Implant push force (too much push can tear the soft wall inside the inner ear and harm hearing; no source linked yet)</td><td>Your number</td><td>30 mN or less</td></tr>
             <tr><td>Sound processing delay (long delays can make lip-reading hard; no source linked yet)</td><td>6.2 ms (milliseconds), fixed</td><td>10 ms or less</td></tr>
-            <tr><td>Signal overlap between the wire's contacts, the points that send signals (too much can blur pitch; no source linked yet)</td><td>14%, fixed</td><td>25% or less</td></tr>
-            <tr><td>Implanted microphone signal-to-noise ratio (speech vs. background noise)</td><td>22 dB (decibels, a measure of loudness difference), fixed</td><td>15 dB or more</td></tr>
-            <tr><td>Skin-pad stimulator: skin current density (current ÷ pad area: how concentrated the current is on the skin; too high can irritate skin; no source linked yet)</td><td>Your current ÷ 16 cm²</td><td>0.50 mA/cm² (milliamps per square centimetre) or less</td></tr>
+            <tr><td>Signal overlap between wire contacts, the points on the wire that send signals (too much can blur pitch; no source linked yet)</td><td>14%, fixed</td><td>25% or less</td></tr>
+            <tr><td>Microphone signal over noise (how much louder speech is than background noise; too little can make speech hard to hear; no source linked yet)</td><td>22 dB (decibels), fixed</td><td>15 dB or more</td></tr>
+            <tr><td>Skin current density, skin-pad stimulator (current ÷ pad area: how concentrated the current is on the skin; too high can irritate skin; no source linked yet)</td><td>Your current ÷ 16 cm²</td><td>0.50 mA/cm² (milliamps per square centimetre) or less</td></tr>
             <tr><td>Nightly use rate (made-up example number, no real users)</td><td>86%, made up</td><td>70% or more</td></tr>
             <tr><td>Share of users who improve (made-up example number, not from any study)</td><td>64%, made up</td><td>45% or more</td></tr>
           </tbody>
@@ -343,8 +343,8 @@
 
   <section class="panel panel--gap boundary" aria-labelledby="charter-h">
     <h2 id="charter-h" tabindex="-1">What this tool can and cannot tell you</h2>
-    <p>This is a computer check with simple fixed rules. It is not a lab test, a clinical result or an FDA clearance. Real devices still need bench tests, temporal-bone tests (tests on donated ear bones) and FDA review. Whether these limits are the right ones for your device is not known yet.</p>
-    <p>This page says plainly what is built, what is only planned, and what is not known yet. Our team calls this rule the Truth-in-Evidence Charter. The charter is an internal document and is not published yet.</p>
+    <p>This is a computer check with simple fixed rules. It is not a lab test, a clinical result or an FDA clearance. Real devices still need bench tests, tests on donated ear bones and FDA (US Food and Drug Administration) review. Whether these limits are the right ones for your device is not known yet.</p>
+    <p>We say what is built, what is planned and what is not known yet. We call this rule our Truth-in-Evidence Charter. It is not published yet.</p>
   </section>
 </main>
 
@@ -393,10 +393,10 @@
 
   // Plain-word explanations of server problem codes
   var PLAIN = {
-    SCALAR_TRANSLOCATION_RISK: "Push force is above 30 mN. Too much push can tear the soft wall inside the inner ear and harm hearing (no source linked yet). Lower the push force.",
+    SCALAR_TRANSLOCATION_RISK: "Implant push force is above 30 mN. Too much push can tear the soft wall inside the inner ear and harm hearing (no source linked yet). Lower the push force.",
     AUDIO_SYNC_LAG: "Sound processing delay is above 10 ms. Sound can lag behind lip movement (no source linked yet).",
-    CURRENT_SPREAD_HIGH: "Signal overlap between the wire's contacts is above 25%. Pitches can blur together (no source linked yet).",
-    MIC_SNR_LOW: "Microphone signal-to-noise ratio is below 15 dB. Speech can be hard to hear in noise (no source linked yet).",
+    CURRENT_SPREAD_HIGH: "Signal overlap between wire contacts is above 25%. Pitches can blur together (no source linked yet).",
+    MIC_SNR_LOW: "Microphone signal over noise is below 15 dB. Speech can be hard to hear in noise (no source linked yet).",
     DERMAL_IRRITATION_RISK: "Skin current density is above 0.50 mA/cm². Too much current can irritate skin (no source linked yet). Lower the peak current to 8 mA or less.",
     LOW_ADHERENCE: "Nightly use rate is below 70%.",
     RESPONDER_BELOW_BENCHMARK: "Share of users who improve is below 45%."
@@ -575,16 +575,16 @@
     var FIXED = " (fixed example, not measured)";
     $("coch-box").innerHTML = box("Hearing implant", c, [
       ["Device", c.device_name],
-      ["Push force", c.insertion_peak_force_mn + " mN (limit 30)"],
-      ["Processing delay", fx(c.cis_processing_latency_ms, 6.2) + " ms (milliseconds) (limit 10)" + FIXED],
-      ["Wire contact overlap", fx(c.channel_crosstalk_pct, 14) + "% (limit 25)" + FIXED],
-      ["Microphone signal-to-noise", fx(c.subcutaneous_mic_snr_db, 22) + " dB (decibels, a measure of loudness difference) (at least 15)" + FIXED]
+      ["Implant push force", c.insertion_peak_force_mn + " mN (limit 30)"],
+      ["Sound processing delay", fx(c.cis_processing_latency_ms, 6.2) + " ms (milliseconds) (limit 10)" + FIXED],
+      ["Signal overlap between wire contacts", fx(c.channel_crosstalk_pct, 14) + "% (limit 25)" + FIXED],
+      ["Microphone signal over noise", fx(c.subcutaneous_mic_snr_db, 22) + " dB (decibels) (at least 15)" + FIXED]
     ]);
     $("ren-box").innerHTML = box("Skin-pad stimulator (for migraine or ADHD)", r, [
       ["Device", String(r.device_name || "").replace(/-REN$/, "")],
       ["Skin current density", r.pulsed_current_density_ma_cm2 + " mA/cm² (limit 0.50)"],
       ["Nightly use rate", fx(r.nocturnal_adherence_pct, 86) + "% (at least 70) (made-up example, no real users)"],
-      ["Users who improve", fx(r.pain_or_symptom_responder_pct, 64) + "% (at least 45) (made-up example, not from any study)"]
+      ["Share of users who improve", fx(r.pain_or_symptom_responder_pct, 64) + "% (at least 45) (made-up example, not from any study)"]
     ]);
 
     var next = [];

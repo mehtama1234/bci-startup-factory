@@ -6,7 +6,8 @@
   <title>NeuroHD-tDCS FEM · Plan check: does the field land in its window? (prototype)</title>
   <style>
     /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked.
-       Source Serif 4 is not served here, so the stacks fall back to Iowan Old Style, Charter or Georgia. */
+       Source Serif 4 cannot load here: nothing else is served, and the shared security policy blocks fonts inlined as data.
+       So the stacks fall back to Iowan Old Style, Charter or Georgia, exactly as tokens.css orders them. */
     :root{
       /* ---- colour: light = warm paper ---- */
       --paper:#f4ede1;          /* the page */
@@ -186,6 +187,10 @@
     .gauge__zone--out{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 4px,var(--paper) 4px 8px)}
     .gauge__zone--soft{background:repeating-linear-gradient(90deg,var(--line) 0 2px,var(--paper) 2px 5px)}
     .gauge__zone--in{background:var(--card);border-left:2px dashed var(--ink);border-right:2px dashed var(--ink)}
+    .gwords{position:relative;height:var(--s3);margin:var(--s15) 0 0;font:600 var(--t-label)/1 var(--font-ui);color:var(--ink)}
+    .gwords span{position:absolute;bottom:var(--s0);white-space:nowrap;transform:translateX(-50%)}
+    .gwords span:first-child{transform:none}
+    .gwords + .gauge{margin-top:0}
     .gauge__word{position:absolute;top:var(--s1);font:600 var(--t-label)/1 var(--font-ui);color:var(--mute);white-space:nowrap}
     .gauge__zoomband{position:absolute;top:0;height:4px;background:var(--ink);pointer-events:none}
     .zoom{margin:var(--s15) 0 0;padding:var(--s15);border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
@@ -293,7 +298,7 @@
   </section>
 
   <dl class="counts" aria-label="What this screen checks">
-    <div><dt>Limits checked</dt><dd><b class="fig">9</b><span>example limits chosen by our team</span></dd></div>
+    <div><dt>Limits checked</dt><dd><b class="fig">9</b><span>example limits: eight chosen by our team, one borrowed from an implant rule</span></dd></div>
     <div><dt>Numbers you set</dt><dd><b class="fig">2</b><span>target field and added minutes</span></dd></div>
     <div><dt>Limits that cannot fail today</dt><dd><b class="fig">5</b><span>they use fixed example values</span></dd></div>
     <div id="runs-cell" data-state="notrun"><dt>Checks run here</dt><dd><b class="fig fig--word" id="runs-n">Not run</b><span id="runs-sub">no check on this visit yet</span></dd></div>
@@ -329,11 +334,12 @@
 
       <div class="win" id="window" aria-live="polite">
         <div class="win__label"><span>The field window</span><span class="pill pill--quiet">Preview until checked</span></div>
+        <div class="gwords" aria-hidden="true"><span id="w-weak">too weak</span><span id="w-in">inside the window</span><span id="w-strong">too strong</span></div>
         <div class="gauge" aria-hidden="true">
-          <span class="gauge__zone gauge__zone--out" id="z-weak"><span class="gauge__word" id="w-weak">too weak</span></span>
+          <span class="gauge__zone gauge__zone--out" id="z-weak"></span>
           <span class="gauge__zone gauge__zone--soft" id="z-soft"></span>
-          <span class="gauge__zone gauge__zone--in" id="z-in"><span class="gauge__word" id="w-in">inside the window</span></span>
-          <span class="gauge__zone gauge__zone--out" id="z-strong"><span class="gauge__word" id="w-strong">too strong</span></span>
+          <span class="gauge__zone gauge__zone--in" id="z-in"></span>
+          <span class="gauge__zone gauge__zone--out" id="z-strong"></span>
           <span class="gauge__zoomband" id="z-zoom"></span>
           <span class="gauge__pin" id="ef-pin"></span>
         </div>
@@ -350,9 +356,10 @@
         </div>
         <p class="read" id="ef-read"></p>
         <div class="win__label"><span>The operating-room clock</span></div>
+        <div class="gwords" aria-hidden="true"><span id="mw-in">inside 45 minutes</span><span id="mw-over">over</span></div>
         <div class="gauge" aria-hidden="true">
-          <span class="gauge__zone gauge__zone--in" id="m-in"><span class="gauge__word">inside 45 minutes</span></span>
-          <span class="gauge__zone gauge__zone--out" id="m-over"><span class="gauge__word">over</span></span>
+          <span class="gauge__zone gauge__zone--in" id="m-in"></span>
+          <span class="gauge__zone gauge__zone--out" id="m-over"></span>
           <span class="gauge__pin" id="orm-pin"></span>
         </div>
         <div class="ticks" aria-hidden="true" id="orm-ticks"></div>
@@ -387,7 +394,8 @@
     <details>
       <summary>Technical details (for developers)</summary>
       <p class="note">The record code is a SHA-256 hash (secure hash algorithm). It would change if the saved record were altered. Nothing on this page checks that yet. Anyone who edits a record could also redo the hash.</p>
-      <p class="note">The raw server reply. It uses internal codes and wording that are not meant for end users.</p>
+      <p class="note">The raw server reply. It uses internal codes and wording that is not meant for end users.</p>
+      <p class="note">Words like "safety" in the raw reply are old internal labels. No limit here is a reviewed safety limit.</p>
       <pre id="out"></pre>
     </details>
   </section>
@@ -526,8 +534,8 @@
           else { prev = pf[r.code] ? '<span class="pill pill--over">Preview: broken</span>' : '<span class="pill">Preview: inside</span>'; read = "Uses your number. Rule: " + r.rule + "."; }
         } else {
           var srvVal = server ? ((r.grp === "f" ? f : o)[r.key]) : undefined;
-          prev = '<span class="pill pill--quiet">Fixed example, not checked</span>';
-          read = "Rule: " + r.rule + ". Fixed example value " + r.fixed + (srvVal !== undefined ? "; the server used " + esc(srvVal) + r.unit : "") + ". It cannot fail today.";
+          prev = '<span class="pill pill--quiet">Fixed example value, not your number</span>';
+          read = "Rule: " + r.rule + ". Fixed example value " + r.fixed + (srvVal !== undefined ? "; the server used " + esc(srvVal) + r.unit : "") + ". The server checks a fixed value, so it always passes today.";
         }
         return '<li class="row"' + (r.live ? "" : " data-fixed") + '><span class="row__n" aria-hidden="true">' + r.id + '</span><div>' +
           '<div class="row__top"><span class="row__name">' + r.id + ". " + esc(r.name) + '</span><span class="row__pills">' + prev + serverPill(r.code) + '</span></div>' +
@@ -546,7 +554,16 @@
   var FOCUS_LINE = FOCUS * NEAR; // 0.28 V/m
   place("z-weak", 0, FLOOR, EF_SCALE); place("z-soft", FLOOR, FOCUS_LINE, EF_SCALE); place("z-in", FOCUS_LINE, CEIL, EF_SCALE); place("z-strong", CEIL, EF_SCALE, EF_SCALE);
   place("m-in", 0, MAXMIN, MIN_SCALE); place("m-over", MAXMIN, MIN_SCALE, MIN_SCALE);
-  $("w-in").style.left = "var(--s1)"; $("w-strong").style.left = "var(--s1)"; $("w-weak").style.left = "var(--s0)";
+  // zone names sit above the bar, so the pin and the dashed window lines never cover them
+  $("w-weak").style.left = "0"; $("w-in").style.left = (pct(FOCUS_LINE, EF_SCALE) + pct(CEIL, EF_SCALE)) / 2 + "%"; $("w-strong").style.left = (pct(CEIL, EF_SCALE) + 100) / 2 + "%";
+  $("mw-in").style.left = "0"; $("mw-over").style.left = (pct(MAXMIN, MIN_SCALE) + 100) / 2 + "%";
+  // on a narrow screen, nudge "inside the window" right so it keeps a clear gap after "too weak"
+  function spaceWords() {
+    var w = $("w-in"); w.style.marginLeft = "0";
+    var need = $("w-weak").getBoundingClientRect().right + 12 - w.getBoundingClientRect().left;
+    if (need > 0) w.style.marginLeft = need + "px";
+  }
+  spaceWords(); window.addEventListener("resize", spaceWords);
   ticks("ef-ticks", [[0, "0"], [0.5, "0.5"], [1, "1"], [2, "2.0"], [3, "3 V/m"]], EF_SCALE);
   place("z-zoom", 0, ZOOM_END, EF_SCALE);
   // the close-up: 0 to 0.5 V/m on a stretched scale, so the 0.03 V/m strip between floor and focus line can be seen
@@ -574,10 +591,17 @@
     var ratio = r2(ef / NEAR), off = ef > EF_SCALE ? " It is past the end of the bar." : "";
     var where;
     if (ef < FLOOR) where = "<b>" + ef + " V/m: too weak.</b> " + r2(FLOOR - ef) + " V/m under the floor of 0.25.";
-    else if (ratio < FOCUS) where = "<b>" + ef + " V/m: not focused enough.</b> Above the floor, but " + r2(FOCUS_LINE - ef) + " V/m short of the focus line at 0.28.";
+    else if (ratio < FOCUS) where = "<b>" + ef + " V/m: not focused enough.</b> Above the floor, but " + (r2(FOCUS_LINE - ef) > 0 ? r2(FOCUS_LINE - ef) + " V/m short of" : "just under") + " the focus line at 0.28.";
     else if (ef > CEIL) where = "<b>" + ef + " V/m: too strong.</b> " + r2(ef - CEIL) + " V/m over the ceiling of 2.0.";
-    else where = "<b>" + ef + " V/m: inside the window.</b> " + r2(ef - FOCUS_LINE) + " V/m above the focus line, " + r2(CEIL - ef) + " V/m under the ceiling.";
-    return where + " Focus ratio " + ratio + " times; 2.0 or more passes." + off;
+    else {
+      var above = r2(ef - FOCUS_LINE), focusTxt;
+      if (ef < FOCUS_LINE) focusTxt = "Just under the focus line at 0.28, but the focus ratio rounds up to 2.0, so it counts as inside. ";
+      else if (above <= 0) focusTxt = "On the focus line at 0.28. ";
+      else focusTxt = above + " V/m above the focus line, ";
+      var under = r2(CEIL - ef);
+      where = "<b>" + ef + " V/m: inside the window.</b> " + focusTxt + (under > 0 ? under + " V/m under the ceiling of 2.0." : "On the ceiling of 2.0, which still passes.");
+    }
+    return where + " Focus ratio (your target field divided by the nearby field, fixed in code at 0.14 V/m): " + ratio.toFixed(2) + " times. 2.0 or more passes." + off;
   }
   function readMinutes(m) {
     if (m === null) return "No minutes yet. A blank is not zero.";

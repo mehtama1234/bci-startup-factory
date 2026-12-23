@@ -46,12 +46,19 @@ of the house tokens.
 ## Story: the order of the argument
 
 1. **Opening.** Check whether two implant timings land inside the windows we set, before paying for bench tests.
-   FIG. 1: two clocks, two windows, one gate.
+   The body is one plain line of what you type and what you get back, plus one caveat: "A pass does not mean a
+   design is ready for bench tests." Then the next step under its own heading, "What you could do next: a free
+   30-minute pilot (none has run yet)", and the explore link. FIG. 1: two clocks, two windows, one gate. Who it is
+   for opens section 3; "The limits are not yet checked for safety." sits in the limits section; the prototype and
+   "we means NeuroForge OS" lines sit in the side column.
 2. **Counts.** The two windows, nine limits in all, and checked against device data: not yet.
 3. **Two devices, two clocks that start at different moments.** The engineer's question, in our words, and why each
    clock matters, marked as our belief with no study cited.
 4. **Type two timings and see which window each one misses.** The three steps of one run, a sample problem line and
-   a sample receipt.
+   a sample receipt. The sample problem line is the screen's own words for a 620 ms gap ("The nerve pulse comes too
+   late after the arm movement: 620 ms, which is 120 ms past the 500 ms window, a limit we chose."). The raw code
+   label (`PLASTICITY_WINDOW_MISS: 620.0 ms > 500 ms cholinergic pairing window.`) sits on a second, quieter line in
+   the house mono, with the note that "cholinergic pairing window" is our wording and no study is cited for it yet.
 5. **Slide a timing across its window on the product screen.** One plain line first: the screen runs only on our
    test server and is not public yet, so there is nothing to click. Then FIG. 2, a teaching picture of one ruler, the
    signature interaction, and what the server decides.
@@ -100,8 +107,15 @@ timing as a post. Two controls:
   shows the server's own result for that window. If a timing moves after a run, that ruler is marked "changed since
   this run", and the verdict is not shown until the check runs again. The result panel hides its verdict and tables
   behind a note, "Changed since this run. Run the check again.", and the "Last run" count reads "Changed" on a
-  hatched ground. Changing the choice of check counts as a change. Moving back to the run's exact values shows the
+  hatched ground. Changing the choice of check counts as a change: each ruler that ran then reads "Changed since this
+  run" too, so the rulers, the hidden result panel and the "Changed" count all agree. Moving back to the run's exact values shows the
   verdict again. Filling an example clears the last run.
+
+In the result table, the two typed timings use the ruler's words: "Inside the window" or "Misses the window". The
+seven fixed values say "Within limit" or "Over limit". Each check's line says "Passed" or "Blocked".
+
+Picking one device still runs and saves both checks. The screen says so plainly: the other check uses its example
+timing (62 ms or 240 ms), not the number in its hidden box.
 
 Before any run, each ruler's verdict reads "Not run" on a hatched ground, never a pass or a zero. Ink only; the
 screen's one rust mark is the "you are here" step.
@@ -119,8 +133,12 @@ screen's one rust mark is the "you are here" step.
   not yet checked, that it does not clear the design for bench tests, and that the team should review the limits
   before any bench test.
 - The landing page says plainly that the product screen runs only on our test server and is not public yet.
-- Problem lines give the gap in ms for both windows ("140 ms, which is 40 ms past the 100 ms window"). A pass of both
+- Problem lines give the gap in ms for both windows ("140 ms, which is 40 ms past the 100 ms window"). The landing
+  page quotes the screen's own problem line, so a miss is said in one voice on both surfaces. A pass of both
   checks says "both timings you entered land inside their windows".
+- Never call the check a "model": it compares numbers with fixed limits. Say "our check" or "limits we chose", so
+  nothing suggests the numbers were worked out.
+- Every problem line that states a limit carries "a limit we chose".
 - Every limit is "a limit we chose". Any medical reason carries "we believe, no study cited yet". No MCID gloss
   ("smallest gain a patient notices") without a source.
 - The words "Truth-in-Evidence Charter" stay on the screen as one plain line: we never claim a result we have not

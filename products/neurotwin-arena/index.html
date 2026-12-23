@@ -151,7 +151,7 @@
     .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
     .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
     .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
-    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute);font-size:var(--t-h2);line-height:1.15}
 
     /* ---- panels and rows ---- */
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s3);align-items:start}
@@ -159,6 +159,7 @@
     .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
     .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
     .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:0 0 var(--s1)}
+    #legend-h{margin-top:var(--s3)}
     .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
     .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
     .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
@@ -330,16 +331,16 @@
   <div class="notice"><p><strong>This is a prototype.</strong> The numbers come from a simple model. Its averages for each device type were set by the builders. They have not yet published where these numbers come from. The results are not real patient data and not a clinical result. Nothing here has regulator review or approval.</p></div>
 
   <dl class="counts" aria-label="This visit, in counts">
-    <div id="cTypes" data-state="notrun"><dt>Device types run</dt><dd><b class="fig" id="cTypesFig">Not run</b><span id="cTypesSub">of 7, in this browser tab</span></dd></div>
-    <div id="cRuns" data-state="notrun"><dt>Runs this visit</dt><dd><b class="fig" id="cRunsFig">Not run</b><span>kept only until you reload</span></dd></div>
-    <div id="cUnder" data-state="notrun"><dt>Under a cut-off</dt><dd><b class="fig" id="cUnderFig">Not run</b><span id="cUnderSub">needs at least one run</span></dd></div>
+    <div id="cTypes" data-state="notrun"><dt>Device types run</dt><dd><b class="fig" id="cTypesFig">0 of 7 run</b><span id="cTypesSub">in this browser tab</span></dd></div>
+    <div id="cRuns" data-state="notrun"><dt>Runs this visit</dt><dd><b class="fig" id="cRunsFig">No runs yet</b><span>kept only until you reload</span></dd></div>
+    <div id="cUnder" data-state="notrun"><dt>Under a cut-off</dt><dd><b class="fig" id="cUnderFig">No runs yet to check</b><span id="cUnderSub">needs at least one run</span></dd></div>
     <div data-state="notrun"><dt>Checked against real patients</dt><dd><b class="fig">Not yet</b><span>no comparison with study results</span></dd></div>
   </dl>
 
   <div class="grid">
     <section class="panel" id="run-panel" aria-labelledby="run-h">
       <h2 id="run-h">Pick the settings for one run</h2>
-      <p class="panel__sub">The form is filled with an example, so you can press Run straight away. A run takes a second or two.</p>
+      <p class="panel__sub">The form is filled with an example, so you can press Run straight away. To race every type at once, press <a href="#sweep-btn">Run all seven types</a> by the map.</p>
       <p class="hint">Demo: all runs go into one shared test account. Do not enter anything private.</p>
       <form id="twin-form" novalidate>
         <div class="field">
@@ -378,7 +379,7 @@
     <section class="panel" aria-labelledby="res-h">
       <h2 id="res-h" tabindex="-1">The latest run</h2>
       <div id="result" aria-live="polite">
-        <div class="state" id="status">Not run yet. Press <strong>Run simulation</strong> to see a result.</div>
+        <div class="state" id="status">No result yet. Press <strong>Run simulation</strong> to see a result.</div>
       </div>
     </section>
   </div>
@@ -391,15 +392,15 @@
         <svg class="map" id="map" viewBox="0 0 400 330" role="img" aria-labelledby="map-desc"></svg>
         <p class="sr" id="map-desc">A map of your runs. No runs yet.</p>
         <p class="hint">Each type shows its latest run; older runs are small dashed rings. Runs under 60% on either scale are drawn on the map's edge. Dots that would overlap are moved apart a little. A thin line points to where each one really sits. Press a dot or a Pin button to pin a run.</p>
-        <p class="hint">The map, the list and the table all read the last month. The safety check in the latest run reads month 12. So a long run can say "Under 85 at the last month" here and still pass at month 12.</p>
+        <p class="hint">The map shows the last month. The check above shows month 12. For long runs these can differ.</p>
       </div>
       <div>
-        <h3 id="legend-h">Seven device types</h3>
-        <ul class="legend" id="legend" aria-labelledby="legend-h"></ul>
         <div class="acts">
-          <button type="button" class="btn btn--ghost" id="sweep-btn">Run all seven types</button>
+          <button type="button" class="btn" id="sweep-btn">Run all seven types</button>
         </div>
         <p class="hint">Uses the group size and months in the form, so the race is fair. Each type is saved as its own run.</p>
+        <h3 id="legend-h">Seven device types</h3>
+        <ul class="legend" id="legend" aria-labelledby="legend-h"></ul>
         <p class="sweep" id="sweep" aria-live="polite"></p>
       </div>
     </div>
@@ -469,7 +470,7 @@
   };
   var ORDER = ["ecog", "intracortical", "endovascular", "tfus", "fnirs", "optogenetics", "retinal"];
   var NAMES = {intracortical: "Intracortical", ecog: "ECoG", endovascular: "Endovascular", tfus: "tFUS", fnirs: "fNIRS", optogenetics: "Optogenetics", retinal: "Retinal"};
-  var KEYS = {ecog: "EC", intracortical: "IC", endovascular: "EV", tfus: "US", fnirs: "NI", optogenetics: "OG", retinal: "RE"};
+  var KEYS = {ecog: "EC", intracortical: "In", endovascular: "En", tfus: "tF", fnirs: "fN", optogenetics: "Op", retinal: "Re"};
   var CUT_FREE = 85, CUT_SNR = 68;
   var runs = [], pinned = null, seq = 0, busy = false;
   var form = document.getElementById("twin-form");
@@ -552,7 +553,7 @@
         '<div><dt>Software re-tunings needed</dt><dd>' + esc(s.total_recalibrations) + '</dd><p>Times the software that reads brain signals had to be re-tuned, across all made-up patients.</p></div>' +
         '<div><dt>Electrical resistance at the sensor</dt><dd>' + esc(s.end_mean_impedance_kohm) + ' kilo-ohms</dd><p>It rises as scar tissue forms. Read at the end of the period. Higher means more scarring. There is no cut-off for it, so compare this number between runs.</p></div>' +
       '</dl>' +
-      '<p class="res-p"><strong>Above this prototype\'s safety cut-off?</strong> ' + (safe ? (endLow ? "Yes at month 12, but with a warning" : "Yes") : "No") +
+      '<p class="res-p"><strong>Above our 85-in-100 cut-off at month 12?</strong> ' + (safe ? (endLow ? "Yes at month 12, but with a warning" : "Yes") : "No") +
         '. Yes needs at least 85 in 100 made-up patients free of serious device problems at month ' + m12 + '. This run: ' + esc(s.km_12m_sae_free_pct) + ' in 100.' +
         (months > 12 ? ' Month 12 is the only point this check looks at. At month ' + esc(months) + ', ' + esc(s.km_end_sae_free_pct) + ' in 100 are still problem-free.' +
           (endLow ? ' That is under 85, so treat this Yes with care.' : '') : '') + ' A Yes here is not proof the implant is safe.</p>' +
@@ -626,7 +627,7 @@
     out.push('<text class="m-t" x="' + ((MX0 + MX1) / 2) + '" y="' + (MY1 + 46) + '" text-anchor="middle">Signal kept, %</text>');
     out.push('<text class="m-t" x="16" y="' + ((MY0 + MY1) / 2) + '" text-anchor="middle" transform="rotate(-90 16 ' + ((MY0 + MY1) / 2) + ')">Problem-free, %</text>');
     if (!runs.length) {
-      out.push('<text class="m-empty" x="' + ((cx + MX1) / 2) + '" y="' + ((MY0 + cy) / 2 + 6) + '" text-anchor="middle">Not run yet</text>');
+      out.push('<text class="m-empty" x="' + ((cx + MX1) / 2) + '" y="' + ((MY0 + cy) / 2 + 6) + '" text-anchor="middle">No runs yet</text>');
     }
     var last = runs.length ? runs[runs.length - 1].id : null;
     var heads = ORDER.map(latestOf).filter(function (r) { return r; });
@@ -666,9 +667,9 @@
       document.getElementById(id + "Fig").textContent = fig;
       if (sub != null) document.getElementById(id + "Sub").textContent = sub;
     }
-    set("cTypes", types > 0, types ? types + " of 7" : "Not run", types ? "in this browser tab" : "of 7, in this browser tab");
-    set("cRuns", runs.length > 0, runs.length ? String(runs.length) : "Not run", null);
-    set("cUnder", runs.length > 0, runs.length ? underN + " of " + runs.length : "Not run", runs.length ? "runs under 85 in 100 or 68% at the last month" : "needs at least one run");
+    set("cTypes", types > 0, types ? types + " of 7" : "0 of 7 run", "in this browser tab");
+    set("cRuns", runs.length > 0, runs.length ? String(runs.length) : "No runs yet", null);
+    set("cUnder", runs.length > 0, runs.length ? underN + " of " + runs.length : "No runs yet to check", runs.length ? "runs under 85 in 100 or 68% at the last month" : "needs at least one run");
   }
 
   function drawCompare() {

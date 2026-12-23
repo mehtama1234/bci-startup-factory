@@ -61,7 +61,7 @@ def vein_route():
 
 TITLE = ("VenoLink Stent-16 as planned: a mesh stent-electrode inside a brain vein, reached through a neck vein, "
          "an unchosen electronics unit, and a home computer")
-CAPTION = "A to F follow the planned route up from the neck vein. The skull stays closed. C, in colour, is the idea. E is a gap."
+CAPTION = "A to F follow the planned route up from the neck vein. No skull opening is planned for the stent. C, in colour, is the idea. E is a gap."
 
 if __name__ == "__main__":
     if "--defs" in sys.argv:

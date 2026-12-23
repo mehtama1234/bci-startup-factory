@@ -273,7 +273,7 @@
           <div><b>Blocks sharing</b><code>fail</code> <code>error</code> <code>rejected</code> <code>denied</code></div>
           <div><b>Clear</b><code>pass</code> <code>yes</code> <code>consented</code></div>
         </div>
-        <p class="hint">Any other word, or a blank, gets a &ldquo;Check needed&rdquo; result. You must check those rows yourself. The server only blocks the four words. The screen adds its own &ldquo;check needed&rdquo; for a blank or any word that is not pass, yes or consented.</p>
+        <p class="hint">Spaces around a word and capital letters are ignored. Any other word, or a blank, gets a &ldquo;Check needed&rdquo; result. You must check those rows yourself. The server only blocks the four words. The screen adds its own &ldquo;check needed&rdquo; for a blank or any word that is not pass, yes or consented.</p>
         <div class="hk-acts" role="group" aria-label="Examples">
           <button type="button" class="hk-btn" id="exOk">Load example: all clear</button>
           <button type="button" class="hk-btn" id="exHold">Load example: one problem</button>
@@ -586,12 +586,19 @@
           return;
         }
         var a = r.data.analysis || {}, total = a.row_count, bad = a.failed_rows;
-        var html, state;
+        var html, state, mismatch = bad !== info.flagged.length || total !== info.rows;
         lastInfoIdName = info.idName; lastInfoHasDonor = info.hasDonor; lastInfoHasScope = info.hasScope;
         var unknownBlock = info.unknownCount
           ? "<h3>Rows with a blank or unknown status</h3><p>" + esc(unknownText(info)) + "</p>" + rowsTable(info.unknownRows, "Rows with a blank or unknown status")
           : "";
-        if (r.data.passed && info.unknownCount) {
+        if (mismatch) {
+          /* fail closed: the strip and the gate must never tell two stories */
+          state = "is-check";
+          html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: the screen and the server counted differently</p>" +
+            "<p><strong>Do not share this list.</strong> The server found " + plural(bad, "blocking row", "blocking rows") + " in " + plural(total, "row", "rows") + ". This screen found " + plural(info.flagged.length, "blocking row", "blocking rows") + " in " + plural(info.rows, "row", "rows") + ".</p>" +
+            "<p><strong>Next:</strong> look for empty lines, stray commas or quote marks in the list. Fix them, then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
+          setGate("check", "Check needed: do not share yet", "The screen and the server did not count the same rows, so nothing is cleared.");
+        } else if (r.data.passed && info.unknownCount) {
           state = "is-check";
           html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">Check needed: " + plural(info.unknownCount, "row has", "rows have") + " a status the tool does not know</p>" +
             "<p><strong>These rows are not cleared. Do not share them until you confirm consent.</strong> No row has a blocking status, but a blank or unknown status is not proof of consent.</p>" + unknownBlock +
@@ -608,7 +615,7 @@
           html = "<p class=\"hk-kind\">Result</p><p class=\"hk-verdict\" id=\"resHead\" tabindex=\"-1\">Hold: do not share</p>" +
             "<p>" + bad + " of " + total + " rows " + (bad === 1 ? "has" : "have") + " a blocking status. The tool only clears a list when every row is clear.</p>";
           if (info.flagged.length) html += "<h3>Rows that block sharing</h3>" + rowsTable(info.flagged, "Rows that block sharing");
-          html += unknownBlock + "<p><strong>Next:</strong> remove these recordings from the share. If you think a status is wrong, check the signed consent form, fix the status, then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
+          html += unknownBlock + "<p><strong>Next:</strong> the whole list stays on hold. Take these rows out of the list, or fix their status from the signed consent form. Then run the check again. This is a practice result. Do not use it in a real sharing request.</p>";
           setGate("hold", "Hold: do not share", plural(bad, "row blocks", "rows block") + ", so all " + total + " rows wait.");
         }
         html += "<dl class=\"hk-facts\"><dt>Rows checked</dt><dd>" + total + "</dd><dt>Rows that block sharing</dt><dd>" + bad + "</dd></dl>" +
@@ -618,8 +625,8 @@
         setResult(state, html);
         setCount("cBlock", String(bad), "of " + total + " rows, from the server", true);
         setCount("cCheck", String(info.unknownCount), "blank or unknown status; the server counts these as clear", true);
-        lastRun = { info: info, passed: !!r.data.passed, total: total, bad: bad, runId: r.data.run_id, sha: r.data.receipt_sha256, at: new Date() };
-        setDownloads(true);
+        if (mismatch) setDownloads(false); /* no report for a run the screen cannot explain */
+        else { lastRun = { info: info, passed: !!r.data.passed, total: total, bad: bad, runId: r.data.run_id, sha: r.data.receipt_sha256, at: new Date() }; setDownloads(true); }
         setStop(viaTile ? 3 : 4);
         if (!viaTile) focusResult();
       }
@@ -659,7 +666,7 @@
           y -= 8;
         }
         text("Next", 12, true); y -= 16;
-        para(check ? "Confirm consent for the rows with a blank or unknown status and fix their status. Then run the check again. This is a practice result. Do not use it in a real sharing request." : run.passed ? "This is a practice result. Do not use it in a real sharing request." : "Remove these recordings from the share. If you think a status is wrong, check the signed consent form, fix the status, then run the check again. This is a practice result. Do not use it in a real sharing request.", 10, false);
+        para(check ? "Confirm consent for the rows with a blank or unknown status and fix their status. Then run the check again. This is a practice result. Do not use it in a real sharing request." : run.passed ? "This is a practice result. Do not use it in a real sharing request." : "The whole list stays on hold. Take these rows out of the list, or fix their status from the signed consent form. Then run the check again. This is a practice result. Do not use it in a real sharing request.", 10, false);
         y -= 8;
         text("What this check does not do", 12, true); y -= 16;
         para("It only reads the status column. It does not open brain recordings, remove personal details, or check consent scope or expiry dates. It does not replace a HIPAA privacy review, IRB (ethics board) approval or a data use agreement.", 10, false);

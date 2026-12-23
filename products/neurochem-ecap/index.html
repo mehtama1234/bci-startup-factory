@@ -213,10 +213,7 @@
     code{font-family:var(--font-mono);font-size:var(--t-label);word-break:break-all}
     #res-h{scroll-margin-top:var(--s7)}
     /* ---- prices and charter ---- */
-    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
-    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper)}
-    .plan p{font-family:var(--font-ui)}
-    .price{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s0) 0}
+    .price-line{margin-top:var(--s2);padding-top:var(--s1);border-top:1px solid var(--line)}
     .charter ul{margin:var(--s1) 0 0;padding-left:var(--s3);font-family:var(--font-ui)}
     .charter li{margin:var(--s0) 0}
     footer{max-width:var(--page-w);margin:0 auto;padding:0 var(--gutter) var(--s5);font:400 var(--t-label) var(--font-ui);color:var(--mute)}
@@ -225,8 +222,7 @@
       .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
       .counts>div:nth-child(3){border-left:0}
       .counts>div:nth-child(n+3){border-top:1px solid var(--line)}
-      .plans{grid-template-columns:minmax(0,1fr)}
-      .panel{padding:var(--s2)}
+        .panel{padding:var(--s2)}
     }
     @media (max-width:480px){
       .bar .flag{display:none}
@@ -281,7 +277,7 @@
         <span class="pill">preview</span>
       </div>
       <p class="hint">Drag a slider or type a number. The rail redraws at once. The dashed line is the limit; the hatched side is over it.</p>
-      <p class="note"><strong>Do not enter patient or confidential data.</strong> Each result is saved on the demo server under the program name you type. Who can see saved results and how long they are kept: not decided yet.</p>
+      <p class="note"><strong>Do not enter patient or confidential data.</strong> Each result is saved on the demo server under the program name you type. A setup that keeps your numbers on your own computer is planned for the pilot. It is not built or checked yet. Who can see saved results and how long they are kept: not decided yet.</p>
       <div class="btn-row">
         <button type="button" class="btn" id="ex-pass">Fill passing example</button>
         <button type="button" class="btn" id="ex-fail">Fill failing example</button>
@@ -339,7 +335,7 @@
             <li><span>Tells dopamine apart from similar chemicals: 16.5 times (limit: at least 10 times)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="55.0" data-limit="33.3"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
             <li><span>Peak scan voltage: 1.25 V (limit: 1.30 V or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="56.2" data-limit="62.5"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
             <li><span>Virus dose per brain half: 2.5 trillion copies (limit: 10 trillion or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="12.5" data-limit="50.0"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
-            <li><span>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true"></div></li>
+            <li><span>Antibody screening cutoff for patients: 1:5 (limit: 1:5 or stricter). A patient is left out if antibodies still show after their blood is diluted 5 times.</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true"></div></li>
             <li><span>Tissue heating from the light: 0.75 °C (limit: 1.5 °C or lower)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true" data-fixed="25.0" data-limit="50.0"><span class="track__limit"></span><span class="track__fixed"></span></div></li>
             <li><span>Plan to reduce immune-calming drugs: written (limit: plan written)</span><span class="pill pill--gap">fixed example, not yours</span><div class="track" aria-hidden="true"></div></li>
           </ul>
@@ -359,27 +355,10 @@
         <div class="status" id="status">Getting the checker ready…</div>
       </div>
       <div id="result-detail"></div>
+      <p class="hint price-line">Nothing is on sale. Possible future prices: $999 a month for up to 10 people, $3,499 a month for up to 40 (example price, not live).</p>
     </section>
   </main>
 
-  <section class="panel" aria-labelledby="plans-h">
-    <div class="panel__head"><h2 id="plans-h">Possible future prices</h2><span class="pill pill--gap">nothing on sale</span></div>
-    <p class="muted">Example prices, not live. Nothing can be bought yet.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>Research team</h3>
-        <p class="price">$999 a month <span class="hint">(example price, not live)</span></p>
-        <p>Up to 10 people. Sensor and gene therapy checks like the one above.</p>
-        <span class="pill pill--gap">Sign-up not built yet</span>
-      </div>
-      <div class="plan">
-        <h3>Larger program</h3>
-        <p class="price">$3,499 a month <span class="hint">(example price, not live)</span></p>
-        <p>Up to 40 people and several programs.</p>
-        <span class="pill pill--gap">Sign-up not built yet</span>
-      </div>
-    </div>
-  </section>
 
   <aside class="panel note charter" aria-labelledby="charter-h">
     <p class="hint">Limits of this prototype (our Truth-in-Evidence Charter, a promise to be honest about what we know)</p>
@@ -574,7 +553,7 @@
       fix: "The sensor may lose too much signal as tissue coats it. Try a coating that resists build-up, then re-test." },
     { code: "LOD_INSUFFICIENT", group: "fscv", key: "limit_of_detection_nm", name: "Smallest dopamine level it can detect", dir: "Lower is better", limit: "25 nM or lower", fmt: function (v) { return v + " nM"; },
       why: "Natural dopamine changes may be small. A sensor that cannot see about 25 nM may miss them, so 25 nM is the starting ceiling.",
-      fix: "The sensor cannot see small dopamine changes. Improve electrode sensitivity or reduce noise." },
+      fix: "The sensor may miss small dopamine changes. Try a more sensitive electrode or lower the noise, then re-test." },
     { code: "SELECTIVITY_LOW", group: "fscv", key: "interferent_selectivity_ratio", fixed: true, name: "Tells dopamine apart from similar chemicals", dir: "Higher is better", limit: "at least 10 times", fmt: function (v) { return v + " times"; },
       why: "Look-alike chemicals may blur the dopamine reading. NeuroForge OS chose ten times as a starting value.",
       fix: "Other chemicals may blur the dopamine reading. Try a coated electrode or a different scan pattern." },
@@ -598,7 +577,7 @@
       fix: "The light warms the tissue too much. Use shorter pulses or more rest time between them." },
     { code: "IMMUNOSUPPRESSION_MISSING", group: "gene", key: "immunosuppression_taper_defined", fixed: true, name: "Plan to reduce immune-calming drugs", dir: "A written plan is needed", limit: "plan written", fmt: function (v) { return v ? "Plan written" : "No plan"; },
       why: "Patients given drugs to calm the immune system may need a planned way to come off them.",
-      fix: "No written plan for tapering the drugs that calm the immune response. Write one with your clinical team." }
+      fix: "No written plan for tapering the drugs that calm the immune response. Write one before any study in people." }
   ];
 
   function render(j) {
@@ -640,7 +619,7 @@
       });
       d += "</ul>";
     });
-    d += '<p class="hint">Saved on the demo server as program <strong>' + esc(fscv.sensor_name ? String(fscv.sensor_name).replace(/-FSCV$/, "") : "") + "</strong>. You cannot view past results yet. Who can see saved results and how long they are kept: not decided yet.</p>";
+    d += '<p class="hint">Saved on the demo server as program <strong>' + esc(fscv.sensor_name ? String(fscv.sensor_name).replace(/-FSCV$/, "") : "") + "</strong>. You cannot view past results yet. Keeping numbers on your own computer is planned for the pilot. It is not built or checked yet. Who can see saved results and how long they are kept: not decided yet.</p>";
     d += "<details><summary>Show raw server response (for developers)</summary>" +
       '<p class="hint">Record code (a SHA-256 hash, a fixed-length code made from the result). You can keep it to compare later. Checking it is not built yet: <code>' + esc(j.receipt_sha256 || "not returned") + "</code></p>" +
       '<p class="hint">Labels in here, such as "CBER/CDRH" or "SAFETY_PASS", are internal code names. They are not regulator decisions and do not mean the design is safe.</p>' +

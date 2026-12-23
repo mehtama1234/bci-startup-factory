@@ -247,7 +247,7 @@
   <p class="kicker">Shelf clock · body clock · one verdict</p>
   <h1>Will the sealed pack outlast the shelf, <em>and the battery outlast its years in the body?</em></h1>
   <p class="lede">For quality teams building brain and nerve implants. A quick on-screen estimate (a desk check) of packaging shelf life and battery wear over 1 to 15 years, before you book lab tests.</p>
-  <p class="gapnote"><strong>Prototype, not a regulatory tool.</strong> It is a simple computer model with fixed rules. Most sterilization values are fixed examples; only the method and shelf life are yours. It does not replace accredited lab testing, and no regulator has reviewed it.</p>
+  <p class="gapnote"><strong>Prototype, not a regulatory tool.</strong> It is a simple computer model with fixed rules. Only your sterilization method, shelf life and battery entries change the result; the other sterilization values are our fixed examples. It does not replace accredited lab testing, and no regulator has reviewed it.</p>
 
   <dl class="counts" id="counts" aria-label="This check at a glance" aria-live="polite">
     <div data-state="notrun" id="c-shelf"><dt>Shelf clock</dt><dd>not run<span>no check yet</span></dd></div>
@@ -274,7 +274,7 @@
               <option value="EtO_ISO11135" selected>Ethylene oxide gas (EtO)</option>
               <option value="Gamma_ISO11137">Gamma radiation</option>
             </select>
-            <span class="hint">Only the method and shelf life come from you. Germ survival, gas residue and the pouch leak test use fixed example values. Radiation dose is not checked.</span>
+            <span class="hint">Of the sterilization values, only the method and shelf life come from you. The method sets which limits run. Germ survival, gas residue and the pouch leak test use fixed example values. Radiation dose is not checked.</span>
           </div>
           <div class="field">
             <label for="sh">Packaging shelf life (months)</label>
@@ -371,6 +371,41 @@
     return '<li>' + esc(r[0]) + '<p class="next"><strong>What to do next:</strong> ' + esc(r[1]) + '</p></li>';
   }
   const FIXED = ' <span class="fixed">(fixed example value, not your device)</span>';
+  // One decimal place everywhere: the model is untested, so more digits would suggest false precision.
+  // If rounding would carry a value across its limit, the shown value stays on the side the check used.
+  function one(v, limit, failsAbove) {
+    const x = Number(v);
+    if (!isFinite(x)) return String(v);
+    let r = Math.round(x * 10) / 10;
+    if (limit !== undefined) {
+      if (!failsAbove && x < limit && r >= limit) r = limit - 0.1;
+      if (failsAbove && x > limit && r <= limit) r = limit + 0.1;
+    }
+    return r.toFixed(1);
+  }
+  // The technical record shows a plain-words copy. The shared engine's internal codes and wording are swapped out here.
+  const PLAIN_VERDICT = {
+    STERILIZATION_AND_PACKAGING_PASS: "shelf clock: no limit crossed",
+    STERILIZATION_COMPATIBILITY_BLOCK: "shelf clock: at least one limit crossed",
+    IMPLANT_BATTERY_10YR_SAFE_PASS: "body clock: no limit crossed in the years you typed",
+    IMPLANT_BATTERY_AGING_OR_THERMAL_BLOCK: "body clock: at least one limit crossed"
+  };
+  function plainRecord(d) {
+    const c = JSON.parse(JSON.stringify(d));
+    const fixPart = (part) => {
+      if (!part) return;
+      if (part.verdict !== undefined) part.verdict = PLAIN_VERDICT[part.verdict] || "see the plain-words verdict above";
+      if (Array.isArray(part.violations)) part.violations = part.violations.map((v) => { const r = REASONS[String(v).split(":")[0]]; return r ? r[0] : "a limit was crossed; see the reasons above"; });
+    };
+    fixPart(c.sterilization); fixPart(c.battery_aging);
+    const b = c.battery_aging;
+    if (b) {
+      if (b.end_soh_pct !== undefined) b.end_soh_pct = Number(one(b.end_soh_pct, 78, false));
+      if (b.estimated_swelling_pct !== undefined) b.estimated_swelling_pct = Number(one(b.estimated_swelling_pct, 8, true));
+      if (Array.isArray(b.yearly_soh_curve)) b.yearly_soh_curve.forEach((y) => { y.soh_pct = Number(one(y.soh_pct, 78, false)); });
+    }
+    return c;
+  }
 
   function setStatus(html, isError) {
     $("result").innerHTML = '<div class="status' + (isError ? ' is-error' : '') + '" role="' + (isError ? 'alert' : 'status') + '">' + html + '</div>';
@@ -456,9 +491,11 @@
       if (st.month >= sm) return "Month " + sm + ": the end of the shelf life you typed. Your entry, not tested; " + need;
       return "Month " + st.month + " on the shelf: inside the " + sm + " months you typed. " + (st.month < 12 ? "The 12-month limit is still ahead." : "Beyond 12 months, the shortest shelf life the check accepts.");
     }
-    const gap = Math.abs(st.soh - 78).toFixed(1);
-    const side = st.soh >= 78 ? gap + " points above the 78% line." : "under the 78% line by " + gap + " points.";
-    return "Year " + st.year + " in the body: the model says the battery holds " + st.soh + "% of its new charge, " + side;
+    const raw = Number(st.soh);
+    const soh = one(raw, 78, false);
+    const gap = Math.max(0.1, Math.abs(Number(soh) - 78)).toFixed(1);
+    const side = raw >= 78 ? (Number(soh) === 78 ? "right on the 78% line." : gap + " points above the 78% line.") : "under the 78% line by " + gap + " points.";
+    return "Year " + st.year + " in the body: the model says the battery holds " + soh + "% of its new charge, " + side;
   }
   let tlData = null;
   function renderTimeline(d, keep) {
@@ -527,6 +564,7 @@
     const chemName = String(b.cell_chemistry || body.cell_chemistry).indexOf("solid") >= 0 ? "Solid-state lithium" : "Medical lithium-ion";
     const reasonsList = (arr) => arr && arr.length ? '<ul class="reasons">' + arr.map(reasonItem).join("") + '</ul>' : '<p class="hint">No problems found in what this prototype checks.</p>';
     const dev = esc(s.device_name || "");
+    const endPct = one(b.end_soh_pct, 78, false);
     const GAMMA_NOTE = 'Radiation dose was not checked. Our assumption: a real gamma dose could damage the chip or battery.';
     const okTitle = isEto ? 'No problems found in the parts this prototype checks (shelf life and battery)' : 'No problems found in the model, but radiation dose was not checked';
     let h = '<div id="staleNote"></div>';
@@ -550,20 +588,20 @@
     k += '<dt>Pouch leak test</dt><dd>' + (s.sterile_barrier_leak_pass ? 'Pass' : 'Fail') + FIXED + '</dd>';
     k += '</dl>' + reasonsList(s.violations) + '</div>';
     k += '<div class="box' + (b.passed ? '' : ' hold') + '"><h3>Body clock: battery over ' + esc(b.target_years) + ' years <span class="pill' + (b.passed ? '' : ' pill--out') + '">' + (b.passed ? 'Pass' : 'Fail') + '</span></h3>';
-    k += '<dl class="facts"><dt>Capacity at end</dt><dd>' + esc(b.end_soh_pct) + '% of new (limit 78%)<span class="fixed">' + esc(b.end_soh_pct) + '% means the battery still holds ' + esc(b.end_soh_pct) + '% of the charge it held when new.</span></dd>';
+    k += '<dl class="facts"><dt>Capacity at end</dt><dd>' + esc(endPct) + '% of new (limit 78%)<span class="fixed">' + esc(endPct) + '% means the battery still holds ' + esc(endPct) + '% of the charge it held when new.</span></dd>';
     k += '<dt>Total recharges</dt><dd>' + esc(Number(b.total_recharge_cycles).toLocaleString()) + '</dd>';
     k += '<dt>Warming while charging</dt><dd>' + esc(b.charge_delta_t_c) + ' °C (limit 2) <span class="fixed">(fixed example, not modelled from your inputs)</span></dd>';
-    k += '<dt>Swelling</dt><dd>' + esc(b.estimated_swelling_pct) + '% (limit 8)<span class="fixed">How much the battery may swell inside its sealed case.</span></dd></dl>';
+    k += '<dt>Swelling</dt><dd>' + esc(one(b.estimated_swelling_pct, 8, true)) + '% (limit 8)<span class="fixed">How much the battery may swell inside its sealed case. Partly your battery entries, partly our fixed case space.</span></dd></dl>';
     k += reasonsList(b.violations) + '</div></div>';
     const when = new Date().toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
     k += '<p class="printline">Run on ' + esc(when) + '. Inputs: device <em>' + dev + '</em>; ' + esc(methodName) + '; shelf life ' + esc(body.astm_f1980_shelf_life_months) + ' months; ' + esc(body.target_years) + ' years; ' + esc(body.recharges_per_week) + ' recharges a week; ' + esc(chemName) + '. Prototype model only, not a lab result.</p>';
-    k += '<details><summary>Technical record (for engineers)</summary><p>Standards: ISO 11135 for ethylene oxide gas, ISO 11137 for gamma radiation.</p><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted, unless the code is changed too. The code is saved alongside the record, not kept apart.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    k += '<details><summary>Technical record (for engineers)</summary><p>Standards: ISO 11135 for ethylene oxide gas, ISO 11137 for gamma radiation.</p><p>This run was saved as a project. The receipt is a fingerprint (SHA-256 hash) of the run, so later changes to the record can be spotted, unless the code is changed too. The code is saved alongside the record, not kept apart.</p><p>Project: <span class="mono">' + esc(d.project_id || "") + '</span></p><p>Receipt: <span class="mono">' + esc(d.receipt_sha256 || "") + '</span></p><p>Below is a plain-words copy of the server\'s reply. Verdicts and reasons are in our words, and capacity and swelling are shown to one decimal place. The saved original keeps the server\'s internal codes and more decimal places; the receipt code was made from that original.</p><pre>' + esc(JSON.stringify(plainRecord(d), null, 2)) + '</pre></details>';
     $("detail").innerHTML = k;
     renderTimeline(d);
 
     const crossed = (s.violations || []).length + (b.violations || []).length;
     setCount("c-shelf", s.passed ? "Passes" : "Crosses", s.passed ? s.astm_f1980_shelf_life_months + " months; 12 or more needed" : (s.violations || []).length + " limit(s) crossed");
-    setCount("c-body", b.passed ? "Passes" : "Crosses", b.end_soh_pct + "% at year " + b.target_years + "; 78% needed");
+    setCount("c-body", b.passed ? "Passes" : "Crosses", endPct + "% at year " + b.target_years + "; 78% needed");
     setCount("c-crossed", String(crossed), crossed ? "named under each clock" : "none of the limits that apply");
     setStep(3);
   }

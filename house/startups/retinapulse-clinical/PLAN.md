@@ -9,18 +9,23 @@ Every figure carries one evidence label:
 - **Our calculation**: our own score or rough estimate, never measured.
 - **Teaching picture**: drawings that explain how the idea would work.
 - Example money numbers for planning, not real sales, carry **Our calculation**.
+- On the page, each example money figure sits under one **Our calculation** label. Our rough guesses and rough counts carry no label of their own on each line. One shared **Our calculation** note under the evidence list says they are rough estimates, not worked out in detail.
 
 Sources used: the `retinapulse-clinical` entries in `docs/atlas_data/*.json`, `docs/memos/retinapulse-clinical.html` and
 `docs/decks/retinapulse-clinical.html`. Anything else is marked "not known yet".
 
 Identity (mark, voice and page order) is in `IDENTITY.md` in this folder. The landing page is
 `docs/startups/retinapulse-clinical.html`. It has a working model of the square button: a short press switches
-setting, and a hold steps the brightness by the four-state rule in section 4. It shows five steps for the picture only;
+setting, and a hold steps the brightness by the four-state rule in section 4. During the first second of a hold, a line
+closes round the inside of the square, so a hold looks different from a press. It shows five steps for the picture only;
 the real number of steps is not known yet.
 
 ## 1. What it is, in one line
 
 A tiny chip placed under the retina, powered by invisible light from camera glasses, to bring back some central vision.
+A similar chip helped some people with dry AMD read more letters. No result we cite is for retinitis pigmentosa,
+and nothing of ours has been tested in any animal or person.
+The kit is years away: our example is 54 months before any sale. Our safety software may come first; that choice is still open.
 
 ## 2. Who it is for, and the problem
 
@@ -150,8 +155,9 @@ The operation itself, though, carries a risk to the sight the patient still has.
 | Glasses too warm | "I am too warm. Stopping for a few minutes." | Light stops for about 5 minutes. If the patient presses round before then, they hear "Still cooling down. About 3 minutes left." The real minutes left are spoken. The light stays off. After cooling: "I have cooled down. Press round to start." |
 | Something unknown | "Something is not working. Stopping now. Stopping the glasses does not stop your own sight working. Please call your clinic." | Light stops. The clinic sees the error when the glasses next connect at the clinic. |
 
-The 15-minute, 10-second and 5-minute values are our planning guesses, not measured. In every case the glasses fail quiet: no light, so no stimulation.
-The spoken words about your own sight state a design goal. The surgery itself can harm the sight the patient still has.
+The 15-minute, 10-second and 5-minute values are our planning guesses, not measured. In every case our design is that the glasses fail quiet: no light, so no stimulation. Nothing is built, so this is a plan.
+The spoken words about your own sight state a design goal, not a promise. The surgery itself can harm the sight the patient still has.
+The page says this caveat openly, next to the design goal, not only inside a fold.
 
 ### Retina surgeon (and theatre nurse)
 

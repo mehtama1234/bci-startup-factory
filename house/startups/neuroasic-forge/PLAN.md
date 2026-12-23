@@ -43,7 +43,7 @@ If you have an implant, this plan is not about your device. Ask your clinic abou
 
 ## 3. The product
 
-**The chip design (the core).** A licensed chip design with four parts:
+**The chip design (the core).** A licensed chip design with four chip blocks (B to E in the page drawing, FIG. 1):
 
 1. **Amplifier rows**: many identical circuits that make faint brain signals bigger. Our model sizes it for
    1,024 channels on the brain's surface, meaning 1,024 separate recording points, and 256 channels for deep
@@ -59,7 +59,8 @@ surface warming (**Our calculation**). This is the most warming the design would
 yet, so none has been measured against it. The model uses the Pennes bioheat equation, a standard formula for how
 living tissue carries heat.
 
-In short: we would check on a computer, and later on the bench, that the chip stays under the 2.0 °C warming limit.
+In short: we would check on a computer, and later on the bench, one thing. An implant using the chip must keep its
+outer surface within 2.0 °C of body temperature.
 None of this has been tested on a real chip.
 
 **What a customer would get (our proposal):**
@@ -217,7 +218,7 @@ These words are untested with patients. Testing them, and choosing the screen, w
 | Fit check | "Channel count must be a whole number from 16 to 1,024. You entered 2,048." | The entry stays, named and focused. No estimate is shown. |
 | Fit check | "Power budget must be a number from 5 to 50 mW (milliwatts). You entered 80." (example number) | The entry stays, named and focused. No estimate is shown. The 5 to 50 mW range is planned and not checked yet. |
 | Fit check | "Part of this range is above our 2.0 °C target. Try fewer channels or a lower power budget." | The whole range stays visible and hatched above 2.0 °C. It is never cut off or rounded down. |
-| Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." Shown for two mixes (our proposal, not checked): "Deep inside the brain" with more than 256 channels or more than 20 mW; "Under the scalp, outside the skull" with more than 30 mW. | The result is hatched, not shown as a number. A link offers "Ask our engineers to check". It sends the inputs to our engineers inside the tool, with no email or phone. The screen then says "Sent to our engineers. Their reply will show on this saved fit check." Reply time: not known yet. |
+| Fit check | "Outside what our model covers. We cannot estimate heat for these inputs." Shown for two mixes (our proposal, not checked): "Deep inside the brain" with more than 256 channels or more than 20 mW; "Under the scalp, outside the skull" with more than 30 mW. | The result is hatched, not shown as a number. A link offers "Ask for a check". It sends the inputs to us inside the tool, with no email or phone. The screen then says "Sent for a check. The reply will show on this saved fit check." We have no engineers yet, so reply time is not known yet. |
 | Shared fit check link | "This shared fit check link has expired. Ask the person who shared it for a new link." | Links work for 30 days. No old result is shown. A button offers "Run my own fit check". |
 | Agreement | "Not sent. Please fill in: company address." | All entries are kept. The missing field is named and focused. |
 | Invitation, buyer's view | "Invitation sent to the engineer on 3 March. Not opened yet." (example date) | A link offers "Resend the invitation". |
@@ -308,7 +309,8 @@ These words are untested with patients. Testing them, and choosing the screen, w
 
 ## 6. Path to approval, in plain words
 
-- The chip is a part, not a medical device on its own. Patients never buy it.
+- In our reading, the chip would count as a part, not a medical device on its own. Patients never buy it. Not
+  checked with the FDA or a lawyer.
 - The US regulator (FDA) reviews the customer's finished implant, not our chip alone.
 - Our data names the 510(k) route (review against a device already on sale). We have not checked whether that fits.
   Many brain implants need PMA (premarket approval), the full route for high-risk implants. **Not known yet:** which
@@ -400,12 +402,15 @@ sections, in order:
    next step: interviews with implant teams in months 0 to 3; no evaluation kit exists yet (test kits planned for
    months 12 to 18). It also says what a firm would license: the chip design, a test board and screened chips
    (example price, not live: about $250,000 per program, then $45 to $120 per chip).
-2. The problem: one hard listening chip, built again by every team (part 2). It opens with the flat line "Every
-   implant team rebuilds the same hard chip.", then a set-off quote marked as our example, not a real quote.
+2. The problem: one hard listening chip, built again by many teams (part 2). It opens with the line "Most small
+   implant teams, in our reading, build this chip themselves." A note says the reading is from our planning notes,
+   not a survey, and that firms such as MintNeuro already design such chips. Then a set-off quote marked as our
+   example, not a real quote.
 3. One chip, many implants: the parts we would design once (part 3, with the signature drawing and three counts).
    The warming count reads "The design limit: the implant's surface may warm by no more than 2.0 °C. Set by an
    implant safety standard. Not measured; no chip exists." It carries Public record, because the limit is from
-   ISO 14708-1 clause 17.1.
+   ISO 14708-1 clause 17.1. The third count is the power budget, "5 to 50 mW", the range the fit map takes
+   (planned, not checked; Our calculation). The 24-week factory round stays in the plan only (section 9).
 4. Fit map: a working preview of the fit check in 4d step 1. It shows only the "Outside what our model covers" rule
    from 4h (deep: above 256 channels or 20 mW; under the scalp: above 30 mW; our proposal, not checked). It shows no
    heat number, because no chip exists and nothing has been measured. Only the picked square carries a word ("in" or

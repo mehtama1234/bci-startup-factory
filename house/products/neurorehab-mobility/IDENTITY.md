@@ -47,6 +47,13 @@ customers.
   box, because browsers do not print a closed fold.
 - **Visitors and the screen.** The landing page says plainly that the check screen is not open to visitors yet. It
   does not link to it. The only button is "Explore the other products".
+- **Lane letters.** FIG. 1 letters A for the wish to move, then B for the step, C for the arm pulse and D for the
+  brake. The screen's timing bench uses the same B, C and D. Its two rulers are keyed "Ruler" and the arm guess row
+  "Gap", so no letter means two things.
+- **Module questions.** They ask about our own limits in numbers, for example "Does the chair brake within 250 ms and
+  stay 0.35 m or more from obstacles?". They never ask whether a design is safe.
+- **What the check code can do today.** If any number changes, the code changes. A tool to check a code against a
+  saved result is not built yet, and nothing stops edits. Both pages say this.
 - **Who pays.** Prices are per engineer on a device team: up to 10 or up to 50 engineers. Hospitals and clinics are
   not the user today. "Records for regulators" is not built yet.
 
@@ -88,8 +95,10 @@ patient and device data, which is never connected. Label: Teaching picture.
 "The timing bench." On the product screen the engineer drags a slider or types a delay. Three lanes redraw at once:
 the start line, the deadline gate and the planned delay as a marker, with "time to spare" or "late by" in words. Past
 the deadline is a hatched band, not a colour. Each lane gets a pill. Walking speed gain and obstacle distance get the
-same treatment as short rulers. Sessions per week has no limit the screen can show, because the arm guess is only made
-on the server: that row is drawn as a gap, "decided by the server check", never as zero. The bench is marked as a
+same treatment as short rulers. The arm guess has no limit the screen can show, because it is only made on the server:
+that row is drawn as a gap, "decided by the server check", never as zero. The row and lane C both say the guess uses
+sessions per week and the delay to the muscle pulse, so a delay inside 200 ms can still fail the arm check. On the
+rulers the double line is the limit and the hatched band is the side that fails. The bench is marked as a
 preview. The answer and the saved record come only from the existing `/api/rehab/evaluate` call. If a number changes
 after a check, the answer is marked "numbers changed since this check". Ink only; the screen's one rust mark is the
 "you are here" step.
@@ -101,3 +110,9 @@ after a check, the answer is marked "numbers changed since this check". Ink only
 - No contact route yet. No email, form, phone number or booking link. No pilot sign-up link.
 - Example prices are marked "example price, not live".
 - Never claim FDA clearance or approval, revenue, customers, users or measured results. Keep every "not tested" line.
+
+## One story about the arm guess
+
+The arm guess rises with sessions per week until about six, then levels off, and falls as the delay to the muscle
+pulse grows. The landing page, the screen's bench and the screen's fix text ("Add sessions per week or shorten the
+delay to the muscle pulse") all say this. Units always shown: "0.05 times an hour or less" for chair moves by mistake.

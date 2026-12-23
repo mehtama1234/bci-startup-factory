@@ -18,7 +18,7 @@ They read every line as if an inspector will read it next. They distrust adjecti
 
 - **Exact.** Say the number, the rule name and the person. "3 gaps left", not "a few gaps".
 - **Sober.** No excitement, no promises. Say "planned" or "not tested" next to anything that is not done.
-- **Checkable.** Every line says where it came from: Public record, Our calculation, Teaching picture, or "our reading; source not checked here".
+- **Checkable.** Every line says where it came from: Public record, Teaching picture, a guess named as ours in the sentence, or "our reading; source not checked here". Our calculation is not used on the page, and the side panel says so.
 
 Writing rules that follow from the voice:
 
@@ -29,6 +29,7 @@ Writing rules that follow from the voice:
 - Name the source of every figure in plain words, such as "our planning model". Never say "field" or "data" without saying whose.
 - Where two figures disagree, give the current one and say which older one we dropped. Never ask the reader to settle it.
 - "Built" means only what exists today. Say when there is nothing outside to inspect.
+- The side panel defines only the labels the page uses. Its Public record example is a source the page cites: the FDA's final rule, US Federal Register, 2 February 2024.
 - An evidence pill goes only where it fits its definition. Claims we have not checked carry "our reading; source not checked here" and no pill.
 
 ## 4. Mark: the tied-off thread
@@ -43,8 +44,8 @@ Writing rules that follow from the voice:
 
 The page argues in the order a quality lead would check a claim:
 
-1. **The claim.** Each requirement threaded to its lab test and a named sign-off (the headline).
-2. **Where a paper trail breaks.** A link breaks and nobody sees it.
+1. **The claim.** Each requirement threaded to its lab test and a named sign-off (the headline). The first screen also gives the aim (one sealed bundle an adviser can check, not tested) and says the trace-map seal is a page sketch, not the product.
+2. **Where a paper trail breaks.** Our reading: a link can fail unseen. Headings here say "we think" where the body hedges.
 3. **One record, drawn.** The signature drawing: requirement, test, sign-off, thread, sealed bundle.
 4. **Try the thread.** The working trace map: close each gap, seal, change one line, watch the seal break.
 5. **Who touches a record.** Lead, engineer, reviewer, adviser in a short path, then two folds only: the quality lead's day and what errors say. The rest stays in the unpublished plan, not on the page.

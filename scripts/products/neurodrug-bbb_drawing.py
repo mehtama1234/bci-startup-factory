@@ -4,8 +4,8 @@ under a ceiling, and the brain-signal repeat-test score must stay above a floor.
 this, each with a pin for the typed number. Built with the house drawkit (scripts/house_drawkit, MIT).
 One rust part: the strength window, the limit only this product checks before a session.
 A live feed from a real device or scan is not built, so it is drawn as a ghost (a gap, not a part) with a not-run callout.
-FIG. 2 is a flat ink still of the product screen's limit rulers (the signature interaction), with the passing
-ultrasound numbers typed in and the brain-signal step skipped. It has no rust: the page's one rust mark is already in
+FIG. 2 is a flat ink still of the product screen's limit rulers (the signature interaction), with the inside-limits
+example's ultrasound numbers typed in and the brain-signal step skipped. It has no rust: the page's one rust mark is already in
 FIG. 1. The skipped third ruler is drawn hatched, never as zero.
 Run:  python3 scripts/products/neurodrug-bbb_drawing.py           (FIG. 1)
       python3 scripts/products/neurodrug-bbb_drawing.py rulers    (FIG. 2)"""
@@ -66,7 +66,7 @@ def limits():
     S.callout((8.8, .65, z0 + 1.45), 10, -70, "D", "Repeat-test floor", "score 0.80 or more", side="above")
     S.callout((12.6, 2.65, z0 + 1.85), 70, -60, "C", "Bubble noise ceiling", "3.5 dB or less", side="right")
     S.callout((9.1, 5.2, z0 + .45), -90, 60, "B", "Strength window", "MI 0.30 to 0.80, between too weak and too strong", state="focus", side="below")
-    S.callout((17.6, 2.8, z0 + 1.6), 50, -20, "E", "Saved record", "within or outside limits, with a receipt code", side="right")
+    S.callout((17.6, 2.8, z0 + 1.6), 50, -20, "E", "Saved record", "inside or outside the limits, with a receipt code", side="right")
     return S
 
 
@@ -78,7 +78,7 @@ class Plan(Scene):
 
 
 def screen_rulers():
-    """The three limit rulers as the product screen draws them, with the passing ultrasound numbers typed in and the brain-signal step skipped."""
+    """The three limit rulers as the product screen draws them, with the inside-limits example's ultrasound numbers typed in and the brain-signal step skipped."""
     S = Plan(22, gp=False)
     W = 14.0
     tick = lambda y, x: S.line((x, y + 1.0, 0), (x, y + 1.35, 0), "ln")
@@ -123,7 +123,7 @@ def screen_rulers():
     return S
 
 
-RULERS_TITLE = ("The product screen's three limit rulers, with the passing ultrasound numbers typed in and the "
+RULERS_TITLE = ("The product screen's three limit rulers, with the inside-limits example's ultrasound numbers typed in and the "
                 "brain-signal step skipped: the strength marker inside its window, the bubble noise marker under its "
                 "ceiling, and the skipped repeat-test ruler drawn hatched")
 RULERS_CAPTION = ("A still of the rulers on the check screen, with the brain-signal step skipped. They move as you type, but they are a preview: only "

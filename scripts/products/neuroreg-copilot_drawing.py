@@ -1,7 +1,8 @@
 """NeuroReg Copilot signature drawing: the held line. A card tray stands for one software parts list (an SBOM file):
 each standing card is one library. One card is lifted out of the tray because it matched the built-in list of six
 flaw IDs. Built with the house drawkit (scripts/house_drawkit, MIT).
-One rust part: the held card. The patch plan check is a placeholder in the code, so it is drawn as a ghost."""
+One rust part: the held card. The patch plan check is a placeholder in the code, so it is drawn as a ghost.
+FIG. 2 (run with the argument "ledger") draws one row of the screen's parts ledger in three moments, in ink only."""
 import sys
 from pathlib import Path
 
@@ -59,10 +60,57 @@ def held_line():
     return S
 
 
+def ledger_row():
+    """FIG. 2, the parts ledger: one row as the screen shows it, in three moments, stacked top to bottom. Ink only: the
+    page's one rust part is the held card in FIG. 1. Top: held. Middle: a new version typed, waiting. Bottom: checked again."""
+    S = Scene(12, gp=False)
+    gap = 2.4
+    W, D = 11.0, 1.8
+    S.shadow(0, 0, W, D, .6, .6)
+    for k in range(3):
+        z = (2 - k) * gap
+        S.sub(f"moment {k + 1}")
+        S.box(0, 0, z, W, D, .2, key=k * -10)
+        # the library name: two short ruled strokes
+        S.line((.4, .6, z + .201), (2.8, .6, z + .201), "ln", key=k * -10 + 1)
+        S.line((.4, 1.2, z + .201), (1.9, 1.2, z + .201), "ln", key=k * -10 + 1)
+        # the version box: a shallow tray you type into
+        S.box(3.5, .4, z + .2, 2.4, 1.0, .12, key=k * -10 + 2)
+        # the state pill: solid and hatched when held, a dashed ghost while edited, plain once checked again
+        if k == 1:
+            S.ghost(6.6, .4, z + .2, 4.0, 1.0, .3, key=k * -10 + 3)
+        else:
+            S.box(6.6, .4, z + .2, 4.0, 1.0, .3, key=k * -10 + 3)
+        if k == 0:
+            S.flat([(6.6, .4, z + .501), (10.6, .4, z + .501), (10.6, 1.4, z + .501), (6.6, 1.4, z + .501)], "tex", key=k * -10 + 4)
+    S.sub("steps")
+    for (px, py) in ((0, D), (W, D), (W, 0)):
+        S.line((px, py, .2), (px, py, 2 * gap), "dash", key=-50)
+
+    S.callout((.4, .6, 2 * gap + .2), 0, -30, "1", "Library", "mbedTLS, line 2", side="above", phone=False)
+    S.callout((10.6, .9, 2 * gap + .5), 34, -26, "2", "Held \u00b7 CVE-2023-45199", "", side="right")
+    S.callout((5.9, .9, gap + .32), 96, -66, "3", "Version box", "you type 3.6.0", side="above", phone=False)
+    S.callout((10.6, .9, gap + .5), 34, 0, "4", "Edited, not checked yet", "", state="notrun", side="right")
+    S.callout((10.6, .9, .5), 34, 26, "5", "Was held; now clear", "in the short list only", side="right")
+    # room on the right so the labels sit beside the rows, not over them, on a phone
+    x1 = max(p[0] for p in S.pts)
+    S.pts.append((x1 + 150, 0))
+    return S
+
+
 TITLE = ("One parts list in NeuroReg Copilot, drawn as a tray of cards, one card per library. One card is lifted out: "
          "it matched the built-in list of six flaw IDs and is held for a person. The patch plan check is a placeholder")
 CAPTION = ("Each card is one library. B is held because its library and version match the six-ID list (C). "
            "E is a placeholder; see check 3 below.")
+LEDGER_TITLE = ("One row of the screen's parts ledger, drawn three times. First it is held for CVE-2023-45199. Then a new "
+                "version is typed and the row waits, edited, not checked yet. After the check it was held and is now clear "
+                "in the short list only")
+LEDGER_CAPTION = ("One ledger row, three moments. An edited row waits for a new check. Clear only means the "
+                  "six-ID list stops matching; it is not a fix.")
 
 if __name__ == "__main__":
-    print(held_line().figure(TITLE, "Teaching picture", 1, CAPTION))
+    which = sys.argv[1] if len(sys.argv) > 1 else "held"
+    if which == "ledger":
+        print(ledger_row().figure(LEDGER_TITLE, "Teaching picture", 2, LEDGER_CAPTION, first=False))
+    else:
+        print(held_line().figure(TITLE, "Teaching picture", 1, CAPTION))

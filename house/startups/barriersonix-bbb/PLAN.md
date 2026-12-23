@@ -378,11 +378,13 @@ our example, $68 million is spent and 68 months pass before any income. There ar
 
 The page `docs/startups/barriersonix-bbb.html` follows the identity brief in `IDENTITY.md` (voice: careful, plain,
 candid). It opens with the problem, then what others have shown and what is not known for our cap, then the drawing
-(FIG. 1, the echo listener in rust), one visit, and "Drive the echo": a made-up visit in six moments on the nurse's
-console (FIG. 2, Teaching picture), including the pointer settling back into the safe band after a turn-down. Its
+(FIG. 1, the echo listener in rust), one visit, and "Drive the echo": a made-up visit in seven moments on the nurse's
+console (FIG. 2, Teaching picture), including the pointer settling back into the safe band after a turn-down,
+and every near-line event shown, so the count goes one, two, three. Its
 heading says how the machine "is meant to" back off, because none of it is built. FIG. 2 carries small labels on the
-drawing itself ("silent", "safe band", "the line", "near the line"). Each status word on the page, in the status row,
+drawing itself ("silent", "safe band", "the line", "past the line", "near the line"), and the strip past the line is hatched. Each status word on the page, in the status row,
 on the gauge and in the status list, has its shape drawn beside it in ink. Its words come only from the screen
 designs in section 4. It is a demo of our design proposal, not built, not tested and not measured.
 The opening says where the idea stands (a paper plan and screen designs; no customers, sales or partners) and the
-first step (months 0 to 3). The money panel shows the example price, not live, and the billing-code gap without a fold.
+first step (months 0 to 3). The full mark and wordmark appear once, in the opening; the echo section shows the mark glyph alone in its kicker.
+Every outside claim in the nearby-tests list ends with Public record and its source (authors, journal, year, or registry number). The money panel shows the example price, not live, and the billing-code gap without a fold.

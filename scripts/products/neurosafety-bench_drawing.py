@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from house_drawkit.scene import Scene  # noqa: E402
+from house_drawkit.scene import K30, Scene  # noqa: E402
 
 H = 3.4      # the height of every limit line: each column is drawn as a share of its own limit
 W = 1.6      # column width and depth
@@ -65,9 +65,59 @@ def four_peaks():
     return S
 
 
+def rack():
+    """The headroom rack as the product screen draws it, seen straight on: four rulers under one shared dashed line.
+    Drawn in the plane x = c + u, y = c - u, which the drawkit projects flat (u across, z up). Ink only: the page's one
+    rust part is the scanner heat column in FIG. 1. The values are example numbers, not a real log."""
+    S = Scene(16, gp=False)
+    L, LIM, T = 8.0, 6.0, .7           # ruler length, where every limit line sits, ruler thickness
+
+    def at(u, z):
+        return (u, -u, z)
+
+    def rect(u0, u1, z0, z1, cls, key):
+        S.flat([at(u0, z0), at(u1, z0), at(u1, z1), at(u0, z1)], cls, key=key)
+
+    rows = [                               # (name, share of its limit, state)
+        ("scanner heat", 1.3, "over"),     # 2.6 °C against a 2.0 °C line: over by 0.6 °C
+        ("charger skin heat", .62, ""),
+        ("coil warming", .6, ""),          # 1.2 °C against a 2.0 °C line
+        ("wire flex", None, "notrun"),     # column missing from the log: a gap, never zero
+    ]
+    tops = []
+    for i, (name, share, state) in enumerate(rows):
+        z = (len(rows) - 1 - i) * 2.6
+        tops.append(z)
+        S.sub(name)
+        if share is None:
+            rect(0, L, z, z + T, "tex e", key=10 + i)
+        else:
+            rect(0, L, z, z + T, "ft e", key=10 + i)
+            rect(0, share * LIM, z, z + T, "fd e", key=20 + i)
+
+    S.sub("limit line")
+    (a0, b0), (a1, b1) = S.P(*at(LIM, -.5)), S.P(*at(LIM, tops[0] + T + .6))
+    S.raw(90, f'<path class="ln" stroke-dasharray="5 4" d="M{a0:.1f} {b0:.1f}L{a1:.1f} {b1:.1f}"/>')
+
+    gap = lambda u: (L - u) * 2 * K30 * S.k + 20   # every label starts just past the rulers' right end
+    S.callout(at(1.3 * LIM, tops[0] + T / 2), gap(1.3 * LIM), 0, "A", "Scanner heat", "over by 0.6 °C", side="right")
+    S.callout(at(.62 * LIM, tops[1] + T / 2), gap(.62 * LIM), 0, "B", "Charger skin heat", "under the line", side="right")
+    S.callout(at(.6 * LIM, tops[2] + T / 2), gap(.6 * LIM), 0, "C", "Coil warming", "under the line", side="right")
+    S.callout(at(L, tops[3] + T / 2), gap(L), 0, "D", "Wire flex", "not checked", state="notrun", side="right")
+    S.callout(at(LIM, tops[0] + T + .6), 0, -16, "E", "Limit line", "the same on every ruler", side="above")
+    return S
+
+
 TITLE = ("Four peak readings from one implant bench log, each drawn under its own fixed limit line. "
          "The scanner heat peak pokes through its line. A lab test is still to be done.")
 CAPTION = "Each column is a peak drawn as a share of its own limit. B goes through its line, so the run is a hold. E is a gap."
 
+RACK_TITLE = ("The headroom rack on the product screen: four rulers under one dashed limit line. "
+              "Scanner heat goes past the line. Wire flex is hatched because it was not checked.")
+RACK_CAPTION = "A still of the headroom rack. Each ruler puts its limit line at the same place. A is a hold; D is a gap."
+
 if __name__ == "__main__":
-    print(four_peaks().figure(TITLE, "Teaching picture", 1, CAPTION))
+    if sys.argv[1:] == ["rack"]:
+        print(rack().figure(RACK_TITLE, "Teaching picture", 2, RACK_CAPTION, loupe=False, first=False))
+    else:
+        print(four_peaks().figure(TITLE, "Teaching picture", 1, CAPTION))

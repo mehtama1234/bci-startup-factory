@@ -90,7 +90,18 @@ mark is the "you are here" step.
   Never "made unable to cause disease".
 - Each "Why this limit?" line is marked "General background; source not checked." It uses "may" and names the
   reason the starting limit was chosen. It never states a medical or chemical effect as fact.
-- Fix tips also use "may" for effects ("The sensor may lose too much signal").
+- Fix tips also use "may" for effects ("The sensor may lose too much signal", "The sensor may miss small dopamine changes").
+  No fix tip states a cause as fact.
+- Fix tips speak to a research team, not a clinic. They never send the reader to a clinical team it may not have
+  ("Write one before any study in people").
+- Any code written as a ratio is glossed where it first appears. The antibody cutoff rail says beside it: "A patient is
+  left out if antibodies still show after their blood is diluted 5 times."
+- Prices never sit inside the check flow. One quiet hint line under the results reads: "Nothing is on sale. Possible
+  future prices: $999 a month for up to 10 people, $3,499 a month for up to 40 (example price, not live)." The landing
+  page side column gives the same prices in the same words.
+- Wherever saved data comes up on the screen (the data note and the saved-result hint), both facts appear: results
+  are saved on the demo server, and a setup that keeps numbers on your own computer is planned for the pilot, not
+  built or checked yet.
 
 ## Rules carried from the house
 

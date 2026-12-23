@@ -13,10 +13,20 @@
 <link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
 <link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
 <style>
-/* Neurosurgical Sim only: the mark and wordmark. Kit tokens only. */
-.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+/* Neurosurgical Sim only: the mark and wordmark, the screen's verdict line and one ruler row. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15);max-width:100%;height:auto}
 .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
 .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* FIG. 2 and FIG. 3 copy the check screen's own look: ink only, no rust. */
+.hk-shot{max-width:560px}
+.hk-shot__verdict{margin:0;padding:var(--s15) var(--s2);border:1.25px solid var(--ink);border-radius:var(--r);background:var(--paper);font:400 var(--t-h3)/1.3 var(--font-display);color:var(--ink)}
+.hk-shot__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin:0;font:600 var(--t-body)/1.4 var(--font-ui);color:var(--ink)}
+.hk-shot__ru{display:block;width:100%;height:auto;max-height:48px;margin:var(--s1) 0;color:var(--ink)}
+.hk-shot__ru .in{stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hk-shot__ru .out{stroke:var(--quiet);stroke-width:1.4;stroke-dasharray:3 4;stroke-linecap:round}
+.hk-shot__ru .lim{stroke:currentColor;stroke-width:1.3;stroke-dasharray:3 3}
+.hk-shot__ru .dot{fill:currentColor}
+.hk-shot__room{margin:0;font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
 </style>
 <script src="../sd-kit/house-kit/premium.js"></script>
 </head>
@@ -34,7 +44,7 @@
 
 <nav class="hk-where" aria-label="You are here">
   <span class="hk-where__k">You are at</span>
-  <b class="hk-where__now">Neurosurgical Sim <span>· a software prototype</span></b>
+  <b class="hk-where__now">Neurosurgical Sim <span>· ten limits, one go-or-hold verdict</span></b>
   <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 7">
     <li data-state="here"><span class="hk-sr">Go or hold</span></li>
     <li><span class="hk-sr">The cost of a wasted session</span></li>
@@ -51,33 +61,39 @@
     <section id="what" data-hk-step aria-labelledby="ns-h">
       <div class="hk-board__top">
         <div>
-          <svg class="hk-mark" width="280" height="48" viewBox="0 0 234 40" role="img" aria-label="Neurosurgical Sim mark: a needle comes down toward the brain surface, trailing a thin thread, with the gap to a nearby blood vessel marked"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 24.6 C9.6 21.2, 21.8 20.6, 35.4 24.2" stroke-width="1.8"/><path d="M21.4 29.4 C23.6 27.8, 25.4 30.8, 27.8 29.2 C30 27.8, 31.6 30.4, 34.2 28.9" stroke-width="1.2"/><g transform="translate(0 -2.2)"><path d="M14.9 3.6 C15 8.2, 15.1 12.6, 15.3 17.4" stroke-width="1.7"/><path d="M14.4 17.2 L15.3 19.6 L16.2 17.2" stroke-width="1.1"/><path d="M14.9 3.8 C11.6 3.9, 10.4 7.6, 7.2 7.2 C5.6 7, 4.6 5.6, 3.4 6" stroke-width="1"/></g><path d="M17.2 21.6 L21.8 27.4 M16.1 22.4 L18.3 20.8 M20.7 28.2 L22.9 26.6" stroke-width="1"/></g><text x="44" y="26">Neurosurgical</text><text class="hk-mark__tag" x="190" y="26">SIM</text></svg>
+          <svg class="hk-mark" width="320" height="73" viewBox="0 0 256 58" role="img" aria-label="Neurosurgical Sim mark: a needle comes down toward the brain surface, trailing a thin thread, with the gap to a nearby blood vessel marked"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 1) scale(1.75)"><path d="M1.8 24.6 C9.6 21.2, 21.8 20.6, 35.4 24.2" stroke-width="1.3"/><path d="M21.4 29.4 C23.6 27.8, 25.4 30.8, 27.8 29.2 C30 27.8, 31.6 30.4, 34.2 28.9" stroke-width=".95"/><g transform="translate(0 -2.2)"><path d="M14.9 3.6 C15 8.2, 15.1 12.6, 15.3 17.4" stroke-width="1.25"/><path d="M14.4 17.2 L15.3 19.6 L16.2 17.2" stroke-width=".85"/><path d="M14.9 3.8 C11.6 3.9, 10.4 7.6, 7.2 7.2 C5.6 7, 4.6 5.6, 3.4 6" stroke-width=".75"/></g><path d="M17.2 21.6 L21.8 27.4 M16.1 22.4 L18.3 20.8 M20.7 28.2 L22.9 26.6" stroke-width=".8"/></g><text x="74" y="38">Neurosurgical<tspan class="hk-mark__tag" dx="8">SIM</tspan></text></svg>
           <p class="hk-kicker"><span>Software prototype</span></p>
           <h1 id="ns-h" class="hk-board__head">Neurosurgical Sim: <em>go or hold on a robot implant plan, before the next cadaver session.</em></h1>
         </div>
       </div>
-      <p class="hk-lede">For research teams who use a robot to place brain implants. It compares numbers from bench tests and cadaver practice with ten limits set in code.</p>
+      <p class="hk-lede">For research teams who use a robot to place brain implants. It compares numbers from bench tests and cadaver practice with ten limits set in code, and gives a printable go-or-hold record.</p>
       <p>Despite the name, it does not simulate surgery. It only compares numbers with limits. Not for hospitals doing routine brain surgery today.</p>
       <p>A software prototype by NeuroForge OS, the small company behind this Sense.Silicon site. Not tested with real users; not approved by any regulator.</p>
       <div class="hk-panel__acts">
-        <a class="hk-btn" href="../explore.html">Explore the other products</a>
+        <a class="hk-btn" href="#room">Check your plan: go or hold</a>
+        <a class="hk-btn hk-btn--line" href="../explore.html">Explore the other products</a>
       </div>
-      <p>There is no sign-up or contact form for this prototype yet.</p>
+      <p>The check screen runs only on our own computers today, so this button shows how it looks. There is no sign-up or contact form for this prototype yet.</p>
     </section>
 
-    <dl class="hk-counts" aria-label="What the prototype checks">
-      <div><dt>Rule checks</dt><dd><b class="hk-fig">2</b><span>one for robot accuracy, one for cadaver practice</span></dd></div>
-      <div><dt>Limits in all</dt><dd><b class="hk-fig">10</b><span>five in each check; all must hold</span></dd></div>
-      <div><dt>Numbers you type today</dt><dd><b class="hk-fig">5</b><span>the other five limits rest on six fixed example values that always pass</span></dd></div>
+    <dl class="hk-counts" aria-label="The ten posts under one verdict">
+      <div><dt>Limits in all</dt><dd><b class="hk-fig">10</b><span>ten posts under one bar; all must hold for a go</span></dd></div>
+      <div><dt>Numbers you type</dt><dd><b class="hk-fig">5</b><span>five posts fed by your numbers, in two rule checks</span></dd></div>
+      <div data-state="notrun"><dt>Stand-ins</dt><dd><b class="hk-fig">5</b><span>posts resting on six fixed example values that always pass</span></dd></div>
       <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no surgeon, lab or robot test</span></dd></div>
     </dl>
+
+    <figure class="hk-figure hk-shot" aria-labelledby="vd-cap">
+      <p class="hk-shot__verdict">Go for the next practice session: all 5 example numbers are within the working limits. This is not a safety approval.</p>
+      <figcaption class="hk-figplate" id="vd-cap"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The verdict line, word for word, as the check screen shows it for its filled-in example. Example numbers, not measured.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+    </figure>
 
     <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
       <div class="hk-panel__head">
         <h2 id="pr-h" class="hk-panel__sub">A wasted cadaver session is the cost to avoid <span>· our words, not a quote</span></h2>
       </div>
       <p>"Before the next cadaver session, I want a written go-or-hold check that our robot plan meets our working limits. Then nobody wastes that session."</p>
-      <p>That is how we picture a surgery research lead putting it. A cadaver is a body donated to science. Some teams practise on donated heads before they ask to operate on a living person.</p>
+      <p>That is how we picture a surgery research lead putting it. A cadaver is a body donated to science. We understand that some teams practise on donated heads before they ask to operate on a living person. That is our own understanding; source not checked here.</p>
     </section>
 
     <section id="drawing" class="hk-panel" data-hk-step aria-labelledby="dr-h">
@@ -118,7 +134,13 @@
       <div class="hk-panel__head">
         <h2 id="rm-h" class="hk-panel__sub">Room to the limit, row by row <span>· on the product screen</span></h2>
       </div>
-      <p>Each typed number gets a small ruler. A dashed tick marks its limit and a dot marks your number.</p>
+      <p>Each typed number gets a small ruler. A dashed tick marks its limit and a dot marks your number. FIG. 3 shows one row as the screen draws it.</p>
+      <figure class="hk-figure hk-shot" aria-labelledby="ru-cap">
+        <p class="hk-shot__row">Gap to nearest blood vessel <span class="hk-pill">inside</span></p>
+        <svg class="hk-shot__ru" viewBox="0 0 300 34" role="img" aria-label="One ruler row: a dashed tick at the 0.25 mm limit, a solid line on the allowed side, and a solid dot at 0.42 mm, inside the limit"><line class="in" x1="150" y1="14" x2="292" y2="14"/><line class="out" x1="8" y1="14" x2="150" y2="14"/><line class="lim" x1="150" y1="3" x2="150" y2="25"/><circle class="dot" cx="246.6" cy="14" r="5.5"/></svg>
+        <p class="hk-shot__room">Your 0.42 mm: 0.17 mm of room above the 0.25 mm limit.</p>
+        <figcaption class="hk-figplate" id="ru-cap"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">One ruler row from the check screen, for the filled-in example. The dashed tick is the limit. The dot is the typed number.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+      </figure>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The words give the room left</b><span>For example, "0.17 mm of room above the 0.25 mm limit", or how far a number is over.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The tightest row is named first</b><span>So the team sees which number is closest to its limit before it books a session.</span></div></li>
@@ -161,7 +183,7 @@
       <div class="hk-panel__head">
         <p class="hk-kicker">Where it stands</p>
       </div>
-      <h2 id="st-h" class="hk-panel__title">A rule check, <em>not a medical device.</em></h2>
+      <h2 id="st-h" class="hk-panel__title">A rule check, <em>not cleared by any regulator, not for use on patients.</em></h2>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>A software prototype. It runs end to end on example data on our own machines. No outside person has used it.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>

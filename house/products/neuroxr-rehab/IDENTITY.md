@@ -44,7 +44,13 @@ People who can open the screen are "invited testers" on the landing page and the
 The opening says "a seizure warning band that cannot fail yet", never "seizure risk" as if it were checked.
 One line for the blink rule, in the count card, the fixed-values table and the result: "The blink rule always passes
 at the fixed 22% dimming, so we mark it not tested." The counts say three rules use fixed example values (B3, B4, C3)
-and the blink rule cannot fail at the fixed 22% dimming.
+and the blink rule cannot fail at the fixed 22% dimming. Both count cards name the three that can fail: typing speed,
+VR screen delay and patients per therapist. The landing card adds that the other four always pass: three fixed example
+values, and the blink rule.
+Openings put the reader first. The landing page opens with a "For you if" split: speech board engineers check blink
+rate and typing speed; clinic leads check headset lag and staffing. AR and VR are explained right after, then the
+seven rules. The screen opens with one short line on who it is for, so the form and the blink ruler come into view
+sooner.
 Saved results: "Each result is saved with a code made from its contents. No one outside the team has tested this."
 Never promise that the code proves a result was not changed.
 Names on the screen are in our own voice: plans "NeuroXR Rehab, one clinic" and "NeuroXR Rehab, several clinics"
@@ -67,8 +73,8 @@ same SVG is used in the landing page's opening and in the product screen's app b
 
 ## Story: the order of the argument
 
-1. **Opening.** Check a speech board's blink rate, typing speed and a VR room's lag against seven rules. FIG. 1: the
-   blink ruler.
+1. **Opening.** Check a speech board's blink rate, typing speed and a VR room's lag against seven rules. A "For you
+   if" split for the two buyers comes first, then AR and VR explained. FIG. 1: the blink ruler.
 2. **Counts.** Seven rules, three that can fail, four numbers you type, not tested.
 3. **A speech board that blinks, and a VR room that lags.** The two worries, in our words, not a quote.
 4. **The 14 to 26 blinks a second warning band, and why its pass means little.** Rule B1, the fixed 22% dimming,
@@ -97,7 +103,10 @@ which is never connected. Label: Teaching picture.
 0 to 60 blinks a second, the warning band hatched, a marker at their rate, and words such as "8 a second above the
 band" or "inside the warning band". Inside the band the ruler never says pass: it says the server rule cannot fail at
 the fixed 22% dimming, so its pass means nothing. The other three typed numbers get short rulers with their limit
-line: typing speed, VR lag and patients per therapist. The screen never blinks or flashes anything.
+line: typing speed, VR lag and patients per therapist. Hatching means only the warning band. On the short rulers the
+side that fails is a plain ink tint, named under the ruler, such as "shaded side fails: under 12". The screen never blinks or
+flashes anything. On the screen, rule B4 is "gross margin (before other costs)", never "profit". The seizure line
+says "some blink rates can trigger seizures; we warn about 14 to 26", so the band itself is not shown as checked.
 
 After a check, a seven-cell tally fills in, one cell per rule: over the limit, within the limit, fixed example, or
 not tested. Before a check every cell is hatched "not run", never zero. The answer and the saved record come only

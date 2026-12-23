@@ -306,13 +306,13 @@
 <main id="main">
   <p class="kicker">Software prototype · for implant test teams</p>
   <h1>Hold four peak readings up against <em>four fixed limit lines, before the lab visit.</em></h1>
-  <p class="lede">For implant hardware engineers and regulatory staff: paste bench readings, see which go over the heat and wear screening limits this prototype uses.</p>
+  <p class="lede">For implant hardware engineers and regulatory staff. Paste a bench log. See each peak against its limit line, and whether the run is a pass or a hold.</p>
   <div class="notice"><p><strong>This is a prototype.</strong> It is a comparison of your highest readings with fixed numbers in the code, not a lab test. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else. Real devices still need testing at an accredited lab.</p></div>
 
   <dl class="counts" aria-label="This log, in counts">
     <div id="cRows"><dt>Rows in the log</dt><dd><b class="fig" id="cRowsFig">4</b><span id="cRowsSub">read on this screen, before any run</span></dd></div>
-    <div id="cOver" data-state="notrun"><dt>Readings over the limit</dt><dd><b class="fig" id="cOverFig">Not run</b><span id="cOverSub">no check run yet</span></dd></div>
-    <div id="cMiss" data-state="notrun"><dt>Readings not checked</dt><dd><b class="fig" id="cMissFig">Not run</b><span id="cMissSub">counted when you run the check</span></dd></div>
+    <div id="cOver" data-state="notrun"><dt>Peaks through their line</dt><dd><b class="fig" id="cOverFig">Not run</b><span id="cOverSub">no check run yet</span></dd></div>
+    <div id="cMiss" data-state="notrun"><dt>Peaks not checked</dt><dd><b class="fig" id="cMissFig">Not run</b><span id="cMissSub">counted when you run the check</span></dd></div>
     <div data-state="notrun"><dt>Tested at an accredited lab</dt><dd><b class="fig">Not yet</b><span>no lab work, no real users</span></dd></div>
   </dl>
 
@@ -438,7 +438,7 @@
       <p class="hint" id="noReplay" hidden>Typed peaks have no rows to replay. The rack shows the four values you typed.</p>
       <p class="rack-verdict" id="rackVerdict" role="status" hidden></p>
       <ul class="rack" id="rack" aria-label="Four peaks and their limit lines"></ul>
-      <p class="hint">Limit lines are fixed in the prototype's code: 2.0 °C, 41 °C, 2.0 °C and, for logs, 0.325 % flex. The flex line comes from a 0.35 % cap and a 2x margin for MP35N wire over 10 years. Their source is not checked here.</p>
+      <p class="hint">Limit lines are fixed in the prototype's code: 2.0 °C, 41 °C, 2.0 °C and, for logs, 0.325 % flex. The code allows MP35N wire 0.65 % flex over 10 years. Half of that (a 2x margin) is 0.325 %, which is under the code's 0.35 % cap. Their source is not checked here.</p>
     </section>
   </div>
 
@@ -746,7 +746,8 @@
               mech.peak_cyclic_strain_pct != null ? mech.peak_cyclic_strain_pct : Number($("mStrain").value)];
       lims = [2.0, 41.0, 2.0, flexLim];
     }
-    return { mode: "server", values: vals, lims: lims, miss: miss || [], rows: rows, k: rows, typed: !bench, safe: !!d.hardware_safe };
+    return { mode: "server", values: vals, lims: lims, miss: miss || [], rows: rows, k: rows, typed: !bench, safe: !!d.hardware_safe,
+             wear: ((d.lead_fatigue || {}).violations || []).some(function (v) { return String(v).indexOf("FATIGUE_SF") === 0; }) };
   }
   // Peaks through their lines, each with the amount over.
   function overList(m) {
@@ -762,7 +763,8 @@
   function verdictLine(m) {
     var ov = overList(m), miss = m.miss.length;
     if (ov.length) return "Hold: " + ov.map(function (o, i) { return (i ? o.short.toLowerCase() : o.short) + " is over by " + o.by; }).join("; ") + ".";
-    if (!m.safe) return "Hold: a check the rack does not draw is through its line. Step 3 names it.";
+    if (!m.safe) return m.wear ? "Hold: the wire wear margin is under its 2x minimum. See What to do next below."
+                              : "Hold: another check is through its line. See What to do next below.";
     if (miss) return "Not a pass yet: " + miss + " of 4 peaks not checked. The rest are under their lines.";
     return "Pass: every peak is under its line. This is a screening pass only.";
   }
@@ -799,7 +801,7 @@
       ["Wire tip warming in MRI", c0[0], "2.0 °C or less", c0[1], "Scanner radio waves (RF, radio frequency) warm the wire tip."],
       ["Charger skin temperature", c1[0], "41.0 °C or less", c1[1], "Skin temperature where the charger touches the skin."],
       ["Implant coil warming while charging", c2[0], "2.0 °C or less", c2[1], "Warming of the coil inside the implant while it charges."],
-      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Flex 0.325 % or less" : "Margin 2x or more"), c3[1], bench ? "Flex is how far the wire stretches at each bend." : "Margin = how far below the breaking point the wire flexes. 2x means it flexes half as much as it can bear."]
+      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Flex 0.325 % or less" : "Margin 2x or more"), c3[1], bench ? "Flex is how far the wire stretches at each bend." : "Margin = how far under the code's 10-year flex limit the wire stays. 2x means it flexes half that limit."]
     ];
     var hold = !d.hardware_safe;
     var msgs = [];
@@ -854,7 +856,7 @@
   // ---- the headroom rack: four peaks against four limit lines ----
   // A preview read from this screen until a run; then the server's peaks. The server alone gives the answer.
   var server = null, rackStale = false, rowPick = null;
-  var LOG_FLEX = 0.325; // logs: 0.35 % cap and a 2x margin on MP35N over 10 years (0.65 % / 2)
+  var LOG_FLEX = 0.325; // logs: MP35N 10-year flex limit 0.65 % halved (2x margin) = 0.325 %, under the 0.35 % cap
   var PEAKS = [
     { name:"Wire tip warming in MRI", short:"Scanner heat", unit:" °C", lo:0, lim:2.0, init:0 },
     { name:"Charger skin temperature", short:"Charger skin heat", unit:" °C", lo:35, lim:41.0, init:37 },
@@ -1023,7 +1025,7 @@
     if (!bench && !(d.lead_fatigue || {}).passed && !(lims[3] != null && vals[3] > lims[3] + 1e-9)) over++;
     var checked = 4 - (miss || []).length;
     $("cOver").removeAttribute("data-state"); $("cOverFig").textContent = String(over);
-    $("cOverSub").textContent = "of " + checked + " readings checked by the server";
+    $("cOverSub").textContent = "of " + checked + " peaks checked by the server";
     $("cMiss").removeAttribute("data-state"); $("cMissFig").textContent = String((miss || []).length);
     $("cMissSub").textContent = (miss || []).length ? "columns missing or empty in your log" : "all four readings had numbers";
     $("cRows").removeAttribute("data-state");

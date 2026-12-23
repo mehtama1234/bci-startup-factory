@@ -89,7 +89,7 @@ capsule, but screens never use that word.
 
 - The patient can never raise the pulse strength alone. The remote only switches between settings the clinic saved.
 - No setting that crosses the safety line can reach the chest unit. The send button stays off, and the screen says why.
-- Each handover between people shows the same lead picture, so nobody has to re-read a scan.
+- Each handover between people shows the same lead picture.
 
 ### 4.1 Who hands over to whom
 
@@ -201,8 +201,8 @@ says "Back on last safe setting. Mark this setting as a side effect?"
 send does not finish, see 4.6.
 
 **Page demo: lean the pulses.** The startup page (`docs/startups/steerdbs-neuro.html`, FIG. 2) has a small working
-demo of the tuning screen. The clinician picks which way the pulses lean (toward the target, upward, downward or all
-ways) and a strength (low, medium or high). A drawn circle shows the reach. If it crosses the safety line, it turns
+demo of the tuning screen. The clinician picks which way the pulses lean (toward the target; up, toward the pathway; down, toward the pathway; or all
+ways). Up and down lean left, toward the safety line. A line under the heading says: "Try Up at High to see a refusal." and a strength (low, medium or high). A drawn circle shows the reach. If it crosses the safety line, it turns
 hatched, the words "Cannot be sent" appear inside the drawing beside the safety line, and the screen shows the exact
 words from 4.6: "This setting reaches the nerve pathway. It cannot be sent. Pick another setting." The last safe
 setting keeps running. Toward the target, the words match the drawing: at medium, part of the reach sits in the target
@@ -331,8 +331,9 @@ approval route.
 
 **The bar set by others.** A 2020 study (INTREPID, in The Lancet Neurology) tested a lead with separate current on each
 contact in Parkinson's. It was randomised and compared with a switched-off or dummy setting, so people did not know which they had
-(**Public record**). The published summary reports 160 people in the early analysis. Working stimulation gave 3.03
-more good hours a day than the switched-off or dummy setting. This compared the system switched on with switched off, not steered with unsteered pulses. It supports that such a system helped people compared with switched off. It says
+(**Public record**). The published summary reports 160 people in the early analysis. Working stimulation added
+about 1.2 more good hours a day than the switched-off or dummy setting. The two groups gained 3.03 and 1.85 hours from
+their own starting points. This compared the system switched on with switched off, not steered with unsteered pulses. It supports that such a system helped people compared with switched off. It says
 nothing about steering or our safety line. Our notes name directional systems from Medtronic, Boston Scientific and Abbott as the nearest
 earlier premarket approvals. This is from our notes, not Public record. We have left out product names until we check
 each one's exact approval record ourselves.

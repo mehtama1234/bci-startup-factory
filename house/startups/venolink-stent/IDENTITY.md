@@ -1,13 +1,14 @@
 # VenoLink Stent-16: identity brief
 
-VenoLink Stent-16 is a made-up working name for one of our untested ideas, by NeuroForge OS. It is a plan on paper.
+VenoLink Stent-16 is a made-up working name (the "16" is a placeholder, not a confirmed contact count) for one of our untested ideas, by NeuroForge OS. It is a plan on paper.
 Nothing is built, nothing has been tested in animals or people, and the US regulator (FDA) has not allowed it for sale.
 This brief sets how the idea looks and sounds inside the shared house style (`house/HOUSE_STYLE_BRIEF.md`). It never
 overrides that style.
 
 ## The one idea only this startup has
 
-The skull stays closed because the implant travels inside a vein. That buys one hard rule in return: the vein must
+No skull opening is planned for the stent, because the implant travels inside a vein. (A separate small operation for
+the electronics may be needed; not decided.) That buys one hard rule in return: the vein must
 stay open. Everything on the page follows from that trade. The stent-electrode rests against the wall of a large vein on
 top of the brain, and before it opens, the catheter lab doctor checks how much of the vein it would fill against one
 line: 25% or less (our model's target, not measured).
@@ -38,14 +39,15 @@ A small hand-drawn mark, drawn as inline SVG in one ink colour (`currentColor`),
 - a dotted line running through the middle and out both ends: blood still flowing past.
 
 The wordmark sits beside it in the same SVG: "VenoLink" in the house serif and "Stent-16" in the house mono, set with
-kit tokens only. The same SVG is used in the page's opening and at the top of the catheter lab screen (the vein-fill
+kit tokens only. The kicker beside it says once: "Working name: the 16 is a placeholder", so the brand never
+undercuts itself later. The same SVG is used in the page's opening and at the top of the catheter lab screen (the vein-fill
 check).
 
 ## Story: the order of the argument
 
 1. **Opening.** A brain implant that would travel up a neck vein, so the skull stays closed. Under the mark and
-   headline, nothing stacks up: one compact status block (stage, tests, FDA, contact address, our stake), one short
-   paragraph on who we look for, what we would ask of them and our next step, then one call to action.
+   headline, nothing stacks up: one compact status block (stage, tests, FDA, contact address, our stake), three short
+   labelled lines (Who we want, What we would ask of you, Next step), then one call to action.
 2. **The problem.** Clear thoughts, but no way to press a call button; today's implants need the skull opened.
 3. **The route (signature drawing).** Neck vein, brain vein, home computer. One rust part: the stent-electrode.
 4. **The trade.** No skull opening, but the vein must stay open: the 25% line (Our calculation) and the 180-day
@@ -67,13 +69,18 @@ check).
 
 FIG. 1, from the drawkit script `scripts/startups/venolink-stent_drawing.py`: a block of brain with the large vein on
 top, the stent-electrode inside it, the dotted catheter route up from the neck vein, a ghost box for the unchosen
-electronics, and the home computer. The one rust part is the stent-electrode. Label: Teaching picture.
+electronics, and the home computer. Its caption says "No skull opening is planned for the stent", never "the skull
+stays closed" as a fact. The one rust part is the stent-electrode. Label: Teaching picture.
 
 ## Signature interaction
 
 "Check the vein before the stent opens." A drawn cross-section of the vein with the stent lining its wall, the 25% line
-drawn as a dashed ring, and a fill gauge beside it. The doctor picks a made-up predicted vein fill (14%, 25%, 31%) or
-"Live check lost". The drawing, the gauge and the exact words of the Position check screen change with it. Over the line,
+drawn as a dashed ring (the only dashed shape), a fill gauge beside it, and above the gauge a small drawn clock for
+X-ray time so far. Under the drawing, a two-cell readout shows both big numbers: predicted vein fill, and X-ray time
+so far marked "limit not set" (drawn as a gap). The doctor picks a made-up predicted vein fill (14%, 25%, 31%) or
+"Check lost". The drawing, the gauge and the exact words of the Position check screen change with it. The screen
+shows two big numbers everywhere we describe it: predicted vein fill against the 25% line, and X-ray time so far. At 25%
+the words say "on the line" and call 25% our model's target, not a measured safe limit. Over the line,
 the Accept button stays locked until the doctor marks that a reason is typed. Pressing Accept shows the confirm words.
 All words come from the catheter lab screen designs already on the page. Ink only, no rust. Label: Teaching picture.
 No measured data.
@@ -86,3 +93,4 @@ No measured data.
 - Example prices are marked "example price, not live".
 - Source headings name one finding each, or say plainly when a study reported two separate outcomes.
 - Partner asks say what we would ask the partner to do or give, not only our own next task.
+- Meta description and captions never state that the skull stays closed as a fact about an unbuilt device.

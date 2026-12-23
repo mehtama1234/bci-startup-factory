@@ -40,6 +40,9 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 
 ## Story: the order of the argument
 
+The page title matches the H1: "NeuroBaro Cardio · The room left above each example limit, before a stimulator is
+tested". It never says a setting dips: the two numbers are expected effects on the body, not device settings.
+
 1. **Opening.** Who it is for and what it gives, in the lede: the room left above each example limit, before testing.
    Short sentences carry the caveats: for device makers before animal or human tests, not for clinics or patients;
    that point of use is our proposal, not decided. FIG. 1: the dip and the line.
@@ -47,7 +50,8 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
    The "six fixed values are set to pass, so only your two numbers can cause a hold" caveat is said here and once
    more at the end of the eight-limits fold. Nowhere else: saying it three times reads like a template.
 3. **Stimulation can pull pressure and pulse down too far.** The engineer's worry, in our words, and the gap: not interviewed.
-4. **Two dips, two lines, one hold.** Type, check, keep. The eight limits in a fold. Untested parts are written as a
+4. **Two dips, two lines, one hold.** Type, check, keep. Step 3 ends with what the engineer does next: "Print the
+   result and take it, with your bench or model results, to your reviewer." The eight limits in a fold. Untested parts are written as a
    plain product state ("This input checking is built but not yet tested"), never as a review note.
 5. **Reading the room left above the line.** The product screen's dip gauge: what moves, and what the server decides.
    One line says the screen runs only on our computers and cannot be tried online yet. FIG. 2 is a small ink still of
@@ -76,6 +80,8 @@ rust mark is the "you are here" step.
 
 The example buttons are "Use passing example" and "Use failing example", side by side. On a pass, the next step tells
 the engineer to bring "your bench or model results" to the reviewer, since the screen is used before testing.
+On a hold, the next step points to the example limits and to review, never to a device decision: "take it to your
+clinical or regulatory reviewer before you change or test anything." The landing page says the same in step 2.
 
 The heart rate start is not asked. It is drawn in short dashes at 90 a minute, or at the typed rate if higher, and the key says
 plainly that it is a placeholder, not the engineer's heart rate. A value past either drawn scale (70 mmHg, 120 a minute)

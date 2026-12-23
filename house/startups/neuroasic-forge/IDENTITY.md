@@ -6,7 +6,7 @@ Write it first; build the page from it.
 
 ## The one idea only this startup has
 
-Every small implant maker spends about two years and $5M to $10M or more on the same hard part: a chip that hears a
+Most small implant makers, in our reading, spend about two years and $5M to $10M or more on the same hard part: a chip that hears a
 few millionths of a volt beside a stimulation pulse a thousand times stronger, without warming the brain
 (Teaching picture, from our planning notes). NeuroASIC Forge would design that listening part once and let many
 implant makers license it.
@@ -23,7 +23,9 @@ implant makers license it.
 - **Idea:** a faint signal goes into a chip and comes out larger. A small, wobbly wave on the left enters a
   hand-drawn square die with pins on top and bottom. Inside is the amplifier triangle engineers draw on every
   schematic. A bold, taller wave leaves on the right. It is the amplifier rows, the part this idea sells.
-- **Wordmark:** "NeuroASIC" upright, "Forge" in italic, in the house serif (Source Serif 4), echoing the italic turn
+- **Wordmark:** "NeuroASIC" upright, "Forge" in italic, in the house serif (Source Serif 4), set as plain SVG text
+  at 21 px with no `textLength` or `lengthAdjust`, so the glyphs are never stretched or squashed. The SVG is 248 wide
+  to leave room if a fallback serif loads. It echoes the italic turn
   in every house headline.
 - **Rules:** inline SVG, single ink colour through `currentColor`, round line ends, no fill. No rust, no raw hex,
   no gradients. No letters in a circle.
@@ -38,7 +40,7 @@ implant makers license it.
 - **Practical:** headings say what a chip engineer gets from the section, in bench words: run, fit, chip, part,
   batch.
 
-Example lines: "Every implant team rebuilds the same hard chip." "This preview shows no heat number. No chip exists,
+Example lines: "Most small implant teams, in our reading, build this chip themselves." "This preview shows no heat number. No chip exists,
 so nothing has been measured."
 
 ## Story: the order of the argument
@@ -47,13 +49,19 @@ so nothing has been measured."
    conflict of interest, and one plain next step: interviews with implant teams in months 0 to 3; no evaluation kit
    exists yet). One line says what a firm would license: the chip design, a test board and screened chips (example
    price, not live: about $250,000 per program, then $45 to $120 per chip).
-2. The problem: one hard listening chip, built again by every team (who buys and uses it). It opens with the flat
-   line "Every implant team rebuilds the same hard chip." Then a set-off quote, marked as our example: An engineer
+2. The problem: one hard listening chip, built again by many teams (who buys and uses it). It opens with the line
+   "Most small implant teams, in our reading, build this chip themselves." A note names the source (our planning
+   notes, not a survey) and that MintNeuro already designs such chips. Then a set-off quote, marked as our example: An engineer
    might say, in our words: "Our implant needs..." (Teaching picture).
-3. One chip, many implants: the parts we would design once (the signature drawing, then three counts). The channel
+3. One chip, many implants: the parts we would design once (the signature drawing, then three counts). Its tag
+   reads "four chip blocks, B to E in FIG. 1, none made yet", so the count agrees with the drawing (A is the whole
+   chip, F the carrier). The channel
    count reads "1,024 channels on the brain's surface; 256 for deep implants", so it agrees with the fit map. The
    warming count reads "The design limit: the implant's surface may warm by no more than 2.0 °C. Set by an implant
    safety standard. Not measured; no chip exists." It carries Public record: the limit is from the standard.
+   The third count is the power budget, "5 to 50 mW", the range the fit map takes (planned, not checked; Our
+   calculation). The short line under the drawing says the check is on the implant's outer surface, not the chip.
+   No count uses a generic example that ties to nothing else on the page.
 4. Fit map: would your implant sit inside our heat model? (the signature interaction).
 5. From a web check to screened chips on the bench (the path, with the example price, not live). The web tool
    "would give our model's heat estimate as a range"; the model is not yet checked against a real chip.
@@ -64,7 +72,7 @@ so nothing has been measured."
 7. Studies and firms on public record, and our own gaps.
 8. Four decisions about the chip we have not made.
 9. The first chip run: what goes in, what waits.
-10. How a chip part reaches the US regulator (FDA).
+10. How a chip part reaches the US regulator (FDA). "The chip is a part" is our reading, not checked with the FDA or a lawyer.
 11. Five ways the chip business could fail, each with its cheapest first test.
 12. Eighteen months from paper to first bench reports.
 
@@ -92,6 +100,9 @@ ink line is drawn on the map at the model's edge for the chosen site (for Deep: 
 for Scalp: after 30 mW; none for Surface). Only the picked square carries a word: "in" in a filled disc, or "out" in
 a dashed disc. Other squares carry their state for screen readers only. Tapping a square picks it too. The line and
 the disc are ink, never rust.
+
+For an outside square the preview says the real screen would offer "Ask for a check", and adds "We have no
+engineers yet; reply time not known yet." Never name staff who do not exist.
 
 It uses only rules already on the page and in the plan: deep implants above 256 channels or 20 mW, and under-scalp
 implants above 30 mW, get no estimate (our proposal, not checked). It never shows a heat number.

@@ -17,6 +17,20 @@
 .hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
 .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
 .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* FIG. 2: the product screen's gate line and tile strip, drawn the way the screen draws them. Ink only. */
+.hk-flip{margin:var(--s2) 0;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.hk-flip__gate{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s15);border:4px double var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--paper);color:var(--ink)}
+.hk-flip__gate svg{flex:0 0 auto}
+.hk-flip__k{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+.hk-flip__v{font-family:var(--font-display);font-size:var(--t-h3);line-height:1.25}
+.hk-flip__n{font-family:var(--font-ui);font-size:var(--t-label);color:var(--mute)}
+.hk-flip__strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s1);list-style:none;margin:0 0 var(--s15);padding:0}
+.hk-flip__strip li{min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:var(--s1) var(--s15);border:1px solid var(--ink);border-radius:var(--r);color:var(--ink)}
+.hk-flip__strip li:not(.hk-hatch){background:var(--card)}
+.hk-flip__strip b{font-family:var(--font-mono);font-size:var(--t-label);font-weight:600}
+.hk-flip__strip span{font-family:var(--font-display);font-size:var(--t-body)}
+.hk-flip__strip li[data-kind=block]{border:4px double var(--ink)}
+.hk-flip__strip li[data-kind=check]{border-style:dashed}
 </style>
 <script src="../sd-kit/house-kit/premium.js"></script>
 </head>
@@ -40,7 +54,7 @@
     <li><span class="hk-sr">A missed withdrawn row</span></li>
     <li><span class="hk-sr">The hold rule</span></li>
     <li><span class="hk-sr">Flip one row</span></li>
-    <li><span class="hk-sr">Only four words count</span></li>
+    <li><span class="hk-sr">What the server lets through</span></li>
     <li><span class="hk-sr">Built and not built</span></li>
     <li><span class="hk-sr">Choices still open</span></li>
   </ol>
@@ -65,9 +79,11 @@
       <p>NeuroForge OS is the code project that builds the prototypes shown on Sense.Silicon. The demo runs in a shared workspace. Other testers in the shared demo may be able to see your runs.</p>
       <div class="hk-panel__acts">
         <a class="hk-btn" href="../BCI_PRICING_PILOT.html#pilot-section">Ask to try it with your team</a>
+        <a class="hk-btn hk-btn--line" href="../../ventures_generated/neurodata-coop/">Open the consent check (made-up rows only)</a>
         <a class="hk-btn hk-btn--line" href="../explore.html">Explore the other ideas</a>
       </div>
       <p>The first button opens the site's pilot request form. Name NeuroData Co-Op in the box.</p>
+      <p>The second button opens the product screen. It runs the check only on the NeuroForge OS demo server, at the address /v/neurodata-coop/.</p>
       <p>A co-op is a group owned by its members. The plan is that donors keep a say in how their recordings are used. Only the consent check is built.</p>
     </section>
 
@@ -91,7 +107,8 @@
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>One blocking row holds every row</b><span>A row marked fail, error, rejected or denied puts the whole list on hold. The server counts any other value as clear; the screen marks a blank or unknown word &ldquo;check needed&rdquo;.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Keep the saved run</b><span>The run is saved with a fingerprint. You can download a PDF report.</span></div></li>
       </ol>
-      <p><b>A gap today.</b> Words like withdrawn, revoked or expired are not caught. A blank status is not caught either; it counts as clear.</p>
+      <p><b>A gap today.</b> The server lets words like withdrawn, revoked or expired through, and a blank status too. It counts them as clear.</p>
+      <p>The product screen marks those rows &ldquo;check needed&rdquo; and does not clear the list. You must check those rows yourself.</p>
       <p>The fingerprint is a SHA-256 hash, a 64-character code made from the result. If anyone edits the result later, recomputing the code gives a different answer.</p>
       <p>That shows the edit only if the original code was kept somewhere the editor cannot change. The prototype stores the code next to the result, in the same database. It does not lock the code away yet.</p>
     </section>
@@ -107,21 +124,41 @@
         <h2 id="fl-h" class="hk-panel__sub">Flip one row on the product screen and watch the whole list go on hold <span>· in the demo workspace</span></h2>
       </div>
       <p>On the product screen, each row of the list is a tile, in the order of the list. Each tile shows its status word.</p>
+      <figure class="hk-flip" aria-labelledby="fl-cap">
+        <div class="hk-flip__gate">
+          <svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 3v23M48 3v23"/><path d="M4 10h44M4 17h44"/></g></svg>
+          <span class="hk-flip__k">The gate</span>
+          <span class="hk-flip__v">Hold: do not share</span>
+          <span class="hk-flip__n">1 row blocks, so all 5 rows wait.</span>
+        </div>
+        <ol class="hk-flip__strip" aria-label="Five made-up rows, as tiles on the product screen">
+          <li><b>REC-001</b><span>&#10003; pass</span></li>
+          <li><b>REC-002</b><span>&#10003; pass</span></li>
+          <li data-kind="block"><b>REC-003</b><span>&#10005; denied</span></li>
+          <li data-kind="check" class="hk-hatch"><b>REC-004</b><span>? withdrawn</span></li>
+          <li><b>REC-005</b><span>&#10003; pass</span></li>
+        </ol>
+        <figcaption id="fl-cap" class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The gate line and tiles as the screen draws them. REC-003 is denied, so all five rows wait. REC-004 is hatched: check needed.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+      </figure>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Press a tile to change its status</b><span>It steps through pass, denied, withdrawn and blank. The same check runs again at once.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Denied holds everything</b><span>Turn one tile to denied, and the gate line reads "Hold: do not share". Every tile waits, not just that one.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">!</span><div><b>Withdrawn and blank are not caught by the server</b><span>A gap. The server counts them as clear. The screen marks them "check needed" and hatches them, so they never look clear.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">!</span><div><b>Withdrawn and blank are not caught by the server</b><span>A gap. The server counts them as clear. The screen hatches them and marks them "check needed", so they never look clear.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">!</span><div><b>With no denied row, the gate still does not open</b><span>A withdrawn or blank row sets the gate to "Check needed: do not share yet". You must check that row yourself.</span></div></li>
       </ol>
       <p>Use the examples or made-up rows only. Do not paste a real consent log.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../../ventures_generated/neurodata-coop/">Open the consent check (made-up rows only)</a>
+      </div>
     </section>
 
     <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
       <div class="hk-panel__head">
-        <h2 id="kn-h" class="hk-panel__sub">Only four words count, so withdrawn and blank rows still pass <span>· gaps shown as gaps</span></h2>
+        <h2 id="kn-h" class="hk-panel__sub">Only four words block, so the server lets withdrawn and blank rows through <span>· gaps shown as gaps</span></h2>
       </div>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check is a simple word match</b><span>It looks for four words in one column. Capital letters do not matter, so Fail counts. FAILED does not count, because it is a longer word. A word with extra spaces around it does not count either. It does not judge whether consent was valid.</span></div></li>
-        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">!</span><div><b>Withdrawn, revoked and blank rows pass</b><span>A gap. These rows count as clear today.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The check is a simple word match</b><span>It looks for four words in one column. Capital letters do not matter, so Fail counts. FAILED does not count, because it is a longer word. Spaces around a word are ignored, so a stray space does not hide a no. It does not judge whether consent was valid.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">!</span><div><b>The server lets withdrawn, revoked and blank rows through</b><span>A gap. The server counts these rows as clear today. The screen marks them "check needed", so you must check them yourself.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>The builders say 10 automated tests check the code</b><span>This is their own claim, from the project white paper. No outside check. The tests cover code only, not whether teams want it.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the problem real and common?</b><span>Not known yet. No biobank or hospital team has been asked.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the security good enough?</b><span>Not known yet. No outside security audit has been done.</span></div></li>
@@ -162,9 +199,9 @@
     </section>
 
     <section id="labels" class="hk-panel" aria-labelledby="ev-h">
-      <h2 id="ev-h" class="hk-panel__sub">Why the hold-gate drawing is marked Teaching picture <span>· one label</span></h2>
+      <h2 id="ev-h" class="hk-panel__sub">Why both drawings are marked Teaching picture <span>· one label each</span></h2>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Teaching picture</b><span>a drawing that explains the idea, not a photo or real data</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Teaching picture</b><span>a drawing that explains the idea, not a photo or real data. FIG. 2 uses made-up rows.</span></div></li>
       </ol>
     </section>
 

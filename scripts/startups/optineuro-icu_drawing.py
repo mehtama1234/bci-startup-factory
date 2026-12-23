@@ -50,7 +50,7 @@ def cap_scene():
     S.cyl("z", (SX, Y), .45, zc + .25, zc + .75, key=32, rings=((.22, "ln-fill"),))
     S.cyl("z", (DX, Y), .45, zc + .25, zc + .75, key=33, rings=((.22, "ln-fill"),))
 
-    # the two light paths: early light (dashed) turns back in the scalp; late light (solid) dips to the brain surface
+    # the two light paths: early light (dashed) mostly turns back in the scalp; late light (solid) dips to the brain surface
     S.path([(SX, Y, zc), (SX + .5, Y, za + .5), (3.5, Y, za + .3), (DX - .5, Y, za + .5), (DX, Y, zc)], "dash", key=40)
     S.path([(SX, Y, zc), (SX + .3, Y, zk + .9), (2.4, Y, top + .5), (3.5, Y, top + .14), (4.6, Y, top + .5),
             (DX - .3, Y, zk + .9), (DX, Y, zc)], "ln", key=41)
@@ -68,7 +68,7 @@ def cap_scene():
     S.ghost(mx - .4, 3.6, z0, 3.4, 2.4, 1.2, key=60)
 
     S.callout((.3, 1.8, zc + .2), -70, 0, "A", "Light cap", "light in, light out", side="left")
-    S.callout((0, D * .6, za + .15), -70, 0, "B", "Scalp", "early light turns back", side="left")
+    S.callout((0, D * .6, za + .15), -70, 0, "B", "Scalp", "early light mostly turns back", side="left")
     S.callout((0, D * .6, zk + .35), -70, 0, "C", "Skull", "bone scatters light", side="left")
     S.callout((2.3, 4.4, top + .1), -95, 0, "D", "Brain surface", "late light may reach here", state="focus", side="left")
     S.callout((mx + 1.3, my + .2, z0 + 3.4), 20, -40, "E", "Bedside monitor", "times each pulse", side="above")
@@ -146,11 +146,54 @@ WATCH_TITLE = ("A sketch of the nurse's Watching screen: a banner, two side line
 WATCH_CAPTION = "The Watching screen, a draft, not built. Our proposal, not decided."
 
 
+# ---- The problem: a flat sketch of a quiet bed. Outside, nothing shows; inside, brain oxygen may fall (teaching picture) ----
+def _oval(cx, cy, rx, ry, n=40):
+    import math
+    return [(round(cx + rx * math.cos(2 * math.pi * i / n), 1), round(cy + ry * math.sin(2 * math.pi * i / n), 1)) for i in range(n)]
+
+
+def _poly(S, pts, cls, key):
+    S.pts += list(pts)
+    S.raw(key, f'<polygon class="{cls}" points="' + " ".join(f"{a},{b}" for a, b in pts) + '"/>')
+
+
+def quiet_scene():
+    S = Scene(1, gp=False)
+    _rect(S, 10, 168, 330, 196, "ft e", 0)                     # the bed
+    _rect(S, 40, 140, 230, 170, "gp", 1)                       # the pillow
+    _poly(S, _oval(140, 104, 82, 62), "ft e", 2)               # the head, seen from above the pillow
+    _poly(S, _oval(140, 100, 56, 38), "tex", 3)                # inside: the brain, out of sight
+    _line(S, [(p[0], p[1]) for p in _oval(140, 100, 56, 38)] + [_oval(140, 100, 56, 38)[0]], "ghost", 4)
+    # inside the brain, a line that drifts down: what the eye cannot see
+    _line(S, [(94, 90), (110, 89), (126, 91), (142, 93), (156, 101), (170, 110), (184, 114)], "ln", 5)
+    # outside: the bedside screen keeps its steady pulse
+    _rect(S, 380, 40, 560, 150, "ft e", 6)
+    _rect(S, 392, 52, 548, 138, "win", 7)
+    pulse = []
+    for i in range(6):
+        x = 400 + i * 24
+        pulse += [(x, 96), (x + 8, 96), (x + 11, 76), (x + 14, 112), (x + 17, 96)]
+    pulse.append((544, 96))
+    _line(S, pulse, "ln", 8)
+    _line(S, [(330, 182), (380, 150)], "lq", 9)                # the cable from bed to screen
+    S.callout(_at(470, 40), 0, -30, "A", "What staff see", "no outward sign", side="above")
+    S.callout(_at(184, 114), 56, 92, "B", "Inside, out of sight", "brain oxygen may fall", side="below")
+    S.callout(_at(60, 104), -60, -50, "C", "Not checked yet", "we have not asked nurses", state="notrun", side="above")
+    return S
+
+
+QUIET_TITLE = ("A patient lies still in bed and the bedside screen shows a steady pulse, "
+               "while inside the head a line of brain oxygen drifts down")
+QUIET_CAPTION = "Outside, no sign; inside, oxygen may fall. Not checked yet."
+
+
 TITLE = "A light cap over the scalp, skull and brain, drawn as separate layers, with a bedside monitor and a test not yet run"
-CAPTION = "Early light turns back in the scalp; late light may reach the brain. D is in colour: the part the cap aims to read."
+CAPTION = "Early light mostly turns back in the scalp; late light may reach the brain. D is in colour: the part the cap aims to read."
 
 if __name__ == "__main__":
-    if "--watch" in sys.argv:
+    if "--quiet" in sys.argv:
+        print(quiet_scene().figure(QUIET_TITLE, "Teaching picture", None, QUIET_CAPTION, loupe=False, first=False))
+    elif "--watch" in sys.argv:
         print(watch_scene().figure(WATCH_TITLE, "Teaching picture", 3, WATCH_CAPTION, loupe=False, first=False))
     else:
         print(cap_scene().figure(TITLE, "Teaching picture", 1, CAPTION))

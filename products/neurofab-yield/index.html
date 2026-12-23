@@ -290,11 +290,12 @@
 
   <section class="hk-panel" id="step1" aria-labelledby="s1-h">
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">1</span><h2 id="s1-h">Choose the test table</h2></div>
-    <p class="hint">The example wafer is ready. You can go straight to the map and the check.</p>
+    <p class="hint">Two example wafers are ready: one that clears the floor, and one to hold that has blank cells. You can go straight to the map and the check.</p>
     <form id="checkForm" novalidate>
       <fieldset>
         <legend>Which test results?</legend>
-        <label class="choice"><input type="radio" name="src" value="sample" checked /> Use the example wafer (20 dies, 2 fail)</label>
+        <label class="choice"><input type="radio" name="src" value="sample" checked /> Use the ready example wafer (20 dies, 2 fail)</label>
+        <label class="choice"><input type="radio" name="src" value="hold" /> Use the hold example wafer (20 dies, 7 fail, 2 blank cells)</label>
         <label class="choice"><input type="radio" name="src" value="file" /> Upload my own CSV file</label>
         <div id="fileBox" hidden>
           <label class="field" for="waferFile">CSV file (spreadsheet saved as .csv, up to 2 MB)</label>
@@ -323,7 +324,7 @@ DIE-07,210.5,6.40,fail</pre>
         <div class="two">
           <div>
             <label class="field" for="lotId">Lot ID (batch name, optional)</label>
-            <p class="hint" id="lotHint">The example name is filled in for the example wafer. For your own file, type your lot ID. Left empty, we use the file name. Letters, numbers, spaces, dots, dashes and underscores, up to 40 characters. Start with a letter or number.</p>
+            <p class="hint" id="lotHint">The example name is filled in for each example wafer. For your own file, type your lot ID. Left empty, we use the file name. Letters, numbers, spaces, dots, dashes and underscores, up to 40 characters. Start with a letter or number.</p>
             <input id="lotId" type="text" value="WAFER-PI-2026-042" maxlength="40" aria-describedby="lotHint lotErr" />
             <p class="err" id="lotErr" role="alert"></p>
           </div>
@@ -341,7 +342,7 @@ DIE-07,210.5,6.40,fail</pre>
   <section class="hk-panel" id="step2" aria-labelledby="s2-h">
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">2</span><h2 id="s2-h">Read the wafer map, die by die</h2><span class="hk-pill hk-pill--notrun">Preview in your browser</span></div>
     <p class="hint">Each row in the table is one square. The map uses the same rules as the server, but only the server's check gives the answer.</p>
-    <div id="mapGap" class="hk-gap" hidden><p>No table read yet. Choose the example wafer, or a CSV file that passes the checks in step 1.</p></div>
+    <div id="mapGap" class="hk-gap" hidden><p>No table read yet. Choose an example wafer, or a CSV file that passes the checks in step 1.</p></div>
     <div id="mapBox" class="hk-wafer">
       <div class="hk-wafer__plot">
         <svg class="hk-wafer__svg" id="waferSvg" viewBox="0 0 300 300" role="img" aria-labelledby="waferTitle"><title id="waferTitle">Wafer map</title></svg>
@@ -368,7 +369,7 @@ DIE-07,210.5,6.40,fail</pre>
   <section class="hk-panel" id="step3" aria-labelledby="s3-h">
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">3</span><h2 id="s3-h">Run the check</h2></div>
     <button type="submit" form="checkForm" class="hk-btn hk-btn--solid" id="runBtn">Check wafer</button>
-    <p class="hint">Takes about a second. The builders' reading of the code is that your table goes only to this tool's server. No one outside the team has checked this.</p>
+    <p class="hint">The builders' reading of the code is that your table goes only to this tool's server. No one outside the team has checked this.</p>
     <p class="hint"><strong>About your file:</strong> This is a test version. The builders' reading of the code is that the server keeps the file name, the die count and the result, not the file. No one outside the team has checked this. Use test or anonymised data, not confidential production data.</p>
     <h3 id="res-h">Result</h3>
     <div id="resultBox" aria-live="polite">
@@ -381,6 +382,7 @@ DIE-07,210.5,6.40,fail</pre>
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">4</span><h2 id="s4-h">Take the result with you</h2></div>
     <p class="hint" id="dlHint">Run a check first. The files describe your latest check.</p>
     <p class="hint">Both files say "prototype estimate, not a release record". The ZIP holds the PDF, the raw result and a list of file fingerprints. It is not a signed record. You do not need the fingerprints unless your QA lead asks for them.</p>
+    <p class="hint"><strong>Old US rule:</strong> One warning in the code behind this tool names 21 CFR 820.184 (CFR means Code of Federal Regulations). That US rule was replaced on 2 February 2026. In the builders' own test, the PDF did not show this warning. Read the PDF before you send it on.</p>
     <div class="hk-acts">
       <button type="button" class="hk-btn" id="pdfBtn" disabled aria-describedby="dlHint">Download PDF summary</button>
       <button type="button" class="hk-btn" id="zipBtn" disabled aria-describedby="dlHint">Download ZIP pack</button>
@@ -518,6 +520,23 @@ DIE-07,210.5,6.40,fail</pre>
     }
     return lines.join("\n");
   }
+
+  // The hold example: 7 dies fail and 2 have a blank cell, so the server counts 13 of 20 (below the floor of 14).
+  function holdCsv() {
+    return [
+      "die_id,impedance_kohm,leakage_na,pass_fail",
+      "DIE-01,44.2,0.80,pass", "DIE-02,47.9,0.95,pass", "DIE-03,182.4,1.10,fail", "DIE-04,51.3,0.70,pass",
+      "DIE-05,46.8,7.20,fail", "DIE-06,43.5,0.85,pass", "DIE-07,210.5,6.40,fail", "DIE-08,49.1,1.05,pass",
+      "DIE-09,45.6,,pass", "DIE-10,52.7,0.90,pass", "DIE-11,48.3,0.75,fail", "DIE-12,44.9,1.20,pass",
+      "DIE-13,50.2,0.95,pass", "DIE-14,166.0,5.80,fail", "DIE-15,47.4,0.80,pass", "DIE-16,43.8,9.10,fail",
+      "DIE-17,46.1,1.00,pass", "DIE-18,195.2,0.90,fail", "DIE-19,49.7,0.85,pass", "DIE-20,48.6,1.15,"
+    ].join("\n");
+  }
+  const EXAMPLES = {
+    sample: {csv: sampleCsv, label: "the ready example wafer", lot: "WAFER-PI-2026-042", file: "WAFER-PI-2026-042.csv"},
+    hold: {csv: holdCsv, label: "the hold example wafer", lot: "WAFER-PI-2026-043", file: "WAFER-PI-2026-043.csv"}
+  };
+  function srcChoice() { return document.querySelector('input[name="src"]:checked').value; }
 
   // Small CSV line splitter that understands "quoted, values".
   function splitCsvLine(line) {
@@ -723,8 +742,8 @@ DIE-07,210.5,6.40,fail</pre>
   function currentKey() { return mapSource + "|" + dies.length + "|" + dies.filter((d) => d.pass).length; }
 
   async function refreshMapFromChoice() {
-    const useFile = document.querySelector('input[name="src"]:checked').value === "file";
-    if (!useFile) { setMap(sampleCsv(), "the example wafer"); return; }
+    const ex = EXAMPLES[srcChoice()];
+    if (ex) { setMap(ex.csv(), ex.label); return; }
     const f = $("waferFile").files[0];
     if (!f) { setMap("", ""); return; }
     const ok = await checkFileField();
@@ -739,7 +758,7 @@ DIE-07,210.5,6.40,fail</pre>
 
   async function checkFileField() {
     const f = $("waferFile").files[0];
-    if (!f) { setErr("waferFile", "fileErr", "Choose a CSV file first, or pick the example wafer above."); return null; }
+    if (!f) { setErr("waferFile", "fileErr", "Choose a CSV file first, or pick an example wafer above."); return null; }
     if (!/\.csv$/i.test(f.name)) { setErr("waferFile", "fileErr", "This file is not a .csv file. In your spreadsheet, use Save as, then CSV."); return null; }
     if (f.size > 2 * 1024 * 1024) { setErr("waferFile", "fileErr", "This file is larger than 2 MB. Split it into smaller files."); return null; }
     const txt = await f.text();
@@ -763,12 +782,12 @@ DIE-07,210.5,6.40,fail</pre>
 
   async function runCheck(ev) {
     if (ev) ev.preventDefault();
-    const useFile = document.querySelector('input[name="src"]:checked').value === "file";
+    const useFile = srcChoice() === "file";
     const lot = validName("lotId", "lotErr", "Lot ID");
     const dev = validName("devName", "devErr", "Device name");
     if (lot === null || dev === null) { (lot === null ? $("lotId") : $("devName")).focus(); return; }
     if (useFile) return uploadSelected(lot, dev);
-    return uploadSampleWafer(lot, dev);
+    return uploadExampleWafer(EXAMPLES[srcChoice()], lot, dev);
   }
 
   async function uploadSelected(lot, dev) {
@@ -780,8 +799,9 @@ DIE-07,210.5,6.40,fail</pre>
     await send(body, ok.file.name, ok.filled);
   }
 
-  async function uploadSampleWafer(lot, dev) {
-    await send({filename:"WAFER-PI-2026-042.csv", lot_id: lot || "WAFER-PI-2026-042", device_name: dev || "SpikeLink-2048", wafermap_csv: sampleCsv()}, "the example wafer", 0);
+  async function uploadExampleWafer(ex, lot, dev) {
+    const csv = ex.csv();
+    await send({filename: ex.file, lot_id: lot || ex.lot, device_name: dev || "SpikeLink-2048", wafermap_csv: csv}, ex.label, checkCsv(csv).filled || 0);
   }
 
   async function send(body, srcLabel, filled) {
@@ -828,7 +848,7 @@ DIE-07,210.5,6.40,fail</pre>
     lastServer = {ok: w.passed_dies, n: w.total_dies};
     if (dies.length) html += '<p class="hint" id="mapMatch"></p>';
     html += '<p class="next"><strong>What to do next:</strong> ' + (ready
-      ? 'Download the PDF summary and send it to your QA (quality assurance) lead for their own review and sign-off.'
+      ? 'Download the PDF summary and send it to your QA (quality assurance) lead for their own review and sign-off. Tell them one warning in this tool\'s code names an old US rule (21 CFR 820.184) that was replaced on 2 February 2026.'
       : 'Tell your QA (quality assurance) lead and keep the wafer labelled HOLD. Then retest the failed dies or set the wafer aside, as your QA lead decides. Use the wafer map above to step through the failed dies and their rows.') + '</p>';
     html += '</div>';
     html += '<table><caption class="hk-sr">Good dies check, based on your file</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>';
@@ -911,13 +931,14 @@ DIE-07,210.5,6.40,fail</pre>
   }
 
   document.querySelectorAll('input[name="src"]').forEach((r) => r.addEventListener("change", () => {
-    const file = document.querySelector('input[name="src"]:checked').value === "file";
+    const ex = EXAMPLES[srcChoice()], file = !ex;
+    const exampleLot = (v) => !v || Object.values(EXAMPLES).some((e) => e.lot === v);
     $("fileBox").hidden = !file;
     if (file) {
-      if ($("lotId").value === "WAFER-PI-2026-042") $("lotId").value = "";
+      if (exampleLot($("lotId").value)) $("lotId").value = "";
       if ($("devName").value === "SpikeLink-2048") $("devName").value = "";
     } else {
-      if (!$("lotId").value) $("lotId").value = "WAFER-PI-2026-042";
+      if (exampleLot($("lotId").value)) $("lotId").value = ex.lot;
       if (!$("devName").value) $("devName").value = "SpikeLink-2048";
     }
     if (!file) setErr("waferFile", "fileErr", "");
@@ -954,7 +975,7 @@ DIE-07,210.5,6.40,fail</pre>
     }, {rootMargin: "-40% 0px -55% 0px"});
     ["step1", "step2", "step3", "step4"].forEach((id) => io.observe($(id)));
   }
-  setMap(sampleCsv(), "the example wafer");
+  setMap(sampleCsv(), EXAMPLES.sample.label);
   init();
 </script>
 <script>

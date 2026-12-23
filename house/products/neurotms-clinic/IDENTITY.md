@@ -28,8 +28,10 @@ the doctor who signs off and must still make every treatment decision.
 
 Sentences of 25 words or fewer. Headings that say what the section shows and stand on their own.
 
-Words we use: room, clinic room, home, limit, room under the limit, ready, stop, typed, fixed sample value, not used,
+Words we use: room, clinic room, home, limit, space left under the limit, ready, stop, typed, fixed sample value, not used,
 saved record, fingerprint code, not reviewed, before checking.
+"Room" only ever means the clinic room or the home room. Space under a limit is "space left", never "room left".
+One word for one idea: every limit is a "limit", never a "ceiling" in a field hint.
 Words we avoid: safe, cleared, validated, clinical-grade, smart, seamless, breakthrough, any claim of results, users
 or customers.
 
@@ -57,6 +59,20 @@ or customers.
   device".
 - **The worry.** Written as a plain statement in our words, never in quotation marks, and labelled "our guess, not an
   interview".
+- **Fast TMS courses.** That some clinics run SAINT-style fast courses is marked "our guess" and "source not checked
+  here". It is never stated as fact.
+- **Reasons for a stop.** Any medical risk in a stop reason (seizures, burns, shocks, flashes, sleep) carries "the
+  builders' reason; no source named", "the builders' reason; source not checked here" or "our own rule" on both
+  surfaces. Never plain fact.
+- **One name per feature.** The home device turning its current down when a sponge lifts off is "automatic
+  turn-down" on both surfaces. Never "ramp-down".
+- **Ready, on the landing page.** The opening line says "ready, inside these untested limits, or stop, with the
+  reason". The steps say "ready" only if both checks pass, "inside these untested limits", and
+  a stop lists each broken limit with "what the limit asks for".
+- **Pulses a day.** The screen's row reads "TMS pulses a day (1,800 x 10 sessions)", so it matches the fixed values
+  the form names.
+- **Charter line.** The screen footer keeps the words "Truth-in-Evidence Charter" and says in one sentence what it
+  promises: no claimed result we have not measured, and each source named or said to be missing.
 
 ## Mark: one head, two tools
 
@@ -79,7 +95,8 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 3. **Both rooms must pass before the plan says ready.** FIG. 1, the drawing, and what is saved.
 4. **Three numbers you type, two room checks covering nine limits.** The three moves, a counts row of the three
    typed limits only, and the other six limits in a fold with their sources.
-5. **Room under each limit, before you press check.** The product screen's two-room gauges.
+5. **Space left under each limit, before you press check.** FIG. 2, a small hand-drawn ink gauge (tick for the limit,
+   filled part for the number, "0.5 mA under the 2.5 mA limit", one bar hatched "not used"), then plain prose.
 6. **The checks run; nobody has reviewed the limits.** Settled and open items, open ones drawn as gaps.
 7. **One form today; device links and exports wait.** In and out, example prices marked not live.
 8. **Side column.** Where it stands (including "tested with real users or in a clinic: not yet"), the three
@@ -93,17 +110,23 @@ top. A dashed line runs from each room to one gate. The one rust part is the gat
 both rooms pass. After it come the saved record and a ghost for live device data, which is not built. Label: Teaching
 picture.
 
+## Rhythm of the landing page
+
+Not every section is a numbered list. Section 2 and the space-left section are plain prose. The settled items in
+"The checks run" are prose too; only open questions keep the "?" gap rows.
+
 ## Signature interaction
 
 "Two rooms." On the product screen, the clinic room and the home room each get a panel of gauges. Each typed number
-has a short bar: a tick marks the limit, a filled part marks the number, and the words say the room left ("0.5 mA under
+has a short bar: a tick marks the limit, a filled part marks the number, and the words say the space left ("0.5 mA under
 the 2.5 mA limit") or how far over it is. Current per sponge area uses the fixed 35 cm² sample sponge. The gauges
 redraw as the technician types. A room that is not used (no neuronavigation, or no home device) is drawn hatched as
 "not used", never as zero. A line above the rooms names the tightest limit. Each room's pill says "Before checking:
 all under the limit" or "Before checking: 1 over". These use only limits already printed on the screen; the real verdict and saved record come only from the existing `/api/tms/verify` call. If a
 number changes after a check, the result is marked out of date until it runs again. A note that a field still holds
 its example value shows only if the technician has not edited that field. Ink only; the screen's one rust
-mark is the "you are here" step.
+mark is the "you are here" step. The landing page shows the same gauge as FIG. 2, hand-drawn in ink with no rust, so
+page and screen share their one interaction.
 
 ## Rules carried from the house
 

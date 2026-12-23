@@ -66,15 +66,15 @@ def lifted_word():
 
     S.callout((.4, 1.0, top), -60, 20, "A", "Your ad copy", "ordinary words, pasted in", side="left")
     S.callout((3.05, 2.65, top + 3.1), -10, -50, "B", "One listed word", "lifted out, like \u201ctreats\u201d", state="focus", side="above")
-    S.callout((9.1, 2.6, z0 + 2.28), 50, -30, "C", "The 19-word list", "fixed in the code; no lawyer has read it", side="right", phone=False)
+    S.callout((9.1, 2.6, z0 + 2.28), 50, -30, "C", "The list of 19", "words and phrases, fixed in the code; no lawyer has read it", side="right", phone=False)
     S.callout((13.5, 3.6, z0 + .1), 0, 70, "D", "Gentler wording", "from a fixed table; use only if true", side="below", phone=False)
     S.callout((3.2, 6.4, z0 + .25), -40, 50, "E", "Phrases not on the list", "like \u201creduces anxiety\u201d; missed; a gap", state="notrun", side="below")
     S.callout((17.1, 2.7, z0 + 1.6), 40, -50, "F", "Lawyer review", "still needed; a gap", state="notrun", side="right")
     return S
 
 
-TITLE = ("One word lifted out of a sheet of ad copy in NeuroWellness Claims: a listed word held against a fixed list of 19, "
-         "a gentler wording, and two gaps: phrases not on the list, and a lawyer review not yet done")
+TITLE = ("One word lifted out of a sheet of ad copy in NeuroWellness Claims: a listed word held against a fixed list of 19 "
+         "words and phrases, a gentler wording, and two gaps: phrases not on the list, and a lawyer review not yet done")
 CAPTION = ("B is in colour: the check lifts out single listed words, nothing more. C is a fixed list. "
            "E and F are gaps the check does not cover.")
 

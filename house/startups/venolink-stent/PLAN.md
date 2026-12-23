@@ -1,6 +1,6 @@
 # VenoLink Stent-16: end-to-end plan
 
-This is our untested idea. VenoLink Stent-16 is a working name we made up. It has not been tested in people. It is not
+This is our untested idea. VenoLink Stent-16 is a working name we made up; the 16 is a placeholder. It has not been tested in people. It is not
 allowed for sale by the US regulator (FDA). We plan brain-device companies and raise money for our ideas, so we are not
 a neutral judge.
 
@@ -15,7 +15,7 @@ that mention it, `docs/memos/venolink-stent.html` and `docs/decks/venolink-stent
 
 ## 1. What it is
 
-A brain implant that a doctor places through a neck vein into a large vein on top of the brain, with no skull surgery.
+A brain implant that a doctor places through a neck vein into a large vein on top of the brain, with no skull opening planned for the stent. A separate small operation for the electronics may be needed; not decided.
 
 ## 2. Who it is for, and the problem
 
@@ -44,7 +44,7 @@ Planned, not built.
 | Part | What it does | Status |
 |---|---|---|
 | Target vein | The superior sagittal sinus: a large vein running front to back along the top of the brain, above the movement area. | Chosen in our model |
-| Stent-electrode | A stent (a small mesh tube that rests against a vessel wall) with metal contacts that pick up brain signals. | Number of contacts not known yet. The name says 16; our notes do not confirm it. |
+| Stent-electrode | A stent (a small mesh tube that rests against a vessel wall) with metal contacts that pick up brain signals. | Number of contacts not known yet. The 16 in the working name is a placeholder; our notes do not confirm it. |
 | Delivery kit | A catheter that carries the folded stent up from the jugular vein in the neck. | Planned |
 | Electronics and power | A sealed titanium and ceramic case keeps body fluid away from the chips (memo picture). | Where it sits and how it is powered: not known yet |
 | Home decoder | Software on a home computer that turns brain signals into clicks and simple commands. | Planned |
@@ -52,7 +52,7 @@ Planned, not built.
 
 **How it is used.**
 
-1. A doctor places the stent in a catheter lab, guided by live X-ray. No skull opening is needed.
+1. A doctor places the stent in a catheter lab, guided by live X-ray. No skull opening is planned for the stent.
 2. In our assumed plan, the patient takes two blood-thinning medicines for a set period.
 3. After healing, a care team tunes the decoder with the patient.
 4. The patient then controls a home computer by trying to move.
@@ -311,7 +311,7 @@ is set up yet.
 ## 10. Open questions for the owner
 
 1. Where should the electronics sit: in the chest, under the scalp, or powered from outside the body?
-2. How many contacts? The name says 16, but our notes do not confirm it.
+2. How many contacts? The 16 in the working name is a placeholder; our notes do not confirm it.
 3. Do we build the whole implant, or offer the safety checks to makers already in this field?
 4. Is clicking enough for a first version? Implants on or in the brain have decoded speech in published studies.
 5. Which hospital catheter labs should we approach first? Our notes name candidates, but none has been contacted.
@@ -322,15 +322,15 @@ The page `docs/startups/venolink-stent.html` follows the identity brief `house/s
 (mark, voice, story). Its sections, in order:
 
 1. A brain implant that would travel up a neck vein, so the skull stays closed. Under the headline: one compact
-   status block (stage, tests, FDA, contact address, our stake), one paragraph on who we look for, what we would ask
-   and our next step, then one call to action (the full notes, with the slide show beside it).
+   status block (stage, tests, FDA, contact address, our stake), three short labelled lines (Who we want, What we would ask of you, Next step), then one call to action (the full notes, with the slide show beside it). The kicker says the 16 in the working name is a placeholder.
 2. Clear thoughts, but no way to press the call button.
 3. The route: up a neck vein, into a brain vein, out to a home computer (FIG. 1, Teaching picture).
 4. The trade: no skull opening, but the vein must stay open (the 25% line, Our calculation; 180 days, an
    assumption, not a calculation).
 5. Try the vein-fill check the doctor sees before the stent opens (FIG. 2, Teaching picture). The doctor picks a
    made-up predicted fill (14%, 25%, 31%) or "Check lost". The page shows the Position check words from section 4's
-   catheter lab screens. Over the line, Accept stays locked until a reason is typed. No measured data.
+   catheter lab screens. A small clock is drawn above the gauge, and a two-cell readout under the drawing shows both big
+   numbers: predicted vein fill, and X-ray time so far marked "limit not set". The 25% ring is the only dashed shape. Over the line, Accept stays locked until a reason is typed. No measured data.
 6. Four public sources on the vein route (a trial record, one company talk and two journal papers), none about our design.
 7. At home: clicks by trying to move, and a backup that never needs the implant. Open on the page: Call carer as a
    screen sequence, one line each (ring, calling, no answer, second contact, Stop calling). Every other screen sits

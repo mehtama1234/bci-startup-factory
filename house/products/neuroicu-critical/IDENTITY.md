@@ -28,6 +28,10 @@ Words we use: bed, shift, home, minutes to a clean signal, caught, time to spare
 fixed example, not tested, not reviewed.
 Words we avoid: safe, guaranteed, validated, clinical-grade, seamless, any claim of results, users or customers.
 Same words on the landing page and the screen: "quick EEG kit" (never "rapid"), "planning limit" (never "rule of thumb").
+The thing being checked is always the "kit" (field "Kit name", card "A. At the ICU bed: kit setup"), never "device".
+The landing page describes how the desk works ("A care team types four numbers"), never "you type": outside readers
+cannot use the prototype yet.
+The family member is always the "carer" (field "Home carer fitting time"), never "caregiver" on screen.
 On the screen, never mention pilots or a person to contact. Pilots are not open yet, and the screen says so.
 Who sees saved data: "the NeuroForge OS builders". If a check fails twice: "try again later".
 The screen's footer keeps the words "Truth-in-Evidence Charter", said as our own promise, not as team jargon.
@@ -57,6 +61,8 @@ The same SVG is used in the landing page's opening and in the product screen's a
 3. **Some seizures make no movement at all.** The nurse's worry, in our words, and the gap: not an interview.
 4. **One kit has to pass at the bed, across the shift and at home.** Type, check, read one answer, a receipt code is saved.
 5. **Two stopwatches and two rulers.** The product screen's live board: what moves, and what only the server decides.
+   FIG. 2 shows one stopwatch face and one ruler as a still. The heading says the board is "a preview the check screen
+   draws as numbers are typed (not open to outside users yet)". Never suggest the reader can open or move it today.
 6. **Ten of the fourteen inputs are fixed today.** What runs, and the open gaps drawn as gaps.
 7. **What the desk does now, and what waits.** In and out, and the example prices marked not live.
 8. **Side column.** Where it stands (not approved, not for patient care, no sales), the three labels, three open choices.
@@ -67,6 +73,11 @@ FIG. 1, from `scripts/products/neuroicu-critical_drawing.py`: a drafting slab ho
 shift clock, and a small house. In front sits one kit, a case with a headset, joined to all three by dashed paths. The
 kit is the one rust part. A ghost box stands for tests with nurses and carers, which have not been done. Label:
 Teaching picture.
+
+FIG. 2, from the same script (`python3 scripts/products/neuroicu-critical_drawing.py board`): a flat still of the
+stopwatch board in the screen's ink. One stopwatch face (setup at the bed, 4.2 min, limit tick at 6, hatched band past
+the limit) and one ruler (silent seizures caught, 94%, dashed limit at 90, hatched band below it). HTML callouts carry
+the words. No rust: the page's one rust mark stays FIG. 1's kit. Label: Teaching picture.
 
 ## Signature interaction
 

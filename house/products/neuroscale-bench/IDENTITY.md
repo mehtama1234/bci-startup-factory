@@ -46,15 +46,20 @@ and in the product screen's app bar. Page CSS sets its type with kit tokens only
 
 ## Story: the order of the argument
 
-1. **Opening.** See which boxes in an implant design to change, before a first human study is planned. The line
-   under the headline says what a box is: one number you type, such as Channels, Chip power, Compression or Price.
-   Then, in order: the status line (prototype, not tested, not approved); a sample result from re-running the
-   screen's built-in example with problems (60 days, 4,096 channels, 60 mW, compression 50, $5,000). It gave "Not
-   ready yet: 3 problems found" twice on 22 December 2026: study length, data rate and margin; heat passes at
-   0.965 °C. All three are fixable by a box. Labelled Our calculation, because it is real output. Re-run it if the
-   formulas change. Then one plain
-   line that the screen is not open to the public yet; and one sentence on who is who (NeuroForge OS built it and any
-   offer is theirs; Sense.Silicon only describes it). Then FIG. 1: one box, two checks.
+1. **Opening.** Headline, one lede, status, the sample result, then FIG. 1. Nothing else comes before the drawing.
+   - Headline: see which boxes in an implant design to change, before a first human study.
+   - Lede: what a box is (one number you type, such as Channels, Chip power, Compression or Price), what the tool
+     does, and who it is for, in one sentence: engineers at device companies and research hospitals who test
+     brain implants in sheep, pigs or monkeys. The audience is said once, here, not repeated.
+   - Status and next step read together, in one paragraph: prototype, not tested, not approved; who is who
+     (NeuroForge OS built it and any offer is theirs; Sense.Silicon only describes it); "Can I see the screen?
+     Not yet."; no pilot has run; no sign-up or contact route.
+   - Sample result, labelled Our calculation because it is real output: the built-in example with problems
+     (60 days, 4,096 channels, 60 mW, compression 50, $5,000) gave "Not ready yet: 3 problems found" twice on
+     22 December 2026: study length, data rate and margin; heat passes at 0.965 °C. All three are fixable by a
+     box. Re-run it if the formulas change.
+   - After FIG. 1: "Each fix it can suggest names a box and a direction; the board shows which checks it moves",
+     the fixed-example line, what a pilot would be, and the Explore button.
 2. **Counts.** Six checks in one run, the heat and data rate limits, tested with real users: not yet.
 3. **Fixing one number can break another.** The engineer's worry, in our words, and the gap: not an interview.
    The lines start "We think engineers would say" and are never set in quotation marks, so no one can lift them out
@@ -109,6 +114,16 @@ Before any run, every bar and the Part 1 row is a hatched "Not run" gap, never a
 - The checks list, the board note, the result table and the landing page's list of six checks say the fixed examples the same way. Chip yield: "a fixed
   example chip size of 48 mm²". Trial safety: "Uses a fixed example group of 36 people; only the implant type is
   yours". So the tag and the board's "Fed by: Implant type" line never disagree.
+- The Implant type hint on the form names both checks it feeds: "This choice changes the wireless data rate and
+  trial safety checks." The form, the board links and the brief agree.
+- The landing opening never says every fix names a box, and never says a fix line names every check it moves. It
+  says "Each fix it can suggest names a box and a direction; the board shows which checks it moves", then that two
+  checks use fixed examples no box changes yet.
+- Fix lines that state a link from the code say it is the prototype's formula, not a measured or general fact:
+  "In this prototype's formula, surface sheets (ECoG) send less data than needle arrays." Where cheap and true,
+  a fix line names the other checks a box moves ("Price moves only this margin check").
+- In the landing list of six checks, the Our calculation label sits after the trial safety estimate, not on the
+  85% limit. The limit is called a rule of thumb; the share is the calculation.
 - "Truth-in-Evidence Charter" is our name for one rule: every line says whether it is built, planned or unknown. The
   screen says the rule plainly first, names it second, and says the reader does not need to do anything about it.
   The name stays visible because the fleet checks for it.

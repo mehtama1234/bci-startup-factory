@@ -144,6 +144,9 @@
     .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
     .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
     .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-state=stale]{outline:1.25px dashed var(--ink);outline-offset:-6px}
+    .counts>div[data-state=stale] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-state=stale] dd>span{color:var(--ink);font-weight:600}
 
     /* ---- panels and rows ---- */
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
@@ -284,7 +287,7 @@
   <main id="top">
     <p class="kicker">NeuroWear Lab Check · desk check</p>
     <h1>Hold your bench numbers against <em>the lines we drew</em>, and see how much room each one has.</h1>
-    <p class="lede">For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type your bench numbers and watch each one meet its line.</p>
+    <p class="lede">For teams building muscle-signal wristbands, implanted light probes, or brain organoid chips. Type your bench numbers and watch each one against its line.</p>
     <p class="muted">These are lines we set ourselves; no one has reviewed them. They are not taken from a standard. It is a desk check only. It does not replace bench tests, animal or human studies, or ethics review.</p>
 
     <dl class="counts" aria-label="This check at a glance" id="counts">
@@ -293,7 +296,7 @@
       <div data-state="notrun"><dt>Rules set to pass</dt><dd><b class="fig" id="c-fixed">3</b><span>fixed example values; they do not test your design</span></dd></div>
       <div data-state="notrun" id="c-verdict-box"><dt>Server answer</dt><dd><b class="fig" id="c-verdict">not run</b><span id="c-verdict-t">press Run the check</span></dd></div>
     </dl>
-    <p class="muted" id="counts-note">A pass here means only your numbers are inside our lines. The other rules are filled in to pass.</p>
+    <p class="muted" id="counts-note">A pass here means only your numbers are inside our lines. The other rules are filled in to pass. <span id="counts-scope">With all three designs chosen, there are 14 rules: 6 use your numbers, 8 are set to pass.</span></p>
 
     <div class="grid" id="check">
       <form class="panel" id="form" novalidate aria-labelledby="form-h">
@@ -440,7 +443,7 @@
       semg_wrist: [
         ["Sweat effect on accuracy", "2.1% drop (line 4% or less)"],
         ["Battery life", "20 hours (line 16 hours or more)"],
-        ["Skin safety of the dry electrodes", "assumed safe"]
+        ["Skin safety of the dry electrodes", "set to pass, not tested"]
       ],
       optrode_photonics: [
         ["Light source efficiency", "18.5% (line 12% or more)"],
@@ -455,13 +458,13 @@
     // Plain-language text for each rule code. 'field' links a code to the input it comes from.
     var PLAIN = {
       SEMG_ACC_LOW: { field:"acc", text:"Gesture accuracy is too low.", next:"Retrain the gesture model or add more electrodes, then test again." },
-      SEMG_LATENCY_HIGH: { field:"lat", text:"The delay from wrist to device is too long. Users may feel lag.", next:"Speed up signal processing or the wireless link." },
+      SEMG_LATENCY_HIGH: { field:"lat", text:"The delay from wrist to device is too long.", next:"Speed up signal processing or the wireless link." },
       SWEAT_DRIFT_EXCESSIVE: { text:"Accuracy drops too much when the skin is sweaty.", next:"Test electrode materials that cope with sweat." },
       BATTERY_LIFE_SHORT: { text:"Battery lasts under 16 hours.", next:"Cut power use or fit a bigger battery." },
-      SKIN_IRRITATION_FAIL: { text:"The dry electrodes were marked as not skin safe.", next:"Change the electrode material and retest." },
+      SKIN_IRRITATION_FAIL: { text:"The dry electrodes were marked as failing the skin test.", next:"Change the electrode material and retest." },
       WAVEGUIDE_LOSS_HIGH: { field:"loss", text:"Too much light is lost along the probe.", next:"Improve the light channel or shorten it." },
       MICROLED_WPE_LOW: { text:"The tiny light sources waste too much power as heat.", next:"Use more efficient light sources." },
-      OPTRODE_THERMAL_HIGH: { field:"heat", text:"Brain tissue warms too much. That can harm cells.", next:"Lower light power, use shorter pulses, or spread the light out." },
+      OPTRODE_THERMAL_HIGH: { field:"heat", text:"Brain tissue warms too much.", next:"Lower light power, use shorter pulses, or spread the light out." },
       OPTICAL_CROSSTALK_HIGH: { text:"Light leaks between neighbouring probe shanks.", next:"Add more shielding between shanks." },
       HYPOXIA_RISK: { field:"po2", text:"The organoid gets too little oxygen.", next:"Raise oxygen in the feed or the flow rate." },
       NECROTIC_CORE_HIGH: { text:"Too much of the organoid's centre is dead tissue.", next:"Grow smaller organoids or improve the feed." },
@@ -572,9 +575,9 @@
           h += '<li><strong>' + esc(pl.text) + '</strong> ';
           if (pl.field) {
             var f = fieldById(pl.field);
-            h += 'You entered ' + esc(f.fmt(sent[f.key])) + '. Line ' + esc(f.fmt(f.limit)) + (f.dir === "max" ? " or less." : " or more.") + ' Next step: ' + esc(pl.next) + '<br><a class="jump" href="#' + f.id + '" data-focus="' + f.id + '">Change this number</a>';
+            h += 'You entered ' + esc(f.fmt(sent[f.key])) + '. Line ' + esc(f.fmt(f.limit)) + (f.dir === "max" ? " or less." : " or more.") + ' Past the line by ' + esc(unitAmt(f, round(Math.abs(sent[f.key] - f.limit)))) + '.' + ' Next step (our suggestion, not reviewed): ' + esc(pl.next) + '<br><a class="jump" href="#' + f.id + '" data-focus="' + f.id + '">Change this number</a>';
           } else {
-            h += 'Next step: ' + esc(pl.next) + ' <em>This uses a fixed example value. Editing it is not built yet.</em>';
+            h += 'Next step (our suggestion, not reviewed): ' + esc(pl.next) + ' <em>This uses a fixed example value. Editing it is not built yet.</em>';
           }
           h += '</li>';
         });
@@ -600,7 +603,7 @@
       var fixedSentence = fixed.length + " other checks used fixed example values that assume you pass" + (incl.length ? ", including " + incl.join(" and ") : "") + ". These are not checked here. Confirm them in your own bench tests and ethics review.";
       var h = '<div class="verdict' + (ready ? "" : " hold") + '"><h3 id="verdict-h" tabindex="-1">';
       if (ready) h += "&#10003; Meets the lines: your " + nNums + " numbers are inside the lines";
-      else h += "Misses a line: " + fails + " of " + shown.length + (shown.length === 1 ? " part misses" : " parts miss") + " a line";
+      else h += shown.length === 1 ? "Misses a line: your " + shown[0].title.toLowerCase() + " design is past one or more lines" : "Misses a line: " + fails + " of " + shown.length + (fails === 1 ? " designs misses" : " designs miss") + " a line";
       h += '</h3>';
       if (ready) h += '<p><strong>This does not mean the design is safe.</strong> The ' + nNums + ' numbers you entered are inside the lines. ' + esc(fixedSentence) + '</p>';
       else h += '<p>Fix the items marked below, change the numbers, and run the check again. ' + esc(fixedSentence) + '</p>';
@@ -750,6 +753,8 @@
       $("c-met").textContent = met;
       $("c-met-t").textContent = "of " + typed + " typed, worked out in your browser";
       $("c-fixed").textContent = nf;
+      var all14 = "With all three designs chosen, there are 14 rules: 6 use your numbers, 8 are set to pass.";
+      $("counts-scope").textContent = c.length === PARTS.length ? all14 : "This choice has " + (need + nf) + " rules: " + need + " use your numbers, " + nf + " are set to pass. " + all14;
       markStale();
     }
     function setStep(n) {
@@ -760,17 +765,27 @@
       });
     }
     function currentBody() { var b = {}; activeFields().forEach(function (f) { b[f.key] = $(f.id).value.trim(); }); b.platform_name = $("plat").value.trim(); b.parts = chosen().join(","); return JSON.stringify(b); }
-    function markStale() { $("stale").hidden = !(lastSent && lastSent !== currentBody()); }
+    var lastSub = "";
+    function markStale() {
+      var stale = !!(lastSent && lastSent !== currentBody());
+      $("stale").hidden = !stale;
+      // The counts-row answer tile is marked stale too, so it never reads as current.
+      var box = $("c-verdict-box");
+      if (!lastSent) return;
+      if (stale) { box.setAttribute("data-state", "stale"); $("c-verdict-t").textContent = "numbers changed since this check; run it again"; }
+      else { box.removeAttribute("data-state"); $("c-verdict-t").textContent = lastSub; }
+    }
     function verdictBox(txt, sub, gap) {
       $("c-verdict").textContent = txt;
       $("c-verdict-t").textContent = sub;
+      lastSub = sub;
       var box = $("c-verdict-box");
       if (gap) box.setAttribute("data-state", "notrun"); else box.removeAttribute("data-state");
     }
     function afterRun(ready, fails, n) {
       lastSent = currentBody();
       markStale();
-      verdictBox(ready ? "meets" : "misses", ready ? "all " + n + (n === 1 ? " design meets" : " designs meet") + " the lines" : fails + " of " + n + " designs miss a line", false);
+      verdictBox(ready ? "meets" : "misses", ready ? (n === 1 ? "the design meets the lines" : "all " + n + " designs meet the lines") : (n === 1 ? "the design misses a line" : fails + " of " + n + (fails === 1 ? " designs misses" : " designs miss") + " a line"), false);
       setStep(3);
     }
     FIELDS.forEach(function (f) {

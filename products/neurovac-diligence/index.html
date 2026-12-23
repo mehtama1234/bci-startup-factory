@@ -152,6 +152,7 @@
     .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
     .counts>div[data-state=notrun],.gap{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
     .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts .fig.is-words{font-size:var(--t-h2);line-height:1.1}
 
     /* ---- panels and rows ---- */
     .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s3);align-items:start}
@@ -250,6 +251,7 @@
     .rcard h3{display:flex;justify-content:space-between;gap:var(--s1);align-items:baseline;flex-wrap:wrap;font:600 var(--t-body)/1.3 var(--font-ui)}
     .rcard dl{margin:var(--s1) 0 0;display:grid;grid-template-columns:1fr auto;gap:var(--s0) var(--s15);font-size:var(--t-label)}
     .rcard dt{color:var(--mute)}
+    .rcard dt .target{display:block;color:var(--ink)}
     .rcard dd{margin:0;font-weight:700;text-align:right;font-family:var(--font-mono)}
     .rcard p{font-size:var(--t-label);margin:var(--s1) 0 0}
     table.holders{width:100%;border-collapse:collapse;font-size:var(--t-label);margin-top:var(--s1)}
@@ -317,7 +319,7 @@
   <p class="kicker">Software prototype · for investors and hospital buyers</p>
   <h1>Does the cash outrun the go-ahead, <em>and do the founders still own enough?</em></h1>
   <p class="lede">A quick first-pass check of a brain-device startup's ownership and cash, for investors and hospital buyers.</p>
-  <p class="sub">It reads a cap table (who owns what) or a short summary of the startup's cash. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
+  <p class="sub">The go-ahead is FDA (US device regulator) permission to start a first study in people, assumed at month 20. It reads a cap table (who owns what) or a short summary of the startup's cash. It then runs simple example money models and writes a report you can download. It does not replace legal, financial or clinical review.</p>
 
   <dl class="counts" aria-label="This visit, in counts">
     <div><dt>Gates that decide</dt><dd><b class="fig">3</b><span>file, hospital and runway; all must pass</span></dd></div>
@@ -433,9 +435,9 @@
       <ul class="gates" aria-label="The three gates, previewed">
         <li id="gFile"><div class="gate__head"><b>File gate</b><span class="pill pill--preview" id="gFilePill">–</span></div><p id="gFileTxt"></p><svg class="share-svg" id="shareSvg" aria-hidden="true" hidden></svg></li>
         <li id="gRun"><div class="gate__head"><b>Runway gate</b><span class="pill pill--preview" id="gRunPill">–</span></div><p id="gRunTxt"></p></li>
-        <li id="gHosp" class="gap"><div class="gate__head"><b>Hospital gate</b><span class="pill pill--gap" id="gHospPill">Server only</span></div><p id="gHospTxt">Not previewed. It uses your device price with fixed example payment and costs, worked out on the server.</p></li>
+        <li id="gHosp" class="gap"><div class="gate__head"><b>Hospital gate</b><span class="pill pill--gap" id="gHospPill">Server only</span></div><p id="gHospTxt">Not previewed. It uses your device price with fixed example payment and costs, worked out on the server. It also checks fixed example insurer approval times and appeal rates.</p></li>
       </ul>
-      <p class="preview-note">Our calculation, from the same rules as the server. The runway gate also uses fixed guesses about how much the founders will own after the next funding round and how carefully the startup spends. In this prototype both always pass.</p>
+      <p class="preview-note">Our calculation, from the same rules as the server. The runway gate also checks two fixed guesses. Founders still own at least 40% after the next funding round, and spending is not too high for the progress made. In this prototype both always pass, so their "Hold" lines never show.</p>
     </section>
   </div>
 
@@ -671,13 +673,13 @@
 
     const coeCard = rc(coe.passed) + '<h3>Hospital money check ' + pill(coe.passed) + '</h3>' +
       '<p>Would a hospital earn or lose money on each implant? Hospital buyers may ask this.</p>' +
-      '<dl><dt>Hospital gain per case</dt><dd>' + fmtGain(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even</dt><dd>' + ec.coe_breakeven_cases_per_yr + '</dd><dt>Share of the price the startup keeps after making the device</dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd></dl>' +
-      '<p>' + (ex.asp ? 'Uses the device price typed in step 2 (still the example value).' : 'Uses your device price.') + ' Hospital payment and costs are fixed example values.</p></div>';
+      '<dl><dt>Hospital gain per case <span class="target">(must be above $0)</span></dt><dd>' + fmtGain(ec.hospital_margin_per_case_usd) + '</dd><dt>Cases a year to break even <span class="target">(12 or fewer to pass)</span></dt><dd>' + (Number(ec.coe_breakeven_cases_per_yr) >= 999 ? "Never" : ec.coe_breakeven_cases_per_yr) + '</dd><dt>Share of the price the startup keeps after making the device <span class="target">(65% or more to pass)</span></dt><dd>' + ec.manufacturer_gross_margin_pct + '%</dd><dt>Days for insurer approval <span class="target">(fixed example; 14 or fewer to pass)</span></dt><dd>' + ec.prior_auth_turnaround_days + '</dd><dt>Insurer refusals overturned on appeal <span class="target">(fixed example; 65% or more to pass)</span></dt><dd>' + ec.appeal_overturn_rate_pct + '%</dd></dl>' +
+      '<p>' + (ex.asp ? 'Uses the device price typed in step 2 (still the example value).' : 'Uses your device price.') + ' Hospital payment, costs and insurer figures are fixed example values, not drawn from real contracts.</p></div>';
 
     const isCsv = up.format === "CAP_TABLE_CSV";
     const vcCard = rc(vc.passed) + '<h3>Will the cash last to a first human study? ' + pill(vc.passed) + '</h3>' +
       '<p>Runway means the months until the money runs out. We check it against FDA (US Food and Drug Administration) permission to start a first study in people. We also check how much came from grants.</p>' +
-      '<dl><dt>Months of runway</dt><dd>' + cm.runway_months + '</dd><dt>Months to spare after the FDA go-ahead (assumed at month 20)</dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants</dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
+      '<dl><dt>Months of runway <span class="target">(18 or more to pass)</span></dt><dd>' + cm.runway_months + '</dd><dt>Months to spare after the FDA go-ahead, assumed at month 20 <span class="target">(3 or more to pass)</span></dt><dd>' + cm.milestone_buffer_months + '</dd><dt>Share from grants <span class="target">(20% or more to pass)</span></dt><dd>' + cm.non_dilutive_share_pct + '%</dd></dl>' +
       '<p>' + (isCsv
         ? usesPhrase([["cash", ex.cash], ["grants", ex.grants]]) + ' Monthly spending ($0.95M) is a fixed example, because a cap table does not show it.'
         : usesPhrase([["cash", ex.cash], ["grants", ex.grants], ["monthly spending", ex.burn]])) +
@@ -691,7 +693,7 @@
       '<p class="ex-note">Some checks use example values; each card says which.</p>' +
       (issues.length ? '<ul class="issues">' + issues.map((i) => "<li>" + esc(i) + "</li>").join("") + "</ul>" : "") + "</div>" +
       '<div class="results-grid">' + fileCard + coeCard + vcCard + mcCard + "</div>" +
-      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Check code: <code class="code">' + esc(d.receipt_sha256 || "") + '</code>. The check code changes if any number changes.</p><p class="hint">To be sure a ZIP report pack is yours, open EXECUTIVE_SUMMARY.md inside the ZIP file. Its "Source Run Receipt SHA-256" line should match the check code above.</p><pre id="out"></pre></details>';
+      '<details><summary>How this was worked out (raw numbers)</summary><p class="hint">Check ID: ' + esc(d.project_id || "") + '. Fingerprint: <code class="code">' + esc(d.receipt_sha256 || "") + '</code>. The fingerprint is a SHA-256 code: a standard way to turn every number into one long code. It changes if any number changes.</p><p class="hint">To be sure a ZIP report pack is yours, open EXECUTIVE_SUMMARY.md inside the ZIP file. Its "Source Run Receipt SHA-256" line is this same fingerprint, so the two should match.</p><pre id="out"></pre></details>';
     $("out").textContent = JSON.stringify(d, null, 2);
   }
 
@@ -1018,7 +1020,7 @@
       ranRef = JSON.stringify([n.csv, n.cash, n.grants, n.csv ? 0 : n.burn, n.asp, n.text, $("startupName").value.trim(), $("modality").value]);
       const good = !!d.investable;
       const c = $("cVerdict"); c.removeAttribute("data-state");
-      $("cVerdictFig").textContent = good ? "Closer look" : "Hold";
+      $("cVerdictFig").textContent = good ? "Worth a closer look" : "Hold"; $("cVerdictFig").classList.toggle("is-words", good);
       const base = good ? "all three gates passed on the server" : "one or more gates did not pass";
       $("cVerdictSub").dataset.base = base; $("cVerdictSub").textContent = base;
       const coe = d.hospital_coe || {};
@@ -1026,7 +1028,7 @@
       hl.classList.remove("gap");
       hp.className = coe.passed ? "pill" : "pill hold";
       hp.textContent = coe.passed ? "Server: passes" : "Server: hold";
-      $("gHospTxt").textContent = "From your last check. It uses your device price with fixed example payment and costs. Change the price and run again to update it.";
+      $("gHospTxt").textContent = "From your last check. It uses your device price with fixed example payment and costs. It also checks fixed example insurer approval times and appeal rates. Change the price and run again to update it.";
       $("stale").hidden = true;
       setStep(4);
     };
@@ -1048,9 +1050,9 @@
     window.nvRulerUpdate = update;
     window.nvRulerReset = function () {
       ranRef = null; $("stale").hidden = true;
-      $("cVerdict").setAttribute("data-state", "notrun"); $("cVerdictFig").textContent = "Not run"; $("cVerdictSub").textContent = "no check run yet in this workspace";
+      $("cVerdict").setAttribute("data-state", "notrun"); $("cVerdictFig").textContent = "Not run"; $("cVerdictFig").classList.remove("is-words"); $("cVerdictSub").textContent = "no check run yet in this workspace";
       $("gHosp").classList.add("gap"); $("gHospPill").className = "pill pill--gap"; $("gHospPill").textContent = "Server only";
-      $("gHospTxt").textContent = "Not previewed. It uses your device price with fixed example payment and costs, worked out on the server.";
+      $("gHospTxt").textContent = "Not previewed. It uses your device price with fixed example payment and costs, worked out on the server. It also checks fixed example insurer approval times and appeal rates.";
       setStep(2);
     };
     update();

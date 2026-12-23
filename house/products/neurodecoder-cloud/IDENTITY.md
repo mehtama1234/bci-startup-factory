@@ -29,6 +29,11 @@ trials drove the verdict.
   25 words or fewer; headings that say what the section shows.
 
 Words we use: trial, log, slow end, 19th of 20, draft limit, pass, hold, stand-in, simulated, fingerprint, not run.
+
+One verdict, two words. The verdict is always "Pass" or "Hold": in the screen's counter, its result banner ("Pass: meets
+our draft limits", "Hold: misses at least one draft limit") and its history rows. Never "Not yet" or "Missed". The
+screen's opening heading carries the one idea: "Read your decoder's trial log down to its slow end, then get pass or hold".
+No timing claims ("about one second"): nobody has measured them.
 Words we avoid: accurate, validated, clinical-grade, real-time AI, seamless, robust, any claim of results or customers.
 
 One term, one maker. The limits are always "draft limits", on the landing page, the ruler, the preview rows and the
@@ -36,7 +41,17 @@ verdict; never "prototype limits". The delay is always "slow-end delay"; never "
 "NeuroForge OS"; never "the studio". (The server's own PDF text still says "prototype limits"; the screen cannot change it.)
 
 The one caveat a buyer must read: today only the log's three numbers are about the decoder. The four simulated checks
-can still turn a pass into a hold.
+can still turn a pass into a hold. On the landing page it sits in the opening, right under the Status line, before the
+steps.
+
+One idea, one wording. The landing page's main heading, its `<title>`, the screen's heading and this brief all say "down
+to its slow end". Never "down to its slowest trials": the slowest trial does not decide.
+
+No verdict before the server. Until a check has run, the screen says the example log "meets the three draft limits",
+never "it passes". Only the server says Pass or Hold, and the simulated checks can still turn it into a hold.
+
+Name what was counted. The preview row says "Average word errors, all 20 trials", so its 11% is not mistaken for the
+11.6% of the one trial the ruler names.
 
 ## Mark: the slow end
 
@@ -56,11 +71,15 @@ set with kit tokens only. The same SVG is used in the landing page's opening and
 
 ## Story: the order of the argument
 
-1. **Opening.** Read a decoder's trial log down to its slow end, and get pass or hold. FIG. 1: the slow end of 20 trials.
+1. **Opening.** Read a decoder's trial log down to its slow end, and get pass or hold. Status, then the one caveat.
+   FIG. 1: the slow end of 20 trials. The opening's one main button is "See the slow-end ruler" and goes to FIG. 2, so
+   the opening ends on this product. The Explore page is a plain text link, and a quiet outline button in the side
+   column.
 2. **Counts.** The three draft limits, each marked as the team's choice, and where those numbers came from.
 3. **A lab's log, and the write-up nobody has time for.** The engineer's worry, our guess, not an interview.
 4. **Paste a log, run it, read pass or hold.** Three steps, and the plain rule for pass or hold.
-5. **Why one slow trial sets the delay.** The 19th of 20, why 20 trials are too few, and the screen's slow-end ruler.
+5. **Why one slow trial sets the delay.** The 19th of 20, why 20 trials are too few, and FIG. 2: the screen's real
+   slow-end ruler and preview rows for the builders' example log, so a buyer sees working software exists.
 6. **Your file's arithmetic, stand-ins and a simulator.** What is real arithmetic, what is filled in, what nobody knows.
 7. **Built today, and left for later.** In and out, and example prices marked not live.
 8. **Side column.** Where it stands, how the numbers on the page are marked, and three choices still open.
@@ -73,6 +92,12 @@ one rust part is the 19th bar: the slow-end trial the check reads (21.1 ms). The
 is clearly taller, as in the mark, and does not decide. A stack of log sheets feeds the row, four small
 simulated-check blocks sit at the end, and a ghost box stands for a study in people, which is not done. Label: Teaching
 picture.
+
+## FIG. 2: the real screen
+
+The landing page shows the ruler exactly as the screen's own drawing code draws it for the example log (pick at the
+19th trial), its line of words, and its three preview rows. Ink only, styled with kit tokens in the page's small style
+block. Captioned as the builders' example log, a preview, not the verdict. Label: Teaching picture.
 
 ## The example log
 
@@ -91,8 +116,15 @@ preview the delay, hit rate and word errors against the draft limits, as the tex
 The preview uses the same rule the server states and the three limits already on the screen. It is marked "preview,
 not the verdict". The verdict and the saved record come only from the existing `/api/decoder/upload-eval` call. If the
 log changes after a check, the ruler says "log changed since this check" until the engineer runs it again. A missing
-delay column is drawn as a hatched gap with words, never as a row of zeros. Ink only; the screen's one rust mark is the
+delay column is drawn as a hatched gap with words, never as a row of zeros. Bars over the 40 ms line are hatched, and
+the legend says so: "over the 40 ms line (hatched)", with a hatched key square. Ink only; the screen's one rust mark is the
 "you are here" step.
+
+## Truth-in-Evidence Charter
+
+The screen names it and says what it is: our own house rule, not an outside standard. It asks two things: say only what
+we can back up, and mark every number as from your file, a stand-in, the simulator or a draft limit, showing every gap.
+The words "Truth-in-Evidence Charter" must stay visible on the screen.
 
 ## Rules carried from the house
 

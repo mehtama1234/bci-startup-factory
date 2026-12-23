@@ -1,7 +1,9 @@
 """NeuroBoardroom signature drawing: the cash staircase and the FDA flag.
 Built with the house drawkit (scripts/house_drawkit, MIT). One idea only this tool has: lay the months of cash
 against the month of the next FDA (Food and Drug Administration) step, and look at what is left after the flag.
-Cash drains as a staircase, one step for every two months, on the made-up safe example set ($29.5M, $0.95M a month).
+Cash drains as a staircase, one step for every two months, on the made-up safe example ($29.5M, $0.95M a month).
+The product screen's strip "Move the spend, watch the flag" draws the same blocks, post and pennant in the same
+three-face style, so the staircase reads as one drawing across both pages.
 The one rust part is the spare months after the flag. The picture is about cash only: the memo about your own
 device is not built, and that gap is stated in the page's "not built yet" list, not drawn here."""
 import sys
@@ -11,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from house_drawkit.scene import Scene  # noqa: E402
 
 U = .55            # drawing units per month
-CASH = 29.5        # $ million, safe example set: 22.0 + 7.5
+CASH = 29.5        # $ million, safe example: 22.0 + 7.5
 BURN = .95         # $ million a month
 FDA = 20           # months to the next FDA step (typed)
 RUNWAY = CASH / BURN   # 31.05 months, shown as 31.1
@@ -72,8 +74,8 @@ def staircase():
 
 TITLE = ("The made-up safe example as a cash staircase: $29.5M drains at $0.95M a month, past a flag at month 20, "
          "leaving 11.1 spare months before the money runs out")
-CAPTION = ("Made-up safe example. Cash drops one step every two months. D is in colour: the months left after the "
-           "FDA flag.")
+CAPTION = ("Made-up safe example. Cash drops one step every two months. The screen draws the same staircase from your "
+           "numbers. D is in colour: the months left after the FDA flag.")
 
 if __name__ == "__main__":
     print(staircase().figure(TITLE, "Teaching picture", 1, CAPTION))

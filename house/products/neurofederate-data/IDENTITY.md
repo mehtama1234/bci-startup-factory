@@ -22,6 +22,9 @@ what moves, what stays, and what it costs in privacy. Second: the team's regulat
 - **Plain.** Everyday words. Explain each short form once: federated learning, EEG, ECoG, fNIRS, dB, epsilon.
   Say "the privacy budget" first and name epsilon once, as its expert name. Never call the noise proven protection:
   it "is meant to protect patients"; nobody has measured how much.
+  A lower budget means "more noise, which is meant to give more privacy (not measured)", never "stronger privacy".
+- **No pilot is running.** Speak of a pilot only as an offer: "you would not need either for a pilot". Never point
+  a reader to "the person who invited you"; an error says "try again later".
   Judgments that are ours, such as "2 is a middle setting", are marked as the builders' view.
 - **Candid.** Say what has not been done, in the same breath as what has. No praise, no fear, no sales talk.
 
@@ -64,8 +67,9 @@ check, the run record, and a ghost box for real hospitals, which have not joined
 Callout B reads "raw data stays in, by design (simulated)": only a simulation is built, so never "no way out".
 
 FIG. 2 on the landing page is a hand-drawn still of the round ledger: sites, the wall with one gate, dots per round,
-the shared model's tally, the two accuracy lines and the privacy bar, with the same in-drawing words as the screen.
-Ink only. Its lines are drawn by hand, not taken from a run, and the caption says so. Label: Teaching picture.
+the shared model's tally, the two accuracy lines and the privacy bar, with the same in-drawing words as the screen:
+"Accuracy (simulated)" over the chart, a top and a bottom percentage on its axis, and "Privacy spent" with "1.25 of 2"
+on the bar (round 5 of 8 of an even spend). Ink only. Its lines are drawn by hand, not taken from a run, and the caption says so. Label: Teaching picture.
 
 ## Signature interaction
 

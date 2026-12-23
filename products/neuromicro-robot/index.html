@@ -157,6 +157,7 @@
     .counts dd { margin: var(--s0) 0 0; font-size: var(--t-label); font-family: var(--font-ui); color: var(--mute); }
     .counts dd b { display: block; font: 400 var(--t-h2)/1.1 var(--font-display); color: var(--ink); }
     .counts > div[data-state="notrun"] { background: repeating-linear-gradient(45deg, var(--hatch-ground) 0 6px, transparent 6px 9px); }
+    .counts-cap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s15); margin: 0 0 var(--s1); }
     .counts > div[data-state="notrun"] dd b { font-style: italic; color: var(--mute); }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); align-items: start; }
@@ -291,7 +292,7 @@
     <p class="lede">For engineers who design tiny magnetic robots for the brain, or directional DBS (deep brain stimulation) leads. A lead is a thin wire placed in the brain to deliver current. Name your run, set four numbers, and see whether they pass their guessed limits.</p>
 
     <section class="panel" aria-labelledby="panel-h">
-      <div class="panel__head"><h2 id="panel-h">Not for patients, carers or clinical decisions</h2><span class="pill">Our calculation</span></div>
+      <div class="panel__head"><h2 id="panel-h">Not for patients, carers or clinical decisions</h2></div>
       <p>A pass says nothing about a real patient's device.</p>
       <div class="two">
         <div>
@@ -305,10 +306,11 @@
       </div>
     </section>
 
-    <dl class="counts" aria-label="Where your four numbers stand">
+    <p class="small counts-cap" id="counts-cap">Where your four numbers stand <span class="pill">Our calculation</span></p>
+    <dl class="counts" aria-labelledby="counts-cap">
       <div><dt>Inside the limit</dt><dd><b id="c-in">4</b>of your 4 numbers, preview</dd></div>
       <div><dt>Past the limit</dt><dd><b id="c-out">0</b>of your 4 numbers, preview</dd></div>
-      <div><dt>Rules that check nothing</dt><dd><b>4</b>2 fixed example values and 2 checks always set to OK; all always pass</dd></div>
+      <div><dt>Rules that check nothing</dt><dd><b>4</b>more rules use made-up values, so they always pass and tell you nothing</dd></div>
       <div id="c-run-box" data-state="notrun"><dt>Server check</dt><dd><b id="c-run">not run</b><span id="c-run-t">press Run the check</span></dd></div>
     </dl>
 
@@ -424,7 +426,7 @@
       <div class="panel__head"><h2 id="store-h">What happens to the numbers you send</h2></div>
       <ul class="rows">
         <li><b>Saved on our test server.</b> Each run is stored under a random ID made for this browser.</li>
-        <li><b>No login yet.</b> Clearing your browser data gives you a new ID. You cannot see older runs after that.</li>
+        <li><b>No login yet.</b> Runs are kept on the server, but there is no list of past runs to view yet. Clearing your browser data gives you a new ID.</li>
         <li><b>You cannot delete runs yet.</b> Do not type patient names or any personal details.</li>
         <li><b>How long we keep runs is not set yet.</b></li>
       </ul>
@@ -473,7 +475,7 @@
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function dp(step) { var s = String(step); return s.indexOf(".") < 0 ? 0 : s.length - s.indexOf(".") - 1; }
-    function fmt(n, step) { return Number(n).toFixed(dp(step)).replace(/\.?0+$/, function (m) { return m.indexOf(".") === 0 || m === "" ? "" : m; }); }
+    function fmt(n, step) { var s = Number(n).toFixed(dp(step)); return s.indexOf(".") < 0 ? s : s.replace(/0+$/, "").replace(/\.$/, ""); }
     function clean(n, step) { return String(Number(Number(n).toFixed(dp(step)))); }
 
     // Each browser gets its own test space (tenant), so pilot users' runs stay apart.
@@ -648,7 +650,7 @@
       if (Number(dbs.micc_imbalance_pct) > 1.0) extra.push("Current balance between contacts is off by more than 1%.");
       var safe = !!d.precision_safe;
       var fixedN = CHECKS.filter(function (c) { return c.fixed; }).length, yoursN = CHECKS.length - fixedN;
-      var part = function (name, p) { return p ? '<span class="pill">' + name + ': passed on the server</span>' : '<span class="pill pill--past">' + name + ': past the limit on the server</span>'; };
+      var part = function (name, p) { return p ? '<span class="pill">' + name + ': inside its limits on the server</span>' : '<span class="pill pill--past">' + name + ': past the limit on the server</span>'; };
 
       var head, short;
       if (safe) {

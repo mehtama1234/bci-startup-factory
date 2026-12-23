@@ -36,9 +36,11 @@ VBC, said the careful way on both pages: some or all of the payment depends on p
 
 ## Access, stated the same way on both pages
 
-The check screen runs only on the builders' test server. That server is not open to visitors, so a visitor cannot run
-a check. Test accounts are not handed out, and there is no way to ask for a pilot. On the screen itself, the Workspace
-box says the same thing in one plain line ("Only the builders can make test accounts, and they do not hand them out"), then explains the shared demo workspace and the optional test account sign-in. The screen
+Said once, in one sentence: "You cannot try or buy this yet: the check screen runs only on the builders' closed test
+server." Then: test accounts are not handed out, and there is no way to ask for a pilot. On the screen itself, the Workspace
+box says the same thing in one plain line ("Only the builders can make test accounts, and they do not hand them out"), then explains the shared demo workspace and the optional test account sign-in. The screen never tells a visitor to do
+something they cannot do, such as sign in with their own account. The shared-demo download hint says instead: "Compare
+the Run ID in the report with the one above before you rely on a download." The screen
 never addresses "pilot users" and never tells a first-time reader to sign in before the example line.
 
 ## Mark: steps over a line
@@ -56,7 +58,8 @@ The same SVG is used in the landing page's opening and in the product screen's a
 
 1. **Opening.** Does a batch of rehab milestone records clear the 85% line? Status, who is describing it, no way to try.
 2. **A batch of 20 clears the line when 17 pass.** FIG. 1, the cards and the line, and the three fixed rules.
-3. **A device maker is paid only when enough patients reach their goals.** The analyst's worry, our guess.
+3. **Some of a device maker's pay can depend on patients reaching their goals.** The analyst's worry, our guess.
+   The worries are written as "A maker might say: ...", never in quote marks, so they cannot read as interviews.
 4. **Only four status words can fail a row.** Paste, count, keep a fingerprint. The literal rule, stated once.
 5. **The tally bar on the check screen.** The signature interaction, described as a preview.
 6. **Where a count of rows can mislead.** Known limits and the open gaps, drawn as gaps.
@@ -69,6 +72,7 @@ FIG. 1, from `scripts/products/neurovbc-outcomes_drawing.py`: twenty upright rec
 slab. A taller divider sits between card 17 and card 18: the 85% line, the one rust part, with a dashed halo. Three
 short cards past the line are the fails. One card is a ghost: a blank status, counted as passed without notice. A
 ghost box beyond the tray stands for outcome checks and payment, which this tool does not do. Label: Teaching picture.
+Caption: "C is in colour: it is the 85% line." B and E are called gaps, never "not run", because a drawing is not run.
 
 ## Signature interaction
 
@@ -76,7 +80,10 @@ ghost box beyond the tray stands for outcome checks and payment, which this tool
 rows counted as passed only because of a blank or loose word in hatching, failed rows as open cells. A dark tick marks
 the 85% line, and a line of words says the rows to spare or the rows short ("Meets the 85% line (preview)" or
 "Below the 85% line (preview). Short by N rows"). The server result uses the same rule (the screen's `minPass`, which
-matches the server's rounding), so "Short by N rows" under the bar and in the result always show the same N. Under the bar, each row is a button. Press
+matches the server's rounding), so "Short by N rows" under the bar and in the result always show the same N.
+A passing result keeps the same promise: it gives the rows to spare ("No rows to spare: one more fail drops it
+below." or "N more rows can fail and it still meets the line."). When rows pass only because of a blank or a loose
+word, that line sits directly under the verdict title, so a clear pass is never read without it. Under the bar, each row is a button. Press
 it to flip that row between pass and fail in the records box; the bar redraws at once. The bar is marked as a preview.
 The answer and the saved result come only from the existing `/api/audit/upload` call. If the records change after a
 check, the result is marked "records changed since this check" until it runs again. Before a check, the server result
@@ -89,6 +96,11 @@ The short example (8 rows) carries a "pending" status, a loose word that also co
 On the screen, "What this is" names the builder and the server: an untested studio prototype by NeuroForge OS, run
 on the builders' test server, not a live service. The limits list says only the builders can re-check the result
 fingerprint today, matching the landing page.
+
+## Sources, said once
+
+Every behaviour on the landing page is read from the builders' code and not tested outside the builders. That is said
+once, in the side column's "Source." line, not repeated under each section.
 
 ## Rules carried from the house
 

@@ -302,10 +302,10 @@
     <section class="panel" id="check" aria-labelledby="form-h">
       <h2 id="form-h">Type four numbers about the kit</h2>
       <p class="panel__sub"><strong>Every limit on this page is a planning guess, not a clinical standard.</strong> The form is filled with a passing example. You can run it as it is. All five fields are required.</p>
-      <p class="hint" id="unknown-note">If you don't know a number, keep the example number. The result will then only show how the check works, not how your device does.</p>
+      <p class="hint" id="unknown-note">If you don't know a number, keep the example number. The result will then only show how the check works, not how your kit does.</p>
       <form id="form" novalidate>
         <div class="field">
-          <label for="dev">Device name</label>
+          <label for="dev">Kit name</label>
           <input type="text" id="dev" name="dev" value="ExampleKit-Pass" maxlength="60" required aria-describedby="dev-h dev-e" autocomplete="off" />
           <p class="hint" id="dev-h">Any name, 1 to 60 characters. It appears at the top of the result.</p>
           <span class="err" id="dev-e" aria-live="polite"></span>
@@ -337,13 +337,13 @@
             <span class="inwrap"><input id="tlx" type="number" inputmode="decimal" step="1" min="0" max="100" value="42" required aria-describedby="tlx-h tlx-s tlx-e" /><span class="unit" aria-hidden="true">of 100</span></span>
           </div>
           <p class="hint" id="tlx-h">NASA-TLX, a standard survey of how hard a task feels. Higher means harder. Planning limit (our guess, not a clinical standard): 65 or less.</p>
-          <p class="src" id="tlx-s">From a NASA-TLX survey filled in by your nurses after using the device.</p>
+          <p class="src" id="tlx-s">From a NASA-TLX survey filled in by your nurses after using the kit.</p>
           <span class="err" id="tlx-e" aria-live="polite"></span>
         </div>
         <div class="field">
-          <label for="don">Home caregiver fitting time, in minutes</label>
+          <label for="don">Home carer fitting time, in minutes</label>
           <div class="pair">
-            <input type="range" id="donR" min="0.5" max="15" step="0.1" value="2.8" aria-label="Home caregiver fitting time slider, in minutes" />
+            <input type="range" id="donR" min="0.5" max="15" step="0.1" value="2.8" aria-label="Home carer fitting time slider, in minutes" />
             <span class="inwrap"><input id="don" type="number" inputmode="decimal" step="0.1" min="0.5" max="60" value="2.8" required aria-describedby="don-h don-s don-e" /><span class="unit" aria-hidden="true">min</span></span>
           </div>
           <p class="hint" id="don-h">Time for a family carer to put the headset on. Range 0.5 to 60; the slider covers 0.5 to 15. Planning limit (our guess, not a clinical standard): 5 minutes or less.</p>
@@ -365,7 +365,7 @@
             <li class="gap">Home-use electrical safety standard: not tested (this example assumes it is met)</li>
           </ul>
         </details>
-        <p class="hint" id="privacy"><strong>Before you press Run check:</strong> your device name and numbers are saved on this demo server. The NeuroForge OS builders can see them. Do not type confidential device names.</p>
+        <p class="hint" id="privacy"><strong>Before you press Run check:</strong> your kit name and numbers are saved on this demo server. The NeuroForge OS builders can see them. Do not type confidential kit names.</p>
         <div class="acts">
           <button type="submit" class="btn" id="run">Run check</button>
           <button type="button" class="btn btn--ghost" id="fail-ex">Load a failing example</button>
@@ -478,7 +478,7 @@
 
 <footer>
   <h2>Limits of this prototype</h2>
-  <p>The limits used here are planning guesses, not clinical standards. Whether a device is safe and useful is not known yet. That needs review by neurologists, real usability tests with nurses and carers, and home-use electrical safety testing (IEC 60601-1-11, the international safety standard for medical electrical equipment used at home).</p>
+  <p>The limits used here are planning guesses, not clinical standards. Whether a kit is safe and useful is not known yet. That needs review by neurologists, real usability tests with nurses and carers, and home-use electrical safety testing (IEC 60601-1-11, the international safety standard for medical electrical equipment used at home).</p>
   <p>Our promise, the Truth-in-Evidence Charter: this screen says plainly what is built, what is only planned, and what is not known yet. It is our own rule, not a certificate.</p>
 </footer>
 
@@ -490,7 +490,7 @@
       { id:"set", name:"Bedside setup time", min:0.5, max:60 },
       { id:"sens", name:"Silent seizures caught", min:0, max:100 },
       { id:"tlx", name:"Staff workload score", min:0, max:100 },
-      { id:"don", name:"Home caregiver fitting time", min:0.5, max:60 }
+      { id:"don", name:"Home carer fitting time", min:0.5, max:60 }
     ];
     // The four planning limits printed on this screen. The board only draws them; the server decides.
     var LIM = { set:6, sens:90, tlx:65, don:5 };
@@ -624,7 +624,7 @@
       clearErrors();
       var first = null;
       var name = $("dev").value.trim();
-      if (!name) { setErr("dev", "Please type a device name."); first = first || "dev"; }
+      if (!name) { setErr("dev", "Please type a kit name."); first = first || "dev"; }
       FIELDS.forEach(function (f) {
         var raw = $(f.id).value.trim();
         var n = Number(raw);
@@ -712,38 +712,38 @@
       var fails = [d.icu_eeg.passed, d.cognitive_load.passed, d.home_caregiver.passed].filter(function (x) { return !x; }).length;
       var erg = d.cognitive_load.ergonomics || {}, met = d.home_caregiver.metrics || {};
       var fa = d.icu_eeg.false_alarms_per_hour != null ? d.icu_eeg.false_alarms_per_hour : 0.25;
-      var html = '<div class="verdict' + (ready ? " pass" : " hold") + '"><h3>' + (ready ? (ex ? "&#10003; Example numbers only: this shows how the check works, not how a real device does" : "&#10003; " + esc(p.device_name) + " passed this prototype check in all 3 places" + (kept.length ? ", partly with example numbers" : "")) : "&#10007; " + esc(p.device_name) + " is outside the planning limits in " + fails + " of 3 places") + "</h3>" +
+      var html = '<div class="verdict' + (ready ? " pass" : " hold") + '"><h3>' + (ready ? (ex ? "&#10003; Example numbers only: this shows how the check works, not how a real kit does" : "&#10003; " + esc(p.device_name) + " passed this prototype check in all 3 places" + (kept.length ? ", partly with example numbers" : "")) : "&#10007; " + esc(p.device_name) + " is outside the planning limits in " + fails + " of 3 places") + "</h3>" +
         "<p>" + (ready
-          ? (ex ? "The four numbers are still the passing example, so this is not a result for " + esc(p.device_name) + ". Type your device's own numbers to check it. " : "The 4 numbers plus 10 fixed example values meet every planning limit in this prototype. " + keptNote + "Next, confirm these numbers in a supervised device trial run by your clinical team. ") + "Home electrical safety was not tested; it is assumed here. This result is not a clinical sign-off."
+          ? (ex ? "The four numbers are still the passing example, so this is not a result for " + esc(p.device_name) + ". Type your kit's own numbers to check it. " : "The 4 numbers plus 10 fixed example values meet every planning limit in this prototype. " + keptNote + "Next, confirm these numbers in a supervised kit trial run by your clinical team. ") + "Home electrical safety was not tested; it is assumed here. This result is not a clinical sign-off."
           : "Look at the places marked \u201c\u2717 Limit not met\u201d below. Test those first, then run the check again. " + keptNote) + "</p></div>";
       if (d.receipt_sha256) html += '<p class="receipt"><span>Saved with receipt code</span><span class="code">' + esc(String(d.receipt_sha256).slice(0, 16)) + '\u2026</span></p>';
       html += '<ul class="checks">';
-      html += checkHtml("A. At the ICU bed: brain-monitor setup", "Setup speed and silent seizures caught.", d.icu_eeg.passed,
+      html += checkHtml("A. At the ICU bed: kit setup", "Setup speed and silent seizures caught.", d.icu_eeg.passed,
         [numLine("Setup", p.setup_to_signal_minutes, "minutes", 6, "max"), numLine("Silent seizures caught", p.ncse_sensitivity_pct, "%", 90, "min")],
         d.icu_eeg.violations.map(plainIcu),
         "false alarms " + fa + " an hour (limit 0.5 or fewer), nurses fitting it right first time 96% (limit 90% or more).",
         "Ask the maker how setup can be made faster and for proof of the detection rate. Or time it yourself in a bedside trial. Then run the check again.");
-      html += checkHtml("B. Across the shift: staff workload", "How hard the device feels to use over a long shift.", d.cognitive_load.passed,
+      html += checkHtml("B. Across the shift: staff workload", "How hard the kit feels to use over a long shift.", d.cognitive_load.passed,
         [numLine("Workload score", p.nasa_tlx_score_0_100, "out of 100", 65, "max")],
         d.cognitive_load.violations.map(plainCog),
         "nurse tiredness during a shift (example value, not measured): " + tiredText(erg.theta_alpha_fatigue_ratio != null ? erg.theta_alpha_fatigue_ratio : 1.12) + " (limit 35% above normal), drop in performance over 4 hours " +
           (erg.endurance_4hr_perf_drop_pct != null ? erg.endurance_4hr_perf_drop_pct : 5.4) + "% (limit 10% or less), automatic rest breaks on.",
         "Ask the maker if screens and alarms can be made simpler. Then have your nurses repeat the workload survey and run the check again.");
-      html += checkHtml("C. At home: caregiver fitting", "How quickly a family carer can put it on.", d.home_caregiver.passed,
+      html += checkHtml("C. At home: carer fitting", "How quickly a family carer can put it on.", d.home_caregiver.passed,
         [numLine("Fitting", p.caregiver_donning_minutes, "minutes", 5, "max")],
         d.home_caregiver.violations.map(plainHome),
         "carers fitting it right first time " + (met.caregiver_first_try_success_pct != null ? met.caregiver_first_try_success_pct : 97.5) + "% (limit 95% or more), home uptime over 30 days " +
           (met.home_30day_uptime_pct != null ? met.home_30day_uptime_pct : 98.4) + "% (limit 97% or more), how far the headset can slip before the signal drops 12 mm, time for support staff to fix it over the internet 8.5 minutes, home safety standard not tested, assumed met for this example.",
         "Ask the maker for a picture guide or an easier headset. Give carers a practice session, time them again, then run the check again.");
       html += "</ul>";
-      html += '<p class="small-note">As noted above the button, your device name and numbers are saved on this demo server. You cannot look up past checks yet (not built yet).</p>';
+      html += '<p class="small-note">As noted above the button, your kit name and numbers are saved on this demo server. You cannot look up past checks yet (not built yet).</p>';
       var raw = JSON.parse(JSON.stringify(d));
       if (raw.icu_eeg && "annual_hospital_savings_usd" in raw.icu_eeg) raw.icu_eeg.annual_hospital_savings_usd = "hidden: made-up example, not measured";
       if (raw.home_caregiver && raw.home_caregiver.metrics && "iec60601_1_11_ip22_compliant" in raw.home_caregiver.metrics) raw.home_caregiver.metrics.iec60601_1_11_ip22_compliant = "assumed, not tested";
       ["icu_eeg", "cognitive_load", "home_caregiver"].forEach(function (k) { if (raw[k] && typeof raw[k].verdict === "string") raw[k].verdict += " (prototype planning check only, not a clinical or safety result)"; if (raw[k] && Array.isArray(raw[k].violations)) raw[k].violations = raw[k].violations.map(function (t) { return t + " (internal planning wording, not a clinical standard)"; }); });
-      html += '<details class="fold"><summary>Show the raw data (for engineers)</summary><p>Codes and texts below are the checker\'s internal output. Words like \u201cceiling\u201d, \u201cfloor\u201d, \u201ccap\u201d and \u201cthreshold\u201d are internal planning wording, not clinical standards. \u201cIn-silico\u201d means computer-only: nothing was tested on people. Fields ending in sha256 or id are record labels for the demo server. They say nothing about the device.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + "</pre></details>";
+      html += '<details class="fold"><summary>Show the raw data (for engineers)</summary><p>Codes and texts below are the checker\'s internal output. Words like \u201cceiling\u201d, \u201cfloor\u201d, \u201ccap\u201d and \u201cthreshold\u201d are internal planning wording, not clinical standards. \u201cIn-silico\u201d means computer-only: nothing was tested on people. Fields ending in sha256 or id are record labels for the demo server. They say nothing about the kit.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + "</pre></details>";
       resultEl.innerHTML = html;
-      statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real device result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 places" + (kept.length ? ", partly with example numbers." : ".")) : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 places.";
+      statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real kit result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 places" + (kept.length ? ", partly with example numbers." : ".")) : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 places.";
       lastAnswer = ready ? ["Ready", ex ? "example numbers only; planning limits, not clinical" : "all 3 places pass our planning limits"] : ["Not ready", fails + " of 3 places past a planning limit"];
       setAnswerCount(lastAnswer[0], lastAnswer[1], false);
       setStep("read");

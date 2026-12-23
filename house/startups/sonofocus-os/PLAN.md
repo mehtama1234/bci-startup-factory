@@ -14,6 +14,9 @@ Where those files say nothing, this plan says "not known yet".
 
 The idea page (`docs/startups/sonofocus-os.html`) follows this plan. Its mark, voice, section order, drawing and
 try-it console are set out in `IDENTITY.md` beside this file.
+On the page, the "Who presses what" section shows the stop rule in full. Three folds follow: the exact words when
+something goes wrong, every screen person by person, and what is not tested yet.
+Where the page first names Exablate, it says: Exablate destroys a small spot of tissue; ours would not, and whether gentle sound helps is unknown.
 
 ## 1. What it is, in one line
 
@@ -118,7 +121,7 @@ The nurse does the fitting and runs the session once the clinician has approved 
 | 7. Paused by the patient (after the patient's stop or a let-go button) | Nurse: "Ask the patient first." Patient tablet: "The nurse will ask if you want to go on." | Once the patient says "yes, go on", press Restart. The patient tablet then says: "Sound is starting again." |
 
 **The warming bar.** At 80% of the warming limit, the bar gets a thick outline and says: "Warming at 80% of the limit. Watch closely."
-At 95% of the limit ("near its limit"), the sound stops by itself. The exact limit is not known yet.
+At 95% of the limit ("near its limit"), the sound would pause by itself. The exact limit is not known yet.
 
 On the idea page, a small mock-up of this live screen lets a reader pick a warming level (40%, 80% or 95%) and a
 patient action (hold, let go, squeeze, squeeze again). It shows the state, the exact words from 4.6 and who may restart.
@@ -175,8 +178,8 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 | What goes wrong | What happens | Exact words on screen |
 |---|---|---|
 | Pad not touching well | Start stays off | Nurse: "The pad is not touching well in zone 3. Please refit it." (A zone is one marked area of the head outline.) Patient: "The nurse is adjusting the pad." |
-| Warming near its limit (95%) | The sound stops by itself | Patient: "Paused to keep you safe. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Paused: warming near its limit (95%)." |
-| Pad contact lost mid-session | The sound stops by itself | Patient: "Paused. Please stay still. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Pad contact lost. Refit before you restart." |
+| Warming near its limit (95%) | The sound would pause by itself | Patient: "Paused to keep you safe. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Paused: warming near its limit (95%)." |
+| Pad contact lost mid-session | The sound would pause by itself | Patient: "Paused. Please stay still. A nurse is coming. The nurse will ask if you want to go on." Nurse: "Pad contact lost. Refit before you restart." |
 | Patient squeezes stop | The sound stops at once | Patient: "Stopped. You are in control. The nurse will ask if you want to go on or finish for today." Nurse: "Stopped by the patient." |
 | Stop button test fails | Start stays off | Patient: "The nurse will check your button." Nurse: "Stop button not detected. Swap the button or use the foot pedal, then test again." |
 | Patient says the fit is not comfortable | Start stays off | Patient: "That's fine. The nurse will adjust it, or you can stop for today." Nurse: "Patient not comfortable. Refit, or end the visit with no session." |
@@ -261,7 +264,7 @@ The safe fallback is always the same: no sound. The device never "tries again" b
 
 ## 6. Path to approval, in plain words
 
-This idea is not allowed for sale by the US regulator (FDA). Nothing has been filed with any regulator.
+The US regulator (FDA) has not approved or cleared this idea; nothing has been filed with any regulator.
 
 1. **Bench tests.** Measure sound strength and warming in skull models. A skull model is a copy made of materials that act like bone.
 2. **Permission to test in people.** If the US regulator (FDA) judges the study significant risk, it must first grant an investigational device exemption.

@@ -17,6 +17,12 @@
 .hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
 .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
 .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* FIG. 2, the space-left gauge: the screen's bars, drawn by hand in ink. */
+.hk-gauge{display:block;width:100%;max-width:28rem;height:auto;color:var(--ink);overflow:visible}
+.hk-gauge text{font-family:var(--font-ui);font-size:var(--t-body);fill:currentColor}
+.hk-gauge .hk-gauge__k{font-weight:600}
+.hk-gauge .hk-gauge__fill{fill:currentColor;opacity:.78}
+.hk-gauge .hk-gauge__on{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 </style>
 <script src="../sd-kit/house-kit/premium.js"></script>
 </head>
@@ -40,7 +46,7 @@
     <li><span class="hk-sr">Two places</span></li>
     <li><span class="hk-sr">Both rooms must pass</span></li>
     <li><span class="hk-sr">Numbers and limits</span></li>
-    <li><span class="hk-sr">Room under each limit</span></li>
+    <li><span class="hk-sr">Space left under each limit</span></li>
     <li><span class="hk-sr">Known and open</span></li>
     <li><span class="hk-sr">Today and later</span></li>
   </ol>
@@ -56,7 +62,7 @@
           <h1 id="nt-h" class="hk-board__head">NeuroTMS Clinic: <em>one quick look at a stimulation plan, the clinic part and the home part together.</em></h1>
         </div>
       </div>
-      <p class="hk-lede">For clinic teams who give magnetic brain stimulation (TMS) in the clinic and weak-current stimulation (tDCS) at home. Type three numbers. It says ready or stop, with the reason.</p>
+      <p class="hk-lede">For clinic teams who give magnetic brain stimulation (TMS) in the clinic and weak-current stimulation (tDCS) at home. Type three numbers. It says ready, inside these untested limits, or stop, with the reason.</p>
       <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users or in a clinic; not approved by any regulator.</p>
       <p>Built by NeuroForge OS; described here by Sense.Silicon. The NeuroForge OS team answers pilot requests.</p>
       <p><b>What a pilot involves.</b> Your clinic team tries it on a sample plan, not a current patient's plan, and tells the NeuroForge OS team what is wrong or missing. No patient data is used. Nobody changes any patient's care because of a result. The length is agreed with you.</p>
@@ -71,7 +77,7 @@
       <div class="hk-panel__head">
         <h2 id="pb-h" class="hk-panel__sub">One patient, two kinds of stimulation, two places <span>· our guess, not an interview</span></h2>
       </div>
-      <p>Some clinics run fast courses of TMS (SAINT-style iTBS), with many short sessions a day. Some of their patients also use a weak-current device at home.</p>
+      <p>Our guess: some clinics run fast courses of TMS (SAINT-style iTBS), with many short sessions a day. Source not checked here. Some of their patients also use a weak-current device at home.</p>
       <p>Our guess at the worry: before a plan starts, the team wants one quick look. Is any number over its limit, and what needs fixing?</p>
       <p>TMS means transcranial magnetic stimulation: a coil on the head sends magnetic pulses into the brain. Home tDCS (transcranial direct current stimulation) sends a weak current through wet sponges on the scalp.</p>
     </section>
@@ -94,7 +100,7 @@
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Type three numbers</b><span>TMS strength, how far the coil may miss its target, and the home current. A fourth number, current per sponge area, is worked out from the home current.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the two room checks</b><span>One check covers clinic TMS, one covers home tDCS. Together they hold your numbers and fixed sample values to nine limits.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read the verdict</b><span>The plan is "ready" only if both checks pass. Otherwise it says stop, and lists each broken limit with a next step.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read the verdict</b><span>The plan is "ready" only if both checks pass, inside these untested limits. Otherwise it says stop, and lists each broken limit with what the limit asks for.</span></div></li>
       </ol>
       <dl class="hk-counts" aria-label="Limits for the three numbers you type">
         <div><dt>TMS strength</dt><dd><b class="hk-fig">120%</b><span>or less of the resting motor threshold: the lowest strength that twitches a hand muscle</span></dd></div>
@@ -118,13 +124,29 @@
 
     <section id="room-left" class="hk-panel" data-hk-step aria-labelledby="rl-h">
       <div class="hk-panel__head">
-        <h2 id="rl-h" class="hk-panel__sub">Room under each limit, before you press check <span>· the product screen's main tool</span></h2>
+        <h2 id="rl-h" class="hk-panel__sub">Space left under each limit, before you press check <span>· the product screen's main tool</span></h2>
       </div>
-      <p>On the product screen, the clinic room and the home room each get a short bar for every number you type.</p>
+      <figure class="hk-figure">
+        <svg class="hk-gauge" viewBox="0 0 340 176" role="img" aria-label="Two gauges as drawn on the product screen. Home current: a filled part reaches 2.0 mA, a tick marks the 2.5 mA limit, and the words say 0.5 mA under the 2.5 mA limit. Targeting error: the bar is hatched and says not used, never zero."><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.4 31.2 C90 30.1 210 31.9 330.6 30.6 L331.2 49.4 C220 50.6 100 48.9 5.8 49.8 Z" stroke-width="1.4"/>
+          <path class="hk-gauge__fill" d="M8.2 33.0 C60 32.3 120 33.4 166.8 32.6 L167.4 47.6 C110 48.3 50 47.2 7.8 48.0 Z" stroke="none"/>
+          <path d="M207.6 22.4 C208.1 32 207.4 46 208.2 57.6" stroke-width="2.2"/>
+          <path d="M6.4 121.2 C100 120.4 220 122.0 330.4 120.8 L330.9 139.6 C210 140.6 90 139.0 5.9 139.9 Z" fill="url(#dk-hatch)" stroke-width="1.4" stroke-dasharray="5 3"/>
+        </g>
+          <text class="hk-gauge__k" x="6" y="16">Home current</text>
+          <text x="214" y="16">limit 2.5 mA</text>
+          <text x="6" y="76">0.5 mA under the 2.5 mA limit</text>
+          <text class="hk-gauge__k" x="6" y="106">Targeting error</text>
+          <text x="6" y="166">Not used: never shown as zero</text>
+          <text class="hk-gauge__k hk-gauge__on" x="132" y="135">not used</text>
+        </svg>
+        <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The tick is the limit, the filled part is your number, and the words are the subtraction. A hatched bar is a room part you do not use.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+      </figure>
+      <p>On the product screen, the clinic room and the home room each get a short bar for every number you type. The bars move as you type.</p>
+      <p>A tick marks the limit and a filled part marks your number. The words say the space left, for example "0.5 mA under the 2.5 mA limit". That is plain subtraction.</p>
+      <p>No home device, or no neuronavigation (scan-guided aiming)? Then that bar is hatched "not used". It is never shown as zero.</p>
+      <p>The bars never give a verdict. Ready or stop comes only from the server's check. Change a number afterwards and the result is marked out of date.</p>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The bars move as you type</b><span>A tick marks the limit. The words say the room left, for example "0.5 mA under the 2.5 mA limit". That is plain subtraction.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A room you do not use shows as a gap</b><span>No home device, or no neuronavigation (scan-guided aiming)? Then that bar is hatched "not used". It is never shown as zero.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Only the check gives a verdict</b><span>Ready or stop comes from the server's answer, never from the bars. Change a number afterwards and the result is marked out of date.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the bars help a busy technician?</b><span>Not known yet. No clinic team has used them.</span></div></li>
       </ol>
     </section>
@@ -133,10 +155,10 @@
       <div class="hk-panel__head">
         <h2 id="kn-h" class="hk-panel__sub">The checks run; nobody has reviewed the limits <span>· gaps shown as gaps</span></h2>
       </div>
+      <p>The checks are plain comparisons. Each number is held against one fixed limit. Nothing is measured from a patient, a scan or a device.</p>
+      <p>Some values are fixed samples. Pulses, sessions a day, session gap, coil heat, sponge size, skin resistance and noise cannot be changed yet.</p>
+      <p>A doctor still decides. A "ready" result is not a clinical clearance. A qualified doctor must make every treatment decision.</p>
       <ol class="hk-rows">
-        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The checks are plain comparisons</b><span>Each number is held against one fixed limit. Nothing is measured from a patient, a scan or a device.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Some values are fixed samples</b><span>Pulses, sessions a day, session gap, coil heat, sponge size, skin resistance and noise cannot be changed yet.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A doctor still decides</b><span>A "ready" result is not a clinical clearance. A qualified doctor must make every treatment decision.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b><span>Not known yet. No outside clinician has reviewed them. Sources named in the code are listed in the limits fold above.</span></div></li>
         <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it help clinic teams?</b><span>Not known yet. It has not been tried with real users.</span></div></li>
       </ol>
@@ -153,7 +175,7 @@
       </div>
       <ol class="hk-rows">
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>One short form</b><span>A plan name and three numbers, with checks that each number is in range.</span></div></li>
-        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Two room checks and one verdict</b><span>Ready or stop, with each broken limit and its next step in plain words.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Two room checks and one verdict</b><span>Ready or stop, with each broken limit and what the limit asks for, in plain words.</span></div></li>
         <li><span class="hk-disc" aria-hidden="true">In</span><div><b>A saved record</b><span>Each run kept in a demo workspace with a record ID and a fingerprint code.</span></div></li>
         <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not in version 1</b><span>Changing the fixed values, a view across several clinics, report exports, checkout, and any link to real devices.</span></div></li>
       </ol>

@@ -29,8 +29,19 @@ to show their team. Second: the regulatory engineer who will later plan the real
   screening pass only", never "not a safety pass". Standard names keep their own words.
 - **Accounts said as they are.** Sign-in exists but adds nothing yet. Runs last until the tab is closed. Both pages
   say so the same way.
-- **One wire flex line.** For logs it is 0.325 % everywhere. The 0.35 % cap and the 2x margin (MP35N over 10 years)
-  are given once, under the rack, as the reason for it.
+- **One wire flex line.** For logs it is 0.325 % everywhere. The steps are given once, under the rack: the code
+  allows MP35N wire 0.65 % flex over 10 years; half of that (a 2x margin) is 0.325 %, under the code's 0.35 % cap.
+- **Margin means distance to the flex limit.** The wire wear margin compares flex with the code's 10-year flex limit,
+  never with a breaking point. "2x means it flexes half that limit."
+- **The hero uses the rack's words.** Both pages open with "Paste a bench log. See each peak against its limit line,
+  and whether the run is a pass or a hold." Short sentences, never two joined by a comma.
+- **One set of words for the counts and the rulers.** The counts row says "Peaks through their line" and "Peaks not
+  checked", matching the rulers' pills "Through the line" and "Not checked".
+- **A hold always says where to look.** If the failed check is not one of the four rulers, the verdict names it when
+  it can ("Hold: the wire wear margin is under its 2x minimum.") or says "Hold: another check is through its line.
+  See What to do next below."
+- **The next step is said once.** The landing page has one pilot button, in the opening, with one plain sentence
+  beside it. The pilot is free; the request form is the shared one already on the site. No new contact route.
 - **Name what the code names.** The scanner heat check carries two names in the code: ISO/TS 10974 and ASTM F2182
   (the failure code). Both are listed. The check is called a comparison of the highest readings with fixed numbers in
   the code, never an estimate or a model.
@@ -56,7 +67,8 @@ The same SVG (class `hk-mark`) is used in the landing page's opening and in the 
 1. **Opening.** A first look at heat and wire wear, before the lab visit. Status and who is behind it.
 2. **"Is anything already over a limit?"** The engineer's question, in our words, marked as a guess, not an interview.
 3. **Four peaks, four fixed lines.** The four built-in limits as a counts row, with the source the code names, or none.
-4. **One peak through its line makes a hold.** FIG. 1 and the path a log takes: in, peaks, checks, draft report.
+4. **One peak through its line makes a hold.** FIG. 1, the path a log takes (in, peaks, checks, draft report), and
+   FIG. 2, a still of the headroom rack, so the page and the screen read as one product.
 5. **Arithmetic we can show, and questions nobody has answered yet.** Known and open, gaps drawn as gaps, the standards fold.
 6. **Built today, and kept out on purpose.** In and out, and the example prices marked not live.
 7. **Side column.** Where it stands (no demo, not tested, not approved, no sales), the three labels, three open choices.
@@ -67,6 +79,11 @@ FIG. 1, from `scripts/products/neurosafety-bench_drawing.py`: a drafting slab wi
 columns. Each column is a peak drawn as a share of its own limit, with a dashed limit ring at the same height round
 every column. The scanner heat column pokes through its ring: it is the one rust part. A ghost box stands for the
 accredited lab test, which has not been done. Example numbers only. Label: Teaching picture.
+
+FIG. 2, from the same script (`python3 scripts/products/neurosafety-bench_drawing.py rack`): the headroom rack seen
+straight on. Four rulers sit under one dashed limit line at the same place. Scanner heat goes past it (over by
+0.6 °C); charger skin heat and coil warming stay under; wire flex is hatched, not checked. Ink only, because the
+page's one rust part is in FIG. 1. Example numbers only. Label: Teaching picture.
 
 ## Signature interaction
 

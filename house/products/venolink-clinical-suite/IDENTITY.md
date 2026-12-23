@@ -23,6 +23,8 @@ in one report they can show a radiologist (a doctor who reads scans) and an ethi
 - **Cautious.** Say what the check does not know. A number outside the limits is "hold", never "danger" or "fail".
   A pass is "inside our limits", never "safe", "fits" or "fits the patient". The pass heading names what it rests on:
   "Inside our limits: every segment, plus the two fixed example checks (computer check only)".
+- **Rules hedged, never flat.** US rules are our reading: a human study "would likely need" IRB (ethics board) and IDE
+  (investigational device exemption) approval, followed by "This is our reading, not legal advice." Screen and page match.
 - **No "safety".** The wear number is a "wear margin", with "a limit we set ourselves" beside its 2 or more.
 - **Plain.** Everyday words, 25 words or fewer a sentence, every abbreviation explained the first time.
 
@@ -89,7 +91,11 @@ reader knows the strip cannot be tried yet. Change that line only when a public 
 - Hold reasons name the window, not a fit: "The fit window we set for the planned stent ends at 6.0 mm." Stent-16 is unbuilt and made up.
 - Closing box: vein size is checked against limits we set ourselves; the 10-year wear result comes from a fixed example number, with your own in the try-out panel.
 - Accounts: one plain line, "Your checks are kept on our server, but you cannot open them again from this page yet."
-- The two example price tiers are "Hospital pilot" and "Several-team licence" (up to 25 people), both "example price, not live".
+- The two example price tiers are "Hospital pilot" ($0 a month, up to 10 people) and "Several-team licence" ($2,500 a month,
+  up to 25 people), both "example price, not live". The landing page uses the same names and says "people", never "users".
+- The Hospital pilot card says "These parts run in this prototype; only its builders have tested them." Never "these parts work".
+- Heating is never worked out. Wherever heating appears (screen, landing page try-out lines), say the number is only
+  compared with the 2.0 °C limit.
 - The report holds only the most recent run, so a try-out run replaces a vein check there. That operating detail lives on the screen, beside the try-out button.
   The landing page keeps only "Try-out numbers never change a vein check's "pass" or "hold"."
 

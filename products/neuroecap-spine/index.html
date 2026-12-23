@@ -333,7 +333,7 @@
 
         <div class="field">
           <label for="blk">Sensor recovery time after each pulse (microseconds)</label>
-          <span class="hint" id="blk-h">How fast the sensor can listen again after a pulse, so it can catch the nerve's reply (called an ECAP). Example limit: 150 or less. Allowed entry: 0 to 2000. <a class="why" href="#limits">Where does this limit come from?</a></span>
+          <span class="hint" id="blk-h">How fast the sensor can listen again after a pulse, so it can catch the nerve's reply (called an ECAP). Limit we set: 150 or less. Allowed entry: 0 to 2000. <a class="why" href="#limits">Where does this limit come from?</a></span>
           <div class="pair">
             <input id="blk-r" type="range" min="0" max="300" step="1" value="110" aria-label="Slide sensor recovery time, 0 to 300 microseconds" />
             <input id="blk" type="number" inputmode="decimal" min="0" max="2000" step="any" value="110" aria-describedby="blk-h blk-e" />
@@ -343,7 +343,7 @@
 
         <div class="field">
           <label for="win">Time spent in the target range (%)</label>
-          <span class="hint" id="win-h">Share of time the nerve's reply stays in its planned range as the patient moves. Example limit: 90 or more. Allowed entry: 0 to 100. <a class="why" href="#limits">Where does this limit come from?</a></span>
+          <span class="hint" id="win-h">Share of time the nerve's reply stays in its planned range as the patient moves. Limit we set: 90 or more. Allowed entry: 0 to 100. <a class="why" href="#limits">Where does this limit come from?</a></span>
           <div class="pair">
             <input id="win-r" type="range" min="0" max="100" step="0.1" value="94.2" aria-label="Slide time in the target range, 0 to 100 percent" />
             <input id="win" type="number" inputmode="decimal" min="0" max="100" step="any" value="94.2" aria-describedby="win-h win-e" />
@@ -358,7 +358,7 @@
 
         <div class="field">
           <label for="lat">Bladder calming delay (milliseconds)</label>
-          <span class="hint" id="lat-h">How long the bladder stimulator takes to calm a sudden bladder squeeze. Example limit: 500 or less. Allowed entry: 0 to 10000. <a class="why" href="#limits">Where does this limit come from?</a></span>
+          <span class="hint" id="lat-h">The time from a sensed bladder squeeze to the device's calming pulse. Limit we set: 500 or less. Allowed entry: 0 to 10000. <a class="why" href="#limits">Where does this limit come from?</a></span>
           <div class="pair">
             <input id="lat-r" type="range" min="0" max="1000" step="10" value="180" aria-label="Slide bladder calming delay, 0 to 1000 milliseconds" />
             <input id="lat" type="number" inputmode="decimal" min="0" max="10000" step="any" value="180" aria-describedby="lat-h lat-e" />
@@ -394,7 +394,7 @@
     <div class="panel__head"><h2 id="how-h">What this checks, and what it leaves out</h2></div>
     <ol class="rows">
       <li><span class="disc" aria-hidden="true">1</span><div><strong>Spinal cord stimulator.</strong> As we understand it (source not checked here), it reads the nerve's electrical reply to each pulse and adjusts the next pulse. The check looks at sensor recovery time and time in range.</div></li>
-      <li><span class="disc" aria-hidden="true">2</span><div><strong>Bladder stimulator.</strong> As we understand it (source not checked here), it sits on the third sacral nerve (called S3), which helps control the bladder. The check looks at how fast it calms the bladder muscle. It assumes a stimulator that senses a bladder squeeze. We have not checked that such a device is on sale.</div></li>
+      <li><span class="disc" aria-hidden="true">2</span><div><strong>Bladder stimulator.</strong> As we understand it (source not checked here), it sits on the third sacral nerve (called S3), which helps control the bladder. The check looks at the time from a sensed squeeze to the calming pulse. It assumes a stimulator that senses a bladder squeeze. We have not checked that such a device is on sale.</div></li>
       <li><span class="disc" aria-hidden="true">3</span><div>Some other values are fixed sample numbers you cannot change yet. These are pulse overshoot, charge balance, wire resistance, battery life and symptom drop. They are made-up sample numbers, not measured results. The result table shows them shaded.</div></li>
       <li><span class="disc" aria-hidden="true">4</span><div>Each saved run gets a fingerprint code. It shows a change to the record only when compared with a copy of the code kept elsewhere. A tool to check the code is not built yet.</div></li>
     </ol>
@@ -407,14 +407,14 @@
     <p class="mute">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
     <div class="plans">
       <div class="plan">
-        <h3>Spine and Sacral Pro</h3>
+        <h3>Small team: the three typed checks</h3>
         <p class="price">$899 / month <span class="note">(example price, not live)</span></p>
         <p>Up to 10 people. The three typed checks on this page. Planned, not built yet: checks you can edit for battery life and charge balance.</p>
       </div>
       <div class="plan">
-        <h3>Neuromod Enterprise</h3>
+        <h3>Larger team: the three typed checks, plus planned extras</h3>
         <p class="price">$3,199 / month <span class="note">(example price, not live)</span></p>
-        <p>Up to 50 people. Planned, not built yet: checks for many devices at once, and downloading your saved records.</p>
+        <p>Up to 50 people. The three typed checks on this page. Planned, not built yet: checks for many devices at once, and downloading your saved records.</p>
       </div>
     </div>
   </section>
@@ -435,14 +435,14 @@
     { id: "lat", name: "Bladder calming delay", min: 0, max: 10000 }
   ];
   var CODES = {
-    ARTIFACT_BLANKING_SLOW: { what: "The sensor recovers too slowly after each pulse, so it may miss the nerve's reply.", next: "Shorten the recovery time to 150 microseconds or less, to meet this prototype's example limit." },
-    THERAPEUTIC_WINDOW_LOW: { what: "The nerve's reply leaves its planned range too often as the patient moves.", next: "Adjust how the device corrects itself until the nerve's reply stays in range at least 90% of the time, to meet this prototype's example limit." },
-    POSTURAL_SHOCK_RISK: { what: "Stimulation may jump too high when the patient coughs or bends.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 12% or less.", fixed: true },
-    DC_CHARGE_IMBALANCE: { what: "The pulses do not balance their electric charge. As we understand it (source not checked here), this can harm tissue.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 1% or less.", fixed: true },
-    INHIBITION_TOO_SLOW: { what: "The bladder stimulator calms a sudden bladder squeeze too slowly.", next: "Bring the delay to 500 milliseconds or less, to meet this prototype's example limit." },
-    LEAD_MIGRATION_OR_FRACTURE: { what: "The wire resistance suggests the wire has moved or broken.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is 250 to 3000 ohms.", fixed: true },
-    IPG_LONGEVITY_SHORT: { what: "The implanted battery would not last long enough.", next: "This is a fixed sample value, so you cannot change it here. To meet this prototype's example limit, it would need at least 10 years.", fixed: true },
-    EFFICACY_BELOW_FDA_RESPONDER: { what: "The sample symptom drop is below half.", next: "This is a fixed sample value, so you cannot change it here. This prototype's example limit is at least a 50% drop in bladder episodes.", fixed: true }
+    ARTIFACT_BLANKING_SLOW: { what: "The sensor recovers too slowly after each pulse, so it may miss the nerve's reply.", next: "Shorten the recovery time to 150 microseconds or less, to meet the limit we set." },
+    THERAPEUTIC_WINDOW_LOW: { what: "The nerve's reply leaves its planned range too often as the patient moves.", next: "Adjust how the device corrects itself until the nerve's reply stays in range at least 90% of the time, to meet the limit we set." },
+    POSTURAL_SHOCK_RISK: { what: "The pulse goes too far above its set level. As we understand it (source not checked here), this can happen when the lead moves nearer the nerve.", next: "This is a fixed sample value, so you cannot change it here. The limit we set is 12% or less.", fixed: true },
+    DC_CHARGE_IMBALANCE: { what: "The pulses do not balance their electric charge. As we understand it (source not checked here), this can harm tissue.", next: "This is a fixed sample value, so you cannot change it here. The limit we set is 1% or less.", fixed: true },
+    INHIBITION_TOO_SLOW: { what: "The time from a sensed squeeze to the calming pulse is too long.", next: "Bring the delay to 500 milliseconds or less, to meet the limit we set." },
+    LEAD_MIGRATION_OR_FRACTURE: { what: "The wire resistance is outside our limit. As we understand it (source not checked here), this may mean the wire has moved or broken.", next: "This is a fixed sample value, so you cannot change it here. The limit we set is 250 to 3000 ohms.", fixed: true },
+    IPG_LONGEVITY_SHORT: { what: "The implanted battery would not last long enough.", next: "This is a fixed sample value, so you cannot change it here. To meet the limit we set, it would need at least 10 years.", fixed: true },
+    EFFICACY_BELOW_FDA_RESPONDER: { what: "The sample symptom drop is below half.", next: "This is a fixed sample value, so you cannot change it here. The limit we set is at least a 50% drop in bladder episodes.", fixed: true }
   };
   var runs = 0, checked = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -490,7 +490,7 @@
   function counts(ok) {
     runs += 1;
     $("cnt-runs").removeAttribute("data-state"); $("cnt-runs-v").textContent = String(runs); $("cnt-runs-s").textContent = runs === 1 ? "saved check since this page opened" : "saved checks since this page opened";
-    $("cnt-last").removeAttribute("data-state"); $("cnt-last-v").textContent = ok ? "Passes" : "Does not pass"; $("cnt-last-s").textContent = "against the example limits";
+    $("cnt-last").removeAttribute("data-state"); $("cnt-last-v").textContent = ok ? "Passes" : "Does not pass"; $("cnt-last-s").textContent = "against the limits we set";
     $("res-pill").textContent = ok ? "passes" : "does not pass";
     $("res-pill").className = "pill" + (ok ? "" : " pill--fail");
   }
@@ -525,7 +525,7 @@
   }
   function row(name, value, unit, limit, ok, fixed) {
     return "<tr" + (fixed ? ' class="fixed"' : "") + "><td>" + name + (fixed ? '<span class="fixnote">Fixed sample value, cannot change yet</span>' : "") + "</td>" +
-      '<td data-label="' + (fixed ? "Sample value" : "Your value") + '">' + esc(value) + " " + unit + '</td><td data-label="Example limit">' + limit + '</td><td data-label="Result"><span class="pill' + (ok ? "" : " pill--fail") + (fixed ? " pill--fixed" : "") + '">' + (ok ? "&#10003; Pass" : "&#10007; Fails") + "</span></td></tr>";
+      '<td data-label="' + (fixed ? "Sample value" : "Your value") + '">' + esc(value) + " " + unit + '</td><td data-label="Limit we set">' + limit + '</td><td data-label="Result"><span class="pill' + (ok ? "" : " pill--fail") + (fixed ? " pill--fixed" : "") + '">' + (ok ? "&#10003; Pass" : "&#10007; Fails") + "</span></td></tr>";
   }
   function explain(list) {
     if (!list.length) return "";
@@ -546,10 +546,10 @@
     var e = d.ecap_scs || {}, s = d.sacral_bci || {};
     var all = (e.violations || []).concat(s.violations || []);
     var ok = !!d.ecap_ready;
-    var html = '<div class="verdict' + (ok ? "" : " fail") + '" tabindex="-1"><strong>' + (ok ? "&#10003; Passes this prototype&#39;s example limits" : "&#10007; Does not pass this prototype&#39;s example limits") + "</strong><p>" +
-      (ok ? "Your 3 numbers, and 5 fixed sample numbers, are inside this prototype's limits. The 5 sample numbers are made up, so this pass says nothing about a real device. Next, test these settings on a bench rig. This tool does not replace that." :
+    var html = '<div class="verdict' + (ok ? "" : " fail") + '" tabindex="-1"><strong>' + (ok ? "&#10003; Passes the limits we set" : "&#10007; Does not pass the limits we set") + "</strong><p>" +
+      (ok ? "Your 3 numbers, and 5 fixed sample numbers, are inside the limits we set. The 5 sample numbers are made up, so this pass says nothing about a real device. Next, test these settings on a bench rig. This tool does not replace that." :
             failText(all)) + "</p></div>";
-    html += '<table class="res"><thead><tr><th scope="col">Item</th><th scope="col">Your value / sample value</th><th scope="col">Example limit</th><th scope="col">Result</th></tr></thead><tbody>' +
+    html += '<table class="res"><thead><tr><th scope="col">Item</th><th scope="col">Your value / sample value</th><th scope="col">Limit we set</th><th scope="col">Result</th></tr></thead><tbody>' +
       row("Sensor recovery", e.blanking_recovery_us, "microseconds", "150 or less", Number(e.blanking_recovery_us) <= 150) +
       row("Time in range", e.time_in_ecap_window_pct, "%", "90 or more", Number(e.time_in_ecap_window_pct) >= 90) +
       row("Bladder calming delay", s.detrusor_inhibition_latency_ms, "milliseconds", "500 or less", Number(s.detrusor_inhibition_latency_ms) <= 500) +

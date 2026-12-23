@@ -173,7 +173,7 @@
     .hk-ruler__legend .k-cut{background:var(--ink)}
     .hk-ruler__legend .k-bar{background:var(--line-strong);border-color:var(--line-strong)}
     .hk-ruler__legend .k-lim{border:0;border-top:2px dashed var(--ink);height:0;vertical-align:4px}
-    .hk-ruler__legend .k-over{background:var(--hatch-ground);border-style:solid}
+    .hk-ruler__legend .k-over{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch-line) 3px calc(3px + var(--hatch-w))),var(--hatch-ground);border-style:solid}
     input[type="range"]{width:100%;min-height:var(--hit);margin:var(--s1) 0 0;accent-color:var(--ink);background:transparent;cursor:pointer}
     .hk-ruler__read{font:400 var(--t-body)/1.55 var(--font-read);border-left:3px solid var(--ink);padding:var(--s1) var(--s15);background:var(--sand);margin:var(--s15) 0 0;max-width:none}
     .hk-gap{border:1px dashed var(--hatch-line);border-radius:var(--r);padding:var(--s3) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--ink)}
@@ -244,12 +244,12 @@
 
 <main id="main" class="hk-wrap">
   <p class="hk-kicker">Prototype · not a medical device · not cleared by the FDA</p>
-  <h1 data-plain="Check your brain-computer interface decoder's trial log in four steps" data-tech="NeuroDecoder Cloud: closed-loop BCI decoder eval CSV audit">Check your brain-computer interface decoder's trial log in four steps</h1>
-  <p class="hk-lede">For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log and see if it meets our draft limits.</p>
+  <h1 data-plain="Read your decoder's trial log down to its slow end, then get pass or hold" data-tech="NeuroDecoder Cloud: BCI decoder eval CSV, p95 latency read, pass or hold">Read your decoder's trial log down to its slow end, then get pass or hold</h1>
+  <p class="hk-lede">For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log. The check reads its slow end and gives pass or hold against our draft limits.</p>
   <p class="hk-mute">This is an early prototype by NeuroForge OS. Results come partly from your file and partly from a simulator. They are not clinical evidence.</p>
 
   <dl class="hk-counts" aria-label="This log and this workspace">
-    <div id="cTrials" data-state="notrun"><dt>Trials in the box</dt><dd><b class="hk-fig" id="cTrialsV">None yet</b><span id="cTrialsN">from the text in step 1</span></dd></div>
+    <div id="cTrials" data-state="notrun"><dt>Trials in your log</dt><dd><b class="hk-fig" id="cTrialsV">None yet</b><span id="cTrialsN">from the text in step 1</span></dd></div>
     <div id="cSlow" data-state="notrun"><dt>Slow-end delay</dt><dd><b class="hk-fig" id="cSlowV">Not read</b><span id="cSlowN">preview; draft limit 40 ms</span></dd></div>
     <div id="cVerdict" data-state="notrun"><dt>Last verdict</dt><dd><b class="hk-fig" id="cVerdictV">Not run</b><span id="cVerdictN">from the server, after step 2</span></dd></div>
     <div id="cSaved" data-state="notrun"><dt>Saved checks here</dt><dd><b class="hk-fig" id="cSavedV">Not loaded</b><span id="cSavedN">in this workspace</span></dd></div>
@@ -257,7 +257,7 @@
 
   <section class="hk-panel" id="step1" aria-labelledby="h-step1">
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">1</span><h2 id="h-step1">Add your trial log</h2></div>
-    <p>An example log with 20 trials is already filled in below. It passes. You can run it as it is, edit it, or load your own file.</p>
+    <p>An example log with 20 trials is already filled in below. It meets the three draft limits; only the server gives the verdict. You can run it as it is, edit it, or load your own file.</p>
 
     <label for="modelName">Decoder name <span class="hk-mute">(optional)</span></label>
     <p class="hint" id="modelNameHint">Shown on your report. Letters, numbers, dashes. Up to 60 characters.</p>
@@ -307,7 +307,7 @@
           <li><i class="k-bar"></i>one trial, sorted by delay</li>
           <li><i class="k-cut"></i>the trial the check reads</li>
           <li><i class="k-lim"></i>40 ms draft limit</li>
-          <li><i class="k-over"></i>over the line</li>
+          <li><i class="k-over"></i>over the 40 ms line (hatched)</li>
         </ul>
         <label for="rulerPick">Walk the trials, fastest to slowest</label>
         <input type="range" id="rulerPick" min="1" max="20" value="19" step="1" aria-describedby="rulerRead" />
@@ -328,7 +328,7 @@
 
   <section class="hk-panel" id="step2" aria-labelledby="h-step2">
     <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">2</span><h2 id="h-step2">Run the check</h2></div>
-    <p>This sends the log to the prototype server. It usually takes about one second.</p>
+    <p>This sends the log to the prototype server. The server gives pass or hold.</p>
     <button type="button" class="hk-btn hk-btn--solid" id="btnRun">Run the check</button>
     <p id="runStatus" class="hint" role="status" aria-live="polite"></p>
   </section>
@@ -399,7 +399,8 @@
 
   <div class="hk-boundary">
     <p><strong>What this prototype is and is not:</strong> NeuroDecoder Cloud is a prototype. <span data-plain="It runs software-only checks." data-tech="It runs software-only (in-silico) checks.">It runs software-only checks.</span> It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.</p>
-    <p class="hint">We only say what we can back up. Our rules for this are called the Truth-in-Evidence Charter. The charter is not published on this page.</p>
+    <p class="hint">Truth-in-Evidence Charter: our own house rule, not an outside standard. It asks two things of this screen.</p>
+    <ul class="gaps"><li>Say only what we can back up.</li><li>Mark every number as from your file, a stand-in, the simulator or a draft limit, and show every gap.</li></ul>
   </div>
 </main>
 
@@ -645,7 +646,7 @@
     else if (!t.hitKnown) rows += previewRow("Target hit rate", "no hit values", "draft limit 85% or more", "Counts as 0%");
     else { var hr = round2(100 * t.hits / t.hitKnown); rows += previewRow("Target hit rate", hr + "% (" + t.hits + " of " + t.hitKnown + ")", "draft limit 85% or more", hr >= LIMITS.hit ? "ok" : "over"); }
     if (!t.wers.length) rows += previewRow("Average word errors", "no word error values", "draft limit 20% or less", "Stand-in, not your data");
-    else { var mw = round2(t.wers.reduce(function (a, b) { return a + b; }, 0) / t.wers.length); rows += previewRow("Average word errors", mw + "%", "draft limit 20% or less", mw <= LIMITS.wer ? "ok" : "over"); }
+    else { var mw = round2(t.wers.reduce(function (a, b) { return a + b; }, 0) / t.wers.length); rows += previewRow("Average word errors, " + (t.wers.length === t.rows.length ? "all " + t.wers.length + " trials" : t.wers.length + " trials with a value"), mw + "%", "draft limit 20% or less", mw <= LIMITS.wer ? "ok" : "over"); }
     $("preview").innerHTML = rows;
     renderSince();
   }
@@ -749,7 +750,7 @@
     else msg = "Your " + esc(ev.trial_count) + " trials miss at least one limit. See what to fix below, change the log, and run the check again.";
 
     var h = "";
-    h += '<div class="hk-verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Meets our draft limits (not a clinical or FDA result)" : (anyStand ? "\u2717 Not complete: part of this result is a stand-in value" : (fileOk ? "\u2717 Not yet: your file meets every limit, but a simulator check did not pass" : "\u2717 Not yet: misses at least one draft limit"))) + "</strong>";
+    h += '<div class="hk-verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Pass: meets our draft limits (not a clinical or FDA result)" : (anyStand ? "\u2717 Hold: part of this result is a stand-in value" : (fileOk ? "\u2717 Hold: your file meets every limit, but a simulator check did not pass" : "\u2717 Hold: misses at least one draft limit"))) + "</strong>";
     h += "<p>" + msg + "</p></div>";
 
     h += '<h3>From your file</h3><div class="hk-tablewrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">Your result</th><th scope="col">Draft limit</th><th scope="col">Status</th></tr></thead><tbody>';
@@ -803,7 +804,7 @@
       rows.forEach(function (r, i) {
         var when = r.created_at ? new Date(typeof r.created_at === "number" ? r.created_at * 1000 : r.created_at) : null;
         var whenTxt = when && !isNaN(when) ? when.toLocaleString() : esc(r.created_at || "");
-        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td>" + (!r.passed ? pill("\u2717 Missed at least one limit or check", "hold") : (i === 0 && lastRunOk ? (lastStand ? pill("Used a stand-in value, so not a real pass", "notrun") : pill("\u2713 Met every draft limit")) : pill("\u2713 Met the limits (stand-in values not marked)"))) + "</td></tr>";
+        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td>" + (!r.passed ? pill("\u2717 Hold: missed at least one limit or check", "hold") : (i === 0 && lastRunOk ? (lastStand ? pill("Hold: used a stand-in value", "notrun") : pill("\u2713 Pass: met every draft limit")) : pill("\u2713 Pass (stand-in values not marked)"))) + "</td></tr>";
       });
       h += "</tbody></table></div><p class=\"hint\">Showing up to 5 recent checks in this workspace.</p>";
       $("history").innerHTML = h;
@@ -819,7 +820,7 @@
     var btn = $("btnRun");
     btn.disabled = true; btn.textContent = "Checking\u2026";
     $("runStatus").textContent = "Checking your trial log\u2026";
-    $("result").innerHTML = '<div class="hk-state">Checking your trial log. This usually takes about one second.</div>';
+    $("result").innerHTML = '<div class="hk-state">Checking your trial log.</div>';
     var name = $("modelName").value.trim() || "Example-Decoder-v1";
     var fname = ($("evalFile").files[0] && $("evalFile").files[0].name) || "trial_log.csv";
     var sentText = $("csvText").value;
@@ -927,7 +928,7 @@
   $("rulerCut").addEventListener("click", function () { if (ruler.cut >= 0) { $("rulerPick").value = String(ruler.cut + 1); drawPick(); } });
   $("rulerSlowest").addEventListener("click", function () { if (ruler.sorted.length) { $("rulerPick").value = String(ruler.sorted.length); drawPick(); } });
   document.querySelectorAll("[data-stop]").forEach(function (a) { a.addEventListener("click", function () { setStop(a.getAttribute("data-stop")); }); });
-  $("btnReset").addEventListener("click", function () { loadText(sampleCsv()); $("modelName").value = "Example-Decoder-v1"; $("evalFileStatus").textContent = "The passing example is back in the box."; });
+  $("btnReset").addEventListener("click", function () { loadText(sampleCsv()); $("modelName").value = "Example-Decoder-v1"; $("evalFileStatus").textContent = "The example that meets the draft limits is back in step 1."; });
   $("btnFailExample").addEventListener("click", function () { loadText(failingCsv()); $("modelName").value = "Example-Failing-Decoder"; $("evalFileStatus").textContent = "Loaded an example that fails: 20 trials. Press Run the check in step 2."; });
   $("btnDownloadSample").addEventListener("click", function () {
     var url = URL.createObjectURL(new Blob([sampleCsv() + "\n"], { type: "text/csv" }));

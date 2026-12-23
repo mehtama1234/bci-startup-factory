@@ -209,7 +209,7 @@
 <main>
   <p class="kicker">Planned session check · day before</p>
   <h1>Is a planned brain drug-delivery ultrasound session <em>inside this prototype&rsquo;s limits?</em></h1>
-  <p class="lede">The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session. You use the reading from a short low-power trial run, called a &ldquo;test shot&rdquo;. Enter two or three numbers. You get a within or outside result for each part and a receipt code for your notes.</p>
+  <p class="lede">The first user is not chosen yet. This screen is written for one candidate: a trial coordinator or research nurse checking a focused-ultrasound plan before the session. You use the reading from a short low-power trial run, called a &ldquo;test shot&rdquo;. Enter two or three numbers. You get &ldquo;inside&rdquo; or &ldquo;outside&rdquo; for each number, and a receipt code for your notes.</p>
   <p class="gapnote"><strong>This is a prototype.</strong> It runs simple rule checks on numbers you type. It does not see real patients, scans or devices. It is not cleared or approved by the FDA (the US drug and device regulator). Do not use it to make medical decisions.</p>
 
   <div class="layout">
@@ -232,7 +232,7 @@
           <legend><span class="disc" aria-hidden="true">2</span>Enter the ultrasound setting and test-shot reading</legend>
           <div class="field">
             <label for="mi">Ultrasound strength (MI)</label>
-            <span class="hint" id="mi-hint">MI is the mechanical index, a number with no unit. Allowed window in this tool: 0.30 to 0.80. Values outside it will be marked as a fail.</span>
+            <span class="hint" id="mi-hint">MI is the mechanical index, a number with no unit. Allowed window in this tool: 0.30 to 0.80. Values outside it will be marked outside the limits.</span>
             <input id="mi" type="number" step="0.05" min="0" max="2" value="0.55" inputmode="decimal" aria-describedby="mi-hint mi-err" />
             <span class="err" id="mi-err"></span>
           </div>
@@ -279,8 +279,8 @@
 
         <div class="btns">
           <button type="submit" class="btn btn-primary" id="run">Run check</button>
-          <button type="button" class="btn" id="ex-safe">Fill passing example</button>
-          <button type="button" class="btn" id="ex-bad">Fill failing example</button>
+          <button type="button" class="btn" id="ex-safe">Fill inside-limits example</button>
+          <button type="button" class="btn" id="ex-bad">Fill outside-limits example</button>
         </div>
         <p class="small" id="demo-note">Demo mode: everyone shares one test account. Do not type real patient or trial data. The example buttons fill the form and run the check.</p>
       </form>
@@ -331,7 +331,7 @@
     <ol class="rows">
       <li><b>Opening the barrier</b>The blood-brain barrier (BBB) keeps most drugs out of the brain. Gentle ultrasound plus tiny gas bubbles in the blood can open it for a few hours.</li>
       <li><b>Strength window</b>Too weak and the barrier stays shut. Too strong and small bleeds can happen. This tool uses 0.30 to 0.80 MI.</li>
-      <li><b>Bubble noise ceiling</b>Bursting bubbles make a broad noise. Above 3.5 dB this tool says stop.</li>
+      <li><b>Bubble noise ceiling</b>Bursting bubbles make a broad noise. Above 3.5 dB this tool marks the reading outside its limit.</li>
       <li><b>Brain-signal test floor</b>Some drug trials use a brain-signal test to choose patients. This is a separate check of that test, and you can skip it. A score below 0.80 means the test is not steady enough.</li>
     </ol>
     <p class="small">Points 1 to 3 are general background, source not checked here. These limits come from this prototype's built-in rules. They are not reviewed by a clinician or regulator.</p>
@@ -375,7 +375,7 @@
 (function () {
   var tok = "";
   var iccTouched = false;
-  var fromExample = false;
+  var fromExample = true; /* untouched pre-filled numbers are example values */
   function skipEeg() { return $("skip-eeg").checked; }
   var $ = function (id) { return document.getElementById(id); };
   var EXAMPLES = {
@@ -388,12 +388,12 @@
     icc: { min: 0, max: 1,  name: "Repeat-test score", range: "between 0 and 1" }
   };
   var CODES = {
-    INSUFFICIENT_CAVITATION: ["Ultrasound too weak. MI is below 0.30, so the barrier may not open.", "Raise MI into the 0.30 to 0.80 window."],
+    INSUFFICIENT_CAVITATION: ["Outside this tool's limit (MI below 0.30). Background, source not checked here: too-weak ultrasound may not open the barrier.", "Raise MI into the 0.30 to 0.80 window."],
     INERTIAL_CAVITATION_HEMORRHAGE: ["Outside this tool's limit (MI above 0.80). Background, source not checked here: too-strong ultrasound can cause small bleeds.", "Lower MI into the 0.30 to 0.80 window."],
     PCD_BROADBAND_TRIP: ["Outside this tool's limit (bubble noise above 3.5 dB). Background, source not checked here: this can mean bubbles are bursting, which can cause bleeds.", "Lower the strength (MI), then measure again."],
     MICROBUBBLE_OVERDOSE: ["Bubble dose is above the 20 microlitres per kg cap.", "Lower the bubble dose."],
     PROLONGED_BBB_OPENING: ["The barrier would stay open longer than 24 hours.", "Shorten or soften the session."],
-    BIOMARKER_ICC_LOW: ["Brain-signal test is not steady enough. The repeat-test score is below 0.80.", "Improve the test setup or recording quality, then re-test."],
+    BIOMARKER_ICC_LOW: ["Outside this tool's limit (repeat-test score below 0.80). The brain-signal test may not be steady enough.", "Improve the test setup or recording quality, then re-test."],
     SITE_VARIANCE_HIGH: ["Results differ too much between sites.", "Match equipment and methods across sites."],
     EPOCH_QC_LOW: ["Too few usable recordings.", "Improve recording quality."],
     STRATIFICATION_LIFT_WEAK: ["The test does not separate likely responders well enough.", "Review the test before using it to pick patients."],
@@ -455,7 +455,7 @@
   function render(d, sent) {
     var b = d.bbb_fus || {}, c = d.pharma_cdx || {}, m = c.cdx_metrics || {};
     var skipped = !!sent.skipped;
-    var iccExample = !skipped && !sent.iccTouched && Number(m.test_retest_icc) === 0.88;
+    var iccExample = !skipped && !sent.fromExample && !sent.iccTouched && Number(m.test_retest_icc) === 0.88;
     var ready = skipped ? !!b.passed : !!d.bbb_ready;
     var eegPart = skipped
       ? '<div class="box gap"><h3>Brain-signal test score <span class="pill pill--notrun">skipped</span></h3><p>You said your trial does not use a brain-signal test. It is not part of this result.</p></div>'
@@ -480,7 +480,7 @@
       eegPart +
       "<h3>What to do next</h3><p>" + (ready
         ? (sent.fromExample ? "Replace the example numbers with your own and press <strong>Run check</strong>. " : "") + "Save the receipt code below with your notes. A clinician and the trial team still need to review the plan."
-        : "Change the numbers in the form (on the left, or above on a phone) and press <strong>Run check</strong>. Or press <strong>Fill passing example</strong> to compare.") + "</p>" +
+        : "Change the numbers in the form (on the left, or above on a phone) and press <strong>Run check</strong>. Or press <strong>Fill inside-limits example</strong> to compare.") + "</p>" +
       '<p><strong>Receipt code:</strong> <span class="mono" id="receipt">' + esc(d.receipt_sha256 || "not returned") + "</span></p>" +
       '<p class="muted small">Saved on the demo server, but past checks cannot be opened here yet, so keep a copy in your notes.</p>' +
       (d.receipt_sha256 ? '<div class="btns"><button type="button" class="btn" id="copy-receipt">Copy receipt code</button></div><p class="muted small" id="copy-msg" role="status"></p>' : "") +
@@ -620,7 +620,7 @@
       btn.disabled = false; btn.textContent = "Run check";
     }
   }
-  ["dev","mi","pcd","icc"].forEach(function (k) { $(k).addEventListener("input", function () { setErr(k, ""); fromExample = false; drawRulers(); }); });
+  ["dev","mi","pcd","icc"].forEach(function (k) { $(k).addEventListener("input", function () { setErr(k, ""); if (k !== "dev") fromExample = false; drawRulers(); }); });
   $("icc").addEventListener("input", function () { iccTouched = true; drawRulers(); });
   $("skip-eeg").addEventListener("change", function () { $("icc").disabled = skipEeg(); setErr("icc", ""); drawRulers(); });
   placeLimits();

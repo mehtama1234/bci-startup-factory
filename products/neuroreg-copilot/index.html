@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroReg Copilot (prototype) · Check an implant's software parts list for known security flaws, one line at a time</title>
+  <title>NeuroReg Copilot (prototype) · A first look at an implant's software parts list, one line at a time</title>
   <style>
     /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
     :root{
@@ -298,7 +298,7 @@
 
 <main id="top">
   <p class="kicker">Early prototype · not FDA advice</p>
-  <h1 id="page-title">Check an implant's <span data-plain="software parts list" data-tech="SBOM (software bill of materials)">software parts list</span>, <em>one line at a time.</em></h1>
+  <h1 id="page-title">A first look at an implant's <span data-plain="software parts list" data-tech="SBOM (software bill of materials)">software parts list</span>, <em>one line at a time.</em></h1>
   <p class="lede"><strong>For regulatory and quality staff at implant companies.</strong> The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here. This prototype gives a quick first pass before your security expert looks.</p>
   <div class="notice">
     <p class="proto-title">What this prototype can and cannot tell you</p>
@@ -376,6 +376,7 @@
     <h2 id="ledger-title">The parts ledger: change a version, check the line again</h2>
     <p class="panel__sub">Each library in your file is one line. A held line matched the six-ID list. Type the version you plan to ship, then check again.</p>
     <div id="compare" class="compare" hidden aria-live="polite"></div>
+    <p class="ledger-note">Flaws your own file lists are counted above, not shown as held rows here.</p>
     <div id="ledgerBody"><p class="empty">Not run yet. The ledger fills after your first check.</p></div>
     <p class="ledger-note">A cleared line only means the short six-ID list no longer matches that version. It does not prove the new version is free of flaws. Each new check is saved like any other.</p>
     <button type="button" class="btn" id="recheckBtn" disabled>Check again with these versions</button>
@@ -386,12 +387,14 @@
   <section class="panel" aria-labelledby="dl-title">
     <h2 id="dl-title">Download the result</h2>
     <p>The downloads cover your most recent check. The PDF is a short summary. The ZIP holds the PDF, the full data and a <span data-plain="fingerprint" data-tech="SHA-256 hash">fingerprint</span> that helps show later edits. If the files change, the fingerprint will no longer match.</p>
-    <button type="button" class="btn btn--ghost" id="pdfBtn" disabled data-path="/api/audit/export.pdf" data-name="neuroreg_report.pdf">Download PDF summary</button>
+    <button type="button" class="btn btn--ghost" id="pdfBtn" disabled data-path="/api/audit/export.pdf" data-name="neuroreg_report.pdf" aria-describedby="pdfNote">Download PDF summary</button>
     <button type="button" class="btn btn--ghost" id="zipBtn" disabled data-path="/api/audit/export.zip" data-name="neuroreg_dossier.zip" aria-describedby="zipNote">Download ZIP bundle</button>
+    <p class="hint" id="pdfNote">The PDF is built by the server. It still shows the list's suggested versions as plain advice, and its Zephyr line cites CVE-2023-5152, which names D-Link products. Neither was checked.</p>
     <div class="notice" id="zipNote">
       <p class="proto-title">What else is in these files (not about your device)</p>
       <ul>
         <li>The PDF and ZIP have a material safety section marked "Not checked". Its numbers are example data and are not part of this check.</li>
+        <li>The PDF still shows the list's suggested versions as plain advice, and the Zephyr line still cites the wrong ID. Neither was checked.</li>
         <li>The full data in the ZIP also holds example settings from other parts of the prototype. Some say "ready" or "passed", but nobody checked them.</li>
       </ul>
     </div>
@@ -663,11 +666,11 @@
     h += '</div>';
 
     if (flaws.length) {
-      h += '<h3>Matches in the six-ID list and suggested fixes</h3>';
-      h += '<p class="hint"><strong>The versions and risk levels below were not checked.</strong> The six IDs were looked up in the US National Vulnerability Database (NVD). CVE-2023-5152 in the list points at D-Link products, not Zephyr, so a Zephyr hold cites the wrong ID. Check each one yourself before acting.</p>';
-      h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Library</th><th scope="col">Flaw</th><th scope="col">Risk level (serious = critical or high)</th><th scope="col">What to do</th></tr></thead><tbody>';
+      h += '<h3>Matches in the six-ID list, with versions not checked</h3>';
+      h += '<p class="hint"><strong>The versions and risk levels below were not checked.</strong> The six IDs were looked up in the US National Vulnerability Database (NVD). CVE-2023-5152 in the list points at D-Link products, not Zephyr, so a Zephyr hold cites the wrong ID. The list\'s suggested versions differ from the versions this check stops holding from. Both are shown, and neither was checked. Check each one yourself before acting.</p>';
+      h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Library</th><th scope="col">Flaw</th><th scope="col">Risk level (serious = critical or high)</th><th scope="col">Versions (not checked)</th></tr></thead><tbody>';
       flaws.forEach(f => {
-        h += '<tr><td data-label="Library">' + esc(f.component) + ' ' + esc(f.version) + '</td><td data-label="Flaw">' + esc(f.cve_id) + '</td><td data-label="Risk level">' + esc(f.severity) + '</td><td data-label="What to do">' + esc(f.remediation) + '</td></tr>';
+        h += '<tr><td data-label="Library">' + esc(f.component) + ' ' + esc(f.version) + '</td><td data-label="Flaw">' + esc(f.cve_id) + '</td><td data-label="Risk level">' + esc(f.severity) + '</td><td data-label="Versions (not checked)">' + esc(versionNote(f)) + '</td></tr>';
       });
       h += '</tbody></table></div><p class="hint">To check, search a flaw ID such as ' + esc(flaws[0].cve_id) + ' online. If you find a record, compare its versions and risk level with ours.</p>';
     }
@@ -699,6 +702,24 @@
     h += '<li>Ask a regulatory expert to review the full submission. This check covers only a small part of it.</li></ul>';
     h += '<p class="muted">Record ID (quote this if you ask about this check): <code>' + esc(d.receipt_sha256) + '</code></p>';
     $("resultBody").innerHTML = h;
+  }
+
+  // The version from which the check stops holding each ID. This mirrors fixed_in in
+  // server.py's six-ID list; the server's remediation text suggests a different, later version.
+  const CLEARS_FROM = {"CVE-2023-45199": "3.0.0", "CVE-2022-3602": "3.0.0", "CVE-2021-31571": "10.4.3",
+    "CVE-2023-5152": "3.4.0", "CVE-2020-22283": "2.2.0", "CVE-2023-3724": "5.6.0"};
+  function clearsNote(id) {
+    return CLEARS_FROM[id] ? "This check stops holding " + id + " from version " + CLEARS_FROM[id] + " (not checked; not a fix)." : "";
+  }
+  function versionNote(f) {
+    const m = /version\s+([0-9][0-9A-Za-z.\-]*?)\.?\s+or newer/i.exec(String(f.remediation || ""));
+    const parts = [];
+    if (m) parts.push("The list suggests " + m[1] + " or newer. Not checked.");
+    else parts.push("No suggested version. Not checked.");
+    const c = clearsNote(f.cve_id);
+    if (c) parts.push(c);
+    if (f.cve_id === "CVE-2023-5152") parts.push("This ID names D-Link products, not Zephyr.");
+    return parts.join(" ");
   }
 
   // ---- the parts ledger: every line, held or clear; edit a version, check again ----
@@ -736,9 +757,9 @@
     const st = rowState(r);
     let pill, note = "";
     if (st === "stale") { pill = '<span class="pill pill--stale">Edited, not checked yet</span>'; note = "Last checked as " + r.checked + "."; }
-    else if (st === "held") pill = '<span class="pill pill--held">Held · ' + esc(r.held.join(", ")) + '</span>';
+    else if (st === "held") { pill = '<span class="pill pill--held">Held · ' + esc(r.held.join(", ")) + '</span>'; note = r.held.map(clearsNote).filter(Boolean).join(" "); }
     else pill = '<span class="pill">Clear in the six-ID list</span>';
-    if (st === "held" && r.held.indexOf("CVE-2023-5152") !== -1) note = "CVE-2023-5152 points at D-Link products, not Zephyr, so this hold cites the wrong ID.";
+    if (st === "held" && r.held.indexOf("CVE-2023-5152") !== -1) note = (note ? note + " " : "") + "CVE-2023-5152 points at D-Link products, not Zephyr, so this hold cites the wrong ID.";
     if (st !== "stale" && r.was) {
       if (r.was.length && !r.held.length) note = "Was held (" + r.was.join(", ") + "). Now clear in the short list only.";
       else if (!r.was.length && r.held.length) note = "Was clear. Now held." + (note ? " " + note : "");

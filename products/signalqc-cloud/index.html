@@ -233,7 +233,7 @@
 
   <section class="panel" aria-labelledby="taskTitle">
     <div class="panel__head"><h2 id="taskTitle">Check one recording, channel by channel</h2><span class="pill" id="statePill">Not run yet</span></div>
-    <p class="hint">A clean sample is already chosen. Press <strong>Run the check</strong> to see a result straight away.</p>
+    <p class="hint">The sample with problems is already chosen. Press <strong>Run the check</strong> to see a result straight away, then try the fix list below it.</p>
 
     <div class="row" id="stepChoose">
       <div class="disc" aria-hidden="true">1</div>
@@ -241,8 +241,8 @@
         <h3>Choose a recording</h3>
         <fieldset>
           <legend class="sr">Which recording do you want to check?</legend>
-          <label class="choice"><input type="radio" name="src" value="clean" checked /> <span><strong>Clean sample</strong>: 8 channels, a quarter of a second of made-up EEG.</span></label>
-          <label class="choice"><input type="radio" name="src" value="bad" /> <span><strong>Sample with problems</strong>: 8 channels, one flat and one overloaded, so you can see a failing result.</span></label>
+          <label class="choice"><input type="radio" name="src" value="bad" checked /> <span><strong>Sample with problems</strong>: 8 channels, one flat and one overloaded, so you can see a failing result and try the fix list.</span></label>
+          <label class="choice"><input type="radio" name="src" value="clean" /> <span><strong>Clean sample</strong>: 8 channels, a quarter of a second of made-up EEG. It passes, so the fix list has nothing to mark.</span></label>
           <label class="choice"><input type="radio" name="src" value="file" /> <span><strong>My own file</strong> (.csv, .tsv or .edf, up to 10 MB)</span></label>
         </fieldset>
         <div id="fileBox" hidden>
@@ -291,7 +291,7 @@
           <div data-state="notrun"><dt>Channels</dt><dd><b class="fig">Not run</b><span class="sub">no check yet</span></dd></div>
           <div data-state="notrun"><dt>Usable</dt><dd><b class="fig">Not run</b><span class="sub">pass mark 85%</span></dd></div>
           <div data-state="notrun"><dt>Flagged</dt><dd><b class="fig">Not run</b><span class="sub">flat, overloaded or hum</span></dd></div>
-          <div data-state="notrun"><dt>Mains hum check</dt><dd><b class="fig">Not run</b><span class="sub">EDF files only</span></dd></div>
+          <div data-state="notrun"><dt>Mains hum check</dt><dd><b class="fig">Not run</b><span class="sub">EDF files only, if the readings per second allow</span></dd></div>
         </dl>
         <div id="result"><p class="hint">No result yet. Run the check in step 2 and the result will appear here.</p></div>
       </div>
@@ -300,7 +300,7 @@
 
   <section class="panel" aria-labelledby="fixTitle" id="fixPanel">
     <div class="panel__head"><h2 id="fixTitle">Fix list: which sensors to re-seat to clear the 85% line</h2><span class="pill pill--gap">Preview, not a result</span></div>
-    <p class="hint">Tap a flagged channel to mark it as one you would fix. The bar shows where the recording would land. Only a new recording, checked again, gives a real result.</p>
+    <p class="hint">Tap a flagged channel to mark it as one you would fix. The bar shows where the recording would land. Only a new recording, checked again, gives a real result: re-seat the marked sensors, record again, then run the check again in step 2.</p>
     <div id="fix"><p class="fix__empty">Not run yet. Run a check in step 2. The fix list draws every channel from that check.</p></div>
   </section>
 
@@ -314,7 +314,7 @@
   </section>
 
   <section class="panel" aria-labelledby="howTitle">
-    <div class="panel__head"><h2 id="howTitle">The four limits the check uses</h2></div>
+    <div class="panel__head"><h2 id="howTitle">How the check decides: what each flag means</h2></div>
     <ul class="plain">
       <li><strong>Typical size</strong> is how far the signal moves around its own average level. The code measures it as the RMS (root mean square), in µV. Normal resting EEG is usually about 10 to 100 µV.</li>
       <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
@@ -502,7 +502,7 @@
     }
     if (skippedNotes.length) html += '<ul class="hint">' + skippedNotes.join("") + "</ul>";
     if (q.format === "CSV_MULTICHANNEL_EEG") html += '<p class="hint">Mains hum was not checked, because this is a CSV file. Only flat and overloaded channels were checked.</p>';
-    else if (!headerOnly && chs.length) html += '<p class="hint">Only the start of this EDF file (often about the first 4 seconds) was checked. The rest of the recording is not checked, so a problem later in the file will not show here.</p>';
+    else if (!headerOnly && chs.length) html += '<p class="hint">Only the start of this EDF file (often about the first 4 seconds) was checked. The rest of the recording is not checked, so a problem later in the file will not show here.</p>' + humNote(chs);
     if (chs.length) {
       html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
       html += '<div class="tablewrap"><table><caption>' +
@@ -547,10 +547,34 @@
       html = cell("Channels", n, "in this recording", false) +
         cell("Usable", usable + " of " + n, q.usable_channels_pct + "%; pass mark 85%", false) +
         cell("Flagged", n - usable, "flat, overloaded or hum", false) +
-        (q.format === "CSV_MULTICHANNEL_EEG" ? cell("Mains hum check", "Not run", "CSV files have no hum check", true)
-          : cell("Mains hum check", "Run", "50 and 60 Hz, start of file", false));
+        humCell(q);
     }
     $("counts").innerHTML = html;
+  }
+  // The hum check runs per channel only when the file takes enough readings per second:
+  // more than 100 for 50 Hz, more than 120 for 60 Hz (the server skips it otherwise). A skipped check is "Not run".
+  function humRun(c) {
+    var fs = Number(c.fs_hz || 0), n = Number(c.samples || 0);
+    return {h50: n >= 8 && fs > 100, h60: n >= 8 && fs > 120};
+  }
+  function humCell(q) {
+    if (q.format === "CSV_MULTICHANNEL_EEG") return cell("Mains hum check", "Not run", "CSV files have no hum check", true);
+    var chs = q.channels || [], all = chs.length, n50 = 0, n60 = 0;
+    chs.forEach(function (c) { var h = humRun(c); if (h.h50) n50++; if (h.h60) n60++; });
+    if (!all || (!n50 && !n60)) return cell("Mains hum check", "Not run", "too few readings per second; needs more than 100", true);
+    if (n50 === all && n60 === all) return cell("Mains hum check", "Run", "50 and 60 Hz, start of file", false);
+    return cell("Mains hum check", "Part run", "50 Hz on " + n50 + " of " + all + " channels, 60 Hz on " + n60 + " of " + all +
+      "; too few readings per second for the rest", false);
+  }
+  function humNote(chs) {
+    var no50 = 0, no60 = 0;
+    chs.forEach(function (c) { var h = humRun(c); if (!h.h50) no50++; if (!h.h60) no60++; });
+    if (!no50 && !no60) return "";
+    if (no50 === chs.length) return '<p class="hint"><span class="pill pill--gap">Not run</span> Mains hum was not checked. This file takes too few readings per second: the check needs more than 100 for 50 Hz and more than 120 for 60 Hz.</p>';
+    return '<p class="hint"><span class="pill pill--gap">Part run</span> Mains hum was not fully checked. ' +
+      (no50 ? no50 + (no50 === 1 ? " channel" : " channels") + " had too few readings per second for 50 Hz. " : "") +
+      (no60 ? no60 + (no60 === 1 ? " channel" : " channels") + " had too few for 60 Hz. " : "") +
+      "The check needs more than 100 readings per second for 50 Hz and more than 120 for 60 Hz.</p>";
   }
   function usableCount(q) { return Math.round(Number(q.usable_channels_pct || 0) * Number(q.channel_count || 0) / 100); }
 
@@ -618,7 +642,7 @@
         (now >= 85 ? "That is on or over the 85% line." : "That is under the 85% line.");
     } else {
       say = "If you fix " + esc(names.join(", ")) + ", " + (s.usable + k) + " of " + s.n + " would be usable: " + then + "%. " +
-        (then >= 85 ? "That clears the 85% line." : "That is still under the 85% line.");
+        (then >= 85 ? "That clears the 85% line. Next, re-seat the marked sensors, record again, then run the check again in step 2." : "That is still under the 85% line.");
     }
     $("fixSay").innerHTML = say;
     $("fixGauge").setAttribute("aria-label", "Usable channels: " + (k ? then : now) + "% against the 85% pass line.");

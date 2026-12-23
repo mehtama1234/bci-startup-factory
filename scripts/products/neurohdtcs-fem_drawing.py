@@ -61,7 +61,7 @@ def field_window():
         a = m / 12 * 2 * math.pi
         S.line((9.6 + 1.1 * math.sin(a), 3.0 - 1.1 * math.cos(a), z0 + .36), (9.6 + 1.25 * math.sin(a), 3.0 - 1.25 * math.cos(a), z0 + .36), "ln", key=6.6)
 
-    S.callout((cx - 1.9, cy, ez + .42), -40, -30, "A", "Electrodes on the scalp", "a simplified ring; the code fixes eight", side="left")
+    S.callout((cx - 1.9, cy, ez + .42), -40, -30, "A", "Scalp electrodes", "a simplified ring; the code fixes eight", side="left")
     S.callout((cx, cy, top + .22), 130, -80, "B", "Target spot", "your field must land at 0.28 to 2.0 V/m", state="focus", side="right")
     S.callout((cx + 1.55, cy + 1.55, top), -40, 80, "C", "Field nearby", "fixed in code at 0.14 V/m", side="below", phone=False)
     S.callout((10.5, 3.9, z0 + .35), 90, 30, "D", "Operating-room clock", "45 added minutes at most", side="below")

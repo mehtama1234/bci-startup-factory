@@ -108,6 +108,7 @@
     .pill[data-state=hold] { border-width: 2.5px; border-style: double; font-weight: 700; }
     .pill[data-state=notrun] { border-style: dashed; color: var(--mute); background: repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--hatch-ground); }
     .pill[data-state=preview] { border-style: dashed; }
+    .pill[data-state=changed] { border-style: dotted; border-color: var(--line-strong); background: transparent; color: var(--mute); font-weight: 400; }
 
     /* ---- counts row ---- */
     .counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s3) 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
@@ -251,7 +252,7 @@
     <p class="kicker">Prototype · not a medical device · not cleared by the FDA</p>
     <h1>Check both sides of a nerve-stimulation implant design: <em>the nerve, and the interference around it.</em></h1>
     <p class="lede"><strong>For</strong> engineers at early bioelectronic medicine startups. They build implants that treat illness with small electric pulses to nerves.</p>
-    <p class="lede"><strong>Why one check:</strong> most teams check the nerve side and the interference side in separate labs, months apart. Here one gate reads both sides of the same four numbers at once.</p>
+    <p class="lede"><strong>Why one check:</strong> our understanding, not checked with any team, is that most teams check the nerve side and the interference side in separate labs, months apart. Here one gate reads both sides of the same four numbers at once.</p>
     <p class="lede"><strong>What you do:</strong> set four numbers from your design. See which starting limits it meets or misses on each side.</p>
     <p><strong>Where the limits come from:</strong> the nerve limits are NeuroForge OS's own starting limits, not an official standard. The radio limit (10 V/m) and static limit (15 kV) are levels from IEC 60601-1-2, a medical device standard (source not checked here). Your lab may need different levels.</p>
     <p class="mute">No real patients or test data are behind this, and it does not replace lab, animal or clinical testing.</p>
@@ -290,13 +291,13 @@
               <div class="two">
                 <div class="field">
                   <label for="dc">Duty cycle (%)</label>
-                  <span class="hint" id="dc-hint">Share of time the nerve is stimulated. 0 to 100% allowed. Passes at 25% or less.</span>
+                  <span class="hint" id="dc-hint">Share of time the nerve is stimulated. 0 to 100% allowed. Starting limit: 25% or less.</span>
                   <div class="pair"><input id="dc" name="dc" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="12" aria-describedby="dc-hint dc-err" /><input type="range" id="dc-r" data-for="dc" min="0" max="100" step="0.5" value="12" aria-label="Duty cycle slider, percent" /></div>
                   <p class="err" id="dc-err"></p>
                 </div>
                 <div class="field">
                   <label for="cp">Cuff pressure (mmHg)</label>
-                  <span class="hint" id="cp-hint">How hard the cuff squeezes the nerve (mmHg: millimetres of mercury). 0 to 60 mmHg allowed. Passes at 15 or less.</span>
+                  <span class="hint" id="cp-hint">How hard the cuff squeezes the nerve (mmHg: millimetres of mercury). 0 to 60 mmHg allowed. Starting limit: 15 mmHg or less.</span>
                   <div class="pair"><input id="cp" name="cp" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="8.5" aria-describedby="cp-hint cp-err" /><input type="range" id="cp-r" data-for="cp" min="0" max="60" step="0.5" value="8.5" aria-label="Cuff pressure slider, mmHg" /></div>
                   <p class="err" id="cp-err"></p>
                 </div>
@@ -311,13 +312,13 @@
               <div class="two">
                 <div class="field">
                   <label for="esd">Static shock level it survives (air discharge, kV)</label>
-                  <span class="hint" id="esd-hint">From your EMC lab test report: a spark through the air to the device, not a direct touch. 0 to 30 kV (kilovolts) allowed. Passes at 15 or more.</span>
+                  <span class="hint" id="esd-hint">From your EMC lab test report: a spark through the air to the device, not a direct touch. 0 to 30 kV (kilovolts) allowed. Starting limit: 15 kV or more.</span>
                   <div class="pair"><input id="esd" name="esd" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="15" aria-describedby="esd-hint esd-err" /><input type="range" id="esd-r" data-for="esd" min="0" max="30" step="0.5" value="15" aria-label="Static shock slider, kilovolts" /></div>
                   <p class="err" id="esd-err"></p>
                 </div>
                 <div class="field">
                   <label for="rf">Radio interference level it survives (V/m)</label>
-                  <span class="hint" id="rf-hint">From your EMC lab test report: the radio signal strength it keeps working in. 0 to 100 V/m (volts per metre) allowed. Passes at 10 or more.</span>
+                  <span class="hint" id="rf-hint">From your EMC lab test report: the radio signal strength it keeps working in. 0 to 100 V/m (volts per metre) allowed. Starting limit: 10 V/m or more.</span>
                   <div class="pair"><input id="rf" name="rf" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10" aria-describedby="rf-hint rf-err" /><input type="range" id="rf-r" data-for="rf" min="0" max="100" step="0.5" value="10" aria-label="Radio level slider, volts per metre" /></div>
                   <p class="err" id="rf-err"></p>
                 </div>
@@ -335,12 +336,12 @@
         <summary>What the check assumes (not editable yet)</summary>
         <p>Six inputs are fixed in this prototype. They are assumed, not your data. They are set at numbers that pass, so they say nothing about your design. Editing them is not built yet.</p>
         <ul class="plain">
-          <li>Assumed heart-rate drop during stimulation: 4.5 beats per minute (limit 10 or less).</li>
-          <li>Assumed: voice or cough side effects of 2% (limit 5% or less).</li>
-          <li>Assumed: closed-loop dosing is on. Closed-loop dosing means the device adjusts stimulation from body readings, like heart rate.</li>
-          <li>Assumed static shock by direct contact: 8 kV (limit 8 or more).</li>
+          <li>Assumed heart-rate drop during stimulation: 4.5 beats per minute (starting limit: 10 beats per minute or less).</li>
+          <li>Assumed: voice or cough side effects of 2% (starting limit: 5% or less).</li>
+          <li>Assumed: closed-loop dosing is on. Closed-loop dosing means the device adjusts stimulation from body readings, like heart rate. It must be on.</li>
+          <li>Assumed static shock by direct contact: 8 kV (starting limit: 8 kV or more).</li>
           <li>Assumed protection against heart defibrillator shocks and surgical cautery tools. Nobody has tested this.</li>
-          <li>Assumed radio emissions margin: 4.5 dB (decibels). This is how far the device's own radio noise stays under the allowed amount. It needs 3 dB or more.</li>
+          <li>Assumed radio emissions margin: 4.5 dB (decibels). This is how far the device's own radio noise stays under the allowed amount. Its starting limit is 3 dB or more.</li>
         </ul>
         <p class="mute">IEC 60601-1-2 is an international standard for medical device EMC (electromagnetic compatibility). IEC means International Electrotechnical Commission. We use 10 V/m, its home-use radio level, and 15 kV, its air static level (source not checked here). Your lab or regulator may need different levels. Nerve limits are starting limits set by this prototype's authors, not by a regulator.</p>
       </details>
@@ -352,28 +353,28 @@
         <p class="mute">This redraws as you type or drag. It uses only the four limits printed on this screen. The answer and the saved record come only from <strong>Run check</strong>.</p>
         <div class="board" id="board">
           <div class="side">
-            <h3>Nerve side <span class="pill" id="sideNerve">Within</span></h3>
+            <h3>Nerve side <span class="pill" id="sideNerve">All met</span></h3>
             <div class="gauge" id="g-dc"><div class="gauge__k"><span>Duty cycle</span><b id="g-dc-v"></b></div><div class="track" data-dir="le" aria-hidden="true"><span class="track__over"></span><span class="track__fill"></span><span class="track__lim"></span></div><p class="gauge__room" id="g-dc-room"></p></div>
             <div class="gauge" id="g-cp"><div class="gauge__k"><span>Cuff pressure</span><b id="g-cp-v"></b></div><div class="track" data-dir="le" aria-hidden="true"><span class="track__over"></span><span class="track__fill"></span><span class="track__lim"></span></div><p class="gauge__room" id="g-cp-room"></p></div>
           </div>
           <div class="gate" role="status" aria-live="polite">
             <span class="gate__k">One gate</span>
             <span class="gate__v" id="gateV">Preview: pass</span>
-            <p class="gate__why" id="gateWhy">Both sides within the limits. Only Run check gives the answer.</p>
+            <p class="gate__why" id="gateWhy">Both sides meet the starting limits. Only Run check gives the answer.</p>
           </div>
           <div class="side">
-            <h3>Interference side <span class="pill" id="sideEmc">Within</span></h3>
+            <h3>Interference side <span class="pill" id="sideEmc">All met</span></h3>
             <div class="gauge" id="g-esd"><div class="gauge__k"><span>Static (air)</span><b id="g-esd-v"></b></div><div class="track" data-dir="ge" aria-hidden="true"><span class="track__over"></span><span class="track__fill"></span><span class="track__lim"></span></div><p class="gauge__room" id="g-esd-room"></p></div>
             <div class="gauge" id="g-rf"><div class="gauge__k"><span>Radio</span><b id="g-rf-v"></b></div><div class="track" data-dir="ge" aria-hidden="true"><span class="track__over"></span><span class="track__fill"></span><span class="track__lim"></span></div><p class="gauge__room" id="g-rf-room"></p></div>
           </div>
         </div>
-        <p class="gate__why">Hatched part of each bar: outside the limit. Dashed line: the limit. The six assumed inputs always pass, so they are not drawn.</p>
+        <p class="gate__why">Hatched part of each bar: outside the starting limit. Dashed line: the starting limit. The six assumed inputs always pass, so they are not drawn.</p>
       </section>
 
       <section class="panel" aria-labelledby="resTitle" aria-live="polite" aria-busy="false" id="resultCard">
         <div class="print-head" id="printHead"></div>
         <div class="panel__head"><h2 id="resTitle" tabindex="-1">Result from the server</h2><span class="pill" id="resPill" data-state="notrun">Not run</span></div>
-        <p class="stale" id="stale" hidden><span class="pill" data-state="hold">Numbers changed since this check</span> Run it again to update the answer.</p>
+        <p class="stale" id="stale" hidden><span class="pill" data-state="changed">Numbers changed since this check</span> Run it again to update the answer.</p>
         <div id="status" class="status status--empty">
           <strong>No result yet</strong>
           Press <em>Run check</em> to test the example design.
@@ -489,9 +490,11 @@
       const ok = L.dir === "le" ? n <= L.lim : n >= L.lim;
       const gap = num(Math.abs(L.lim - n));
       let room;
-      if (L.dir === "le") room = ok ? gap + unitWord + " of room under " + L.lim + L.unit + "." : gap + unitWord + " over the " + L.lim + L.unit + " limit.";
-      else room = ok ? gap + unitWord + " above the " + L.lim + L.unit + " starting limit." : gap + unitWord + " short of the " + L.lim + L.unit + " starting limit.";
-      if (ok && gap === 0) room = "Exactly at the " + L.lim + L.unit + " limit. It still meets it.";
+      // One pattern for every row: "<gap> <unit> of room under/above the <limit> starting limit."
+      const limWords = " the " + L.lim + L.unit + " starting limit.";
+      if (L.dir === "le") room = ok ? gap + unitWord + " of room under" + limWords : gap + unitWord + " over" + limWords;
+      else room = ok ? gap + unitWord + " of room above" + limWords : gap + unitWord + " short of" + limWords;
+      if (ok && gap === 0) room += " It still meets it.";
       $("g-" + id + "-room").textContent = room;
       g.setAttribute("data-state", ok ? "ok" : "miss");
       if (!ok) miss[L.side].push(id);
@@ -499,7 +502,7 @@
     const unset = miss.nerve.concat(miss.emc).filter((x) => x === null).length;
     const nN = miss.nerve.filter(Boolean).length, nE = miss.emc.filter(Boolean).length;
     function sideWord(el, n, hasUnset) {
-      el.textContent = n ? n + (n === 1 ? " miss" : " misses") : (hasUnset ? "Not set" : "Within");
+      el.textContent = n ? n + (n === 1 ? " miss" : " misses") : (hasUnset ? "Not set" : "All met");
       el.setAttribute("data-state", n ? "hold" : (hasUnset ? "notrun" : "pass"));
     }
     sideWord($("sideNerve"), nN, miss.nerve.includes(null));
@@ -509,7 +512,7 @@
       $("gateWhy").textContent = "Fill every number to see the gate.";
     } else if (!nN && !nE) {
       $("gateV").textContent = "Preview: pass";
-      $("gateWhy").textContent = "Both sides within the limits. Only Run check gives the answer.";
+      $("gateWhy").textContent = "Both sides meet the starting limits. Only Run check gives the answer.";
     } else {
       const parts = [];
       if (nN) parts.push(nN + (nN === 1 ? " miss" : " misses") + " on the nerve side");
@@ -570,7 +573,7 @@
   }
 
   function row(check, value, limit, ok) {
-    return "<tr><td>" + esc(check) + "</td><td>" + esc(value) + "</td><td>" + esc(limit) + "</td><td class=\"" + (ok ? "res-ok" : "res-hold") + "\">" + (ok ? "&#10003; Within limit" : "&#10007; Outside limit") + "</td></tr>";
+    return "<tr><td>" + esc(check) + "</td><td>" + esc(value) + "</td><td>" + esc(limit) + "</td><td class=\"" + (ok ? "res-ok" : "res-hold") + "\">" + (ok ? "&#10003; Meets starting limit" : "&#10007; Misses starting limit") + "</td></tr>";
   }
   function assumedRow(check, value, limit) {
     return "<tr class=\"assumed\"><td>" + esc(check) + "</td><td>" + esc(value) + "</td><td>" + esc(limit) + "</td><td class=\"res-assumed\">Assumed, not your data</td></tr>";
@@ -591,7 +594,7 @@
   };
   function describeViolation(v) {
     const code = String(v).split(":")[0].trim();
-    return CODE_WORDS[code] || { mine: false, text: "An assumed value failed a limit (" + code + ")." };
+    return CODE_WORDS[code] || { mine: false, text: "An assumed value missed a starting limit (" + code + ")." };
   }
 
   function fmtDate(d) {
@@ -628,15 +631,15 @@
     const esd = Number(e.air_esd_kv), rf = Number(e.rf_immunity_v_per_m);
     const rows = [
       ["Nerve side: duty cycle", dc + "%", "25% or less", dc <= 25, "Lower the share of time the nerve is stimulated, for example with longer off periods. Too much stimulation can tire the nerve."],
-      ["Nerve side: cuff pressure", cp + " mmHg", "15 or less", cp <= 15, "Use a looser or larger cuff. Too much pressure can cut blood flow to the nerve."],
-      ["Interference side: static shock level (air)", esd + " kV", "15 or more", esd >= 15, "Improve static protection on the device and retest. Weak protection can make the device reset or fail."],
-      ["Interference side: radio interference level", rf + " V/m", "10 or more", rf >= 10, "Improve shielding or filtering and retest. Phones and Wi-Fi could disturb the device."]
+      ["Nerve side: cuff pressure", cp + " mmHg", "15 mmHg or less", cp <= 15, "Use a looser or larger cuff. Too much pressure can cut blood flow to the nerve."],
+      ["Interference side: static shock level (air)", esd + " kV", "15 kV or more", esd >= 15, "Improve static protection on the device and retest. Weak protection can make the device reset or fail."],
+      ["Interference side: radio interference level", rf + " V/m", "10 V/m or more", rf >= 10, "Improve shielding or filtering and retest. Phones and Wi-Fi could disturb the device."]
     ];
     const assumed = [
-      ["Heart-rate drop", (m.acute_hr_drop_bpm ?? 4.5) + " beats per minute", "10 or less"],
+      ["Heart-rate drop", (m.acute_hr_drop_bpm ?? 4.5) + " beats per minute", "10 beats per minute or less"],
       ["Voice or cough side effects", (m.off_target_voice_cough_pct ?? 2) + "%", "5% or less"],
       ["Closed-loop dosing", m.biomarker_feedback_closed_loop === false ? "Assumed off" : "Assumed on", "On"],
-      ["Static shock level (contact)", (e.contact_esd_kv ?? 8) + " kV", "8 or more"],
+      ["Static shock level (contact)", (e.contact_esd_kv ?? 8) + " kV", "8 kV or more"],
       ["Defibrillator and cautery protection", (e.defib_shock_protected === false || e.electrocautery_clamp_verified === false) ? "Assumed no" : "Assumed yes, never tested", "Yes"],
       ["Radio emissions margin (how far its own radio noise stays under the allowed amount)", (e.cispr11_class_b_margin_db ?? 4.5) + " dB", "3 dB or more"]
     ];
@@ -645,17 +648,17 @@
     const described = violations.map(describeViolation);
 
     if (data.bioelec_safe) {
-      setStatus("ok", "\u2713 Done: your 4 numbers are within the limits on both sides", "6 other values are fixed assumptions, not your numbers. They are set to pass, so they tell you nothing about your design (see <em>What the check assumes</em>). This does not mean the design is safe. Next, plan real lab tests on a built device to test your design.");
+      setStatus("ok", "\u2713 Done: your 4 numbers meet the starting limits on both sides", "6 other values are fixed assumptions, not your numbers. They are set to pass, so they tell you nothing about your design (see <em>What the check assumes</em>). This does not mean the design is safe. Next, plan real lab tests on a built device to test your design.");
     } else {
       const n = violations.length;
-      const title = n > 0 ? "Hold: " + n + (n === 1 ? " limit" : " limits") + " missed" : "Hold: the check did not pass";
+      const title = n > 0 ? "Hold: " + n + (n === 1 ? " starting limit" : " starting limits") + " missed" : "Hold: the check did not pass";
       let text = "<ul>" + described.map((d) => "<li>" + esc(d.text) + "</li>").join("") + "</ul>";
       text += misses.length ? "Change the items marked below, then run the check again." : "";
       setStatus("hold", title, text);
     }
     setAnswer(!!data.bioelec_safe);
 
-    let html = "<div class=\"table-wrap\"><table><caption>Your numbers against each limit, then the 6 assumed values</caption><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Value</th><th scope=\"col\">Limit</th><th scope=\"col\">Result</th></tr></thead><tbody>";
+    let html = "<div class=\"table-wrap\"><table><caption>Your numbers against each starting limit, then the 6 assumed values</caption><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Value</th><th scope=\"col\">Starting limit</th><th scope=\"col\">Result</th></tr></thead><tbody>";
     rows.forEach((r) => { html += row(r[0], r[1], r[2], r[3]); });
     assumed.forEach((r) => { html += assumedRow(r[0], r[1], r[2]); });
     html += "</tbody></table></div>";
@@ -737,7 +740,7 @@
       if (st === 429) showError("Too many checks in a row", "Wait a minute and try again.");
       else if (st >= 500) showError("The checker had a problem on our side", "Try again. If it repeats, the checker may be down; try later.");
       else if (st) showError("The check could not run", "The checker did not accept this request (code " + st + "). Try again. If it repeats, the checker may be down; try later.");
-      else showError("Can't reach the checker", "Check your internet and try again.");
+      else showError("Can't reach the checker", "Check your connection and try again. If it repeats, the checker may be down; try later.");
     } finally {
       btn.disabled = false; btn.textContent = "Run check";
       $("resultCard").setAttribute("aria-busy", "false");

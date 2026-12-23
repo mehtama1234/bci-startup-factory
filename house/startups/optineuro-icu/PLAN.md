@@ -495,3 +495,8 @@ not known yet), and the next step: a hospital interview, not a pilot, on what pr
 FIG. 2 is drawn inside a screen frame: the banner strip on top, the light and alerts line, the two lines, and one large
 main button at the bottom left, as in FIG. 3. The moments are 0:12, 1:30, 2:40, 3:40, 4:00 and 5:00. Each "No reading"
 label sits inside the drawn past and shows only once the time line has passed the whole label.
+The problem section's heading is hedged ("Our notes say brain oxygen can fall with no outward sign"), with a small
+unnumbered teaching drawing of a still patient and a steady bedside pulse while brain oxygen drifts down inside. The
+note that these are our words, not quotes, comes before the statements. On the page, the nurse's eight screens in
+section 4.1 are drawn as a strip of thumbnails with the four Watching add-ons branching off, and the problems in
+section 4.6 are shown as the screen's own banner strips.

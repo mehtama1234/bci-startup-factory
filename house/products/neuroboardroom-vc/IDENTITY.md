@@ -47,7 +47,11 @@ The screen's other headings still fall back to Georgia until the shared product 
 
 ## Story: the order of the argument
 
-1. **Opening.** "Will the cash outlast the next FDA step?" The mark, the lede, the status line and FIG. 1.
+1. **Opening.** "Will the cash outlast the next FDA step?" The mark, the lede, one short status line and FIG. 1.
+   The status line reads: "A software prototype by NeuroForge OS for brain-computer interface (BCI) startups.
+   Untested, not approved by any regulator, and the memo never describes your device." The full caveats (who it is
+   for, not tested, not checked against real data, not a medical device, not advice) sit in the side column's
+   "Where it stands" rows. FIG. 1 stays above the fold.
 2. **The month the money runs out, set against the month of the FDA step.** The founder's worry, in our words.
 3. **One made-up company: $29.5M, spent at $0.95M a month.** Counts row and the sums anyone can redo.
 4. **Four warning rules, each with a line we drew ourselves.** The limits, what Series A and burn multiple mean, and
@@ -59,7 +63,7 @@ The screen's other headings still fall back to Georgia until the shared product 
 
 ## Signature drawing
 
-FIG. 1, from `scripts/products/neuroboardroom-vc_drawing.py`: the made-up safe example as a cash staircase on a month
+FIG. 1, from `scripts/products/neuroboardroom-vc_drawing.py`: the safe example as a cash staircase on a month
 rail. $29.5M drains at $0.95M a month, one block for every two months. A flag post stands at month 20. A dashed line
 marks 18 months, one of the four rules. A stop line marks where the money runs out at 31.1 months. The one rust part is
 the blocks after the flag: 11.1 spare months. The drawing holds one idea only: staircase, flag, spare months. Nothing
@@ -69,7 +73,9 @@ in it is about anything but cash. The memo about your own device is not built. T
 ## Signature interaction
 
 "Move the spend, watch the flag." On the product screen, a strip draws the same staircase from the six numbers in the
-form. The founder drags a monthly spend slider or a months-to-FDA slider (both mirror the form's own boxes). The
+form. It is drawn in FIG. 1's style so the two read as one drawing: three-face blocks (top, front and side faces in
+the kit's face tokens, ink outline) on a low slab month rail, a slim post with a closed pennant, a dashed 18-month line
+and a stop tick. The screen uses a simple slanted view, not FIG. 1's full isometric grid, so it fits a narrow strip. The founder drags a monthly spend slider or a months-to-FDA slider (both mirror the form's own boxes). The
 staircase, the flag and the stop line redraw at once, and a sentence says "Cash runs out at month 31.1, 11.1 months
 after the flag." The preview uses only the sum the page already prints: (investor money + grants) divided by monthly
 spend. It is marked "preview, not a check". The four warnings, the record and the receipt come only from the existing
@@ -93,14 +99,25 @@ thumb.
 
 ## What both pages must say the same way
 
+- **Example names.** "the safe example" and "the risky example". The screen buttons read "Use the safe example" and
+  "Try the risky example". Never "passing example" or "example set".
+- **Example buttons.** A note beside the buttons says each one fills the boxes, runs the check and saves these
+  numbers on our demo server.
+- **Honesty rules.** The screen keeps the words "Truth-in-Evidence Charter" (a fleet contract), but says plainly that
+  the rules are the lines in that paragraph, and that no longer version is published yet.
+
 - **Saved data.** The six numbers are saved on our demo server, linked to this browser. They cannot be viewed or
-  deleted yet. Never say "saved in your browser only".
+  deleted yet. Never say "saved in your browser only". On the landing page this sentence appears once, in the
+  "Memo summary and saved record" row.
 - **Real company names.** The sample memo names real companies from a computer match nobody has checked. Both pages
   say this says nothing about those companies.
 - **Lede.** Both pages use the same lede, which leads with the result. It reads: "Type six numbers and see the month
-  your cash runs out, set against your next FDA step, plus four warning checks." The memo caveat comes next.
+  your cash runs out, set against your next FDA step, plus four warning checks." The status line, with the memo caveat, comes next.
 - **Limits.** Both pages use one sentence for the limits. It reads: "These four limits are set by NeuroForge OS;
   nobody else has checked them." Never "rule of thumb", which suggests an outside norm.
 - **Maker.** Both pages say "A software prototype by NeuroForge OS", never "studio prototype".
 - **Name.** One name in public: NeuroBoardroom. The final name is an open choice, stated in one plain line, with no
   code or folder names.
+- **Quoting the screen.** When the landing page quotes a warning, it copies the screen's words exactly. For the risky
+  example (14.0 months, 6.0 months short of the flag) the screen splits the runway warning into two reasons. The page
+  quotes the "Runway is under 18 months" line, not the general line the screen shows only when it cannot tell them apart.

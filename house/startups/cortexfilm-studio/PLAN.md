@@ -7,7 +7,7 @@ Evidence labels: **Public record** means public sources. **Our calculation** mea
 measured in a person. Nothing has been modelled in a computer yet. **Teaching picture** means example figures for planning, not sales or measurements. Facts come only from `docs/atlas_data/*.json`,
 `docs/memos/cortexfilm-studio.html` and `docs/decks/cortexfilm-studio.html`. Where the data is silent, we write "not known yet".
 
-**The page and its identity.** The landing page (`docs/startups/cortexfilm-studio.html`) follows the brief in
+**The page and its identity.** The page's headline is one short spoken line: a planned film thin enough to follow the brain's folds. "Thinner than a hair" sits in the lede below it. The landing page (`docs/startups/cortexfilm-studio.html`) follows the brief in
 `IDENTITY.md`: mark, voice (steady, exact, spoken), and this order: what it is; today's grids are thick and stiff;
 a film thin enough to follow the folds (FIG. 1, a teaching picture); one operation; a practice film check; the evidence;
 the path to approval; five risks; every word on screen; nine choices (the open questions in section 10); eighteen months.
@@ -25,8 +25,8 @@ A planned film, with a target thickness thinner than a hair, would rest on the b
 - **Buyers:** specialist epilepsy surgery centres and brain-tumour centres. Companies that run brain monitoring during
   surgery, and university speech-surgery teams, are other routes in. *Teaching picture.*
 
-**The problem.** Standard electrode grids (sheets of metal contacts) are thick and stiff. They press on the brain surface
-and do not follow its folds. So they can miss the fine borders of speech and movement areas a surgeon needs to see.
+**The problem.** Standard electrode grids (sheets of metal contacts) are thick and stiff. In our view, not checked, they press on the brain surface
+and do not follow its folds. So they may miss the fine borders of speech and movement areas a surgeon needs to see.
 
 ## 3. The product
 
@@ -238,7 +238,7 @@ Times and counts above are examples. Every message names what happened, what sti
 
 | Left out | Why |
 |---|---|
-| Voice control for the surgeon | Theatres are noisy and a misheard command could add a wrong mark. Spoken read-back with the specialist is safer. |
+| Voice control for the surgeon | Theatres are noisy and a misheard command could add a wrong mark. We expect spoken read-back with the specialist to be safer; not tested. |
 | Software that names areas by itself | That would be a claim we cannot back. Only people add marks. |
 | Free-text mark names | A short fixed list keeps the wall view readable. A typed note is allowed beside the name. |
 | A touch screen or tablet for the surgeon | It would break the sterile field. |
@@ -276,7 +276,7 @@ Times and counts above are examples. Every message names what happened, what sti
 1. **Surgery-only film: a 510(k) review.** The US regulator (FDA) checks that a device matches one already allowed for
    sale. The data lists this step as Class II, the middle-risk group. This is our plan, not a result.
 2. **Nearest match:** Precision Neuroscience's Layer 7-T temporary film is allowed for sale by the US regulator (FDA),
-   for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category). *Public record.*
+   for use in the body for up to 30 days. Its file number is K242618, product code GYC (the regulator's device category) Source: the company's own news release, as listed in our data; not checked against the FDA's public 510(k) list. *Public record.*
 3. **Evidence we expect the review to need:** bench tests for bending, current leaks and corrosion in warm salt water. Proof the
    materials do not harm tissue. Sterility, electrical safety, software checks, and usability tests with surgical teams.
    An early advice meeting with the US regulator (FDA) would come first.
@@ -294,7 +294,7 @@ When the film would first be used in a patient is not known yet. It cannot be us
 
 **Known**
 
-- A similar temporary film is already allowed for sale by the US regulator (FDA): K242618. *Public record.*
+- A similar temporary film is already allowed for sale by the US regulator (FDA): K242618, per the company's news release; not checked against FDA records. *Public record.*
 - Published studies show surface electrodes (grids) can read speech signals. For example, a 2025 study in one trial volunteer streamed
   brain signals into a voice. It used a surface grid left in place long term, not a film like ours. *Public record.*
 - Two payment codes, 95829 and 95961, pay for brain mapping during surgery. *Public record.* Who is paid, the hospital

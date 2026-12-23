@@ -8,7 +8,7 @@ looks and sounds inside the shared house style (`house/HOUSE_STYLE_BRIEF.md`). I
 
 The listening gap. A closed-loop spinal cord stimulator sends a pulse, then listens for the nerve's reply. That reply
 is called an ECAP (evoked compound action potential). Right after the pulse, the sensor is swamped and cannot hear.
-The check asks: is the sensor ready again within 150 microseconds, our example limit? If it is late, the reply is
+The check asks: is the sensor ready again within 150 microseconds, the limit we set? If it is late, the reply is
 missed and the loop has nothing to steer by. Two more typed numbers ride along: time in the target range, and the
 bladder calming delay. All limits are ours, written in code, not taken from a checked standard.
 
@@ -75,12 +75,22 @@ the main button, labelled "Run the check", never "safety check".
 ## Shared wording across page and screen
 
 - The offer is "the three typed checks" on both the landing page and the screen's price card. Never "safety checks".
+- Plan names are plain and by team size: "Small team: the three typed checks" (up to 10 people) and "Larger team:
+  the three typed checks, plus planned extras" (up to 50). No generic tier names such as "Pro" or "Enterprise".
+- One name for the limits, everywhere: "limit we set". Screen field hints say "Limit we set: 150 or less", the
+  result table header is "Limit we set", and the verdict says "Passes the limits we set". Never "example limit".
+  Each hint keeps its "Where does this limit come from?" link.
+- The bladder delay is "the time from a sensed bladder squeeze to the device's calming pulse" on page and screen.
+  Never say the pulse calms the bladder: the fail text is "The time from a sensed squeeze to the calming pulse is
+  too long". The calming effect itself is not measured or checked here.
 - The fingerprint code is for a later comparison: it shows a change only when compared with a copy kept elsewhere.
 - The reply is always "the nerve's reply", from our word list, never "the nerve reply".
 - Headings are literal: the screen step is "Read how much room is left", not an idiom.
 - Limits: "Picked by us. Limits we chose and wrote in our code, not derived from data." No limit claims a source.
-- Outside facts on the screen (the nerve's reply, the S3 nerve, charge balance harm) carry "as we understand it
-  (source not checked here)". The bladder item says it assumes a stimulator that senses a squeeze, maybe not on sale.
+- Outside facts on the screen (the nerve's reply, the S3 nerve, charge balance harm, pulse overshoot from a lead
+  moving nearer the nerve, a moved or broken wire) carry "as we understand it (source not checked here)".
+- Pulse overshoot means "how far the pulse goes above its set level" on both page and screen.
+- Fail text never states an outside cause as certain: a reading outside our limit "may mean" a cause. The bladder item says it assumes a stimulator that senses a squeeze, maybe not on sale.
 
 ## Rules carried from the house
 

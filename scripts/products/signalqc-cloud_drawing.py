@@ -1,4 +1,4 @@
-"""SignalQC Cloud signature drawing: eight channels of one EEG recording stand as bars on a tray, against the 85% pass line.
+"""SignalQC Cloud signature drawings (a small fix list for the opening, FIG. 1 and FIG. 2): eight channels of one EEG recording stand as bars on a tray, against the 85% pass line.
 Built with the house drawkit (scripts/house_drawkit, MIT). One rust part: the one flat channel, the dead sensor that a
 researcher would otherwise find hours into analysis. One more bar is overloaded, so 6 of 8 channels are usable: 75%, under 85%.
 The drift and biomarker checks are simulated with fixed numbers, not read from the file, so they are drawn as a ghost."""
@@ -131,6 +131,49 @@ TITLE2 = ("The fix list on the SignalQC Cloud check screen: a bar shows 6 of 8 c
 CAPTION2 = ("The fix list, drawn from the sample with problems. Marking C3 carries the bar from 75% to 87.5%, past the 85% "
             "line. A preview, not a result.")
 
+def fix_list_small():
+    """A small FIG. 2 for the landing page's opening, right under the lede: the same bar and tiles, two callouts only.
+    Ink only, like FIG. 2. The sample with problems: 6 of 8 usable (75%); C3 marked, so the bar would reach 87.5%."""
+    S = FlatScene(20, gp=False)
+    W, H = 24.0, 1.4
+    now, then, line = W * 6 / 8, W * 7 / 8, W * .85
+
+    S.sub("bar")
+    S.flat([(0, 0, 0), (W, 0, 0), (W, H, 0), (0, H, 0)], "ft e", key=1)
+    S.flat([(0, 0, 0), (now, 0, 0), (now, H, 0), (0, H, 0)], "fd e", key=2)
+    S.flat([(now, 0, 0), (then, 0, 0), (then, H, 0), (now, H, 0)], "tex e", key=3)
+    S.line((then, -.2, 0), (then, H + .2, 0), "dash", key=4)
+    S.sub("pass line")
+    S.line((line, -1.0, 0), (line, H + .5, 0), "e", key=5)
+    S.line((line - .08, -1.0, 0), (line - .08, H + .5, 0), "e", key=5.1)
+
+    tw, gap, ty, th = 2.6, .4, 2.6, 1.6
+    for i in range(8):
+        x = i * (tw + gap)
+        S.sub("channel tile")
+        if i == 2:     # C3: flat, marked to fix
+            S.flat([(x, ty, 0), (x + tw, ty, 0), (x + tw, ty + th, 0), (x, ty + th, 0)], "ft", key=10 + i)
+            S.raw(10.5 + i, '<path class="ghost" d="M{0:.1f} {1:.1f}h{2:.1f}v{3:.1f}h-{2:.1f}z"/>'.format(x * 20, ty * 20, tw * 20, th * 20))
+            S.line((x + .3, ty + .8, 0), (x + tw - .3, ty + .8, 0), "ln", key=11 + i)
+        elif i == 6:   # O1: overloaded, not marked
+            S.flat([(x, ty, 0), (x + tw, ty, 0), (x + tw, ty + th, 0), (x, ty + th, 0)], "tex e", key=10 + i)
+            S.path([(x + .3 + j * .4, ty + (.25 if j % 2 else 1.35), 0) for j in range(6)], "ln", key=11 + i)
+        else:
+            S.flat([(x, ty, 0), (x + tw, ty, 0), (x + tw, ty + th, 0), (x, ty + th, 0)], "ft e", key=10 + i)
+            S.path([(x + .3 + j * .4, ty + (.6 if j % 2 else 1.0), 0) for j in range(6)], "lq", key=11 + i)
+
+    S.callout((now / 2, 0, 0), 0, -30, "A", "Usable now", "6 of 8: 75%", side="above", phone=False)
+    S.callout((line, -1.0, 0), 0, -10, "B", "85% pass line", "C3 fixed: 87.5%", side="above")
+    S.pts.append((W * 20 + 60, 0))
+    return S
+
+
+TITLE3 = ("A small fix list from the SignalQC Cloud check screen: 6 of 8 channels usable, 75%, under the 85% pass line. "
+          "Flat channel C3 is marked to fix, so a hatched stretch carries the bar to 87.5%")
+CAPTION3 = ("The fix list, small. 6 of 8 usable: 75%, under 85%. Mark C3 and the bar reaches 87.5%. A preview, not a "
+            "result; FIG. 2 has the full drawing.")
+
 if __name__ == "__main__":
-    print(recording_path().figure(TITLE, "Teaching picture", 1, CAPTION))
+    print(fix_list_small().figure(TITLE3, "Teaching picture", None, CAPTION3, loupe=False))
+    print(recording_path().figure(TITLE, "Teaching picture", 1, CAPTION, first=False))
     print(fix_list().figure(TITLE2, "Teaching picture", 2, CAPTION2, first=False))

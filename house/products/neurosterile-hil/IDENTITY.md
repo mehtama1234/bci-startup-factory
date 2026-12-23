@@ -50,7 +50,13 @@ The same SVG is used at the top of the landing page and in the product screen's 
 ## Story: the order of the argument
 
 1. **Opening.** Will the sealed pack outlast the shelf, and the battery outlast the years in the body? FIG. 1. Status.
-   One plain line on inputs: only shelf life and battery entries change the result today.
+   One plain line on inputs, worded the same on the page and the screen: "Today only your sterilization method, shelf
+   life and battery entries change the result; the other sterilization values are our fixed examples." The method
+   sets which limits run (a gamma plan runs three).
+   The hero holds three short paragraphs before the button: the two clocks, what the buyer gets ("one written
+   verdict, saved with a fingerprint code, to put in the design file before you book lab tests"), and the inputs
+   line. It does not repeat "prototype, not tested, not approved": the eyebrow and the Status column carry that.
+   Who NeuroForge OS is sits in the Status column's Stage row, not in the hero.
 2. **Counts row.** Two checks, eight limits run today (radiation not run yet), six entries, seven fixed values,
    real-user tests not yet.
 3. **Months sealed on a shelf, then years charging in a body.** The engineer's worry, our words, not a quote.
@@ -87,7 +93,8 @@ year in the body. The first stretch is the shelf, in months; the second is the b
 keys) moves a marker along it. On the shelf it reads, for example, "Month 9 on the shelf: inside the 24 months you
 typed; the check needs 12 or more." Past month 12 it reads "Beyond 12 months, the shortest shelf life the check
 accepts", never "past the limit", which a lay reader takes as a fail. In the body it reads the server's own yearly capacity, for example "Year 6 in the
-body: holds 90.4% of its new charge, 12.4 points above the 78% line." The year where the curve first falls under 78%,
+body: holds 90.2% of its new charge, 12.2 points above the 78% line." Capacity is shown to one decimal, and the
+points gap is worked from that rounded figure, so FIG. 2 ("holds 90.2%, 12.2 points above 78%") matches the screen. The year where the curve first falls under 78%,
 if any, is marked on the line. All numbers come from the existing `/api/sterile/verify` reply; nothing is recomputed in
 the browser. Before any check, the timeline is a hatched gap that says "not run", and the counts row says "not run",
 never 0. If an entry changes after a check, the result is marked "entries changed since this check". Ink only; the
@@ -95,14 +102,26 @@ screen's one rust mark is the "you are here" step.
 
 The timeline is the screen's only drawing of the yearly battery numbers. There is no second wear chart.
 
+Capacity and swelling are shown to one decimal everywhere on the screen: the counts row, the body-clock box, the
+timeline and the technical record. If rounding would carry a value across its limit, the shown value stays on the
+side the check used (77.96% shows as 77.9%, never 78.0%).
+
 ## Words on the product screen
 
 - Facts without a source are marked "our assumption" or cut. The 12-month limit is our assumption about hospital
   stock time. That a real gamma dose could damage a chip or battery is also our assumption.
-- The warning box says "Most sterilization values are fixed examples; only the method and shelf life are yours." It
-  must not say every sterilization result is a fixed example, since the shelf life is the user's.
+- The warning box uses the same inputs line as the page: "Only your sterilization method, shelf life and battery
+  entries change the result; the other sterilization values are our fixed examples." It must not say every
+  sterilization result is a fixed example, since the shelf life is the user's.
+- Warming rests fully on our fixed charging speed and is labelled a fixed example. Swelling rests partly on the
+  user's battery entries and partly on our fixed case space. The page's gaps list says the same.
 - The fingerprint code claim carries its limit, as on the page: a change is caught unless the code is changed too,
   because the code is saved alongside the record, not kept apart.
+- The "Technical record (for engineers)" fold shows a plain-words copy of the server reply, and says so. The shared
+  engine's internal verdict codes and reason strings (one says "SAFE" and "10YR" for any plan length; one states
+  the 12-month limit as a hospital fact) are swapped for our own words. The fold says the saved original keeps those
+  codes and more decimals, and that the receipt code was made from the original. Nothing on the screen says "safe"
+  or a fixed 10 years.
 - "Truth-in-Evidence Charter" is our name for one rule: mark what is built, what is planned and what is not known. The
   screen says exactly that, in the quality-file voice, and does not point to a document nobody can see.
 

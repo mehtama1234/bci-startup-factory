@@ -129,7 +129,7 @@ def screen_timeline():
     S.flat([(m - .32, base + .55, 0), (m + .32, base + .55, 0), (m, base, 0)], "dot")
 
     S.callout((xs(2), base - 1.0, 0), 0, -40, "1", "Shelf stretch, in months", "24 typed; dashed line at 12", side="above")
-    S.callout((m, base - 4.3, 0), 0, -14, "2", "Marker at year 6", "holds 90.22%, 12.2 points above 78%", side="above")
+    S.callout((m, base - 4.3, 0), 0, -14, "2", "Marker at year 6", "holds 90.2%, 12.2 points above 78%", side="above")
     S.callout((W, y_of(78), 0), 0, 82, "3", "Dashed 78% line", "year 10 ends at 83.7%", side="below")
     return S
 

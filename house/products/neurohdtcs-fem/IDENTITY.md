@@ -22,7 +22,7 @@ They want a written yes or no, with the broken limit named. Second: the colleagu
 
 ## Voice: careful, exact, candid
 
-- **Careful.** A pass is never a safety finding. Say "example limit our team chose", never "safe limit".
+- **Careful.** A pass is never a safety finding. Say "example limit our team chose" (or "borrowed" for the 45-minute clock), never "safe limit". The raw server reply keeps old internal words like "safety"; the screen says plainly that no limit is a reviewed safety limit.
 - **Exact.** Units every time, the line named, the distance to it given ("0.02 V/m short of the focus line").
 - **Candid.** Say what is fixed in code, borrowed, or not built in the same sentence as the claim. 25 words or fewer.
 
@@ -46,6 +46,11 @@ The wordmark sits beside it in the same SVG: "NeuroHD-tDCS" in the house display
 house mono, set with kit tokens only (`.hf-mark`, `.hf-mark__word`, `.hf-mark__sub`). The same SVG is used in the
 landing page's opening and in the product screen's app bar.
 
+## Type on the screen
+
+The landing page loads Source Serif 4 from the kit. The product screen is served alone, and the shared security policy blocks fonts inlined as data.
+So the screen uses the same font stacks as tokens.css, falling back to Iowan Old Style, Charter or Georgia. Serving the font there needs an owner decision on the shared server.
+
 ## Story: the order of the argument
 
 1. **Opening.** A written check that a draft plan's field lands in its window, for ethics review or a pilot.
@@ -67,7 +72,7 @@ No contact route exists yet, so the page offers only "Explore the other products
 
 FIG. 1, from `scripts/products/neurohdtcs-fem_drawing.py`: on a drafting slab, a simplified ring of four electrodes
 round a centre electrode floats over a block of brain. Field lines run down to a target spot under the centre.
-A dashed ring on the brain marks the nearby field, fixed in code. Beside it, an operating-room dial with 45 of 60
+A dashed ring on the brain marks the nearby field, fixed in code. Callout A is titled "Scalp electrodes", kept short so its line "a simplified ring; the code fixes eight" never runs under callout B at 1280px. Beside it, an operating-room dial with 45 of 60
 minutes filled. The one rust part is the target spot, where the window applies. The MRI head model is a ghost: not
 built. Label: Teaching picture.
 
@@ -77,13 +82,13 @@ built. Label: Teaching picture.
 too-strong zones are hatched, the not-focused sliver is ruled, and the window sits between two dashed lines. Dragging
 the slider or typing a number moves a pin on both bars. Under the bar, a stretched close-up of 0 to 0.5 V/m (marked "not to
 scale", and shown on the main bar by a dark strip) gives the floor (0.25) and the focus line (0.28) their own tick and
-names three zones: too weak, not focused, inside the window. The main bar names too weak, inside and too strong. The screen says, in words and units, which side of each line it is on and by how
-much, with the focus ratio. A second bar does the same for the 45-minute clock. Two gate cards show "Preview" against
+names three zones: too weak, not focused, inside the window. The main bar names too weak, inside the window and too strong in a row just above the bar, each centred on its zone, so the pin and the dashed lines never cover a name. The clock bar does the same. The screen says, in words and units, which side of each line it is on and by how
+much, with the focus ratio explained in plain words: your target field divided by the nearby field, fixed in code at 0.14 V/m. A second bar does the same for the 45-minute clock. Two gate cards show "Preview" against
 "Server said" for the field check and the operating-room check. The verdict, record code and every "Server said" pill
 come only from the existing `/api/hdtcs/verify` call. Under the verdict, one line says what a pass is good for
 (a written note that your typed numbers meet these example limits) and what it is not (a go-ahead to stimulate). Before a run the "Server said" pills read "not run", never zero; a blank field is
 "no number", never zero. If the numbers change after a check, the screen says "Numbers changed since this check".
-The nine limits sit below as rows: four move with your numbers, five say "Fixed example, not checked".
+The nine limits sit below as rows: four move with your numbers, five say "Fixed example value, not your number", and their line says the server checks a fixed value, so it always passes today.
 Ink only; the screen's one rust mark is the "you are here" step.
 
 ## Rules carried from the house

@@ -35,7 +35,14 @@ users or customers. "Safe" stays out of example run names too: the passing examp
 One phrase for a crossed limit, in the preview and in the server's answer: "past the limit". Never "not met" in one
 place and "past the limit" in another. A fixed example value states its limit as the result table does, such as
 "limit: at least 1.5". The result table says "Past the limit (too high)" or "Past the limit (too low)", never "Too high"
-alone, so each row matches its pill.
+alone, so each row matches its pill. The server pills match the preview pills: "inside its limits on the server" and
+"past the limit on the server", never "passed on the server".
+
+One name per rule on every surface, the screen's name: "push on tissue (shear stress)" in pascals, never "tissue
+strain". Strain and stress are different quantities.
+
+Saved runs are stored on the server, but no surface may say they can be viewed or looked up. There is no list of past
+runs and no lookup by receipt code yet; the landing page and the screen both say so.
 
 The limit is a "guessed limit" on both surfaces: landing page, screen hints, lede, verdict and raw-data note. Never
 "placeholder limit" or "rule-of-thumb limit".
@@ -44,8 +51,12 @@ A pass or fail only says whether a number crossed a guessed limit. It never says
 
 The devices are the engineer's, never ours: "your tiny robot", "your DBS lead". NeuroForge OS makes software only.
 
-The screen's count row says what the four idle rules are: 2 fixed example values and 2 checks always set to OK; all
-always pass.
+The screen's count row says what the four idle rules do, in plain words: "4 more rules use made-up values, so they
+always pass and tell you nothing". The row carries the "Our calculation" pill; the warning panel above it carries no
+label, since a warning is not a calculation.
+
+Room and overshoot words drop trailing zeros, so they match what the user typed: a typed 0.3 against 0.5 reads
+"0.2 mm of room", never "0.20 mm".
 
 Rules keep the screen's names everywhere, the landing page included: "Current adjustment range", never "safe current
 range".

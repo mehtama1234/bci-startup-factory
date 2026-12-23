@@ -8,7 +8,7 @@ looks and sounds inside the shared house style (`house/HOUSE_STYLE_BRIEF.md`). I
 
 Timing. The cap sends weak pulses of light and times each one coming back. Light that comes back late has more likely
 travelled deeper, past scalp and skull, to the brain surface. Everything on the page follows from that one idea: early
-light is the scalp's news, late light is more likely the brain's news, and a reading the system cannot trust is shown as a gap,
+light is mostly the scalp's news, late light is more likely the brain's news, and a reading the system cannot trust is shown as a gap,
 never a guess.
 
 ## Real user
@@ -31,7 +31,7 @@ A small hand-drawn mark, drawn as inline SVG in one ink colour (`currentColor`),
 
 - a gently curved line: the scalp surface;
 - two small dots on it: the light source and the light detector;
-- a short dashed arc between them: early light, turning back in the scalp;
+- a short dashed arc between them: early light, mostly turning back in the scalp;
 - a deep solid arc between them: late light, dipping to a wavy line below, the folded brain surface.
 
 The wordmark sits beside it in the same SVG: "OptiNeuro" in the house serif and "ICU" in the house mono, set with kit
@@ -43,15 +43,25 @@ tokens only. The same SVG is used in the page's opening and at the top of the Wa
    what a hospital would buy (one bedside monitor, plus a single-use cap for each stay), how it differs from the light
    monitors our notes say exist (cerebral oximeters; no single device named or checked), and the next step (a hospital interview on what proof a buying
    committee would need). The caveats sit in one set-apart status list after the button, not as loose paragraphs.
-2. **The problem.** Brain oxygen can fall with no outward sign, and today's ways to look need a drill or a move.
+2. **The problem.** Our notes say brain oxygen can fall with no outward sign, and today's ways to look need a drill or
+   a move. The heading carries the hedge, because the section says none of it is checked. A small unnumbered ink
+   drawing (from `--quiet` in the drawkit script) shows a still patient and a steady bedside pulse, while inside the
+   head a line drifts down; a dashed "Not checked yet" label sits on it. The note "from our notes, in our words, not
+   quotes" comes before the statements, which are plain, never in a nurse's first-person voice.
 3. **The idea (signature drawing).** Late light may be the brain's light: the layers lifted apart, one rust part.
 4. **The bedside job.** Fit, time, watch: one cap for one stay. Written with "would": nothing is built.
 5. **The screen (signature interaction).** Step through one stay on the Watching screen. It never shows a guess.
 6. **The evidence.** Three real records nearby, and only computer models of our own.
 7. **The screens for each person.** Nurse, doctor, family and buyer: draft designs, none built. Few folds, no
    repeats: the nurse's first screens and their buttons share one fold; FIG. 3 carries the first 30 minutes; shifts,
-   alerts, scans and end of stay share one fold. A drawn piece, not a list, carries each idea where it can.
-8. **When something goes wrong.** The exact words on the screen, and the safe fallback.
+   alerts, scans and end of stay share one fold. A drawn piece, not a list, carries each idea where it can. The nurse's eight screens are a small ink strip of
+   thumbnails (`hk-steps`, one drawn screen each, the main button under the name, Watching marked as the screen where
+   the stay is spent), and the four Watching add-ons (Shift check, Skin check, Bedside alert, Follow-up note) branch
+   off it in a second row drawn with dashed edges.
+8. **When something goes wrong.** The exact words on the screen, and the safe fallback. The fifteen problems are set
+   as the screen's own banner strips (`hk-bar`) inside one drawn screen frame (`hk-plate`), each under a small
+   numbered kicker naming the problem, so "say what the screen says, word for word" shows on the page. Power loss
+   is marked as a design proposal.
 9. **The first cap.** Adults only, trends only.
 10. **Still open.** Eight choices not settled.
 11. **Side column.** The regulator's two routes, six ways it could fail, eighteen months of plans, and the notes.
@@ -60,7 +70,8 @@ tokens only. The same SVG is used in the page's opening and at the top of the Wa
 
 FIG. 1, kept from the drawkit script `scripts/startups/optineuro-icu_drawing.py`: a light cap over scalp, skull and
 brain, lifted apart, with the bedside monitor and a ghost box for the test in people not yet run. The one rust part is
-the patch of brain surface that late light may reach. Label: Teaching picture.
+the patch of brain surface that late light may reach. Words about depth stay hedged: early light mostly turns back in
+the scalp, late light may reach the brain. Neither is certain. Label: Teaching picture.
 
 ## Signature interaction
 
@@ -71,7 +82,8 @@ The trend is drawn only up to that moment, because the screen knows only the pas
 screen would show at that moment. The moments come from the screen designs already on the page: setting the starting level, watching, a striped
 gap, the cap lifted, patient is back, and a drop alert. Each chip names its moment ("2:40 · striped gap", "3:40 · cap lifted"), so the
 stay reads as a story before any click. Hours 0 to 6 h are labelled under the trend, and each striped box carries the
-words "No reading". Those words sit inside the drawn past, with the lines, and show only once the time line has passed
+words "No reading". The shaded band for the starting level sits inside the drawn past too, so at 0:12 it reaches
+only to 0:12, not to 0:30. The "No reading" words also sit inside the drawn past, with the lines, and show only once the time line has passed
 the whole label: nothing is ever drawn in time that has not happened yet. Ink only, no rust. Label: Teaching picture. No measured data.
 
 ## Rules carried from the house

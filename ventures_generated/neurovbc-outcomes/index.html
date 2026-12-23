@@ -371,7 +371,7 @@
           </div>
           <p class="vb-status" id="dlStatus" role="status" aria-live="polite"></p>
           <p class="vb-hint" id="dlHint">Downloads unlock after a check. They hold the latest result in this workspace.</p>
-          <p class="vb-hint" id="demoHint">In the shared demo, a download may hold another visitor's latest check. Compare the Run ID in the report with the one above. Sign in with your own test account to avoid this.</p>
+          <p class="vb-hint" id="demoHint">In the shared demo, a download may hold another visitor's latest check. Compare the Run ID in the report with the one above before you rely on a download.</p>
           <details>
             <summary>Show the raw server reply</summary>
             <pre id="out">Nothing yet.</pre>
@@ -713,8 +713,11 @@
     let html = '<div class="vb-verdict' + (ok ? "" : " is-hold") + '">';
     html += '<p class="vb-stale" hidden><span class="vb-pill vb-pill--notrun">Records changed since this check</span> Press "Check records" again to save a new result.</p>';
     html += '<p class="vb-verdict-title">' + (ok ? "&#10003; Meets the " + floor + "% line" : "Below the " + floor + "% line") + "</p>";
+    const loose = agrees ? pv.blank.length + pv.odd.length : 0;
+    if (loose) html += "<p><strong>" + plural(loose, "row passes", "rows pass") + " only because of a blank or a loose word.</strong></p>";
+    const spare = (a.row_count - a.failed_rows) - minPass(a.row_count); /* same rule as the tally bar */
     html += "<p>" + (ok
-      ? "At least " + floor + "% of rows have a passing status. Whether this counts toward payment depends on your contract and on a clinician confirming each outcome."
+      ? (spare === 0 ? "No rows to spare: one more fail drops it below." : plural(spare, "more row", "more rows") + " can fail and it still meets the line.") + " At least " + floor + "% of rows have a passing status. Whether this counts toward payment depends on your contract and on a clinician confirming each outcome."
       : "Fewer than " + floor + "% of rows have a passing status. Short by " + plural(need, "row", "rows") + ": " + plural(need, "more row", "more rows") + " would need to pass.") + "</p>";
     html += "<p><strong>Server count:</strong> " + a.row_count + " rows checked, " + a.failed_rows + " failed, " + pct + "% passed.</p>";
     if (agrees) {

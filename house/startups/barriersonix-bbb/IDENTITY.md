@@ -8,9 +8,9 @@ before the page, and the page follows it.
 ## The one idea only this startup has
 
 Listening. Others have already opened the brain's blood barrier with sound and tiny bubbles. The hard part is the
-narrow zone between too little sound and too much. Our idea is a small listener in the middle of the cap. It hears
-the bubbles ring, and software would turn the sound down before they burst. Everything on the page follows from that: the
-sound goes down, the echo comes back up, and the machine is meant to back off by itself so no person has to race it.
+narrow zone between too little sound and too much. Our idea is a small listener in the middle of the cap. It would
+hear the bubbles ring, and software would turn the sound down before they burst. Everything on the page follows from that: the
+sound goes down, the echo would come back up, and the machine is meant to back off by itself so no person has to race it.
 
 ## Real user
 
@@ -38,7 +38,8 @@ A small hand-drawn mark, drawn as inline SVG in one ink colour (`currentColor`),
 - a dotted curve from the bubble back up to the listener: the echo.
 
 The wordmark sits beside it in the same SVG: "BarrierSonix" in the house serif and "BBB" in the house mono, set with
-kit tokens only. The same SVG is used in the page's opening and at the top of the echo screen section.
+kit tokens only. The full mark and wordmark appear once, in the page's opening. The echo screen section shows the
+small mark glyph alone, with no wordmark, set inside its kicker, so that section opens with one clear header.
 
 ## Story: the order of the argument
 
@@ -50,6 +51,8 @@ kit tokens only. The same SVG is used in the page's opening and at the top of th
 2. **Why a good cancer drug can miss a brain tumor.** The patient's problem, in our words, not a quote.
 3. **Others have opened the barrier; our cap has opened nothing yet.** Real records first, then our gaps. Each
    trial registry number sits beside the study it belongs to, and each real record is marked Public record.
+   Every outside claim, here and in the nearby-tests list, ends with Public record and gives its source in one form:
+   authors, journal, year, or the trial registry number.
 4. **The one part we would build first (signature drawing).** Sound down, echo up, the listener in rust.
 5. **One visit, from drip to drug.** Bubbles, sound, listening.
 6. **Drive the echo (signature interaction).** Step through one made-up visit on the nurse's screen.
@@ -73,15 +76,18 @@ Label: Teaching picture.
 ## Signature interaction
 
 "Drive the echo." A drawn gauge of the echo, from silent to past the line, with the marked safe band in the middle
-and three small circles that fill each time the echo comes near the line. The nurse steps through six moments of
+and three small circles that fill each time the echo comes near the line. The nurse steps through seven moments of
 one made-up visit: before the bubbles, sound running, echo near the line with the sound turned down, the pointer back
-in the middle of the safe band, no echo heard, and near the line a third time. The fourth moment is there so the
+in the middle of the safe band, no echo heard, near the line a second time with the sound turned down again, and
+near the line a third time. Every near-line event is shown, so the circles fill one, two, three and never skip. The fourth moment is there so the
 back-off the heading describes can be seen on the gauge. The heading itself says "see how the machine is meant to
 back off by itself", not "watch it back off". Machine actions are worded as design hopes ("would turn",
-"is meant to"), never as fact.
+"is meant to", "would hear"), never as fact. This holds for every unbuilt part, the listener included, in the
+interaction and in the FIG. 1 intro.
 
 The gauge is hand-set, not a bare widget: small mono labels sit on the drawing itself ("silent", "safe band", "the
-line", and "near the line" over the three circles). On a phone the labels grow so they never drop under label size.
+line", "past the line", and "near the line" over the three circles). The strip past the line is hatched, so the
+danger zone shows on the drawing and not only in the screen-reader text. On a phone the labels grow so they never drop under label size.
 Status is a word and a shape, never colour alone. The shape is drawn as a small ink glyph beside the word, in the
 status row, at the top right of the gauge and in the status list: Ready (circle), Running (triangle), Turned down
 (down arrow), Paused (two bars), Stopped (square). The shape name is also kept in words for screen readers. For each moment the page shows the status word and shape, what the echo means, the nurse's console words, the

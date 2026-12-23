@@ -35,6 +35,13 @@ check is not a margin.
 
 - **Money check.** "Whether the standard payment plus add-on beats the device price by at least $5,000 (an example
   threshold). Other costs of the stay are left out." No guess about what hospitals will do.
+- **Short name for the money check.** Call it "the $5,000 money check" in headings, the counts strip and owner
+  choices. Never coin a phrase such as "payment-over-device-price floor".
+- **The three answers.** The page's step 3 names all three: "ready", "hold" (also when insurers paid nothing), and
+  "Check statuses" when some claims have no status.
+- **Example device name.** The screen's report title starts as "Example deep brain stimulation lead (made-up)". Never
+  name a real product, or a device that is not a brain device.
+- **Rule figures.** Figures in the counts strip, such as "$28,000", stay on one line.
 - **Four-market trial check.** "Runs on fixed made-up numbers, so it always passes on an upload. It does not change the
   answer." Never "not built", never "included" without the rest.
 - **What the server keeps.** It does not keep the uploaded file or the claim rows. It keeps the file name, the report
@@ -42,6 +49,13 @@ check is not a margin.
   deletes them. There is no delete button yet; a team can only delete all its data at once, through the API. On the
   landing page this sits once, under the counts. On the screen it sits at step 2, where the claims are sent.
 - **Opening.** The landing page's opening carries only "Do not upload real patient data" and the HIPAA line.
+- **Patient data.** One message everywhere: made-up claims only, because the test server is not set up for HIPAA. The
+  screen's step 1 notice says "Use made-up claims only. The test server is not set up for HIPAA." Never give steps for
+  cleaning real claims, which would read as a how-to for sending them.
+- **What the problem asks.** The team wants to see the device price set against the hospital's standard payment. Never
+  promise a profit-or-loss answer.
+- **Plain pointers.** Name where a setting lives in words a non-technical reader can follow: "a made-up device price and
+  hospital payment, which you can change under Advanced in step 1", not "the numbers under Advanced".
 - **The ask.** "Ask to try it on a test batch (no real patient data)". It goes to the shared pilot page; no contact route
   of our own exists yet.
 

@@ -66,8 +66,10 @@ with kit tokens only. The same SVG is used in the landing page's opening and in 
    pass rules as a counts row, and where those rules come from.
 3. **Every wafer comes back from test as one long table.** The quality lead's view, our guess, not an interview.
 4. **From a die table to one of two answers.** Load, run, read and download; the fingerprint is not a signature.
-5. **Step through each failed die on the wafer map.** The product screen's interaction: what moves, what the server
-   still decides.
+5. **Step through each failed die on the wafer map.** FIG. 2, the screen's own map and tally drawn flat, then the
+   product screen's interaction in four numbered steps: every die gets a square, step through the dies to check,
+   see the margin to the floor, the server still decides. The open gap, "Blank cells are drawn as gaps", follows step 4
+   as a hatched "?" row, so the numbers read 1 to 4 without a break.
 6. **What the die count can show, and five gaps still open.** Blank cells, the limits, time saved, the out-of-date US
    rule, release. The rule's evidence and the three simulated checks sit in folds.
 7. **On the check screen today, and left for later.** In and out; example prices marked not live.
@@ -82,9 +84,17 @@ empty outlines. The one rust part is the yield floor, a thin plate across the ra
 from 14 to 18 is the margin: 4 dies to spare. The QA sign-off is a ghost box at the end of the rail.
 Label: Teaching picture. One example wafer, not real data.
 
+FIG. 2, from the same script (`python3 scripts/products/neurofab-yield_drawing.py 2`): the check screen's wafer map,
+drawn flat from above in the screen's own grid, so the page and the screen visibly belong to one company. 20 squares
+on a round wafer with a flat edge: solid for "Passes", open with a cross for "Fails" (dies 7 and 18, as in the ready
+example), and one hatched square for "Blank cell, counted as met". Beside it, the tally bar holds 18 of 20 with the
+floor line at 14. The floor line is ink here, not rust: the page keeps its one rust mark on the floor in FIG. 1.
+The caption says the hatched square shows how a gap is drawn, and that the screen's hold example has two.
+Label: Teaching picture. Not real data.
+
 ## Signature interaction
 
-"The wafer map." On the product screen, the table chosen in step 1 (the example wafer or the user's own CSV) is drawn
+"The wafer map." On the product screen, the table chosen in step 1 (one of two example wafers or the user's own CSV) is drawn
 at once as a round wafer, one square per row: solid for a pass, open with a cross for a fail, hatched for a die with a
 blank cell. "Previous die to check" and "Next die to check" step through failed dies, then dies with blank cells; a tap
 on a square also picks it. Each pick reads out its row: resistance, leakage, tester mark and the limit it broke.
@@ -93,9 +103,22 @@ Beside the map, a tally bar sets passing dies against the floor (the screen's on
 to spare or short. A switch, "Count blank cells as fails", shows the stricter count; the server counts blanks as met,
 and the words say so. Before any table is read, the map is a hatched gap and the counts read "None read", never zero.
 
+Two built-in examples make the whole interaction visible in one click each. The ready example (20 dies, dies 7
+and 18 fail, no blank cell) clears the floor with 4 to spare. The hold example (20 dies, 7 fail, blank cells on dies
+9 and 20) counts 13 of 20, one short of the floor of 14; with blanks as fails it is 11. It shows the hatched square,
+the stricter count, "short of the floor, so the map points to hold" and a die that "Passes, but only because a blank
+cell counts as met." The landing page's step 2 says the buttons step through failed dies, then dies with a blank cell.
+
 The map is a preview made in the browser with the server's own rules. The answer, the record and the files come only
 from the existing `/api/fab/upload-wafermap` call and the two export calls. After a check, the result says whether the
 server's count matches the map. If the table changes after a check, the screen says so until the check is run again.
+
+## The out-of-date US rule, said wherever the PDF is handed out
+
+One warning in the shared checking code names 21 CFR 820.184, a US rule replaced on 2 February 2026. In the builders'
+own test the screen's PDF did not show that warning, so no surface says the PDF names it. Every surface that hands out
+the PDF says the code names it: the screen's step 4, the "ready" next step, and the landing page's gap and its fold.
+No timing claims ("takes about a second") without an evidence label.
 
 ## Rules carried from the house
 

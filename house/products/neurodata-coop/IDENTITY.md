@@ -9,8 +9,10 @@ teams, and no regulator has reviewed it. This brief sets how the product looks a
 
 One row holds the whole list. The check reads one column, `status`. If a single row says fail, error, rejected or
 denied, the whole list goes on hold, not just that row. Everything else about the product (the saved run, the
-fingerprint, the report) follows from that one rule. The rule is deliberately narrow: only four words count, so
-withdrawn, revoked and blank rows are not caught by the server. That gap is said out loud wherever the rule is.
+fingerprint, the report) follows from that one rule. The rule is deliberately narrow: only four words block, so
+the server lets withdrawn, revoked and blank rows through. The screen marks them "check needed" and never clears
+them. Always say who does what: the server lets them through; the screen flags them; the person checks them.
+That gap is said out loud wherever the rule is.
 
 ## Real user
 
@@ -45,15 +47,20 @@ mono, set with kit tokens only. The same SVG sits in the landing page's opening 
 ## Story: the order of the argument
 
 1. **Opening.** Read the status column, hold the whole share if one row says no. Mark, the gate's exact words
-   ("Hold: do not share", "No blocking status found") beside the opening line, status, the pilot link.
+   ("Hold: do not share", "No blocking status found") beside the opening line, status, the pilot link, and a
+   direct link to the product screen: "Open the consent check (made-up rows only)". One line says the screen runs
+   the check only on the NeuroForge OS demo server, at /v/neurodata-coop/.
 2. **One missed "withdrawn" row is enough to share a recording without permission.** Our guess, not an interview.
 3. **One blocking row puts the whole list on hold.** The rule, three steps and FIG. 1, the hold gate.
 4. **Counts.** Four blocking words, one row is enough, one column read (scope and expiry hatched as not read).
-5. **Flip one row and watch the whole list go on hold.** The product screen's row strip.
-6. **Only four words count, so withdrawn and blank rows still pass.** What is known, the gaps, the open questions.
+5. **Flip one row and watch the whole list go on hold.** FIG. 2, an ink drawing of the screen's gate line and
+   tile strip, then the steps, then the same "Open the consent check" link.
+6. **Only four words block, so the server lets withdrawn and blank rows through.** What is known, the gaps, the
+   open questions. Never write that withdrawn or blank rows "pass" without saying the screen marks them.
 7. **The consent check is built; the co-op around it is not.** Built and later, example prices marked not live.
    The screen offers a PDF report only; a ZIP bundle on the screen is in the Later list.
-8. **Side column.** Where it stands, why FIG. 1 carries one label, three choices still open.
+8. **Side column.** Where it stands, why both drawings carry one label each (Teaching picture), three choices
+   still open.
 
 ## Signature drawing
 
@@ -72,6 +79,12 @@ above it redraw from the server's answer: "Clear to share" or "Hold: do not shar
 solid-crossed and rows the server does not know (withdrawn, blank) drawn hatched as "check needed", never as clear.
 It uses only the existing call and the list on screen. Ink only; the screen's one rust mark is the "you are here" step.
 
+It looks the same on both pages. The landing page draws it as FIG. 2 (Teaching picture, made-up rows), with the
+screen's own styling in ink: the gate line "Hold: do not share" in a double border with the shut gate bars and
+"1 row blocks, so all 5 rows wait."; five tiles below, each a row ID in mono and a status word in the serif.
+REC-003 has a double border and a cross, "denied". REC-004 is dashed and hatched, "? withdrawn". The rest are
+single-ruled with a tick, "pass". If the screen's tile or gate styling changes, FIG. 2 changes with it.
+
 ## Said the same way on both pages
 
 - **Maker.** "A software prototype by NeuroForge OS", the code project that builds the prototypes on Sense.Silicon.
@@ -80,6 +93,10 @@ It uses only the existing call and the list on screen. Ink only; the screen's on
   The workspace is a random ID kept in the browser, not a lock, so never say other testers cannot open runs.
 - **Who decides what.** "The server counts any other value as clear; the screen marks a blank or unknown word 'check
   needed'." On the screen, the legend leads with what to do: "Check needed: not cleared, check this row yourself".
+  With no denied row, a withdrawn or blank row sets the gate to "Check needed: do not share yet". The landing page
+  says so too.
+- **Where the screen is.** The landing page links to it twice ("Open the consent check (made-up rows only)") and
+  says the check runs only on the NeuroForge OS demo server.
 - **The hold line.** "Hold: do not share", word for word, on the landing page, the screen's gate line, the screen's
   result heading and the PDF report. The server's own text is outside these pages and is not changed here.
 - **Prices.** "Example price, not live": Pro, $799 a month for 10 user seats; Enterprise, $2,999 a month for 50 user
@@ -88,6 +105,13 @@ It uses only the existing call and the list on screen. Ink only; the screen's on
 - **Speed and size.** No unmeasured claims such as "about a second" or "any number of rows". Say "Up to 10 MB".
 - **Product screen footer.** No investor or business-plan link on the working screen; it stays on task.
 - **Downloads.** "PDF report". No ZIP promise until the screen has the button.
+- **Spaces and capitals.** The server trims spaces around a word and ignores capitals, so "Denied " still blocks.
+  Both pages say so. A longer word such as "FAILED" does not count.
+- **Strip and gate agree.** If the server's count of blocking rows or of all rows differs from the screen's, the screen
+  shows "Check needed: the screen and the server counted differently", sets the gate to "Check needed: do not share
+  yet" and offers no report. The strip never tells a different story from the gate.
+- **After a hold.** "Next: the whole list stays on hold. Take these rows out of the list, or fix their status from the
+  signed consent form. Then run the check again." Same words in the PDF report.
 
 ## Rules carried from the house
 

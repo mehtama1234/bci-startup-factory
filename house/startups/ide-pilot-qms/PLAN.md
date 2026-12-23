@@ -66,7 +66,7 @@ Every requirement must point to a lab test and a named person's sign-off. A chan
 The seal is a digital fingerprint. If anyone edits a file after sealing, the fingerprint no longer matches (planned; the outside test of seals is not done).
 
 - Documents in one bundle: 14, a placeholder. **Our calculation** (our design; the list is not known yet).
-- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. There is nothing for anyone outside to inspect yet.
+- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. The seal in the trace map on the page is a page sketch, not the product. There is nothing for anyone outside to inspect yet.
 - Which 14 documents are in the bundle: not known yet. Our source data does not list them.
 
 **Trace map.** A chart that links each requirement to its test and its sign-off. A missing link is a gap.
@@ -302,14 +302,14 @@ The users are office and lab staff, often tired near a deadline, sometimes readi
 4. A sample bundle, built for a made-up device, read by an independent regulatory adviser.
 5. A pack that helps each buying team check the software for its own use.
 
-**Payment.** No insurer pays for this. The buyer pays from its own budget. **Teaching picture** for the prices below.
+**Payment.** Our plan: the buyer pays from its own budget; no insurer is involved. **Teaching picture** for the prices below.
 
 ## 7. Known vs not known yet
 
 **Known**
 
 - 21 CFR 820 (QMSR) is public record. The other two rule sets are named, but their sources are not checked here.
-- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. There is nothing for anyone outside to inspect yet.
+- Only an early bundle builder exists, in our own code. Only we have tried it, on test data. No outside team has used it. The product seal is planned, not built. The seal in the trace map on the page is a page sketch, not the product. There is nothing for anyone outside to inspect yet.
 
 **Not known yet**
 
@@ -373,5 +373,5 @@ The page at docs/startups/ide-pilot-qms.html follows the identity brief in IDENT
 - **Change shown where it happens.** When the seal breaks, the added words "within one second" in requirement 2 are bold and underlined, as are the changed fingerprint characters.
 - **Who touches a record.** A short path in words, then two folds only: the quality lead's day and what errors say. A short note keeps the not-tested statements (screens, set-up time, signing words against 21 CFR Part 11) and names the nine cheap tests. The other screens, handovers and full test list stay in this plan, which is not published.
 - **Left out on purpose** sits in the smallest first version: lab instrument links, sending to the FDA, a phone app, automatic writing of records.
-- **Evidence labels.** The "where a paper trail breaks" section carries no label; its lines are marked "our reading; source not checked here". The example prices carry Teaching picture.
+- **Evidence labels.** The "where a paper trail breaks" section carries no label; its lines are marked "our reading; source not checked here". The example prices carry Teaching picture. On the page, the side panel names two labels: Public record (example: the FDA's final rule, US Federal Register, 2 February 2024) and Teaching picture. It says Our calculation is not used on the page. Our unmeasured guesses (adviser fees, 12 to 18 months, the 14 documents, one afternoon) carry no pill there; each sentence names them as a guess or placeholder.
 - **Drawing.** The bench drawing, with the sealed bundle as the one part in colour and regulator review drawn as not done. Evidence label: Teaching picture.

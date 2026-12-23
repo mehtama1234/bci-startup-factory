@@ -106,7 +106,7 @@
     .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
 
     /* ---- panels and rows ---- */
-    .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--s3);align-items:start}
+    .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--s3);align-items:start}
     @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
     .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
@@ -168,7 +168,7 @@
     .rl[data-a=middle]{transform:translate(-50%,-50%)}
     .rl[data-a=end]{transform:translate(-100%,-50%)}
     .rl--d0{left:5.3%;top:60%}
-    .rl--d365{left:82.3%;top:60%}
+    .rl--d365{left:77.2%;top:60%}
     .rl--eu{left:52.8%;top:85.5%}
     .rl--today{top:14%}
     .rl[hidden]{display:none}
@@ -178,8 +178,16 @@
     .ruler .eu{fill:var(--card);stroke:var(--ink);stroke-width:1.25}
     .ruler .dash{fill:none;stroke:var(--quiet);stroke-width:1.4;stroke-dasharray:3 4}
     .ruler .hl{stroke:var(--hatch-line);stroke-width:1.2}
-    .ruler__slide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s15);align-items:center}
-    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    /* The slider sits right under the drawing, on the same scale: day 0 at 40/640 of the width, day 450 at 600/640.
+       Its margins inset the track by half a knob, so the knob's centre sits straight below the pin. */
+    .ruler__slide{margin:0 calc(6.25% - 11px) var(--s1)}
+    input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:var(--hit);margin:0;background:transparent;cursor:pointer}
+    input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line-strong)}
+    input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line-strong)}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+    input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+    .ruler__scale{display:flex;justify-content:space-between;margin:0 calc(6.25% - 11px) var(--s15);font:500 var(--t-label)/1.2 var(--font-mono);color:var(--mute)}
+    .ruler__acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin:0 0 var(--s15)}
     .ruler__out{font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s1)}
     .ruler__out strong{font-weight:700}
     .ruler__eu{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0}
@@ -259,14 +267,44 @@
   <p class="lede">For founders of brain-computer interface (BCI) startups getting ready to file a patent or talk to buyers. Pick the date you first showed the work in public. The ruler counts the days.</p>
   <p class="topnote">This is an untested software prototype by NeuroForge OS. It is not legal advice. A patent attorney must review anything it gives you.</p>
 
-  <dl class="counts" aria-label="This visit, in counts">
-    <div id="cRuns" data-state="notrun"><dt>Checks this visit</dt><dd><b class="fig">Not run</b><span>nothing checked yet</span></dd></div>
-    <div id="cWindow" data-state="notrun"><dt>US window</dt><dd><b class="fig">Not run</b><span>from the last check</span></dd></div>
-    <div id="cLeft" data-state="notrun"><dt>Days left</dt><dd><b class="fig">Not run</b><span>of 365, from the last check</span></dd></div>
-    <div data-state="notrun"><dt>EU items checked</dt><dd><b class="fig">Not built</b><span>the EU and health-data checklist is not built yet</span></dd></div>
-  </dl>
-
   <div class="grid">
+    <section class="panel" id="rulerPanel" aria-labelledby="rulerTitle">
+      <h2 id="rulerTitle">The year ruler: days left in the US window</h2>
+      <p class="panel__sub">Your own first public showing plants the flag. The US gives about 365 days from there. Drag the slider to move the date.</p>
+      <div class="ruler">
+        <div class="ruler__head"><b>US window</b><span class="pill" id="rPill">Likely still open</span></div>
+        <div class="ruler__stage">
+          <svg viewBox="0 0 640 200" role="img" aria-labelledby="rOut">
+            <path class="bar" id="rBar" d="M40.3 72.2 C160 71.3 330 73.1 494.4 71.8 C494.9 77.6 494.2 84.1 494.6 90.1 C360 89.3 180 90.7 39.8 89.6 C40.2 83.8 39.7 77.9 40.3 72.2 Z"></path>
+            <g id="rTicks"></g>
+            <path class="used" id="rUsed" d=""></path>
+            <path class="left" id="rLeft" d=""></path>
+            <path class="past" id="rPast" d=""></path>
+            <path class="pen" d="M40.4 100.2 C40.1 74.3 40.8 41.6 40.2 14.6 M40.5 16.1 C53.8 17.4 66.3 21.7 78.4 28.3 C66.1 34.2 53.6 38.3 40.3 40.4"></path>
+            <path class="stop" d="M494.3 56.2 C494.8 71.9 493.9 88.4 494.5 104.1"></path>
+            <path class="pin" id="rPin" d=""></path>
+            <path class="eu" d="M4.4 166.3 C16.1 165.8 28.2 166.6 39.8 166.1 C40.1 169.4 39.7 172.8 40.1 176.2 C28.3 176.6 15.9 175.9 4.2 176.4 C4.6 173.1 4.1 169.6 4.4 166.3 Z"></path>
+            <path class="stop" d="M40.3 156.2 C40.7 166.1 39.9 176.3 40.4 186.1"></path>
+            <path class="dash" d="M48 171.2 C140 170.4 240 171.9 330 170.8"></path>
+          </svg>
+          <span class="rl rl--d0" aria-hidden="true">day 0</span>
+          <span class="rl rl--d365" aria-hidden="true" data-a="middle">day 365</span>
+          <span class="rl rl--eu" aria-hidden="true">Europe</span>
+          <span class="rl rl--today" id="rToday" aria-hidden="true" data-a="middle">today</span>
+        </div>
+        <div class="ruler__slide">
+          <input type="range" id="dRange" min="0" max="450" step="1" value="240" aria-label="Days since your first public showing" aria-describedby="rOut" />
+        </div>
+        <p class="ruler__scale" aria-hidden="true"><span>0</span><span>450 days</span></p>
+        <div class="ruler__acts">
+          <button type="button" class="btn btn--ghost btn--small" id="neverBtn">Never shown</button>
+        </div>
+        <p class="ruler__out" id="rOut" aria-live="polite"></p>
+        <p class="ruler__eu" id="rEu"></p>
+      </div>
+      <p class="preview-note">This is a preview: simple date arithmetic on this screen. Only <strong>Run check</strong> gives an answer and saves a record. It does not search other people's papers or patents.</p>
+    </section>
+
     <section class="panel" id="check" aria-labelledby="formTitle">
       <h2 id="formTitle">Run the check</h2>
       <p class="panel__sub">An example is filled in. Press <strong>Run check</strong> to see a result now, then change the details.</p>
@@ -292,7 +330,7 @@
         <div class="field">
           <label for="dt">Date you first showed it in public (leave empty if never)</label>
           <input id="dt" name="first_public_date" type="date" aria-describedby="dtHint dtDays dtErr" />
-          <p class="hint" id="dtHint">A talk, paper, poster, demo or web page counts. Must be today or earlier, and within the last 10 years. You can also drag the slider under the ruler.</p>
+          <p class="hint" id="dtHint">A talk, paper, poster, demo or web page counts. Must be today or earlier, and within the last 10 years. You can also drag the slider on the year ruler.</p>
           <p class="hint" id="dtDays"></p>
           <p class="err" id="dtErr" role="alert"></p>
         </div>
@@ -306,7 +344,7 @@
               <option value="Class IIb">Class IIb</option>
               <option value="Class III" selected>Class III (highest risk)</option>
             </select>
-            <p class="hint" id="clsHint">EU medical device rules (EU MDR) sort devices by risk. Most brain implants are Class III, the highest. This prototype saves your choice but does not use it yet.</p>
+            <p class="hint" id="clsHint">EU medical device rules (EU MDR) sort devices by risk, from Class I to Class III. Class III is the highest risk class. This prototype saves your choice but does not use it yet.</p>
           </div>
         </details>
         <div class="acts">
@@ -317,40 +355,6 @@
       </form>
     </section>
 
-    <section class="panel" id="rulerPanel" aria-labelledby="rulerTitle">
-      <h2 id="rulerTitle">The year ruler: days left in the US window</h2>
-      <p class="panel__sub">Your own first public showing plants the flag. The US gives about 365 days from there. Drag the slider to move the date.</p>
-      <div class="ruler">
-        <div class="ruler__head"><b>US window</b><span class="pill" id="rPill">Likely still open</span></div>
-        <div class="ruler__stage">
-          <svg viewBox="0 0 640 200" role="img" aria-labelledby="rOut">
-            <path class="bar" id="rBar" d="M40.3 72.2 C170 71.3 350 73.1 527.4 71.8 C527.9 77.6 527.2 84.1 527.6 90.1 C380 89.3 190 90.7 39.8 89.6 C40.2 83.8 39.7 77.9 40.3 72.2 Z"></path>
-            <g id="rTicks"></g>
-            <path class="used" id="rUsed" d=""></path>
-            <path class="left" id="rLeft" d=""></path>
-            <path class="past" id="rPast" d=""></path>
-            <path class="pen" d="M40.4 100.2 C40.1 74.3 40.8 41.6 40.2 14.6 M40.5 16.1 C53.8 17.4 66.3 21.7 78.4 28.3 C66.1 34.2 53.6 38.3 40.3 40.4"></path>
-            <path class="stop" d="M527.3 56.2 C527.8 71.9 526.9 88.4 527.5 104.1"></path>
-            <path class="pin" id="rPin" d=""></path>
-            <path class="eu" d="M4.4 166.3 C16.1 165.8 28.2 166.6 39.8 166.1 C40.1 169.4 39.7 172.8 40.1 176.2 C28.3 176.6 15.9 175.9 4.2 176.4 C4.6 173.1 4.1 169.6 4.4 166.3 Z"></path>
-            <path class="stop" d="M40.3 156.2 C40.7 166.1 39.9 176.3 40.4 186.1"></path>
-            <path class="dash" d="M48 171.2 C140 170.4 240 171.9 330 170.8"></path>
-          </svg>
-          <span class="rl rl--d0" aria-hidden="true">day 0</span>
-          <span class="rl rl--d365" aria-hidden="true" data-a="middle">day 365</span>
-          <span class="rl rl--eu" aria-hidden="true">Europe</span>
-          <span class="rl rl--today" id="rToday" aria-hidden="true" data-a="middle">today</span>
-        </div>
-        <p class="ruler__key">The drawn scale runs from day 0 to day 450.</p>
-        <div class="ruler__slide">
-          <input type="range" id="dRange" min="0" max="730" step="1" value="240" aria-label="Days since your first public showing" aria-describedby="rOut" />
-          <button type="button" class="btn btn--ghost btn--small" id="neverBtn">Never shown</button>
-        </div>
-        <p class="ruler__out" id="rOut" aria-live="polite"></p>
-        <p class="ruler__eu" id="rEu"></p>
-      </div>
-      <p class="preview-note">This is a preview: simple date arithmetic on this screen. Only <strong>Run check</strong> gives an answer and saves a record. It does not search other people's papers or patents.</p>
-    </section>
   </div>
 
   <section class="panel" id="resultCard" aria-labelledby="resTitle" aria-busy="false">
@@ -361,6 +365,13 @@
       <div class="status" id="emptyState"><p><strong>No result yet.</strong> Press <strong>Run check</strong> on the form. The example gives a result in a few seconds.</p></div>
     </div>
   </section>
+
+  <dl class="counts" aria-label="This visit, in counts">
+    <div id="cRuns" data-state="notrun"><dt>Checks this visit</dt><dd><b class="fig">Not run</b><span>nothing checked yet</span></dd></div>
+    <div id="cWindow" data-state="notrun"><dt>US window</dt><dd><b class="fig">Not run</b><span>from the last check</span></dd></div>
+    <div id="cLeft" data-state="notrun"><dt>Days left</dt><dd><b class="fig">Not run</b><span>of 365, from the last check</span></dd></div>
+    <div data-state="notrun"><dt>EU items checked</dt><dd><b class="fig">Not built</b><span>the EU and health-data checklist is not built yet</span></dd></div>
+  </dl>
 
   <section class="panel no-print" aria-labelledby="plansTitle">
     <h2 id="plansTitle">Planned prices (not for sale)</h2>
@@ -398,10 +409,11 @@
 (function () {
   var tok = "";
   var techMode = false;
-  var lastRun = null, lastInput = null, runs = 0;
+  var lastRun = null, lastInput = null, lastShown = false, runs = 0;
   var EXAMPLE = { st: "SpikeLink OS", mod: "intracortical", daysAgo: 240, cls: "Class III" };
-  var MAX_DAYS = 3650, SLIDE_MAX = 730;
-  var X0 = 40, X365 = 527, SCALE_DAYS = 450, XMAX = X0 + (X365 - X0) * SCALE_DAYS / 365;
+  var MAX_DAYS = 3650, SLIDE_MAX = 450;
+  // One scale for the drawing and the slider: day 0 at x 40, day 450 at x 600 (of 640).
+  var X0 = 40, XMAX = 600, SCALE_DAYS = 450, X365 = X0 + (XMAX - X0) * 365 / SCALE_DAYS;
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) {
@@ -455,6 +467,8 @@
     var t = todayParts();
     return Math.round((Date.UTC(t[0], t[1] - 1, t[2]) - then) / 86400000);
   }
+  // True when a showing date is entered. A showing today (0 days) is not the same as never shown.
+  function isShown() { return $("dt").value !== ""; }
   function currentDays() { var v = $("dt").value; return v === "" ? 0 : daysSince(v); }
   function showDays() {
     var v = $("dt").value, d = daysSince(v), el = $("dtDays");
@@ -469,7 +483,7 @@
   }
 
   /* ---- the year ruler: redraws from the date field alone; it never calls the server ---- */
-  function xFor(days) { return X0 + (X365 - X0) * Math.min(days, SCALE_DAYS) / 365; }
+  function xFor(days) { return X0 + (XMAX - X0) * Math.min(days, SCALE_DAYS) / SCALE_DAYS; }
   // Small, fixed wobble so every edge looks drawn by hand, like the mark and FIG. 1. Same input, same line.
   function wob(n) { var v = Math.sin(n * 12.9898) * 43758.5453; return (v - Math.floor(v)) - 0.5; }
   function f(n) { return n.toFixed(1); }
@@ -499,7 +513,7 @@
     t.hidden = false;
     var a = "middle", at = x;
     if (x < 130) { a = "start"; at = Math.max(x + 8, 98); }
-    else if (x > 590) { a = "end"; at = x + 4; }
+    else if (x > 560) { a = "end"; at = x + 4; }
     t.setAttribute("data-a", a);
     t.style.left = (at / 640 * 100).toFixed(2) + "%";
   }
@@ -521,7 +535,7 @@
       $("rPin").setAttribute("d", pinPath(X0)); placeToday(X0);
       pill.className = "pill pill--notrun"; pill.textContent = "Clock not started";
       out.innerHTML = "<strong>Clock not started.</strong> No public showing entered, so the 12-month US clock has not begun.";
-      eu.textContent = "Europe and most others: filing before any talk or paper keeps patents open there.";
+      eu.textContent = "Europe and many others: filing before any talk or paper keeps patents open there.";
       return;
     }
     $("rBar").setAttribute("class", "bar");
@@ -539,12 +553,12 @@
     } else {
       setRect("rUsed", X0, X365 - X0); setRect("rLeft", X365, 0); setRect("rPast", X365, xt - X365);
       pill.className = "pill pill--past"; pill.textContent = "Likely closed";
-      out.innerHTML = "<strong>" + (d - 365) + (d - 365 === 1 ? " day" : " days") + " past day 365.</strong> The US window likely closed on about " + esc(usDeadline(d)) + "." + (d > SCALE_DAYS ? " The pin stops at the edge of the drawn scale." : "");
+      out.innerHTML = "<strong>" + (d - 365) + (d - 365 === 1 ? " day" : " days") + " past day 365.</strong> The US window likely closed on about " + esc(usDeadline(d)) + "." + (d > SCALE_DAYS ? " The ruler stops at day 450; the date field keeps your exact date." : "");
     }
     $("rPin").setAttribute("d", pinPath(xt)); placeToday(xt);
     eu.textContent = d === 0
-      ? "Europe and most others: a showing today, before filing, can already block a patent there."
-      : "Europe and most others: no general grace period, so this showing can already block a patent there unless you filed before it.";
+      ? "Europe and many others: no general grace period, so a showing today, before filing, can already block a patent there."
+      : "Europe and many others: no general grace period, so this showing can already block a patent there unless you filed before it.";
   }
   function pinPath(x) { return "M" + f(x + .3) + " 46 C" + f(x - .5) + " 54 " + f(x + .5) + " 62 " + f(x) + " 70 M" + f(x - 6) + " 63.3 L" + f(x) + " 70.2 L" + f(x + 6.2) + " 62.8"; }
   function syncSlider() {
@@ -562,7 +576,7 @@
   }
   function markStale() {
     if (!lastInput) return;
-    var changed = currentDays() !== lastInput.public_disclosure_days_ago || $("st").value.trim() !== lastInput.startup_name || $("mod").value !== lastInput.modality;
+    var changed = currentDays() !== lastInput.public_disclosure_days_ago || isShown() !== lastShown || $("st").value.trim() !== lastInput.startup_name || $("mod").value !== lastInput.modality;
     $("stale").hidden = !changed;
   }
   function onDateMoved() { setStep(lastInput ? "run" : "read"); markStale(); }
@@ -596,15 +610,16 @@
       eu_mdr_class: $("cls").value,
       public_disclosure_days_ago: currentDays()
     };
+    var shown = isShown();
     try {
       if (!tok) await getToken();
       var r = await post(payload);
       if (r.status === 401) { tok = ""; await getToken(); r = await post(payload); }
       var data = await r.json().catch(function () { return null; });
       if (!r.ok || !data || !data.ok) throw new Error("server " + r.status);
-      lastRun = data; lastInput = payload; runs += 1;
+      lastRun = data; lastInput = payload; lastShown = shown; runs += 1;
       $("stale").hidden = true;
-      render(data, payload);
+      render(data, payload, shown);
       setStep("take");
       var title = $("resTitle");
       title.focus({ preventScroll: true });
@@ -669,13 +684,17 @@
     return "<li><span data-plain=\"" + esc(plain) + "\" data-tech=\"" + esc(tech) + "\">" + esc(techMode ? tech : plain) + "</span></li>";
   }
 
-  function render(d, input) {
+  function render(d, input, shown) {
     var p = d.patent_pack || {}, m = d.eu_mdr_hipaa || {};
     var days = Number(p.public_disclosure_days_ago != null ? p.public_disclosure_days_ago : input.public_disclosure_days_ago);
     var eligible = !!p.filing_eligible;
     var h = [];
     h.push('<div class="verdict' + (eligible ? "" : " is-blocked") + '">');
-    if (eligible) {
+    if (eligible && !shown) {
+      h.push('<p class="big">Nothing shown yet: the US clock has not started.</p>');
+      h.push("<p>You entered no public showing, so no 12-month US clock is running. It does not mean your invention is new or will be granted a patent.</p>");
+      h.push("<p>A provisional patent is a cheaper first filing. It holds your date for 12 months while you prepare the full patent.</p>");
+    } else if (eligible) {
       h.push('<p class="big">✓ You can likely still file a US provisional patent.</p>');
       h.push("<p>This only means your own public showing has not yet closed the US window. It does not mean your invention is new or will be granted a patent.</p>");
       h.push("<p>A provisional patent is a cheaper first filing. It holds your date for 12 months while you prepare the full patent.</p>");
@@ -691,13 +710,14 @@
 
     h.push("<div class='res-body'><h3>What to do next</h3><ul class='plain'>");
     if (eligible) {
-      if (days > 0) {
+      if (shown) {
         var left = 365 - days;
         if (left === 0) h.push("<li><strong>Today is the last day of the US window.</strong> Talk to a patent attorney today.</li>");
         else h.push("<li><strong>File " + (left < 30 ? "now" : "soon") + ".</strong> About " + esc(left) + (left === 1 ? " day is" : " days are") + " left in the US window (365 minus " + esc(days) + "). Last day to file in the US: about " + esc(usDeadline(days)) + " (one year after the date you entered).</li>");
-        h.push("<li><strong>Other countries may already be closed.</strong> Europe and most others give no grace period. Any public showing before filing can block a patent there.</li>");
+        h.push("<li><strong>Other countries may already be closed.</strong> Europe and many others give no general grace period. A public showing before filing can block a patent there.</li>");
+        if (days === 0) h.push("<li><strong>A showing today counts as day 0.</strong> The saved record stores 0 days, the same number it stores when nothing was shown. Your entry was a showing today.</li>");
       } else {
-        h.push("<li><strong>Keep it private until you file.</strong> Filing before any talk or paper keeps patents open in Europe and most other countries.</li>");
+        h.push("<li><strong>Keep it private until you file.</strong> Filing before any talk or paper keeps patents open in Europe and many other countries.</li>");
       }
       h.push("<li>Take your own invention details to a registered patent attorney. The example claims below only show what claims look like.</li>");
     } else {
@@ -743,14 +763,16 @@
     h.push("<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></div></details></div>");
 
     $("result").innerHTML = h.join("");
-    $("liveSummary").textContent = eligible
+    $("liveSummary").textContent = eligible && !shown
+      ? "Result ready: nothing shown yet, so the US clock has not started."
+      : eligible
       ? "Result ready: you can likely still file a US provisional patent."
       : "Result ready: the US 12-month window has likely closed.";
     setCount("cRuns", String(runs), runs === 1 ? "check run on this screen" : "checks run on this screen");
-    setCount("cWindow", eligible ? "Likely open" : "Likely closed", "from the last check, " + days + (days === 1 ? " day" : " days") + " in");
-    if (eligible) setCount("cLeft", days === 0 ? "Not started" : String(365 - days), days === 0 ? "no showing entered; the clock has not begun" : "of 365, from the last check");
+    setCount("cWindow", eligible ? "Likely open" : "Likely closed", shown ? "from the last check, " + days + (days === 1 ? " day" : " days") + " in" : "from the last check, no showing entered");
+    if (eligible) setCount("cLeft", shown ? String(365 - days) : "Not started", shown ? "of 365, from the last check" : "no showing entered; the clock has not begun");
     else setCount("cLeft", "None", (days - 365) + " days past day 365, from the last check");
-    var summary = buildSummary(input, days, eligible);
+    var summary = buildSummary(input, days, eligible, shown);
     $("printBtn").addEventListener("click", function () { window.print(); });
     $("copyBtn").addEventListener("click", function () {
       var done = function () { $("copyMsg").textContent = "Summary copied. Paste it into an email to your attorney."; };
@@ -759,14 +781,14 @@
       else fail();
     });
   }
-  function buildSummary(input, days, eligible) {
+  function buildSummary(input, days, eligible, shown) {
     var lines = [
       "NeuroExit prototype summary (not legal advice)",
       "Startup or device: " + input.startup_name,
       "Device type: " + (DEVICE_PLAIN[input.modality] || input.modality),
-      "Days since first public showing: " + days + (days === 0 ? " (never shown, or no date given)" : ""),
+      shown ? "Days since first public showing: " + days + (days === 0 ? " (shown today)" : "") : "First public showing: never shown (no date given)",
       !eligible ? "US window: likely closed (more than 365 days). If the date was close to a year ago, ask a patent attorney today."
-        : days === 0 ? "US window: no public showing entered, so the 12-month US clock has not started. File before any public showing to keep other countries open."
+        : !shown ? "US window: no public showing entered, so the 12-month US clock has not started. File before any public showing to keep other countries open."
         : "US window: likely still open (" + (365 - days) + " days left of 365). Last day to file in the US: about " + usDeadline(days) + ".",
       "This check only compares days with the 365-day US rule. It did not search other patents or publications.",
       "Claims shown were fixed examples, not based on my invention.",

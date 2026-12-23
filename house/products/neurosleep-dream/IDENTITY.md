@@ -46,14 +46,22 @@ house mono. The same SVG is used in the landing page's opening and in the produc
 2. **Counts.** Two checks, eight limits, two that use typed numbers, real-device tests not yet. Our calculation.
 3. **A sleep apnea implant's result has to clear two bars at once.** Apnea, the implant, AHI, the STAR rule, dream
    sleep. The engineer's words are ours, not a quote.
-4. **Below 40 events an hour before treatment, the halfway bar is the lower one.** Three worked rows: 34, 40, 60.
+4. **Below 40 events an hour before treatment, the halfway bar is the lower one.** The three worked cases (34, 40,
+   60) get their own form, not numbered rows: FIG. 2, three small two-bar sketches on one scale, then one plain
+   sentence for each case.
 5. **From three typed numbers to one saved verdict.** The steps, the fingerprint code's limits, all eight limits.
-6. **On the check screen, drag the after column under the bars.** The signature interaction, and that it is a preview.
+6. **On the check screen, move the stimulator-on slider and the after column drops under the bars.** The columns
+   are not dragged: the engineer moves the slider labelled "AHI with the stimulator on", or types a number. The
+   signature interaction gets its own form, not numbered cards: FIG. 3, a flat still of the screen's two-bar board, then the screen's exact words under the chart
+   in a sand box ("The halfway bar is the lower one", "9.5 is 7.5 an hour under the halfway bar (17).") with its pill
+   "Preview: under both bars". Then a dashed "Only a preview" pill: the verdict comes only from the server check.
 7. **Six of the eight limits read fixed sample values today.** What runs, and the open gaps drawn as gaps.
 8. **What NeuroSleep does today, and what waits for later.** In and out, and example prices marked not live.
 9. **Side column.** Where it stands (not approved, not for patients, no sales) and three choices not yet made.
 
-There is no contact route yet. The opening says so: no sign-up or contact address.
+There is no contact route yet. The opening says so: no sign-up or contact address. The opening's first button,
+"Open the check screen (prototype, shared demo account)", goes to the product screen, and the line above it says
+every check goes into one shared demo account. The second button goes to the Explore page.
 
 ## Signature drawing
 
@@ -63,9 +71,20 @@ column with the stimulator on (9.5) passing under both. That short column is the
 half of the before column to the halfway bar. A ghost box stands for real sleep studies, which are not connected.
 Label: Teaching picture.
 
+FIG. 2, from the same script (`three_cases()`): the three worked cases, 34, 40 and 60 before, side by side on one
+scale. One solid 20 bar runs through all three, because it never moves. Each case has its own dashed halfway bar, an
+after column (9.5, 20 and 22), the lower bar drawn heavier and hatching above it. Ink only. Label: Teaching picture.
+
+FIG. 3, from the same script (`board_still()`): a flat still of the check screen's chart at 34 and 9.5, on the
+screen's own scale. Before column, after column, a solid 20 bar, a heavier dashed halfway bar (the lower one) and
+hatching above it over the after column. Ink only, because FIG. 1 holds the page's one rust part. Label: Teaching
+picture. If the screen's chart or its words change, redraw FIG. 3 and re-quote the line on the page.
+
 ## Signature interaction
 
-"The two bars." On the product screen the engineer drags a slider or types a number. A small chart redraws at once:
+"The two bars." On the product screen the engineer moves a slider or types a number. The columns themselves are
+not draggable, so the page never says "drag the column". The before slider covers 1 to 100 and the stimulator-on
+slider 0 to 100; both number boxes take up to 150, and both hints say so. A small chart redraws at once:
 the before column, the after column, the dashed halfway bar and the solid 20 bar. The lower bar is drawn heavier, and
 the space above it over the after column is hatched, not coloured. A line in words names the lower bar and the room
 left, such as "9.5 is 7.5 an hour under the halfway bar (17)". A pill says "Preview: under both bars" or "Preview:
@@ -86,6 +105,10 @@ the screen's one rust mark is the "you are here" step.
   stimulation (85% or more, our example). No body claims beside a limit that is only our example.
 - **One sentence for the sample rows.** Both say the six sample limits "always pass, because they read fixed sample
   values", so no reader thinks a sample row reflects their device.
+- **One line, quoted exactly.** The page quotes the screen's readout and pill word for word at the example
+  numbers (34 before, 9.5 with the stimulator on). Never paraphrase it.
+- **One name for the lower-limit line.** The page's figures, the screen's readout and the line on the screen's chart
+  all say "halfway bar". The chart labels it "halfway bar, 17" at the example numbers, never "half".
 - **One name for the short column.** FIG. 1's D and the screen's chart both say "Stimulator on", as in "with the
   stimulator on". Never "device on".
 - **Sample results look like samples.** The six sample rows are hatched, and their pills say "Sample: pass" or

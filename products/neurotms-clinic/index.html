@@ -279,7 +279,7 @@ footer p{margin:var(--s1) 0 0}
           <div class="room__body">
             <div class="field">
               <label for="rmt">TMS strength, as % of resting motor threshold</label>
-              <span class="hint" id="rmt-h">TMS is transcranial magnetic stimulation. The resting motor threshold is the lowest strength that makes a hand muscle twitch. Range 1 to 150. Ceiling: 120%, our simplified reading of the IFCN safety guidance. A clinician has not checked it yet.</span>
+              <span class="hint" id="rmt-h">TMS is transcranial magnetic stimulation. The resting motor threshold is the lowest strength that makes a hand muscle twitch. Range 1 to 150. Limit: 120%, our simplified reading of the IFCN safety guidance. A clinician has not checked it yet.</span>
               <input id="rmt" type="number" inputmode="decimal" min="1" max="150" step="1" value="90" aria-describedby="rmt-h rmt-w rmt-e" required />
               <div class="meter"><div class="gauge" id="rmt-g" aria-hidden="true"><div class="gauge__fill"></div><div class="gauge__tick"></div></div><div class="meter__words" id="rmt-w"></div></div>
               <div class="err" id="rmt-e"></div>
@@ -322,7 +322,7 @@ footer p{margin:var(--s1) 0 0}
           <button class="btn" type="button" id="reset">Reset example values</button>
         </div>
         <div class="err" id="form-sum" role="alert"></div>
-        <p class="hint gap-top">Some values are fixed in this prototype: 1,800 pulses per session, 10 sessions a day, 50 minutes between sessions, coil surface 38.5 °C, sponge 35 cm², skin resistance 8.5 kΩ, device noise 52 dB(A), automatic ramp-down on. The home device may run overnight, so its noise is checked too.</p>
+        <p class="hint gap-top">Some values are fixed in this prototype: 1,800 pulses per session, 10 sessions a day, 50 minutes between sessions, coil surface 38.5 °C, sponge 35 cm², skin resistance 8.5 kΩ, device noise 52 dB(A), automatic turn-down on. The home device may run overnight, so its noise is checked too.</p>
         <p class="hint">These fixed values describe an accelerated plan (10 sessions a day). If your plan differs, the session-gap check does not reflect your plan.</p>
       </form>
     </section>
@@ -366,7 +366,7 @@ footer p{margin:var(--s1) 0 0}
 </main>
 <footer>
   NeuroTMS Clinic is a prototype from NeuroForge OS, the small team that built it. It only compares your numbers with fixed limits. Nobody has tested it with patients yet. No one has assessed whether it counts as a medical device.
-<p>On this page we label what is built, what is planned, and what is not yet known. This page follows our Truth-in-Evidence Charter.</p>
+<p>On this page we label what is built, what is planned, and what is not yet known. This page follows our Truth-in-Evidence Charter: we claim no result we have not measured, and we name each source or say there is none.</p>
 </footer>
 <script>
 (function () {
@@ -426,7 +426,7 @@ footer p{margin:var(--s1) 0 0}
         el.setAttribute("data-state", r.state);
         fill.style.width = "0";
         w.innerHTML = r.state === "notused" ? "<b>" + esc(r.why) + "</b><span>limit " + g.lim + "</span>"
-                                            : "<b>No bar yet</b><span>type a number in range to see the room left</span>";
+                                            : "<b>No bar yet</b><span>type a number in range to see the space left</span>";
         return;
       }
       used[g.room]++;
@@ -434,7 +434,7 @@ footer p{margin:var(--s1) 0 0}
       el.setAttribute("data-state", isOver ? "over" : "inside");
       fill.style.width = Math.min(100, Math.max(0, r.v / g.scale * 100)) + "%";
       var words = isOver ? fmt(-gap, g.dp) + g.unit + " over the " + g.lim + " limit"
-                         : (Math.abs(gap) < 1e-9 ? "At the " + g.lim + " limit, no room left"
+                         : (Math.abs(gap) < 1e-9 ? "At the " + g.lim + " limit, no space left"
                                                   : fmt(gap, g.dp) + g.unit + " under the " + g.lim + " limit");
       w.innerHTML = "<b>" + esc(words) + "</b><span>yours: " + fmt(r.v, g.dp) + g.unit + (r.v > g.scale ? " (past the end of the bar)" : "") + "</span>";
       if (isOver) over[g.room]++;
@@ -449,7 +449,7 @@ footer p{margin:var(--s1) 0 0}
       p.setAttribute("data-state", over[room] ? "over" : "inside");
       p.textContent = over[room] ? "Before checking: " + over[room] + " over" : "Before checking: all under the limit";
     });
-    if (!tight) { $("tight").innerHTML = "Tightest limit: none to show yet.<small>Type numbers in range to see the room left.</small>"; }
+    if (!tight) { $("tight").innerHTML = "Tightest limit: none to show yet.<small>Type numbers in range to see the space left.</small>"; }
     else {
       var pct = Math.round(tight.share * 100);
       $("tight").innerHTML = "Tightest limit: " + esc(tight.g.name) + ", at " + pct + "% of its limit" + (tight.over ? ", over it." : ".") +
@@ -533,15 +533,15 @@ footer p{margin:var(--s1) 0 0}
   }
 
   var RULES = [
-    { code: "IFCN_SEIZURE_RISK", what: "TMS strength is above 120% of motor threshold.", why: "Higher strength raises seizure risk. 120% is our simplified reading of IFCN guidance, not yet checked by a clinician.", next: "Lower the TMS strength to 120% or less." },
+    { code: "IFCN_SEIZURE_RISK", what: "TMS strength is above 120% of motor threshold.", why: "Higher strength raises seizure risk (the builders' reason; source not checked here). 120% is our simplified reading of IFCN guidance, not yet checked by a clinician.", next: "Lower the TMS strength to 120% or less." },
     { code: "NEURONAV_MISS", what: "Targeting error is above 2.0 mm.", why: "The pulses may miss the brain area picked on the scan.", next: "Re-register the head to the scan, then check again." },
     { code: "CURRENT_CAP_EXCEEDED", what: "Home tDCS current is above 2.5 mA.", why: "This is above this prototype's home-use cap (our own rule, not yet checked against a published source).", next: "Lower the current to 2.5 mA or less." },
-    { code: "SCALP_BURN_RISK", what: "Current per square centimetre of sponge is too high.", why: "Too much current through a small sponge can burn the skin.", next: "Lower the current." },
+    { code: "SCALP_BURN_RISK", what: "Current per square centimetre of sponge is too high.", why: "Too much current through a small sponge can burn the skin (the builders' reason; no source named).", next: "Lower the current." },
     { code: "INTER_SESSION_TOO_SHORT", what: "Gap between TMS sessions is under 40 minutes.", why: "Sessions this close together are outside the spacing this prototype allows (our own rule).", next: "Space sessions at least 40 minutes apart." },
-    { code: "COIL_THERMAL_CAP", what: "Coil surface is above 41 °C.", why: "A hot coil can burn the scalp. The code names the IEC 60601-1 standard for this limit.", next: "Let the coil cool, or use a cooled coil." },
-    { code: "HIGH_SPONGE_IMPEDANCE", what: "Skin resistance is above 20 kΩ.", why: "Dry sponges raise burn risk.", next: "Wet the sponges and refit them." },
-    { code: "NO_AUTO_RAMP_DOWN", what: "Device does not turn current down when a sponge lifts off.", why: "A sudden change can cause flashes of light or a shock.", next: "Use a device with automatic ramp-down." },
-    { code: "ACOUSTIC_SPL_HIGH", what: "Device noise is above 65 dB(A).", why: "The home device may run overnight, so a loud device may disturb sleep.", next: "Use a quieter device." }
+    { code: "COIL_THERMAL_CAP", what: "Coil surface is above 41 °C.", why: "A hot coil can burn the scalp (the builders' reason). The code names the IEC 60601-1 standard for this limit.", next: "Let the coil cool, or use a cooled coil." },
+    { code: "HIGH_SPONGE_IMPEDANCE", what: "Skin resistance is above 20 kΩ.", why: "Dry sponges raise burn risk (the builders' reason; no source named).", next: "Wet the sponges and refit them." },
+    { code: "NO_AUTO_RAMP_DOWN", what: "Device does not turn current down when a sponge lifts off.", why: "A sudden change can cause flashes of light or a shock (the builders' reason; no source named).", next: "Use a device with automatic turn-down." },
+    { code: "ACOUSTIC_SPL_HIGH", what: "Device noise is above 65 dB(A).", why: "The home device may run overnight, so a loud device may disturb sleep (our own rule, no source named).", next: "Use a quieter device." }
   ];
   function explain(v) {
     for (var i = 0; i < RULES.length; i++) if (v.indexOf(RULES[i].code) === 0) return RULES[i];
@@ -591,8 +591,8 @@ footer p{margin:var(--s1) 0 0}
     h += row("Coil surface temperature", tms.coil_surface_temp_c + " °C", "41 °C or less (the code names IEC 60601-1)");
     h += row("Skin resistance under the sponges", noHome ? NU : td.contact_impedance_kohm + " kΩ", "20 kΩ or less", noHome);
     h += row("Home device noise", noHome ? NU : td.acoustic_spl_dba + " dB(A)", "65 dB(A) or less", noHome);
-    h += row("Automatic ramp-down if a sponge lifts off", noHome ? NU : (td.auto_ramp_down_enabled ? "On" : "Off"), "Must be on", noHome);
-    h += row("TMS pulses a day", Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
+    h += row("Automatic turn-down if a sponge lifts off", noHome ? NU : (td.auto_ramp_down_enabled ? "On" : "Off"), "Must be on", noHome);
+    h += row("TMS pulses a day (1,800 x 10 sessions)", Number(tms.daily_pulses).toLocaleString("en-US"), "Shown for reference, not checked");
     h += "</tbody></table></div>";
     h += '<p class="hint gap-top"><strong>Where these limits come from:</strong> 120% is our simplified reading of the IFCN TMS safety guidance (Rossi and others; source not checked here). The code names the IEC 60601-1 standard for the 41 °C coil limit. It gives no year or section for either, and a clinician has not checked them. The other seven limits are our own rules, with no source named.</p>';
     h += '<p class="hint gap-top">Saved on our shared test server as record <code>' + esc(d.project_id || "") + '</code> (see the note above the form).' + (noNav ? ' The saved record lists 1.2 mm for targeting error only because the server needs a number. It was not measured.' : '') + ' Fingerprint code: <code class="break">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</code> (keep it only if the team that built this asks for it).</p>';

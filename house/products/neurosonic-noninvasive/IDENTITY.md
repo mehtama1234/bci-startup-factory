@@ -41,6 +41,20 @@ Words we use: line, past the line, under the line, gap to the line, gate, ready 
 source unknown, not tested, not reviewed.
 Words we avoid: safe, cleared, approved, validated, guaranteed, seamless, any claim of results, users or customers.
 
+Fixed values: one word, one name each, the same on page and screen. Always "fixed value", never "sample value",
+"built-in value" or "hidden value". Users cannot change them; the screen lists them in each part's table after a
+check, tagged "fixed value". The count tile reads "9 values set in code; shown after a check, you cannot change them".
+
+| Part | Fixed values (names used on both page and screen) |
+| --- | --- |
+| Sound through the skull (tFUS) | Leftover skull distortion; Aiming error; Echo build-up inside the skull; Skull warming |
+| Sensor helmet (OPM-MEG) | Leftover background field; Brain-signal clarity; Helmet weight |
+| Deep-sleep sound cues (SWS) | Sleep spindle boost; Brief wake-ups per hour |
+
+When a part is past a line, the screen's "Next" line points first to the rulers: "Move the numbers marked past a line
+on the rulers back behind their lines, then run the check again." A design hint may follow. When only fixed values
+fail, it says so and says they cannot be changed here yet.
+
 ## Mark: the focused beam
 
 A small hand-drawn mark in one ink colour (`currentColor`), no rust, no fill colour, no gradient:
@@ -60,10 +74,11 @@ mono. The same SVG is used at the top of the landing page and in the product scr
 3. **Three devices, two numbers each, one gate.** Type, check, read one verdict, keep a saved record whose record ID is its SHA-256 fingerprint. FIG. 1.
 4. **Six lines the numbers must stay behind.** The limits as a counts row. Said in words, the same on page and
    screen: the two skull-sound limits match the FDA's limits for diagnostic imaging ultrasound (source not checked
-   here, a stand-in, since the FDA has set no brain-stimulation limit); the other four are source unknown.
+   here, a stand-in; we know of no FDA brain-stimulation limit, source not checked here); the other four are source unknown.
 5. **Drag a number and watch it meet its line.** The product screen's limit ruler: what moves, and what only the
    server decides.
-6. **Nine fixed values also decide the verdict.** What the check cannot see, with gaps drawn as gaps.
+6. **Nine fixed values are part of the check, all set to pass today.** Say it one way on page and screen: nine fixed values are part of the check; today all nine
+   are set to pass, so only your six numbers can change the verdict. What the check cannot see, with gaps drawn as gaps.
 7. **One form, three checks, one saved record so far.** In and out, and the example price marked not live.
 8. **Side column.** Where it stands (test server, one automated test, no regulator, no sales), the one label used,
    three open questions about the limits.
@@ -81,7 +96,7 @@ Teaching picture.
 "The limit ruler." On the product screen each of the six numbers has a ruler. It shows the number's line, a marker
 where the typed number sits, and the side past the line hatched, not coloured. Dragging the slider or typing redraws
 the marker and a sentence such as "under the 1.9 line by 0.95". Each part gets a preview pill. The rulers are marked
-as a preview: the nine fixed values are not shown, so only the server's answer counts. The verdict and the record
+as a preview: they do not read the nine fixed values, so only the server's answer counts. The verdict and the record
 come only from the existing `/api/noninvasive/verify` call. If a number changes after a check, the result is marked
 "numbers changed since this check" until it runs again. Before any check, the counts row says "not run", never 0.
 Ink only; the screen's one rust mark is the "you are here" step.

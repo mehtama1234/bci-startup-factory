@@ -295,7 +295,7 @@
 <main id="top">
   <p class="kicker">Software prototype · for billing and market access teams</p>
   <h1>Check a batch of insurance claims <em>for a brain-device procedure.</em></h1>
-  <p class="lede">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price. Other costs of the stay are left out. It uses the numbers under Advanced.</p>
+  <p class="lede">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price. Other costs of the stay are left out. It uses a made-up device price and hospital payment, which you can change under Advanced in step 1.</p>
   <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early prototype made by NeuroForge OS. It is not medical coding advice.</p>
 
   <dl class="counts" aria-label="This batch, in counts">
@@ -309,7 +309,7 @@
     <section class="panel" id="claims" aria-labelledby="s1">
       <h2 id="s1"><span class="panel__k" aria-hidden="true">1</span>Add your claims</h2>
       <p class="hint">One claim per row, as CSV (comma-separated values, like a spreadsheet saved as text). The first row must name the columns. An example is already filled in, so you can press Check claims straight away.</p>
-      <div class="notice" id="phiWarn"><p><strong>Do not paste real patient data.</strong> For real claims, delete the claim_id and icd10_code columns and any names or dates of birth. Only billed_usd, paid_usd and status are needed.</p></div>
+      <div class="notice" id="phiWarn"><p><strong>Use made-up claims only.</strong> The test server is not set up for HIPAA, the US health privacy law.</p></div>
       <details class="fold">
         <summary>Which columns do I need?</summary>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Columns table, scrolls sideways on small screens">
@@ -321,7 +321,7 @@
             <tr><td><code>status</code></td><td>"approved" or "denied". Anything other than denied or rejected (including pending, or blank) counts as approved.</td><td>Recommended</td></tr>
             <tr><td><code>cpt_code</code></td><td>CPT code: the US code for the procedure done</td><td>Optional</td></tr>
             <tr><td><code>payer</code></td><td>Who pays, for example Medicare or a private insurer. Put quotes round a name with a comma, like "Blue Cross, Inc."</td><td>Optional</td></tr>
-            <tr><td><code>icd10_code</code>, <code>claim_id</code></td><td>Diagnosis code and your own claim number</td><td>Optional. Leave out for real data.</td></tr>
+            <tr><td><code>icd10_code</code>, <code>claim_id</code></td><td>Diagnosis code and your own claim number</td><td>Optional</td></tr>
           </tbody>
         </table>
         </div>
@@ -341,7 +341,7 @@
       <p class="hint" id="sampleHint">Both example buttons replace what is in the box. If you typed or uploaded your own claims, the page asks first.</p>
 
       <label for="deviceName">Report title (for example the device name) <span class="field-hint">Shown at the top of the result and the report.</span></label>
-      <input id="deviceName" type="text" value="VenoLink Stent-16" maxlength="80" />
+      <input id="deviceName" type="text" value="Example deep brain stimulation lead (made-up)" maxlength="80" />
 
       <details class="fold">
         <summary>Advanced: device price and hospital payment (optional)</summary>
@@ -638,7 +638,7 @@
   }
   $("resetSample").addEventListener("click", () => {
     if (!okToReplace()) return;
-    $("claimsText").value = SAMPLE; $("claimsFile").value = ""; $("deviceName").value = "VenoLink Stent-16";
+    $("claimsText").value = SAMPLE; $("claimsFile").value = ""; $("deviceName").value = "Example deep brain stimulation lead (made-up)";
     delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
     setErr($("claimsText"), $("csvErr"), "");
     markStale(); drawLedger();
@@ -646,7 +646,7 @@
   });
   $("highSample").addEventListener("click", () => {
     if (!okToReplace()) return;
-    $("claimsText").value = SAMPLE_HIGH; $("claimsFile").value = ""; $("deviceName").value = "VenoLink Stent-16 (high denials example)";
+    $("claimsText").value = SAMPLE_HIGH; $("claimsFile").value = ""; $("deviceName").value = "Example deep brain stimulation lead (made-up, high denials)";
     delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
     setErr($("claimsText"), $("csvErr"), "");
     markStale(); drawLedger();

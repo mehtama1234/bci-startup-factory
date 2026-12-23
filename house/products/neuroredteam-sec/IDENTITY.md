@@ -1,6 +1,7 @@
 # NeuroRedTeam Security Desk: identity brief
 
-NeuroRedTeam Security Desk is a software prototype by NeuroForge OS. It runs on our own computers and saves results there.
+NeuroRedTeam Security Desk is a software prototype made by the builders, a small team who also make NeuroForge OS,
+their shared software for designing and checking brain devices. It runs on the builders' own computers and saves results there.
 It has not been tested with real users or devices, and no regulator has reviewed it. This brief sets how the product
 looks and sounds inside the shared house style (`house/HOUSE_STYLE_BRIEF.md`). It never overrides that style.
 
@@ -33,6 +34,30 @@ Words we avoid: secure, hardened, bulletproof, compliant, validated, military-gr
 Words we avoid for plans: stock tier names such as "Pro" or "Enterprise". Name a plan by who it is for
 ("For a team of up to 10 people"), with "example price, not live" beside every price.
 No celebration of a fixed result: no ticks or "Done!" on "8 of 8 stopped". Say "Run finished" and state the count.
+The same goes for the checklist: no tick on "no blocking problems". Say "Checklist: no blocking problems, based only
+on your 3 answers."
+
+**One name for the run.** The step strip, the panel heading and the button all say "Run the 8 fixed attacks". The
+status line says "Running the 8 fixed attacks". Never "example attacks" (the eight are fixed) and never a third name.
+
+**Say where runs are saved, as built.** Each run is saved in a test demo space on the builders' server, with its
+receipt code. Each browser gets its own demo space. Never say "team account".
+
+**Plans are ideas.** Every plan line starts "Ideas, not decided:" and repeats that what a paying user gets beyond the
+fixed eight attacks is not decided yet. Never "Planned" anywhere, headings included: the screen's price heading is
+"Example prices: ideas, not decided". Each example price names the unbuilt ideas it would pay for (team seats, a
+downloadable checklist report, checks on every code change), so no number stands alone.
+
+**One story for who made it.** Both pages say "the builders", a small team who also make NeuroForge OS, their shared
+software. NeuroForge OS is the software, never the team.
+
+**Say what a run gives today.** Near "Status." the landing page says it plainly: a named list of 8 attacks to adapt,
+plus a 3-question checklist with a receipt code.
+
+**Plain words first.** Device types read plain words first, acronym in brackets: "Light sensors on the head (TD-fNIRS)".
+
+**Only actions the user can take.** No contact route exists, so never "tell the team" or "show our team". After a run or
+a fault, say "Keep the receipt code; it names this exact run."
 
 **One Charter line, in one place.** The product screen's footer carries the one plain line: "Truth-in-Evidence
 Charter: this page shows only what the prototype really ran, and labels every example." It is not repeated elsewhere.
