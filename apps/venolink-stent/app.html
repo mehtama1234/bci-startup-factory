@@ -356,6 +356,78 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="VenoLink Competitor Trade-Off and Cath-Lab ROI Comparison">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · ENDOVASCULAR BCI</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Cath-Lab Reach Trade-Off &amp; Annual Center Margin</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Open Craniotomy BCI</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Gen-1 Venous Stent</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Non-Invasive EEG Cap</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Cath-Lab BCI Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">24 cases / yr</strong>
+            <input type="range" id="w3-vol" min="6" max="80" step="2" value="24" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. OPEN CRANIOTOMY BCI</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side comparison of VenoLink vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> US center counts and cath-lab margin deltas are illustrative market-access models; VenoLink-16 has not been tested in humans.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. OPEN CRANIOTOMY BCI", inc: "Neurosurgery OR (~200 US sites)", incSites: 200, ourSites: 2000, delta: 19, s: "Unlocks 10x more US hospitals by shifting placement from open-skull neurosurgery ORs to routine stroke interventional cath labs.", m: "Procedure time: ~65 min outpatient vs. 4-hr craniotomy + 3-day ICU stay." },
+          { k: "VS. GEN-1 VENOUS STENT", inc: "Gen-1 Thick-Strut Stent", incSites: 1400, ourSites: 2000, delta: 11, s: "Ultra-low 65 µm strut profile cuts lumen occlusion below 12%, opening smaller cortical veins while keeping venous outflow brisk.", m: "Flow safety headroom: +13.7% below 25% occlusion cap." },
+          { k: "VS. NON-INVASIVE EEG CAP", inc: "Home Dry-EEG Headset", incSites: 1800, ourSites: 2000, delta: 26, s: "Eliminates 15-minute daily gel/headset caregiver setup and delivers 10x higher motor-band SNR directly adjacent to motor cortex.", m: "90-day home retention: zero daily donning friction once healed." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var annualK = vol * c.delta;
+          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 2200) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ADDRESSABLE US HOSPITAL SITES · ' + vol + ' CASES/YR</text>'
+            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incSites)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="' + (28 + Math.max(24, scale(c.incSites))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incSites.toLocaleString() + ' sites</text>'
+            + '<rect x="20" y="62" width="' + scale(c.ourSites) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">VenoLink-16 Cath Labs: ' + c.ourSites.toLocaleString() + ' US sites</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CENTER MARGIN DELTA: +$' + annualK.toLocaleString() + 'K / YR</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var md = "# VenoLink Stent — Buyer ROI Brief (" + c.k + ")\n- Annual Cath-Lab Cases: " + vol + "/yr\n- Addressable US Sites: " + c.ourSites.toLocaleString() + " vs. " + c.incSites.toLocaleString() + " (" + c.inc + ")\n- Illustrative Annual Margin Delta: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
