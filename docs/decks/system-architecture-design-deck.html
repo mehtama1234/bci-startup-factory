@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Plain-English 12-slide System Architecture, Engineering Design Decisions, Data Structures, and Design Patterns deck for Sense.Silicon / NeuroForge BCI." />
+  <title>System Architecture &amp; Engineering Design Deck (12 Slides) · Sense.Silicon</title>
+  <link rel="stylesheet" href="../sd-kit/tokens.css" />
+  <link rel="stylesheet" href="../sd-kit/fonts.css" />
+  <link rel="stylesheet" href="../sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="../sd-kit/bci-sense-board.css" />
+  <script src="../sd-kit/sense-cmdk.js" defer></script>
+  <script src="../sd-kit/sense-cloud.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("sd_theme");
+        document.documentElement.setAttribute("data-theme", saved === "research-dark" ? "research-dark" : "research-light");
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: clip;
+      background: var(--page); color: var(--ink);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+    }
+    .dk-top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 16px; background: var(--espresso); color: var(--on-espresso);
+      border-bottom: 1px solid var(--band-line); font-family: var(--font-label);
+    }
+    .dk-brand { color: var(--on-espresso); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
+    .dk-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dk-link { color: var(--peach); text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+    .dk-link:hover { background: rgba(251, 247, 240, 0.12); }
+    .dk-btn {
+      min-height: 32px; padding: 4px 10px; border-radius: 4px;
+      border: 1px solid var(--band-accent); background: transparent; color: var(--peach);
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .dk-btn:hover { background: var(--paper); color: var(--ink); }
+    .dk-btn--rust { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
+
+    .deck-shell { max-width: 1120px; margin: 0 auto; padding: 20px 18px 86px; display: flex; flex-direction: column; gap: 22px; }
+    .slide {
+      background: var(--paper); border: 1.5px solid var(--line-strong); border-top: 4px solid var(--espresso);
+      border-radius: 8px; padding: 26px 30px; min-height: 520px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .slide.is-cover { background: #241c17; color: #fbf7f0; border-color: #241c17; border-top: 5px solid var(--rust); }
+    .slide.is-cover .sl-kicker { color: var(--peach); }
+    .slide.is-cover .sl-h1, .slide.is-cover .sl-h2 { color: #fbf7f0; }
+    .slide.is-cover .sl-sub { color: #dfd3c3; }
+    .slide.is-cover .sl-foot { border-top-color: rgba(227, 185, 143, 0.25); color: #cbbba8; }
+
+    body.stage-mode .deck-shell { min-height: calc(100vh - 108px); justify-content: center; }
+    body.stage-mode .slide { display: none; }
+    body.stage-mode .slide.is-current { display: flex; }
+    body.grid-mode .deck-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1240px; }
+    body.grid-mode .slide { display: flex !important; min-height: 260px; cursor: pointer; }
+
+    .sl-kicker { margin: 0 0 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--rust-dark); letter-spacing: 0.06em; font-weight: 700; }
+    .sl-h1 { margin: 0 0 10px; font-family: var(--font-display); font-size: 36px; line-height: 1.15; }
+    .sl-h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 28px; line-height: 1.2; }
+    .sl-sub { margin: 0; font-size: 16px; color: var(--muted); max-width: 72ch; }
+    .sl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .sl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .sl-card { background: var(--sand); border: 1px solid var(--line-strong); border-radius: 6px; padding: 14px 16px; }
+    .sl-card strong { display: block; font-family: var(--font-label); font-size: 13.5px; color: var(--rust-dark); margin-bottom: 5px; }
+    .sl-card p { margin: 0; font-size: 14px; }
+    .sl-img { width: 100%; max-height: 270px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--line-strong); display: block; }
+    .sl-svg { width: 100%; height: auto; background: var(--sand); border: 1.5px solid var(--line-strong); border-radius: 6px; display: block; }
+    .sl-notes { display: none; margin-top: 8px; padding: 10px 12px; background: var(--sand); border-left: 3px solid var(--rust); border-radius: 4px; font-size: 13px; color: var(--ink); }
+    body.show-notes .sl-notes { display: block; }
+    .sl-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+    .stage-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: var(--espresso); color: var(--on-espresso);
+      border-top: 1px solid var(--band-line); font-family: var(--font-mono); font-size: 12px;
+    }
+    .prog-track { flex: 1 1 200px; height: 5px; background: var(--band-line); border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--peach); transition: width 160ms ease; }
+    @media (max-width: 860px) { .sl-two, .sl-three, body.grid-mode .deck-shell { grid-template-columns: 1fr; } .sl-h1 { font-size: 28px; } }
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      .no-print, .stage-bar { display: none !important; }
+      body.stage-mode .slide, body.grid-mode .slide { display: flex !important; page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body class="stage-mode">
+  <header class="dk-top sd-espresso-bar no-print" aria-label="System Architecture Deck navigation">
+    <a class="dk-brand" href="../index.html">
+      <span class="sd-ico" style="-webkit-mask-image:url('../sd-kit/icons/layers.svg');mask-image:url('../sd-kit/icons/layers.svg');color:var(--peach);" aria-hidden="true"></span>
+      Sense.Silicon <em>Architecture Deck</em>
+    </a>
+    <nav class="dk-nav">
+      <a class="dk-link" href="../index.html">Home</a>
+      <a class="dk-link" href="index.html">All 45 Decks</a>
+      <a class="dk-link" href="../BCI_PLATFORM_SOLUTION.html">Platform Guide</a>
+      <a class="dk-link" href="../BCI_DEVELOPER_MCP_CONSOLE.html">MCP &amp; API</a>
+    </nav>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="dk-btn" id="btnGrid">Grid (G)</button>
+      <button type="button" class="dk-btn" id="btnFull">Fullscreen (F)</button>
+      <button type="button" class="dk-btn" id="btnNotes">Notes (N)</button>
+      <button type="button" class="dk-btn" id="btnMode">Scroll Handout</button>
+      <button type="button" class="dk-btn dk-btn--rust" onclick="window.print()">Print PDF</button>
+      <button type="button" class="dk-btn" id="dkThemeBtn">Warm dark</button>
+    </div>
+  </header>
+
+  <main class="deck-shell" id="deck-root"></main>
+
+  <div class="stage-bar no-print">
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="dk-btn" id="btnPrev">&larr; Prev</button>
+      <button type="button" class="dk-btn" id="btnNext">Next &rarr;</button>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:8.33%;"></div></div>
+    <span style="opacity:0.78;font-size:11px;">&larr; &rarr; Navigate &middot; G Grid &middot; F Fullscreen &middot; N Notes</span>
+    <span id="slideCounter">Slide 1 / 12</span>
+  </div>
+
+  <script>
+    (function () {
+      var SLIDES = [
+        {
+          cover: true,
+          kicker: "01 · SYSTEM ARCHITECTURE & DESIGN PATTERNS · ZERO BACKGROUND ASSUMED",
+          title: "How Sense.Silicon / NeuroForge BCI Is Built From End to End",
+          sub: "Every system layer, engineering trade-off, data structure, security boundary, and deployment pattern explained in plain everyday words with handcrafted diagrams.",
+          body: '<div class="sl-two" style="margin-top:10px;align-items:center;">'
+            + '<div style="display:flex;flex-direction:column;gap:8px;">'
+            + '<div style="background:rgba(251,247,240,0.08);border:1px solid rgba(227,185,143,0.3);border-radius:6px;padding:12px;"><strong style="color:#e3b98f;display:block;font-family:var(--font-mono);font-size:11.5px;">WHAT YOU WILL LEARN IN 12 SLIDES</strong><p style="margin:4px 0 0;font-size:14px;color:#f3ede2;">1. Five-layer system map (browser to SQLite to cloud)<br/>2. Why zero-dependency Python + static HTML beats bloated stacks<br/>3. How private team isolation, audit trails, and 4-law safety gates work<br/>4. How one canonical data file keeps all 38 companies in lockstep</p></div>'
+            + '</div>'
+            + '<img class="sl-img" src="../sd-kit/illustrations/platform_01_shared_core.jpg" alt="2.5D architectural cutaway of the Sense.Silicon shared core" style="max-height:240px;" />'
+            + '</div>',
+          notes: "Set the stage: this deck explains every architectural choice in plain everyday English—no buzzwords—so engineers, executives, and AI coding agents understand how every piece fits."
+        },
+        {
+          kicker: "02 · END-TO-END SYSTEM MAP",
+          title: "Five Clean Layers From Browser to Persistent Cloud Disk",
+          body: '<svg class="sl-svg" viewBox="0 0 860 295" role="img" aria-label="Five-layer Sense.Silicon architecture diagram">'
+            + '<rect x="20" y="14" width="820" height="44" rx="5" fill="#241c17"/><text x="38" y="34" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">LAYER 1 · BROWSER PRESENTATION (docs/ — 112 Audited HTML Pages)</text><text x="38" y="50" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">27 Flagship Hubs &amp; Calculators  ·  45 Slide Decks  ·  38 Diligence Memos  ·  3 White Papers  ·  7 Bespoke 2.5D Artworks</text>'
+            + '<rect x="20" y="70" width="820" height="44" rx="5" fill="#9a4a22"/><text x="38" y="90" font-family="var(--font-mono)" font-size="11" fill="#f5e6d3">LAYER 2 · SHARED FRONTEND SDK (docs/sd-kit/)</text><text x="38" y="106" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">sense-cloud.js (Account Pill, Save Modal, ?run= Fork Banner)  ·  sense-cmdk.js (6-Fact Primer + Quick Jump)  ·  Coffee &amp; Cream CSS</text>'
+            + '<rect x="20" y="126" width="820" height="44" rx="5" fill="#3a2e26"/><text x="38" y="146" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">LAYER 3 · SECURITY &amp; API GATEWAY (gateway.py + run_neuroforge.py)</text><text x="38" y="162" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Token-Bucket Rate Limit (600 RPM)  ·  HTTP Security Headers  ·  /api/v1/* REST Endpoints  ·  41 MCP Agent Tools</text>'
+            + '<rect x="20" y="182" width="820" height="44" rx="5" fill="#4a3a2f"/><text x="38" y="202" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">LAYER 4 · DATA &amp; ISOLATION STORE (packages/bci_platform_store.py + atlas_data/)</text><text x="38" y="218" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">SQLite WAL DB (users, sessions, saved_runs, community, pilots, immutable audit_logs)  ·  Canonical 38-Company JSON</text>'
+            + '<rect x="20" y="238" width="820" height="44" rx="5" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.8"/><text x="38" y="258" font-family="var(--font-mono)" font-size="11" fill="#9a4a22">LAYER 5 · AUTOMATED QUALITY GATES &amp; CLOUD DEPLOY (scripts/ + tests/ + Docker)</text><text x="38" y="274" font-family="var(--font-body)" font-size="11.5" fill="#241c17">112-Page Audit (0 broken links, 0 clichés)  ·  Playwright E2E  ·  Non-Root Docker Container  ·  Render / Fly.io Blueprints</text>'
+            + '</svg>',
+          notes: "Every layer has one clear responsibility. No frontend page touches SQLite directly, and no backend route embeds fragile UI layout."
+        },
+        {
+          kicker: "03 · DESIGN DECISION #1 · STACK SIMPLICITY",
+          title: "Why Zero-Dependency Python + SQLite + Static HTML Beats Heavy Stacks",
+          body: '<div class="sl-two">'
+            + '<svg class="sl-svg" viewBox="0 0 420 235" role="img" aria-label="Comparison chart of startup time, dependencies, and offline capability">'
+            + '<text x="16" y="26" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">OPERATIONAL COMPLEXITY (LOWER IS BETTER)</text>'
+            + '<text x="16" y="60" font-family="var(--font-label)" font-size="12" fill="#241c17">Typical JS Monorepo</text>'
+            + '<rect x="160" y="45" width="235" height="24" rx="3" fill="#8b2e1f"/><text x="170" y="61" font-family="var(--font-mono)" font-size="10.5" fill="#fbf7f0">200+ packages · Build fails offline</text>'
+            + '<text x="16" y="102" font-family="var(--font-label)" font-size="12" fill="#241c17">Sense.Silicon Stack</text>'
+            + '<rect x="160" y="87" width="46" height="24" rx="3" fill="#241c17"/><text x="214" y="103" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">0 runtime npm deps · &lt;1s boot</text>'
+            + '<line x1="16" y1="130" x2="404" y2="130" stroke="#c8bba8" stroke-width="1"/>'
+            + '<text x="16" y="154" font-family="var(--font-mono)" font-size="11" fill="#9a4a22" font-weight="700">WHERE IT RUNS WITHOUT CODE CHANGES</text>'
+            + '<rect x="16" y="168" width="122" height="48" rx="4" fill="#241c17"/><text x="26" y="188" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">1. OFFLINE .ZIP</text><text x="26" y="204" font-family="var(--font-body)" font-size="10.5" fill="#fbf7f0">Air-gapped hospital</text>'
+            + '<rect x="148" y="168" width="122" height="48" rx="4" fill="#9a4a22"/><text x="158" y="188" font-family="var(--font-mono)" font-size="10.5" fill="#f5e6d3">2. LOCALHOST</text><text x="158" y="204" font-family="var(--font-body)" font-size="10.5" fill="#fbf7f0">python run_neuroforge</text>'
+            + '<rect x="280" y="168" width="124" height="48" rx="4" fill="#4a3a2f"/><text x="290" y="188" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">3. CLOUD SAAS</text><text x="290" y="204" font-family="var(--font-body)" font-size="10.5" fill="#fbf7f0">Docker + /data disk</text>'
+            + '</svg>'
+            + '<div style="display:flex;flex-direction:column;gap:10px;">'
+            + '<div class="sl-card"><strong>No Build Breakage</strong><p>Every chart is inline SVG and every icon is a local SVG file—zero CDN outages, zero version drift, instant page loads.</p></div>'
+            + '<div class="sl-card"><strong>SQLite WAL Durability</strong><p>Write-Ahead Logging allows concurrent team reads and atomic writes inside one portable database file backed by a persistent cloud disk.</p></div>'
+            + '</div></div>',
+          notes: "Hospital IT teams and hardware engineers value boring, auditable reliability over complex frontend build pipelines."
+        },
+        {
+          kicker: "04 · DESIGN DECISION #2 · 80% SHARED CORE",
+          title: "One Shared Engineering Core Feeding 15 Distinct Medical Ventures",
+          body: '<div class="sl-two">'
+            + '<img class="sl-img" src="../sd-kit/illustrations/platform_01_shared_core.jpg" alt="2.5D architectural cutaway of shared brain-device core" />'
+            + '<svg class="sl-svg" viewBox="0 0 420 260" role="img" aria-label="80 percent shared core vs 20 percent startup specific breakdown">'
+            + '<text x="16" y="26" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">COST &amp; ENGINEERING REUSE ARCHITECTURE</text>'
+            + '<rect x="16" y="40" width="388" height="128" rx="5" fill="#241c17"/>'
+            + '<text x="30" y="64" font-family="var(--font-mono)" font-size="11.5" fill="#e3b98f">80% SHARED CORE (BUILT ONCE · VERIFIED CONTINUOUSLY)</text>'
+            + '<text x="30" y="88" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">• Low-Power 65 nm / 28 nm Chip Sizing &amp; Heat Budget (&le; 2.0 &deg;C)</text>'
+            + '<text x="30" y="108" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">• Charge-Balance &amp; 3T MRI Hardware Safety Interlocks</text>'
+            + '<text x="30" y="128" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">• FDA 524B Cybersecurity, SBOM &amp; 14-Document IDE Binder</text>'
+            + '<text x="30" y="148" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">• CMS DRG / NTAP Hospital Payment &amp; Margin Engine</text>'
+            + '<rect x="16" y="180" width="388" height="62" rx="5" fill="#9a4a22"/>'
+            + '<text x="30" y="203" font-family="var(--font-mono)" font-size="11.5" fill="#f5e6d3">20% VENTURE-SPECIFIC FRONT END (PER DISEASE)</text>'
+            + '<text x="30" y="225" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">Specific sensor tip (thread, film, stent, ultrasound) + target clinical trial</text>'
+            + '</svg></div>',
+          notes: "Sharing 80% of the safety, silicon, security, and hospital-payment engineering cuts estimated startup build cost by roughly 30%."
+        },
+        {
+          kicker: "05 · DATA STRUCTURES & SINGLE SOURCE OF TRUTH",
+          title: "Six Relational Tables + One Canonical 38-Company Knowledge File",
+          body: '<svg class="sl-svg" viewBox="0 0 860 280" role="img" aria-label="Database schema and canonical JSON diagram">'
+            + '<rect x="20" y="18" width="250" height="110" rx="5" fill="#fbf7f0" stroke="#241c17" stroke-width="1.6"/>'
+            + '<rect x="20" y="18" width="250" height="26" rx="4" fill="#241c17"/><text x="32" y="35" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">users &amp; sessions</text>'
+            + '<text x="32" y="64" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">email (UNIQUE), org_name, role</text>'
+            + '<text x="32" y="84" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">PBKDF2-SHA256 salted hash</text>'
+            + '<text x="32" y="104" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047">Expiring X-Session-Token</text>'
+
+            + '<rect x="305" y="18" width="250" height="110" rx="5" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.8"/>'
+            + '<rect x="305" y="18" width="250" height="26" rx="4" fill="#9a4a22"/><text x="317" y="35" font-family="var(--font-mono)" font-size="11" fill="#fbf7f0">saved_runs</text>'
+            + '<text x="317" y="64" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">id (run_xxxx), tool_id, title</text>'
+            + '<text x="317" y="84" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">org_name, is_public (0 or 1)</text>'
+            + '<text x="317" y="104" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047">payload_json (exact slider state)</text>'
+
+            + '<rect x="590" y="18" width="250" height="110" rx="5" fill="#fbf7f0" stroke="#241c17" stroke-width="1.6"/>'
+            + '<rect x="590" y="18" width="250" height="26" rx="4" fill="#3a2e26"/><text x="602" y="35" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">audit_logs (APPEND-ONLY)</text>'
+            + '<text x="602" y="64" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">actor_email, org_name, action</text>'
+            + '<text x="602" y="84" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">target_id, details_json</text>'
+            + '<text x="602" y="104" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047">1-click CSV compliance export</text>'
+
+            + '<rect x="20" y="152" width="395" height="108" rx="5" fill="#fbf7f0" stroke="#8f7d69" stroke-width="1.4"/>'
+            + '<rect x="20" y="152" width="395" height="26" rx="4" fill="#4a3a2f"/><text x="32" y="169" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">community_submissions &amp; pilot_leads</text>'
+            + '<text x="32" y="198" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">• Verified trial/company posts with live upvote counts</text>'
+            + '<text x="32" y="218" font-family="var(--font-mono)" font-size="10.5" fill="#241c17">• Enterprise pilot &amp; Seed Deck investor requests</text>'
+            + '<text x="32" y="238" font-family="var(--font-mono)" font-size="10.5" fill="#5a5047">• Optional Resend email notification on new lead</text>'
+
+            + '<rect x="445" y="152" width="395" height="108" rx="5" fill="#241c17"/>'
+            + '<text x="462" y="178" font-family="var(--font-mono)" font-size="11.5" fill="#e3b98f">CANONICAL KNOWLEDGE (docs/atlas_data/*.json)</text>'
+            + '<text x="462" y="202" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">Single source of truth for all 38 companies, 22 human trials,</text>'
+            + '<text x="462" y="220" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">27 patent families, 30 peer-reviewed papers, and 9 CMS codes.</text>'
+            + '<text x="462" y="242" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">Feeds Search · Atlas · Comparator · Graph · 38 Memos · 45 Decks</text>'
+            + '</svg>',
+          notes: "Keeping transactional team data in SQLite and reference domain data in version-controlled JSON keeps both fast, auditable, and easy to inspect."
+        },
+        {
+          kicker: "06 · DESIGN PATTERN #1 · HYBRID ONLINE / OFFLINE PERSISTENCE",
+          title: "Save, Share, Hydrate & Fork Any Engineering Run via Permanent URL",
+          body: '<svg class="sl-svg" viewBox="0 0 860 250" role="img" aria-label="Sequence flow of Save and Share Run and Forking">'
+            + '<rect x="20" y="34" width="175" height="84" rx="5" fill="#241c17"/><text x="32" y="58" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">1. SAVE MODAL</text><text x="32" y="78" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Captures all slider</text><text x="32" y="94" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">values + Public/Org</text>'
+            + '<line x1="195" y1="76" x2="235" y2="76" stroke="#9a4a22" stroke-width="2.5"/><polygon points="235,71 245,76 235,81" fill="#9a4a22"/>'
+            + '<rect x="245" y="34" width="175" height="84" rx="5" fill="#9a4a22"/><text x="257" y="58" font-family="var(--font-mono)" font-size="10.5" fill="#f5e6d3">2. POST /api/v1/runs</text><text x="257" y="78" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Stores JSON in SQLite</text><text x="257" y="94" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">+ logs audit event</text>'
+            + '<line x1="420" y1="76" x2="460" y2="76" stroke="#241c17" stroke-width="2.5"/><polygon points="460,71 470,76 460,81" fill="#241c17"/>'
+            + '<rect x="470" y="34" width="175" height="84" rx="5" fill="#3a2e26"/><text x="482" y="58" font-family="var(--font-mono)" font-size="10.5" fill="#e3b98f">3. ?run=run_xxxx</text><text x="482" y="78" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Recipient opens URL;</text><text x="482" y="94" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">sliders auto-restore</text>'
+            + '<line x1="645" y1="76" x2="685" y2="76" stroke="#9a4a22" stroke-width="2.5"/><polygon points="685,71 695,76 685,81" fill="#9a4a22"/>'
+            + '<rect x="695" y="34" width="145" height="84" rx="5" fill="#fbf7f0" stroke="#9a4a22" stroke-width="2"/><text x="707" y="58" font-family="var(--font-mono)" font-size="10.5" fill="#9a4a22">4. BANNER + FORK</text><text x="707" y="78" font-family="var(--font-body)" font-size="11.5" fill="#241c17">Shows author/org</text><text x="707" y="94" font-family="var(--font-body)" font-size="11.5" fill="#241c17">+ 1-click Fork copy</text>'
+            + '<rect x="20" y="148" width="820" height="74" rx="5" fill="#fbf7f0" stroke="#8f7d69" stroke-width="1.5" stroke-dasharray="5 4"/>'
+            + '<text x="36" y="174" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">GRACEFUL OFFLINE FALLBACK (WHEN OPENED AS STATIC FILES WITHOUT SERVER)</text>'
+            + '<text x="36" y="198" font-family="var(--font-body)" font-size="12.5" fill="#5a5047">If /api/v1/runs is unreachable, sense-cloud.js saves the snapshot safely in browser localStorage and informs the user—never crashing or losing work.</text>'
+            + '</svg>',
+          notes: "This single pattern powers all 7 flagship calculators without duplicating save/load logic across HTML files."
+        },
+        {
+          kicker: "07 · DESIGN PATTERN #2 · MULTI-TENANT PRIVATE-ORG ISOLATION",
+          title: "Server-Enforced Organization Boundaries & Compliance Audit Trails",
+          body: '<div class="sl-two">'
+            + '<svg class="sl-svg" viewBox="0 0 420 250" role="img" aria-label="Organization isolation access control matrix">'
+            + '<text x="16" y="26" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">PRIVATE RUN ACCESS BOUNDARY (is_public = 0)</text>'
+            + '<rect x="16" y="42" width="388" height="52" rx="4" fill="#241c17"/><text x="30" y="64" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">CALLER: SAME ORG (Apex Neuro)</text><text x="30" y="82" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">HTTP 200 OK — Full payload + Shared Run Banner + CSV Audit</text>'
+            + '<rect x="16" y="106" width="388" height="52" rx="4" fill="#8b2e1f"/><text x="30" y="128" font-family="var(--font-mono)" font-size="11" fill="#f5e6d3">CALLER: OTHER ORG (Peer VC)</text><text x="30" y="146" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">HTTP 403 FORBIDDEN — Blocked at SQLite query &amp; API boundary</text>'
+            + '<rect x="16" y="170" width="388" height="52" rx="4" fill="#4a3a2f"/><text x="30" y="192" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">CALLER: SIGNED-OUT GUEST</text><text x="30" y="210" font-family="var(--font-body)" font-size="12" fill="#fbf7f0">HTTP 403 FORBIDDEN — Never appears in public GET /api/v1/runs</text>'
+            + '</svg>'
+            + '<div style="display:flex;flex-direction:column;gap:10px;">'
+            + '<div class="sl-card"><strong>Zero Trust in Browser UI</strong><p>Hiding buttons in JavaScript is not security. Organization isolation is enforced inside <code>packages/bci_platform_store.py</code> on every read and list call.</p></div>'
+            + '<div class="sl-card"><strong>Timestamped CSV Audit Export</strong><p>Compliance and diligence teams download their exact organization activity log (<code>/api/v1/audit/export?format=csv</code>) in one click.</p></div>'
+            + '</div></div>',
+          notes: "Verified automatically by our enterprise store tests and full-stack E2E suite."
+        },
+        {
+          kicker: "08 · DESIGN PATTERN #3 · HARDWARE SAFETY INTERLOCKS",
+          title: "Four Independent Physical Safety Gates Before Any Metal Is Cut",
+          body: '<div class="sl-two">'
+            + '<img class="sl-img" src="../sd-kit/illustrations/course_02_chip_heat_wall.jpg" alt="2.5D exploded view of coin-sized titanium implant and 2.0 C thermal contours" />'
+            + '<svg class="sl-svg" viewBox="0 0 420 260" role="img" aria-label="Four-gate hardware safety interlock pipeline">'
+            + '<rect x="16" y="16" width="388" height="48" rx="4" fill="#241c17"/><text x="30" y="37" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">GATE 1 · THERMAL CEILING (ISO 14708-3)</text><text x="30" y="54" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Brain warming &le; 2.0 &deg;C (~35 mW total power cap)</text>'
+            + '<rect x="16" y="76" width="388" height="48" rx="4" fill="#9a4a22"/><text x="30" y="97" font-family="var(--font-mono)" font-size="11" fill="#f5e6d3">GATE 2 · ZERO NET PULSE CHARGE</text><text x="30" y="114" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Balanced +Q / -Q pulses inside safe charge density (k &le; 1.85)</text>'
+            + '<rect x="16" y="136" width="388" height="48" rx="4" fill="#3a2e26"/><text x="30" y="157" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">GATE 3 · 3T HOSPITAL MRI SAFETY</text><text x="30" y="174" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">RF heating &le; 3.2 W/kg so patients can safely receive MRI scans</text>'
+            + '<rect x="16" y="196" width="388" height="48" rx="4" fill="#4a3a2f"/><text x="30" y="217" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">GATE 4 · 150 MS REAL-TIME RESPONSE</text><text x="30" y="234" font-family="var(--font-body)" font-size="11.5" fill="#fbf7f0">Total sensing + radio + decoder + display lag under 150 ms</text>'
+            + '</svg></div>',
+          notes: "All 4 safety rules run identically in the browser workbenches and in the Python CLI/MCP server."
+        },
+        {
+          kicker: "09 · DESIGN PATTERN #4 · GENERATOR-DRIVEN 38-COMPANY PARITY",
+          title: "How One Generator Keeps 38 Memos &amp; 45 Decks Perfectly Aligned",
+          body: '<svg class="sl-svg" viewBox="0 0 860 220" role="img" aria-label="Generator pipeline from startups.json to 83 pages">'
+            + '<rect x="20" y="50" width="210" height="110" rx="5" fill="#241c17"/><text x="34" y="78" font-family="var(--font-mono)" font-size="11" fill="#e3b98f">SINGLE INPUT</text><text x="34" y="102" font-family="var(--font-body)" font-size="12.5" fill="#fbf7f0">atlas_data/startups.json</text><text x="34" y="124" font-family="var(--font-mono)" font-size="10.5" fill="#cbbba8">38 companies · 6 fields each</text><text x="34" y="142" font-family="var(--font-mono)" font-size="10.5" fill="#cbbba8">Provenance tags attached</text>'
+            + '<line x1="230" y1="105" x2="290" y2="105" stroke="#9a4a22" stroke-width="3"/><polygon points="290,99 302,105 290,111" fill="#9a4a22"/>'
+            + '<rect x="302" y="50" width="230" height="110" rx="5" fill="#9a4a22"/><text x="316" y="78" font-family="var(--font-mono)" font-size="11" fill="#f5e6d3">PYTHON GENERATORS</text><text x="316" y="102" font-family="var(--font-body)" font-size="12.5" fill="#fbf7f0">generate_peer_decks_</text><text x="316" y="120" font-family="var(--font-body)" font-size="12.5" fill="#fbf7f0">and_wire_cloud.py</text><text x="316" y="142" font-family="var(--font-mono)" font-size="10.5" fill="#f5e6d3">Deterministic · Re-runnable</text>'
+            + '<line x1="532" y1="105" x2="592" y2="105" stroke="#241c17" stroke-width="3"/><polygon points="592,99 604,105 592,111" fill="#241c17"/>'
+            + '<rect x="604" y="24" width="236" height="50" rx="4" fill="#fbf7f0" stroke="#241c17" stroke-width="1.5"/><text x="618" y="46" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">38 DILIGENCE MEMOS</text><text x="618" y="64" font-family="var(--font-body)" font-size="11.5" fill="#5a5047">Print PDF + Account Pill</text>'
+            + '<rect x="604" y="84" width="236" height="50" rx="4" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.5"/><text x="618" y="106" font-family="var(--font-mono)" font-size="11" fill="#9a4a22" font-weight="700">45 KEYNOTE DECKS</text><text x="618" y="124" font-family="var(--font-body)" font-size="11.5" fill="#5a5047">Stage · Grid (G) · Fullscreen (F)</text>'
+            + '<rect x="604" y="144" width="236" height="50" rx="4" fill="#fbf7f0" stroke="#4a3a2f" stroke-width="1.5"/><text x="618" y="166" font-family="var(--font-mono)" font-size="11" fill="#241c17" font-weight="700">LIVE SEARCH &amp; GRAPH</text><text x="618" y="184" font-family="var(--font-body)" font-size="11.5" fill="#5a5047">Zero broken links guaranteed</text>'
+            + '</svg>',
+          notes: "Editing one generator script updates 23 peer decks and 83 shared pages cleanly in 2 seconds with zero manual copy-paste errors."
+        },
+        {
+          kicker: "10 · DESIGN PATTERN #5 · GATEWAY SECURITY & CLOUD DEPLOY",
+          title: "Production Request Lifecycle & One-Click Cloud Deployment",
+          body: '<div class="sl-three">'
+            + '<div class="sl-card" style="background:#241c17;color:#fbf7f0;"><strong style="color:#e3b98f;">1. EDGE &amp; RATE LIMIT</strong><p style="color:#f3ede2;">HTTPS redirect on Render/Fly.io plus per-IP token-bucket limiter (600 requests/min) returning HTTP 429 on abuse.</p></div>'
+            + '<div class="sl-card" style="background:#9a4a22;color:#fbf7f0;"><strong style="color:#f5e6d3;">2. SECURITY HEADERS</strong><p style="color:#fbf7f0;">Every response enforces <code>nosniff</code>, <code>SAMEORIGIN</code>, <code>Referrer-Policy</code>, and locked <code>Permissions-Policy</code>.</p></div>'
+            + '<div class="sl-card" style="background:#4a3a2f;color:#fbf7f0;"><strong style="color:#e3b98f;">3. NON-ROOT DOCKER</strong><p style="color:#f3ede2;">Runs as unprivileged <code>appuser</code> with persistent <code>/data</code> SQLite mount and 30-second <code>/api/v1/health</code> probes.</p></div>'
+            + '</div>'
+            + '<div class="sl-card" style="margin-top:12px;"><strong>Env-Gated Billing &amp; Email Adapters (Zero Lock-In)</strong><p>Setting <code>STRIPE_SECRET_KEY</code> and <code>RESEND_API_KEY</code> in your cloud dashboard activates live card checkout and instant pilot email alerts automatically—with zero code changes.</p></div>',
+          notes: "Deploy live in under 5 minutes by connecting GitHub to Render Blueprints (render.yaml) or running fly launch (fly.toml)."
+        },
+        {
+          kicker: "11 · AGENT-READY REPO & AUTOMATED QUALITY GATES",
+          title: "Built So Both Humans and AI Agents Ship Safely Without Regressions",
+          body: '<div class="sl-two">'
+            + '<div class="sl-card" style="border-top:3px solid var(--rust);"><strong>Agent Entrypoint Files at Repo Root</strong><p>• <code>AGENTS.md</code> — Exact directory map, run/test commands, palette &amp; plain-English rules.<br/>• <code>ARCHITECTURE.md</code> — Full system design &amp; data-structure reference.<br/>• <code>CLAUDE_PREMIUM_WOW_HANDOFF.md</code> — Detailed UX &amp; visual upgrade brief.</p></div>'
+            + '<div class="sl-card" style="border-top:3px solid var(--espresso);"><strong>Three Automated Verification Gates</strong><p>1. <code>audit_platform_release.py</code> — Audits all 112 pages (0 broken links, 0 clichés, 100% CSS &amp; primer parity).<br/>2. <code>verify_bci_atlas.py</code> — Playwright E2E + WCAG light/dark contrast.<br/>3. <code>verify_fullstack_production.py</code> — Live server + Demo Org + Fork Banner + Audit CSV + Seed Deck form.</p></div>'
+            + '</div>',
+          notes: "Any engineer or AI agent joining this repo can verify the entire 112-page platform and live backend with three commands."
+        },
+        {
+          cover: true,
+          kicker: "12 · EXPLORE THE LIVE ARCHITECTURE",
+          title: "Simple Structure. Verified Physics. Production Ready.",
+          sub: "Inspect the live API and MCP tools, try the 1-Click Demo Workspace, or read the full plain-English Platform Guide.",
+          body: '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;" class="no-print">'
+            + '<a class="dk-btn dk-btn--rust" style="padding:8px 14px;" href="../BCI_COMMUNITY_HUB.html">Try 1-Click Demo Workspace &rarr;</a>'
+            + '<a class="dk-btn" style="padding:8px 14px;" href="../BCI_DEVELOPER_MCP_CONSOLE.html">Open Live MCP &amp; API Console &rarr;</a>'
+            + '<a class="dk-btn" style="padding:8px 14px;" href="../BCI_PLATFORM_SOLUTION.html">Read Platform Guide &rarr;</a>'
+            + '<a class="dk-btn" style="padding:8px 14px;" href="index.html">Browse All 45 Decks &rarr;</a>'
+            + '</div>',
+          notes: "Invite technical diligence teams to open the live MCP console or run the 3 verification scripts directly on the repo."
+        }
+      ];
+
+      var root = document.getElementById("deck-root");
+      root.innerHTML = SLIDES.map(function (s, idx) {
+        return '<section class="slide' + (s.cover ? ' is-cover' : '') + (idx === 0 ? ' is-current' : '') + '">'
+          + '<div><p class="sl-kicker">' + s.kicker + '</p>'
+          + (s.cover ? '<h1 class="sl-h1">' + s.title + '</h1>' : '<h2 class="sl-h2">' + s.title + '</h2>')
+          + (s.sub && s.cover ? '<p class="sl-sub">' + s.sub + '</p>' : '')
+          + '<div style="margin-top:12px;">' + s.body + '</div></div>'
+          + '<div><div class="sl-notes"><strong>Speaker Notes:</strong> ' + s.notes + '</div>'
+          + '<div class="sl-foot"><span>Sense.Silicon &middot; System Architecture &amp; Engineering Design Deck</span><span>' + (idx + 1) + ' / ' + SLIDES.length + '</span></div></div>'
+          + '</section>';
+      }).join("");
+
+      var cur = 0, slideEls = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      function show(i) {
+        cur = Math.max(0, Math.min(SLIDES.length - 1, i));
+        slideEls.forEach(function (el, idx) { el.classList.toggle("is-current", idx === cur); });
+        document.getElementById("slideCounter").textContent = "Slide " + (cur + 1) + " / " + SLIDES.length;
+        document.getElementById("progFill").style.width = (((cur + 1) / SLIDES.length) * 100).toFixed(2) + "%";
+      }
+      function toggleGrid() {
+        var on = document.body.classList.toggle("grid-mode");
+        if (on) document.body.classList.remove("stage-mode");
+        else document.body.classList.add("stage-mode");
+      }
+      function toggleFull() {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+        else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      }
+      document.getElementById("btnPrev").addEventListener("click", function () { show(cur - 1); });
+      document.getElementById("btnNext").addEventListener("click", function () { show(cur + 1); });
+      document.getElementById("btnGrid").addEventListener("click", toggleGrid);
+      document.getElementById("btnFull").addEventListener("click", toggleFull);
+      document.getElementById("btnNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+      document.getElementById("btnMode").addEventListener("click", function () {
+        document.body.classList.remove("grid-mode");
+        var st = document.body.classList.toggle("stage-mode");
+        document.getElementById("btnMode").textContent = st ? "Scroll Handout" : "Stage Mode";
+      });
+      slideEls.forEach(function (el, idx) {
+        el.addEventListener("click", function () {
+          if (document.body.classList.contains("grid-mode")) {
+            document.body.classList.remove("grid-mode");
+            document.body.classList.add("stage-mode");
+            show(idx);
+          }
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        if (e.key === "ArrowRight" || e.key === " ") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur + 1); } }
+        else if (e.key === "ArrowLeft") { if (document.body.classList.contains("stage-mode")) { e.preventDefault(); show(cur - 1); } }
+        else if (e.key === "g" || e.key === "G") { toggleGrid(); }
+        else if (e.key === "f" || e.key === "F") { toggleFull(); }
+        else if (e.key === "n" || e.key === "N") { document.body.classList.toggle("show-notes"); }
+      });
+      var tBtn = document.getElementById("dkThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        document.documentElement.setAttribute("data-theme", dark ? "research-light" : "research-dark");
+        try { localStorage.setItem("sd_theme", dark ? "research-light" : "research-dark"); } catch (_) {}
+        tBtn.textContent = dark ? "Warm dark" : "Paper light";
+      });
+    })();
+  </script>
+</body>
+</html>
