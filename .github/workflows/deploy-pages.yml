@@ -28,15 +28,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Rebuild static showcase & verify
+        # test_long_term_pillars_e2e needs the separate standalone signalforge-kit project, which is
+        # not in this repository. It is skipped here only; the CI workflows still run it.
+        env:
+          SKIP_SUITES: tests/test_long_term_pillars_e2e.py
         run: |
           python scripts/build_public_site.py
           python verify_bci_factory.py
+      - name: Assemble site (docs/ at the root, showcase under /showcase/)
+        run: python scripts/assemble_pages_site.py
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload site/ artifact
+      - name: Upload _site/ artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "site"
+          path: "_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

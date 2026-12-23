@@ -1,6 +1,7 @@
 """Run all NeuroForge OS BCI Startup Factory verification suites."""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +59,14 @@ def main() -> int:
         tfile = app_dir / "test_app.py"
         if app_dir.is_dir() and tfile.is_file():
             suites.append(tfile)
+
+    # SKIP_SUITES (comma-separated paths, e.g. "tests/test_long_term_pillars_e2e.py") lets the
+    # Pages deploy skip a named suite. It is unset in CI, so every suite still runs there.
+    skip = {s.strip() for s in os.environ.get("SKIP_SUITES", "").split(",") if s.strip()}
+    skipped = [s for s in suites if str(s.relative_to(FACTORY_ROOT)) in skip]
+    suites = [s for s in suites if s not in skipped]
+    for s in skipped:
+        print(f"[SKIP] {s.relative_to(FACTORY_ROOT)} (named in SKIP_SUITES)")
 
     failed = []
     for suite in suites:
