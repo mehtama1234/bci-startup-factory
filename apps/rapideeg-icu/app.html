@@ -222,6 +222,65 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="re-sim" aria-label="RapidEEG ICU Time-to-Diagnosis and NTAP Margin Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED ICU WORKFLOW SIMULATOR · WAVE-1 510(K) FAST CASH</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Bedside Nurse Setup Speed &amp; Hospital NTAP Add-On Margin</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="re-pill">FAST SETUP · POSITIVE MARGIN</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Bedside Nurse Headband Setup Time: <strong id="re-t-lbl" style="color:var(--rust);">5 min</strong>
+            <input type="range" id="re-t" min="2" max="20" step="1" value="5" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Disposable Headband Price: <strong id="re-p-lbl" style="color:var(--rust);">$1,150</strong>
+            <input type="range" id="re-p" min="600" max="2500" step="50" value="1150" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="re-ex-safe">5-Min Nurse Setup ($1,150)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="re-ex-fail">Slow Setup / Overpriced ($2,400)</button>
+          </div>
+          <p id="re-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="re-svg" viewBox="0 0 420 128" role="img" aria-label="ICU time-to-EEG comparison and hospital NTAP margin bar" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Community-Hospital Wedge:</strong> Fits ICUs without 24/7 EEG technicians, anchored by verified CMS NTAP add-on ($2,171/case benchmark). <em>Illustrative studio model; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var tEl = document.getElementById("re-t"), pEl = document.getElementById("re-p");
+        function draw() {
+          var mins = parseInt(tEl.value, 10), price = parseInt(pEl.value, 10);
+          document.getElementById("re-t-lbl").textContent = mins + " min";
+          document.getElementById("re-p-lbl").textContent = "$" + price.toLocaleString();
+          var ntap = 2171;
+          var margin = ntap - price;
+          var ok = mins <= 10 && margin >= 0;
+          var pill = document.getElementById("re-pill");
+          pill.textContent = ok ? ("SAFE · +$" + margin.toLocaleString() + " / CASE") : ("WORKFLOW / MARGIN RISK");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("re-room").innerHTML = ok
+            ? "<strong>Cuts seizure-detection wait by " + (240 - mins) + " min</strong> vs. traditional 4-hour on-call tech setup, leaving <strong>+$" + margin.toLocaleString() + "</strong> hospital add-on headroom."
+            : "<strong>Exceeds 10-min nurse target or $2,171 NTAP cap</strong> — ICU adoption stalls when setup is slow or headband price erodes hospital margin.";
+          var wTrad = 340, wRapid = Math.max(12, Math.round((mins / 240) * 340));
+          document.getElementById("re-svg").innerHTML =
+            '<text x="16" y="22" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TIME TO SILENT-SEIZURE SCREENING (MINUTES)</text>'
+            + '<rect x="16" y="32" width="' + wTrad + '" height="22" rx="3" fill="#ece4d5" stroke="#8f7d69"/><text x="24" y="47" font-family="ui-monospace,monospace" font-size="10.5" fill="#2b2622">Traditional On-Call EEG Tech: 240 min</text>'
+            + '<rect x="16" y="64" width="' + Math.max(175, wRapid) + '" height="22" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/><text x="24" y="79" font-family="ui-monospace,monospace" font-size="10.5" fill="#fbf7f0">RapidEEG Nurse: ' + mins + ' min</text>'
+            + '<text x="16" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="' + (margin >= 0 ? '#9a4a22' : '#8b2e1f') + '">NTAP ADD-ON ($2,171) - HEADBAND ($' + price.toLocaleString() + ') = ' + (margin >= 0 ? '+$' : '-$') + Math.abs(margin).toLocaleString() + '</text>';
+        }
+        tEl.addEventListener("input", draw); pEl.addEventListener("input", draw);
+        document.getElementById("re-ex-safe").addEventListener("click", function () { tEl.value = 5; pEl.value = 1150; draw(); });
+        document.getElementById("re-ex-fail").addEventListener("click", function () { tEl.value = 16; pEl.value = 2400; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

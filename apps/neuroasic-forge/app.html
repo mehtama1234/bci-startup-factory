@@ -222,6 +222,68 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="na-sim" aria-label="NeuroASIC Input-Referred Noise and Analog Power Trade-Off Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED SILICON SIMULATOR · FABLESS B2B NEURAL CHIP OEM</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Input-Referred Electronic Noise (&le; 4.0 &mu;Vrms) vs. Analog Power Budget</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="na-pill">LOW NOISE · 3.0 &mu;Vrms</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Per-Channel Amplifier Bias Power: <strong id="na-b-lbl" style="color:var(--rust);">9.0 &mu;W/ch</strong>
+            <input type="range" id="na-b" min="3.0" max="18.0" step="0.5" value="9.0" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Channels on Die: <strong id="na-c-lbl" style="color:var(--rust);">1,024 ch</strong>
+            <input type="range" id="na-c" min="256" max="2048" step="256" value="1024" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="na-ex-safe">65 nm Sweet Spot (9 &mu;W/ch)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="na-ex-fail">Starved Bias Noise Fault (3.5 &mu;W)</button>
+          </div>
+          <p id="na-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="na-svg" viewBox="0 0 420 128" role="img" aria-label="Neural amplifier noise floor gauge against 4.0 uVrms limit" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Picks-and-Shovels Strategy:</strong> Licenses one proven 65 nm low-noise die across BCI startups, saving each customer $10M+ and 24 months of custom foundry tape-out risk. <em>In-silico model only.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var bEl = document.getElementById("na-b"), cEl = document.getElementById("na-c");
+        function draw() {
+          var bias = parseFloat(bEl.value), ch = parseInt(cEl.value, 10);
+          document.getElementById("na-b-lbl").textContent = bias.toFixed(1) + " µW/ch";
+          document.getElementById("na-c-lbl").textContent = ch.toLocaleString() + " ch";
+          var noiseUv = +(9.2 / Math.sqrt(bias)).toFixed(2);
+          var analogMw = +((bias * ch) / 1000).toFixed(1);
+          var ok = noiseUv <= 4.0 && analogMw <= 20.0;
+          var pill = document.getElementById("na-pill");
+          pill.textContent = ok ? ("CLEAN · " + noiseUv + " µVrms") : (noiseUv > 4.0 ? ("NOISY · " + noiseUv + " µVrms") : ("POWER TRIP · " + analogMw + " mW"));
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("na-room").innerHTML = ok
+            ? "<strong>" + (4.0 - noiseUv).toFixed(2) + " µVrms noise margin</strong> below the 4.0 µVrms single-spike floor; total analog front-end draws <strong>" + analogMw + " mW</strong>."
+            : (noiseUv > 4.0 ? "<strong>Noise floor (" + noiseUv + " µVrms) buries faint 20 µV neuron spikes</strong> — raise amplifier bias above 5.5 µW/ch." : "<strong>Analog power (" + analogMw + " mW) crowds out DSP &amp; RF budget</strong> — keep analog front-end under 20 mW.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 6.0) * 380)); };
+          var limX = 20 + scale(4.0);
+          document.getElementById("na-svg").innerHTML =
+            '<defs><pattern id="na-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#na-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(noiseUv) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 46) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">4.0 µVrms NOISE CEILING</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">NOISE: ' + noiseUv + ' µVrms · AFE POWER: ' + analogMw + ' mW (' + ch + ' ch)</text>';
+        }
+        bEl.addEventListener("input", draw); cEl.addEventListener("input", draw);
+        document.getElementById("na-ex-safe").addEventListener("click", function () { bEl.value = 9.0; cEl.value = 1024; draw(); });
+        document.getElementById("na-ex-fail").addEventListener("click", function () { bEl.value = 3.5; cEl.value = 1024; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
