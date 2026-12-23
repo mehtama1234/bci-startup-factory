@@ -281,6 +281,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="RapidEEG Bedside ICU Non-Convulsive Seizure Triage Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE ICU NURSE WORKFLOW · RAPID SEIZURE TRIAGE</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Bedside Door-to-EEG Triage Stepper &amp; Golden-Window Budget</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy ICU Triage Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="ICU EEG triage stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Peel &amp; Seat Headband</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>60s Impedance Check</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Seizure Burden Screen</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Tele-Neuro Sign-Off</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · NURSE FIT</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Single-Use Pre-Gelled 10-Channel Band</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Door-to-EEG minutes against 15 minute ICU triage target" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Bedside setup minutes and seizure-burden triage alerts are illustrative ICU workflow models; not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · 2 MIN", t: "Single-Use Pre-Gelled 10-Channel Band", mins: 2, ch: "10/10", d: "Bedside ICU nurse wraps circumferential headband around patient forehead and temples—zero skin abrasion, paste, or on-call EEG tech required.", a: "Confirm headband sits 1 cm above eyebrows with chin/ear clip secure." },
+          { k: "STAGE 2 · 4 MIN", t: "Automated Impedance & Artifact Screen", mins: 4, ch: "9/10", d: "Recorder runs 60-second contact check and highlights any loose electrode with a bedside LED ring before streaming to cloud.", a: "Re-press any yellow contact pad until >= 8 of 10 channels read < 20 kΩ." },
+          { k: "STAGE 3 · 7 MIN", t: "Continuous Seizure-Burden Triage Score", mins: 7, ch: "10/10", d: "On-device classifier flags non-convulsive status epilepticus (> 50% seizure burden) in real time so intensivists avoid delayed sedation.", a: "Trigger stat tele-neurology page if burden crosses 20% over 5 minutes." },
+          { k: "STAGE 4 · 11 MIN", t: "Remote Epileptologist Confirmation & CPT Log", mins: 11, ch: "10/10", d: "On-call neurologist reviews 10-second raw montage on mobile/web, signs treatment order, and logs CPT 95700/95720 + NTAP billing evidence.", a: "Transition to continuous 24h ICU monitoring or discontinue if clear." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · GOOD CHANNELS: " + s.ch;
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Bedside Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 30) * 380)); };
+          var limX = 20 + scale(15);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.mins)) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 58) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">15 MIN GOLDEN WINDOW</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">DOOR-TO-EEG: ' + s.mins + ' MIN · GOOD CHANNELS: ' + s.ch + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# RapidEEG ICU — Triage Card (" + s.k + ")\n- Stage: " + s.t + "\n- Door-to-EEG: " + s.mins + " min (Target <=15 min)\n- Good Channels: " + s.ch + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied Triage Card!";
+          setTimeout(function () { btn.textContent = "Copy ICU Triage Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

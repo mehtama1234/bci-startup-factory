@@ -284,6 +284,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="NeuroASIC Forge Custom Neural Front-End Tapeout and MPW Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE SILICON WORKFLOW · 65NM NEURAL AFE TAPEOUT</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Neural Front-End MPW Tapeout &amp; Noise-Budget Sign-Off Stepper</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Silicon Tapeout Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="ASIC tapeout stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Analog Spec Freeze</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Post-Layout Noise Sim</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>65nm MPW GDSII Sign-Off</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Bench &amp; Saline Bring-Up</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · SPEC FREEZE</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">256-Ch Chopper AFE &amp; SAR ADC Architecture</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Input-referred noise floor against 2.5 uVrms spike detection ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Noise-floor corners and MPW shuttle milestones are illustrative mixed-signal design targets; not fabricated silicon measurements.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · WK 1–4", t: "256-Ch Chopper AFE & 10-Bit SAR ADC Freeze", uv: 1.85, pwr: "4.2 µW/ch", d: "Lock electrode-offset cancellation (+/- 300 mV), 1–7,500 Hz passband, and chopper stabilization to eliminate 1/f flicker noise in LFP bands.", a: "Freeze customer pad-ring pitch (50 µm) for flip-chip polyimide bonding." },
+          { k: "STAGE 2 · WK 5–10", t: "Post-Layout PVT & Monte Carlo Noise Corner", uv: 2.05, pwr: "4.5 µW/ch", d: "Run extracted RC parasitic simulations across FF/SS/TT corners at 37 °C body temperature to verify input-referred noise stays under 2.5 µVrms.", a: "Confirm CMRR > 82 dB and zero crosstalk between stimulation blanking switches." },
+          { k: "STAGE 3 · WK 11–14", t: "65nm Foundry MPW GDSII & DRC/LVS Clean", uv: 2.08, pwr: "4.5 µW/ch", d: "Pass foundry DRC, LVS, and antenna checks on 4.2 x 4.2 mm die; lock shared multi-project wafer slot to cut mask NRE by 75%.", a: "Archive SHA-256 GDSII checksum into ISO 13485 Design History File." },
+          { k: "STAGE 4 · WK 24–28", t: "Probe-Card Bring-Up & 37 °C PBS Saline Tank", uv: 2.15, pwr: "4.6 µW/ch", d: "Characterize 40 packaged dies on automated probe bench and verify 24-hour continuous spike-playback fidelity in body-temperature saline.", a: "Ship 20 characterized engineering samples + IBIS/PDK docs to BCI OEM." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · POWER: " + s.pwr;
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Tapeout Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 4.0) * 380)); };
+          var limX = 20 + scale(2.5);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + scale(s.uv) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.5 µVrms SPIKE CEILING</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">INPUT NOISE: ' + s.uv.toFixed(2) + ' µVrms · POWER: ' + s.pwr + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# NeuroASIC Forge — Silicon Tapeout Card (" + s.k + ")\n- Stage: " + s.t + "\n- Input Noise: " + s.uv.toFixed(2) + " uVrms (Limit <=2.5 uVrms)\n- Channel Power: " + s.pwr + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied Tapeout Card!";
+          setTimeout(function () { btn.textContent = "Copy Silicon Tapeout Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
