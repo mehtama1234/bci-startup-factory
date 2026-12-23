@@ -355,6 +355,78 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="SonoFocus Competitor Trade-Off and Outpatient Clinic ROI Comparison">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · NON-INVASIVE DEEP TFUS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Deep-Target Reach Trade-Off &amp; Annual Clinic Margin</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Surface TMS Coil</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. MRI-Guided HIFU Ablation</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Invasive Deep Brain Stim</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Clinic Sonication Sessions: <strong id="w3-vol-lbl" style="color:var(--rust);">180 sessions / yr</strong>
+            <input type="range" id="w3-vol" min="40" max="600" step="20" value="180" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. SURFACE TMS COIL</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side focal depth comparison of SonoFocus vs incumbent benchmark" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Penetration depths and outpatient psychiatry clinic margin deltas are illustrative models; SonoFocus OS is not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. SURFACE TMS COIL", inc: "Surface TMS (~18 mm reach)", incMm: 18, ourMm: 65, delta: 0.42, s: "Reaches 3.6x deeper into subcallosal cingulate and thalamic circuits than surface magnetic coils, without skull drilling.", m: "Clinic throughput: 20-min outpatient slot with $180 single-use coupling pad." },
+          { k: "VS. MRI-GUIDED HIFU ABLATION", inc: "Thermal HIFU (Permanent Lesion)", incMm: 55, ourMm: 65, delta: 0.85, s: "Reversible sub-thermal neuromodulation in an outpatient clinic chair—no $3M MRI suite lock-up and zero irreversible tissue lesioning.", m: "CapEx advantage: $85k console vs. $2.5M+ MRI-guided ablation room." },
+          { k: "VS. INVASIVE DEEP BRAIN STIM", inc: "Implanted DBS Surgery", incMm: 65, ourMm: 65, delta: 0.65, s: "Unlocks treatment-resistant depression and pain patients who decline burr-hole brain surgery, expanding eligible patient funnel 8x.", m: "Zero surgical risk, zero hardware infection, immediate same-day discharge." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " sessions / yr";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var annualK = Math.round(vol * c.delta);
+          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CLINIC MARGIN: +$" + annualK.toLocaleString() + "K";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 75) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">NON-INVASIVE FOCAL DEPTH (MM) · ' + vol + ' SESSIONS/YR</text>'
+            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incMm)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="' + (28 + Math.max(24, scale(c.incMm))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.incMm + ' mm</text>'
+            + '<rect x="20" y="62" width="' + scale(c.ourMm) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">SonoFocus OS Target: ' + c.ourMm + ' mm (3 mm spot)</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CLINIC MARGIN: +$' + annualK.toLocaleString() + 'K / YR</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var md = "# SonoFocus OS — Buyer ROI Brief (" + c.k + ")\n- Annual Sessions: " + vol + "/yr\n- Focal Depth: " + c.ourMm + " mm vs. " + c.incMm + " mm (" + c.inc + ")\n- Illustrative Annual Clinic Margin: +$" + Math.round(vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
