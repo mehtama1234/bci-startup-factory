@@ -147,6 +147,15 @@ def main() -> None:
             if ART_DIR.exists():
                 page.screenshot(path=str(ART_DIR / "house_neurocaregiver_deep_1440.png"), full_page=False)
 
+            # 9. Verify 60-Product Live Console (/fleet) + Slide-Over Live Preview Drawer
+            page.goto(f"{base}/fleet", wait_until="networkidle")
+            page.wait_for_function("document.querySelectorAll('#fl-grid .card').length === 60", timeout=10000)
+            page.locator('#fl-grid button[data-preview]').first.click()
+            page.wait_for_timeout(300)
+            assert page.locator("#preview-drawer.is-open").is_visible(), "Live preview drawer did not open on /fleet"
+            if ART_DIR.exists():
+                page.screenshot(path=str(ART_DIR / "fleet_console_1440.png"), full_page=False)
+
             browser.close()
             assert not errs, f"JS errors during full-stack E2E: {errs}"
 

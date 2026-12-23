@@ -784,6 +784,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_json(v1_st, v1_data, build_security_headers(req_id, cors_origin))
                     return
 
+            if method == "GET" and path in ("/fleet", "/BCI_FLEET_LAUNCHPAD.html"):
+                fl_file = FACTORY_ROOT / "docs" / "BCI_FLEET_LAUNCHPAD.html"
+                if fl_file.is_file():
+                    self._send_bytes(200, fl_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path in ("/venture-builder", "/BCI_VENTURE_BUILDER.html"):
                 vb_file = FACTORY_ROOT / "docs" / "BCI_VENTURE_BUILDER.html"
                 if vb_file.is_file():

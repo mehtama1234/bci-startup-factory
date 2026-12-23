@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Interactive 60-startup product console: launch, preview, and compare all 15 hardware studio workbenches and 45 software startup screens in one unified workspace." />
+  <title>60-Startup Live Product Console · Sense.Silicon</title>
+  <link rel="stylesheet" href="sd-kit/tokens.css" />
+  <link rel="stylesheet" href="sd-kit/fonts.css" />
+  <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
+  <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <script src="sd-kit/sense-cmdk.js" defer></script>
+  <script src="sd-kit/sense-cloud.js" defer></script>
+  <style>
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --hatch-line:#7d7268;--hatch-w:1.25px;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    [data-theme="research-dark"]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#060403;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--hatch-line:#9a8d7e;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--font-display);overflow-x:clip}
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;min-height:56px;padding:6px 24px;background:var(--espresso);color:var(--on-bar)}
+    .brand{color:inherit;text-decoration:none;font:600 1.1rem/1 var(--font-display);display:inline-flex;align-items:center;gap:8px}
+    .appbar nav{display:flex;gap:14px;flex-wrap:wrap}
+    .appbar nav a{color:var(--on-bar-mute);text-decoration:none;font:400 .95rem/1 var(--font-ui);padding:8px 4px}
+    .appbar nav a:hover,.appbar nav a[aria-current="page"]{color:var(--on-bar);border-bottom:2px solid var(--rust)}
+    .appbar__end{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+    .bar-btn{min-height:38px;padding:0 12px;border:1px solid var(--bar-line);border-radius:6px;background:transparent;color:var(--on-bar);font:500 .88rem/1 var(--font-ui);cursor:pointer}
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 24px;border-bottom:1px solid var(--line);background:var(--paper);font-family:var(--font-ui);font-size:.9rem}
+    .where__k{font:500 .75rem/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+    main{max-width:1160px;margin:0 auto;padding:28px 18px 72px}
+    .kicker{margin:0 0 8px;font:500 .8rem/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+    h1{font:400 clamp(1.9rem,1.2rem + 2.2vw,2.85rem)/1.12 var(--font-display);margin:0 0 12px;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:1.1rem;color:var(--mute);max-width:64ch;margin:0 0 20px}
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:20px 0 24px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:16px 20px;background:var(--card)}
+    .counts dt{font:500 .76rem/1.3 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:4px 0 0}
+    .counts b{display:block;font:400 2.2rem/1 var(--font-display);margin:4px 0}
+    .counts span{font:400 .84rem/1.35 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 28%,transparent) 6px 7.25px),var(--card)}
+    .counts>div[data-state=notrun] b{font-style:italic;color:var(--mute)}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:22px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+    .search{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1.25px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--ink);font:400 .95rem/1.2 var(--font-ui)}
+    .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink);font:500 .85rem/1 var(--font-ui);cursor:pointer}
+    .chip.is-active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:transform 140ms ease,border-color 140ms ease}
+    .card:hover{transform:translateY(-2px);border-color:var(--rust)}
+    .card__top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .tag{padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);font:500 .72rem/1.4 var(--font-mono);text-transform:uppercase;color:var(--mute)}
+    .tag--hw{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .card h3{margin:0;font:400 1.25rem/1.2 var(--font-display)}
+    .card__links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;font:600 .8rem/1 var(--font-ui);background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);text-decoration:none;cursor:pointer}
+    .btn--ghost{background:transparent;color:var(--ink)}
+    .btn--rust{background:var(--rust);border-color:var(--rust);color:#fbf8f2}
+
+    /* Interactive Slide-Over Live Preview Drawer */
+    .drawer-bg{position:fixed;inset:0;z-index:900;background:rgba(15,11,9,.64);display:none;justify-content:flex-end}
+    .drawer-bg.is-open{display:flex}
+    .drawer{width:min(980px,96vw);height:100vh;background:var(--card);border-left:2px solid var(--ink);display:flex;flex-direction:column}
+    .drawer__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:var(--espresso);color:var(--on-bar)}
+    .drawer iframe{flex:1;width:100%;border:0;background:var(--paper)}
+  </style>
+</head>
+<body>
+  <header class="appbar sd-espresso-bar no-print">
+    <a class="brand" href="index.html">Sense.Silicon <em>Product Console</em></a>
+    <nav aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="explore.html">Explore</a>
+      <a href="BCI_FLEET_LAUNCHPAD.html" aria-current="page">All 60 Products</a>
+      <a href="BCI_VENTURE_BUILDER.html">Venture Builder</a>
+      <a href="BCI_COMMUNITY_HUB.html">Team Workspaces</a>
+    </nav>
+    <div class="appbar__end">
+      <button type="button" class="bar-btn" id="flThemeBtn">Dark mode</button>
+    </div>
+  </header>
+
+  <nav class="where no-print" aria-label="You are here">
+    <span class="where__k">You are at</span>
+    <strong>All 60 Products · Unified Interactive Fleet Console</strong>
+  </nav>
+
+  <main>
+    <p class="kicker">Unified Product Portfolio · Live Apps, Landing Pages &amp; Briefs</p>
+    <h1>Launch and preview every product screen <em>from one workspace.</em></h1>
+    <p class="lede">Browse all 15 hardware studio workbenches and 45 software verification screens. Open any live app in the slide-over preview drawer or jump directly to its overview page, slide deck, and diligence memo.</p>
+
+    <dl class="counts">
+      <div><dt>Live Products</dt><dd><b id="ct-total">60</b><span>mounted under one server</span></dd></div>
+      <div><dt>Hardware Studio</dt><dd><b id="ct-hw">15</b><span>interactive workbenches + decks</span></dd></div>
+      <div><dt>Software Apps</dt><dd><b id="ct-sw">45</b><span>house-style verification tools</span></dd></div>
+      <div data-state="notrun"><dt>FDA-Cleared Products</dt><dd><b>None</b><span>pre-clinical prototypes only</span></dd></div>
+    </dl>
+
+    <section class="panel" aria-label="Portfolio Split Chart">
+      <svg viewBox="0 0 840 62" role="img" aria-label="Portfolio breakdown bar: 15 hardware studio apps and 45 software startup screens" style="width:100%;height:auto;display:block;">
+        <text x="0" y="14" font-family="var(--font-mono)" font-size="11" fill="var(--mute)">PORTFOLIO ARCHITECTURE: 15 HARDWARE STUDIO WORKBENCHES (25%) · 45 SOFTWARE VERIFICATION APPS (75%)</text>
+        <rect x="0" y="24" width="210" height="24" rx="3" fill="var(--ink)"/>
+        <text x="12" y="40" font-family="var(--font-mono)" font-size="11" fill="var(--paper)">15 Hardware Studio</text>
+        <rect x="214" y="24" width="626" height="24" rx="3" fill="var(--rust)"/>
+        <text x="228" y="40" font-family="var(--font-mono)" font-size="11" fill="#fbf8f2">45 Software Verification Products (CSV Gates, Safety &amp; Clinical Ops)</text>
+      </svg>
+    </section>
+
+    <section class="panel" aria-label="Filter and launch all 60 products">
+      <div class="controls">
+        <input id="fl-search" class="search" type="search" placeholder="Filter by product name (SpikeLink, NeuroCaregiver, VenoLink, NeuroBaro, NeuroData...)" aria-label="Filter 60 products" />
+        <button type="button" class="chip is-active" data-cohort="all">All (60)</button>
+        <button type="button" class="chip" data-cohort="hw">Hardware Studio (15)</button>
+        <button type="button" class="chip" data-cohort="sw">Software Startups (45)</button>
+      </div>
+      <div class="grid" id="fl-grid"></div>
+    </section>
+  </main>
+
+  <div class="drawer-bg" id="preview-drawer" role="dialog" aria-modal="true" aria-label="Live Product Screen Preview">
+    <div class="drawer">
+      <div class="drawer__head">
+        <strong id="drawer-title" style="font-family:var(--font-display);font-size:1.1rem;">Live Product Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <a id="drawer-newtab" class="bar-btn" style="text-decoration:none;display:inline-flex;align-items:center;" target="_blank" rel="noopener">Open Full Tab &rarr;</a>
+          <button type="button" class="bar-btn" id="drawer-close">Close</button>
+        </div>
+      </div>
+      <iframe id="drawer-frame" title="Live product preview frame"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var items = [];
+      var cohort = "all";
+      var qEl = document.getElementById("fl-search");
+      var gridEl = document.getElementById("fl-grid");
+
+      function titleCase(slug) {
+        return slug.split("-").map(function (w) { return w ? w[0].toUpperCase() + w.slice(1) : ""; }).join(" ");
+      }
+
+      function render() {
+        var q = (qEl.value || "").trim().toLowerCase();
+        var filtered = items.filter(function (it) {
+          if (cohort !== "all" && it.cohort !== cohort) return false;
+          if (q && it.id.indexOf(q) === -1 && it.title.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        gridEl.innerHTML = filtered.map(function (it) {
+          var isHw = it.cohort === "hw";
+          return '<article class="card">'
+            + '<div class="card__top"><span class="tag ' + (isHw ? 'tag--hw' : '') + '">' + (isHw ? 'Hardware Studio' : 'Software App') + '</span><code style="font-size:11px;color:var(--mute);">' + it.id + '</code></div>'
+            + '<h3>' + it.title + '</h3>'
+            + '<div class="card__links">'
+            + '<button type="button" class="btn btn--rust" data-preview="' + it.app_url + '" data-title="' + it.title + '">Preview Live App</button>'
+            + '<a class="btn btn--ghost" href="' + it.landing_url + '">Overview</a>'
+            + (isHw ? '<a class="btn btn--ghost" href="' + it.deck_url + '">Deck</a><a class="btn btn--ghost" href="' + it.memo_url + '">Memo</a>' : '')
+            + '</div></article>';
+        }).join("") || '<p style="color:var(--mute);">No matching products found.</p>';
+      }
+
+      function loadCatalog() {
+        fetch("/api/v1/fleet/catalog")
+          .then(function (r) { if (!r.ok) throw new Error("static"); return r.json(); })
+          .then(function (doc) {
+            var hw = (doc.hardware_studio || []).map(function (x) { return Object.assign({ cohort: "hw", title: titleCase(x.id) }, x); });
+            var sw = (doc.software_startups || []).map(function (x) { return Object.assign({ cohort: "sw", title: titleCase(x.id) }, x); });
+            items = hw.concat(sw);
+            document.getElementById("ct-total").textContent = String(items.length);
+            document.getElementById("ct-hw").textContent = String(hw.length);
+            document.getElementById("ct-sw").textContent = String(sw.length);
+            render();
+          })
+          .catch(function () {
+            gridEl.innerHTML = '<p style="color:var(--mute);">Start <code>python run_neuroforge.py</code> to load and preview all 60 live-mounted startup apps.</p>';
+          });
+      }
+
+      document.querySelectorAll("[data-cohort]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          cohort = btn.getAttribute("data-cohort") || "all";
+          document.querySelectorAll("[data-cohort]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          render();
+        });
+      });
+      qEl.addEventListener("input", render);
+
+      var drawerBg = document.getElementById("preview-drawer");
+      var frame = document.getElementById("drawer-frame");
+      gridEl.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-preview]");
+        if (!btn) return;
+        var url = btn.getAttribute("data-preview");
+        document.getElementById("drawer-title").textContent = btn.getAttribute("data-title") + " · Live Preview";
+        document.getElementById("drawer-newtab").href = url;
+        frame.src = url;
+        drawerBg.classList.add("is-open");
+      });
+      document.getElementById("drawer-close").addEventListener("click", function () { drawerBg.classList.remove("is-open"); frame.src = "about:blank"; });
+      drawerBg.addEventListener("click", function (e) { if (e.target === drawerBg) { drawerBg.classList.remove("is-open"); frame.src = "about:blank"; } });
+
+      var tBtn = document.getElementById("flThemeBtn");
+      tBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "research-dark";
+        document.documentElement.setAttribute("data-theme", dark ? "research-light" : "research-dark");
+        tBtn.textContent = dark ? "Dark mode" : "Light mode";
+      });
+
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

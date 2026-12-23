@@ -83,6 +83,26 @@
     .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
     .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
 
+  
+    /* House-Style Step Strip & Counts Row */
+    .hk-where{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:48px;padding:6px 20px;border-bottom:1px solid var(--line);background:var(--page);font-family:system-ui,-apple-system,sans-serif;font-size:13.5px}
+    .hk-where__k{font-family:ui-monospace,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .hk-where__links{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+    .hk-where__links a{color:var(--rust-dark);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px}
+    .hk-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;margin:0 0 18px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .hk-counts>div{padding:14px 16px;background:var(--paper)}
+    .hk-counts dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    .hk-counts dd{margin:4px 0 0}
+    .hk-counts b{display:block;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;color:var(--ink)}
+    .hk-counts dd span{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;color:var(--muted)}
+    .hk-counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(125,114,104,.22) 6px 7.25px),var(--paper)}
+    .hk-counts>div[data-state=notrun] b{font-style:italic;color:var(--muted)}
+    .hk-pm-panel{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:18px 20px;margin-top:18px}
+    .hk-pm-rows{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+    .hk-pm-rows li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
+    .hk-pm-rows li:last-child{border-bottom:0}
+    .hk-disc{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 ui-monospace,monospace}
+
   </style>
 </head>
 <body>
@@ -204,6 +224,37 @@
       </div>
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
+  
+    <!-- HK_PM_READINESS -->
+    <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;">Product Management &amp; Clinical Readiness Ledger</h3>
+        <button type="button" class="sd-btn no-print" id="hkCopyPmBtn">Copy PM Brief (.md)</button>
+      </div>
+      <svg viewBox="0 0 720 64" role="img" aria-label="Three-stage maturity bar: Stage 1 in-silico model complete, Stage 2 bench and animal not run, Stage 3 human trial not run" style="width:100%;height:auto;margin:12px 0 4px;display:block;">
+        <defs><pattern id="pm-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>
+        <rect x="0" y="18" width="232" height="32" rx="4" fill="#2b2622"/><text x="12" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#fbf7f0">1. IN-SILICO MODEL (BUILT)</text>
+        <rect x="242" y="18" width="232" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="254" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">2. BENCH / ANIMAL (NOT RUN)</text>
+        <rect x="484" y="18" width="236" height="32" rx="4" fill="url(#pm-h)" stroke="#8f7d69" stroke-dasharray="4 3"/><text x="496" y="38" font-family="ui-monospace,monospace" font-size="11" fill="#2b2622">3. HUMAN TRIAL / FDA (NOT RUN)</text>
+      </svg>
+      <ol class="hk-pm-rows">
+        <li><span class="hk-disc">1</span><div><strong>Target Buyer:</strong> Academic Neurosurgery Centers &amp; Clinical Trial Sponsors</div></li>
+        <li><span class="hk-disc">2</span><div><strong>Illustrative Revenue Model:</strong> Illustrative model: $45k-$65k per implant kit plus a $600/month hospital decoder and remote monitoring software license.</div></li>
+        <li><span class="hk-disc">3</span><div><strong>Distribution Channels:</strong> Top academic neurosurgery centers (examples only, such as MGH, Stanford, and UCSF; none contacted, no partnerships); ALS and spinal-cord injury patient advocacy foundations; Medicare NTAP reimbursement and specialty neuro-rehab payers</div></li>
+      </ol>
+    </section>
+    <script>
+      (function(){
+        var b = document.getElementById("hkCopyPmBtn");
+        if (!b) return;
+        b.addEventListener("click", function(){
+          var md = "# SpikeLink OS — PM & Clinical Readiness Brief\n\n- Buyer: Academic Neurosurgery Centers &amp; Clinical Trial Sponsors\n- Model: Illustrative model: $45k-$65k per implant kit plus a $600/month hospital decoder and remote monitoring software license.\n- Channels: Top academic neurosurgery centers (examples only, such as MGH, Stanford, and UCSF; none contacted, no partnerships); ALS and spinal-cord injury patient advocacy foundations; Medicare NTAP reimbursement and specialty neuro-rehab payers\n- Status: In-silico engineering model only (not tested in humans, not FDA-cleared).\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function(){});
+          b.textContent = "Copied PM Brief!";
+          setTimeout(function(){ b.textContent = "Copy PM Brief (.md)"; }, 1800);
+        });
+      })();
+    </script>
   </main>
   <script>
     (function () {
