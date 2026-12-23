@@ -357,6 +357,79 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="VagusPulse Competitor Trade-Off and 5-Year Payer Biologic Savings">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · BIOELECTRONIC VNS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">5-Year Payer Spend vs. Biologic Drugs &amp; Cohort Savings</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. TNF-Alpha Biologics</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Open-Loop VNS Cuff</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Oral JAK Inhibitors</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Covered Autoimmune Patients (5-Yr Horizon): <strong id="w3-vol-lbl" style="color:var(--rust);">30 patients</strong>
+            <input type="range" id="w3-vol" min="10" max="120" step="5" value="30" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. TNF-ALPHA BIOLOGICS</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side 5-year payer cost per patient of VagusPulse vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> 5-year specialty-drug spend benchmarks and bioelectronic payer offsets are illustrative models; VagusPulse Bio is not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. TNF-ALPHA BIOLOGICS", inc: "5-Yr Biologic Spend ($300k)", incK: 300, ourK: 48, s: "One-time bioelectronic implant replaces $60k+/yr recurring biologic infusions for refractory rheumatoid arthritis and Crohn's patients.", m: "Payer payback: breaks even in ~10 months; avoids systemic immunosuppression." },
+          { k: "VS. OPEN-LOOP VNS CUFF", inc: "Open-Loop VNS + Revisions ($82k)", incK: 82, ourK: 48, s: "Closed-loop ECAP fiber lock and 48 bpm cardiac watchdog cut hoarseness, cough, and bradycardia drop-outs that force explant.", m: "Maintains target anti-inflammatory fiber recruitment across posture shifts." },
+          { k: "VS. ORAL JAK INHIBITORS", inc: "5-Yr JAK Drug Spend ($225k)", incK: 225, ourK: 48, s: "Delivers localized cholinergic anti-inflammatory reflex without FDA boxed cardiovascular or malignancy warnings.", m: "Zero daily pill non-adherence; automated 10-min daily dosing." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " patients";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var savedM = ((c.incK - c.ourK) * vol / 1000).toFixed(1);
+          document.getElementById("w3-kicker").textContent = c.k + " · 5-YR PAYER SAVINGS: $" + savedM + "M";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 320) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">5-YEAR PAYER COST PER PATIENT (LOWER = BETTER)</text>'
+            + '<rect x="20" y="28" width="' + Math.max(80, scale(c.incK)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="30" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#2b2622">$' + c.incK + 'k (' + c.inc.split(' (')[0] + ')</text>'
+            + '<rect x="20" y="62" width="185" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">VagusPulse 5-Yr: $' + c.ourK + 'k</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE 5-YR PAYER SAVINGS: $' + savedM + 'M (' + vol + ' PTS)</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var savedM = ((c.incK - c.ourK) * vol / 1000).toFixed(1);
+          var md = "# VagusPulse Bio — Buyer ROI Brief (" + c.k + ")\n- Cohort Size: " + vol + " patients\n- 5-Yr Cost/Patient: $" + c.ourK + "k vs. $" + c.incK + "k (" + c.inc + ")\n- Illustrative 5-Yr Payer Savings: $" + savedM + "M\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
