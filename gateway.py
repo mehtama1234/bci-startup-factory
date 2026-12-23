@@ -590,8 +590,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
-            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/")):
+            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /fleet, /health)
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/", "/api/v1/fleet/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -603,6 +603,19 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
+                    return
+                if method == "GET" and path == "/api/v1/fleet/catalog":
+                    hw_ids = sorted(p.name for p in (FACTORY_ROOT / "apps").iterdir() if p.is_dir() and (p / "app.html").is_file())
+                    sw_ids = sorted(p.name for p in (FACTORY_ROOT / "products").iterdir() if p.is_dir() and p.name not in ("fleet-hub", "__pycache__") and (p / "index.html").is_file())
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "counts": {"hardware_studio": len(hw_ids), "software_startups": len(sw_ids), "total": len(hw_ids) + len(sw_ids)},
+                            "hardware_studio": [{"id": s, "landing_url": f"/docs/startups/{s}.html", "app_url": f"/apps/{s}", "deck_url": f"/docs/decks/{s}.html", "memo_url": f"/docs/memos/{s}.html"} for s in hw_ids],
+                            "software_startups": [{"id": s, "landing_url": f"/docs/products/{s}.html", "app_url": f"/products/{s}"} for s in sw_ids],
+                        },
+                    )
                     return
                 if method == "GET" and path == "/api/v1/intel/feed":
                     feed_file = Path(__file__).resolve().parent / "docs" / "atlas_data" / "live_feed.json"
@@ -775,6 +788,27 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 vb_file = FACTORY_ROOT / "docs" / "BCI_VENTURE_BUILDER.html"
                 if vb_file.is_file():
                     self._send_bytes(200, vb_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
+            # Unified single-server launcher for all 15 hardware studio apps (/apps/<id>) & 45 software startup screens (/products/<id>)
+            if method == "GET" and path.startswith("/apps/"):
+                seg = path[len("/apps/"):].strip("/").split("/")[0]
+                app_file = FACTORY_ROOT / "apps" / seg / "app.html"
+                if seg and app_file.is_file():
+                    html_txt = app_file.read_text(encoding="utf-8")
+                    if "sense-cloud.js" not in html_txt and "</body>" in html_txt:
+                        html_txt = html_txt.replace("</body>", '  <script src="/sd-kit/sense-cloud.js" defer></script>\n</body>', 1)
+                    self._send_bytes(200, html_txt.encode("utf-8"), "text/html; charset=utf-8")
+                    return
+
+            if method == "GET" and path.startswith("/products/"):
+                seg = path[len("/products/"):].strip("/").split("/")[0]
+                prod_file = FACTORY_ROOT / "products" / seg / "index.html"
+                if seg and prod_file.is_file():
+                    html_txt = prod_file.read_text(encoding="utf-8")
+                    if "sense-cloud.js" not in html_txt and "</body>" in html_txt:
+                        html_txt = html_txt.replace("</body>", '  <script src="/sd-kit/sense-cloud.js" defer></script>\n</body>', 1)
+                    self._send_bytes(200, html_txt.encode("utf-8"), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/workspace-v4":

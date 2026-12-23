@@ -126,16 +126,27 @@ def main() -> None:
             page.goto(f"{base}/BCI_VENTURE_BUILDER.html", wait_until="networkidle")
             page.wait_for_timeout(350)
             assert page.locator("#vb-verdict-title").is_visible(), "Venture builder verdict missing"
+
+            # 8. Verify Unified 60-Startup Fleet Catalog + Live Mounted /apps/<id> & /products/<id>
+            with opener.open(f"{base}/api/v1/fleet/catalog", timeout=5) as resp:
+                cat = _json.loads(resp.read().decode("utf-8"))
+                assert cat["counts"]["hardware_studio"] == 15, f"Expected 15 hw apps: {cat['counts']}"
+                assert cat["counts"]["software_startups"] == 45, f"Expected 45 sw apps: {cat['counts']}"
+                assert cat["counts"]["total"] == 60, f"Expected 60 total apps: {cat['counts']}"
+            page.goto(f"{base}/apps/spikelink-os", wait_until="networkidle")
+            page.wait_for_timeout(200)
+            page.goto(f"{base}/products/neurocaregiver-ops", wait_until="networkidle")
+            page.wait_for_timeout(250)
+            assert page.locator("#verdict-title").is_visible(), "neurocaregiver-ops verdict missing"
+            page.locator("#row-strip button").first.click()
+            page.wait_for_timeout(150)
             if ART_DIR.exists():
-                page.screenshot(path=str(ART_DIR / "venture_builder_1440.png"), full_page=False)
-                page.goto(f"{base}/index.html", wait_until="networkidle")
-                page.wait_for_timeout(250)
-                page.screenshot(path=str(ART_DIR / "calibrated_home_1440.png"), full_page=False)
+                page.screenshot(path=str(ART_DIR / "house_neurocaregiver_ops_1440.png"), full_page=False)
 
             browser.close()
             assert not errs, f"JS errors during full-stack E2E: {errs}"
 
-        print("[PASS] Full-stack production E2E verified (Security Headers + Demo Org + Shared Run Banner + Fork + Audit CSV + Seed Deck Pilot Lead + Live Intel Feed + Venture Builder)")
+        print("[PASS] Full-stack production E2E verified (Security Headers + Demo Org + Shared Run Banner + Fork + Audit CSV + Seed Deck Pilot Lead + Live Intel Feed + Venture Builder + 60/60 Fleet Mounted)")
     finally:
         server.shutdown()
         server.server_close()
