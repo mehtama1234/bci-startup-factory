@@ -207,6 +207,65 @@ Sun,Weekly check-in,done</textarea>
       </table>
     </section>
 
+    <section class="panel" id="cg-sim" aria-label="Caregiver Setup Burden and 90-Day Abandonment Risk Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <p class="kicker" style="margin:0;">HOME-OPS BURDEN SIMULATOR · CAREGIVER RETENTION</p>
+          <h2 style="margin:2px 0 0;">Daily Setup Burden &amp; 90-Day Home Abandonment Risk</h2>
+        </div>
+        <span class="pill" id="cg-pill">LOW RISK · 22%</span>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+          <label style="font-weight:600;">Daily Headband &amp; Charger Setup Time: <strong id="cg-min-lbl" style="color:var(--rust);">7 min / day</strong>
+            <input type="range" id="cg-min" min="2" max="30" step="1" value="7" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <label style="font-weight:600;">Unplanned Disconnects / Re-Pairings: <strong id="cg-dc-lbl" style="color:var(--rust);">1 / week</strong>
+            <input type="range" id="cg-dc" min="0" max="14" step="1" value="1" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <div class="acts no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn--ghost" id="cg-ex-safe">7 min Routine (Safe)</button>
+            <button type="button" class="btn" id="cg-ex-fail">22 min Fatigue Fault</button>
+          </div>
+          <p class="note" id="cg-room" style="margin:0;"></p>
+        </div>
+        <div>
+          <svg id="cg-svg" viewBox="0 0 420 124" role="img" aria-label="90-day abandonment risk gauge against 30 percent retention ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;"><strong>PM Home-Ops Note:</strong> Hospital-to-home BCI dropout is driven by daily caregiver friction, not lab decoder accuracy. Crossing 30% predicted abandonment triggers proactive remote-support triage. <em>Illustrative model only; not clinical data.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var minEl = document.getElementById("cg-min"), dcEl = document.getElementById("cg-dc");
+        function draw() {
+          var m = parseInt(minEl.value, 10), d = parseInt(dcEl.value, 10);
+          document.getElementById("cg-min-lbl").textContent = m + " min / day";
+          document.getElementById("cg-dc-lbl").textContent = d + " / week";
+          var risk = Math.min(98, Math.round(m * 2.4 + d * 5.5));
+          var ok = risk <= 30;
+          var pill = document.getElementById("cg-pill");
+          pill.textContent = ok ? ("RETENTION SAFE · " + risk + "%") : ("ABANDONMENT RISK · " + risk + "%");
+          pill.className = "pill " + (ok ? "" : "pill--past");
+          document.getElementById("cg-room").innerHTML = ok
+            ? "<strong>" + (30 - risk) + " percentage points of headroom</strong> below the 30% 90-day dropout trigger (" + m + " min/day, " + d + " disconnects/wk)."
+            : "<strong>Predicted 90-day abandonment (" + risk + "%) exceeds 30% ceiling</strong> — dispatch caregiver coaching and magnetic quick-fit harness.";
+          var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
+          var limX = 20 + scale(30);
+          document.getElementById("cg-svg").innerHTML =
+            '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(risk)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 24) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">30% DROPOUT CEILING</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">90-DAY ABANDONMENT RISK: ' + risk + '% · SETUP: ' + m + ' MIN/DAY</text>';
+        }
+        minEl.addEventListener("input", draw); dcEl.addEventListener("input", draw);
+        document.getElementById("cg-ex-safe").addEventListener("click", function () { minEl.value = 7; dcEl.value = 1; draw(); });
+        document.getElementById("cg-ex-fail").addEventListener("click", function () { minEl.value = 22; dcEl.value = 6; draw(); });
+        draw();
+      })();
+    </script>
+
     <section class="notice">
       <strong>What this check cannot show:</strong> A week can sit at 100% while the caregiver is exhausted. This check counts completed tasks only; it does not measure stress, sleep loss, or how hard each fitting felt.
     </section>

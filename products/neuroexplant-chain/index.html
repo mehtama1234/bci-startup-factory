@@ -205,6 +205,64 @@
       </table>
     </section>
 
+    <section class="panel" id="ex-sim" aria-label="Explant Cold-Chain Transit Window and Forensic Evidence Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <p class="kicker" style="margin:0;">FORENSIC COLD-CHAIN SIMULATOR · 21 CFR 803 MDR</p>
+          <h2 style="margin:2px 0 0;">Explant Transit Window &amp; Root-Cause Evidence Preservation</h2>
+        </div>
+        <span class="pill" id="ex-pill">EVIDENCE INTACT · 18 H</span>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+          <label style="font-weight:600;">OR-to-Failure-Lab Transit Time: <strong id="ex-hr-lbl" style="color:var(--rust);">18 hours</strong>
+            <input type="range" id="ex-hr" min="4" max="96" step="1" value="18" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <label style="font-weight:600;">Peak Sterile Pouch Temperature: <strong id="ex-tp-lbl" style="color:var(--rust);">6.0 &deg;C</strong>
+            <input type="range" id="ex-tp" min="2" max="35" step="0.5" value="6" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <div class="acts no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn--ghost" id="ex-ex-safe">18h / 6 &deg;C Courier (Safe)</button>
+            <button type="button" class="btn" id="ex-ex-fail">72h / 24 &deg;C Excursion Fault</button>
+          </div>
+          <p class="note" id="ex-room" style="margin:0;"></p>
+        </div>
+        <div>
+          <svg id="ex-svg" viewBox="0 0 420 124" role="img" aria-label="Explant transit time gauge against 48 hour forensic evidence ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;"><strong>PM Quality &amp; MDR Note:</strong> Preserving biofilm and lead-insulation evidence within 48 hours and &le; 15 &deg;C determines whether an FDA 30-day MDR root-cause audit isolates a real hardware fault or closes as inconclusive. <em>Illustrative model only.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var hrEl = document.getElementById("ex-hr"), tpEl = document.getElementById("ex-tp");
+        function draw() {
+          var hr = parseInt(hrEl.value, 10), tp = parseFloat(tpEl.value);
+          document.getElementById("ex-hr-lbl").textContent = hr + " hours";
+          document.getElementById("ex-tp-lbl").textContent = tp.toFixed(1) + " °C";
+          var ok = hr <= 48 && tp <= 15.0;
+          var pill = document.getElementById("ex-pill");
+          pill.textContent = ok ? ("EVIDENCE INTACT · " + hr + " H") : (hr > 48 ? ("DELAY EXCURSION · " + hr + " H") : ("THERMAL EXCURSION · " + tp.toFixed(1) + " °C"));
+          pill.className = "pill " + (ok ? "" : "pill--past");
+          document.getElementById("ex-room").innerHTML = ok
+            ? "<strong>" + (48 - hr) + " hours of transit margin</strong> below the 48 h evidence cap at <strong>" + tp.toFixed(1) + " °C</strong> (cold-chain verified)."
+            : (hr > 48 ? "<strong>Transit time (" + hr + " h) exceeds 48 h cap</strong> — tissue/biofilm degradation compromises failure-lab root-cause analysis." : "<strong>Pouch temperature (" + tp.toFixed(1) + " °C) exceeds 15.0 °C</strong> — thermal excursion invalidates sterility and corrosion swabs.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 96) * 380)); };
+          var limX = 20 + scale(48);
+          document.getElementById("ex-svg").innerHTML =
+            '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(hr)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 42) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">48 H EVIDENCE CEILING</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">TRANSIT: ' + hr + ' H · PEAK POUCH TEMP: ' + tp.toFixed(1) + ' °C</text>';
+        }
+        hrEl.addEventListener("input", draw); tpEl.addEventListener("input", draw);
+        document.getElementById("ex-ex-safe").addEventListener("click", function () { hrEl.value = 18; tpEl.value = 6.0; draw(); });
+        document.getElementById("ex-ex-fail").addEventListener("click", function () { hrEl.value = 72; tpEl.value = 24.0; draw(); });
+        draw();
+      })();
+    </script>
+
     <section class="notice">
       <strong>What this check cannot show:</strong> This check does not validate timestamps, courier signatures, or biological contamination swabs. It checks the status column of each handling link only.
     </section>

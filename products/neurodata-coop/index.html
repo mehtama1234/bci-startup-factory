@@ -204,6 +204,64 @@ D-105,EEG-2026-A,pass</textarea>
       </table>
     </section>
 
+    <section class="panel" id="dc-sim" aria-label="Donor Cohort k-Anonymity and Consent Revocation Gate Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <p class="kicker" style="margin:0;">GOVERNANCE PRIVACY SIMULATOR · NEURAL DATA CO-OP</p>
+          <h2 style="margin:2px 0 0;">Cohort k-Anonymity Floor &amp; Revocation Gate</h2>
+        </div>
+        <span class="pill" id="dc-pill">RELEASE CLEARED · k=15</span>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+          <label style="font-weight:600;">Minimum Cohort Bucket Size (k-Anonymity): <strong id="dc-k-lbl" style="color:var(--rust);">15 donors</strong>
+            <input type="range" id="dc-k" min="2" max="50" step="1" value="15" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <label style="font-weight:600;">Revoked or Expired Consent Records in Batch: <strong id="dc-rev-lbl" style="color:var(--rust);">0 records</strong>
+            <input type="range" id="dc-rev" min="0" max="10" step="1" value="0" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <div class="acts no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn--ghost" id="dc-ex-safe">k=15 Clean Cohort (Safe)</button>
+            <button type="button" class="btn" id="dc-ex-fail">k=4 + Revoked Leak Fault</button>
+          </div>
+          <p class="note" id="dc-room" style="margin:0;"></p>
+        </div>
+        <div>
+          <svg id="dc-svg" viewBox="0 0 420 124" role="img" aria-label="Cohort k-anonymity gauge against minimum 10 donor privacy floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;"><strong>PM Data-Trust Note:</strong> Neural motor and speech signatures are uniquely identifiable. Enforcing k &ge; 10 per demographic cell plus zero revoked consents prevents model-takedown liability. <em>Illustrative model only; not legal advice.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var kEl = document.getElementById("dc-k"), revEl = document.getElementById("dc-rev");
+        function draw() {
+          var k = parseInt(kEl.value, 10), rev = parseInt(revEl.value, 10);
+          document.getElementById("dc-k-lbl").textContent = k + " donors";
+          document.getElementById("dc-rev-lbl").textContent = rev + " record" + (rev === 1 ? "" : "s");
+          var ok = k >= 10 && rev === 0;
+          var pill = document.getElementById("dc-pill");
+          pill.textContent = ok ? ("RELEASE CLEARED · k=" + k) : (rev > 0 ? ("HOLD · " + rev + " REVOKED") : ("RE-ID RISK · k=" + k));
+          pill.className = "pill " + (ok ? "" : "pill--past");
+          document.getElementById("dc-room").innerHTML = ok
+            ? "<strong>+" + (k - 10) + " donors above the k=10 privacy floor</strong> with <strong>0 revoked consents</strong> — batch cleared for cooperative licensing."
+            : (rev > 0 ? "<strong>" + rev + " revoked or expired consent record" + (rev === 1 ? "" : "s") + " detected</strong> — hard-block export until purged from training shard." : "<strong>Cohort bucket (k=" + k + ") falls below k=10 floor</strong> — risk of donor re-identification from neural biomarkers.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 50) * 380)); };
+          var limX = 20 + scale(10);
+          document.getElementById("dc-svg").innerHTML =
+            '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(k)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 18) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">k=10 PRIVACY FLOOR</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">COHORT SIZE: k=' + k + ' · REVOKED CONSENTS: ' + rev + '</text>';
+        }
+        kEl.addEventListener("input", draw); revEl.addEventListener("input", draw);
+        document.getElementById("dc-ex-safe").addEventListener("click", function () { kEl.value = 15; revEl.value = 0; draw(); });
+        document.getElementById("dc-ex-fail").addEventListener("click", function () { kEl.value = 4; revEl.value = 2; draw(); });
+        draw();
+      })();
+    </script>
+
     <section class="notice">
       <strong>What this check cannot show:</strong> This check reads only the status column. It does not inspect raw EEG/neural files, verify donor signatures, or check consent expiry dates.
     </section>
