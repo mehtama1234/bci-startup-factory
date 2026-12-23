@@ -239,6 +239,24 @@
         <div id="comm-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
     </section>
+
+    <!-- ROW 3: LIVE PUBLIC EVIDENCE FEED (CLINICALTRIALS.GOV · OPENFDA · EUROPE PMC) -->
+    <section class="sd-board-panel" aria-label="Live Public Evidence Feed" style="margin:0;border-top:4px solid var(--rust);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <h2 class="cm-h2" style="margin:0;">5. Live Public Evidence Feed (ClinicalTrials.gov &middot; openFDA &middot; Europe PMC)</h2>
+          <p id="live-feed-meta" style="margin:2px 0 0;font-size:13px;color:var(--muted);">Auto-synced weekly from official public medical databases. Verified primary public records only.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Filter live public feed">
+          <button type="button" class="pw-chip is-active" data-feedkind="all">All</button>
+          <button type="button" class="pw-chip" data-feedkind="clinical_trial">Clinical Trials</button>
+          <button type="button" class="pw-chip" data-feedkind="fda_clearance">FDA 510(k)</button>
+          <button type="button" class="pw-chip" data-feedkind="literature">Papers</button>
+          <a class="cm-btn cm-btn--rust" style="text-decoration:none;" href="BCI_VENTURE_BUILDER.html">Build Custom Venture &rarr;</a>
+        </div>
+      </div>
+      <div id="live-feed-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;"></div>
+    </section>
   </main>
 
   <script src="sd-kit/sense-cmdk.js"></script>
@@ -252,7 +270,8 @@
         grader: "BCI_VENTURE_GRADER.html",
         decoder: "BCI_DECODER_DRIFT_LAB.html",
         "clinical-ops": "BCI_CLINICAL_OR_LIFECYCLE.html",
-        compare: "BCI_HEAD_TO_HEAD.html"
+        compare: "BCI_HEAD_TO_HEAD.html",
+        "venture-builder": "BCI_VENTURE_BUILDER.html"
       };
 
       function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
@@ -560,10 +579,49 @@
         else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
       });
 
+      var _liveFeedItems = [];
+      var _liveFeedKind = "all";
+      function renderLiveFeed() {
+        var el = document.getElementById("live-feed-list");
+        if (!el) return;
+        var filtered = _liveFeedItems.filter(function (i) { return _liveFeedKind === "all" || i.kind === _liveFeedKind; });
+        el.innerHTML = filtered.slice(0, 12).map(function (it) {
+          return '<div class="cm-item" style="flex-direction:column;align-items:flex-start;gap:6px;">'
+            + '<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:space-between;">'
+            + '<span><span class="cm-pill">' + esc(it.source) + '</span> <span class="cm-pill rust">' + esc(it.peer) + '</span></span>'
+            + '<span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">' + esc(it.date || "") + '</span></div>'
+            + '<strong style="font-family:var(--font-display);font-size:15px;">' + esc(it.title) + '</strong>'
+            + '<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">' + esc(it.id) + ' &middot; ' + esc(it.status) + '</div>'
+            + '<a href="' + esc(it.url) + '" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:11.5px;color:var(--rust);font-weight:700;text-decoration:none;">Verify on ' + esc(it.source) + ' &rarr;</a>'
+            + '</div>';
+        }).join("") || '<div style="color:var(--muted);font-size:13.5px;">No items in this category yet.</div>';
+      }
+      async function refreshLiveFeed() {
+        try {
+          var res = await fetch("/api/v1/intel/feed").catch(function () { return null; });
+          if (!res || !res.ok) res = await fetch("atlas_data/live_feed.json");
+          if (res && res.ok) {
+            var doc = await res.json();
+            _liveFeedItems = doc.items || [];
+            var m = document.getElementById("live-feed-meta");
+            if (m && doc.counts) m.textContent = "Synced " + (doc.synced_at_utc || "") + " · " + doc.counts.clinical_trials + " ClinicalTrials.gov · " + doc.counts.fda_clearances + " openFDA 510(k) · " + doc.counts.literature + " Europe PMC papers.";
+            renderLiveFeed();
+          }
+        } catch (_) {}
+      }
+      document.querySelectorAll("[data-feedkind]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          _liveFeedKind = btn.getAttribute("data-feedkind") || "all";
+          document.querySelectorAll("[data-feedkind]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          renderLiveFeed();
+        });
+      });
+
       refreshHealth();
       refreshMe();
       refreshRuns();
       refreshCommunity();
+      refreshLiveFeed();
     })();
   </script>
 </body>

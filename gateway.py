@@ -590,8 +590,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 self._send_bytes(200, _render_portal_html(fleet), "text/html; charset=utf-8")
                 return
 
-            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /health)
-            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/")):
+            # Live Multi-User SQLite Persistence APIs (/api/v1/auth, /runs, /community, /pilots, /audit, /billing, /demo, /org, /intel, /ventures, /health)
+            if path == "/api/v1/health" or path.startswith(("/api/v1/auth/", "/api/v1/runs", "/api/v1/community", "/api/v1/pilots", "/api/v1/audit/", "/api/v1/billing/", "/api/v1/demo/", "/api/v1/org/", "/api/v1/intel/", "/api/v1/ventures/")):
                 from packages import bci_platform_store as _pstore
                 tok = (self.headers.get("X-Session-Token") or "").strip()
                 if not tok:
@@ -603,6 +603,44 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
                 if method == "GET" and path == "/api/v1/health":
                     self._send_json(200, _pstore.health_summary())
+                    return
+                if method == "GET" and path == "/api/v1/intel/feed":
+                    feed_file = Path(__file__).resolve().parent / "docs" / "atlas_data" / "live_feed.json"
+                    if feed_file.exists():
+                        self._send_json(200, json.loads(feed_file.read_text(encoding="utf-8")))
+                    else:
+                        self._send_json(200, {"ok": True, "counts": {"total": 0}, "items": []})
+                    return
+                if method == "POST" and path == "/api/v1/ventures/evaluate":
+                    channels = max(8, min(4096, int(body_dict.get("channels", 1024))))
+                    node_nm = int(body_dict.get("node_nm", 65))
+                    compress = bool(body_dict.get("on_chip_compression", True))
+                    asp = float(body_dict.get("implant_asp_usd", 36000))
+                    addon = str(body_dict.get("medicare_addon", "ntap")).lower()
+                    or_mins = float(body_dict.get("or_minutes", 90))
+                    afe_mw = channels * (0.006 if node_nm <= 28 else 0.009 if node_nm <= 65 else 0.015)
+                    dsp_mw = channels * (0.004 if node_nm <= 28 else 0.006 if node_nm <= 65 else 0.011)
+                    rf_mw = (7.2 if compress else min(120.0, channels * 0.092))
+                    total_mw = round(afe_mw + dsp_mw + rf_mw, 2)
+                    temp_rise_c = round(total_mw * 0.055, 2)
+                    drg_pay = 42000.0
+                    addon_pay = 12500.0 if addon == "ntap" else (4800.0 if addon == "tpt" else 0.0)
+                    or_cost = round(or_mins * 125.0, 2)
+                    hosp_margin = round(drg_pay + addon_pay - asp - or_cost, 2)
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "concept_name": str(body_dict.get("name", "Custom BCI Concept"))[:100],
+                            "total_power_mw": total_mw,
+                            "temp_rise_c": temp_rise_c,
+                            "thermal_safe": temp_rise_c <= 2.0 and total_mw <= 35.0,
+                            "hospital_net_margin_usd": hosp_margin,
+                            "hospital_margin_positive": hosp_margin >= 0,
+                            "or_block_safe": or_mins <= 120.0,
+                            "overall_verdict": "READY FOR PRE-SUB" if (temp_rise_c <= 2.0 and total_mw <= 35.0 and hosp_margin >= 0 and or_mins <= 120.0) else "NEEDS ENGINEERING / PAYER REVISION",
+                        },
+                    )
                     return
                 if method == "POST" and path == "/api/v1/auth/register":
                     res = _pstore.register_user(
@@ -731,6 +769,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                 if v1_res is not None:
                     v1_st, v1_data = v1_res
                     self._send_json(v1_st, v1_data, build_security_headers(req_id, cors_origin))
+                    return
+
+            if method == "GET" and path in ("/venture-builder", "/BCI_VENTURE_BUILDER.html"):
+                vb_file = FACTORY_ROOT / "docs" / "BCI_VENTURE_BUILDER.html"
+                if vb_file.is_file():
+                    self._send_bytes(200, vb_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path == "/workspace-v4":

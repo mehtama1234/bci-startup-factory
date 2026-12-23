@@ -107,10 +107,35 @@ def main() -> None:
             sp_st = page.locator("#sp-status").inner_text()
             assert "Received (plt_" in sp_st, f"Seed deck pilot submit failed: {sp_st}"
 
+            # 6. Verify Live Intel Feed API (/api/v1/intel/feed) + Venture Evaluator API (/api/v1/ventures/evaluate)
+            import json as _json
+            with opener.open(f"{base}/api/v1/intel/feed", timeout=5) as resp:
+                feed_doc = _json.loads(resp.read().decode("utf-8"))
+                assert len(feed_doc.get("items") or []) >= 3, f"Expected live feed items, got: {feed_doc}"
+            eval_req = urllib.request.Request(
+                f"{base}/api/v1/ventures/evaluate",
+                data=_json.dumps({"name": "TestBCI", "channels": 512, "node_nm": 65, "on_chip_compression": True, "implant_asp_usd": 36000, "medicare_addon": "ntap", "or_minutes": 85}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(eval_req, timeout=5) as resp:
+                ev = _json.loads(resp.read().decode("utf-8"))
+                assert ev.get("ok") and ev.get("thermal_safe") and ev.get("hospital_margin_positive"), f"Venture evaluate failed: {ev}"
+
+            # 7. Verify BCI Venture Builder UI & capture DPR-2 screenshots
+            page.goto(f"{base}/BCI_VENTURE_BUILDER.html", wait_until="networkidle")
+            page.wait_for_timeout(350)
+            assert page.locator("#vb-verdict-title").is_visible(), "Venture builder verdict missing"
+            if ART_DIR.exists():
+                page.screenshot(path=str(ART_DIR / "venture_builder_1440.png"), full_page=False)
+                page.goto(f"{base}/index.html", wait_until="networkidle")
+                page.wait_for_timeout(250)
+                page.screenshot(path=str(ART_DIR / "calibrated_home_1440.png"), full_page=False)
+
             browser.close()
             assert not errs, f"JS errors during full-stack E2E: {errs}"
 
-        print("[PASS] Full-stack production E2E verified (Security Headers + Demo Org + Shared Run Banner + Fork + Audit CSV + Seed Deck Pilot Lead)")
+        print("[PASS] Full-stack production E2E verified (Security Headers + Demo Org + Shared Run Banner + Fork + Audit CSV + Seed Deck Pilot Lead + Live Intel Feed + Venture Builder)")
     finally:
         server.shutdown()
         server.server_close()
