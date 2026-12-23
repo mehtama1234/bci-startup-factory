@@ -286,6 +286,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="VagusPulse Autonomic Titration and Cardiac Watchdog Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE BIOELECTRONIC WORKFLOW · CLOSED-LOOP VNS TITRATION</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Autonomic Titration &amp; 48 BPM Cardiac Watchdog Stepper</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy VNS Titration Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="VNS titration stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Baseline ECG &amp; HRV</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>ECAP Fiber Lock</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Cardiac Watchdog Test</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Home Daily Dose</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · BASELINE</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Resting Heart Rate &amp; Cuff Impedance Check</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Lowest heart rate during stimulation against 48 bpm cardiac watchdog floor" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> ECAP fiber recruitment curves and 48 bpm cardiac watchdog cutoffs are illustrative clinic titration models; not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · BASELINE", t: "Resting Heart Rate & Cuff Impedance Check", bpm: 70, ecap: "Standby", d: "Capture 3-minute resting ECG, blood pressure, and tripolar nerve-cuff impedance (< 4 kΩ) before delivering first anti-inflammatory pulse.", a: "Confirm baseline resting HR >= 58 bpm and zero conduction block on ECG." },
+          { k: "STAGE 2 · ECAP LOCK", t: "Target A-Beta / B-Fiber Compound Action Potential", bpm: 64, ecap: "42 µV Locked", d: "Ramp 20 Hz pulses in 0.1 mA steps until evoked compound action potential (ECAP) confirms nerve engagement without cough or voice hoarseness.", a: "Set automated closed-loop ECAP target band to 35–50 µV." },
+          { k: "STAGE 3 · WATCHDOG", t: "Hardware 48 BPM Bradycardia Cutoff Verification", bpm: 61, ecap: "44 µV Safe", d: "Verify onboard R-R interval watchdog halts stimulation within 2 beats if heart rate dips below 48 bpm or drops > 15% from pre-pulse baseline.", a: "Log watchdog self-test signature into patient clinic programming record." },
+          { k: "STAGE 4 · HOME DOSE", t: "Automated 10-Min Daily Anti-Inflammatory Schedule", bpm: 63, ecap: "Auto-Dose", d: "Activate once-daily scheduled dosing with automatic posture compensation so neck movement never causes sudden over-stimulation.", a: "Schedule 30-day inflammatory biomarker (CRP/TNF-alpha) follow-up." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · ECAP: " + s.ecap.toUpperCase();
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Clinic Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
+          var limX = 20 + scale(48);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="20" y="26" width="' + (limX - 20) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + scale(s.bpm) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 58) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">48 BPM WATCHDOG FLOOR</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">LOWEST HR: ' + s.bpm + ' BPM · ECAP: ' + s.ecap.toUpperCase() + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# VagusPulse Bio — Titration Card (" + s.k + ")\n- Stage: " + s.t + "\n- Lowest HR: " + s.bpm + " bpm (Watchdog Floor >=48 bpm)\n- ECAP State: " + s.ecap + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied VNS Card!";
+          setTimeout(function () { btn.textContent = "Copy VNS Titration Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

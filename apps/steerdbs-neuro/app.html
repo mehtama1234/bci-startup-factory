@@ -284,6 +284,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="SteerDBS Movement-Disorder Clinic Directional Programming Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE NEUROLOGY WORKFLOW · ADAPTIVE DIRECTIONAL DBS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Directional DBS Programming &amp; Side-Effect Window Stepper</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy DBS Programming Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="DBS programming stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Monopolar Survey</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Directional Beta Lock</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Side-Effect Margin</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Home Adaptive Lock</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · SURVEY</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">4-Level Ring-Mode Impedance &amp; Beta Scan</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Therapeutic current window margin against 1.5 mA clinical floor" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Directional current-steering windows and LFP beta-band thresholds are illustrative programming workflows; not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · 6 MIN", t: "4-Level Ring-Mode Impedance & Beta Scan", win: 1.6, beta: "22 Hz Peak", d: "Scan all 8 directional contacts in STN/GPi to locate the peak 13–30 Hz pathological beta-band hotspot without manual trial-and-error.", a: "Select the contact ring with highest beta SNR as initial steering plane." },
+          { k: "STAGE 2 · 11 MIN", t: "120-Degree Directional Field Steering", win: 2.4, beta: "-58% Beta", d: "Steer current 70/30 toward motor STN and away from internal capsule fibers, widening the side-effect-free therapeutic window by +0.8 mA.", a: "Confirm zero speech slurring or paresthesia during 2.5 mA test pulse." },
+          { k: "STAGE 3 · 16 MIN", t: "Capsular Side-Effect & Gait Verification", win: 2.6, beta: "-64% Beta", d: "Run standardized rigidity, finger-tap, and 10-meter walk check while verifying upper/lower adaptive bounds stay cleanly inside therapeutic window.", a: "Lock hard amplitude ceiling 0.5 mA below capsular side-effect threshold." },
+          { k: "STAGE 4 · 20 MIN", t: "Closed-Loop Adaptive Home Hand-Off", win: 2.6, beta: "Auto-Track", d: "Enable closed-loop beta-responsive stimulation that lowers current during sleep/rest, extending IPG battery life by ~35% while preventing dyskinesia.", a: "Pair patient handheld controller with safe +/- 0.3 mA personal trim band." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · LFP: " + s.beta.toUpperCase();
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Clinic Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 4.0) * 380)); };
+          var limX = 20 + scale(1.5);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="20" y="26" width="' + (limX - 20) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + scale(s.win) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 48) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">1.5 mA WINDOW FLOOR</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">THERAPEUTIC WINDOW: ' + s.win.toFixed(1) + ' mA · LFP: ' + s.beta.toUpperCase() + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# SteerDBS Neuro — Programming Card (" + s.k + ")\n- Stage: " + s.t + "\n- Therapeutic Window: " + s.win.toFixed(1) + " mA (Floor >=1.5 mA)\n- LFP State: " + s.beta + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied DBS Card!";
+          setTimeout(function () { btn.textContent = "Copy DBS Programming Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
