@@ -35,11 +35,11 @@
   </style>
 <style>
     :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
+      --paper: #f4ede1; --card: #fbf8f2; --page: #f4ede1; --sand: #ece3d3; --line: #dccfba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --rust: #9b4019; --rust-dark: #6e3214; --espresso: #2a1f19;
+      --on-espresso: #f4ede1; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
+      --selected-fill: #f5e6d3; --selected-line: #9b4019;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
@@ -171,13 +171,15 @@
     let tok = "", catalog = [], activeCat = "All";
     const fmt = n => "$" + Math.round(n).toLocaleString();
     async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"holdings_live", actor:"gp@neuroforge.vc", role:"founder"})});
-      tok = (await r.json()).token;
-      const c = await (await fetch("/api/fleet/catalog", {headers:{"Authorization":"Bearer "+tok}})).json();
-      catalog = c.products || [];
-      renderPills();
-      renderFleet();
-      await runSim();
+      try {
+        const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"holdings_live", actor:"gp@neuroforge.vc", role:"founder"})});
+        tok = (await r.json()).token;
+        const c = await (await fetch("/api/fleet/catalog", {headers:{"Authorization":"Bearer "+tok}})).json();
+        catalog = c.products || [];
+        renderPills();
+        renderFleet();
+        await runSim();
+      } catch (_) {}
     }
     function renderPills() {
       const cats = ["All", ...new Set(catalog.map(p => p.category))];
@@ -229,30 +231,68 @@
     }
     init();
   </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (fleet-hub)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+<div style="max-width:1240px;margin:16px auto 0;padding:0 22px;">
+    <section class="sd-cutaway" id="fh-sim" aria-label="45-Startup Portfolio ARR and Burn Coverage Simulator" style="background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ink);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">PORTFOLIO ECONOMICS SIMULATOR · 45-STARTUP SAAS FLEET</span>
+          <h2 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Fleet Net-Burn Coverage &amp; Self-Sustaining ARR Floor</h2>
+        </div>
+        <span class="sd-state sd-state--verified" id="fh-pill">SELF-SUSTAINING · 1.6x</span>
       </div>
       <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;">
+          <label style="font-weight:600;">Active Paying Accounts per Startup (avg): <strong id="fh-ac-lbl" style="color:var(--rust);">6 accounts</strong>
+            <input type="range" id="fh-ac" min="0" max="20" step="1" value="6" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Shared Platform Monthly Burn: <strong id="fh-bn-lbl" style="color:var(--rust);">$220k / mo</strong>
+            <input type="range" id="fh-bn" min="80" max="600" step="10" value="220" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+            <button type="button" class="sd-btn" id="fh-ex-safe">6 Accts / $220k Burn (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="fh-ex-fail">1 Acct / $450k Burn Fault</button>
+          </div>
+          <p id="fh-room" style="margin:4px 0 0;color:var(--muted);"></p>
         </div>
         <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+          <svg id="fh-svg" viewBox="0 0 420 124" role="img" aria-label="Portfolio gross-profit coverage against 1.0x break-even line" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Portfolio Note:</strong> Assumes illustrative $1,400/mo blended ARPA at 84% gross margin across 45 services. Crossing 1.0x coverage makes the entire software studio self-funding. <em>Illustrative model only; no revenue signed.</em></p>
         </div>
       </div>
-    </section></div>
+    </section>
+</div>
+<script>
+  (function () {
+    var acEl = document.getElementById("fh-ac"), bnEl = document.getElementById("fh-bn");
+    function draw() {
+      var ac = parseInt(acEl.value, 10), bn = parseInt(bnEl.value, 10);
+      document.getElementById("fh-ac-lbl").textContent = ac + " account" + (ac === 1 ? "" : "s");
+      document.getElementById("fh-bn-lbl").textContent = "$" + bn + "k / mo";
+      var gpMo = Math.round(45 * ac * 1.4 * 0.84);
+      var cov = +(gpMo / bn).toFixed(2);
+      var ok = cov >= 1.0;
+      var pill = document.getElementById("fh-pill");
+      pill.textContent = ok ? ("SELF-SUSTAINING · " + cov.toFixed(2) + "x") : ("BURN DEFICIT · " + cov.toFixed(2) + "x");
+      pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+      document.getElementById("fh-room").innerHTML = ok
+        ? "<strong>+$" + (gpMo - bn) + "k / mo net surplus</strong> (" + cov.toFixed(2) + "x burn coverage; $" + gpMo + "k/mo gross profit across 45 products)."
+        : "<strong>-$" + (bn - gpMo) + "k / mo net burn deficit</strong> (" + cov.toFixed(2) + "x coverage) — below the 1.0x self-sustaining portfolio floor.";
+      var scale = function (v) { return Math.min(380, Math.round((Math.min(2.5, v) / 2.5) * 380)); };
+      var limX = 20 + scale(1.0);
+      document.getElementById("fh-svg").innerHTML =
+        '<defs><pattern id="fh-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+        + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#fh-h)" opacity="0.32"/>'
+        + '<rect x="20" y="34" width="' + Math.max(8, scale(cov)) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+        + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="#9b4019" stroke-width="2" stroke-dasharray="4 3"/>'
+        + '<text x="' + (limX - 38) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9b4019">1.0x BREAK-EVEN FLOOR</text>'
+        + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">GROSS PROFIT: $' + gpMo + 'K/MO · COVERAGE: ' + cov.toFixed(2) + 'x</text>';
+    }
+    acEl.addEventListener("input", draw); bnEl.addEventListener("input", draw);
+    document.getElementById("fh-ex-safe").addEventListener("click", function () { acEl.value = 6; bnEl.value = 220; draw(); });
+    document.getElementById("fh-ex-fail").addEventListener("click", function () { acEl.value = 1; bnEl.value = 450; draw(); });
+    draw();
+  })();
+</script>
 <script>
     (function () {
       var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;

@@ -209,6 +209,64 @@ T-10,Firmware rollback,pass</textarea>
       </table>
     </section>
 
+    <section class="panel" id="ni-sim" aria-label="Implant Liability Revision Rate and Reinsurance Attachment Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <p class="kicker" style="margin:0;">ACTUARIAL LIABILITY SIMULATOR · PARAMETRIC UNDERWRITING</p>
+          <h2 style="margin:2px 0 0;">5-Year Implant Revision Rate &amp; Parametric Loss Ceiling</h2>
+        </div>
+        <span class="pill" id="ni-pill">INSURABLE · 3.2%</span>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+          <label style="font-weight:600;">Projected 5-Year Implant Revision Rate: <strong id="ni-rev-lbl" style="color:var(--rust);">3.2%</strong>
+            <input type="range" id="ni-rev" min="0.5" max="18.0" step="0.1" value="3.2" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <label style="font-weight:600;">Reinsurance Stop-Loss Attachment: <strong id="ni-att-lbl" style="color:var(--rust);">$5.0M</strong>
+            <input type="range" id="ni-att" min="1.0" max="15.0" step="0.5" value="5.0" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <div class="acts no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn--ghost" id="ni-ex-safe">3.2% Standard Tier (Safe)</button>
+            <button type="button" class="btn" id="ni-ex-fail">11.5% Lead-Fracture Fault</button>
+          </div>
+          <p class="note" id="ni-room" style="margin:0;"></p>
+        </div>
+        <div>
+          <svg id="ni-svg" viewBox="0 0 420 124" role="img" aria-label="5-year revision rate gauge against 6.0 percent underwriting ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;"><strong>PM Underwriting Note:</strong> Product-liability carriers price implantable neurotech on 5-year explant/revision hazard. Exceeding 6.0% triggers treaty surcharge or exclusion. <em>Illustrative model only; not an insurance quote.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var revEl = document.getElementById("ni-rev"), attEl = document.getElementById("ni-att");
+        function draw() {
+          var rev = parseFloat(revEl.value), att = parseFloat(attEl.value);
+          document.getElementById("ni-rev-lbl").textContent = rev.toFixed(1) + "%";
+          document.getElementById("ni-att-lbl").textContent = "$" + att.toFixed(1) + "M";
+          var ok = rev <= 6.0;
+          var pill = document.getElementById("ni-pill");
+          pill.textContent = ok ? ("STANDARD TIER · " + rev.toFixed(1) + "%") : ("SURCHARGE TIER · " + rev.toFixed(1) + "%");
+          pill.className = "pill " + (ok ? "" : "pill--past");
+          document.getElementById("ni-room").innerHTML = ok
+            ? "<strong>" + (6.0 - rev).toFixed(1) + " percentage points below</strong> the 6.0% standard-treaty revision cap with a <strong>$" + att.toFixed(1) + "M</strong> stop-loss attachment."
+            : "<strong>5-year revision rate (" + rev.toFixed(1) + "%) exceeds 6.0% ceiling</strong> — triggers actuarial surcharge and mandatory failure-mode bench audit.";
+          var scale = function (v) { return Math.min(380, Math.round((v / 18.0) * 380)); };
+          var limX = 20 + scale(6.0);
+          document.getElementById("ni-svg").innerHTML =
+            '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(rev)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 30) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">6.0% TREATY CEILING</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">5-YR REVISION: ' + rev.toFixed(1) + '% · ATTACHMENT: $' + att.toFixed(1) + 'M</text>';
+        }
+        revEl.addEventListener("input", draw); attEl.addEventListener("input", draw);
+        document.getElementById("ni-ex-safe").addEventListener("click", function () { revEl.value = 3.2; attEl.value = 5.0; draw(); });
+        document.getElementById("ni-ex-fail").addEventListener("click", function () { revEl.value = 11.5; attEl.value = 2.0; draw(); });
+        draw();
+      })();
+    </script>
+
     <section class="notice">
       <strong>What this check cannot show:</strong> This tool gives no insurance quote, premium, or underwriting advice. A licensed actuary and medical engineer must review the underlying test protocols.
     </section>

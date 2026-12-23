@@ -209,6 +209,67 @@ R-10,90-day retention,pass</textarea>
       </table>
     </section>
 
+    <section class="panel" id="vb-sim" aria-label="12-Month Value-Based Contract Settlement and Rebate Collar Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <p class="kicker" style="margin:0;">PAYER SETTLEMENT SIMULATOR · VALUE-BASED CONTRACT</p>
+          <h2 style="margin:2px 0 0;">12-Month Functional Durability &amp; Payer Rebate Collar</h2>
+        </div>
+        <span class="pill" id="vb-pill">FULL PAYOUT · $120K</span>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+          <label style="font-weight:600;">12-Month Cohort Milestone Attainment: <strong id="vb-att-lbl" style="color:var(--rust);">86%</strong>
+            <input type="range" id="vb-att" min="40" max="100" step="1" value="86" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <label style="font-weight:600;">Contracted Risk-Share Rebate Collar: <strong id="vb-col-lbl" style="color:var(--rust);">25%</strong>
+            <input type="range" id="vb-col" min="0" max="50" step="5" value="25" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          </label>
+          <div class="acts no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn--ghost" id="vb-ex-safe">86% Durable Cohort (Full Pay)</button>
+            <button type="button" class="btn" id="vb-ex-fail">58% Drift Clawback Fault</button>
+          </div>
+          <p class="note" id="vb-room" style="margin:0;"></p>
+        </div>
+        <div>
+          <svg id="vb-svg" viewBox="0 0 420 124" role="img" aria-label="12-month milestone attainment gauge against 75 percent payer floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p class="note" style="margin:8px 0 0;"><strong>PM Payer-Ops Note:</strong> Commercial payers tie high-cost neurotech coverage to 12-month functional durability. Dropping below the 75% attainment floor triggers the contracted rebate collar on an illustrative $120k episode. <em>Illustrative model only.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var attEl = document.getElementById("vb-att"), colEl = document.getElementById("vb-col");
+        function draw() {
+          var att = parseInt(attEl.value, 10), col = parseInt(colEl.value, 10);
+          document.getElementById("vb-att-lbl").textContent = att + "%";
+          document.getElementById("vb-col-lbl").textContent = col + "%";
+          var ok = att >= 75;
+          var base = 120;
+          var rebate = ok ? 0 : Math.round(base * (col / 100));
+          var net = base - rebate;
+          var pill = document.getElementById("vb-pill");
+          pill.textContent = ok ? ("FULL PAYOUT · $" + net + "K") : ("CLAWBACK · -$" + rebate + "K");
+          pill.className = "pill " + (ok ? "" : "pill--past");
+          document.getElementById("vb-room").innerHTML = ok
+            ? "<strong>+" + (att - 75) + " percentage points above</strong> the 75% VBC floor — net episode settlement retains <strong>$" + net + "k</strong> ($0 clawback)."
+            : "<strong>Cohort attainment (" + att + "%) fell below 75% floor</strong> — " + col + "% collar activates a <strong>$" + rebate + "k</strong> payer rebate (net $" + net + "k).";
+          var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
+          var limX = 20 + scale(75);
+          document.getElementById("vb-svg").innerHTML =
+            '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#hk-hatch)" opacity="0.55"/>'
+            + '<rect x="20" y="34" width="' + Math.max(8, scale(att)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 68) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">75% PAYER FLOOR</text>'
+            + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">12-MO ATTAINMENT: ' + att + '% · NET PAYOUT: $' + net + 'K</text>';
+        }
+        attEl.addEventListener("input", draw); colEl.addEventListener("input", draw);
+        document.getElementById("vb-ex-safe").addEventListener("click", function () { attEl.value = 86; colEl.value = 25; draw(); });
+        document.getElementById("vb-ex-fail").addEventListener("click", function () { attEl.value = 58; colEl.value = 25; draw(); });
+        draw();
+      })();
+    </script>
+
     <section class="notice">
       <strong>What this check cannot show:</strong> This check counts status rows only. It does not calculate contract payouts, verify clinical notes, or replace payer auditing.
     </section>
