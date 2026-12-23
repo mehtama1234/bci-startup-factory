@@ -352,6 +352,78 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="BioMerge Competitor Trade-Off and Biopharma Partner ROI">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · BIOHYBRID INTERFACE</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Chronic Scar-Free Durability &amp; Partner Program Value</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Rigid Silicon Needles</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Passive Polymer Threads</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Non-Invasive Scalp EEG</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Biopharma / Translational Graft Programs: <strong id="w3-vol-lbl" style="color:var(--rust);">6 programs</strong>
+            <input type="range" id="w3-vol" min="2" max="20" step="1" value="6" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. RIGID SILICON NEEDLES</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side 3-year scar-free interface stability of BioMerge vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Chronic graft durability and biopharma co-development milestones are illustrative models; BioMerge Lab has not been tested in humans.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. RIGID SILICON NEEDLES", inc: "Rigid Silicon (32% 3-yr SNR)", incPct: 32, ourPct: 88, delta: 450, s: "2.5 kPa brain-matched hydrogel and living synaptic axons eliminate the 100,000x stiffness mismatch that causes rigid silicon needles to scar over.", m: "Biological integration: zero mechanical micromotion shear in host cortex." },
+          { k: "VS. PASSIVE POLYMER THREADS", inc: "Polymer Threads (64% 3-yr SNR)", incPct: 64, ourPct: 88, delta: 280, s: "Replaces foreign-body insertion wounds with surface-seated living neurons that grow natural synapses into Layer 2/3 without penetrating blood vessels.", m: "Eliminates robotic needle-insertion hemorrhage risk during surgery." },
+          { k: "VS. NON-INVASIVE SCALP EEG", inc: "Scalp EEG (8% single-unit)", incPct: 8, ourPct: 88, delta: 520, s: "Delivers true cellular-level optical/electrical synaptic bandwidth that skull-filtered surface electrodes can never physically resolve.", m: "Enables bidirectional neural repair and high-bandwidth neuro-regeneration." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " programs";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var totalM = ((vol * c.delta) / 1000).toFixed(1);
+          document.getElementById("w3-kicker").textContent = c.k + " · PARTNER PIPELINE VALUE: $" + totalM + "M";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 100) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">PROJECTED 3-YR SCAR-FREE SIGNAL STABILITY</text>'
+            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incPct)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="' + (28 + Math.max(24, scale(c.incPct))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.inc + '</text>'
+            + '<rect x="20" y="62" width="' + scale(c.ourPct) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">BioMerge Living Graft Target: ' + c.ourPct + '%</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE CO-DEV PIPELINE VALUE: $' + totalM + 'M (' + vol + ' PROGS)</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var md = "# BioMerge Lab — Buyer ROI Brief (" + c.k + ")\n- Partner Programs: " + vol + "\n- 3-Yr Stability Target: " + c.ourPct + "% vs. " + c.incPct + "% (" + c.inc + ")\n- Illustrative Pipeline Value: $" + ((vol * c.delta) / 1000).toFixed(1) + "M\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

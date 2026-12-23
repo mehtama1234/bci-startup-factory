@@ -353,6 +353,78 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="IDE-Pilot QMS Competitor Trade-Off and Startup Runway Savings">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · BCI REGULATORY OS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Months-to-IDE Trade-Off &amp; Avoided Delay-Burn Savings</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Regulatory Consultants</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Generic Spreadsheet eQMS</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Manual Word DHF Binders</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Active Device Programs Managed: <strong id="w3-vol-lbl" style="color:var(--rust);">3 programs</strong>
+            <input type="range" id="w3-vol" min="1" max="12" step="1" value="3" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. REGULATORY CONSULTANTS</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side months to FDA IDE filing of IDE-Pilot vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Consulting fee offsets and avoided Refuse-to-Accept burn savings are illustrative SaaS models; IDE-Pilot QMS is not legal advice.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. REGULATORY CONSULTANTS", inc: "External Consultants (18 mos)", incMo: 18, ourMo: 8, saveK: 1400, s: "Automates ISO 14708-3 thermal traces, FDA 524B SBOMs, and 14-document eSTAR traceability in-house—cutting $450k+ consulting retainers and 10 months of review churn.", m: "Burn avoided: ~$1.4M per device program at $300k/mo startup burn." },
+          { k: "VS. GENERIC SPREADSHEET EQMS", inc: "Generic eQMS (15 mos)", incMo: 15, ourMo: 8, saveK: 950, s: "Generic medtech QMS tools lack BCI-specific thermal, MRI-RF, and closed-loop PCCP rules—IDE-Pilot catches Refuse-to-Accept gaps before submission.", m: "Zero broken requirement-to-test links during FDA QMSR inspections." },
+          { k: "VS. MANUAL WORD DHF BINDERS", inc: "Manual Word DHF (21 mos)", incMo: 21, ourMo: 8, saveK: 1850, s: "Replaces brittle Word/PDF folders with cryptographic SHA-256 provenance across every bench simulation, CAPA, and firmware build.", m: "Audit prep time cut from 6 weeks to one-click signed ZIP export." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " program" + (vol === 1 ? "" : "s");
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var totalM = ((vol * c.saveK) / 1000).toFixed(1);
+          document.getElementById("w3-kicker").textContent = c.k + " · RUNWAY SAVED: $" + totalM + "M";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 24) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">MONTHS TO FDA IDE SUBMISSION (LOWER = FASTER)</text>'
+            + '<rect x="20" y="28" width="' + scale(c.incMo) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="30" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#2b2622">' + c.inc + '</text>'
+            + '<rect x="20" y="62" width="185" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">IDE-Pilot QMS: ' + c.ourMo + ' mos</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE RUNWAY SAVED: $' + totalM + 'M (' + vol + ' PROGS)</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var md = "# IDE-Pilot QMS — Buyer ROI Brief (" + c.k + ")\n- Device Programs: " + vol + "\n- Months to IDE: " + c.ourMo + " mos vs. " + c.incMo + " mos (" + c.inc + ")\n- Illustrative Runway Saved: $" + ((vol * c.saveK) / 1000).toFixed(1) + "M\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

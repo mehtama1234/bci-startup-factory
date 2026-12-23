@@ -354,6 +354,78 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="RetinaPulse Competitor Trade-Off and Ophthalmology Center ROI">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · SUBRETINAL VISION</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Restored Reading Acuity &amp; Annual Retinal-Center Value</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Wired Epiretinal (Argus)</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Monthly Eye Injections</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Optical Low-Vision Aids</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">Annual Retinal Center AMD Cases: <strong id="w3-vol-lbl" style="color:var(--rust);">24 cases / yr</strong>
+            <input type="range" id="w3-vol" min="6" max="60" step="2" value="24" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. WIRED EPIRETINAL (ARGUS)</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side ETDRS letter-reading score of RetinaPulse vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> ETDRS letter-gain targets and ophthalmology center economics are illustrative models; RetinaPulse Clinical is not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. WIRED EPIRETINAL (ARGUS)", inc: "Wired Epiretinal (+4 letters)", incLet: 4, ourLet: 26, delta: 16, s: "Wireless 70 µm photovoltaic subretinal pixels eliminate trans-scleral cables and deliver 5x finer central reading acuity (~20/240 vs. 20/1260).", m: "Surgical time: 45-min outpatient 23G vitrectomy vs. 3.5-hr wired implant." },
+          { k: "VS. MONTHLY EYE INJECTIONS", inc: "Complement Injections (+0 gain)", incLet: 2, ourLet: 26, delta: 21, s: "Complement drugs only slow future geographic atrophy progression by ~20%—RetinaPulse actively restores central reading vision in already-blind macula.", m: "One-time implant vs. lifetime $28k/yr recurring intravitreal injections." },
+          { k: "VS. OPTICAL LOW-VISION AIDS", inc: "Magnifier Loupes (+6 letters)", incLet: 6, ourLet: 26, delta: 12, s: "Bridges the central blind scotoma directly so patients read medication labels and street signs hands-free while keeping natural peripheral vision.", m: "Preserves natural eccentric vision alongside prosthetic central sight." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol + " cases / yr";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var annualK = vol * c.delta;
+          document.getElementById("w3-kicker").textContent = c.k + " · ANNUAL CENTER VALUE: +$" + annualK.toLocaleString() + "K";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 30) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">TARGET ETDRS LETTER GAIN · ' + vol + ' CASES/YR</text>'
+            + '<rect x="20" y="28" width="' + Math.max(24, scale(c.incLet)) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="' + (28 + Math.max(24, scale(c.incLet))) + '" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">' + c.inc + '</text>'
+            + '<rect x="20" y="62" width="' + scale(c.ourLet) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">RetinaPulse Target: +' + c.ourLet + ' ETDRS letters</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE ANNUAL CENTER VALUE: +$' + annualK.toLocaleString() + 'K / YR</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var md = "# RetinaPulse Clinical — Buyer ROI Brief (" + c.k + ")\n- Annual Cases: " + vol + "/yr\n- Target Letter Gain: +" + c.ourLet + " vs. +" + c.incLet + " (" + c.inc + ")\n- Illustrative Annual Center Value: +$" + (vol * c.delta).toLocaleString() + "k/yr\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
