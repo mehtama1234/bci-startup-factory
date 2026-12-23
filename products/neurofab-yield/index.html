@@ -909,12 +909,14 @@ DIE-07,210.5,6.40,fail</pre>
   }
 
   // Each download names its own fixed path, so the fleet server can rewrite it.
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
   async function downloadFile(kind, filename) {
     $("dlErr").textContent = "";
     try {
       const r = kind === "pdf"
-        ? await fetch("/api/fab/export.pdf", {headers:{"Authorization":"Bearer "+tok}})
-        : await fetch("/api/fab/export.zip", {headers:{"Authorization":"Bearer "+tok}});
+        ? await fetch(fleetBase() + "/api/fab/export.pdf", {headers:{"Authorization":"Bearer "+tok}})
+        : await fetch(fleetBase() + "/api/fab/export.zip", {headers:{"Authorization":"Bearer "+tok}});
       if (!r.ok) {
         let code = "";
         try { code = (await r.json()).error || ""; } catch (_) {}

@@ -358,7 +358,7 @@
 <script>
 (function () {
   var tok = "";
-  var base = location.pathname.startsWith("/p/") ? location.pathname.replace(/\/$/, "") : "";
+  var base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
   var MAX_BYTES = 10 * 1024 * 1024;
   var $ = function (id) { return document.getElementById(id); };
   var runBtn = $("runBtn"), runStatus = $("runStatus"), resultBox = $("result");
@@ -385,6 +385,7 @@
     return "The prototype server had a problem. Try again, or try a sample.";
   }
 
+  function registerUser(email, pwd) { return api("POST", "/api/auth/register", {email: email, password: pwd}); }
   async function api(method, path, body) {
     var h = {"Content-Type": "application/json"};
     if (tok) h["Authorization"] = "Bearer " + tok;
@@ -724,11 +725,11 @@
   }
 
   $("fix").addEventListener("click", function () { if (fixState) setWhere("fix"); });
-  async function download(path, fallbackName, btn) {
+  async function downloadFile(path, fallbackName, btn) {
     btn.disabled = true;
     $("dlStatus").textContent = "Preparing the file…";
     try {
-      var r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      var r = await fetch(base + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
       if (!r.ok) {
         var d = {}; try { d = await r.json(); } catch (_) {}
         $("dlStatus").textContent = plainError(d.error || ("http_" + r.status));
@@ -747,8 +748,8 @@
       $("dlStatus").textContent = "The download failed. Check your connection and try again.";
     } finally { btn.disabled = false; }
   }
-  $("pdfBtn").addEventListener("click", function () { download("/api/qc/export.pdf", "signalqc_report.pdf", this); });
-  $("zipBtn").addEventListener("click", function () { download("/api/qc/export.zip", "signalqc_bundle.zip", this); });
+  $("pdfBtn").addEventListener("click", function () { downloadFile("/api/qc/export.pdf", "signalqc_report.pdf", this); });
+  $("zipBtn").addEventListener("click", function () { downloadFile("/api/qc/export.zip", "signalqc_bundle.zip", this); });
 
   var lastMode = "login";
   document.querySelectorAll("#authForm button[type=submit]").forEach(function (b) {
@@ -763,7 +764,7 @@
     if (pwd.length < 8) { err.textContent = ERRORS.password_too_short_min_8; $("pwd").focus(); return; }
     $("authStatus").textContent = lastMode === "register" ? "Creating your account…" : "Signing in…";
     try {
-      var res = await api("POST", lastMode === "register" ? "/api/auth/register" : "/api/auth/login", {email: email, password: pwd});
+      var res = await (lastMode === "register" ? registerUser(email, pwd) : api("POST", "/api/auth/login", {email: email, password: pwd}));
       if (res.data.token) {
         tok = res.data.token;
         $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your next check will be saved to this account. To go back to the demo workspace, reload the page.";

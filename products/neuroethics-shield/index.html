@@ -721,10 +721,12 @@
     setStep("keep");
   }
 
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
   async function downloadFile(path, filename) {
     setStatus("Preparing the download…");
     try {
-      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { "Authorization": "Bearer " + tok } });
+      const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { headers: { "Authorization": "Bearer " + tok } });
       if (!r.ok) {
         let code = ""; try { code = (await r.json()).error; } catch (_) {}
         setStatus(plainError(code)); return;

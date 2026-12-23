@@ -824,10 +824,12 @@
     $("pdfBtn").disabled = !hasRun; $("zipBtn").disabled = !hasRun;
     $("dlStatus").textContent = hasRun ? "Ready. The report uses your latest check." : "Run a check first. The buttons switch on after that.";
   }
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
   async function downloadFile(path, filename) {
     $("dlStatus").textContent = "Preparing your file...";
     try {
-      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
       if (r.status === 404) { $("dlStatus").textContent = "No check is saved here yet. Press Check claims in step 2, then download."; return; }
       if (!r.ok) { $("dlStatus").textContent = "The download did not work (error " + r.status + "). Try again, or reload the page."; return; }
       const blob = await r.blob();

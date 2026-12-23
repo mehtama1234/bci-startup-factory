@@ -457,6 +457,7 @@
     return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(tech) + '">' + esc(isTech ? tech : plain) + "</span>";
   }
 
+  function registerUser(email, pwd) { return api("/api/auth/register", { method: "POST", body: { email: email, password: pwd } }); }
   function api(path, opts) {
     opts = opts || {};
     var headers = { "Content-Type": "application/json" };
@@ -852,14 +853,16 @@
       .then(function () { btn.disabled = false; btn.textContent = "Run the check"; });
   }
 
-  function download(path, filename) {
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  function downloadFile(path, filename) {
     var st = $("dlStatus");
     setStop("step4");
     if (!tok) { st.textContent = "Still connecting to the server. Try again in a moment."; return; }
     if (!lastRunOk && historyCount === 0) { st.textContent = plainError("no_benchmark_runs_found"); return; }
     var pre = (lastRunFailed ? "Your last check did not run. The download will describe your earlier check. " : "") + (lastStand ? "Reminder: your latest saved check used a stand-in value, so do not share this file as a pass. " : "");
     st.textContent = pre + "Preparing " + filename + "\u2026";
-    fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
+    fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { st.textContent = plainError(d.error || ("http_" + r.status)); });
       return r.blob().then(function (blob) {
         var url = URL.createObjectURL(blob);
@@ -891,7 +894,7 @@
     else if (pwd.length < 8) e = "The password needs at least 8 characters.";
     $("authErr").textContent = e;
     if (e) return;
-    api(action === "register" ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: { email: email, password: pwd } }).then(function (d) {
+    (action === "register" ? registerUser(email, pwd) : api("/api/auth/login", { method: "POST", body: { email: email, password: pwd } })).then(function (d) {
       if (d.token) {
         tok = d.token;
         lastRunOk = false; historyCount = -1; setStand(false); resetWorkspaceCounts();
@@ -951,8 +954,8 @@
     }).catch(function () { $("evalFileStatus").textContent = "Could not read " + f.name + ". Try another file."; });
   });
   $("btnRun").addEventListener("click", runCheck);
-  $("btnPdf").addEventListener("click", function () { download("/api/decoder/export.pdf", "neurodecoder_prototype_report.pdf"); });
-  $("btnZip").addEventListener("click", function () { download("/api/decoder/export.zip", "neurodecoder_prototype_bundle.zip"); });
+  $("btnPdf").addEventListener("click", function () { downloadFile("/api/decoder/export.pdf", "neurodecoder_prototype_report.pdf"); });
+  $("btnZip").addEventListener("click", function () { downloadFile("/api/decoder/export.zip", "neurodecoder_prototype_bundle.zip"); });
   var lastAction = "login";
   function setAction(a) { lastAction = a; $("pwd").setAttribute("autocomplete", a === "register" ? "new-password" : "current-password"); }
   document.querySelectorAll("#authForm [data-action]").forEach(function (b) {

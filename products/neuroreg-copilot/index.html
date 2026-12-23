@@ -867,11 +867,13 @@
     $("ledgerStatus").textContent = "Checked again with your versions. The result, counts and downloads now show this new check.";
   });
 
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
   async function downloadFile(path, filename) {
     if (!hasRun) { $("dlStatus").textContent = "Run a check first, then download."; return; }
     $("dlStatus").textContent = "Preparing your file...";
     try {
-      const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
       if (!r.ok) {
         $("dlStatus").textContent = r.status === 404 ? "No check found for this account yet. Run a check, then try again." : (r.status === 401 ? "Your session has ended. Reload the page, then try again." : "The download failed (error " + r.status + "). Try again in a moment.");
         return;

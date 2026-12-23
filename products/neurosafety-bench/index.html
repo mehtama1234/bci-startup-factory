@@ -617,6 +617,7 @@
   ["mRf","mSkin","mCoil","mStrain","mYears"].forEach(function (id) { $(id).addEventListener("input", function () { setErr($(id), $(id + "Err"), ""); }); });
 
   // ---- API helpers ----
+  function registerUser(email, pwd) { return apiPost("/api/auth/register", { email: email, password: pwd }, false); }
   function apiPost(path, body, auth) {
     var h = { "Content-Type": "application/json" };
     if (auth) h.Authorization = "Bearer " + tok;
@@ -1048,10 +1049,12 @@
   }
 
   // ---- downloads ----
-  function download(path, filename) {
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  function downloadFile(path, filename) {
     if (!lastOk) return;
     $("dlStatus").textContent = "Preparing your file...";
-    fetch("/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
+    fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { throw new Error(plainError(d)); });
       return r.blob();
     }).then(function (blob) {
@@ -1063,8 +1066,8 @@
       $("dlStatus").textContent = (e && e.message && e.message !== "Failed to fetch") ? e.message : "The download failed. Check your connection and try again.";
     });
   }
-  $("pdfBtn").addEventListener("click", function () { download("/api/safety/export.pdf", "neurosafety_report.pdf"); });
-  $("zipBtn").addEventListener("click", function () { download("/api/safety/export.zip", "neurosafety_bundle.zip"); });
+  $("pdfBtn").addEventListener("click", function () { downloadFile("/api/safety/export.pdf", "neurosafety_report.pdf"); });
+  $("zipBtn").addEventListener("click", function () { downloadFile("/api/safety/export.zip", "neurosafety_bundle.zip"); });
 
   // ---- account ----
   var authMode = "login";
@@ -1079,7 +1082,7 @@
     if (pwd.length < 8) { setErr($("pwd"), $("pwdErr"), "The password needs at least 8 characters."); ok = false; } else setErr($("pwd"), $("pwdErr"), "");
     if (!ok) return;
     $("authMsg").textContent = authMode === "register" ? "Creating your account..." : "Signing in...";
-    apiPost(authMode === "register" ? "/api/auth/register" : "/api/auth/login", { email: email, password: pwd }, false).then(function (d) {
+    (authMode === "register" ? registerUser(email, pwd) : apiPost("/api/auth/login", { email: email, password: pwd }, false)).then(function (d) {
       if (d.token) {
         tok = d.token; lastOk = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
         $("dlHint").textContent = "Run a check first. Then these buttons work.";
