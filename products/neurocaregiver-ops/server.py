@@ -15,7 +15,7 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "neurocaregiver-ops_pro", "name": "NeuroCaregiver Ops Team", "price_usd_mo": 599, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip", "SHA-256 run receipt (example price, not live)"]},
+    {"id": "neurocaregiver-ops_pro", "name": "NeuroCaregiver Ops Team", "price_usd_mo": 599, "seats": 10, "features": ["Row-by-row CSV verification", "Interactive status strip & threshold gauge", "SHA-256 run receipt (example price, not live)"]},
     {"id": "neurocaregiver-ops_ent", "name": "NeuroCaregiver Ops Enterprise", "price_usd_mo": 2199, "seats": 50, "features": ["Multi-site audit exports (planned)", "SSO & org isolation (planned)"]},
 ]
 

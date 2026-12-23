@@ -58,7 +58,8 @@ def main() -> None:
             # 2. Community Hub: 1-Click Demo Workspace
             page.goto(f"{base}/community", wait_until="networkidle")
             page.locator("#btn-demo-bootstrap").click()
-            page.wait_for_timeout(600)
+            page.wait_for_function("document.getElementById('cm-user-badge') && document.getElementById('cm-user-badge').innerText.includes('Apex Neuro Ventures')", timeout=15000)
+            page.wait_for_timeout(400)
             badge = page.locator("#cm-user-badge").inner_text()
             assert "Apex Neuro Ventures" in badge, f"Expected Demo Org in badge, got: {badge}"
             runs_count = page.locator("#runs-list .cm-item").count()
@@ -134,14 +135,17 @@ def main() -> None:
                 assert cat["counts"]["software_startups"] == 45, f"Expected 45 sw apps: {cat['counts']}"
                 assert cat["counts"]["total"] == 60, f"Expected 60 total apps: {cat['counts']}"
             page.goto(f"{base}/apps/spikelink-os", wait_until="networkidle")
-            page.wait_for_timeout(200)
+            page.wait_for_timeout(250)
+            if ART_DIR.exists():
+                page.screenshot(path=str(ART_DIR / "house_spikelink_app_1440.png"), full_page=False)
             page.goto(f"{base}/products/neurocaregiver-ops", wait_until="networkidle")
             page.wait_for_timeout(250)
             assert page.locator("#verdict-title").is_visible(), "neurocaregiver-ops verdict missing"
-            page.locator("#row-strip button").first.click()
+            page.click("#btn-ex-fail")
             page.wait_for_timeout(150)
+            assert page.locator("#row-table tr").count() >= 5, "Row-by-row breakdown table missing"
             if ART_DIR.exists():
-                page.screenshot(path=str(ART_DIR / "house_neurocaregiver_ops_1440.png"), full_page=False)
+                page.screenshot(path=str(ART_DIR / "house_neurocaregiver_deep_1440.png"), full_page=False)
 
             browser.close()
             assert not errs, f"JS errors during full-stack E2E: {errs}"
