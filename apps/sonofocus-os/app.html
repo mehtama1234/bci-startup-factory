@@ -222,6 +222,68 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="sf-sim" aria-label="SonoFocus Through-Skull Ultrasound MI and Attenuation Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED ACOUSTIC SIMULATOR · NO SURGERY OUTPATIENT tFUS</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Skull Bone Attenuation &amp; FDA Mechanical Index (MI) Ceiling</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="sf-pill">SAFE · MI &le; 1.9</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Patient Skull Thickness: <strong id="sf-thk-lbl" style="color:var(--rust);">6.5 mm</strong>
+            <input type="range" id="sf-thk" min="4.5" max="10.5" step="0.5" value="6.5" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Target Focal Pressure: <strong id="sf-p-lbl" style="color:var(--rust);">0.48 MPa</strong>
+            <input type="range" id="sf-p" min="0.20" max="1.20" step="0.02" value="0.48" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="sf-ex-safe">Nominal 6.5 mm Window (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="sf-ex-fail">Cavitation Over-Drive Fault</button>
+          </div>
+          <p id="sf-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="sf-svg" viewBox="0 0 420 128" role="img" aria-label="Ultrasound Mechanical Index gauge against 1.9 FDA ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Outpatient Clinic Fit:</strong> 20-minute no-surgery session fits existing TMS psychiatry and pain clinics ($85k console + $180 disposable coupling pad). <em>In-silico model only; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var thkEl = document.getElementById("sf-thk"), pEl = document.getElementById("sf-p");
+        function draw() {
+          var thk = parseFloat(thkEl.value), p = parseFloat(pEl.value);
+          document.getElementById("sf-thk-lbl").textContent = thk.toFixed(1) + " mm";
+          document.getElementById("sf-p-lbl").textContent = p.toFixed(2) + " MPa";
+          var transPct = Math.max(18, Math.round(78 - (thk - 4.5) * 8.2));
+          var mi = +((p / Math.sqrt(0.5)) * (1 + (thk - 6.5) * 0.04)).toFixed(2);
+          var ok = mi <= 1.90;
+          var pill = document.getElementById("sf-pill");
+          pill.textContent = ok ? ("SAFE · MI " + mi.toFixed(2)) : ("CAVITATION TRIP · MI " + mi.toFixed(2));
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("sf-room").innerHTML = ok
+            ? "<strong>" + (1.90 - mi).toFixed(2) + " MI headroom left</strong> below the 1.90 FDA acoustic ceiling (" + transPct + "% wave energy reaches deep target through " + thk.toFixed(1) + " mm bone)."
+            : "<strong>Exceeded 1.90 MI ceiling by " + (mi - 1.90).toFixed(2) + "</strong> — phased-array driver halts pulse train to prevent skull overheating or cavitation.";
+          var scale = function (v) { return Math.min(380, Math.round((v / 2.6) * 380)); };
+          var limX = 20 + scale(1.90);
+          document.getElementById("sf-svg").innerHTML =
+            '<defs><pattern id="sf-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#sf-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(mi) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 42) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">1.90 FDA MI LIMIT</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">MI: ' + mi.toFixed(2) + ' · SKULL TRANSMISSION: ' + transPct + '% · 500 kHz</text>';
+        }
+        thkEl.addEventListener("input", draw); pEl.addEventListener("input", draw);
+        document.getElementById("sf-ex-safe").addEventListener("click", function () { thkEl.value = 6.5; pEl.value = 0.48; draw(); });
+        document.getElementById("sf-ex-fail").addEventListener("click", function () { thkEl.value = 9.0; pEl.value = 1.18; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

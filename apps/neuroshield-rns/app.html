@@ -223,6 +223,67 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="ns-sim" aria-label="NeuroShield 3T MRI Tip Heating and Closed-Loop Epilepsy Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED MRI SAFETY SIMULATOR · 3T HOSPITAL SCANNER COMPATIBLE</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">3T MRI Lead-Tip RF Heating &amp; Closed-Loop Seizure Response</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="ns-pill">3T MRI SAFE (&le; 2.0 &deg;C)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">3T MRI Scanner Whole-Body SAR: <strong id="ns-sar-lbl" style="color:var(--rust);">2.0 W/kg</strong>
+            <input type="range" id="ns-sar" min="0.5" max="4.0" step="0.1" value="2.0" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Subcutaneous Lead Length: <strong id="ns-len-lbl" style="color:var(--rust);">14 cm</strong>
+            <input type="range" id="ns-len" min="8" max="28" step="1" value="14" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="ns-ex-safe">RF-Choked 14 cm Lead (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="ns-ex-fail">Long Unshielded Lead Fault</button>
+          </div>
+          <p id="ns-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="ns-svg" viewBox="0 0 420 128" role="img" aria-label="3T MRI electrode tip warming gauge against 2.0 C safety ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Epilepsy Center Advantage:</strong> Lets epilepsy patients receive routine 3T hospital MRI scans without device removal, while delivering closed-loop seizure interruption in &lt; 110 ms. <em>In-silico model only; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var sarEl = document.getElementById("ns-sar"), lenEl = document.getElementById("ns-len");
+        function draw() {
+          var sar = parseFloat(sarEl.value), len = parseInt(lenEl.value, 10);
+          document.getElementById("ns-sar-lbl").textContent = sar.toFixed(1) + " W/kg";
+          document.getElementById("ns-len-lbl").textContent = len + " cm";
+          var tipC = +(sar * (len / 14) * 0.62).toFixed(2);
+          var ok = tipC <= 2.0 && sar <= 3.2;
+          var pill = document.getElementById("ns-pill");
+          pill.textContent = ok ? ("3T MRI SAFE · " + tipC.toFixed(2) + " °C") : ("TIP OVERHEAT · " + tipC.toFixed(2) + " °C");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("ns-room").innerHTML = ok
+            ? "<strong>" + (2.0 - tipC).toFixed(2) + " °C thermal margin left</strong> under 3T MRI RF exposure (RF chokes suppress antenna resonance along the " + len + " cm lead)."
+            : "<strong>Crossed 2.0 °C / 3.2 W/kg MRI safety limit</strong> — scanner must drop into low-SAR mode or abort 3T imaging.";
+          var scale = function (c) { return Math.min(380, Math.round((c / 3.6) * 380)); };
+          var limX = 20 + scale(2.0);
+          document.getElementById("ns-svg").innerHTML =
+            '<defs><pattern id="ns-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#ns-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(tipC) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 42) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C TIP HEAT LIMIT</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">3T MRI TIP WARMING: +' + tipC.toFixed(2) + ' °C · SAR: ' + sar.toFixed(1) + ' W/kg</text>';
+        }
+        sarEl.addEventListener("input", draw); lenEl.addEventListener("input", draw);
+        document.getElementById("ns-ex-safe").addEventListener("click", function () { sarEl.value = 2.0; lenEl.value = 14; draw(); });
+        document.getElementById("ns-ex-fail").addEventListener("click", function () { sarEl.value = 3.4; lenEl.value = 24; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
