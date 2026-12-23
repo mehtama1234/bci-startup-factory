@@ -283,6 +283,76 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="IDE-Pilot QMS FDA Q-Sub to IDE Approval Sprint Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE REGULATORY WORKFLOW · 21 CFR 812 / QMSR SPRINT</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">FDA Q-Sub to 30-Day IDE Filing Readiness Stepper</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Regulatory Sprint Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="FDA IDE sprint stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Q-Sub Strategy Lock</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>GLP &amp; Bench Binder</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>524B Cyber &amp; SBOM</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>30-Day IDE eSTAR Gate</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · Q-SUB</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">FDA Pre-Sub Written Feedback &amp; Clinical Endpoints</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Completed FDA IDE documents against 14-document Refuse-to-Accept gate" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Regulatory sprint milestones and 14-document checklists are illustrative QMS workflow templates; not legal or FDA advice.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · MO 1–2", t: "FDA Pre-Sub Written Feedback & Clinical Endpoints", docs: 4, gate: "Q-Sub Submitted", d: "Align FDA CDRH review team on device description, primary safety endpoint, and large-animal GLP study length before spending $2M+ on animal cohorts.", a: "Lock written Q-Sub meeting minutes into Design History File (DHF)." },
+          { k: "STAGE 2 · MO 3–6", t: "ISO 14708-3 Thermal, Hermetic & ISO 10993 Binder", docs: 9, gate: "Bench + GLP Complete", d: "Compile signed thermal soak, helium-leak hermeticity, biocompatibility, and 90-day GLP histology reports with full SHA-256 provenance traceability.", a: "Resolve all open CAPAs and confirm zero unlinked test deviations." },
+          { k: "STAGE 3 · MO 7", t: "FDA 524B Cybersecurity, Threat Model & SBOM", docs: 12, gate: "524B Clean", d: "Generate CycloneDX/SPDX firmware SBOM, run STRIDE threat model, and verify zero unmitigated Critical/High CVEs plus <= 30-day patch SLA.", a: "Complete independent penetration test sign-off before eSTAR freeze." },
+          { k: "STAGE 4 · MO 8", t: "14/14 eSTAR IDE Package & 30-Day Clock Start", docs: 14, gate: "IDE Filing Ready", d: "Run automated Refuse-to-Accept pre-flight across all 14 mandatory artifacts (IRB protocol, informed consent, risk matrix, DHF) and submit IDE.", a: "Track 30-day FDA review clock and prepare rapid-response interactive Q&A team." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · " + s.gate.toUpperCase();
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Regulatory Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 14) * 380)); };
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="20" y="26" width="380" height="40" fill="url(#w2-h)" opacity="0.22"/>'
+            + '<rect x="20" y="33" width="' + Math.max(16, scale(s.docs)) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="400" y1="26" x2="400" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="276" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">14/14 RTA FILING GATE</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ARTIFACTS READY: ' + s.docs + ' / 14 · GATE: ' + s.gate.toUpperCase() + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# IDE-Pilot QMS — Regulatory Sprint Card (" + s.k + ")\n- Stage: " + s.t + "\n- Artifacts Ready: " + s.docs + " / 14\n- Milestone: " + s.gate + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied Sprint Card!";
+          setTimeout(function () { btn.textContent = "Copy Regulatory Sprint Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
