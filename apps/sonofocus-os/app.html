@@ -284,6 +284,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="SonoFocus Transcranial Ultrasound Treatment Session Stepper">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE CLINIC WORKFLOW · NON-INVASIVE DEEP NEUROMODULATION</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Transcranial Ultrasound Session Stepper &amp; Skull-Heat Budget</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Sonication Protocol (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Ultrasound session stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>CT Skull Density Map</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Phase-Array Lock</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Deep-Target Sonication</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Post-Session Audit</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · PLANNING</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">CT Hounsfield Skull Attenuation Profile</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Skull thermal rise gauge against 2.0 C bone safety cap" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Acoustic phase profiles and skull thermal estimates are illustrative pre-clinical planning workflows; not FDA-cleared.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · CT PLANNING", t: "CT Hounsfield Skull Attenuation Profile", deg: 0.1, depth: "54 mm", d: "Import patient skull CT to compute local bone thickness and acoustic impedance across all 128 transducer elements before headset placement.", a: "Confirm skull-density ratio >= 0.35 before unlocking full-power sonication." },
+          { k: "STAGE 2 · PHASE LOCK", t: "Optical Tracking & Element Phase Delay", deg: 0.35, depth: "54 mm", d: "Register stereotactic headset to MNI/patient MRI and compute per-element phase offsets so the 3 mm focal spot lands inside the subcallosal cingulate.", a: "Verify coupling gel air-gap check passes on >= 95% of active elements." },
+          { k: "STAGE 3 · SONICATION", t: "Pulsed Sub-Thermal Deep Neuromodulation", deg: 1.15, depth: "54 mm", d: "Deliver 250 kHz low-intensity pulsed bursts (5% duty cycle) with live hydrophone-calibrated MI <= 1.1 and continuous skull-surface temperature guard.", a: "Auto-pause 90s cooling window if modeled bone rise approaches 1.6 °C." },
+          { k: "STAGE 4 · POST-AUDIT", t: "Signed Acoustic Dose & Symptom Ledger", deg: 0.4, depth: "54 mm", d: "Archive cumulative ISPTA, peak MI, and element phase log into the patient record; discharge patient immediately with zero recovery room stay.", a: "Schedule follow-up session 48 hours out and log clinician-rated mood/tremor score." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · TARGET DEPTH: " + s.depth;
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Clinic Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 3.0) * 380)); };
+          var limX = 20 + scale(2.0);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.deg)) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">2.0 °C SKULL-BONE CAP</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">SKULL RISE: +' + s.deg.toFixed(2) + ' °C · FOCUS DEPTH: ' + s.depth + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# SonoFocus OS — Sonication Protocol (" + s.k + ")\n- Stage: " + s.t + "\n- Modeled Skull Rise: +" + s.deg.toFixed(2) + " C (Cap <=2.0 C)\n- Target Depth: " + s.depth + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied Protocol!";
+          setTimeout(function () { btn.textContent = "Copy Sonication Protocol (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
