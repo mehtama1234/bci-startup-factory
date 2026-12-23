@@ -222,6 +222,68 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="sd-sim" aria-label="SteerDBS Directional Field Steering and Side-Effect Margin Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED DBS STEERING SIMULATOR · PARKINSON'S &amp; TREMOR</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Directional Current Steering &amp; Side-Effect Therapeutic Window</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="sd-pill">WIDE WINDOW · NO SPILLOVER</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Stimulation Amplitude: <strong id="sd-ma-lbl" style="color:var(--rust);">2.2 mA</strong>
+            <input type="range" id="sd-ma" min="0.5" max="5.5" step="0.1" value="2.2" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Directional Arc Width (Lower = Tighter Beam): <strong id="sd-arc-lbl" style="color:var(--rust);">120&deg; Steered</strong>
+            <input type="range" id="sd-arc" min="90" max="360" step="30" value="120" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="sd-ex-safe">120&deg; Steered Beam (Safe)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="sd-ex-fail">360&deg; Ring Spillover Fault</button>
+          </div>
+          <p id="sd-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="sd-svg" viewBox="0 0 420 132" role="img" aria-label="Directional DBS electric field vs side-effect capsule boundary" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Movement-Disorder Clinic Fit:</strong> Cuts neurologist programming visits from 3+ hours to under 25 minutes by steering current away from speech/muscle fibers. <em>In-silico model only; not FDA-cleared.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var maEl = document.getElementById("sd-ma"), arcEl = document.getElementById("sd-arc");
+        function draw() {
+          var ma = parseFloat(maEl.value), arc = parseInt(arcEl.value, 10);
+          document.getElementById("sd-ma-lbl").textContent = ma.toFixed(1) + " mA";
+          document.getElementById("sd-arc-lbl").textContent = arc + "° " + (arc <= 150 ? "Steered" : "Wide Ring");
+          var seThresh = +(4.6 - ((arc - 90) / 270) * 2.1).toFixed(2);
+          var win = +(seThresh - ma).toFixed(2);
+          var ok = ma >= 1.2 && win >= 0.8;
+          var pill = document.getElementById("sd-pill");
+          pill.textContent = ok ? ("SAFE · +" + win.toFixed(1) + " mA WINDOW") : (ma < 1.2 ? "UNDER-THERAPEUTIC" : "CAPSULE SPILLOVER");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("sd-room").innerHTML = ok
+            ? "<strong>" + win.toFixed(2) + " mA side-effect headroom</strong> before internal-capsule threshold (" + seThresh.toFixed(2) + " mA) — tremor suppressed without slurred speech."
+            : (ma < 1.2 ? "<strong>Below 1.2 mA tremor threshold</strong> — raise amplitude to achieve motor symptom relief." : "<strong>Field spills into speech/motor capsule</strong> — narrow directional arc or lower amplitude below " + (seThresh - 0.8).toFixed(1) + " mA.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 5.5) * 380)); };
+          var limX = 20 + scale(seThresh);
+          document.getElementById("sd-svg").innerHTML =
+            '<defs><pattern id="sd-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#sd-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(ma) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + Math.max(20, limX - 58) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">SIDE-EFFECT LINE (' + seThresh + ' mA)</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">STIM: ' + ma.toFixed(1) + ' mA · BEAM: ' + arc + '° · WINDOW: ' + win.toFixed(2) + ' mA</text>';
+        }
+        maEl.addEventListener("input", draw); arcEl.addEventListener("input", draw);
+        document.getElementById("sd-ex-safe").addEventListener("click", function () { maEl.value = 2.2; arcEl.value = 120; draw(); });
+        document.getElementById("sd-ex-fail").addEventListener("click", function () { maEl.value = 3.2; arcEl.value = 360; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

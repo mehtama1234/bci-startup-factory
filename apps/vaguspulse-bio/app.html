@@ -224,6 +224,68 @@
     </div>
     <aside class="sd-boundary"><strong>Truth-in-Evidence Notice (What this does not show):</strong> All safety checks, simulated waveforms, and FDA Q-Sub/DHF summaries are <em>in-silico</em> engineering outputs — never FDA clearance or clinical efficacy claims.</aside>
   
+    <!-- HK_BESPOKE_SIM -->
+    <section class="hk-pm-panel" id="vp-sim" aria-label="VagusPulse ECAP Recruitment and Heart-Rate Safety Simulator">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">HANDCRAFTED BIOELECTRONIC SIMULATOR · AUTOIMMUNE ANTI-INFLAMMATORY</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">ECAP Vagus Fiber Recruitment &amp; Heart-Rate Safety Floor</h3>
+        </div>
+        <span class="sd-state sd-state--verified" id="vp-pill">SAFE · HR &ge; 48 BPM</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;">Vagus Cuff Amplitude: <strong id="vp-ma-lbl" style="color:var(--rust);">1.3 mA</strong>
+            <input type="range" id="vp-ma" min="0.2" max="3.2" step="0.1" value="1.3" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-weight:600;">Daily Pulse Frequency: <strong id="vp-hz-lbl" style="color:var(--rust);">10 Hz</strong>
+            <input type="range" id="vp-hz" min="5" max="30" step="1" value="10" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="sd-btn" id="vp-ex-safe">Anti-Inflammatory Window (1.3 mA)</button>
+            <button type="button" class="sd-btn sd-btn-fail" id="vp-ex-fail">Bradycardia Over-Drive (2.9 mA)</button>
+          </div>
+          <p id="vp-room" style="margin:4px 0 0;color:var(--muted);"></p>
+        </div>
+        <div>
+          <svg id="vp-svg" viewBox="0 0 420 128" role="img" aria-label="Vagus stimulation amplitude vs cardiac slowdown ceiling" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>PM Biologic-Drug Payer Case:</strong> Targets rheumatoid arthritis &amp; Crohn's patients paying $60k+/yr for biologic drugs with a 1-time bioelectronic implant guided by closed-loop nerve feedback. <em>In-silico model only.</em></p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var maEl = document.getElementById("vp-ma"), hzEl = document.getElementById("vp-hz");
+        function draw() {
+          var ma = parseFloat(maEl.value), hz = parseInt(hzEl.value, 10);
+          document.getElementById("vp-ma-lbl").textContent = ma.toFixed(1) + " mA";
+          document.getElementById("vp-hz-lbl").textContent = hz + " Hz";
+          var recruitPct = Math.min(100, Math.round((ma / 1.8) * 85));
+          var hrMin = Math.max(32, Math.round(72 - ma * 7.5 - (hz - 10) * 0.45));
+          var ok = ma >= 0.8 && hrMin >= 48;
+          var pill = document.getElementById("vp-pill");
+          pill.textContent = ok ? ("SAFE · MIN HR " + hrMin + " BPM") : (hrMin < 48 ? ("BRADYCARDIA TRIP · " + hrMin + " BPM") : "LOW RECRUITMENT");
+          pill.className = "sd-state " + (ok ? "sd-state--verified" : "sd-state--conflict");
+          document.getElementById("vp-room").innerHTML = ok
+            ? "<strong>" + (hrMin - 48) + " bpm heart-rate margin</strong> above the 48 bpm cardiac safety floor with <strong>" + recruitPct + "%</strong> anti-inflammatory ECAP fiber recruitment."
+            : (hrMin < 48 ? "<strong>Heart rate drops to " + hrMin + " bpm (&lt; 48 bpm floor)</strong> — closed-loop ECAP watchdog immediately steps down pulse amplitude." : "<strong>Recruitment below 40%</strong> — raise amplitude above 0.8 mA to trigger splenic cytokine suppression.");
+          var scale = function (v) { return Math.min(380, Math.round((v / 3.2) * 380)); };
+          var limX = 20 + scale(2.2);
+          document.getElementById("vp-svg").innerHTML =
+            '<defs><pattern id="vp-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#vp-h)" opacity="0.28"/>'
+            + '<rect x="20" y="34" width="' + scale(ma) + '" height="28" rx="3" fill="' + (ok ? '#2b2622' : '#8b2e1f') + '"/>'
+            + '<line x1="' + limX + '" y1="16" x2="' + limX + '" y2="82" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 54) + '" y="98" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">CARDIAC WATCHDOG (2.2 mA)</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ECAP RECRUITMENT: ' + recruitPct + '% · MIN HR: ' + hrMin + ' BPM · ' + hz + ' Hz</text>';
+        }
+        maEl.addEventListener("input", draw); hzEl.addEventListener("input", draw);
+        document.getElementById("vp-ex-safe").addEventListener("click", function () { maEl.value = 1.3; hzEl.value = 10; draw(); });
+        document.getElementById("vp-ex-fail").addEventListener("click", function () { maEl.value = 2.9; hzEl.value = 22; draw(); });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
