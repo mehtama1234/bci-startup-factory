@@ -804,7 +804,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     html_txt = app_file.read_text(encoding="utf-8")
                     if "sense-cloud.js" not in html_txt and "</body>" in html_txt:
                         html_txt = html_txt.replace("</body>", '  <script src="/sd-kit/sense-cloud.js" defer></script>\n</body>', 1)
-                    self._send_bytes(200, html_txt.encode("utf-8"), "text/html; charset=utf-8")
+                    self._send_bytes(200, _rewrite_html_prefix(html_txt, seg), "text/html; charset=utf-8")
                     return
 
             if method == "GET" and path.startswith("/products/"):

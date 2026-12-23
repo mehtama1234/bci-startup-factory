@@ -283,6 +283,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="CortexFilm OR 30-Day Epilepsy Mapping Case Builder">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE NEUROSURGERY WORKFLOW · 30-DAY 510(K) MAPPING</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">OR Cortical Mapping Case Builder &amp; Grid-Coverage Selector</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy OR Case Plan (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Cortical target selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Speech / Broca&apos;s Area</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Motor Hand Knob</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Temporal Lobe Focus</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Bilateral EMU Grid</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">SPEECH CORTEX · 510(K)</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">High-Density Speech Mapping Array</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Cortical mapping grid channel density against clinical resolution target" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Channel layouts and 30-day 510(k) mapping configurations are illustrative surgical planning templates; not cleared for clinical use.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "SPEECH / BROCA · 256 CH", t: "Awake Tumor-Margin Speech Preservation Grid", ch: 256, slot: "18 mm cranial slot", d: "12-micron conformable sheet drapes across inferior frontal gyrus at 1.5 mm pitch to map articulation zones before resection.", a: "Predicate match: Subdural cortical recording grid (<= 30 days, Class II 510(k))." },
+          { k: "MOTOR STRIP · 512 CH", t: "Primary Hand & Finger Somatotopy Grid", ch: 512, slot: "22 mm mini-craniotomy", d: "Captures high-gamma (70–150 Hz) finger-level motor boundaries without penetrating pial vessels or inducing cortical edema.", a: "Predicate match: Intraoperative + EMU motor-mapping grid (DRG 023–025)." },
+          { k: "TEMPORAL LOBE · 128 CH", t: "Mesial-to-Lateral Seizure Onset Strip", ch: 128, slot: "14 mm burr-hole slip", d: "Ultra-thin flexible strip slides into subtemporal corridor with zero mass effect, tracking ictal propagation over 7–14 days in EMU.", a: "Predicate match: Standard subdural strip electrode (Class II 510(k))." },
+          { k: "BILATERAL EMU · 1024 CH", t: "Dual-Hemisphere Network Localization Pack", ch: 1024, slot: "Dual 22 mm slots", d: "Two synchronized 512-channel sheets map bi-hemispheric seizure networks with 4x finer spatial resolution than legacy silicone grids.", a: "Requires multi-port EMU amplifier bridge and 30-day explant schedule." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · " + s.slot.toUpperCase();
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>OR &amp; 510(k) Fit:</strong> " + s.a;
+          var scale = function (v) { return Math.min(380, Math.round((v / 1024) * 380)); };
+          var limX = 20 + scale(64);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="20" y="26" width="' + (limX - 20) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + Math.max(12, scale(s.ch)) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 10) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">64-CH LEGACY GRID</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">THIN-FILM DENSITY: ' + s.ch + ' CH · ACCESS: ' + s.slot.toUpperCase() + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# CortexFilm Studio — OR Case Plan (" + s.k + ")\n- Case: " + s.t + "\n- Channels: " + s.ch + "\n- Access: " + s.slot + "\n- 510(k) Fit: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied OR Plan!";
+          setTimeout(function () { btn.textContent = "Copy OR Case Plan (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">

@@ -285,6 +285,77 @@
       })();
     </script>
 
+    <!-- HK_WAVE2_WORKFLOW -->
+    <section class="hk-pm-panel" id="w2-flow" aria-label="VenoLink Endovascular Cath-Lab Deployment Stepper and Vein Sizing">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BESPOKE CATH-LAB WORKFLOW · ZERO-CRANIOTOMY DEPLOYMENT</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Endovascular Deployment Stepper &amp; Sinus Vein Sizing</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w2-copy">Copy Cath-Lab Case Card (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Cath-lab deployment stage selector">
+        <button type="button" class="sd-pin" data-w2-step="0" aria-pressed="true"><span class="sd-pin-num">1</span><span>Jugular Venous Access</span></button>
+        <button type="button" class="sd-pin" data-w2-step="1" aria-pressed="false"><span class="sd-pin-num">2</span><span>Sagittal Sinus Navigation</span></button>
+        <button type="button" class="sd-pin" data-w2-step="2" aria-pressed="false"><span class="sd-pin-num">3</span><span>Stent-Array Expansion</span></button>
+        <button type="button" class="sd-pin" data-w2-step="3" aria-pressed="false"><span class="sd-pin-num">4</span><span>Chest Telemetry Link</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;">
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w2-kicker">STAGE 1 · CATH-LAB</div>
+          <h4 style="margin:4px 0 6px;font-family:Fraunces,Georgia,serif;font-size:18px;" id="w2-title">Ultrasound-Guided Jugular Sheath</h4>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink);" id="w2-desc"></p>
+          <div style="font-size:13px;color:var(--muted);" id="w2-action"></div>
+        </div>
+        <div>
+          <svg id="w2-svg" viewBox="0 0 420 116" role="img" aria-label="Endovascular procedure time and fluoroscopy budget gauge" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Operator Boundary:</strong> Procedure durations and fluoroscopy targets are illustrative interventional-neuroradiology workflow estimates; not cleared for clinical use.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var STAGES = [
+          { k: "STAGE 1 · 12 MIN", t: "Ultrasound-Guided Internal Jugular Access", mins: 12, fluoro: "1.8 min", d: "Interventional neuroradiologist places a 6F venous guide sheath under ultrasound without scalp incision or skull burr hole.", a: "Check baseline ACT >= 250s heparinization before advancing microcatheter." },
+          { k: "STAGE 2 · 28 MIN", t: "Superior Sagittal Sinus Microcatheter Tracking", mins: 28, fluoro: "5.4 min", d: "Track 0.027-inch microcatheter past transverse-sigmoid junction to motor-cortex venous target adjacent to primary hand knob.", a: "Confirm vessel diameter >= 2.8 mm on 3D venography before unsheathing." },
+          { k: "STAGE 3 · 42 MIN", t: "Self-Expanding Nitinol Stent-Electrode Release", mins: 42, fluoro: "8.1 min", d: "Retract microcatheter smoothly to seat 16 PtIr electrodes flush against venous wall while keeping lumen occlusion under 18%.", a: "Verify brisk venous outflow on post-deployment contrast run." },
+          { k: "STAGE 4 · 65 MIN", t: "Sub-Clavicular Telemetry Unit Pocket & Link", mins: 65, fluoro: "9.2 min", d: "Tunnel flexible lead subcutaneously to chest telemetry unit (pacemaker-style pocket) and confirm live motor-band SNR before closure.", a: "Same-day neuro-check and dual-antiplatelet regimen handoff." }
+        ];
+        var cur = 0;
+        function render(idx) {
+          cur = idx;
+          var s = STAGES[idx];
+          document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w2-step")) === idx ? "true" : "false");
+          });
+          document.getElementById("w2-kicker").textContent = s.k + " · FLUORO: " + s.fluoro;
+          document.getElementById("w2-title").textContent = s.t;
+          document.getElementById("w2-desc").textContent = s.d;
+          document.getElementById("w2-action").innerHTML = "<strong>Cath-Lab Gate:</strong> " + s.a;
+          var scale = function (v) { return Math.round((v / 120) * 380); };
+          var limX = 20 + scale(90);
+          document.getElementById("w2-svg").innerHTML =
+            '<defs><pattern id="w2-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#8b2e1f" stroke-width="1.2"/></pattern></defs>'
+            + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="40" fill="url(#w2-h)" opacity="0.28"/>'
+            + '<rect x="20" y="33" width="' + scale(s.mins) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="78" stroke="#9a4a22" stroke-width="2" stroke-dasharray="4 3"/>'
+            + '<text x="' + (limX - 68) + '" y="94" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">90 MIN CATH-LAB CAP</text>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">ELAPSED: ' + s.mins + ' MIN · FLUOROSCOPY: ' + s.fluoro + '</text>';
+        }
+        document.querySelectorAll("#w2-flow [data-w2-step]").forEach(function (b) {
+          b.addEventListener("click", function () { render(Number(b.getAttribute("data-w2-step"))); });
+        });
+        document.getElementById("w2-copy").addEventListener("click", function () {
+          var s = STAGES[cur], btn = document.getElementById("w2-copy");
+          var md = "# VenoLink Stent — Cath-Lab Case Card (" + s.k + ")\n- Stage: " + s.t + "\n- Elapsed Time: " + s.mins + " min (Cap <=90 min)\n- Fluoroscopy: " + s.fluoro + "\n- Gate: " + s.a + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied Case Card!";
+          setTimeout(function () { btn.textContent = "Copy Cath-Lab Case Card (.md)"; }, 1600);
+        });
+        render(0);
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
