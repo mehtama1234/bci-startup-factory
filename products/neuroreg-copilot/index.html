@@ -1,307 +1,973 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroReg Copilot · Real SBOM Upload, FDA 524B, ISO 10993 &amp; PDF/ZIP RegOps SaaS</title>
+  <title>NeuroReg Copilot (prototype) · A first look at an implant's software parts list, one line at a time</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1180px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:18px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:820px; margin:0; }
-    .authbar { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .authbar input { width:200px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:12.5px; margin-right:6px; margin-top:4px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+    
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+    
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+    
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+    
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    code{font:400 var(--t-label)/1.4 var(--font-mono)}
+    .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .sd-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .sd-brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:252px;height:40px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .sd-tools{display:inline-flex;flex-wrap:wrap;gap:var(--s1);margin-left:auto}
+    .sd-chip{min-height:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .sd-chip:hover{border-color:var(--on-bar-mute)}
+    .sd-bar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:26ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure);margin:0 0 var(--s2)}
+    .notice p{margin:0 0 var(--s0)}
+    .notice ul{margin:0;padding-left:var(--s3)}
+    .notice li{margin:2px 0}
+    .proto-title{font:600 var(--t-body)/1.4 var(--font-ui)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute);font-size:var(--t-h2)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--s3);align-items:start}
+    @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:var(--s2) 0 var(--s1)}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--held{border:3px double var(--ink);font-weight:700}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--stale{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    .flow{list-style:none;margin:0;padding:0;counter-reset:step}
+    .flow>li{counter-increment:step;position:relative;padding:0 0 var(--s3) 40px}
+    .flow>li::before{content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1.25px solid var(--ink);display:flex;align-items:center;justify-content:center;font:500 var(--t-label)/1 var(--font-mono)}
+    .step-title{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:2px 0 var(--s1);padding:0}
+    fieldset{border:0;margin:0;padding:0;min-width:0}
+    legend{padding:0}
+    .choice{display:flex;align-items:flex-start;gap:var(--s15);min-height:var(--hit);padding:var(--s15);margin-bottom:var(--s1);border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font:400 var(--t-body)/1.45 var(--font-ui)}
+    .choice input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--ink)}
+    .choice small{display:block;color:var(--mute);font-size:var(--t-label)}
+    .choice:has(input:checked){border:2px solid var(--ink);padding:calc(var(--s15) - 1px)}
+    label.field{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s1)}
+    input[type=text],input[type=email],input[type=password],textarea{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.3 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    input[type=file]{width:100%;min-height:var(--hit);padding:var(--s1) 0;font:400 var(--t-label)/1.3 var(--font-ui);color:var(--ink)}
+    input[type=file]::file-selector-button{min-height:var(--hit);padding:0 var(--s2);margin-right:var(--s15);border:1.25px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    textarea{font:400 var(--t-label)/1.45 var(--font-mono);min-height:140px}
+    [aria-invalid=true]{border:3px double var(--ink)!important}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .sub-panel{margin:var(--s0) 0 var(--s15)}
+    .sub-panel[hidden]{display:none}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);margin:var(--s0) var(--s1) var(--s0) 0;border-radius:0;background:var(--ink);color:var(--paper);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 3px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--ghost{background:transparent;color:var(--ink);box-shadow:0 2px 0 0 var(--hair-2)}
+    .btn--ghost:hover{background:var(--sand)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .status{font:400 var(--t-body)/1.45 var(--font-ui);padding:var(--s1) var(--s15);border-radius:var(--r);background:var(--sand);border:1px dashed var(--line-strong);margin:var(--s1) 0 0}
+    .status:empty{display:none}
+    details.fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    details.fold>summary::-webkit-details-marker{display:none}
+    details.fold>summary::before{content:"[+";color:var(--quiet)}
+    details.fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    details.fold[open]>summary::before{content:"[\2212"}
+    ul.plain{padding-left:var(--s3);margin:var(--s1) 0}
+    ul.plain li{margin-bottom:var(--s0)}
+
+    /* ---- result ---- */
+    .empty{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.is-hold{border:4px double var(--ink)}
+    .verdict p{margin:var(--s1) 0 0}
+    .verdict-title{font:400 var(--t-h3)/1.25 var(--font-display);margin:var(--s0) 0 0!important}
+    .flag{display:inline-flex;align-items:center;padding:2px var(--s15);border:3px double var(--ink);border-radius:999px;font:700 var(--t-label)/1.5 var(--font-ui);margin:0!important}
+    .muted{color:var(--mute)}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font:400 var(--t-label)/1.45 var(--font-ui)}
+    th,td{text-align:left;vertical-align:top;padding:var(--s1);border-bottom:1px dashed var(--hair-2)}
+    th{font:600 var(--t-label)/1.3 var(--font-ui);border-bottom:1px solid var(--line)}
+    .tag{display:inline-block;font:600 var(--t-label)/1.4 var(--font-ui);padding:1px var(--s1);border-radius:var(--r);border:1px solid var(--ink)}
+    .tag-hold{border:3px double var(--ink)}
+    .tag-assumed{border-style:dashed;color:var(--mute);border-color:var(--line-strong);background:var(--hatch-ground)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+    #results:focus{outline:none}
+    #results:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    @media (max-width:600px){
+      table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+      table.stack tr{border-bottom:1px dashed var(--hair-2);padding:var(--s1) 0}
+      table.stack td{border:0;padding:2px 0}
+      table.stack td::before{content:attr(data-label);display:block;font:600 var(--t-label)/1.3 var(--font-ui);color:var(--mute)}
     }
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* ---- the parts ledger: one row per library, held or clear ---- */
+    .ledger{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .line{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,9rem) minmax(0,1.4fr);gap:var(--s1) var(--s2);align-items:center;padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.4 var(--font-ui)}
+    .line:last-child{border-bottom:0}
+    .line__name{min-width:0}
+    .line__name b{display:block;font-weight:600;overflow-wrap:anywhere}
+    .line__name span{font:400 var(--t-label)/1.3 var(--font-mono);color:var(--mute)}
+    .line input[type=text]{font-family:var(--font-mono)}
+    .line__state{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s1);align-items:center;min-width:0}
+    .line__note{flex-basis:100%;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute);margin:0}
+    .line[data-state=held]{padding-left:var(--s15);border-left:3px double var(--ink)}
+    .line[data-state=stale] .line__name b{font-style:italic}
+    .line .err{grid-column:1/-1}
+    .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;margin:0 0 var(--s2);background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+    .compare[hidden]{display:none}
+    .compare>div{background:var(--paper);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .compare b{display:block;font:400 var(--t-h2)/1.1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+    .compare>div.after{background:var(--card)}
+    .ledger-note{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0 0 var(--s2)}
+    @media (max-width:640px){.line{grid-template-columns:minmax(0,1fr) minmax(0,8rem)}.line__state{grid-column:1/-1}}
+
+    /* ---- plans, limits and charter ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s1)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan h3{margin:0 0 var(--s0)!important}
+    .plan p{margin:var(--s0) 0}
+    .sd-boundary{border-top:1px solid var(--line);padding:var(--s2) 2px 0;margin-top:var(--s1);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute);max-width:var(--measure)}
+    .facts-title{font:600 var(--t-body)/1.4 var(--font-ui);color:var(--ink);margin:0 0 var(--s0)}
+    .charter{font:400 var(--t-label)/1.5 var(--font-ui);margin:var(--s15) 2px 0;max-width:var(--measure);color:var(--mute)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .sd-bar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .sd-tools{margin-left:0}
+      .flow>li{padding-left:36px}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{
+      .sd-bar,.where,.no-print{display:none!important}
+      .panel{break-inside:avoid;box-shadow:none}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neuroreg Copilot <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Flagship Customer SaaS #1 · NeuroReg Copilot · Port 8301</div>
-      <h1 data-plain="FDA Section 524B Cyber, Real SBOM Upload &amp; PDF/ZIP eSTAR Copilot" data-tech="FDA Section 524B Cyber, Real SBOM Upload &amp; PDF/ZIP eSTAR Copilot · Verified Engineering Desk">FDA Section 524B Cyber, Real SBOM Upload &amp; PDF/ZIP eSTAR Copilot</h1>
-      <p class="sub">Upload a real CycloneDX 1.5 / SPDX SBOM JSON file, run automated FDA Section 524B RTA + ISO 10993 + eSTAR checks, and download a branded PDF report or SHA-256 signed regulatory ZIP dossier.</p>
-    </div>
-
-    <div class="authbar">
-      <strong style="font-size:12.5px;">Account:</strong>
-      <input id="email" placeholder="qa@medtech.io" value="qa@medtech.io" />
-      <input id="pwd" type="password" placeholder="Password (min 8 chars)" value="NeuroForge2026!" />
-      <button class="btn" onclick="registerUser()">Sign Up</button>
-      <button class="btn btn-primary" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="font-size:12px;color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Real CycloneDX SBOM (.json)</h3>
-        <input id="sbomFile" type="file" accept=".json,application/json" />
-        <button class="btn btn-primary" onclick="uploadSelectedSbom()">Upload &amp; Audit SBOM File</button>
-        <button class="btn" onclick="uploadSampleSbom()">Load Sample CycloneDX 1.5 SBOM</button>
-      </div>
-      <div class="card">
-        <h3>2. Download Signed Reports</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">Export your latest audit as a branded PDF 1.4 executive report or tamper-evident SHA-256 ZIP dossier.</p>
-        <button class="btn btn-primary" onclick="downloadFile('/api/audit/export.pdf', 'neuroreg_report.pdf')">Download Branded PDF</button>
-        <button class="btn" onclick="downloadFile('/api/audit/export.zip', 'neuroreg_dossier.zip')">Download Signed ZIP Dossier</button>
-      </div>
-      <div class="card">
-        <h3>RegOps Pro · $499 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">5 seats · Unlimited CycloneDX SBOM uploads, PDF/ZIP eSTAR packs &amp; ISO 10993 BEP.</p>
-        <button class="btn btn-primary" onclick="checkout('regops_pro')">Start Pro Checkout (Stripe)</button>
-        <button class="btn" onclick="checkout('regops_enterprise')">Enterprise ($1,999/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Audit Output &amp; Account Telemetry</h3>
-      <pre id="out">Authenticating workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroReg Copilot automates <em>in-silico</em> FDA 524B/ISO 10993/eSTAR preparation; accredited lab reports and formal FDA submissions remain required.</div>
+<a class="skip" href="#checkForm">Skip to the check</a>
+<header class="sd-bar no-print">
+  <a class="sd-brand" href="#top" aria-label="NeuroReg Copilot, top of the screen"><svg class="hk-mark" width="252" height="40" viewBox="0 0 252 40" role="img" aria-label="NeuroReg Copilot mark: a hand-ruled parts list of four lines; the third line is pulled out and caught by a bracket, and the last line is dashed"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6 C8.9 8.1, 15.2 9.1, 23.8 8.4" stroke-width="1.6"/><path d="M3.4 15.7 C9.6 15.2, 15.9 16.2, 21.6 15.6" stroke-width="1.6"/><path d="M9.8 22.9 C16.1 22.4, 23.4 23.3, 30.6 22.7" stroke-width="1.9"/><path d="M29.1 17.9 L34.3 18.1 L34.0 27.7 L28.8 27.5" stroke-width="1.5"/><path d="M3.3 30.6 C9.9 30.1, 16.4 31.0, 23.2 30.4" stroke-width="1.5" stroke-dasharray="2.4 2.8"/></g><text x="44" y="27">NeuroReg</text><text class="hk-mark__tag" x="154" y="27">COPILOT</text></svg></a>
+  <span class="bar-pill">Prototype · not FDA advice</span>
+  <div class="sd-tools">
+    <button type="button" class="sd-chip" data-sd-jargon>Show technical terms</button>
+    <button type="button" class="sd-chip" data-sd-theme-toggle>Use dark theme</button>
+    <button type="button" class="sd-chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"regops_live", actor:"qa@medtech.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleSbom();
+</header>
+
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Parts list check <span>· one line at a time</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="choose" aria-current="step"><span class="n" aria-hidden="true">1</span>Choose a parts list</li>
+    <li data-step="run"><span class="n" aria-hidden="true">2</span>Run the check</li>
+    <li data-step="ledger"><span class="n" aria-hidden="true">3</span>Read the ledger</li>
+    <li data-step="download"><span class="n" aria-hidden="true">4</span>Download</li>
+  </ol>
+</nav>
+
+<main id="top">
+  <p class="kicker">Early prototype · not FDA advice</p>
+  <h1 id="page-title">A first look at an implant's <span data-plain="software parts list" data-tech="SBOM (software bill of materials)">software parts list</span>, <em>one line at a time.</em></h1>
+  <p class="lede"><strong>For regulatory and quality staff at implant companies.</strong> The FDA (US Food and Drug Administration) asks device makers for a full software parts list and a plan for known flaws. Source not checked here. This prototype gives a quick first pass before your security expert looks.</p>
+  <div class="notice">
+    <p class="proto-title">What this prototype can and cannot tell you</p>
+    <ul>
+      <li>It reads any serious flaws your file already lists.</li>
+      <li>It compares your libraries against the six-ID list: six flaw IDs built into the prototype.</li>
+      <li>The six IDs were looked up in the US National Vulnerability Database (NVD). We did not check the versions and risk levels attached to them.</li>
+      <li>CVE-2023-5152 in the list points at D-Link products, not Zephyr, so a Zephyr hold cites the wrong ID.</li>
+      <li>So it cannot tell you whether your software has real known flaws.</li>
+      <li>It is untested. It gives a quick first pass, not a pass or fail you can submit.</li>
+    </ul>
+  </div>
+
+  <dl class="counts" id="counts" aria-label="Your latest check, in counts">
+    <div id="cLibs" data-state="notrun"><dt>Libraries read</dt><dd><b class="fig">Not run yet</b><span>run a check to count them</span></dd></div>
+    <div id="cHeld" data-state="notrun"><dt>Held lines</dt><dd><b class="fig">Not run yet</b><span>lines that match the six-ID list</span></dd></div>
+    <div id="cFile" data-state="notrun"><dt>Unfixed serious flaws your file lists</dt><dd><b class="fig">Not run yet</b><span>critical or high, from your own file</span></dd></div>
+    <div data-state="notrun"><dt>Patch plan check</dt><dd><b class="fig">Not run</b><span>a placeholder; it reads nothing yet</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="task-title">
+      <h2 id="task-title">Run a check</h2>
+      <p class="panel__sub">An example is already chosen. Press "Run the check" to see a result in a few seconds.</p>
+      <form id="checkForm" novalidate>
+        <ol class="flow">
+          <li>
+            <fieldset>
+              <legend class="step-title">Choose a parts list</legend>
+              <p class="hint">A parts list names every software library inside the device firmware. Accepted formats: <span data-plain="CycloneDX or SPDX JSON files" data-tech="CycloneDX 1.5 or SPDX 2.x JSON">CycloneDX or SPDX JSON files</span>, the two common standard layouts.</p>
+              <p class="hint">Don't have this file? Ask your firmware or software team for the SBOM (software bill of materials) export.</p>
+              <label class="choice"><input type="radio" name="src" value="sample-ok" checked /><span>Example: no match in the six-ID list<small>Three libraries, all newer than the versions in the six-ID list.</small></span></label>
+              <label class="choice"><input type="radio" name="src" value="sample-bad" /><span>Example: firmware with an old library<small>Uses an old mbedTLS (an encryption library). Shows what a held line looks like. The match details are examples and were not checked.</small></span></label>
+              <label class="choice"><input type="radio" name="src" value="file" /><span>Upload my own file<small>A .json file, up to 2 MB. We keep the device name, file name and results on our server. Do not upload anything secret.</small></span></label>
+              <div class="sub-panel" id="filePanel" hidden>
+                <label class="field" for="sbomFile">Parts list file (.json)</label>
+                <input id="sbomFile" type="file" accept=".json,application/json" aria-describedby="fileErr" />
+                <p class="err" id="fileErr" role="alert"></p>
+              </div>
+              <label class="choice"><input type="radio" name="src" value="paste" /><span>Paste the text of your parts list file<small>Copy the contents of your parts list file into a box. We keep the device name and results on our server. Do not paste anything secret.</small></span></label>
+              <div class="sub-panel" id="pastePanel" hidden>
+                <label class="field" for="sbomText">Text of your parts list file</label>
+                <textarea id="sbomText" spellcheck="false" aria-describedby="pasteHint pasteErr" placeholder='{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"mbedTLS","version":"3.6.0"}]}'></textarea>
+                <p class="hint" id="pasteHint"><span data-plain="Open the file in a text editor, copy everything, and paste it here." data-tech="Must start with {, include &quot;bomFormat&quot; or &quot;spdxVersion&quot;, and list libraries under &quot;components&quot; or &quot;packages&quot;.">Open the file in a text editor, copy everything, and paste it here.</span></p>
+                <p class="err" id="pasteErr" role="alert"></p>
+              </div>
+            </fieldset>
+          </li>
+          <li>
+            <label class="step-title" for="deviceName">Name the device (optional)</label>
+            <p class="hint" id="deviceHint">Shown in the result, the PDF and the ZIP. Leave blank to use the name inside the file. Up to 80 characters.</p>
+            <input id="deviceName" type="text" maxlength="80" autocomplete="off" aria-describedby="deviceHint deviceErr" />
+            <p class="err" id="deviceErr" role="alert"></p>
+          </li>
+          <li>
+            <span class="step-title">Get your result</span>
+            <button type="submit" class="btn" id="runBtn">Run the check</button>
+            <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+          </li>
+        </ol>
+      </form>
+    </section>
+
+    <section class="panel" id="results" aria-labelledby="results-title" tabindex="-1">
+      <h2 id="results-title">Result</h2>
+      <div id="resultBody"><p class="empty">Not run yet. Run a check and the result will appear here.</p></div>
+      <details class="fold no-print">
+        <summary>Show the technical data for this check</summary>
+        <pre id="out">Nothing yet.</pre>
+      </details>
+    </section>
+  </div>
+
+  <section class="panel" id="ledger" aria-labelledby="ledger-title">
+    <h2 id="ledger-title">The parts ledger: change a version, check the line again</h2>
+    <p class="panel__sub">Each library in your file is one line. A held line matched the six-ID list. Type the version you plan to ship, then check again.</p>
+    <div id="compare" class="compare" hidden aria-live="polite"></div>
+    <p class="ledger-note">Flaws your own file lists are counted above, not shown as held rows here.</p>
+    <div id="ledgerBody"><p class="empty">Not run yet. The ledger fills after your first check.</p></div>
+    <p class="ledger-note">A cleared line only means the short six-ID list no longer matches that version. It does not prove the new version is free of flaws. Each new check is saved like any other.</p>
+    <button type="button" class="btn" id="recheckBtn" disabled>Check again with these versions</button>
+    <button type="button" class="btn btn--ghost" id="resetBtn" disabled>Undo my edits</button>
+    <p class="status" id="ledgerStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="dl-title">
+    <h2 id="dl-title">Download the result</h2>
+    <p>The downloads cover your most recent check. The PDF is a short summary. The ZIP holds the PDF, the full data and a <span data-plain="fingerprint" data-tech="SHA-256 hash">fingerprint</span> that helps show later edits. If the files change, the fingerprint will no longer match.</p>
+    <button type="button" class="btn btn--ghost" id="pdfBtn" disabled data-path="/api/audit/export.pdf" data-name="neuroreg_report.pdf" aria-describedby="pdfNote">Download PDF summary</button>
+    <button type="button" class="btn btn--ghost" id="zipBtn" disabled data-path="/api/audit/export.zip" data-name="neuroreg_dossier.zip" aria-describedby="zipNote">Download ZIP bundle</button>
+    <p class="hint" id="pdfNote">The PDF is built by the server. It still shows the list's suggested versions as plain advice, and its Zephyr line cites CVE-2023-5152, which names D-Link products. Neither was checked.</p>
+    <div class="notice" id="zipNote">
+      <p class="proto-title">What else is in these files (not about your device)</p>
+      <ul>
+        <li>The PDF and ZIP have a material safety section marked "Not checked". Its numbers are example data and are not part of this check.</li>
+        <li>The PDF still shows the list's suggested versions as plain advice, and the Zephyr line still cites the wrong ID. Neither was checked.</li>
+        <li>The full data in the ZIP also holds example settings from other parts of the prototype. Some say "ready" or "passed", but nobody checked them.</li>
+      </ul>
+    </div>
+    <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="acct-title">
+    <h2 id="acct-title">Your account (optional)</h2>
+    <p class="panel__sub">You can try the check without an account. This browser gets its own private demo space that other visitors cannot see.</p>
+    <details class="fold" id="acctDetails">
+      <summary>Sign up or sign in</summary>
+      <div>
+        <p class="facts-title">What an account keeps, and what it does not do yet</p>
+        <ul class="plain">
+          <li>Kept on our server: your email, a scrambled copy of your password, and your checks.</li>
+          <li>Not shown yet: this page does not list your past checks.</li>
+          <li>Checks you ran before signing in stay in this browser and do not move to your account.</li>
+          <li>You must sign in again after you reload the page.</li>
+          <li>There is no set time limit for keeping your data yet, so do not upload anything secret.</li>
+        </ul>
+      </div>
+      <form id="acctForm" novalidate>
+        <fieldset>
+          <legend class="step-title">Do you have an account?</legend>
+          <label class="choice"><input type="radio" name="acctMode" value="signup" checked /><span>No, make a new account</span></label>
+          <label class="choice"><input type="radio" name="acctMode" value="signin" /><span>Yes, sign in</span></label>
+        </fieldset>
+        <label class="field" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" aria-describedby="emailErr" />
+        <p class="err" id="emailErr" role="alert"></p>
+        <label class="field" for="pwd">Password</label>
+        <p class="hint" id="pwdHint">At least 8 characters.</p>
+        <input id="pwd" type="password" autocomplete="new-password" aria-describedby="pwdHint pwdErr" />
+        <p class="err" id="pwdErr" role="alert"></p>
+        <button type="submit" class="btn btn--ghost" id="acctBtn">Sign up</button>
+      </form>
+    </details>
+    <p class="status" id="auth-status" role="status" aria-live="polite">Connecting to the demo space...</p>
+  </section>
+
+  <section class="panel" aria-labelledby="plans-title">
+    <h2 id="plans-title">Prices we are testing (not for sale)</h2>
+    <p>Payments are not built yet. These are example prices, not live, to test what teams might pay.</p>
+    <div class="plans">
+      <div class="plan"><h3>Pro (planned)</h3><p><strong>$499 a month</strong>: example price, not live.</p><p>Up to 5 people. Parts list checks and downloads.</p></div>
+      <div class="plan"><h3>Enterprise (planned)</h3><p><strong>$1,999 a month</strong>: example price, not live.</p><p>Up to 25 people. Several devices (planned). Audit trail: not built yet.</p></div>
+    </div>
+  </section>
+
+  <aside class="sd-boundary" aria-labelledby="limits-title">
+    <h2 id="limits-title" class="facts-title">Limits of this prototype</h2>
+    <p>This prototype does a computer-only first pass. It does not replace lab tests, a qualified regulatory expert or a formal FDA submission. FDA clearance is not claimed or implied.</p>
+  </aside>
+  <p class="charter">This screen claims no more than the prototype can show (Truth-in-Evidence Charter). A clear line is not a regulator's verdict.</p>
+</main>
+
+<script>
+  let tok = "";
+  let hasRun = false;
+  const $ = (id) => document.getElementById(id);
+  const MAX_BYTES = 2 * 1024 * 1024;
+
+  const SAMPLE_OK = {bomFormat:"CycloneDX", specVersion:"1.5", metadata:{component:{name:"SpikeLink-1024-FW", version:"2.4.1"}}, components:[{name:"FreeRTOS-Kernel", version:"11.1.0"},{name:"mbedTLS", version:"3.6.0"},{name:"CMSIS-DSP", version:"1.15.0"}], vulnerabilities:[]};
+  const SAMPLE_BAD = {bomFormat:"CycloneDX", specVersion:"1.5", metadata:{component:{name:"SpikeLink-1024-FW-old", version:"1.9.0"}}, components:[{name:"FreeRTOS-Kernel", version:"11.1.0"},{name:"mbedTLS", version:"2.28.0"},{name:"CMSIS-DSP", version:"1.15.0"}], vulnerabilities:[]};
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function setErr(input, errEl, msg) { errEl.textContent = msg || ""; if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); } }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // The "you are here" strip: earlier steps are done, one step is current.
+  const STEP_ORDER = ["choose", "run", "ledger", "download"];
+  function setStep(name) {
+    const at = STEP_ORDER.indexOf(name);
+    document.querySelectorAll("#steps li").forEach(li => {
+      const i = STEP_ORDER.indexOf(li.getAttribute("data-step"));
+      if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (i < at) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+    });
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({"Content-Type": "application/json"}, opts.headers || {});
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    const r = await fetch("/api/" + path.replace(/^\/api\//, ""), Object.assign({}, opts, {headers}));
+    let data = null;
+    try { data = await r.json(); } catch (_) { data = {ok: false, error: "unreadable_response"}; }
+    return {status: r.status, data};
+  }
+
+  function demoTenant() {
+    const KEY = "neuroreg_demo_tenant";
+    let id = "";
+    try { id = localStorage.getItem(KEY) || ""; } catch (_) {}
+    if (!/^demo_[a-f0-9]{24}$/.test(id)) {
+      const b = new Uint8Array(12); crypto.getRandomValues(b);
+      id = "demo_" + Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+      try { localStorage.setItem(KEY, id); } catch (_) {}
     }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
+    return id;
+  }
+
+  async function init() {
+    try {
+      const {status, data} = await api("/api/auth/token", {method: "POST", body: JSON.stringify({tenant_id: demoTenant(), actor: "demo-visitor", role: "founder"})});
+      if (status >= 400 || !data.token) throw new Error("no token");
+      tok = data.token;
+      $("auth-status").textContent = "You are using this browser's own demo space.";
+    } catch (e) {
+      $("auth-status").textContent = "Could not connect to the demo space. Check your connection, then reload the page.";
     }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelectedSbom() {
-      const f = document.getElementById("sbomFile").files[0];
-      if (!f) { alert("Select a CycloneDX/SPDX .json file first, or click Load Sample CycloneDX 1.5 SBOM."); return; }
+  }
+
+  // Show the right input for the chosen source
+  document.querySelectorAll('input[name="src"]').forEach(r => r.addEventListener("change", () => {
+    const v = document.querySelector('input[name="src"]:checked').value;
+    $("filePanel").hidden = v !== "file";
+    $("pastePanel").hidden = v !== "paste";
+    setStep("choose");
+  }));
+
+  const NOT_SBOM_MSG = "This does not look like a CycloneDX or SPDX file. It needs a \"bomFormat\" or \"spdxVersion\" line. Try the example first, or export the parts list again from your build tool.";
+  function looksLikeSbom(o) { return !!(o && typeof o === "object" && !Array.isArray(o) && (o.bomFormat || o.spdxVersion)); }
+
+  // Returns {filename, sbom (what is sent), obj (the parsed list, kept for the ledger)} or null.
+  async function readSource() {
+    const v = document.querySelector('input[name="src"]:checked').value;
+    setErr($("sbomFile"), $("fileErr"), ""); setErr($("sbomText"), $("pasteErr"), "");
+    if (v === "sample-ok") return {filename: "spikelink_1024.cdx.json", sbom: SAMPLE_OK, obj: clone(SAMPLE_OK)};
+    if (v === "sample-bad") return {filename: "spikelink_1024_old.cdx.json", sbom: SAMPLE_BAD, obj: clone(SAMPLE_BAD)};
+    if (v === "file") {
+      const f = $("sbomFile").files[0];
+      if (!f) { setErr($("sbomFile"), $("fileErr"), "Choose a .json file first, or pick one of the examples."); $("sbomFile").focus(); return null; }
+      if (f.size > MAX_BYTES) { setErr($("sbomFile"), $("fileErr"), "This file is over 2 MB. Try a smaller parts list."); $("sbomFile").focus(); return null; }
       const txt = await f.text();
-      const r = await fetch("/api/audit/upload-sbom", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, sbom_json:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+      let fp;
+      try { fp = JSON.parse(txt); } catch (_) { setErr($("sbomFile"), $("fileErr"), "This file is not valid JSON. Open it in a text editor and check it starts with {."); $("sbomFile").focus(); return null; }
+      if (!looksLikeSbom(fp)) { setErr($("sbomFile"), $("fileErr"), NOT_SBOM_MSG); $("sbomFile").focus(); return null; }
+      return {filename: f.name, sbom: txt, obj: fp};
     }
-    async function uploadSampleSbom() {
-      const sample = {bomFormat:"CycloneDX", specVersion:"1.5", metadata:{component:{name:"SpikeLink-1024-FW", version:"2.4.1"}}, components:[{name:"FreeRTOS-Kernel", version:"11.1.0"},{name:"mbedTLS", version:"3.6.0"},{name:"CMSIS-DSP", version:"1.15.0"}], vulnerabilities:[]};
-      const r = await fetch("/api/audit/upload-sbom", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"spikelink_1024.cdx.json", sbom_json:sample})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+    const txt = $("sbomText").value.trim();
+    if (!txt) { setErr($("sbomText"), $("pasteErr"), "Paste the contents of your parts list first."); $("sbomText").focus(); return null; }
+    let parsed;
+    try { parsed = JSON.parse(txt); } catch (_) { setErr($("sbomText"), $("pasteErr"), "This text is not valid JSON. Check for a missing comma, quote or bracket."); $("sbomText").focus(); return null; }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) { setErr($("sbomText"), $("pasteErr"), "The text must be one JSON object that starts with {."); $("sbomText").focus(); return null; }
+    if (!looksLikeSbom(parsed)) { setErr($("sbomText"), $("pasteErr"), NOT_SBOM_MSG); $("sbomText").focus(); return null; }
+    return {filename: "pasted.json", sbom: txt, obj: parsed};
+  }
+
+  // One check, through the existing upload call. Used by the form and by the ledger.
+  async function runCheck(src, statusEl, busyBtn) {
+    const nameVal = $("deviceName").value.trim();
+    busyBtn.disabled = true;
+    statusEl.textContent = "Checking the parts list...";
+    setStep("run");
+    try {
+      const body = {filename: src.filename, sbom_json: src.sbom};
+      if (nameVal) body.device_name = nameVal;
+      const {status, data} = await api("/api/audit/upload-sbom", {method: "POST", body: JSON.stringify(body)});
+      $("out").textContent = JSON.stringify(techView(data), null, 2);
+      if (status === 401) { statusEl.textContent = "Your session has ended. Reload the page, then try again."; return null; }
+      if (status >= 400 || !data.ok) {
+        const notFormat = String(data.error || "").indexOf("not_cyclonedx_or_spdx") !== -1;
+        statusEl.textContent = (notFormat ? "This does not look like a CycloneDX or SPDX file. " : "The check could not read this parts list. ") + "Try the example first, or export the parts list again from your build tool. The details are under \"Show the technical data for this check\" below.";
+        return null;
+      }
+      hasRun = true;
+      renderResult(data);
+      renderCounts(data, src.obj);
+      $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
+      $("dlStatus").textContent = "Ready to download your latest check.";
+      setStep("ledger");
+      return data;
+    } catch (e) {
+      statusEl.textContent = "Could not reach the server. Check your connection and try again.";
+      return null;
+    } finally {
+      busyBtn.disabled = false;
+      if (busyBtn === $("recheckBtn")) busyBtn.disabled = !ledgerEdited();
     }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
+  }
+
+  $("checkForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    setErr($("deviceName"), $("deviceErr"), "");
+    const src = await readSource();
+    if (!src) return;
+    const data = await runCheck(src, $("runStatus"), $("runBtn"));
+    if (!data) return;
+    $("runStatus").textContent = "Done. The result is below, and every line is in the parts ledger.";
+    startLedger(src, data);
+    $("results").focus();
+  });
+
+  // Show only what this check actually looked at. The full response also carries
+  // built-in example settings from shared modules that were never checked.
+  function techView(d) {
+    if (!d || !d.ok) return d;
+    return {ok: d.ok, project_id: d.project_id, receipt_sha256: d.receipt_sha256, all_passed: d.all_passed,
+      device_name: (d.cyber_524b && d.cyber_524b.device_name) || (d.sbom_analysis || {}).device_name,
+      sbom_analysis: d.sbom_analysis,
+      note: "Built-in example settings (not checked, not your device) are left out here. They are in the ZIP's full data."};
+  }
+
+  // ---- counts row: a gap stays a gap ----
+  function setCount(id, fig, sub, notrun) {
+    const el = $(id);
+    if (notrun) el.setAttribute("data-state", "notrun"); else el.removeAttribute("data-state");
+    el.querySelector(".fig").textContent = fig;
+    el.querySelector("dd>span").textContent = sub;
+  }
+  function renderCounts(d, obj) {
+    const s = d.sbom_analysis || {};
+    const flaws = s.detected_firmware_cves || [];
+    const count = Number(s.component_count || 0);
+    const fileSerious = Math.max(0, Number(s.critical_unpatched_cves || 0) - flaws.length);
+    const heldLines = new Set(flaws.map(f => f.component + "\u0000" + f.version)).size;
+    setCount("cLibs", String(count), count === 1 ? "library listed in the file" : "libraries listed in the file", false);
+    setCount("cHeld", String(heldLines), heldLines ? "matched the six-ID list; a person must look" : "no line matched the six-ID list, which is short", false);
+    const listed = obj && Array.isArray(obj.vulnerabilities) && obj.vulnerabilities.length > 0;
+    if (listed) setCount("cFile", String(fileSerious), "critical or high, marked as not fixed in your file", false);
+    else setCount("cFile", "None listed", "your file has no flaw section, so this is not a zero", true);
+  }
+
+  const SECTION_INFO = {
+    "524B-S1": {plain: "The parts list names at least one library", tech: "Machine-readable SBOM completeness", assumed: false,
+      note: "The prototype only checks that the list is not empty. It does not check that every library is listed."},
+    "524B-S2": {plain: "No serious known flaws left unfixed", tech: "Known exploitable vulnerabilities (CVE scan)", assumed: false,
+      note: "Counts critical or high flaws listed in your file, plus old versions of 6 firmware libraries in the six-ID list. Its IDs were looked up in the NVD; one is wrong. Its versions and risk levels were not checked."},
+    "524B-S3": {plain: "Plan to fix and report future flaws", tech: "Post-market patch and coordinated disclosure plan", kind: "notchecked",
+      note: "Not checked. The prototype does not look at this plan. You must write it yourself."},
+    "524B-S4": {plain: "Fingerprint of this report", tech: "SHA-256 hash of this result", kind: "fingerprint",
+      note: "The prototype made a fingerprint of this report, so later edits show. This is not a check of your device's security."}
+  };
+
+  function renderResult(d) {
+    const s = d.sbom_analysis || {};
+    const devName = (d.cyber_524b && d.cyber_524b.device_name) || s.device_name || "this device";
+    const flaws = s.detected_firmware_cves || [];
+    const serious = Number(s.critical_unpatched_cves || 0);
+    const fileSerious = Math.max(0, serious - flaws.length);
+    const count = Number(s.component_count || 0);
+    const sections = s.estar_524b_sections || [];
+    const anyHold = sections.some(sec => sec.status === "HOLD");
+    const noParts = count === 0;
+    const ok = !anyHold && !noParts && serious === 0;
+    const tech = document.body.getAttribute("data-jargon") === "tech";
+    const t = (plain, technical) => '<span data-plain="' + esc(plain) + '" data-tech="' + esc(technical) + '">' + esc(tech ? technical : plain) + '</span>';
+    let fmtVer = String(s.spec_version || "");
+    const fmt = String(s.bom_format || "");
+    if (fmt && fmtVer.toUpperCase().indexOf(fmt.toUpperCase()) === 0) fmtVer = fmtVer.slice(fmt.length).replace(/^[-\s]+/, "");
+    let h = "";
+    h += '<div class="verdict' + (ok ? "" : " is-hold") + '">';
+    if (ok) {
+      h += '<p class="verdict-title">No match in the six-ID list</p>';
+      h += '<p>The prototype found nothing it knows about in <strong>' + esc(devName) + '</strong>. This does not prove the software is safe. It only means no match in its short six-ID list.</p>';
+    } else if (noParts) {
+      h += '<p class="flag">Check your file</p><p class="verdict-title">No libraries found</p>';
+      h += '<p>We could not find any libraries in this file. Check it lists them under "components" or "packages", then run the check again.</p>';
+    } else if (fileSerious > 0) {
+      h += '<p class="flag">Action needed</p><p class="verdict-title">' + fileSerious + ' serious flaw' + (fileSerious === 1 ? "" : "s") + ' found in your file</p>';
+      h += '<p>You will likely need to explain to the FDA how each serious known flaw is handled (source not checked here). Fix the flaws, update the parts list, then run the check again.</p>';
+      if (flaws.length) h += '<p>The prototype also found ' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in its six-ID list. The versions and risk levels in that list were not checked, so check those before acting.</p>';
+    } else {
+      h += '<p class="flag">Check before acting</p><p class="verdict-title">' + flaws.length + ' match' + (flaws.length === 1 ? "" : "es") + ' in the six-ID list</p>';
+      h += '<p>' + (flaws.length === 1 ? 'This match comes' : 'These matches come') + ' from the prototype\'s short six-ID list, not from your file. The versions and risk levels in that list were not checked, so a match may not be a real flaw in your version.</p>';
+    }
+    h += '<p class="muted">Read ' + esc(fmt) + ' ' + esc(fmtVer) + ' file · ' + esc(count) + ' librar' + (count === 1 ? "y" : "ies") + ' listed.</p>';
+    h += '</div>';
+
+    if (flaws.length) {
+      h += '<h3>Matches in the six-ID list, with versions not checked</h3>';
+      h += '<p class="hint"><strong>The versions and risk levels below were not checked.</strong> The six IDs were looked up in the US National Vulnerability Database (NVD). CVE-2023-5152 in the list points at D-Link products, not Zephyr, so a Zephyr hold cites the wrong ID. The list\'s suggested versions differ from the versions this check stops holding from. Both are shown, and neither was checked. Check each one yourself before acting.</p>';
+      h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Library</th><th scope="col">Flaw</th><th scope="col">Risk level (serious = critical or high)</th><th scope="col">Versions (not checked)</th></tr></thead><tbody>';
+      flaws.forEach(f => {
+        h += '<tr><td data-label="Library">' + esc(f.component) + ' ' + esc(f.version) + '</td><td data-label="Flaw">' + esc(f.cve_id) + '</td><td data-label="Risk level">' + esc(f.severity) + '</td><td data-label="Versions (not checked)">' + esc(versionNote(f)) + '</td></tr>';
+      });
+      h += '</tbody></table></div><p class="hint">To check, search a flaw ID such as ' + esc(flaws[0].cve_id) + ' online. If you find a record, compare its versions and risk level with ours.</p>';
+    }
+    if (fileSerious > 0) {
+      h += '<p>The serious flaws (critical or high risk) come from the "vulnerabilities" section of your own file.</p><p>Ask whoever makes your parts list to mark each one as fixed or not affecting your device. Only do this once it is truly fixed, or confirmed not to affect your device.</p>';
+    }
+
+    h += '<h3>What was checked</h3><p class="hint">Based on ' + t("FDA cybersecurity rules for connected devices", "FD&C Act Section 524B") + '.</p>';
+    h += '<div class="tbl-wrap"><table class="stack"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>';
+    sections.forEach(sec => {
+      const info = SECTION_INFO[sec.section] || {plain: sec.name, tech: sec.name, kind: "", note: ""};
+      let tag;
+      if (info.kind === "notchecked") tag = '<span class="tag tag-assumed">Not checked</span>';
+      else if (info.kind === "fingerprint") tag = '<span class="tag tag-assumed">Not a check: report fingerprint</span>';
+      else if (sec.status === "PASS" && sec.section === "524B-S1") tag = '<span class="tag">Libraries found</span>';
+      else if (sec.status === "PASS") tag = '<span class="tag">No serious flaws found (your file and six-ID list)</span>';
+      else tag = '<span class="tag tag-hold">Held: needs action</span>';
+      h += '<tr><td data-label="Check">' + t(info.plain, sec.section + ": " + info.tech) + '</td><td data-label="Result">' + tag + '</td><td data-label="What it means">' + esc(info.note) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+
+    h += '<h3>What to do next</h3><ul class="plain">';
+    if (noParts) h += '<li>Export the parts list again from your build tool, or try one of the examples.</li>';
+    else if (!ok) {
+      if (fileSerious > 0) h += '<li>Deal with each serious flaw listed in your own file, then run the check again.</li>';
+      if (flaws.length) h += '<li>Look up each flaw ID in a public record. If it is real for your version, update that library and run the check again. The parts ledger below lets you try a new version.</li>';
+    }
+    h += '<li>Download the PDF or ZIP below to share with your team.</li>';
+    h += '<li>Ask a regulatory expert to review the full submission. This check covers only a small part of it.</li></ul>';
+    h += '<p class="muted">Record ID (quote this if you ask about this check): <code>' + esc(d.receipt_sha256) + '</code></p>';
+    $("resultBody").innerHTML = h;
+  }
+
+  // The version from which the check stops holding each ID. This mirrors fixed_in in
+  // server.py's six-ID list; the server's remediation text suggests a different, later version.
+  const CLEARS_FROM = {"CVE-2023-45199": "3.0.0", "CVE-2022-3602": "3.0.0", "CVE-2021-31571": "10.4.3",
+    "CVE-2023-5152": "3.4.0", "CVE-2020-22283": "2.2.0", "CVE-2023-3724": "5.6.0"};
+  function clearsNote(id) {
+    return CLEARS_FROM[id] ? "This check stops holding " + id + " from version " + CLEARS_FROM[id] + " (not checked; not a fix)." : "";
+  }
+  function versionNote(f) {
+    const m = /version\s+([0-9][0-9A-Za-z.\-]*?)\.?\s+or newer/i.exec(String(f.remediation || ""));
+    const parts = [];
+    if (m) parts.push("The list suggests " + m[1] + " or newer. Not checked.");
+    else parts.push("No suggested version. Not checked.");
+    const c = clearsNote(f.cve_id);
+    if (c) parts.push(c);
+    if (f.cve_id === "CVE-2023-5152") parts.push("This ID names D-Link products, not Zephyr.");
+    return parts.join(" ");
+  }
+
+  // ---- the parts ledger: every line, held or clear; edit a version, check again ----
+  const LEDGER_SHOW = 12;
+  let ledger = null; // {src, comps, rows:[{i,name,checked,draft,held:[ids],was:null|[ids]}], showAll}
+
+  function compsOf(obj) {
+    const c = (obj && (obj.components || obj.packages)) || [];
+    return Array.isArray(c) ? c : [];
+  }
+  function verOf(c) { return String((c && (c.version || c.versionInfo)) || "0.0.0").trim(); }
+  function heldMap(d) {
+    const m = {};
+    ((d.sbom_analysis || {}).detected_firmware_cves || []).forEach(f => {
+      const k = String(f.component) + "\u0000" + String(f.version);
+      (m[k] = m[k] || []).push(f.cve_id);
+    });
+    return m;
+  }
+  function startLedger(src, d) {
+    const comps = compsOf(src.obj);
+    const hm = heldMap(d);
+    ledger = {src, showAll: false, rows: comps.map((c, i) => {
+      const v = verOf(c);
+      return {i, name: String(c.name || "(no name)"), checked: v, draft: v, held: hm[String(c.name) + "\u0000" + v] || [], was: null};
+    })};
+    $("compare").hidden = true; $("compare").innerHTML = "";
+    $("ledgerStatus").textContent = "";
+    renderLedger();
+  }
+  function ledgerEdited() { return !!ledger && ledger.rows.some(r => r.draft.trim() !== r.checked); }
+  function rowState(r) { return r.draft.trim() !== r.checked ? "stale" : (r.held.length ? "held" : "clear"); }
+
+  function rowHtml(r) {
+    const st = rowState(r);
+    let pill, note = "";
+    if (st === "stale") { pill = '<span class="pill pill--stale">Edited, not checked yet</span>'; note = "Last checked as " + r.checked + "."; }
+    else if (st === "held") { pill = '<span class="pill pill--held">Held · ' + esc(r.held.join(", ")) + '</span>'; note = r.held.map(clearsNote).filter(Boolean).join(" "); }
+    else pill = '<span class="pill">Clear in the six-ID list</span>';
+    if (st === "held" && r.held.indexOf("CVE-2023-5152") !== -1) note = (note ? note + " " : "") + "CVE-2023-5152 points at D-Link products, not Zephyr, so this hold cites the wrong ID.";
+    if (st !== "stale" && r.was) {
+      if (r.was.length && !r.held.length) note = "Was held (" + r.was.join(", ") + "). Now clear in the short list only.";
+      else if (!r.was.length && r.held.length) note = "Was clear. Now held." + (note ? " " + note : "");
+      else if (r.was.length && r.held.length) note = "Still held after this change." + (note ? " " + note : "");
+    }
+    const id = "ver" + r.i;
+    return '<li class="line" data-state="' + st + '" data-row="' + r.i + '">' +
+      '<div class="line__name"><b>' + esc(r.name) + '</b><span>line ' + (r.i + 1) + '</span></div>' +
+      '<div><label class="sr-only" for="' + id + '">Version of ' + esc(r.name) + '</label>' +
+      '<input type="text" id="' + id + '" value="' + esc(r.draft) + '" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="' + id + 'e" /></div>' +
+      '<div class="line__state">' + pill + (note ? '<p class="line__note">' + esc(note) + '</p>' : '') + '</div>' +
+      '<p class="err" id="' + id + 'e" role="alert"></p></li>';
+  }
+
+  function renderLedger() {
+    if (!ledger) return;
+    const rows = ledger.rows;
+    if (!rows.length) {
+      $("ledgerBody").innerHTML = '<p class="empty">No lines to show. The file lists no libraries under "components" or "packages".</p>';
+      $("recheckBtn").disabled = true; $("resetBtn").disabled = true;
+      return;
+    }
+    // Held lines first, then the rest in file order.
+    const order = rows.slice().sort((a, b) => (b.held.length ? 1 : 0) - (a.held.length ? 1 : 0) || a.i - b.i);
+    const shown = ledger.showAll ? order : order.filter((r, k) => k < LEDGER_SHOW || rowState(r) !== "clear");
+    let h = '<ol class="ledger" aria-label="Parts ledger, ' + rows.length + ' line' + (rows.length === 1 ? "" : "s") + '">' + shown.map(rowHtml).join("") + '</ol>';
+    if (shown.length < rows.length) h += '<button type="button" class="btn btn--ghost" id="moreBtn">Show all ' + rows.length + ' lines</button>';
+    $("ledgerBody").innerHTML = h;
+    const more = $("moreBtn");
+    if (more) more.addEventListener("click", () => { ledger.showAll = true; renderLedger(); });
+    updateLedgerButtons();
+  }
+  function updateLedgerButtons() {
+    const n = ledger ? ledger.rows.filter(r => r.draft.trim() !== r.checked).length : 0;
+    $("recheckBtn").disabled = n === 0;
+    $("resetBtn").disabled = n === 0;
+    if (n) $("ledgerStatus").textContent = n + " line" + (n === 1 ? "" : "s") + " edited, not checked yet. The result and counts above still show the last check.";
+  }
+
+  $("ledgerBody").addEventListener("input", (ev) => {
+    const inp = ev.target;
+    if (!ledger || !inp.matches(".line input")) return;
+    const li = inp.closest(".line");
+    const r = ledger.rows[Number(li.getAttribute("data-row"))];
+    r.draft = inp.value;
+    setErr(inp, $(inp.id + "e"), "");
+    const st = rowState(r);
+    li.setAttribute("data-state", st);
+    const box = li.querySelector(".line__state");
+    const tmp = document.createElement("ol"); tmp.innerHTML = rowHtml(r);
+    box.innerHTML = tmp.querySelector(".line__state").innerHTML;
+    if (!ledgerEdited()) $("ledgerStatus").textContent = "";
+    updateLedgerButtons();
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    if (!ledger) return;
+    ledger.rows.forEach(r => { r.draft = r.checked; });
+    $("ledgerStatus").textContent = "Edits undone. The ledger matches the last check again.";
+    renderLedger();
+  });
+
+  $("recheckBtn").addEventListener("click", async () => {
+    if (!ledger) return;
+    let bad = null;
+    ledger.rows.forEach(r => {
+      const v = r.draft.trim();
+      if (!v && rowState(r) === "stale") {
+        const inp = $("ver" + r.i);
+        if (inp) setErr(inp, $("ver" + r.i + "e"), "Type a version, such as 3.6.0.");
+        bad = bad || inp;
+      }
+    });
+    if (bad) { bad.focus(); $("ledgerStatus").textContent = "One or more lines have no version. Type a version, or press Undo my edits."; return; }
+    const obj = clone(ledger.src.obj);
+    const comps = compsOf(obj);
+    ledger.rows.forEach(r => {
+      const c = comps[r.i]; const v = r.draft.trim();
+      if (!c || v === r.checked) return;
+      if (c.version) c.version = v;
+      else if (c.versionInfo !== undefined || obj.spdxVersion) c.versionInfo = v;
+      else c.version = v;
+    });
+    const beforeHeld = ledger.rows.filter(r => r.held.length).length;
+    const edited = ledger.rows.filter(r => r.draft.trim() !== r.checked).length;
+    const fname = String(ledger.src.filename || "parts.json").replace(/\.json$/i, "") + ".edited.json";
+    const src = {filename: fname, sbom: JSON.stringify(obj), obj};
+    const d = await runCheck(src, $("ledgerStatus"), $("recheckBtn"));
+    if (!d) return;
+    const hm = heldMap(d);
+    const prev = ledger.rows;
+    ledger = {src, showAll: ledger.showAll, rows: prev.map(r => {
+      const v = r.draft.trim();
+      return {i: r.i, name: r.name, checked: v, draft: v, held: hm[r.name + "\u0000" + v] || [], was: r.held};
+    })};
+    const afterHeld = ledger.rows.filter(r => r.held.length).length;
+    const cleared = ledger.rows.filter(r => r.was.length && !r.held.length).length;
+    $("compare").innerHTML =
+      '<div><b>' + beforeHeld + '</b>held line' + (beforeHeld === 1 ? "" : "s") + ' before</div>' +
+      '<div class="after"><b>' + afterHeld + '</b>held line' + (afterHeld === 1 ? "" : "s") + ' after</div>' +
+      '<div><b>' + edited + '</b>version' + (edited === 1 ? "" : "s") + ' changed</div>' +
+      '<div><b>' + cleared + '</b>cleared in the short list only</div>';
+    $("compare").hidden = false;
+    renderLedger();
+    $("ledgerStatus").textContent = "Checked again with your versions. The result, counts and downloads now show this new check.";
+  });
+
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  async function downloadFile(path, filename) {
+    if (!hasRun) { $("dlStatus").textContent = "Run a check first, then download."; return; }
+    $("dlStatus").textContent = "Preparing your file...";
+    try {
+      const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      if (!r.ok) {
+        $("dlStatus").textContent = r.status === 404 ? "No check found for this account yet. Run a check, then try again." : (r.status === 401 ? "Your session has ended. Reload the page, then try again." : "The download failed (error " + r.status + "). Try again in a moment.");
+        return;
+      }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("dlStatus").textContent = "Done. Your browser is saving " + filename + ".";
+      setStep("download");
+    } catch (e) {
+      $("dlStatus").textContent = "Could not reach the server. Check your connection and try again.";
     }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
+  }
+  ["pdfBtn", "zipBtn"].forEach(id => $(id).addEventListener("click", () => downloadFile($(id).getAttribute("data-path"), $(id).getAttribute("data-name"))));
+
+  function readAccount() {
+    const email = $("email").value.trim(), pwd = $("pwd").value;
+    let good = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr($("email"), $("emailErr"), "Enter an email address like name@company.com."); good = false; } else setErr($("email"), $("emailErr"), "");
+    if (pwd.length < 8) { setErr($("pwd"), $("pwdErr"), "The password needs at least 8 characters."); good = false; } else setErr($("pwd"), $("pwdErr"), "");
+    return good ? {email, password: pwd} : null;
+  }
+  const AUTH_MSG = {
+    email_already_registered: "This email already has an account. Choose \"Yes, sign in\" instead.",
+    invalid_credentials: "The email or password is wrong. Check both and try again.",
+    invalid_email: "Enter an email address like name@company.com.",
+    password_too_short_min_8: "The password needs at least 8 characters."
+  };
+  async function authCall(path, verb) {
+    const creds = readAccount();
+    if (!creds) return;
+    $("auth-status").textContent = verb + "...";
+    try {
+      const {data} = await api(path, {method: "POST", body: JSON.stringify(creds)});
+      if (data.token) {
+        tok = data.token; hasRun = false;
+        $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlStatus").textContent = "Run a check in your own account, then download.";
+        $("auth-status").textContent = "Done. Signed in as " + data.user.email + ". New checks are saved to your account.";
+      } else {
+        $("auth-status").textContent = AUTH_MSG[data.error] || ("That did not work. Check your email and password, then try again.");
+      }
+    } catch (e) {
+      $("auth-status").textContent = "Could not reach the server. Check your connection and try again.";
     }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neuroreg-copilot)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
+  }
+  function registerUser() { return authCall("/api/auth/register", "Creating your account"); }
+  function loginUser() { return authCall("/api/auth/login", "Signing in"); }
+  function acctMode() { return document.querySelector('input[name="acctMode"]:checked').value; }
+  document.querySelectorAll('input[name="acctMode"]').forEach(r => r.addEventListener("change", () => {
+    const up = acctMode() === "signup";
+    $("pwd").setAttribute("autocomplete", up ? "new-password" : "current-password");
+    $("acctBtn").textContent = up ? "Sign up" : "Sign in";
+    $("pwdHint").textContent = up ? "At least 8 characters." : "The password you chose when you signed up.";
+  }));
+  $("acctForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    if (acctMode() === "signup") registerUser(); else loginUser();
+  });
+
+  init();
+</script>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+  (function () {
+    var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
+    function sysDark() { try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (_) { return false; } }
+    function setTheme(t) {
+      var next = (t === "research-dark" || t === "dark") ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next === "dark" ? "research-dark" : "research-light"); localStorage.setItem(LEGACY_KEY, next); } catch (_) {}
+      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "dark" ? "Use light theme" : "Use dark theme"; });
+    }
+    function getTheme() {
+      try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "dark"; if (v) return "light"; } catch (_) {}
+      return sysDark() ? "dark" : "light";
+    }
+    function setJargon(isTech) {
+      document.body.setAttribute("data-jargon", isTech ? "tech" : "plain");
+      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) {
+        if (b.tagName === "BUTTON") { b.textContent = isTech ? "Show plain words" : "Show technical terms"; }
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) { el.textContent = isTech ? el.getAttribute("data-tech") : el.getAttribute("data-plain"); });
+    }
+    setTheme(getTheme());
+    setJargon(false);
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "dark" ? "light" : "dark"); });
+    });
+    document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) {
+      b.addEventListener("click", function () { setJargon(document.body.getAttribute("data-jargon") !== "tech"); });
+    });
+    document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  })();
 </script>
 </body>
 </html>

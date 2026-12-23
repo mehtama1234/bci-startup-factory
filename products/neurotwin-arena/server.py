@@ -17,8 +17,8 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "twin_pro", "name": "Twin Lab Pro", "price_usd_mo": 799, "seats": 10, "features": ["Longitudinal 12-36 Mo Virtual Patient Digital Twin", "Glial Impedance & Kaplan-Meier Survival Simulator", "Head-to-Head Modality Arena Leaderboard"]},
-    {"id": "twin_enterprise", "name": "Enterprise Arena", "price_usd_mo": 2799, "seats": 50, "features": ["200-Patient Virtual Cohort Sweeps & PCCP Modeling", "Dedicated PostgreSQL RLS & FDA In-Silico Trial Exports", "21 CFR Part 11 Signed Simulation Receipts"]},
+    {"id": "twin_pro", "name": "Twin Lab Pro", "price_usd_mo": 799, "seats": 10, "features": ["Longitudinal 12-36 Mo Virtual Patient Digital Twin", "Glial Impedance & Kaplan-Meier Survival Simulator", "Planned: side-by-side implant type comparison"]},
+    {"id": "twin_enterprise", "name": "Enterprise Arena", "price_usd_mo": 2799, "seats": 50, "features": ["200-Patient Virtual Cohort Sweeps & PCCP Modeling", "Planned: dedicated database and model export files (not for regulator submission)", "Planned: signed run records (not reviewed against any regulation)"]},
 ]
 
 

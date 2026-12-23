@@ -3,227 +3,173 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroRehab Outcome &amp; Value-Based Contract OS — Signal Desk Landing Page</title>
+  <title>NeuroVBC · prototype: check rehab milestone records against a contract pass rate</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
-<style>
+  <style>
     :root, [data-theme="research-light"] {
       --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
       --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
       --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
+      --on-espresso: #f3ede2; --hold: #8b2e1f; --hold-wash: #f4e1d8;
       color-scheme: light;
     }
     [data-theme="research-dark"], [data-theme="dark"] {
       --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
       --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
       --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
+      --on-espresso: #f3ede2; --hold: #f2a48f; --hold-wash: #4a2a22;
       color-scheme: dark;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
+    html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+    .vb-wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 40px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 36px; line-height: 1.15; margin: 6px 0 12px; max-width: 26ch; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 23px; margin: 0 0 8px; }
+    h3 { font-family: Fraunces, Georgia, serif; font-size: 18px; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    a { color: var(--ink); }
+    .vb-eyebrow { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); letter-spacing: 0.04em; }
+    .vb-lead { font-size: 19px; max-width: 64ch; margin-bottom: 12px; }
+    .vb-tag { display: inline-block; border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--ink); border-radius: 4px; padding: 2px 8px; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; }
+    .vb-note { border: 1.5px dashed var(--control-border); background: var(--sand); border-radius: 6px; padding: 12px 16px; font-size: 15px; margin: 14px 0; }
+    .vb-card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px 20px; }
+    .vb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0; }
+    .vb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+    .vb-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .vb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .vb-btn:hover { background: var(--sand); }
+    .vb-btn-main { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
+    .vb-btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
+    [data-theme="research-dark"] .vb-btn-main { color: #2b2622; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .vb-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0 0; padding: 0; }
+    .vb-fact { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+    .vb-fact dt { font-family: ui-monospace, monospace; font-size: 14px; color: var(--muted); }
+    .vb-fact dd { margin: 2px 0 0; font-size: 19px; font-weight: 700; font-family: Fraunces, Georgia, serif; }
+    ol.vb-howto { margin: 6px 0 0; padding-left: 22px; }
+    ol.vb-howto li, ul.vb-list li { margin-bottom: 6px; }
+    ul.vb-list { margin: 6px 0 0; padding-left: 20px; }
+    .vb-hint { font-size: 14px; color: var(--muted); }
+    .vb-price { font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 700; margin: 6px 0; }
+    .vb-price span { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .sf-chip-btn { min-height: 44px; font-size: 14px; }
+    .sf-chip-btn[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+    .sf-appbar__brand { min-height: 44px; display: inline-flex; align-items: center; }
+    .sf-appbar__nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+    footer { font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 24px; padding-top: 14px; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    @media (max-width: 860px) { .vb-grid { grid-template-columns: 1fr; } .vb-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .vb-grid2 { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      .vb-lead { font-size: 17px; }
+      .vb-wrap { padding: 18px 14px 32px; }
+      .vb-card { padding: 14px; }
+      .sf-appbar { flex-wrap: wrap; height: auto; max-height: none; padding: 4px 12px; position: static; overflow: visible; white-space: normal; }
+      .sf-appbar__nav, .sf-appbar__tools { flex-wrap: wrap; gap: 4px 12px; }
     }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media (max-width: 420px) { .vb-facts { grid-template-columns: 1fr; } .vb-row .vb-btn { width: 100%; } }
+    @media print { .no-print { display: none !important; } html, body { background: #fff; color: #000; } }
   </style>
 </head>
 <body>
-<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">Signal Desk <span>&middot; neurovbc-outcomes</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="/v/neurovbc-outcomes/landing" aria-current="page">Overview</a><a href="/v/neurovbc-outcomes/">Live App</a><a href="/v/neurovbc-outcomes/deck">12-Slide Deck</a><a href="/v/neurovbc-outcomes/whitepaper">White Paper</a><a href="/portal">Console</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
-  <div class="sf-wrap">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">SignalForge Production SaaS · Finance Vertical · neurovbc-outcomes</div>
-      <h1 data-plain="NeuroRehab Outcome &amp; Value-Based Contract OS" data-tech="NeuroRehab Outcome &amp; Value-Based Contract OS · SignalForge Verified SaaS">NeuroRehab Outcome &amp; Value-Based Contract OS</h1>
-      <p class="sf-lead">Commercial payers are shifting $35k-$90k neurotech devices to Outcomes-Based Contracts (VBCs) where milestone payments depend on verified 12-month functional gains, yet startups lack an auditable settlement engine.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-        <a class="sf-btn sf-btn-primary" href="/">Launch Live App &rarr;</a>
-        <a class="sf-btn" href="/deck">12-Slide Investor Deck</a>
-        <a class="sf-btn" href="/whitepaper">Technical White Paper</a>
-        <a class="sf-btn" href="/portal">Developer Console</a>
-        <a class="sf-btn" href="/docs">OpenAPI 3.1 Docs</a>
-      </div>
-    </div>
+<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">NeuroVBC <span>&middot; prototype</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="landing" aria-current="page">Overview</a><a href="./">App</a><a href="deck">Deck</a><a href="whitepaper">White paper</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" id="techToggle" aria-pressed="false">Show technical terms</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
 
-    <div class="sf-kpi-bar">
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Fail-Closed Gate Floor</div><div class="sf-kpi-val">85%</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Audit Standard</div><div class="sf-kpi-val">SHA-256</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Evidence Exports</div><div class="sf-kpi-val">PDF + ZIP</div></div>
-      <div class="sf-kpi"><div class="sf-kpi-lbl">Agent Interop</div><div class="sf-kpi-val">Auto-MCP</div></div>
+<main class="vb-wrap" id="main">
+  <section class="sf-hero" aria-labelledby="heroTitle">
+    <p class="vb-eyebrow">NeuroVBC Outcomes &middot; <span class="vb-tag">Prototype</span></p>
+    <h1 id="heroTitle">Check if a batch of rehab milestone records meets your contract's pass rate</h1>
+    <p class="vb-lead">For neurotech teams with an outcomes-based payer contract. Paste a list of patient milestone checks. See in seconds whether at least 85% of them passed.</p>
+    <div class="vb-note">
+      <strong>What this is:</strong> an untested studio prototype. It only counts rows in your file. It does not judge clinical outcomes or settle any payment. <strong>Do not upload real patient data.</strong>
     </div>
-
-    <div class="sf-grid">
-      <div class="sf-card">
-        <h3>1. Built for Commercial Neurotech Market Access Teams, Specialty Payers, Value-Based IDNs</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Replace fragile spreadsheets with a deterministic, fail-closed verification workbench. Upload real domain CSV artifacts, receive instant pass/hold verdicts, and archive tamper-evident 21 CFR Part 11 SHA-256 receipts.</p>
-      </div>
-      <div class="sf-card">
-        <h3>2. Enterprise Security &amp; Scale</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Salted PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 <code>X-API-Key</code> auth with instant revocation, SQLite WAL locally with PostgreSQL Row-Level Security (RLS) migration for multi-replica cloud scale.</p>
-      </div>
-      <div class="sf-card">
-        <h3>3. Developer &amp; Agent Native</h3>
-        <p style="color:var(--sf-muted);font-size:14px;">Ships with zero-dependency Python &amp; ESM JS/TS SDKs, OpenAPI 3.1 explorer, HMAC-SHA256 signed webhooks, Prometheus <code>/metrics</code>, and native Model Context Protocol (<code>POST /mcp</code>) tool execution.</p>
-      </div>
+    <div class="vb-row">
+      <a class="vb-btn vb-btn-main" href="./">Try it with example records</a>
+      <a class="vb-btn" href="deck">Read the deck</a>
+      <a class="vb-btn" href="whitepaper">Read the white paper</a>
     </div>
+    <dl class="vb-facts">
+      <div class="vb-fact"><dt>Pass rate floor</dt><dd>85%</dd></div>
+      <div class="vb-fact"><dt>Time to a result</dt><dd>Seconds</dd></div>
+      <div class="vb-fact"><dt>Downloads</dt><dd>PDF + ZIP</dd></div>
+      <div class="vb-fact"><dt><span data-plain="Change check" data-tech="Receipt hash">Change check</span></dt><dd><span data-plain="Fingerprint" data-tech="SHA-256">Fingerprint</span></dd></div>
+    </dl>
+  </section>
 
-    <div class="sf-grid">
-      <div class="sf-card">
-        <div class="sf-eyebrow">Pro Plan</div>
-        <h2>$899 <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">10 seats · Unlimited CSV uploads, branded PDF 1.4 reports, SHA-256 ZIP dossiers, scoped API keys &amp; signed webhooks.</p>
-        <a class="sf-btn sf-btn-primary" href="/">Start Pro Workspace</a>
-      </div>
-      <div class="sf-card">
-        <div class="sf-eyebrow">Enterprise Plan</div>
-        <h2>$3,199 <span style="font-size:14px;color:var(--sf-muted);">/ month</span></h2>
-        <p style="color:var(--sf-muted);font-size:13.5px;">50 seats · Dedicated PostgreSQL RLS, 21 CFR Part 11 audit ledger, Auto-MCP agent integration &amp; non-root container deploy.</p>
-        <a class="sf-btn" href="/portal">Open Enterprise Console</a>
-      </div>
-    </div>
+  <section class="vb-card" aria-labelledby="whyTitle" style="margin-top:22px;">
+    <h2 id="whyTitle">The problem we want to test</h2>
+    <p>In a value-based contract (VBC), a payer pays for a treatment only when patients reach agreed goals. Some payers may use this for costly neurotech devices. We have not measured how common this is.</p>
+    <p>Teams often track these goals in spreadsheets. A quick, repeatable count could help them see if a batch is ready to review. Whether it saves time is not known yet.</p>
+  </section>
 
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> NeuroVBC Outcomes OS runs deterministic in-silico value-based milestone verification; clinical outcomes adjudication and payer contract settlement remain required.</div>
+  <div class="vb-grid">
+    <section class="vb-card" aria-labelledby="howTitle">
+      <h3 id="howTitle">How it works</h3>
+      <ol class="vb-howto">
+        <li>Paste records, or use the filled example.</li>
+        <li>Press "Check records". Rows marked fail, error, rejected or denied count as failed.</li>
+        <li>Read the result in plain words and download a report for your team.</li>
+      </ol>
+    </section>
+    <section class="vb-card" aria-labelledby="whoTitle">
+      <h3 id="whoTitle">Who it is for</h3>
+      <p>Market access teams at neurotech companies, specialty payers, and health systems that run outcomes-based contracts.</p>
+      <p class="vb-hint">These are planned users. We have not tested it with any of them yet.</p>
+    </section>
+    <section class="vb-card" aria-labelledby="safeTitle">
+      <h3 id="safeTitle">Accounts and developer tools</h3>
+      <p><span data-plain="Passwords are stored scrambled, never as plain text. Sign-in passes expire." data-tech="Salted PBKDF2-HMAC-SHA256 password hashes; HS256 JWT session tokens.">Passwords are stored scrambled, never as plain text. Sign-in passes expire.</span></p>
+      <p><span data-plain="Other software and AI assistants can run the same check through an API (a way for programs to talk to each other)." data-tech="REST API with scoped X-API-Key auth, OpenAPI 3.1 docs, signed webhooks, Prometheus /metrics and Model Context Protocol (POST /mcp).">Other software and AI assistants can run the same check through an API (a way for programs to talk to each other).</span></p>
+      <p class="vb-hint">Not security tested. Treat it as a prototype.</p>
+    </section>
   </div>
+
+  <section aria-labelledby="priceTitle">
+    <h2 id="priceTitle">Planned pricing</h2>
+    <p class="vb-hint">Paying is not built yet. Nobody can buy this today.</p>
+    <div class="vb-grid2" style="margin-top:8px;">
+      <div class="vb-card">
+        <h3>Pro</h3>
+        <p><span class="vb-tag">Not built yet: example price</span></p>
+        <p class="vb-price">$899 <span>a month</span></p>
+        <p>Up to 10 people. Unlimited checks, PDF reports and ZIP downloads, keys for other software.</p>
+      </div>
+      <div class="vb-card">
+        <h3>Enterprise</h3>
+        <p><span class="vb-tag">Not built yet: example price</span></p>
+        <p class="vb-price">$3,199 <span>a month</span></p>
+        <p>Up to 50 people. A separate database for your team and a log of every change. Both are planned.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vb-note" aria-labelledby="limitsTitle">
+    <h2 id="limitsTitle" style="font-size:19px;">What this prototype does not do</h2>
+    <ul class="vb-list">
+      <li>It does not check whether a patient really improved. A clinician must confirm each outcome.</li>
+      <li>It does not settle payments. The payer and provider still do that under their contract.</li>
+      <li>It is not a compliance record. The result fingerprint only shows a saved result was not changed.</li>
+      <li>It has not been tested with real contracts or payers. Its value is not known yet.</li>
+    </ul>
+  </section>
+
+  <footer class="no-print">
+    For developers: <a href="/docs">API reference</a> &middot; <a href="/portal">developer console</a>. Both are part of the same prototype.
+  </footer>
+</main>
+
 <script src="/ui/signal-desk.js"></script>
-<div class="sf-wrap" style="padding-top:0;padding-bottom:24px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for tfus: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive System &amp; Safety Layer Cutaway (neurovbc-outcomes)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive tfus cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Headset &amp; acoustic gel pad</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Temporal bone window</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Fluid sound path</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Steered focal cone</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Deep tremor circuit</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 5 mm", "plain": "Headset & acoustic gel pad", "tech": "256-Element Phased Array", "why": "Steers focused ultrasound electronically without surgery."}, {"n": "2", "depth": "5 - 11 mm", "plain": "Temporal bone window", "tech": "Skull Acoustic Attenuation Gate", "why": "Caps FDA Track 3 MI <= 1.9 and skull warming <= 1.5 C."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Fluid sound path", "tech": "Subarachnoid CSF Corridor", "why": "Passes ultrasound energy cleanly without cavitation."}, {"n": "4", "depth": "14 - 42 mm", "plain": "Steered focal cone", "tech": "500 kHz Convergent Beam", "why": "Focuses energy on deep target while sparing outer cortex."}, {"n": "5", "depth": "42 - 58 mm", "plain": "Deep tremor circuit", "tech": "VIM Thalamus Target", "why": "Modulates tremor circuits within 15 ms closed-loop latency."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+  (function () {
+    var btn = document.getElementById("techToggle");
+    btn.addEventListener("click", function () {
+      var on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
+        el.textContent = on ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+    });
+  })();
 </script>
 </body>
 </html>

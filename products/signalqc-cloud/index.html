@@ -1,344 +1,835 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SignalQC Cloud · Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP QC SaaS</title>
+  <title>SignalQC Cloud (prototype) · Find the flat or overloaded channel in an EEG recording</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1180px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:18px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:820px; margin:0; }
-    .authbar { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .authbar input { width:200px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .btn { padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:12.5px; margin-right:6px; margin-top:4px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);--t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);--t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+      --track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* The screen, built only from the tokens above. */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);overflow-x:clip;overflow-wrap:break-word}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;margin:0 0 var(--s15);text-wrap:balance}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-h3);line-height:1.25;margin:0 0 var(--s1)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    code{font:var(--t-label)/1.4 var(--font-mono);background:var(--sand);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+    .skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:50;font-family:var(--font-ui)}
+    .skip:focus{left:var(--s1);top:var(--s1)}
+
+    /* app bar */
+    .bar{position:sticky;top:0;z-index:40;min-height:var(--bar-h);background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:var(--s15);padding:var(--s0) var(--s2);border-bottom:1px solid var(--bar-line)}
+    .brand{display:flex;align-items:center;gap:var(--s15);min-width:0}
+    .mark{display:block;color:var(--on-bar);overflow:visible;flex:none}
+    .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .tag{font:600 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute);border:1px solid var(--bar-line);border-radius:999px;padding:6px 10px}
+    .tools{display:flex;gap:var(--s1);flex:none}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:6px var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .chip:focus-visible{outline-color:var(--on-bar)}
+
+    /* you are here */
+    .where{position:sticky;top:var(--bar-h);z-index:30;background:var(--paper);border-bottom:1px solid var(--line);font-family:var(--font-ui)}
+    .where__in{max-width:var(--page-w);margin:0 auto;padding:0 var(--s2);display:flex;align-items:center;gap:var(--s2);overflow-x:auto;scrollbar-width:none}
+    .where__k{font:600 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet);flex:none}
+    .where ol{display:flex;gap:var(--s0);list-style:none;margin:0;padding:0}
+    .where a{display:flex;align-items:center;gap:6px;min-height:var(--hit);padding:0 var(--s1);font-size:var(--t-label);color:var(--mute);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+    .where a b{font:600 var(--t-label)/1 var(--font-mono)}
+    .where a[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+    .where a[data-done]{color:var(--ink)}
+
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s6)}
+    .kicker{font:600 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet);margin:0 0 var(--s1)}
+    .lead{font-size:var(--t-read);max-width:var(--measure)}
+    .proto{border:1.5px dashed var(--line-strong);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);max-width:var(--measure);font-family:var(--font-ui);font-size:var(--t-label)}
+
+    /* panels with rows */
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-top:var(--s3)}
+    .panel__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1);border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s1)}
+    .panel__head h2{margin:0}
+    .row{display:grid;grid-template-columns:40px 1fr;gap:var(--s15);padding:var(--s2) 0;border-top:1px solid var(--line)}
+    .row:first-of-type{border-top:0}
+    .row > div{min-width:0}
+    .disc{width:32px;height:32px;border-radius:50%;background:var(--espresso);color:var(--on-dark);display:flex;align-items:center;justify-content:center;font:600 var(--t-label)/1 var(--font-mono)}
+    :root[data-theme=dark] .disc{background:var(--ink);color:var(--paper)}
+    .hint{color:var(--mute);font-family:var(--font-ui);font-size:var(--t-label);margin:var(--s0) 0 var(--s1)}
+    .small{font-family:var(--font-ui);font-size:var(--t-label);color:var(--quiet)}
+    fieldset{border:0;padding:0;margin:0}
+    .choice{display:flex;align-items:flex-start;gap:var(--s15);min-height:var(--hit);padding:var(--s1) 0;cursor:pointer}
+    .choice input{width:22px;height:22px;margin:2px 0 0;flex-shrink:0;accent-color:var(--ink)}
+    label.field{display:block;font:600 var(--t-label)/1.4 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    input[type=email],input[type=password],input[type=file]{width:100%;max-width:420px;min-height:var(--hit);padding:var(--s1) 10px;border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:var(--t-body) var(--font-ui)}
+    .err{color:var(--ink);background:var(--sand);border-left:4px solid var(--ink);padding:6px 10px;margin:6px 0;font-family:var(--font-ui);font-size:var(--t-label);max-width:640px}
+    .err:empty{display:none}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-label)/1.2 var(--font-ui);cursor:pointer;margin:var(--s0) var(--s1) var(--s0) 0}
+    .btn--main{background:var(--espresso);border-color:var(--espresso);color:var(--on-dark)}
+    :root[data-theme=dark] .btn--main{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .status{font-family:var(--font-ui);font-size:var(--t-label);margin:var(--s1) 0 0;min-height:1.5em}
+    .filehelp ul{margin:2px 0 10px;padding-left:20px}
+    .fh-title{font:600 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:10px 0 2px}
+    .note{font-family:var(--font-ui);font-size:var(--t-label);background:var(--sand);border-left:3px solid var(--line-strong);border-radius:0 var(--r) var(--r) 0;padding:var(--s1) var(--s15);margin:var(--s1) 0;max-width:640px}
+    #sampleLink{display:inline-block;min-height:var(--hit);line-height:var(--hit)}
+
+    /* pills */
+    .pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border:1px solid var(--ink);border-radius:999px;font:600 var(--t-label)/1.2 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--solid{background:var(--espresso);border-color:var(--espresso);color:var(--on-dark)}
+    :root[data-theme=dark] .pill--solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+    .pill--gap{border-style:dashed;color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 4px,var(--card) 4px 8px)}
+
+    /* counts row */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:var(--s3) 0 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
+    .counts > div{padding:var(--s15) var(--s15) var(--s2) 0;border-right:1px solid var(--line);padding-left:var(--s15)}
+    .counts > div:last-child{border-right:0}
+    .counts dt{font:600 var(--t-label)/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+    .counts dd{margin:var(--s0) 0 0}
+    .counts .fig{display:block;font:400 var(--t-panel)/1.1 var(--font-display)}
+    .counts .sub{display:block;font-family:var(--font-ui);font-size:var(--t-label);color:var(--mute)}
+    .counts > div[data-state=notrun]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 10px)}
+    .counts > div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* verdict and table */
+    .verdict{border:2px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:var(--s1) 0 var(--s15);background:var(--paper)}
+    .verdict.review{border-style:double;border-width:4px}
+    .verdict.unchecked{border-style:dashed;background:var(--sand)}
+    .verdict .vh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);font:400 var(--t-h3)/1.25 var(--font-display);margin-bottom:var(--s0)}
+    .verdict p{margin:var(--s0) 0}
+    .tablewrap{overflow-x:auto;max-width:100%}
+    table{border-collapse:collapse;width:100%;font-family:var(--font-ui);font-size:var(--t-label)}
+    caption{text-align:left;caption-side:top;padding-bottom:6px;color:var(--quiet)}
+    th,td{text-align:left;padding:var(--s1);border-bottom:1px solid var(--line);vertical-align:top}
+    th{font:600 var(--t-label)/1.3 var(--font-ui);color:var(--quiet)}
+    td.n{font-family:var(--font-mono);white-space:nowrap}
+    td.todo{min-width:200px}
+    .meter{height:10px;background:var(--sand);border-radius:3px;margin-top:var(--s0);min-width:60px}
+    .meter span{display:block;height:100%;background:var(--line-strong);border-radius:3px}
+    .meter.bad span{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,var(--paper) 3px 5px)}
+    details{margin-top:10px}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-label)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px;font:var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+
+    /* the fix list: the signature interaction */
+    .fix__gauge{position:relative;margin:var(--s5) 0 var(--s3);height:28px;border:1.5px solid var(--ink);border-radius:3px;background:var(--paper)}
+    .fix__now,.fix__more{position:absolute;top:0;bottom:0;left:0}
+    .fix__now{background:var(--espresso);transition:width var(--t2) var(--ease)}
+    :root[data-theme=dark] .fix__now{background:var(--ink)}
+    .fix__more{background:repeating-linear-gradient(-45deg,var(--line-strong) 0 3px,var(--sand) 3px 7px);border-right:2px dashed var(--ink);transition:left var(--t2) var(--ease),width var(--t2) var(--ease)}
+    .fix__line{position:absolute;top:-34px;bottom:-6px;left:85%;width:0;border-left:3px solid var(--rust)}
+    .fix__line span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);font:600 var(--t-label)/1.2 var(--font-mono);white-space:nowrap;color:var(--ink);padding-bottom:2px}
+    .fix__scale{display:flex;justify-content:space-between;font:var(--t-label)/1 var(--font-mono);color:var(--quiet);margin-top:-18px}
+    .fix__say{font:400 var(--t-read)/1.45 var(--font-display);margin:var(--s2) 0 var(--s1)}
+    .tiles{display:flex;flex-wrap:wrap;gap:var(--s1);list-style:none;margin:var(--s2) 0 var(--s1);padding:0}
+    .tile{min-width:var(--hit);min-height:var(--hit);padding:var(--s0) var(--s15);border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--card);color:var(--ink);font:600 var(--t-label)/1.2 var(--font-mono);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+    .tile small{font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute)}
+    button.tile{cursor:pointer;border-color:var(--ink);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 4px,var(--card) 4px 8px)}
+    button.tile[aria-pressed=true]{background:var(--card);border-style:dashed;border-width:2px}
+    button.tile[aria-pressed=true] small::after{content:" · to fix"}
+    .tile--gap{border-style:dashed;color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 4px,transparent 4px 8px)}
+    .tile--quiet{color:var(--mute);border-color:var(--line)}
+    .fix__empty{border:1.5px dashed var(--line-strong);border-radius:var(--r);padding:var(--s2);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 10px);font-family:var(--font-ui);font-size:var(--t-label);color:var(--mute)}
+
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s15)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15) var(--s2);background:var(--paper)}
+    .plan p{margin:var(--s0) 0}
+    ul.plain{padding-left:20px;margin:6px 0}
+    ul.plain li{margin:var(--s0) 0}
+    .charter{max-width:var(--measure);color:var(--mute);font-family:var(--font-ui);font-size:var(--t-label);margin:var(--s4) 0 0;padding-top:var(--s2);border-top:1px solid var(--line)}
+    @media (max-width:640px){
+      main{padding:var(--s3) var(--gutter) var(--s5)}
+      .panel{padding:var(--s2)}
+      .row{grid-template-columns:1fr;gap:6px}
+      .tag{display:none}
+      .chip{padding:6px 10px}
+      .mark .mark__tag{display:none}
+      .where__k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .where a{padding:0 6px}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
+    @media print{
+      .bar,.where,.no-print{display:none!important}
+      html,body{background:var(--card)!important}
     }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Signalqc Cloud <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Flagship Customer SaaS #2 · SignalQC Cloud · Port 8302</div>
-      <h1 data-plain="Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC" data-tech="Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC · Verified Engineering Desk">Real EEG CSV/EDF Upload, BIDS/NWB Drift &amp; PDF/ZIP Clinical QC</h1>
-      <p class="sub">Upload real multi-channel EEG/iEEG CSV or EDF recordings, inspect per-channel RMS, flatline &amp; saturation metrics alongside BIDS/NWB drift &amp; Pharma CDx checks, and download a branded PDF report or signed ZIP dossier.</p>
-    </div>
-
-    <div class="authbar">
-      <strong style="font-size:12.5px;">Account:</strong>
-      <input id="email" placeholder="lab@neuropharma.io" value="lab@neuropharma.io" />
-      <input id="pwd" type="password" placeholder="Password (min 8 chars)" value="SignalQC2026!" />
-      <button class="btn" onclick="registerUser()">Sign Up</button>
-      <button class="btn btn-primary" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="font-size:12px;color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Real EEG Recording (.csv / .edf)</h3>
-        <input id="recFile" type="file" accept=".csv,.tsv,.edf" />
-        <button class="btn btn-primary" onclick="uploadSelectedRec()">Upload &amp; Run Signal QC</button>
-        <button class="btn" onclick="uploadSampleCsv()">Generate &amp; Upload 8-Ch EEG CSV</button>
-      </div>
-      <div class="card">
-        <h3>2. Download Signed QC Reports</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">Export your latest clinical signal QC run as a branded PDF 1.4 report or SHA-256 signed ZIP bundle.</p>
-        <button class="btn btn-primary" onclick="downloadFile('/api/qc/export.pdf', 'signalqc_report.pdf')">Download Branded PDF</button>
-        <button class="btn" onclick="downloadFile('/api/qc/export.zip', 'signalqc_dossier.zip')">Download Signed ZIP Dossier</button>
-      </div>
-      <div class="card">
-        <h3>Lab Cloud · $799 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">10 seats · Real CSV/EDF upload QC, BIDS/NWB drift &amp; PDF/ZIP exports.</p>
-        <button class="btn btn-primary" onclick="checkout('signalqc_lab')">Start Lab Checkout (Stripe)</button>
-        <button class="btn" onclick="checkout('signalqc_pharma')">Pharma ($2,999/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Channel RMS &amp; Integrity Profile (Signal Desk SVG)</h3>
-      <div id="svgChart" style="min-height:110px;">Run an EEG CSV or EDF upload to render per-channel RMS bars...</div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Signal QC Output &amp; Account Telemetry</h3>
-      <pre id="out">Authenticating clinical QC workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> SignalQC Cloud runs deterministic <em>in-silico</em> channel-integrity, BIDS/NWB drift, and biomarker QC; clinical neurophysiologist review remains required.</div>
+<a class="skip" href="#main">Skip to the main task</a>
+<header class="bar no-print">
+  <span class="brand">
+    <svg class="mark" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="SignalQC Cloud mark: three hand-drawn channel lines, the middle one going flat, caught by a small bracket"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 9.6 C4.1 5.2, 6.3 13.4, 8.7 9.1 S13.2 4.8, 15.6 9.8 S20.1 13.6, 22.4 8.7 S27.2 5.3, 29.5 9.9 S33.1 11.8, 34.6 9.2" stroke-width="1.5"/><path d="M1.6 20.3 C3.8 16.1, 6.1 24.6, 8.5 20.1 S11.9 17.2, 13.8 20.4 C18.6 20.1, 26.4 20.6, 34.4 20.2" stroke-width="1.7"/><path d="M2.1 31.1 C4.3 27.4, 6.5 34.9, 8.9 30.6 S13.4 26.9, 15.7 31.4 S20.3 34.8, 22.6 30.3 S27.1 27.2, 29.4 31.2 S33.2 33.1, 34.7 30.8" stroke-width="1.5"/><path d="M37.6 15.4 L40.3 15.6 L40.1 25.1 L37.4 24.9" stroke-width="1.6"/></g><text x="48" y="27">SignalQC</text><text class="mark__tag" x="146" y="27">CLOUD</text></svg>
+    <span class="tag">Prototype</span>
+  </span>
+  <div class="tools">
+    <button type="button" class="chip" id="themeBtn" aria-pressed="false">Dark mode</button>
+    <button type="button" class="chip" id="printBtn">Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"qc_live", actor:"lab@neuropharma.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleCsv();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelectedRec() {
-      const f = document.getElementById("recFile").files[0];
-      if (!f) { alert("Select a .csv or .edf file first, or click Generate & Upload 8-Ch EEG CSV."); return; }
-      let payload = {filename: f.name};
-      if (f.name.toLowerCase().endsWith(".edf")) {
-        const buf = new Uint8Array(await f.arrayBuffer());
-        let bin = ""; for (let i = 0; i < Math.min(buf.length, 512); i++) bin += String.fromCharCode(buf[i]);
-        payload.edf_base64 = btoa(bin);
-      } else {
-        payload.csv_text = await f.text();
-      }
-      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify(payload)});
-      const d = await r.json();
-      renderChannelSvg(d);
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    function renderChannelSvg(d) {
-      const chs = (d && d.recording_qc && d.recording_qc.channels) || [];
-      const host = document.getElementById("svgChart");
-      if (!chs.length || !host) return;
-      const maxRms = Math.max(1, ...chs.map(c => Number(c.rms_uv || 0)));
-      const bars = chs.map((c, i) => {
-        const x = 16 + i * 74;
-        const h = Math.max(6, Math.round((Number(c.rms_uv || 0) / maxRms) * 70));
-        const bad = c.flatline || c.saturated || c.line_noise_flag;
-        const fill = bad ? "#7c2d23" : "#9a4a22";
-        return `<rect x="${x}" y="${86 - h}" width="46" height="${h}" rx="4" fill="${fill}" />` +
-               `<text x="${x + 23}" y="102" text-anchor="middle" font-size="11" fill="#2b2622" font-family="monospace">${c.channel}</text>` +
-               `<text x="${x + 23}" y="${82 - h}" text-anchor="middle" font-size="10" fill="#5a4b41" font-family="monospace">${Number(c.rms_uv||0).toFixed(1)}</text>`;
-      }).join("");
-      host.innerHTML = `<svg viewBox="0 0 ${Math.max(400, 24 + chs.length * 74)} 114" style="width:100%;max-height:140px;">${bars}</svg>`;
-    }
-    async function uploadSampleCsv() {
-      let lines = ["time_s,Fp1,Fp2,C3,C4,P3,P4,O1,O2"];
-      for (let i = 0; i < 64; i++) {
-        const t = (i / 256).toFixed(4);
-        const row = [t];
-        for (let c = 0; c < 8; c++) row.push((18 * Math.sin(2 * Math.PI * 10 * (i / 256) + c * 0.4) + 2.5 * Math.cos(i * 0.7)).toFixed(2));
-        lines.push(row.join(","));
-      }
-      const r = await fetch("/api/qc/upload-recording", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"sub-01_ses-day90_8ch_eeg.csv", csv_text:lines.join("\n")})});
-      const d = await r.json();
-      renderChannelSvg(d);
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (signalqc-cloud)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+</header>
+<nav class="where no-print" aria-label="You are here">
+  <div class="where__in">
+    <span class="where__k">You are here</span>
+    <ol id="whereList">
+      <li><a href="#stepChoose" data-step="choose" aria-current="step"><b>1</b> Choose</a></li>
+      <li><a href="#stepRun" data-step="run"><b>2</b> Run</a></li>
+      <li><a href="#stepRead" data-step="read"><b>3</b> Read</a></li>
+      <li><a href="#fixTitle" data-step="fix"><b>4</b> Fix list</a></li>
+      <li><a href="#stepReport" data-step="report"><b>5</b> Report</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main id="main">
+  <p class="kicker">Early prototype · not approved for medical use</p>
+  <h1>Find the flat or overloaded channel before you start the analysis.</h1>
+  <p class="lead">For research labs that record EEG (electrical brain activity) and want a quick quality check before analysis. Upload a file and see which channels look flat or overloaded (and, for EDF files, mains hum).</p>
+  <p class="proto"><strong>Prototype.</strong> This tool has not been tested with real labs. It is not cleared or approved by the FDA (the US medical device regulator). Do not use it for patient care. A trained reviewer should still check every recording.</p>
+
+  <section class="panel" aria-labelledby="taskTitle">
+    <div class="panel__head"><h2 id="taskTitle">Check one recording, channel by channel</h2><span class="pill" id="statePill">Not run yet</span></div>
+    <p class="hint">The sample with problems is already chosen. Press <strong>Run the check</strong> to see a result straight away, then try the fix list below it.</p>
+
+    <div class="row" id="stepChoose">
+      <div class="disc" aria-hidden="true">1</div>
+      <div>
+        <h3>Choose a recording</h3>
+        <fieldset>
+          <legend class="sr">Which recording do you want to check?</legend>
+          <label class="choice"><input type="radio" name="src" value="bad" checked /> <span><strong>Sample with problems</strong>: 8 channels, one flat and one overloaded, so you can see a failing result and try the fix list.</span></label>
+          <label class="choice"><input type="radio" name="src" value="clean" /> <span><strong>Clean sample</strong>: 8 channels, a quarter of a second of made-up EEG. It passes, so the fix list has nothing to mark.</span></label>
+          <label class="choice"><input type="radio" name="src" value="file" /> <span><strong>My own file</strong> (.csv, .tsv or .edf, up to 10 MB)</span></label>
+        </fieldset>
+        <div id="fileBox" hidden>
+          <label class="field" for="recFile">Recording file</label>
+          <input id="recFile" type="file" accept=".csv,.tsv,.edf" aria-describedby="fileHelp fileLimits filePrivacy fileErr" />
+          <div class="hint filehelp" id="fileHelp">
+            <p class="fh-title">CSV or TSV files</p>
+            <ul>
+              <li>The first row holds the channel names.</li>
+              <li>A first column named time, t, timestamp, time_s or sample is skipped.</li>
+              <li>Values should be in microvolts (µV, millionths of a volt).</li>
+              <li>You need at least two rows of numbers.</li>
+              <li>The sampling rate is not needed. Mains hum is not checked.</li>
+            </ul>
+            <p class="fh-title">EDF files</p>
+            <ul>
+              <li>EDF is a standard file format for brain and sleep recordings.</li>
+              <li>Save it as plain EDF (EDF version 0) from your recording software's export menu, not EDF+ or BDF.</li>
+              <li>Only the start of the file (often about the first 4 seconds) is checked.</li>
+              <li>The rest of the recording is not checked, so a problem later in the file will not show here.</li>
+            </ul>
           </div>
+          <p class="note" id="fileLimits"><strong>Known limits:</strong> We assume EDF values are stored in µV. Files saved in mV or V will give wrong results. Some EDF files hold text-note channels. These are not skipped yet, so they may show as problem channels.</p>
+          <p class="note" id="filePrivacy"><strong>What happens to your file:</strong> Your file is sent to the prototype server. The result is kept there and may be wiped. For EDF files, the result keeps the first 24 characters of the patient name or ID field in the file header. That text also appears in the ZIP and in the raw server reply. Remove patient names before you upload.</p>
+          <p class="hint">Example of a valid CSV: first line <code>time_s,Fp1,Fp2</code>, then lines like <code>0.000,12.3,-8.1</code>.</p>
+          <p class="hint"><a id="sampleLink" href="#" download="signalqc_sample_8ch_eeg.csv">Download the sample CSV file</a> to see the full format.</p>
+          <p class="err" id="fileErr" role="alert"></p>
         </div>
       </div>
-    </section></div>
+    </div>
+
+    <div class="row" id="stepRun">
+      <div class="disc" aria-hidden="true">2</div>
+      <div>
+        <h3>Run the check</h3>
+        <button type="button" class="btn btn--main" id="runBtn">Run the check</button>
+        <p class="status" id="runStatus" role="status" aria-live="polite">Connecting to the prototype server…</p>
+      </div>
+    </div>
+
+    <div class="row" id="stepRead">
+      <div class="disc" aria-hidden="true">3</div>
+      <div>
+        <h3>Read the result</h3>
+        <dl class="counts" id="counts" aria-label="Counts for the latest check">
+          <div data-state="notrun"><dt>Channels</dt><dd><b class="fig">Not run</b><span class="sub">no check yet</span></dd></div>
+          <div data-state="notrun"><dt>Usable</dt><dd><b class="fig">Not run</b><span class="sub">pass mark 85%</span></dd></div>
+          <div data-state="notrun"><dt>Flagged</dt><dd><b class="fig">Not run</b><span class="sub">flat, overloaded or hum</span></dd></div>
+          <div data-state="notrun"><dt>Mains hum check</dt><dd><b class="fig">Not run</b><span class="sub">EDF files only, if the readings per second allow</span></dd></div>
+        </dl>
+        <div id="result"><p class="hint">No result yet. Run the check in step 2 and the result will appear here.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="fixTitle" id="fixPanel">
+    <div class="panel__head"><h2 id="fixTitle">Fix list: which sensors to re-seat to clear the 85% line</h2><span class="pill pill--gap">Preview, not a result</span></div>
+    <p class="hint">Tap a flagged channel to mark it as one you would fix. The bar shows where the recording would land. Only a new recording, checked again, gives a real result: re-seat the marked sensors, record again, then run the check again in step 2.</p>
+    <div id="fix"><p class="fix__empty">Not run yet. Run a check in step 2. The fix list draws every channel from that check.</p></div>
+  </section>
+
+  <section class="panel" aria-labelledby="dlTitle" id="stepReport">
+    <div class="panel__head"><h2 id="dlTitle">Download a report of the latest check</h2><span class="pill">Optional</span></div>
+    <p class="hint">Saves the latest check made in this browser tab. Each browser tab gets its own demo workspace, so you will not see another visitor's check. The PDF is a one-page summary. The ZIP also holds the full result and a fingerprint code for each file, so you can later tell if a file was changed. It does not prove who made the report. In the demo workspace, the report lists a demo user (demo@signalqc.example), not you.</p>
+    <p class="hint"><strong>Before you share the PDF:</strong> it also lists the drift and biomarker checks. Those results are made up from fixed stand-in numbers. The PDF marks them “Simulated, not run on your file”, so point that out to anyone you hand it to.</p>
+    <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
+    <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
+    <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The download buttons turn on after that.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="howTitle">
+    <div class="panel__head"><h2 id="howTitle">How the check decides: what each flag means</h2></div>
+    <ul class="plain">
+      <li><strong>Typical size</strong> is how far the signal moves around its own average level. The code measures it as the RMS (root mean square), in µV. Normal resting EEG is usually about 10 to 100 µV.</li>
+      <li><strong>Flat</strong> means the typical size is below 0.05 µV, so the channel barely moves. The same limit is used for CSV and EDF. The sensor may be off the head or unplugged.</li>
+      <li><strong>No numbers found</strong> (CSV only) means the column had no readable numbers. It counts as flat.</li>
+      <li><strong>Overloaded</strong> means a value went above 5,000 µV or below -5,000 µV. The amplifier may be clipping or the sensor may be loose.</li>
+      <li><strong>Mains hum</strong> (EDF files only) is noise from power lines at 50 Hz or 60 Hz (Hz means cycles per second). Only very strong hum is flagged. Even a channel that is nothing but hum scores about 0.5 or less, against a 0.45 limit, so milder hum passes unflagged. Both 50 Hz and 60 Hz hum are checked, but only when the recording takes enough readings per second. That means more than 120 for 60 Hz hum, and more than 100 for 50 Hz hum. Check grounding and cables.</li>
+      <li>A recording <strong>passes</strong> when at least 85% of its channels have none of these problems and both simulated checks pass. Those two use fixed stand-in numbers, not your file, and always pass today. EDF files must also be saved as standard EDF. In your recording software's export menu, choose plain EDF (EDF version 0), not EDF+ or BDF.</li>
+    </ul>
+    <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="acctTitle">
+    <div class="panel__head"><h2 id="acctTitle">Keep your latest check with an account</h2><span class="pill">Optional</span></div>
+    <p class="hint">You are using a demo workspace. You do not need an account to try the check. Accounts live only on this prototype server and may be wiped.</p>
+    <details>
+      <summary>Sign up or sign in</summary>
+      <form id="authForm" novalidate>
+        <label class="field" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@lab.example" aria-describedby="authErr" />
+        <label class="field" for="pwd">Password (at least 8 characters)</label>
+        <input id="pwd" type="password" autocomplete="current-password" minlength="8" aria-describedby="authErr" />
+        <p class="err" id="authErr" role="alert"></p>
+        <button type="submit" class="btn" data-mode="login">Sign in</button>
+        <button type="submit" class="btn" data-mode="register">Create account</button>
+        <p class="status" id="authStatus" role="status" aria-live="polite">You are using a demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later. You will need to sign in again each time you open the page. There is no list of past checks yet.</p>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="planTitle">
+    <div class="panel__head"><h2 id="planTitle">Planned prices for one lab or many sites</h2><span class="pill pill--gap">Example price, not live</span></div>
+    <p class="hint">Example prices, not live. Payment is not built yet, so nothing can be bought here.</p>
+    <div class="plans">
+      <div class="plan"><h3>Lab</h3><p><strong>$799 a month</strong></p><p>Up to 10 people. File checks and PDF or ZIP reports.</p></div>
+      <div class="plan"><h3>Multi-site (planned)</h3><p><strong>$2,999 a month</strong></p><p>Up to 50 people. Planned: checks across many sites and an audit trail. Not built yet.</p></div>
+    </div>
+  </section>
+<p class="charter">We follow our own house rule, the Truth-in-Evidence Charter. It means we say plainly what is built, what is only planned, and what is not known yet.</p>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
+(function () {
+  var tok = "";
+  var base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
+  var MAX_BYTES = 10 * 1024 * 1024;
+  var $ = function (id) { return document.getElementById(id); };
+  var runBtn = $("runBtn"), runStatus = $("runStatus"), resultBox = $("result");
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var ERRORS = {
+    provide_csv_text_or_edf_base64: "The file was empty. Choose a file with data in it.",
+    csv_requires_header_and_samples: "The file needs a row of channel names and at least two rows of numbers.",
+    no_signal_channels_found: "No channel columns were found. Put channel names in the first row.",
+    edf_header_too_short_min_256_bytes: "This EDF file is too short to read. It may be damaged or not really EDF.",
+    unauthorized: "Your session ran out. Reload the page and try again.",
+    no_qc_runs_to_export: "There is nothing to download yet. Run a check first.",
+    invalid_email: "Enter a full email address, like you@lab.example.",
+    password_too_short_min_8: "The password needs at least 8 characters.",
+    email_already_registered: "That email already has an account. Use Sign in instead.",
+    invalid_credentials: "That email and password do not match. Check them and try again."
+  };
+  function plainError(code) {
+    code = String(code || "");
+    for (var k in ERRORS) { if (code.indexOf(k) !== -1) return ERRORS[k]; }
+    if (code.indexOf("recording_parse_failed") === 0) return "The file could not be read. Check it is a CSV of numbers or a real EDF file.";
+    if (window.console && console.info) console.info("SignalQC error code (for developers):", code);
+    return "The prototype server had a problem. Try again, or try a sample.";
+  }
+
+  function registerUser(email, pwd) { return api("POST", "/api/auth/register", {email: email, password: pwd}); }
+  async function api(method, path, body) {
+    var h = {"Content-Type": "application/json"};
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    var r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method: method, headers: h, body: body ? JSON.stringify(body) : undefined});
+    var d = {};
+    try { d = await r.json(); } catch (_) { d = {ok: false, error: "bad_server_reply"}; }
+    return {status: r.status, data: d};
+  }
+
+  function sampleCsv(withProblems) {
+    var lines = ["time_s,Fp1,Fp2,C3,C4,P3,P4,O1,O2"];
+    for (var i = 0; i < 64; i++) {
+      var row = [(i / 256).toFixed(4)];
+      for (var c = 0; c < 8; c++) {
+        var v = 18 * Math.sin(2 * Math.PI * 10 * (i / 256) + c * 0.4) + 2.5 * Math.cos(i * 0.7);
+        if (withProblems && c === 2) v = 0;
+        if (withProblems && c === 6) v = v * 400;
+        row.push(v.toFixed(2));
       }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+      lines.push(row.join(","));
+    }
+    return lines.join("\n");
+  }
+
+  function bytesToB64(buf) {
+    var out = "", CH = 0x8000;
+    for (var i = 0; i < buf.length; i += CH) out += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+    return btoa(out);
+  }
+
+  function selectedSource() { return document.querySelector('input[name="src"]:checked').value; }
+
+  document.querySelectorAll('input[name="src"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      var isFile = selectedSource() === "file";
+      $("fileBox").hidden = !isFile;
+      $("fileErr").textContent = "";
+      if (isFile) $("recFile").focus();
+      setWhere("choose");
+    });
+  });
+  $("recFile").addEventListener("change", function () { $("fileErr").textContent = ""; });
+
+  async function buildPayload() {
+    var src = selectedSource();
+    if (src === "clean") return {filename: "sample_clean_8ch_eeg.csv", csv_text: sampleCsv(false)};
+    if (src === "bad") return {filename: "sample_with_problems_8ch_eeg.csv", csv_text: sampleCsv(true)};
+    var f = $("recFile").files[0];
+    if (!f) throw new Error("Choose a file first, or pick one of the samples above.");
+    var name = f.name.toLowerCase();
+    if (!/\.(csv|tsv|edf)$/.test(name)) throw new Error("This file type is not supported. Use a .csv, .tsv or .edf file.");
+    if (f.size === 0) throw new Error("This file is empty. Choose a file with data in it.");
+    if (f.size > MAX_BYTES) throw new Error("This file is " + (f.size / 1048576).toFixed(1) + " MB. The prototype takes files up to 10 MB.");
+    if (name.endsWith(".edf")) return {filename: f.name, edf_base64: bytesToB64(new Uint8Array(await f.arrayBuffer()))};
+    var text = await f.text();
+    if (name.endsWith(".tsv")) text = text.replace(/\t/g, ",");
+    return {filename: f.name, csv_text: text};
+  }
+
+  var TODO = {
+    "No numbers found": "Check this column holds numbers, then export the file again.",
+    "Flat": "Check that the sensor touches the scalp and the lead is plugged in.",
+    "Overloaded": "Press the sensor back onto the scalp, add gel, and check the amplifier's sensitivity setting is not too high.",
+    "Mains hum": "Move away from power cables; check the ground lead."
+  };
+  function problemsOf(c) {
+    var p = [];
+    if (c.no_numbers) p.push("No numbers found");
+    else if (c.flatline) p.push("Flat");
+    if (c.saturated) p.push("Overloaded");
+    if (c.line_noise_flag) p.push("Mains hum");
+    return p;
+  }
+
+  function renderResult(d) {
+    var q = d.recording_qc || {};
+    var chs = q.channels || [];
+    var bad = chs.filter(function (c) { return problemsOf(c).length; });
+    var headerOnly = q.format === "EDF_BINARY_HEADER";
+    var ok = !!q.passed;
+    var usable = q.usable_channels_pct;
+    var named = bad.map(function (c) { return esc(c.channel) + " (" + problemsOf(c).join(", ").toLowerCase() + ")"; });
+    var hidden = headerOnly ? 0 : Math.max(0, Number(q.channel_count || 0) - chs.length);
+    var partial = hidden > 0;
+    // Up to 16 channels are listed. If fewer are listed, the missing ones had no data to check.
+    var noDataOnly = partial && chs.length < 16;
+    var gapLine = !partial ? "" : noDataOnly
+      ? "<p>" + hidden + (hidden === 1 ? " channel had no data, so it counts as a problem channel. It is not listed in the table." : " channels had no data, so they count as problem channels. They are not listed in the table.") + "</p>"
+      : "<p>" + hidden + (hidden === 1 ? " more channel is" : " more channels are") + " counted in the percentage but not listed. Only the first 16 channels are listed. Channels with no data are not listed either.</p>";
+    var probLine = named.length ? "<p>Problem channels" + (partial ? " in the table" : "") + ": " + named.join(", ") + ".</p>" + gapLine : gapLine;
+    var html = "";
+    if (headerOnly) {
+      html += '<div class="verdict unchecked" tabindex="-1" id="verdict"><strong class="vh"><span class="pill pill--gap">Not run</span> Not checked</strong>' +
+        "<p>We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.</p></div>";
+    } else if (ok) {
+      html += '<div class="verdict" tabindex="-1" id="verdict"><strong class="vh"><span class="pill pill--solid">&#10003; Passed</span> Passed this prototype check</strong><p><strong>' + usable + "% of " + q.channel_count + " channels look usable (pass mark 85% or more).</strong></p>" +
+        "<p>Usable means no problems were found on that channel.</p>" + probLine +
+        "<p>Next: have a trained reviewer look at the recording, then download a report in step 5 if you want one.</p></div>";
+    } else if (q.format === "EDF_FULL_16BIT_ADC" && String(q.edf_version) !== "0" && Number(usable) >= 85) {
+      html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh"><span class="pill">Needs review</span> The EDF header is not standard</strong>' +
+        "<p>" + usable + "% of " + q.channel_count + " channels have no problems found. But the file's header does not say EDF version 0, so it may not be a standard EDF file.</p>" + probLine +
+        "<p>Next: in your recording software's export menu, save the file again as plain EDF (EDF version 0), not EDF+ or BDF. Then check it again.</p></div>";
+    } else {
+      html += '<div class="verdict review" tabindex="-1" id="verdict"><strong class="vh"><span class="pill">Needs review</span> Too many problem channels</strong>' +
+        "<p>Only " + usable + "% of " + q.channel_count + " channels look usable. The pass mark is 85% or more.</p>" + probLine +
+        "<p>Next: follow the <strong>What to do</strong> column below, then record again if you can.</p>" +
+        (partial && !noDataOnly ? "<p>The table does not show every channel, so you cannot see every failing channel. Check the later channels in your recording software too.</p>" : "") + "</div>";
+    }
+    var skippedNotes = chs.filter(function (c) { return Number(c.non_numeric_skipped || 0) > 0; }).map(function (c) {
+      var n = Number(c.non_numeric_skipped);
+      return "<li>" + n + (n === 1 ? " value" : " values") + " in column " + esc(c.channel) + (n === 1 ? " was not a number and was" : " were not numbers and were") + " skipped.</li>";
+    });
+    if (!headerOnly && q.format === "CSV_MULTICHANNEL_EEG" && shortRows > 0) {
+      skippedNotes.push("<li>" + shortRows + (shortRows === 1 ? " row was" : " rows were") + " skipped because " + (shortRows === 1 ? "it had" : "they had") + " missing columns.</li>");
+    }
+    if (skippedNotes.length) html += '<ul class="hint">' + skippedNotes.join("") + "</ul>";
+    if (q.format === "CSV_MULTICHANNEL_EEG") html += '<p class="hint">Mains hum was not checked, because this is a CSV file. Only flat and overloaded channels were checked.</p>';
+    else if (!headerOnly && chs.length) html += '<p class="hint">Only the start of this EDF file (often about the first 4 seconds) was checked. The rest of the recording is not checked, so a problem later in the file will not show here.</p>' + humNote(chs);
+    if (chs.length) {
+      html += '<p class="hint">Normal resting EEG is usually about 10 to 100 µV. The bar is full at 100 µV or more, so one overloaded channel does not squash the others.</p>';
+      html += '<div class="tablewrap"><table><caption>' +
+        "Each channel" + (partial ? " (" + chs.length + " of " + q.channel_count + " listed)" : "") +
+        '</caption><thead><tr><th scope="col">Channel</th><th scope="col">Typical size (µV)</th><th scope="col">Result</th><th scope="col">What to do</th></tr></thead><tbody>';
+      chs.forEach(function (c) {
+        var p = problemsOf(c);
+        var rms = Number(c.rms_uv || 0);
+        var w = Math.max(2, Math.min(100, Math.round(rms)));
+        var size = c.no_numbers ? "none" : rms.toFixed(1);
+        html += "<tr><td class=\"n\">" + esc(c.channel) + '</td><td class="n">' + size +
+          '<div class="meter' + (p.length ? " bad" : "") + '" aria-hidden="true"><span style="width:' + w + '%"></span></div></td><td>' +
+          (p.length ? '<span class="pill">' + p.join(", ") + "</span>" : '<span class="pill pill--solid">&#10003; OK</span>') + '</td><td class="todo">' +
+          (p.length ? p.map(function (x) { return TODO[x]; }).join(" ") : "Nothing needed.") + "</td></tr>";
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
+      html += "</tbody></table></div>";
+    }
+    html += "<details><summary>Two simulated checks: drift and biomarker</summary>" +
+      '<p class="hint">A drift check and a biomarker check also run. They use fixed stand-in numbers, not your file. The overall verdict also needs both to pass. Today the stand-in numbers always pass, so only the channel check decides the verdict.</p>' +
+      '<p class="hint">The drift check would ask whether a lab\'s recordings shift from one session to the next. The biomarker check would ask whether a brain-signal measure gives the same answer twice, and across sites. Neither is built yet. Both are stand-ins for checks we might add later: drift for labs, and the biomarker check for a possible multi-site drug-trial version.</p>' +
+      '<p><span class="pill pill--gap">Not run on your file</span> Drift check: stand-in numbers, always pass today.</p><p><span class="pill pill--gap">Not run on your file</span> Biomarker check: stand-in numbers, always pass today.</p></details>';
+    html += "<details><summary>Raw server reply (for developers)</summary><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    resultBox.innerHTML = html;
+    renderCounts(q, bad, headerOnly);
+    renderFix(q, chs, headerOnly);
+  }
+
+  // Counts row. A check that did not run is drawn as a gap, never as zero.
+  function cell(label, fig, sub, notrun) {
+    return "<div" + (notrun ? ' data-state="notrun"' : "") + "><dt>" + label + '</dt><dd><b class="fig">' + fig + '</b><span class="sub">' + sub + "</span></dd></div>";
+  }
+  function renderCounts(q, bad, headerOnly) {
+    var n = Number(q.channel_count || 0);
+    var html = "";
+    if (headerOnly) {
+      html = cell("Channels", n || "Unknown", "in the header; none checked", false) +
+        cell("Usable", "Not run", "no channels were checked", true) +
+        cell("Flagged", "Not run", "no channels were checked", true) +
+        cell("Mains hum check", "Not run", "no channels were checked", true);
+    } else {
+      var usable = usableCount(q);
+      html = cell("Channels", n, "in this recording", false) +
+        cell("Usable", usable + " of " + n, q.usable_channels_pct + "%; pass mark 85%", false) +
+        cell("Flagged", n - usable, "flat, overloaded or hum", false) +
+        humCell(q);
+    }
+    $("counts").innerHTML = html;
+  }
+  // The hum check runs per channel only when the file takes enough readings per second:
+  // more than 100 for 50 Hz, more than 120 for 60 Hz (the server skips it otherwise). A skipped check is "Not run".
+  function humRun(c) {
+    var fs = Number(c.fs_hz || 0), n = Number(c.samples || 0);
+    return {h50: n >= 8 && fs > 100, h60: n >= 8 && fs > 120};
+  }
+  function humCell(q) {
+    if (q.format === "CSV_MULTICHANNEL_EEG") return cell("Mains hum check", "Not run", "CSV files have no hum check", true);
+    var chs = q.channels || [], all = chs.length, n50 = 0, n60 = 0;
+    chs.forEach(function (c) { var h = humRun(c); if (h.h50) n50++; if (h.h60) n60++; });
+    if (!all || (!n50 && !n60)) return cell("Mains hum check", "Not run", "too few readings per second; needs more than 100", true);
+    if (n50 === all && n60 === all) return cell("Mains hum check", "Run", "50 and 60 Hz, start of file", false);
+    return cell("Mains hum check", "Part run", "50 Hz on " + n50 + " of " + all + " channels, 60 Hz on " + n60 + " of " + all +
+      "; too few readings per second for the rest", false);
+  }
+  function humNote(chs) {
+    var no50 = 0, no60 = 0;
+    chs.forEach(function (c) { var h = humRun(c); if (!h.h50) no50++; if (!h.h60) no60++; });
+    if (!no50 && !no60) return "";
+    if (no50 === chs.length) return '<p class="hint"><span class="pill pill--gap">Not run</span> Mains hum was not checked. This file takes too few readings per second: the check needs more than 100 for 50 Hz and more than 120 for 60 Hz.</p>';
+    return '<p class="hint"><span class="pill pill--gap">Part run</span> Mains hum was not fully checked. ' +
+      (no50 ? no50 + (no50 === 1 ? " channel" : " channels") + " had too few readings per second for 50 Hz. " : "") +
+      (no60 ? no60 + (no60 === 1 ? " channel" : " channels") + " had too few for 60 Hz. " : "") +
+      "The check needs more than 100 readings per second for 50 Hz and more than 120 for 60 Hz.</p>";
+  }
+  function usableCount(q) { return Math.round(Number(q.usable_channels_pct || 0) * Number(q.channel_count || 0) / 100); }
+
+  // The fix list: mark flagged channels you would re-seat, and see if the recording would clear the 85% line.
+  // A preview worked out here in the browser. It never calls the server and never changes the saved result.
+  var fixState = null;
+  function pctOf(u, n) { return Math.round(1000 * u / Math.max(1, n)) / 10; }
+  function renderFix(q, chs, headerOnly) {
+    var box = $("fix");
+    var n = Number(q.channel_count || 0);
+    if (headerOnly || !n) {
+      fixState = null;
+      box.innerHTML = '<p class="fix__empty">Not run. No channels were checked in this file, so there is nothing to fix yet. Export the file again and check it.</p>';
+      return;
+    }
+    var flagged = chs.filter(function (c) { return problemsOf(c).length; });
+    fixState = {n: n, usable: usableCount(q), listedBad: flagged.length, marked: {}, chs: chs, q: q};
+    var unlisted = Math.max(0, n - chs.length);
+    var unlistedBad = Math.max(0, n - fixState.usable - flagged.length);
+    var tiles = chs.map(function (c, i) {
+      var p = problemsOf(c);
+      if (!p.length) return '<li><span class="tile tile--quiet">' + esc(c.channel) + "<small>OK</small></span></li>";
+      return '<li><button type="button" class="tile" data-fix="' + i + '" aria-pressed="false" aria-label="' + esc(c.channel) + ", " + esc(p.join(", ").toLowerCase()) + '. Mark as fixed in the preview">' +
+        esc(c.channel) + "<small>" + esc(p.join(", ")) + "</small></button></li>";
+    });
+    for (var g = 0; g < unlistedBad; g++) tiles.push('<li><span class="tile tile--gap" title="No data or not listed">Gap<small>no data or not listed</small></span></li>');
+    if (unlisted - unlistedBad > 0) tiles.push('<li><span class="tile tile--quiet">+' + (unlisted - unlistedBad) + "<small>OK, not listed</small></span></li>");
+    box.innerHTML =
+      '<div class="fix__gauge" role="img" id="fixGauge"><div class="fix__now" id="fixNow"></div><div class="fix__more" id="fixMore"></div>' +
+      '<div class="fix__line" aria-hidden="true"><span>85% pass line</span></div></div>' +
+      '<div class="fix__scale" aria-hidden="true"><span>0%</span><span>100%</span></div>' +
+      '<p class="fix__say" id="fixSay" aria-live="polite"></p>' +
+      '<p class="hint" id="fixNeed"></p>' +
+      '<ul class="tiles" aria-label="Channels in this check">' + tiles.join("") + "</ul>" +
+      (unlistedBad ? '<p class="hint">Hatched gaps are problem channels with no data, or past the first 16. They cannot be marked here.</p>' : "") +
+      '<p class="hint">This preview counts channels only. It does not include the two stand-in checks' +
+      (q.format === "EDF_FULL_16BIT_ADC" && String(q.edf_version) !== "0" ? ", and the file must still be saved again as plain EDF (version 0)" : "") +
+      '. <button type="button" class="btn" id="fixReset">Clear the marks</button></p>';
+    box.querySelectorAll("button[data-fix]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-fix"), on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) fixState.marked[k] = true; else delete fixState.marked[k];
+        drawFix();
       });
-    })();
+    });
+    $("fixReset").addEventListener("click", function () {
+      fixState.marked = {};
+      box.querySelectorAll("button[data-fix]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      drawFix();
+    });
+    drawFix();
+  }
+  function drawFix() {
+    var s = fixState; if (!s) return;
+    var names = Object.keys(s.marked).map(function (k) { return s.chs[k].channel; });
+    var k = names.length, now = pctOf(s.usable, s.n), then = pctOf(s.usable + k, s.n);
+    $("fixNow").style.width = now + "%";
+    $("fixMore").style.left = now + "%";
+    $("fixMore").style.width = (then - now) + "%";
+    var need = 0; while (s.usable + need <= s.n && pctOf(s.usable + need, s.n) < 85) need++;
+    var say;
+    if (!k) {
+      say = "Now " + s.usable + " of " + s.n + " channels are usable: " + now + "%. " +
+        (now >= 85 ? "That is on or over the 85% line." : "That is under the 85% line.");
+    } else {
+      say = "If you fix " + esc(names.join(", ")) + ", " + (s.usable + k) + " of " + s.n + " would be usable: " + then + "%. " +
+        (then >= 85 ? "That clears the 85% line. Next, re-seat the marked sensors, record again, then run the check again in step 2." : "That is still under the 85% line.");
+    }
+    $("fixSay").innerHTML = say;
+    $("fixGauge").setAttribute("aria-label", "Usable channels: " + (k ? then : now) + "% against the 85% pass line.");
+    var needTxt;
+    if (now >= 85) needTxt = s.listedBad ? "No fixes are needed to clear the line. Fixing flagged channels still gives cleaner data." : "No channel is flagged. Nothing to fix.";
+    else if (need > s.listedBad) needTxt = "You would need to fix at least " + need + " channels, but only " + s.listedBad + " are listed here. Check the gaps in your recording software too.";
+    else needTxt = "Fewest channels to fix to clear the line: " + need + ".";
+    $("fixNeed").textContent = needTxt;
+  }
+
+  // Count data rows the server skips because they have fewer columns than the header row.
+  function countShortRows(text) {
+    var rows = [], row = [], cell = "", q = false, i, ch;
+    text = String(text || "").trim();
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (!(row.length === 1 && row[0] === "")) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (!(row.length === 1 && row[0] === "")) rows.push(row);
+    if (rows.length < 2) return 0;
+    var need = rows[0].length;
+    return rows.slice(1).filter(function (r) { return r.length < need; }).length;
+  }
+  var shortRows = 0;
+
+  async function runCheck() {
+    $("fileErr").textContent = "";
+    var payload;
+    try { payload = await buildPayload(); }
+    catch (e) { $("fileErr").textContent = e.message; runStatus.textContent = "Not run. Fix the problem above and try again."; return; }
+    shortRows = payload.csv_text ? countShortRows(payload.csv_text) : 0;
+    runBtn.disabled = true;
+    runStatus.textContent = "Checking " + payload.filename + "…";
+    try {
+      var res = await api("POST", "/api/qc/upload-recording", payload);
+      if (!res.data.ok) {
+        var msg = plainError(res.data.error);
+        if (selectedSource() === "file") $("fileErr").textContent = msg;
+        runStatus.textContent = "The check could not finish. " + msg;
+        return;
+      }
+      renderResult(res.data);
+      runStatus.textContent = (res.data.recording_qc && res.data.recording_qc.format === "EDF_BINARY_HEADER")
+        ? "Could not check " + payload.filename + ": only the header was read. See step 3."
+        : "Done. Checked " + payload.filename + ". The result is in step 3.";
+      $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
+      setWhere("read");
+      var qq = res.data.recording_qc || {};
+      $("statePill").textContent = qq.format === "EDF_BINARY_HEADER" ? "Not checked" : (qq.passed ? "Passed" : "Needs review");
+      $("dlStatus").textContent = "Ready. Downloads will hold your latest check from this browser tab.";
+      var v = $("verdict"); if (v) v.focus({preventScroll: false});
+    } catch (e) {
+      runStatus.textContent = "Could not reach the prototype server. Check your connection and press Run the check again.";
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+  runBtn.addEventListener("click", runCheck);
+
+  // "You are here": the step the reader is on. Steps before it are marked done.
+  var STEPS = ["choose", "run", "read", "fix", "report"];
+  function setWhere(step) {
+    var at = STEPS.indexOf(step);
+    document.querySelectorAll("#whereList a").forEach(function (a, i) {
+      if (i === at) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+      if (i < at) a.setAttribute("data-done", ""); else a.removeAttribute("data-done");
+    });
+  }
+
+  $("fix").addEventListener("click", function () { if (fixState) setWhere("fix"); });
+  async function downloadFile(path, fallbackName, btn) {
+    btn.disabled = true;
+    $("dlStatus").textContent = "Preparing the file…";
+    try {
+      var r = await fetch(base + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      if (!r.ok) {
+        var d = {}; try { d = await r.json(); } catch (_) {}
+        $("dlStatus").textContent = plainError(d.error || ("http_" + r.status));
+        return;
+      }
+      var cd = r.headers.get("Content-Disposition") || "";
+      var m = cd.match(/filename="([^"]+)"/);
+      var blob = await r.blob();
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = m ? m[1] : fallbackName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      $("dlStatus").textContent = "Done. Your browser saved " + a.download + ".";
+      setWhere("report");
+    } catch (e) {
+      $("dlStatus").textContent = "The download failed. Check your connection and try again.";
+    } finally { btn.disabled = false; }
+  }
+  $("pdfBtn").addEventListener("click", function () { downloadFile("/api/qc/export.pdf", "signalqc_report.pdf", this); });
+  $("zipBtn").addEventListener("click", function () { downloadFile("/api/qc/export.zip", "signalqc_bundle.zip", this); });
+
+  var lastMode = "login";
+  document.querySelectorAll("#authForm button[type=submit]").forEach(function (b) {
+    b.addEventListener("click", function () { lastMode = b.getAttribute("data-mode");
+      $("pwd").setAttribute("autocomplete", lastMode === "register" ? "new-password" : "current-password"); });
+  });
+  $("authForm").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var email = $("email").value.trim(), pwd = $("pwd").value, err = $("authErr");
+    err.textContent = "";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = ERRORS.invalid_email; $("email").focus(); return; }
+    if (pwd.length < 8) { err.textContent = ERRORS.password_too_short_min_8; $("pwd").focus(); return; }
+    $("authStatus").textContent = lastMode === "register" ? "Creating your account…" : "Signing in…";
+    try {
+      var res = await (lastMode === "register" ? registerUser(email, pwd) : api("POST", "/api/auth/login", {email: email, password: pwd}));
+      if (res.data.token) {
+        tok = res.data.token;
+        $("authStatus").textContent = "Done. Signed in as " + res.data.user.email + ". Your next check will be saved to this account. To go back to the demo workspace, reload the page.";
+        $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlStatus").textContent = "Run a check in your new workspace to turn on downloads.";
+        $("statePill").textContent = "Not run yet";
+      } else {
+        err.textContent = plainError(res.data.error);
+        $("authStatus").textContent = "Still using a demo workspace for this browser tab. It ends when you close the tab. Sign in so your latest check can be downloaded again later.";
+      }
+    } catch (e) {
+      err.textContent = "Could not reach the prototype server. Try again.";
+    }
+  });
+
+  // Each browser tab gets its own demo workspace, so downloads never show another visitor's check.
+  function demoTenant() {
+    var key = "signalqc_demo_tenant", t = "";
+    try { t = sessionStorage.getItem(key) || ""; } catch (_) {}
+    if (!/^qc_demo_[a-z0-9]{8,}$/.test(t)) {
+      var rnd = "";
+      try { var a = new Uint8Array(8); crypto.getRandomValues(a); a.forEach(function (x) { rnd += x.toString(16).padStart(2, "0"); }); }
+      catch (_) { rnd = Math.random().toString(36).slice(2, 14); }
+      t = "qc_demo_" + rnd;
+      try { sessionStorage.setItem(key, t); } catch (_) {}
+    }
+    return t;
+  }
+  $("sampleLink").href = "data:text/csv;charset=utf-8," + encodeURIComponent(sampleCsv(false));
+
+  async function init() {
+    runBtn.disabled = true;
+    try {
+      var res = await api("POST", "/api/auth/token", {tenant_id: demoTenant(), actor: "demo@signalqc.example", role: "founder"});
+      if (!res.data.token) throw new Error("no token");
+      tok = res.data.token;
+      runStatus.textContent = "Ready. Press Run the check.";
+    } catch (e) {
+      runStatus.innerHTML = 'Could not connect to the prototype server. <button type="button" class="btn" id="retryBtn">Try again</button>';
+      $("retryBtn").addEventListener("click", init);
+      return;
+    }
+    runBtn.disabled = false;
+  }
+
+  var THEME_KEY = "sd_theme";
+  function setTheme(t) {
+    var dark = t === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (_) {}
+    $("themeBtn").setAttribute("aria-pressed", dark ? "true" : "false");
+    $("themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+  }
+  var saved = ""; try { saved = localStorage.getItem(THEME_KEY) || ""; } catch (_) {}
+  if (saved === "research-dark") saved = "dark";
+  if (saved === "research-light") saved = "light";
+  if (saved !== "dark" && saved !== "light") saved = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  setTheme(saved);
+  $("themeBtn").addEventListener("click", function () {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+
+  init();
+})();
 </script>
 </body>
 </html>

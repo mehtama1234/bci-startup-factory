@@ -3,302 +3,1010 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroDecoder Cloud — Closed-Loop BCI AI &amp; FDA PCCP SaaS</title>
+  <title>NeuroDecoder Cloud (prototype): check a brain-computer interface decoder's trial log</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* ---- house design tokens, copied from docs/sd-kit/house-kit/tokens.css (this screen is served alone, so nothing is linked) ---- */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--wax:#2a1f19;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);--t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);--t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+      --track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    @media (prefers-color-scheme:dark){:root:not([data-theme]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=research-dark],:root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s4)}
+    html,body{margin:0;padding:0;overflow-x:clip}
+    body{background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-read);line-height:1.3;font-family:var(--font-ui);font-weight:600;letter-spacing:0;margin:var(--s3) 0 var(--s1)}
+    p{margin:0 0 var(--s15);max-width:var(--measure);text-wrap:pretty}
+    a{color:inherit;text-decoration-color:var(--hair-2);text-underline-offset:4px}
+    a:hover{text-decoration-color:var(--ink)}
+    code{font-family:var(--font-mono);font-size:var(--t-label)}
+    ul{padding-left:var(--s3)}
+    svg{max-width:100%}
+    .hk-skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:60}
+    .hk-skip:focus{left:var(--s1);top:var(--s1)}
+    .hk-mute{color:var(--mute)}
+    .hk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+    /* ---- app bar: espresso, the mark and the name ---- */
+    .hk-appbar{position:sticky;top:0;z-index:40;min-height:var(--bar-h);background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s0) var(--s2);padding:var(--s0) var(--s2);border-bottom:1px solid var(--bar-line)}
+    .hk-appbar__brand{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s15);min-height:var(--hit);min-width:0;color:var(--on-bar)}
+    .hk-mark{display:block;color:currentColor;overflow:visible}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .hk-appbar__tag{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute);border:1px solid var(--bar-line);border-radius:999px;padding:var(--s0) var(--s1)}
+    .hk-appbar__tools{display:flex;flex-wrap:wrap;gap:var(--s1)}
+    .hk-chip{min-height:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .hk-chip:hover{border-color:var(--on-bar-mute)}
+    .hk-chip[aria-pressed="true"]{background:var(--bar-line)}
+    .hk-appbar :focus-visible{outline-color:var(--on-bar)}
+
+    /* ---- "you are here": the four stops; the current stop carries the screen's one rust mark ---- */
+    .hk-where{background:var(--sand);border-bottom:1px solid var(--line)}
+    .hk-where__in{max-width:var(--page-w);margin:0 auto;padding:var(--s0) var(--gutter);display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--s2)}
+    .hk-where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .hk-where__stops{display:flex;flex-wrap:wrap;gap:0 var(--s1);list-style:none;margin:0;padding:0}
+    .hk-where__stops a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font:500 var(--t-label)/1.2 var(--font-ui);color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
+    .hk-where__stops a:hover{color:var(--ink)}
+    .hk-where__stops a[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    .hk-wrap{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s6)}
+    .hk-kicker{font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s15);max-width:none}
+    .hk-lede{font-size:var(--t-read);max-width:var(--measure)}
+
+    /* ---- counts row: gaps drawn as gaps, never zero ---- */
+    .hk-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s3) 0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .hk-counts>div{padding:var(--s2);border-left:1px solid var(--line);min-width:0}
+    .hk-counts>div:first-child{border-left:0}
+    .hk-counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .hk-counts dd{margin:0}
+    .hk-counts .hk-fig{display:block;font:400 var(--t-panel)/1.25 var(--font-display);margin:var(--s0) 0}
+    .hk-counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .hk-counts>div[data-state=notrun],.hk-gap{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .hk-counts>div[data-state=notrun] .hk-fig{font-style:italic;color:var(--mute)}
+    @media (max-width:760px){.hk-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.hk-counts>div{border-left:0;border-top:1px solid var(--line)}.hk-counts>div:nth-child(-n+2){border-top:0}.hk-counts>div:nth-child(even){border-left:1px solid var(--line)}}
+
+    /* ---- panels and rows ---- */
+    .hk-panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);margin-bottom:var(--s3);box-shadow:var(--shadow-sheet);scroll-margin-top:calc(var(--bar-h) + var(--s2))}
+    .hk-panel__head{display:flex;align-items:baseline;gap:var(--s15);border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .hk-panel__head h2{margin:0}
+    .hk-disc{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--espresso);color:var(--on-dark);font:500 var(--t-label)/1 var(--font-mono)}
+    :root[data-theme=research-dark] .hk-disc{background:var(--ink);color:var(--paper)}
+    .hk-rows{list-style:none;margin:0 0 var(--s2);padding:0}
+    .hk-rows>li{display:flex;gap:var(--s15);align-items:flex-start;padding:var(--s15) 0;border-top:1px dashed var(--line)}
+    .hk-rows>li:first-child{border-top:0}
+    .hk-rows>li>div{min-width:0;flex:1}
+    .hk-rows b{display:block;font:600 var(--t-body)/1.4 var(--font-ui)}
+    .hk-rows span.hk-row__v{display:block;font:400 var(--t-body)/1.5 var(--font-read)}
+    .hk-rows .hk-pill{margin-top:var(--s0)}
+
+    /* ---- pills for state: ink, never colour ---- */
+    .hk-pill{display:inline-flex;align-items:center;gap:var(--s0);min-height:28px;padding:var(--s0) var(--s15);border:1px solid var(--ink);border-radius:14px;font:600 var(--t-label)/1.2 var(--font-ui);background:var(--card);color:var(--ink);white-space:normal}
+    .hk-pill--hold{border-width:2px;border-style:double;border-color:var(--ink);padding:3px 11px}
+    .hk-pill--notrun{border-style:dashed;border-color:var(--hatch-line);background:var(--hatch-ground);color:var(--mute);font-weight:500}
+
+    /* ---- forms ---- */
+    label,.hk-label{display:block;font:600 var(--t-body)/1.4 var(--font-ui);margin:var(--s2) 0 var(--s0)}
+    .hint{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s1)}
+    input[type="text"],input[type="email"],input[type="password"],textarea{width:100%;max-width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border:1px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.4 var(--font-ui)}
+    input:hover,textarea:hover{border-color:var(--ink)}
+    textarea{font-family:var(--font-mono);font-size:var(--t-label);min-height:180px;resize:vertical;white-space:pre;overflow-x:auto}
+    textarea[aria-invalid="true"]{border:2px solid var(--ink)}
+    input[type="file"]{font:400 var(--t-label)/1.4 var(--font-ui);max-width:100%;min-height:var(--hit);color:var(--ink)}
+    input[type="file"]::file-selector-button{min-height:var(--hit);padding:0 var(--s2);margin-right:var(--s15);border:1px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .err{font:600 var(--t-body)/1.5 var(--font-ui);border-left:4px solid var(--ink);padding:var(--s1) var(--s15);background:var(--sand);margin:var(--s1) 0}
+    .warn{font:400 var(--t-body)/1.5 var(--font-ui);border-left:4px dashed var(--hatch-line);padding:var(--s1) var(--s15);background:var(--sand);margin:var(--s1) 0 var(--s15);color:var(--ink)}
+    .err:empty,.warn:empty{display:none}
+    .loaded{font:400 var(--t-body)/1.5 var(--font-ui);margin:var(--s1) 0 0}
+    .loaded:empty{display:none}
+
+    /* ---- buttons ---- */
+    .hk-acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s15) 0 0}
+    .hk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer;text-decoration:none;transition:transform var(--t-press) var(--ease-in)}
+    .hk-btn:hover{background:var(--sand)}
+    .hk-btn:active{transform:translateY(1px)}
+    .hk-btn--solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .hk-btn--solid:hover{background:var(--espresso);color:var(--on-dark)}
+    .hk-btn[disabled]{cursor:progress;border-style:dashed}
+
+    /* ---- the slow-end ruler (signature interaction) ---- */
+    .hk-ruler{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:820px){.hk-ruler{grid-template-columns:minmax(0,1fr)}}
+    .hk-ruler__plot{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15)}
+    .hk-ruler__svg{display:block;width:100%;height:auto}
+    .hk-ruler__svg .b{fill:var(--line-strong)}
+    .hk-ruler__svg .b-over{fill:url(#hk-over);stroke:var(--ink);stroke-width:1}
+    .hk-ruler__svg .b-cut{fill:var(--ink)}
+    .hk-ruler__svg .b-pick{stroke:var(--ink);stroke-width:2.5}
+    .hk-ruler__svg .lim{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5;fill:none}
+    .hk-ruler__svg .base{stroke:var(--ink);stroke-width:1}
+    .hk-ruler__svg .caret{fill:var(--ink)}
+    .hk-ruler__svg .hatch-l{stroke:var(--hatch-line);stroke-width:1.2}
+    .hk-ruler__svg .hatch-g{fill:var(--hatch-ground)}
+    .hk-ruler__legend{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s2);list-style:none;margin:var(--s1) 0 0;padding:0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .hk-ruler__legend i{display:inline-block;width:14px;height:14px;margin-right:var(--s0);vertical-align:-2px;border:1px solid var(--ink)}
+    .hk-ruler__legend .k-cut{background:var(--ink)}
+    .hk-ruler__legend .k-bar{background:var(--line-strong);border-color:var(--line-strong)}
+    .hk-ruler__legend .k-lim{border:0;border-top:2px dashed var(--ink);height:0;vertical-align:4px}
+    .hk-ruler__legend .k-over{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch-line) 3px calc(3px + var(--hatch-w))),var(--hatch-ground);border-style:solid}
+    input[type="range"]{width:100%;min-height:var(--hit);margin:var(--s1) 0 0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    .hk-ruler__read{font:400 var(--t-body)/1.55 var(--font-read);border-left:3px solid var(--ink);padding:var(--s1) var(--s15);background:var(--sand);margin:var(--s15) 0 0;max-width:none}
+    .hk-gap{border:1px dashed var(--hatch-line);border-radius:var(--r);padding:var(--s3) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);color:var(--ink)}
+    .hk-gap p{background:var(--card);display:inline;padding:0 var(--s0);margin:0}
+    .hk-since{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .hk-since:empty{display:none}
+
+    /* ---- results ---- */
+    .hk-tablewrap{overflow-x:auto;margin:0 0 var(--s15)}
+    table{width:100%;border-collapse:collapse;font:400 var(--t-body)/1.45 var(--font-ui)}
+    th,td{text-align:left;padding:var(--s1) var(--s1);border-bottom:1px solid var(--line);vertical-align:top}
+    th{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    @media (max-width:600px){
+      .hk-tablewrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      .hk-tablewrap table,.hk-tablewrap tbody,.hk-tablewrap tr,.hk-tablewrap td{display:block;width:100%}
+      .hk-tablewrap tr{border-bottom:1px solid var(--line);padding:var(--s1) 0}
+      .hk-tablewrap td{border:0;padding:var(--s0) 0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:var(--s15)}
+      .hk-tablewrap td::before{content:attr(data-label);font:500 var(--t-label)/1.5 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+      .hk-tablewrap td>*{justify-self:start}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    .hk-verdict{border:2px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--paper)}
+    .hk-verdict.hold{border-style:dashed}
+    .hk-verdict strong{display:block;font:400 var(--t-h3)/1.3 var(--font-display)}
+    .hk-verdict p{margin:var(--s1) 0 0}
+    .hk-state{padding:var(--s2);border:1px dashed var(--hatch-line);border-radius:var(--r);font:400 var(--t-body)/1.5 var(--font-ui)}
+    details{margin-top:var(--s15);font:400 var(--t-body)/1.5 var(--font-ui)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font-weight:600}
+    pre{background:var(--espresso);color:var(--on-dark);padding:var(--s15);border-radius:var(--r);overflow:auto;font:400 var(--t-label)/1.5 var(--font-mono);max-height:340px;white-space:pre-wrap;word-break:break-word}
+    .gaps{font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    .gaps li{margin:var(--s0) 0}
+    .hk-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2)}
+    .hk-plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s15) var(--s2);background:var(--paper)}
+    .hk-plan h3{margin-top:0}
+    .hk-boundary{border:1px dashed var(--hatch-line);background:var(--sand);border-radius:10px;padding:var(--s2) var(--s3);font:400 var(--t-body)/1.6 var(--font-read)}
+    .hk-boundary p{max-width:none}
+
+    @media (max-width:480px){.hk-appbar__tag{display:none}}
+    @media (max-width:600px){.hk-appbar{position:static}.hk-panel{padding:var(--s2);scroll-margin-top:var(--s15)}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media print{.hk-appbar,.hk-where,.no-print{display:none!important}html,body{background:#fff!important;color:#000!important}}
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurodecoder Cloud <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #7</div>
-    <h1 data-plain="NeuroDecoder Cloud" data-tech="NeuroDecoder Cloud · Verified Engineering Desk">NeuroDecoder Cloud</h1>
-    <p class="lead">Upload a real closed-loop BCI decoder trial <code>.csv</code> to audit p95 latency, target hit rate, speech WER, continual learning retention, and NFM zero-shot transfer — then download a branded PDF 1.4 FDA PCCP report or SHA-256 signed ZIP dossier.</p>
-
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="ml@neurodecoder.io" placeholder="ml@bci-ai.io" />
-      <input id="pwd" type="password" value="DecoderAI!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Closed-Loop Decoder Eval CSV</h3>
-        <input id="evalFile" type="file" accept=".csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Benchmark Eval CSV</button>
-        <button class="btn" onclick="uploadSampleEval()">Load Sample 20-Trial Decoder CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/decoder/export.pdf', 'neurodecoder_pccp_report.pdf')">Download PDF 1.4 PCCP Report</button>
-          <button class="btn" onclick="downloadFile('/api/decoder/export.zip', 'neurodecoder_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Decoder Cloud Pro · $899 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">10 seats · Unlimited decoder trial CSV audits, FDA PCCP model cards &amp; PDF/ZIP exports.</p>
-        <button class="btn btn-primary" onclick="checkout('decoder_pro')">Decoder Pro ($899/mo)</button>
-        <button class="btn" onclick="checkout('decoder_enterprise')">Enterprise ($3,499/mo)</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Decoder Benchmark &amp; PCCP Telemetry</h3>
-      <pre id="out">Authenticating neural AI workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroDecoder Cloud runs deterministic <em>in-silico</em> decoder latency, speech WER, continual learning, and FDA PCCP model cards; locked clinical validation cohorts and FDA PMA/De Novo clearance remain required.</div>
+<a class="hk-skip" href="#main">Skip to the main task</a>
+<header class="hk-appbar no-print">
+  <span class="hk-appbar__brand">
+    <svg class="hk-mark" width="250" height="42" viewBox="0 0 250 42" role="img" aria-label="NeuroDecoder Cloud mark: seven trial delays sorted from fast to slow under a dashed draft limit, with a caret under the trial the check reads"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 6.9 C8.6 6.4, 20.4 7.2, 38.6 6.6" stroke-width="1.1" stroke-dasharray="2.2 2.6"/><path d="M4.1 33.8 C4.2 31, 3.9 28.2, 4.1 25.6" stroke-width="2"/><path d="M9.2 33.9 C9.1 30.6, 9.4 27.4, 9.2 24.1" stroke-width="2"/><path d="M14.1 33.7 C14.3 30, 14 26.2, 14.2 22.4" stroke-width="2"/><path d="M19.2 33.9 C19.1 29.6, 19.4 25.1, 19.1 20.8" stroke-width="2"/><path d="M24.1 33.8 C24.3 29, 24 23.8, 24.2 19.2" stroke-width="2"/><path d="M29.2 33.9 C29 28.4, 29.4 22.6, 29.1 17.1" stroke-width="2.4"/><path d="M35.6 33.8 C35.8 27, 35.4 19.6, 35.7 12.4" stroke-width="1.5"/><path d="M26.4 40.2 C27.3 39, 28.2 37.8, 29.1 36.6 C30 37.8, 30.9 39, 31.9 40.1" stroke-width="1.2"/></g><text x="48" y="27">NeuroDecoder<tspan class="hk-mark__tag" dx="8">CLOUD</tspan></text></svg>
+    <span class="hk-appbar__tag">Prototype</span>
+  </span>
+  <div class="hk-appbar__tools">
+    <button type="button" class="hk-chip" data-sd-jargon data-jargon-toggle aria-pressed="false">Show technical terms</button>
+    <button type="button" class="hk-chip" data-sd-theme-toggle>Warm dark</button>
+    <button type="button" class="hk-chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"ml_live", actor:"ml@neurodecoder.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleEval();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelected() {
-      const f = document.getElementById("evalFile").files[0];
-      if (!f) { alert("Select a .csv file first, or click Load Sample 20-Trial Decoder CSV."); return; }
-      const txt = await f.text();
-      const r = await fetch("/api/decoder/upload-eval", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, eval_csv:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function uploadSampleEval() {
-      let lines = ["trial_id,latency_ms,target_hit,bitrate_bps,wer_pct"];
-      for (let i = 1; i <= 20; i++) {
-        const hit = i === 19 ? "false" : "true";
-        lines.push(`TR-${String(i).padStart(2,"0")},${(14.5 + (i % 7) * 1.1).toFixed(1)},${hit},${(4.8 + (i % 4) * 0.3).toFixed(2)},${(9.8 + (i % 5) * 0.6).toFixed(1)}`);
-      }
-      const r = await fetch("/api/decoder/upload-eval", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"nfm_v3_eval.csv", model_name:"NeuroForge-NFM-v3", eval_csv:lines.join("\n")})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurodecoder-cloud)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+</header>
+
+<nav class="hk-where no-print" aria-label="You are here">
+  <div class="hk-where__in">
+    <span class="hk-where__k">You are at</span>
+    <ol class="hk-where__stops">
+      <li><a href="#step1" data-stop="step1" aria-current="step">1. Add your trial log</a></li>
+      <li><a href="#step2" data-stop="step2">2. Run the check</a></li>
+      <li><a href="#step3" data-stop="step3">3. Read the result</a></li>
+      <li><a href="#step4" data-stop="step4">4. Download a report</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main id="main" class="hk-wrap">
+  <p class="hk-kicker">Prototype · not a medical device · not cleared by the FDA</p>
+  <h1 data-plain="Read your decoder's trial log down to its slow end, then get pass or hold" data-tech="NeuroDecoder Cloud: BCI decoder eval CSV, p95 latency read, pass or hold">Read your decoder's trial log down to its slow end, then get pass or hold</h1>
+  <p class="hk-lede">For research teams who build decoders for a brain-computer interface (BCI). A decoder is software that turns brain signals into cursor moves or words. Paste a trial log. The check reads its slow end and gives pass or hold against our draft limits.</p>
+  <p class="hk-mute">This is an early prototype by NeuroForge OS. Results come partly from your file and partly from a simulator. They are not clinical evidence.</p>
+
+  <dl class="hk-counts" aria-label="This log and this workspace">
+    <div id="cTrials" data-state="notrun"><dt>Trials in your log</dt><dd><b class="hk-fig" id="cTrialsV">None yet</b><span id="cTrialsN">from the text in step 1</span></dd></div>
+    <div id="cSlow" data-state="notrun"><dt>Slow-end delay</dt><dd><b class="hk-fig" id="cSlowV">Not read</b><span id="cSlowN">preview; draft limit 40 ms</span></dd></div>
+    <div id="cVerdict" data-state="notrun"><dt>Last verdict</dt><dd><b class="hk-fig" id="cVerdictV">Not run</b><span id="cVerdictN">from the server, after step 2</span></dd></div>
+    <div id="cSaved" data-state="notrun"><dt>Saved checks here</dt><dd><b class="hk-fig" id="cSavedV">Not loaded</b><span id="cSavedN">in this workspace</span></dd></div>
+  </dl>
+
+  <section class="hk-panel" id="step1" aria-labelledby="h-step1">
+    <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">1</span><h2 id="h-step1">Add your trial log</h2></div>
+    <p>An example log with 20 trials is already filled in below. It meets the three draft limits; only the server gives the verdict. You can run it as it is, edit it, or load your own file.</p>
+
+    <label for="modelName">Decoder name <span class="hk-mute">(optional)</span></label>
+    <p class="hint" id="modelNameHint">Shown on your report. Letters, numbers, dashes. Up to 60 characters.</p>
+    <input id="modelName" type="text" maxlength="60" value="Example-Decoder-v1" aria-describedby="modelNameHint" autocomplete="off" />
+
+    <label for="evalFile">Load a CSV file <span class="hk-mute">(optional)</span></label>
+    <p class="hint" id="evalFileHint">CSV means a plain text table with commas. Your file stays in your browser until you press Run.</p>
+    <input id="evalFile" type="file" accept=".csv,text/csv" aria-describedby="evalFileHint evalFileStatus" />
+    <p id="evalFileStatus" class="loaded" role="status" aria-live="polite"></p>
+
+    <label for="csvText">Trial log (CSV text)</label>
+    <p class="hint" id="csvHint">First line is the column names. One trial per line after that.</p>
+    <textarea id="csvText" spellcheck="false" aria-describedby="csvHint csvErr csvWarn"></textarea>
+    <div id="csvErr" class="err" role="alert"></div>
+    <div id="csvWarn" class="warn" aria-live="polite"></div>
+    <div class="hk-acts">
+      <button type="button" class="hk-btn" id="btnReset">Put the example back</button>
+      <button type="button" class="hk-btn" id="btnFailExample">Load an example that fails</button>
+      <button type="button" class="hk-btn" id="btnDownloadSample">Download the example as a file</button>
+    </div>
+
+    <details>
+      <summary>What columns does the log need?</summary>
+      <div class="hk-tablewrap">
+      <table>
+        <thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Unit and valid range</th></tr></thead>
+        <tbody>
+          <tr><td><code>trial_id</code></td><td>A name for each trial</td><td>Any text</td></tr>
+          <tr><td><code>latency_ms</code></td><td>Delay from brain signal to output</td><td>Milliseconds, 0 to 1000</td></tr>
+          <tr><td><code>target_hit</code> (or <code>hit</code>)</td><td>Did the user reach the target?</td><td><code>true</code> or <code>false</code> (also yes/no, 1/0). Any other word counts as a miss.</td></tr>
+          <tr><td><code>bitrate_bps</code></td><td>Information sent per second</td><td>Bits per second, 0 to 100</td></tr>
+          <tr><td><code>wer_pct</code></td><td>Word error rate: share of words decoded wrong</td><td>Percent, 0 to 100</td></tr>
+        </tbody>
+      </table>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+      <p class="hint">Empty cells are left out of the averages. If the delay, bitrate or word error rate column is missing, the server uses a fixed stand-in value. That part of the result is then not about your data. If <code>target_hit</code> is missing, the hit rate counts as 0%.</p>
+    </details>
+  </section>
+
+  <section class="hk-panel" id="slowend" aria-labelledby="h-slow">
+    <div class="hk-panel__head"><h2 id="h-slow">The slow end of your log, trial by trial</h2></div>
+    <p>The check sorts your trials by delay and reads the trial that 95 in 100 stay under. Walk the trials below to see which one that is.</p>
+    <div class="hk-ruler">
+      <div>
+        <div class="hk-ruler__plot" id="rulerPlot"></div>
+        <ul class="hk-ruler__legend" aria-hidden="true">
+          <li><i class="k-bar"></i>one trial, sorted by delay</li>
+          <li><i class="k-cut"></i>the trial the check reads</li>
+          <li><i class="k-lim"></i>40 ms draft limit</li>
+          <li><i class="k-over"></i>over the 40 ms line (hatched)</li>
+        </ul>
+        <label for="rulerPick">Walk the trials, fastest to slowest</label>
+        <input type="range" id="rulerPick" min="1" max="20" value="19" step="1" aria-describedby="rulerRead" />
+        <div class="hk-acts">
+          <button type="button" class="hk-btn" id="rulerCut">Go to the trial the check reads</button>
+          <button type="button" class="hk-btn" id="rulerSlowest">Go to the slowest trial</button>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
+        <p class="hk-ruler__read" id="rulerRead" aria-live="polite">Reading the log in step 1.</p>
       </div>
-    </section></div>
+      <div>
+        <h3 id="h-preview">Preview against the draft limits</h3>
+        <ol class="hk-rows" id="preview" aria-labelledby="h-preview"></ol>
+        <p class="hint">Preview, not the verdict. It uses the rule the server states and the three limits on this screen. The four simulated checks are not in it. Only <strong>Run the check</strong> gives a verdict.</p>
+        <div class="hk-since" id="rulerSince" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hk-panel" id="step2" aria-labelledby="h-step2">
+    <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">2</span><h2 id="h-step2">Run the check</h2></div>
+    <p>This sends the log to the prototype server. The server gives pass or hold.</p>
+    <button type="button" class="hk-btn hk-btn--solid" id="btnRun">Run the check</button>
+    <p id="runStatus" class="hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="hk-panel" id="step3" aria-labelledby="h-step3" tabindex="-1">
+    <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">3</span><h2 id="h-step3">Read the result</h2></div>
+    <div id="result" aria-live="polite">
+      <div class="hk-state">No result yet. Press <strong>Run the check</strong> in step 2. Try it with the example log that is already filled in.</div>
+    </div>
+  </section>
+
+  <section class="hk-panel" id="step4" aria-labelledby="h-step4">
+    <div class="hk-panel__head"><span class="hk-disc" aria-hidden="true">4</span><h2 id="h-step4">Download a report</h2></div>
+    <p>Both files describe the most recent check in your workspace. Run a check first.</p>
+    <p id="standWarn" class="warn" role="status" aria-live="polite" hidden>Your latest check used a stand-in value. The PDF will still say it meets the limits. Do not share it as a pass.</p>
+    <div class="hk-acts">
+      <button type="button" class="hk-btn" id="btnPdf">Download PDF report</button>
+      <button type="button" class="hk-btn" id="btnZip">Download ZIP bundle</button>
+    </div>
+    <p id="dlStatus" class="hint" role="status" aria-live="polite"></p>
+    <h3 id="h-gaps">What the report does not show</h3>
+    <ul class="gaps" aria-labelledby="h-gaps">
+      <li>Stand-in values. The PDF can say a check meets the limits even when step 3 says it used one. The history list marks this only for your latest check. Older rows say “stand-in values not marked”.</li>
+      <li>Plain words. The PDF uses some technical terms, such as Fitts throughput (a cursor speed score).</li>
+      <li>Your data alone. Some PDF figures use fixed example inputs, such as a speaking speed of 72 words a minute.</li>
+      <li>Who made it. The ZIP adds a fingerprint list. <span data-plain="A fingerprint is a code that changes if the file changes at all." data-tech="A fingerprint is a SHA-256 hash: it changes if any byte of the file changes.">A fingerprint is a code that changes if the file changes at all.</span> It is not a signature. There is no tool on this page to check it yet.</li>
+      <li>FDA status. Neither file is an FDA document.</li>
+    </ul>
+  </section>
+
+  <section class="hk-panel" aria-labelledby="h-history">
+    <div class="hk-panel__head"><h2 id="h-history">Recent checks in this workspace</h2></div>
+    <p class="hint" id="historyNote">Without an account, this browser gets its own demo workspace. Other visitors do not see these checks.</p>
+    <div id="history"><p class="hk-mute">Your checks will appear here.</p></div>
+    <p class="hint">Checks are saved on the prototype server. We have not set a time limit for keeping them yet. You cannot delete checks yet.</p>
+  </section>
+
+  <section class="hk-panel" aria-labelledby="h-account">
+    <div class="hk-panel__head"><h2 id="h-account">Account <span class="hk-mute">(optional)</span></h2></div>
+    <p>Right now you use a demo workspace tied to this browser. Do not paste patient data here, with or without an account. This is a prototype.</p>
+    <p>Checks you ran before signing in stay in the demo workspace and do not move to your account.</p>
+    <p>You stay signed in only until you reload or close this page. Then sign in again to see your saved checks.</p>
+    <form id="authForm" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@lab.org" aria-describedby="authErr" />
+      <label for="pwd">Password</label>
+      <p class="hint" id="pwdHint">At least 8 characters.</p>
+      <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdHint authErr" />
+      <div id="authErr" class="err" role="alert"></div>
+      <div class="hk-acts">
+        <button type="submit" class="hk-btn" data-action="register">Create account</button>
+        <button type="submit" class="hk-btn" data-action="login">Sign in</button>
+      </div>
+    </form>
+    <button type="button" class="hk-btn" id="btnSignOut" hidden>Sign out</button>
+    <p id="authStatus" class="hint" role="status" aria-live="polite">Using the demo workspace for this browser.</p>
+    <p class="hint">Password reset is not built yet. If you forget your password, you will need a new account.</p>
+  </section>
+
+  <section class="hk-panel" aria-labelledby="h-plans">
+    <div class="hk-panel__head"><h2 id="h-plans">Prices (planned, not for sale)</h2></div>
+    <p>Payments are not built yet. You cannot buy anything here. Prices are examples only.</p>
+    <div class="hk-cols">
+      <div class="hk-plan"><h3>Pro (planned)</h3><p>$899 a month, for up to 10 people. <em>Example price, not live.</em></p><p class="hint">Unlimited checks and report downloads.</p></div>
+      <div class="hk-plan"><h3>Enterprise (planned)</h3><p>$3,499 a month, for up to 50 people. <em>Example price, not live.</em></p><p class="hint">Planned, not built yet: a private database and release checks for your team.</p></div>
+    </div>
+  </section>
+
+  <div class="hk-boundary">
+    <p><strong>What this prototype is and is not:</strong> NeuroDecoder Cloud is a prototype. <span data-plain="It runs software-only checks." data-tech="It runs software-only (in-silico) checks.">It runs software-only checks.</span> It has no customers or clinical results yet. It is not cleared or approved by the FDA. Any real use in patients would first need planned clinical studies whose rules are fixed in advance, and FDA review.</p>
+    <p class="hint">Truth-in-Evidence Charter: our own house rule, not an outside standard. It asks two things of this screen.</p>
+    <ul class="gaps"><li>Say only what we can back up.</li><li>Mark every number as from your file, a stand-in, the simulator or a draft limit, and show every gap.</li></ul>
+  </div>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
+(function () {
+  "use strict";
+  // API calls use literal fetch("/api/...") paths. When the page is mounted
+  // under /p/<slug>/, the fleet server rewrites that string; no computed base.
+  var tok = "";
+  var demoTok = "";
+  var lastRunOk = false;
+  var historyCount = -1;
+  var lastStand = false;
+  var lastRunFailed = false;
+  var lastServer = null;   // what the server read in the last check, for the slow-end ruler
+  var $ = function (id) { return document.getElementById(id); };
+
+  var LIMITS = { p95: 40, hit: 85, wer: 20, speech: 15 };
+  // Words the server reads as a hit or a miss. Anything else counts as a miss.
+  var HIT_WORDS = ["1", "true", "yes", "y", "hit", "0", "false", "no", "n", "miss"];
+  var HIT_YES = ["1", "true", "yes", "y", "hit"];
+  var COLS = ["trial_id", "latency_ms", "target_hit", "bitrate_bps", "wer_pct"];
+  var RANGES = { latency_ms: [0, 1000, "milliseconds"], bitrate_bps: [0, 100, "bits per second"], wer_pct: [0, 100, "percent"] };
+
+  var ERRORS = {
+    provide_eval_csv: "The trial log is empty. Put the example back or load a CSV file.",
+    decoder_eval_csv_has_no_rows: "The log has column names but no trials. Add at least one trial line.",
+    unauthorized: "Your session ran out. Reload the page and try again. If you were signed in, sign in again after reloading. Your account checks are still saved.",
+    invalid_credentials: "That email and password do not match an account. Check them, or create an account.",
+    email_already_registered: "An account with this email already exists. Press Sign in instead.",
+    invalid_email: "Please enter a full email address, like you@lab.org.",
+    password_too_short_min_8: "The password needs at least 8 characters.",
+    no_benchmark_runs_found: "There is no check to report on yet. Run a check in step 2 first."
+  };
+  function plainError(code) {
+    code = String(code || "");
+    if (ERRORS[code]) return ERRORS[code];
+    if (code.indexOf("decoder_eval_parse_failed") === 0) return "The server could not read a number in the log. Check that number columns hold only numbers.";
+    return "Something went wrong (" + code + "). Try again, or put the example back.";
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // Phone tables stack: each cell carries its column name.
+  function labelTables(root) {
+    (root || document).querySelectorAll(".hk-tablewrap table").forEach(function (t) {
+      var names = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+      t.querySelectorAll("tbody tr").forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (names[i]) td.setAttribute("data-label", names[i]); }); });
+    });
+  }
+  function pill(text, kind) { return '<span class="hk-pill' + (kind ? " hk-pill--" + kind : "") + '">' + esc(text) + "</span>"; }
+
+  // Text that switches with the "Show technical terms" chip.
+  function term(plain, tech) {
+    var isTech = document.documentElement.getAttribute("data-sd-jargon") === "tech";
+    return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(tech) + '">' + esc(isTech ? tech : plain) + "</span>";
+  }
+
+  function registerUser(email, pwd) { return api("/api/auth/register", { method: "POST", body: { email: email, password: pwd } }); }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { "Content-Type": "application/json" };
+    if (tok) headers.Authorization = "Bearer " + tok;
+    return fetch("/api/" + path.replace(/^\/api\//, ""), { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "bad_response" }; }).then(function (d) { d._status = r.status; return d; }); });
+  }
+
+  // "You are here": one stop at a time carries the rust mark.
+  function setStop(id) {
+    document.querySelectorAll("[data-stop]").forEach(function (a) {
+      if (a.getAttribute("data-stop") === id) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  // Counts row: a gap is drawn as a gap (hatched, in words), never as zero.
+  function setCount(key, value, note, isGap) {
+    var box = $(key);
+    if (isGap) box.setAttribute("data-state", "notrun"); else box.removeAttribute("data-state");
+    $(key + "V").textContent = value;
+    if (note != null) $(key + "N").textContent = note;
+  }
+
+  function sampleCsv() {
+    var lines = ["trial_id,latency_ms,target_hit,bitrate_bps,wer_pct"];
+    for (var i = 1; i <= 20; i++) {
+      var hit = i === 19 ? "false" : "true";
+      // TR-20 is the one clearly slow trial: it sits past the trial the check reads, so it shows why the slowest does not decide.
+      var lat = i === 20 ? 26.1 : 14.5 + (i % 7) * 1.1;
+      lines.push("TR-" + String(i).padStart(2, "0") + "," + lat.toFixed(1) + "," + hit + "," + (4.8 + (i % 4) * 0.3).toFixed(2) + "," + (9.8 + (i % 5) * 0.6).toFixed(1));
+    }
+    return lines.join("\n");
+  }
+  // An example that misses limits: slow trials, many misses, high word error rate.
+  function failingCsv() {
+    var lines = ["trial_id,latency_ms,target_hit,bitrate_bps,wer_pct"];
+    for (var i = 1; i <= 20; i++) {
+      var hit = (i % 4 === 0 || i === 7 || i === 13) ? "false" : "true";
+      lines.push("TR-" + String(i).padStart(2, "0") + "," + (26 + (i % 9) * 3.2).toFixed(1) + "," + hit + "," + (2.6 + (i % 3) * 0.3).toFixed(2) + "," + (16.5 + (i % 4) * 0.8).toFixed(1));
+    }
+    return lines.join("\n");
+  }
+
+  // Client-side check: returns {error, warnings}
+  function validateCsv(text) {
+    var out = { error: "", warnings: [] };
+    var lines = text.trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (!lines.length) { out.error = "The trial log is empty. Put the example back or load a CSV file."; return out; }
+    var head = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+    if (lines.length < 2) { out.error = "The log has column names but no trials. Add at least one trial line under the first line."; return out; }
+    var known = head.filter(function (h) { return COLS.indexOf(h) >= 0 || h === "hit"; });
+    if (!known.length) { out.error = "The first line must be column names, such as latency_ms and target_hit. See the column list below."; return out; }
+    var hitCol = head.indexOf("target_hit") >= 0 ? "target_hit" : (head.indexOf("hit") >= 0 ? "hit" : "");
+    var missing = ["latency_ms", "bitrate_bps", "wer_pct"].filter(function (c) { return head.indexOf(c) < 0; });
+    if (missing.length) out.warnings.push("Missing column" + (missing.length > 1 ? "s" : "") + ": " + missing.join(", ") + ". The server will use a stand-in value, so that part of the result is not about your data.");
+    if (!hitCol) out.warnings.push("Missing column: target_hit. The hit rate will count as 0%, so the check will not pass.");
+    var outOfRange = [], empties = [], emptyCount = 0, filled = {}, badHits = [], badHitMore = 0;
+    var checkCols = Object.keys(RANGES).concat(hitCol ? [hitCol] : []);
+    for (var i = 1; i < lines.length; i++) {
+      var cells = lines[i].split(",");
+      for (var c = 0; c < checkCols.length; c++) {
+        var key = checkCols[c];
+        var idx = head.indexOf(key);
+        if (idx < 0) continue;
+        var raw = (cells[idx] || "").trim();
+        if (raw === "") {
+          emptyCount++;
+          if (empties.length < 3) empties.push("Line " + (i + 1) + ": " + key + " is empty. " + (key === hitCol ? "This trial is left out of the hit rate." : "This trial is left out of that average."));
+          continue;
         }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
+        filled[key] = (filled[key] || 0) + 1;
+        if (key === hitCol) {
+          if (HIT_WORDS.indexOf(raw.toLowerCase()) < 0 && badHits.length < 3) badHits.push("Line " + (i + 1) + ": " + key + " is \"" + raw + "\". Use true or false. This trial counts as a miss.");
+          else if (HIT_WORDS.indexOf(raw.toLowerCase()) < 0) badHitMore++;
+          continue;
         }
+        var v = Number(raw);
+        if (!isFinite(v)) { out.error = "Line " + (i + 1) + ": \"" + raw + "\" in " + key + " is not a number. Use digits only, like 18.5."; return out; }
+        var r = RANGES[key];
+        if ((v < r[0] || v > r[1]) && outOfRange.length < 3) outOfRange.push("line " + (i + 1) + " " + key + " = " + v + " (expected " + r[0] + " to " + r[1] + " " + r[2] + ")");
       }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+    }
+    if (empties.length) out.warnings.push(empties.join(" ") + (emptyCount > empties.length ? " There are " + (emptyCount - empties.length) + " more empty cells." : ""));
+    if (badHits.length) out.warnings.push(badHits.join(" ") + (badHitMore ? " There are " + badHitMore + " more cells like this." : ""));
+    if (outOfRange.length) out.warnings.push("Some values look unusual: " + outOfRange.join("; ") + ". The check will still run.");
+    if (lines.length - 1 < 10) out.warnings.push("Only " + (lines.length - 1) + " trial" + (lines.length === 2 ? "" : "s") + ". With fewer than 10 trials the slow-end delay is not reliable.");
+    out.trials = lines.length - 1;
+    // Columns with no values at all: the server puts in a fixed stand-in number for these.
+    out.standIn = ["latency_ms", "bitrate_bps", "wer_pct"].filter(function (c) { return !filled[c]; });
+    out.missing = missing.concat(hitCol ? [] : ["target_hit"]);
+    return out;
+  }
+
+  function showValidation() {
+    var v = validateCsv($("csvText").value);
+    $("csvErr").textContent = v.error;
+    $("csvWarn").textContent = v.warnings.join(" ");
+    $("csvText").setAttribute("aria-invalid", v.error ? "true" : "false");
+    renderRuler(v);
+    return v;
+  }
+
+  // ---- the slow-end ruler: the log in the box, sorted by delay, read with the rule the server states ----
+  var ruler = { trials: [], sorted: [], cut: -1, text: "" };
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function readTrials(text) {
+    var lines = text.trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    var head = (lines[0] || "").split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var iId = head.indexOf("trial_id"), iLat = head.indexOf("latency_ms"), iWer = head.indexOf("wer_pct");
+    var iHit = head.indexOf("target_hit") >= 0 ? head.indexOf("target_hit") : head.indexOf("hit");
+    var rows = [], lat = [], wers = [], hits = 0, hitKnown = 0;
+    for (var i = 1; i < lines.length; i++) {
+      var c = lines[i].split(",");
+      var cell = function (k) { return k < 0 ? "" : String(c[k] || "").trim(); };
+      var row = { line: i + 1, id: cell(iId) || ("line " + (i + 1)), lat: null, hit: null, wer: null };
+      if (cell(iLat) !== "" && isFinite(Number(cell(iLat)))) { row.lat = Number(cell(iLat)); lat.push(row.lat); }
+      if (cell(iWer) !== "" && isFinite(Number(cell(iWer)))) { row.wer = Number(cell(iWer)); wers.push(row.wer); }
+      if (cell(iHit) !== "") { hitKnown++; row.hit = HIT_YES.indexOf(cell(iHit).toLowerCase()) >= 0; if (row.hit) hits++; }
+      rows.push(row);
+    }
+    return { rows: rows, lat: lat, wers: wers, hits: hits, hitKnown: hitKnown, hasHitCol: iHit >= 0 };
+  }
+
+  function rulerSvg(sorted, cut, pick) {
+    var W = 640, H = 220, L = 8, R = 632, T = 14, B = 200;
+    var maxLat = sorted[sorted.length - 1].lat;
+    var top = Math.max(LIMITS.p95 * 1.2, maxLat * 1.08);
+    var y = function (ms) { return B - (ms / top) * (B - T); };
+    var n = sorted.length, slot = (R - L) / n, bw = Math.max(1, slot * (n > 60 ? 0.9 : 0.72));
+    var s = '<svg class="hk-ruler__svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(n + " trials sorted by delay, with the 40 millisecond draft limit as a dashed line and the trial the check reads in solid ink") + '">';
+    s += '<defs><pattern id="hk-over" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="hatch-g"/><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern></defs>';
+    for (var i = 0; i < n; i++) {
+      var ms = sorted[i].lat, x = L + i * slot + (slot - bw) / 2, yy = y(ms);
+      var cls = i === cut ? "b-cut" : (ms > LIMITS.p95 ? "b-over" : "b");
+      if (i === pick) cls += " b-pick";
+      s += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, B - yy).toFixed(1) + '"/>';
+    }
+    var cx = L + pick * slot + slot / 2;
+    s += '<line class="base" x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '"/>';
+    s += '<line class="lim" x1="' + L + '" y1="' + y(LIMITS.p95).toFixed(1) + '" x2="' + R + '" y2="' + y(LIMITS.p95).toFixed(1) + '"/>';
+    s += '<polygon class="caret" points="' + (cx - 7).toFixed(1) + "," + (H - 2) + " " + cx.toFixed(1) + "," + (B + 5) + " " + (cx + 7).toFixed(1) + "," + (H - 2) + '"/>';
+    return s + "</svg>";
+  }
+
+  function previewRow(name, value, limit, state) {
+    var p = state === "ok" ? pill("Within draft limit") : state === "over" ? pill("Over draft limit", "hold") : pill(state, "notrun");
+    return "<li><div><b>" + esc(name) + "</b><span class=\"hk-row__v\">" + esc(value) + " · " + esc(limit) + "</span>" + p + "</div></li>";
+  }
+
+  function renderRuler(v) {
+    var text = $("csvText").value;
+    ruler.text = text;
+    if (v.error) {
+      ruler.sorted = []; ruler.cut = -1;
+      $("rulerPlot").innerHTML = '<div class="hk-gap"><p>Nothing to draw yet. Fix the trial log in step 1 first.</p></div>';
+      $("rulerRead").textContent = "No trials to walk.";
+      $("rulerPick").disabled = true; $("rulerCut").disabled = true; $("rulerSlowest").disabled = true;
+      $("preview").innerHTML = previewRow("Slow-end delay", "not read", "draft limit 40 ms or less", "Not read") + previewRow("Target hit rate", "not read", "draft limit 85% or more", "Not read") + previewRow("Average word errors", "not read", "draft limit 20% or less", "Not read");
+      setCount("cTrials", "None yet", "the log has a problem", true);
+      setCount("cSlow", "Not read", "preview; draft limit 40 ms", true);
+      renderSince();
+      return;
+    }
+    var t = readTrials(text);
+    setCount("cTrials", String(t.rows.length), t.rows.length < 10 ? "too few for a reliable slow end" : "from the text in step 1", false);
+    ruler.sorted = t.rows.filter(function (r) { return r.lat !== null; }).sort(function (a, b) { return a.lat - b.lat; });
+    var n = ruler.sorted.length, rows = "";
+    if (!n) {
+      ruler.cut = -1;
+      $("rulerPlot").innerHTML = '<div class="hk-gap"><p>No delay values in this log, so there is nothing to sort. The server will use a fixed stand-in, which is not about your data.</p></div>';
+      $("rulerRead").textContent = "No delays to walk. Add a latency_ms column to see the slow end.";
+      $("rulerPick").disabled = true; $("rulerCut").disabled = true; $("rulerSlowest").disabled = true;
+      rows += previewRow("Slow-end delay", "no delay values", "draft limit 40 ms or less", "Stand-in, not your data");
+      setCount("cSlow", "No delays", "the server will use a stand-in", true);
+    } else {
+      ruler.cut = Math.min(n - 1, Math.floor(0.95 * (n - 1)));   // the server's rule
+      var p95 = round2(ruler.sorted[ruler.cut].lat);
+      var pk = $("rulerPick");
+      var keep = pk.getAttribute("data-n") === String(n) ? Number(pk.value) : ruler.cut + 1;
+      pk.min = "1"; pk.max = String(n); pk.value = String(keep); pk.setAttribute("data-n", String(n));
+      pk.disabled = false; $("rulerCut").disabled = false; $("rulerSlowest").disabled = false;
+      rows += previewRow("Slow-end delay", p95 + " ms (place " + (ruler.cut + 1) + " of " + n + ")", "draft limit 40 ms or less", p95 <= LIMITS.p95 ? "ok" : "over");
+      setCount("cSlow", p95 + " ms", "preview; draft limit 40 ms", false);
+      drawPick();
+    }
+    if (!t.hasHitCol) rows += previewRow("Target hit rate", "no hit column", "draft limit 85% or more", "Counts as 0%");
+    else if (!t.hitKnown) rows += previewRow("Target hit rate", "no hit values", "draft limit 85% or more", "Counts as 0%");
+    else { var hr = round2(100 * t.hits / t.hitKnown); rows += previewRow("Target hit rate", hr + "% (" + t.hits + " of " + t.hitKnown + ")", "draft limit 85% or more", hr >= LIMITS.hit ? "ok" : "over"); }
+    if (!t.wers.length) rows += previewRow("Average word errors", "no word error values", "draft limit 20% or less", "Stand-in, not your data");
+    else { var mw = round2(t.wers.reduce(function (a, b) { return a + b; }, 0) / t.wers.length); rows += previewRow("Average word errors, " + (t.wers.length === t.rows.length ? "all " + t.wers.length + " trials" : t.wers.length + " trials with a value"), mw + "%", "draft limit 20% or less", mw <= LIMITS.wer ? "ok" : "over"); }
+    $("preview").innerHTML = rows;
+    renderSince();
+  }
+
+  function drawPick() {
+    var n = ruler.sorted.length;
+    if (!n) return;
+    var i = Math.min(n, Math.max(1, Number($("rulerPick").value))) - 1;
+    var r = ruler.sorted[i];
+    $("rulerPlot").innerHTML = rulerSvg(ruler.sorted, ruler.cut, i);
+    var hit = r.hit === null ? "hit not logged" : (r.hit ? "a hit" : "a miss");
+    var wer = r.wer === null ? "word errors not logged" : r.wer + "% of words wrong";
+    var s = "Place " + (i + 1) + " of " + n + " by delay: " + r.id + ", " + r.lat + " ms, " + hit + ", " + wer + ".";
+    if (i === ruler.cut) s += " This is the trial the check reads for the slow-end delay.";
+    else {
+      var cutMs = ruler.sorted[ruler.cut].lat, gap = Math.abs(ruler.cut - i);
+      var rel = r.lat === cutMs ? "at the same delay" : (i > ruler.cut ? "and " + round2(r.lat - cutMs) + " ms slower" : "and " + round2(cutMs - r.lat) + " ms faster");
+      s += " " + gap + " place" + (gap === 1 ? "" : "s") + (i > ruler.cut ? " after" : " before") + " the trial the check reads, " + rel + ".";
+      if (i > ruler.cut) s += " It does not set the verdict. The check reads the trial that 95 in 100 stay under, so one slow trial cannot decide it alone.";
+    }
+    s += r.lat > LIMITS.p95 ? " It is over the 40 ms line." : " It is under the 40 ms line.";
+    $("rulerRead").textContent = s;
+    $("rulerPick").setAttribute("aria-valuetext", "Place " + (i + 1) + " of " + n + ", " + r.lat + " ms");
+  }
+
+  function renderSince() {
+    var el = $("rulerSince");
+    if (!lastServer) { el.innerHTML = pill("No check run on this log yet", "notrun"); return; }
+    if (lastServer.text === ruler.text) el.innerHTML = pill("Matches the last check") + "<span>The server read a slow-end delay of " + esc(lastServer.p95) + " ms.</span>";
+    else el.innerHTML = pill("Log changed since this check", "hold") + "<span>Run the check again for a new verdict.</span>";
+  }
+
+  function mark(ok, standIn) { return standIn ? pill("Stand-in value, not from your file", "notrun") : (ok ? pill("\u2713 Meets limit") : pill("\u2717 Misses limit", "hold")); }
+
+  // Plain sentences for the simulator's reason codes. null means another line already says it.
+  var VIOLATIONS = {
+    HIGH_WER: null,
+    HIGH_PER: "Too many speech sounds were decoded wrong. More training speech may help.",
+    SLOW_SPEECH_RATE: "The simulated speaking speed was below 55 words a minute.",
+    STREAMING_LAG: "The simulated speech came out too slowly to keep up with a conversation.",
+    INNER_SPEECH_PRIVACY_LEAK: "The simulated decoder picked up silent thoughts too often.",
+    CATASTROPHIC_FORGETTING: "The decoder forgot too much of what it learned before an update.",
+    ADAPTATION_REGRESSION: "The decoder got worse after it updated.",
+    PCCP_DRIFT_BREACH: "The decoder changed more than its planned update range allows.",
+    NO_AUTO_ROLLBACK: "There is no automatic way to undo a bad update.",
+    ZERO_SHOT_LOW: "On day one, the model was not accurate enough for a new person.",
+    FEW_SHOT_LOW: "After 5 minutes of tuning, the model was still not accurate enough for a new person.",
+    LATENT_ALIGNMENT_WEAK: "The model did not match brain signal patterns across people closely enough.",
+    PRETRAIN_LEAKAGE_DETECTED: "Test data from the new person was also used to train the model.",
+    EDGE_LATENCY_HIGH: "The model ran too slowly on a small local device.",
+    EDGE_VRAM_HIGH: "The model needs more memory than a small local device has."
+  };
+
+  function renderResult(d, sent) {
+    var ev = d.eval_upload || {};
+    var stand = (sent && sent.standIn) || [];
+    var latStand = stand.indexOf("latency_ms") >= 0, werStand = stand.indexOf("wer_pct") >= 0, bitStand = stand.indexOf("bitrate_bps") >= 0;
+    var anyStand = latStand || werStand;
+    var latOk = ev.p95_latency_ms <= LIMITS.p95, hitOk = ev.target_hit_rate_pct >= LIMITS.hit, werOk = ev.mean_wer_pct <= LIMITS.wer;
+    var fileOk = latOk && hitOk && werOk;
+    var ready = !!d.decoder_ready && !anyStand;
+    // [plain name, technical name, what it does, result, uses fixed example inputs?]
+    var sims = [
+      ["Cursor control simulation", "Closed-loop Fitts cursor sim", "Simulates moving a cursor to targets, using your delay. Other inputs are fixed examples.", d.closed_loop_cursor, false],
+      ["Learning-over-time check", "Continual-learning retention", "Checks the decoder does not forget old skills when it updates. Fixed example inputs.", d.continual_learning, true],
+      ["Speech decoding check", "Speech phoneme WER gate", "Uses your word error rate. Its own limit is 15%, stricter than the file limit. Other inputs are fixed examples, such as a speaking speed of 72 words a minute.", d.speech_phoneme, false],
+      ["New-user transfer check", "NFM zero-shot transfer", "Checks a pre-trained model works on a new person on day one. Fixed example inputs.", d.nfm_zero_shot, true]
+    ];
+    var speechFailed = d.speech_phoneme && !d.speech_phoneme.passed;
+    var fixes = [], seen = {};
+    function addFix(text) { if (!seen[text]) { seen[text] = 1; fixes.push(esc(text)); } }
+    if (latStand) addFix("Add your delay numbers in a latency_ms column, then run the check again.");
+    else if (!latOk) addFix("Make the slowest trials faster, under " + LIMITS.p95 + " ms. Ask the person who builds the decoder to find where the delay comes from.");
+    if (!hitOk) addFix("Raise the target hit rate to " + LIMITS.hit + "% or more. Ask the person who trains the decoder to retrain it on recent sessions.");
+    if (werStand) addFix("Add your word error rates in a wer_pct column, then run the check again.");
+    else if (!werOk) addFix("Bring word error rate to " + LIMITS.wer + "% or lower. Ask the person who trains the decoder to add more recorded speech or a better word-prediction tool.");
+    else if (speechFailed) addFix("Bring word error rate to " + LIMITS.speech + "% or lower to pass the speech check. Ask the person who trains the decoder to add more recorded speech or a better word-prediction tool.");
+    if (d.closed_loop_cursor && !d.closed_loop_cursor.passed && latOk && !latStand) addFix("Cursor control simulation: at your delay, the simulated cursor hit targets too rarely or too slowly.");
+    var exampleFails = [];
+    sims.forEach(function (s) {
+      if (!s[3] || s[3].passed) return;
+      if (s[4]) { exampleFails.push(s[0]); return; }
+      (s[3].violations || []).forEach(function (v) {
+        var code = String(v).split(":")[0].trim();
+        var plain = VIOLATIONS.hasOwnProperty(code) ? VIOLATIONS[code] : s[0] + " did not pass. Press Show technical terms to see the reason.";
+        if (plain === null) return;
+        if (code === "EDGE_LATENCY_HIGH" && (!latOk || latStand)) return;
+        plain = s[0] + ": " + plain;
+        if (seen[plain]) return;
+        seen[plain] = 1;
+        fixes.push(term(plain, s[1] + ": " + v));
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
+    });
+
+    var msg;
+    var standNames = (latStand ? ["delay (latency_ms)"] : []).concat(werStand ? ["word error rate (wer_pct)"] : []);
+    if (anyStand) msg = "Your file has no values for " + standNames.join(" or ") + ". The server put in a stand-in number, so this result cannot say your trials meet the limits.";
+    else if (ready) msg = "Your " + esc(ev.trial_count) + " trials meet every draft limit. Next, download the report in step 4. Read \u2018What the report does not show\u2019 before you share it.";
+    else if (fileOk && speechFailed) msg = "The simulator's speech check did not pass. Its limit is " + LIMITS.speech + "%, stricter than the file limit. See below.";
+    else if (fileOk) msg = "See the simulator table below for the check that did not pass.";
+    else msg = "Your " + esc(ev.trial_count) + " trials miss at least one limit. See what to fix below, change the log, and run the check again.";
+
+    var h = "";
+    h += '<div class="hk-verdict' + (ready ? "" : " hold") + '"><strong>' + (ready ? "\u2713 Pass: meets our draft limits (not a clinical or FDA result)" : (anyStand ? "\u2717 Hold: part of this result is a stand-in value" : (fileOk ? "\u2717 Hold: your file meets every limit, but a simulator check did not pass" : "\u2717 Hold: misses at least one draft limit"))) + "</strong>";
+    h += "<p>" + msg + "</p></div>";
+
+    h += '<h3>From your file</h3><div class="hk-tablewrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">Your result</th><th scope="col">Draft limit</th><th scope="col">Status</th></tr></thead><tbody>';
+    h += "<tr><td>" + term("Slow-end delay (95th percentile: 95 of 100 trials were this fast or faster)", "p95 latency (ms)") + "</td><td>" + esc(ev.p95_latency_ms) + " ms</td><td>40 ms or less</td><td>" + mark(latOk, latStand) + "</td></tr>";
+    h += "<tr><td>" + term("Target hit rate", "target_hit rate (%)") + "</td><td>" + esc(ev.target_hit_rate_pct) + "%</td><td>85% or more</td><td>" + mark(hitOk) + "</td></tr>";
+    h += "<tr><td>" + term("Average word error rate", "Mean WER (%)") + "</td><td>" + esc(ev.mean_wer_pct) + "%</td><td>20% or less</td><td>" + mark(werOk, werStand) + "</td></tr>";
+    h += "<tr><td>" + term("Average bitrate", "Mean bitrate (bps)") + "</td><td>" + esc(ev.mean_bitrate_bps) + " bits per second</td><td>No limit</td><td>" + (bitStand ? pill("Stand-in value, not from your file", "notrun") : pill("For information", "notrun")) + "</td></tr>";
+    h += "</tbody></table></div>";
+    h += '<p class="hint">These draft limits were picked by us for this prototype. They are not from the FDA or any standard.</p>';
+
+    h += '<h3>From the simulator</h3><p class="hint">These four come from a built-in simulator, not from real use. Only your delay and word error rate feed into them. The Learning-over-time check and the New-user transfer check use fixed example inputs. They say nothing about your data.</p>';
+    h += '<div class="hk-tablewrap"><table><thead><tr><th scope="col">Check</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead><tbody>';
+    sims.forEach(function (s) {
+      var st;
+      if (!s[3]) st = pill("Not run", "notrun");
+      else if (s[4]) st = s[3].passed ? pill("Example only (not about your data)", "notrun") : pill("\u2717 Did not pass (example inputs)", "hold");
+      else if ((s[3] === d.closed_loop_cursor && latStand) || (s[3] === d.speech_phoneme && werStand)) st = pill("Used a stand-in value, not your data", "notrun");
+      else st = s[3].passed ? pill("\u2713 Pass") : pill("\u2717 Did not pass", "hold");
+      h += "<tr><td>" + term(s[0], s[1]) + "</td><td>" + s[2] + "</td><td>" + st + "</td></tr>";
+    });
+    h += "</tbody></table></div>";
+
+    h += "<h3>What to do next</h3>";
+    if (fixes.length) h += "<ul>" + fixes.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>";
+    else if (!exampleFails.length) h += "<p>Nothing to fix. Download the report in step 4.</p>";
+    else h += "<p>Nothing in your log needs fixing.</p>";
+    if (exampleFails.length) h += "<p>" + esc(exampleFails.join(" and ")) + (exampleFails.length > 1 ? " use" : " uses") + " fixed example inputs, so changing your log will not change " + (exampleFails.length > 1 ? "them" : "it") + ". Tell the prototype team.</p>";
+    h += '<details><summary>Show the raw server answer (JSON)</summary><p class="hint">Run fingerprint: <code>' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + "\u2026</code> This code changes if the saved result changes at all. There is no tool on this page to check it yet. It does not prove who made the file.</p><pre>" + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
+    $("result").innerHTML = h;
+    labelTables($("result"));
+    setStand(anyStand);
+    setCount("cVerdict", ready ? "Pass" : "Hold", ready ? "meets the draft limits" : (anyStand ? "part is a stand-in value" : "see step 3"), false);
+  }
+
+  function setStand(on) {
+    lastStand = !!on;
+    lastRunFailed = false;
+    $("standWarn").hidden = !lastStand;
+    $("dlStatus").textContent = "";
+  }
+
+  function loadHistory() {
+    if (!tok) return;
+    api("/api/decoder/history").then(function (d) {
+      if (!d.ok) return;
+      historyCount = (d.history || []).length;
+      setCount("cSaved", historyCount ? String(historyCount) : "None yet", "in this workspace", !historyCount);
+      var rows = (d.history || []).slice(0, 5);
+      if (!rows.length) { $("history").innerHTML = '<p class="hk-mute">No checks yet in this workspace. Run one in step 2.</p>'; return; }
+      var h = '<div class="hk-tablewrap"><table><thead><tr><th scope="col">Decoder</th><th scope="col">When</th><th scope="col">Result</th></tr></thead><tbody>';
+      rows.forEach(function (r, i) {
+        var when = r.created_at ? new Date(typeof r.created_at === "number" ? r.created_at * 1000 : r.created_at) : null;
+        var whenTxt = when && !isNaN(when) ? when.toLocaleString() : esc(r.created_at || "");
+        h += "<tr><td>" + esc(r.model_name) + "</td><td>" + whenTxt + "</td><td>" + (!r.passed ? pill("\u2717 Hold: missed at least one limit or check", "hold") : (i === 0 && lastRunOk ? (lastStand ? pill("Hold: used a stand-in value", "notrun") : pill("\u2713 Pass: met every draft limit")) : pill("\u2713 Pass (stand-in values not marked)"))) + "</td></tr>";
       });
-    })();
+      h += "</tbody></table></div><p class=\"hint\">Showing up to 5 recent checks in this workspace.</p>";
+      $("history").innerHTML = h;
+      labelTables($("history"));
+    }).catch(function () {});
+  }
+
+  function runCheck() {
+    var v = showValidation();
+    setStop("step2");
+    if (v.error) { $("csvText").focus(); $("runStatus").textContent = "Fix the trial log in step 1 first."; return; }
+    if (!tok) { $("runStatus").textContent = "Still connecting to the server. Wait a moment and press Run again."; return; }
+    var btn = $("btnRun");
+    btn.disabled = true; btn.textContent = "Checking\u2026";
+    $("runStatus").textContent = "Checking your trial log\u2026";
+    $("result").innerHTML = '<div class="hk-state">Checking your trial log.</div>';
+    var name = $("modelName").value.trim() || "Example-Decoder-v1";
+    var fname = ($("evalFile").files[0] && $("evalFile").files[0].name) || "trial_log.csv";
+    var sentText = $("csvText").value;
+    api("/api/decoder/upload-eval", { method: "POST", body: { filename: fname, model_name: name, eval_csv: sentText } })
+      .then(function (d) {
+        if (!d.ok) {
+          lastRunOk = false; setStand(false);
+          $("result").innerHTML = '<div class="err" role="alert">' + esc(plainError(d.error)) + "</div>";
+          $("runStatus").textContent = "The check did not run.";
+          return;
+        }
+        lastRunOk = true;
+        lastServer = { text: sentText, p95: (d.eval_upload || {}).p95_latency_ms };
+        renderResult(d, v);
+        renderSince();
+        $("runStatus").textContent = "Done. Your result is in step 3.";
+        setStop("step3");
+        $("step3").focus({ preventScroll: true });
+        $("step3").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        loadHistory();
+      })
+      .catch(function () {
+        var hadEarlier = lastRunOk || historyCount > 0;
+        lastRunOk = false; lastRunFailed = hadEarlier;
+        $("dlStatus").textContent = hadEarlier ? "Your last check did not run. The download will describe your earlier check." : "";
+        $("result").innerHTML = '<div class="err" role="alert">Could not reach the server. Check your connection and press Run the check again.</div>';
+        $("runStatus").textContent = "The check did not run.";
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "Run the check"; });
+  }
+
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  function downloadFile(path, filename) {
+    var st = $("dlStatus");
+    setStop("step4");
+    if (!tok) { st.textContent = "Still connecting to the server. Try again in a moment."; return; }
+    if (!lastRunOk && historyCount === 0) { st.textContent = plainError("no_benchmark_runs_found"); return; }
+    var pre = (lastRunFailed ? "Your last check did not run. The download will describe your earlier check. " : "") + (lastStand ? "Reminder: your latest saved check used a stand-in value, so do not share this file as a pass. " : "");
+    st.textContent = pre + "Preparing " + filename + "\u2026";
+    fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { st.textContent = plainError(d.error || ("http_" + r.status)); });
+      return r.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        st.textContent = pre + "Done. " + filename + " is downloading." + (lastRunOk || lastRunFailed ? "" : " It describes the latest check in this workspace.");
+      });
+    }).catch(function () { st.textContent = "Could not reach the server. Try again."; });
+  }
+
+  function setSignedIn(isIn) {
+    $("btnSignOut").hidden = !isIn;
+    $("historyNote").textContent = isIn
+      ? "These are the checks saved under your account."
+      : "Without an account, this browser gets its own demo workspace. Other visitors do not see these checks.";
+  }
+
+  function resetWorkspaceCounts() {
+    lastServer = null;
+    setCount("cVerdict", "Not run", "from the server, after step 2", true);
+    setCount("cSaved", "Not loaded", "in this workspace", true);
+    renderSince();
+  }
+
+  function auth(action) {
+    var email = $("email").value.trim(), pwd = $("pwd").value;
+    var e = "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e = "Please enter a full email address, like you@lab.org.";
+    else if (pwd.length < 8) e = "The password needs at least 8 characters.";
+    $("authErr").textContent = e;
+    if (e) return;
+    (action === "register" ? registerUser(email, pwd) : api("/api/auth/login", { method: "POST", body: { email: email, password: pwd } })).then(function (d) {
+      if (d.token) {
+        tok = d.token;
+        lastRunOk = false; historyCount = -1; setStand(false); resetWorkspaceCounts();
+        $("authStatus").textContent = (action === "register" ? "Account created. " : "Signed in. ") + "Your checks are now saved under " + (d.user && d.user.email ? d.user.email : email) + ".";
+        $("pwd").value = "";
+        setSignedIn(true);
+        loadHistory();
+      } else {
+        $("authErr").textContent = plainError(d.error);
+      }
+    }).catch(function () { $("authErr").textContent = "Could not reach the server. Try again."; });
+  }
+
+  function signOut() {
+    tok = demoTok;
+    lastRunOk = false; historyCount = -1; setStand(false); resetWorkspaceCounts();
+    $("email").value = ""; $("pwd").value = ""; $("authErr").textContent = "";
+    $("authStatus").textContent = "Signed out. You are back in the demo workspace for this browser.";
+    setSignedIn(false);
+    $("history").innerHTML = '<p class="hk-mute">Loading checks\u2026</p>';
+    loadHistory();
+    $("email").focus();
+  }
+
+  function loadText(t) { $("csvText").value = t; $("evalFile").value = ""; $("evalFileStatus").textContent = ""; showValidation(); }
+
+  // Wire up
+  labelTables(document);
+  $("csvText").value = sampleCsv();
+  showValidation();
+  $("csvText").addEventListener("input", showValidation);
+  $("csvText").addEventListener("focus", function () { setStop("step1"); });
+  $("rulerPick").addEventListener("input", drawPick);
+  $("rulerCut").addEventListener("click", function () { if (ruler.cut >= 0) { $("rulerPick").value = String(ruler.cut + 1); drawPick(); } });
+  $("rulerSlowest").addEventListener("click", function () { if (ruler.sorted.length) { $("rulerPick").value = String(ruler.sorted.length); drawPick(); } });
+  document.querySelectorAll("[data-stop]").forEach(function (a) { a.addEventListener("click", function () { setStop(a.getAttribute("data-stop")); }); });
+  $("btnReset").addEventListener("click", function () { loadText(sampleCsv()); $("modelName").value = "Example-Decoder-v1"; $("evalFileStatus").textContent = "The example that meets the draft limits is back in step 1."; });
+  $("btnFailExample").addEventListener("click", function () { loadText(failingCsv()); $("modelName").value = "Example-Failing-Decoder"; $("evalFileStatus").textContent = "Loaded an example that fails: 20 trials. Press Run the check in step 2."; });
+  $("btnDownloadSample").addEventListener("click", function () {
+    var url = URL.createObjectURL(new Blob([sampleCsv() + "\n"], { type: "text/csv" }));
+    var a = document.createElement("a"); a.href = url; a.download = "example_trial_log.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  $("evalFile").addEventListener("change", function () {
+    var f = this.files[0];
+    if (!f) return;
+    if (f.size > 2000000) { $("csvErr").textContent = "This file is larger than 2 MB. Please use a smaller file."; $("evalFileStatus").textContent = ""; this.value = ""; return; }
+    f.text().then(function (t) {
+      $("csvText").value = t;
+      var base = f.name.replace(/\.[^.]+$/, "").slice(0, 60);
+      if (base) $("modelName").value = base;
+      var v = showValidation();
+      var msg = "Loaded " + f.name + ": ";
+      if (v.error) msg += "it has a problem. See the message under the trial log.";
+      else msg += v.trials + " trial" + (v.trials === 1 ? "" : "s") + ", " + (v.missing.length ? "missing " + v.missing.join(", ") + "." : "all 5 columns found.");
+      $("evalFileStatus").textContent = msg;
+    }).catch(function () { $("evalFileStatus").textContent = "Could not read " + f.name + ". Try another file."; });
+  });
+  $("btnRun").addEventListener("click", runCheck);
+  $("btnPdf").addEventListener("click", function () { downloadFile("/api/decoder/export.pdf", "neurodecoder_prototype_report.pdf"); });
+  $("btnZip").addEventListener("click", function () { downloadFile("/api/decoder/export.zip", "neurodecoder_prototype_bundle.zip"); });
+  var lastAction = "login";
+  function setAction(a) { lastAction = a; $("pwd").setAttribute("autocomplete", a === "register" ? "new-password" : "current-password"); }
+  document.querySelectorAll("#authForm [data-action]").forEach(function (b) {
+    var a = b.getAttribute("data-action");
+    ["pointerdown", "focus", "click"].forEach(function (evName) { b.addEventListener(evName, function () { setAction(a); }); });
+  });
+  $("authForm").addEventListener("submit", function (ev) { ev.preventDefault(); auth(lastAction); });
+  $("btnSignOut").addEventListener("click", signOut);
+
+  // Each browser gets its own demo workspace (tenant), so visitors do not see each other's checks.
+  var demoTenant = "";
+  try { demoTenant = localStorage.getItem("nd_demo_tenant") || ""; } catch (_) {}
+  if (!/^nd_demo_[a-f0-9]{16}$/.test(demoTenant)) {
+    var bytes = new Uint8Array(8);
+    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.forEach(function (_, i) { bytes[i] = Math.floor(Math.random() * 256); });
+    demoTenant = "nd_demo_" + Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    try { localStorage.setItem("nd_demo_tenant", demoTenant); } catch (_) {}
+  }
+  api("/api/auth/token", { method: "POST", body: { tenant_id: demoTenant, actor: "demo-visitor", role: "founder" } })
+    .then(function (d) { demoTok = d.token || ""; if (!tok) tok = demoTok; if (!demoTok) $("runStatus").textContent = "Could not start a demo session. Reload the page to try again."; else loadHistory(); })
+    .catch(function () { $("runStatus").textContent = "Could not reach the server. Reload the page to try again."; });
+})();
+</script>
+<script>
+(function () {
+  var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
+  function getTheme() {
+    try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "research-dark"; if (v) return "research-light"; } catch (_) {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "research-dark" : "research-light";
+  }
+  function setTheme(t, save) {
+    var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
+    document.documentElement.setAttribute("data-theme", next);
+    if (save) { try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {} }
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
+  }
+  // The chip label says what pressing it will do.
+  function setJargon(isTech) {
+    techMode = Boolean(isTech);
+    document.documentElement.setAttribute("data-sd-jargon", techMode ? "tech" : "plain");
+    document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Show plain words" : "Show technical terms"; b.setAttribute("aria-pressed", techMode ? "true" : "false"); });
+    document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) { el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain"); });
+  }
+  setTheme(getTheme(), false);
+  setJargon(false);
+  document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () { var c = document.documentElement.getAttribute("data-theme"); setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark", true); });
+  });
+  document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
+  document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+})();
 </script>
 </body>
 </html>

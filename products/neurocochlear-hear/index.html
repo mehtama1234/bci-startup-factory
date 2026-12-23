@@ -1,232 +1,667 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroCochlear &amp; Cranial REN Suite · Cochlear Implants &amp; eTNS/REN SaaS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroCochlear Hear · Design check against limits we set (prototype)</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; } .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; } .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; } .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* House design tokens, copied from docs/sd-kit/house-kit/tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);--t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);--track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--ease:cubic-bezier(.16,1,.3,1);
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;
+      color-scheme:dark}
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* base */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);overflow-x:clip;overflow-wrap:break-word}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;margin:0 0 var(--s15);text-wrap:balance}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-read);font-family:var(--font-ui);font-weight:600;letter-spacing:0;margin:0 0 var(--s1)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    .muted{color:var(--mute)}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:50;font-family:var(--font-ui)}
+    .skip:focus{left:var(--s1);top:var(--s1)}
+
+    /* the mark (the same SVG as the landing page) */
+    .nc-mark{display:block;height:auto;max-width:100%}
+    .nc-mark__word{font-family:var(--font-display);font-size:var(--t-h3)}
+    .nc-mark__sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+
+    /* app bar */
+    .bar{background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;padding:var(--s0) var(--s2);min-height:var(--bar-h)}
+    .bar__brand{display:flex;align-items:center;gap:var(--s15);flex-wrap:wrap;color:var(--on-bar)}
+    .bar__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute);border:1px solid var(--bar-line);border-radius:999px;padding:2px var(--s15)}
+    .bar__tools{display:flex;gap:var(--s1)}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:var(--s0) var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:focus-visible{outline-color:var(--on-bar)}
+
+    /* you are here */
+    .where{background:var(--sand);border-bottom:1px solid var(--line);padding:0 var(--s2)}
+    .where__in{max-width:var(--page-w);margin:0 auto;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-height:var(--hit)}
+    .where__k{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+    .where ol{list-style:none;margin:0;padding:0;display:flex;gap:var(--s2);flex-wrap:wrap}
+    .where li{font:500 var(--t-label)/1.3 var(--font-ui);color:var(--mute);padding:var(--s15) 0 calc(var(--s15) - 3px);border-bottom:3px solid transparent}
+    .where li b{font-family:var(--font-mono);font-weight:400;margin-right:var(--s0)}
+    .where li[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s3) var(--gutter) var(--s6)}
+    .kicker{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet);margin:0 0 var(--s1)}
+    .lede{font-size:var(--t-read);max-width:var(--measure)}
+
+    /* pills */
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);font:600 var(--t-label)/1.2 var(--font-ui);border:1px solid var(--ink);border-radius:999px;padding:3px var(--s15);background:var(--card);white-space:nowrap}
+    .pill--quiet{border-color:var(--line-strong);color:var(--mute);font-weight:500}
+    .pill--notrun{border-style:dashed;border-color:var(--hatch-line);color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,var(--card) 5px 9px)}
+    .pill--over{border-width:3px;border-style:double;font-weight:700}
+
+    /* panels */
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-top:var(--s3);min-width:0}
+    .panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .panel__head h2{margin:0}
+    .panel--gap{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 12px);border-style:dashed;border-color:var(--hatch-line);box-shadow:none}
+
+    /* counts row */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin:var(--s3) 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+    .counts>div{padding:var(--s2);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-right:-1px;margin-bottom:-1px}
+    .counts dt{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+    .counts dd{margin:var(--s0) 0 0}
+    .counts .fig{display:block;font-weight:400;font-family:var(--font-display);font-size:var(--t-display);line-height:1.1}
+    .counts .fig--word{font-size:var(--t-h3);line-height:1.6}
+    .counts dd span{font:var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts [data-state="notrun"]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 12px)}
+
+    /* the check form */
+    ol.steps{margin:0 0 var(--s2);padding-left:var(--s3);font-family:var(--font-ui);font-size:var(--t-body)}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--s2)}
+    .field label{display:block;font:700 var(--t-body)/1.3 var(--font-ui);margin-bottom:var(--s0)}
+    .field .hint{display:block;font:var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin-bottom:var(--s1)}
+    .unit-wrap{display:flex;align-items:center;gap:var(--s1)}
+    .unit-wrap span{font:600 var(--t-body) var(--font-ui);min-width:28px}
+    input[type="text"],input[type="number"]{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:var(--t-body) var(--font-ui);border-radius:var(--r);border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    input[aria-invalid="true"]{border:3px double var(--ink)}
+    input[type="range"]{width:100%;min-height:var(--hit);margin:var(--s0) 0 0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);margin-top:var(--s0)}
+    .err:not(:empty)::before{content:"! "}
+    .actions{display:flex;flex-wrap:wrap;gap:var(--s15);margin-top:var(--s3)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.2 var(--font-ui);cursor:pointer}
+    .btn--primary{background:var(--ink);color:var(--paper)}
+    .btn[disabled]{opacity:.7;cursor:wait}
+    .status{margin:var(--s2) 0 0;font:var(--t-body)/1.5 var(--font-ui);border-left:3px solid var(--line-strong);padding-left:var(--s15)}
+
+    /* the limit board: the signature interaction */
+    .board{list-style:none;margin:0;padding:0}
+    .lb{display:grid;grid-template-columns:var(--hit) minmax(0,1fr);gap:var(--s15);padding:var(--s15) 0;border-top:1px solid var(--line)}
+    .lb:first-child{border-top:0}
+    .lb__n{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 var(--t-label) var(--font-mono)}
+    .lb[data-fixed] .lb__n{border-style:dashed;border-color:var(--line-strong);color:var(--mute)}
+    .lb__top{display:flex;justify-content:space-between;gap:var(--s1);flex-wrap:wrap;align-items:baseline}
+    .lb__name{font:700 var(--t-body)/1.35 var(--font-ui)}
+    .lb__pills{display:flex;gap:var(--s1);flex-wrap:wrap}
+    .ruler{position:relative;height:18px;margin:var(--s1) 0 var(--s0);border-bottom:1.5px solid var(--ink);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+    .ruler__fill{position:absolute;left:0;bottom:3px;height:9px;background:var(--ink);border-radius:2px;transition:width var(--t1) var(--ease)}
+    .lb[data-fixed] .ruler__fill{background:var(--line-strong)}
+    .ruler__over{position:absolute;bottom:3px;height:9px;border:1.5px solid var(--ink);border-radius:2px;background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 5px)}
+    .ruler__line{position:absolute;top:-4px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
+    .lb__read{font:var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0}
+    .lb__read b{color:var(--ink)}
+    .board-note{font:var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .stale{border:1.5px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);font:700 var(--t-body)/1.4 var(--font-ui);margin:0 0 var(--s2);background:var(--sand)}
+
+    /* results */
+    .verdict{border:1.5px solid var(--ink);background:var(--paper);border-radius:var(--r);padding:var(--s2);margin-bottom:var(--s2)}
+    .verdict.is-block{border:3px double var(--ink)}
+    .verdict h3{font-size:var(--t-h3);font-family:var(--font-display);font-weight:400}
+    .verdict p{margin:var(--s0) 0 0}
+    .results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2)}
+    .result{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);min-width:0}
+    .badge{display:inline-block;font:700 var(--t-label) var(--font-ui);padding:2px var(--s15);border-radius:999px;border:1.5px solid var(--ink)}
+    .badge.block{border:3px double var(--ink)}
+    .result ul,#next{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .next-h{margin-top:var(--s2)}
+    dl.kv{display:grid;grid-template-columns:auto 1fr;gap:var(--s0) var(--s15);margin:var(--s1) 0 0;font-size:var(--t-body)}
+    dl.kv dt{font:700 var(--t-label)/1.6 var(--font-ui)}
+    dl.kv dd{margin:0;overflow-wrap:anywhere}
+    .code{font-family:var(--font-mono);font-size:var(--t-label)}
+    details{margin-top:var(--s2)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body) var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:var(--t-label)/1.5 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+    /* table of limits */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font:var(--t-label)/1.5 var(--font-ui)}
+    th,td{text-align:left;padding:var(--s1);border-bottom:1px solid var(--line);vertical-align:top}
+    th{font-family:var(--font-mono);font-weight:400;letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--quiet)}
+
+    /* prices */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s15)}
+    .plan{border:1.5px dashed var(--hatch-line);background:var(--paper);border-radius:var(--r);padding:var(--s2)}
+    .plan ul{margin:var(--s1) 0 0;padding-left:var(--s3)}
+    .price{font:700 var(--t-body)/1.4 var(--font-ui)}
+    .boundary h2{font-size:var(--t-h3)}
+    .boundary p{margin:0 0 var(--s15)}
+
+    @media (max-width:560px){
+      .panel{padding:var(--s2)}
+      .bar__tag{display:none}
+      .where__in{gap:0 var(--s15)}
+      .where ol{gap:0 var(--s15)}
+      .where li{padding:var(--s1) 0 calc(var(--s1) - 3px)}
+      .counts>div:last-child{grid-column:1/-1}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
+    @media print{
+      .bar,.where,.no-print{display:none!important}
+      body{background:white;color:black}
     }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurocochlear Hear <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #32 · NeuroCochlear &amp; Cranial REN Suite · Port 8332</div>
-      <h1 data-plain="Fully-Implantable Cochlear &amp; Cranial eTNS/REN Safety Suite" data-tech="Fully-Implantable Cochlear &amp; Cranial eTNS/REN Safety Suite · Verified Engineering Desk">Fully-Implantable Cochlear &amp; Cranial eTNS/REN Safety Suite</h1>
-      <p class="sub">Built for auditory neuroprosthetics and migraine/ADHD cranial neuromodulation teams. Verify intracochlear insertion force, CIS latency, and dermal current density with SHA-256 receipts.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h3>Auditory &amp; REN Pro</h3><div class="price">$799 / mo</div><button class="btn btn-primary" onclick="checkout('cochlear_pro')">Start Pro Checkout (Stripe)</button></div>
-      <div class="card"><h3>Clinical Hearing Enterprise</h3><div class="price">$2,799 / mo</div><button class="btn" onclick="checkout('cochlear_enterprise')">Start Enterprise Checkout</button></div>
-      <div class="card"><h3>Live Cochlear &amp; REN Runner</h3><input id="dev" value="AuriLink-CI24" /><button class="btn btn-primary" onclick="runCoch()">Run Cochlear + Cranial REN Audit</button></div>
-    </div>
-    <div class="card" style="margin-bottom:16px;"><h3>Signed Auditory/REN Output</h3><pre id="out">Authenticating...</pre></div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Deterministic <em>in-silico</em> cochlear insertion force and eTNS/REN dermal safety checks; temporal-bone lab testing and FDA clearances remain mandatory.</div>
+<a class="skip" href="#check">Skip to the check</a>
+<header class="bar no-print">
+  <span class="bar__brand"><svg class="nc-mark" viewBox="0 0 230 50" width="230" height="50" role="img" aria-labelledby="nc-mark-t"><title id="nc-mark-t">NeuroCochlear Hear: the coil and the stop</title><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 32.7 L18.2 30.0 L16.8 27.0 L16.2 23.7 L16.6 20.4 L17.7 17.4 L19.2 14.8 L21.0 12.5 L23.0 10.4 L25.3 8.7 L27.9 7.5 L30.8 7.0 L33.6 7.4 L36.2 8.5 L38.4 10.1 L40.2 12.0 L41.7 14.0 L42.9 16.1 L43.7 18.4 L44.1 20.9 L43.7 23.3 L42.8 25.6 L41.2 27.4 L39.4 28.8 L37.4 29.8 L35.4 30.5 L33.4 31.0 L31.3 31.1 L29.2 30.8 L27.3 29.9 L25.8 28.6 L24.7 26.9 L24.0 25.1 L23.7 23.3 L23.6 21.5 L23.7 19.8 L24.2 18.1 L24.9 16.6 L26.0 15.3 L27.5 14.4 L29.1 13.9 L30.7 13.9 L32.1 14.0 L33.5 14.4 L34.8 14.9 L36.0 15.6 L37.0 16.6 L37.6 17.8 L38.0 19.1 L37.9 20.4 L37.6 21.6 L37.1 22.6 L36.5 23.5 L35.8 24.3 L35.0 25.0 L34.1 25.5 L33.1 25.7 L32.1 25.6 L31.2 25.2 L30.5 24.7 L29.9 24.1 L29.4 23.5 L29.1 22.9 L28.8 22.2 L28.8 21.5"/><path d="M2.5 46.2 C8 42.4 13.5 37.6 20.3 32.7"/><path d="M7.6 35.6 L15.4 44.4"/></g><text class="nc-mark__word" x="64" y="27" fill="currentColor">NeuroCochlear</text><text class="nc-mark__sub" x="65" y="45" fill="currentColor">HEAR</text></svg><span class="bar__tag">prototype</span></span>
+  <div class="bar__tools">
+    <button type="button" class="chip" data-sd-theme-toggle>Dark mode</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() { const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"coch_live", actor:"ent@aurilink.io", role:"founder"})}); tok = (await r.json()).token; await runCoch(); }
-    async function runCoch() { const r = await fetch("/api/cochlear/verify", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({device_name:document.getElementById("dev").value})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    async function checkout(plan_id) { const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"ent@aurilink.io"})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurocochlear-hear)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+</header>
+<nav class="where" aria-label="You are here">
+  <div class="where__in">
+    <span class="where__k">You are here</span>
+    <ol id="where-steps">
+      <li data-step="1" aria-current="step"><b>1</b>Set two numbers</li>
+      <li data-step="2"><b>2</b>Check with the server</li>
+      <li data-step="3"><b>3</b>Read and keep the record</li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section aria-labelledby="title">
+    <p class="kicker">Hearing implants and skin pads · design check</p>
+    <span class="pill pill--quiet">Prototype · not a medical device · no FDA clearance</span>
+    <h1 id="title">Check an implant wire's push and a skin pad's current against limits we set, before the lab</h1>
+    <p class="lede">For engineers designing a cochlear implant (an inner-ear hearing implant) or a skin-pad stimulator (for migraine or ADHD, attention deficit hyperactivity disorder).</p>
+    <p class="lede"><strong>This is a design tool for engineers. It cannot check a person's implant or stimulator.</strong> For questions about a patient's device, ask their audiologist or doctor.</p>
+    <p class="muted">You set two design numbers. The tool compares them, plus a few fixed example values, against limits we set. We picked these limits for this prototype. They are not official standards.</p>
+    <p class="muted">Each run checks both devices. You can ignore the half that does not apply to you. A pass is not a safety finding. <a href="#charter-h">More on this</a>.</p>
+  </section>
+
+  <dl class="counts" aria-label="What this screen checks">
+    <div><dt>Limits on the board</dt><dd><b class="fig">7</b><span>limits we chose ourselves</span></dd></div>
+    <div><dt>Numbers you set</dt><dd><b class="fig">2</b><span>push force and peak current</span></dd></div>
+    <div><dt>Fixed example values</dt><dd><b class="fig">6</b><span>pad size and five more; made up, not measured</span></dd></div>
+    <div id="runs-cell" data-state="notrun"><dt>Checks run here</dt><dd><b class="fig fig--word" id="runs-n">Not run</b><span id="runs-sub">no check on this visit yet</span></dd></div>
+    <div data-state="notrun"><dt>Lab data linked</dt><dd><b class="fig fig--word">Not connected</b><span>no bench or lab result; a gap</span></dd></div>
+  </dl>
+
+  <section class="panel" id="check" aria-labelledby="check-h">
+    <div class="panel__head"><h2 id="check-h">Set your two numbers</h2><span class="pill pill--quiet">Step 1</span></div>
+    <ol class="steps">
+      <li>Keep the example values, or drag or type your own design numbers.</li>
+      <li>Watch the limit board below. Rows 1 and 2 move as you go.</li>
+      <li>Press <strong>Check against our limits</strong>. The server's answer is the one that counts.</li>
+    </ol>
+    <p class="muted" id="demo-note"><strong>Demo:</strong> all runs are saved in one shared demo account. Do not enter confidential device names.</p>
+    <form id="form" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="dev">Device name</label>
+          <span class="hint" id="dev-hint">Any name, 1 to 80 characters. Example: AuriLink-CI24 (made-up name).</span>
+          <input id="dev" name="dev" type="text" value="AuriLink-CI24" maxlength="80" aria-describedby="dev-hint dev-err" autocomplete="off" />
+          <span class="err" id="dev-err" role="alert"></span>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+        <div class="field">
+          <label for="force">Peak push force</label>
+          <span class="hint" id="force-hint">The most push on the inner ear while the implant wire goes in. The wire is the thin lead that carries signals into the inner ear. Range: 0.1 to 100 mN (millinewtons). 30 mN is roughly the weight of a few paper clips. Limit used: 30 mN.</span>
+          <div class="unit-wrap"><input id="force" name="force" type="number" inputmode="decimal" step="0.1" min="0.1" max="100" value="18.5" aria-describedby="force-hint force-err" /><span aria-hidden="true">mN</span></div>
+          <input id="force-slide" type="range" min="0.1" max="60" step="0.1" value="18.5" aria-label="Peak push force slider, 0.1 to 60 mN" />
+          <span class="err" id="force-err" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="current">Stimulator peak current</label>
+          <span class="hint" id="current-hint">Highest current from the skin-pad stimulator. 0.1 to 50 mA (milliamps). Pad size is fixed at 16 cm² (square centimetres), so the limit is 8 mA.</span>
+          <div class="unit-wrap"><input id="current" name="current" type="number" inputmode="decimal" step="0.1" min="0.1" max="50" value="4.2" aria-describedby="current-hint current-err" /><span aria-hidden="true">mA</span></div>
+          <input id="current-slide" type="range" min="0.1" max="16" step="0.1" value="4.2" aria-label="Stimulator peak current slider, 0.1 to 16 mA" />
+          <span class="err" id="current-err" role="alert"></span>
         </div>
       </div>
-    </section></div>
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" id="run">Check against our limits</button>
+        <button type="button" class="btn" id="fill-pass">Use passing example</button>
+        <button type="button" class="btn" id="fill-fail">Use failing example</button>
+      </div>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite">No check run yet. The example values are filled in, so you can press Check against our limits now.</p>
+  </section>
+
+  <section class="panel" id="board-panel" aria-labelledby="board-h">
+    <div class="panel__head"><h2 id="board-h">The limit board: seven limits, two you can move</h2><span class="pill pill--quiet">Preview until checked</span></div>
+    <p class="board-note">Each ruler shows a value and its line, drawn dashed. Rows 1 and 2 are a preview worked out here from the limits on this screen. Rows 3 to 7 are fixed examples. Only the server's check fills "Server said".</p>
+    <p class="stale" id="board-stale" hidden>Numbers changed since this check. Press Check against our limits to update the server's answer.</p>
+    <ol class="board" id="board" aria-live="polite"></ol>
+  </section>
+
+  <section class="panel" id="results" aria-labelledby="results-h" hidden tabindex="-1">
+    <div class="panel__head"><h2 id="results-h">Your result</h2><span class="pill pill--quiet">Step 3</span></div>
+    <div id="verdict" class="verdict"></div>
+    <div class="results-grid">
+      <div class="result" id="coch-box"></div>
+      <div class="result" id="ren-box"></div>
+    </div>
+    <h3 class="next-h">What to do next</h3>
+    <ul id="next"></ul>
+    <dl class="kv">
+      <dt>Saved as project</dt><dd><span id="proj" class="code"></span><br><span class="muted">The ID this run was saved under in the shared demo account. Viewing past runs on this page is not built yet.</span></dd>
+      <dt>Check code</dt><dd><span id="receipt" class="code"></span><br><span class="muted">A fingerprint (SHA-256) of this run's saved inputs and results. Keep a copy: if the saved record is changed later, it will no longer match. Checking a code on this screen is not built yet.</span></dd>
+    </dl>
+    <details>
+      <summary>Show the raw server reply (for developers)</summary>
+      <p class="muted">Internal field names from the prototype. Words like "safe" and "Class II" here are not safety or FDA (US Food and Drug Administration) findings.</p>
+      <pre id="out"></pre>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-h">
+    <div class="panel__head"><h2 id="limits-h">Limits and fixed values used</h2></div>
+    <p>Only the device name, push force and peak current can be changed today. The other values are fixed examples, not measured data. Making them editable is not built yet.</p>
+    <details>
+      <summary>Show all seven limits, with why each matters</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Check</th><th scope="col">Value used</th><th scope="col">Limit</th></tr></thead>
+          <tbody>
+            <tr><td>Implant push force (too much push can tear the soft wall inside the inner ear and harm hearing; no source linked yet)</td><td>Your number</td><td>30 mN or less</td></tr>
+            <tr><td>Sound processing delay (long delays can make lip-reading hard; no source linked yet)</td><td>6.2 ms (milliseconds), fixed</td><td>10 ms or less</td></tr>
+            <tr><td>Signal overlap between wire contacts, the points on the wire that send signals (too much can blur pitch; no source linked yet)</td><td>14%, fixed</td><td>25% or less</td></tr>
+            <tr><td>Microphone signal over noise (how much louder speech is than background noise; too little can make speech hard to hear; no source linked yet)</td><td>22 dB (decibels), fixed</td><td>15 dB or more</td></tr>
+            <tr><td>Skin current density, skin-pad stimulator (current ÷ pad area: how concentrated the current is on the skin; too high can irritate skin; no source linked yet)</td><td>Your current ÷ 16 cm²</td><td>0.50 mA/cm² (milliamps per square centimetre) or less</td></tr>
+            <tr><td>Nightly use rate (made-up example number, no real users)</td><td>86%, made up</td><td>70% or more</td></tr>
+            <tr><td>Share of users who improve (made-up example number, not from any study)</td><td>64%, made up</td><td>45% or more</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="plans-h">
+    <div class="panel__head"><h2 id="plans-h">Prices (planned, not for sale yet)</h2><span class="pill pill--notrun">Payment not built</span></div>
+    <p>Example prices, not live. No real price is set. Payment is not built yet, so there is nothing to buy.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Pro (planned)</h3>
+        <div class="price">$799 / month · example price, not live</div>
+        <ul><li>Up to 10 users</li><li>The checks on this page</li><li>A check code for each run (a fingerprint of the saved record)</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Team (planned)</h3>
+        <div class="price">$2,799 / month · example price, not live</div>
+        <ul><li>Up to 50 users</li><li>Planned, not built: draft paperwork for regulators. No regulator has reviewed this tool.</li><li>Planned: a separate database and a full audit log</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel--gap boundary" aria-labelledby="charter-h">
+    <h2 id="charter-h" tabindex="-1">What this tool can and cannot tell you</h2>
+    <p>This is a computer check with simple fixed rules. It is not a lab test, a clinical result or an FDA clearance. Real devices still need bench tests, tests on donated ear bones and FDA (US Food and Drug Administration) review. Whether these limits are the right ones for your device is not known yet.</p>
+    <p>We say what is built, what is planned and what is not known yet. We call this rule our Truth-in-Evidence Charter. It is not published yet.</p>
+  </section>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
+(function () {
+  var tok = "";
+  var runs = 0;
+  var lastChecked = null;   // the numbers the server last checked
+  var server = null;        // the server's last reply
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Theme and print
+  var THEME_KEY = "sd_theme";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function effective() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function label() {
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = effective() === "dark" ? "Light mode" : "Dark mode"; });
+  }
+  function setTheme(t) {
+    var next = t === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    label();
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+  if (saved === "research-dark") saved = "dark";
+  if (saved === "research-light") saved = "light";
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  label();
+  document.querySelector("[data-sd-theme-toggle]").addEventListener("click", function () {
+    setTheme(effective() === "dark" ? "light" : "dark");
+  });
+  document.querySelector("[data-sd-print]").addEventListener("click", function () { window.print(); });
+
+  // You are here: one step at a time
+  function step(n) {
+    document.querySelectorAll("#where-steps li").forEach(function (li) {
+      if (li.getAttribute("data-step") === String(n)) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
+  // Plain-word explanations of server problem codes
+  var PLAIN = {
+    SCALAR_TRANSLOCATION_RISK: "Implant push force is above 30 mN. Too much push can tear the soft wall inside the inner ear and harm hearing (no source linked yet). Lower the push force.",
+    AUDIO_SYNC_LAG: "Sound processing delay is above 10 ms. Sound can lag behind lip movement (no source linked yet).",
+    CURRENT_SPREAD_HIGH: "Signal overlap between wire contacts is above 25%. Pitches can blur together (no source linked yet).",
+    MIC_SNR_LOW: "Microphone signal over noise is below 15 dB. Speech can be hard to hear in noise (no source linked yet).",
+    DERMAL_IRRITATION_RISK: "Skin current density is above 0.50 mA/cm². Too much current can irritate skin (no source linked yet). Lower the peak current to 8 mA or less.",
+    LOW_ADHERENCE: "Nightly use rate is below 70%.",
+    RESPONDER_BELOW_BENCHMARK: "Share of users who improve is below 45%."
+  };
+  function explain(v) {
+    var code = String(v).split(":")[0];
+    return PLAIN[code] || String(v);
+  }
+
+  // The limit board. Limits are the ones printed on this screen; rows 1 and 2 follow the typed numbers.
+  var ROWS = [
+    { n: 1, name: "Implant push force", unit: "mN", limit: 30, dir: "max", scale: 60, code: "SCALAR_TRANSLOCATION_RISK", src: "coch" },
+    { n: 2, name: "Skin current density", unit: "mA/cm²", limit: 0.5, dir: "max", scale: 1, code: "DERMAL_IRRITATION_RISK", src: "ren" },
+    { n: 3, name: "Sound processing delay", unit: "ms", limit: 10, dir: "max", scale: 20, code: "AUDIO_SYNC_LAG", src: "coch", fixed: 6.2 },
+    { n: 4, name: "Signal overlap between wire contacts", unit: "%", limit: 25, dir: "max", scale: 50, code: "CURRENT_SPREAD_HIGH", src: "coch", fixed: 14 },
+    { n: 5, name: "Microphone signal over noise", unit: "dB", limit: 15, dir: "min", scale: 30, code: "MIC_SNR_LOW", src: "coch", fixed: 22 },
+    { n: 6, name: "Nightly use rate", unit: "%", limit: 70, dir: "min", scale: 100, code: "LOW_ADHERENCE", src: "ren", fixed: 86, madeUp: true },
+    { n: 7, name: "Share of users who improve", unit: "%", limit: 45, dir: "min", scale: 100, code: "RESPONDER_BELOW_BENCHMARK", src: "ren", fixed: 64, madeUp: true }
+  ];
+  function fmt(x, unit) {
+    if (unit === "mA/cm²") {
+      var k = Math.round(x * 1000);
+      return (k % 10 ? (k / 1000).toFixed(3) : (k / 1000).toFixed(2)) + " " + unit;
+    }
+    var s = (Math.round(x * 10) / 10).toString();
+    return s + (unit === "%" ? "%" : " " + unit);
+  }
+  function fmtRoom(x, unit) {
+    if (unit !== "%") return fmt(x, unit);
+    var s = (Math.round(x * 10) / 10).toString();
+    return s + (s === "1" ? " point" : " points");
+  }
+  function rowValue(r) {
+    if (r.fixed !== undefined) return r.fixed;
+    var f = Number($("force").value), c = Number($("current").value);
+    if (r.n === 1) return isFinite(f) && $("force").value.trim() !== "" ? f : null;
+    if (r.n === 2) return isFinite(c) && $("current").value.trim() !== "" ? Math.round(c / 16 * 1000) / 1000 : null;
+    return null;
+  }
+  function serverPill(r) {
+    if (!server) return '<span class="pill pill--notrun">Server said: not run</span>';
+    var box = r.src === "coch" ? (server.cochlear || {}) : (server.cranial_ren || {});
+    var hit = (box.violations || []).some(function (v) { return String(v).split(":")[0] === r.code; });
+    return hit ? '<span class="pill pill--over">Server said: problem</span>' : '<span class="pill">Server said: passed</span>';
+  }
+  function renderBoard() {
+    var html = ROWS.map(function (r) {
+      var v = rowValue(r);
+      var fixed = r.fixed !== undefined;
+      var pct = function (x) { return Math.max(0, Math.min(100, x / r.scale * 100)); };
+      var linePct = pct(r.limit);
+      var ruler, read, prev;
+      if (v === null) {
+        ruler = '<div class="ruler" aria-hidden="true"><span class="ruler__line" style="left:' + linePct + '%"></span></div>';
+        read = "No number yet. A blank is not zero.";
+        prev = '<span class="pill pill--notrun">Preview: no number</span>';
+      } else {
+        var over = r.dir === "max" ? v > r.limit : v < r.limit;
+        var room = Math.abs(r.limit - v);
+        var fillW = r.dir === "max" ? pct(Math.min(v, r.limit)) : pct(v);
+        var overBox = "";
+        if (over && r.dir === "max") overBox = '<span class="ruler__over" style="left:' + linePct + '%;width:' + (pct(v) - linePct) + '%"></span>';
+        if (over && r.dir === "min") overBox = '<span class="ruler__over" style="left:' + pct(v) + '%;width:' + (linePct - pct(v)) + '%"></span>';
+        ruler = '<div class="ruler" aria-hidden="true"><span class="ruler__fill" style="width:' + fillW + '%"></span>' + overBox + '<span class="ruler__line" style="left:' + linePct + '%"></span></div>';
+        var lim = (r.dir === "max" ? "limit " : "at least ") + fmt(r.limit, r.unit);
+        if (over) {
+          read = "<b>" + fmt(v, r.unit) + "</b>, " + fmtRoom(room, r.unit) + (r.dir === "max" ? " over the line" : " under the line") + " (" + lim + ").";
+        } else {
+          read = "<b>" + fmt(v, r.unit) + "</b>, " + fmtRoom(room, r.unit) + " of room (" + lim + ").";
         }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
+        if (r.n === 2) read += " From " + fmt(Number($("current").value), "mA") + " over a fixed 16 cm² pad.";
+        if (fixed) read += r.madeUp ? " Fixed example, made up." : " Fixed example, not measured.";
+        prev = fixed ? '<span class="pill pill--quiet">Fixed example</span>'
+          : (over ? '<span class="pill pill--over">Preview: over the line</span>' : '<span class="pill">Preview: inside</span>');
       }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      return '<li class="lb"' + (fixed ? " data-fixed" : "") + '><span class="lb__n" aria-hidden="true">' + r.n + '</span><div>' +
+        '<div class="lb__top"><span class="lb__name">' + r.n + ". " + r.name + '</span><span class="lb__pills">' + prev + serverPill(r) + '</span></div>' +
+        ruler + '<p class="lb__read">' + read + '</p></div></li>';
+    }).join("");
+    $("board").innerHTML = html;
+  }
+  function currentNumbers() { return [$("dev").value.trim(), $("force").value.trim(), $("current").value.trim()].join("|"); }
+  function markStale() {
+    var stale = !!server && lastChecked !== null && currentNumbers() !== lastChecked;
+    $("board-stale").hidden = !stale;
+  }
+
+  // Sliders follow the number boxes, and the other way round
+  function link(boxId, slideId) {
+    var box = $(boxId), sl = $(slideId);
+    sl.addEventListener("input", function () {
+      box.value = sl.value;
+      box.dispatchEvent(new Event("input"));
+    });
+    box.addEventListener("input", function () {
+      var n = Number(box.value);
+      if (box.value.trim() !== "" && isFinite(n)) sl.value = String(Math.min(Number(sl.max), Math.max(Number(sl.min), n)));
+    });
+  }
+  link("force", "force-slide");
+  link("current", "current-slide");
+
+  // Validation
+  function checkField(id, errId, test) {
+    var el = $(id), msg = test(el.value.trim());
+    $(errId).textContent = msg || "";
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    return !msg;
+  }
+  function numRule(label, min, max, unit) {
+    return function (v) {
+      if (v === "") return "Please enter the " + label + ".";
+      var n = Number(v);
+      if (!isFinite(n)) return "Please enter a number, like " + min + ".";
+      if (n < min || n > max) return "Please enter a number from " + min + " to " + max + " " + unit + ".";
+      return "";
+    };
+  }
+  function validate() {
+    var ok1 = checkField("dev", "dev-err", function (v) { return v ? (v.length > 80 ? "Please use 80 characters or fewer." : "") : "Please enter a device name."; });
+    var ok2 = checkField("force", "force-err", numRule("push force", 0.1, 100, "mN"));
+    var ok3 = checkField("current", "current-err", numRule("peak current", 0.1, 50, "mA"));
+    if (!ok1) $("dev").focus(); else if (!ok2) $("force").focus(); else if (!ok3) $("current").focus();
+    return ok1 && ok2 && ok3;
+  }
+  function clearErrors() {
+    ["dev", "force", "current"].forEach(function (id) { $(id + "-err").textContent = ""; $(id).setAttribute("aria-invalid", "false"); });
+  }
+  function staleResults() {
+    if (!$("results").hidden) {
+      $("results").hidden = true;
+      $("status").textContent = "Your old result was hidden because the numbers changed. Press Check against our limits to update.";
+    }
+    step(1);
+  }
+  ["dev", "force", "current"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      if ($(id).getAttribute("aria-invalid") === "true") { $(id + "-err").textContent = ""; $(id).setAttribute("aria-invalid", "false"); }
+      staleResults();
+      renderBoard();
+      markStale();
+    });
+  });
+
+  // API
+  async function getToken() {
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: "neurocochlear_demo", actor: "demo@example.com", role: "founder" }) });
+    if (!r.ok) { var te = new Error("token"); te.code = r.status; throw te; }
+    var j = await r.json().catch(function () { return {}; });
+    if (!j.token) { var te2 = new Error("token"); te2.code = r.status; throw te2; }
+    tok = j.token;
+  }
+  async function callVerify(payload) {
+    return fetch("/api/cochlear/verify", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(payload) });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function render(d) {
+    var c = d.cochlear || {}, r = d.cranial_ren || {};
+    var ok = !!d.auditory_safe;
+    var v = $("verdict");
+    v.className = "verdict" + (ok ? "" : " is-block");
+    v.innerHTML = ok
+      ? '<h3>&#10003; Inside the limits we set</h3><p><strong>A pass is not a safety finding.</strong> Both checks passed against simple fixed rules only.</p>'
+      : '<h3>Needs changes: at least one check failed</h3><p>See the problems below. Change the numbers and run the check again.</p><p>If you only design one of these devices, look only at its box below.</p>';
+
+    function box(title, item, rows) {
+      var pass = !!item.passed, list = item.violations || [];
+      var h = '<h3>' + title + '</h3><span class="badge' + (pass ? '' : ' block') + '">' + (pass ? '&#10003; Passed' : 'Failed') + '</span>';
+      h += '<dl class="kv">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join("") + '</dl>';
+      if (list.length) h += '<ul>' + list.map(function (x) { return '<li>' + esc(explain(x)) + '</li>'; }).join("") + '</ul>';
+      return h;
+    }
+    function fx(val, dflt) { return (val === undefined || val === null ? dflt : val); }
+    var FIXED = " (fixed example, not measured)";
+    $("coch-box").innerHTML = box("Hearing implant", c, [
+      ["Device", c.device_name],
+      ["Implant push force", c.insertion_peak_force_mn + " mN (limit 30)"],
+      ["Sound processing delay", fx(c.cis_processing_latency_ms, 6.2) + " ms (milliseconds) (limit 10)" + FIXED],
+      ["Signal overlap between wire contacts", fx(c.channel_crosstalk_pct, 14) + "% (limit 25)" + FIXED],
+      ["Microphone signal over noise", fx(c.subcutaneous_mic_snr_db, 22) + " dB (decibels) (at least 15)" + FIXED]
+    ]);
+    $("ren-box").innerHTML = box("Skin-pad stimulator (for migraine or ADHD)", r, [
+      ["Device", String(r.device_name || "").replace(/-REN$/, "")],
+      ["Skin current density", r.pulsed_current_density_ma_cm2 + " mA/cm² (limit 0.50)"],
+      ["Nightly use rate", fx(r.nocturnal_adherence_pct, 86) + "% (at least 70) (made-up example, no real users)"],
+      ["Share of users who improve", fx(r.pain_or_symptom_responder_pct, 64) + "% (at least 45) (made-up example, not from any study)"]
+    ]);
+
+    var next = [];
+    if (ok) {
+      next.push("The limits are 30 mN and 8 mA. Values above these will fail.");
+      next.push("Keep a copy of the check code. Checking a code on this screen is not built yet.");
+      next.push("Plan real bench and lab tests. This check does not replace them.");
+    } else {
+      if (!c.passed) next.push("Lower the push force to 30 mN or less, then run again.");
+      if (!r.passed) next.push("Lower the peak current to 8 mA or less, then run again.");
+      next.push("If you think a limit is wrong for your device, note why. Custom limits are not built yet.");
+    }
+    $("next").innerHTML = next.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+    $("proj").textContent = d.project_id || "not given";
+    $("receipt").textContent = d.receipt_sha256 || "not given";
+    $("out").textContent = JSON.stringify(d, null, 2);
+    $("results").hidden = false;
+  }
+
+  function countRun() {
+    runs += 1;
+    $("runs-cell").removeAttribute("data-state");
+    $("runs-n").className = "fig";
+    $("runs-n").textContent = String(runs);
+    $("runs-sub").textContent = runs === 1 ? "check on this visit" : "checks on this visit";
+  }
+
+  async function run(e) {
+    if (e) e.preventDefault();
+    if (!validate()) { $("status").textContent = "Please fix the marked field, then press Check against our limits again."; return; }
+    var btn = $("run");
+    btn.disabled = true; btn.textContent = "Checking…";
+    step(2);
+    $("status").textContent = "Checking your design. This takes about a second.";
+    var payload = { device_name: $("dev").value.trim(), insertion_peak_force_mn: Number($("force").value), peak_current_ma: Number($("current").value) };
+    var sent = currentNumbers();
+    try {
+      if (!tok) await getToken();
+      var res = await callVerify(payload);
+      if (res.status === 401) { await getToken(); res = await callVerify(payload); }
+      var d = await res.json().catch(function () { return {}; });
+      if (!res.ok || !d.ok) { var se = new Error("server"); se.code = res.status; throw se; }
+      server = d; lastChecked = sent;
+      countRun();
+      render(d);
+      renderBoard(); markStale();
+      step(3);
+      $("status").textContent = d.auditory_safe ? "Done. Inside the limits we set. A pass is not a safety finding. Your result is below." : "Done. At least one check failed. Your result is below.";
+      $("results").focus();
+    } catch (err) {
+      step(1);
+      if (err && err.code) {
+        $("status").textContent = "The checking service answered with an error (code " + err.code + "). Your numbers were not checked. Please try again.";
+      } else {
+        $("status").textContent = "Could not reach the checking service. Check your internet connection, then press Check against our limits to try again.";
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "Check against our limits";
+    }
+  }
+
+  function fill(dev, force, current, msg) {
+    $("dev").value = dev; $("force").value = force; $("current").value = current;
+    $("force-slide").value = force; $("current-slide").value = current;
+    clearErrors(); $("results").hidden = true; step(1);
+    renderBoard(); markStale();
+    $("status").textContent = msg;
+  }
+  $("form").addEventListener("submit", run);
+  $("fill-pass").addEventListener("click", function () {
+    fill("AuriLink-CI24", "18.5", "4.2", "Passing example filled in. Press Check against our limits.");
+  });
+  $("fill-fail").addEventListener("click", function () {
+    fill("AuriLink-CI24-test", "35", "9.6", "Failing example filled in: force 35 mN and current 9.6 mA. Press Check against our limits.");
+  });
+  renderBoard();
+})();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Standalone Product #1: NeuroReg Copilot — Real CycloneDX SBOM Upload, FDA 524B, ISO 10993 & Branded PDF/ZIP RegOps SaaS."""
+"""Standalone Product #1: NeuroReg Copilot (prototype) — parts list (SBOM) upload, short example flaw check, PDF/ZIP summary."""
 from __future__ import annotations
 
 import json
@@ -20,11 +20,15 @@ from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "regops_pro", "name": "RegOps Pro", "price_usd_mo": 499, "seats": 5, "features": ["Real CycloneDX 1.5 SBOM Upload & CVE Audit", "Branded PDF & Signed ZIP eSTAR Packs", "ISO 10993 BEP Checker"]},
-    {"id": "regops_enterprise", "name": "RegOps Enterprise", "price_usd_mo": 1999, "seats": 25, "features": ["Multi-Device FDA eSTAR Packs", "Dedicated PostgreSQL RLS", "21 CFR Part 11 Audit Trail"]},
+    {"id": "regops_pro", "name": "RegOps Pro", "price_usd_mo": 499, "seats": 5, "features": ["Parts list (SBOM) upload and check against a short example flaw list", "PDF summary and ZIP bundle with a SHA-256 fingerprint (not a signature)", "Body-safety (ISO 10993) planner: not built yet"]},
+    {"id": "regops_enterprise", "name": "RegOps Enterprise", "price_usd_mo": 1999, "seats": 25, "features": ["Several devices per account (planned)", "Separate database per company (planned)", "Audit trail: not built yet"]},
 ]
 
-CHARTER = "NeuroReg Copilot automates in-silico FDA 524B, CycloneDX SBOM, ISO 10993, and eSTAR preparation; accredited lab reports and formal FDA submissions remain required."
+CHARTER = "Untested prototype. It checks a parts list against a short example flaw list. Its flaw IDs, versions and risk levels were not checked. It is not a pass or fail you can submit. FDA clearance is not claimed or implied."
+# Short form that fits the two-line PDF footer without being cut off.
+PDF_CHARTER = "Untested prototype. Short example flaw list, not checked. Not a pass or fail you can submit. FDA clearance is not claimed or implied."
+# The ZIP's full data file carries example settings from shared modules; say so plainly.
+ZIP_CHARTER = CHARTER + " The full data file (audit_result.json) also holds built-in example settings, some marked ready or passed. Nobody checked those settings, and they do not describe your device."
 
 
 def _ver_tuple(v: str) -> Tuple[int, ...]:
@@ -36,12 +40,12 @@ def _ver_tuple(v: str) -> Tuple[int, ...]:
 
 
 _FIRMWARE_CVE_DB: List[Dict[str, Any]] = [
-    {"pkg": "mbedtls", "fixed_in": (3, 0, 0), "cve": "CVE-2023-45199", "severity": "critical", "remediation": "Upgrade mbedTLS to >= 3.6.0 LTS for FDA 524B TLS/DTLS compliance."},
-    {"pkg": "openssl", "fixed_in": (3, 0, 0), "cve": "CVE-2022-3602", "severity": "critical", "remediation": "Migrate OpenSSL 1.x EOL branch to OpenSSL >= 3.0.13."},
-    {"pkg": "freertos", "fixed_in": (10, 4, 0), "cve": "CVE-2021-31571", "severity": "critical", "remediation": "Upgrade FreeRTOS-Kernel to >= 11.1.0 (heap overflow mitigation)."},
-    {"pkg": "zephyr", "fixed_in": (3, 4, 0), "cve": "CVE-2023-5152", "severity": "high", "remediation": "Upgrade Zephyr RTOS to >= 3.7.0 LTS."},
-    {"pkg": "lwip", "fixed_in": (2, 2, 0), "cve": "CVE-2020-22283", "severity": "high", "remediation": "Upgrade lwIP TCP/IP stack to >= 2.2.0."},
-    {"pkg": "wolfssl", "fixed_in": (5, 6, 0), "cve": "CVE-2023-3724", "severity": "critical", "remediation": "Upgrade wolfSSL to >= 5.7.0."},
+    {"pkg": "mbedtls", "fixed_in": (3, 0, 0), "cve": "CVE-2023-45199", "severity": "critical", "remediation": "Update mbedTLS to version 3.6.0 or newer."},
+    {"pkg": "openssl", "fixed_in": (3, 0, 0), "cve": "CVE-2022-3602", "severity": "critical", "remediation": "Update OpenSSL to version 3.0.13 or newer."},
+    {"pkg": "freertos", "fixed_in": (10, 4, 3), "cve": "CVE-2021-31571", "severity": "critical", "remediation": "Update FreeRTOS-Kernel to version 10.4.3 or newer."},
+    {"pkg": "zephyr", "fixed_in": (3, 4, 0), "cve": "CVE-2023-5152", "severity": "high", "remediation": "Update Zephyr RTOS to version 3.7.0 or newer."},
+    {"pkg": "lwip", "fixed_in": (2, 2, 0), "cve": "CVE-2020-22283", "severity": "high", "remediation": "Update lwIP to version 2.2.0 or newer."},
+    {"pkg": "wolfssl", "fixed_in": (5, 6, 0), "cve": "CVE-2023-3724", "severity": "critical", "remediation": "Update wolfSSL to version 5.7.0 or newer."},
 ]
 
 
@@ -73,7 +77,9 @@ def _parse_sbom(sbom_raw: Any) -> Dict[str, Any]:
     else:
         raise ValueError("sbom_must_be_json_object_or_string")
 
-    bom_format = str(data.get("bomFormat") or ("SPDX" if "spdxVersion" in data else "CycloneDX"))
+    if not isinstance(data, dict) or not (data.get("bomFormat") or data.get("spdxVersion")):
+        raise ValueError("not_cyclonedx_or_spdx: no bomFormat or spdxVersion field")
+    bom_format = str(data.get("bomFormat") or "SPDX")
     spec_version = str(data.get("specVersion") or data.get("spdxVersion") or "1.5")
     components = data.get("components") or data.get("packages") or []
     vulns = data.get("vulnerabilities") or []
@@ -95,8 +101,8 @@ def _parse_sbom(sbom_raw: Any) -> Dict[str, Any]:
     estar_524b_sections = [
         {"section": "524B-S1", "name": "Machine-Readable SBOM Completeness", "status": "PASS" if len(components) > 0 else "HOLD"},
         {"section": "524B-S2", "name": "Known Exploitable Vulnerabilities (KEV / Firmware Scan)", "status": "PASS" if critical_unpatched == 0 else "HOLD"},
-        {"section": "524B-S3", "name": "Post-Market Patch & Coordinated Disclosure Plan", "status": "PASS"},
-        {"section": "524B-S4", "name": "Cryptographic Integrity & SHA-256 Receipt", "status": "PASS"},
+        {"section": "524B-S3", "name": "Post-Market Patch & Coordinated Disclosure Plan", "status": "NOT_CHECKED"},
+        {"section": "524B-S4", "name": "SHA-256 fingerprint of this report (not a device check)", "status": "DONE_REPORT_FINGERPRINT_ONLY"},
     ]
     return {
         "bom_format": bom_format,
@@ -113,34 +119,59 @@ def _parse_sbom(sbom_raw: Any) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "FDA_524B_ISO10993_READY" if passed else "REGULATORY_HOLD_ACTION_REQUIRED"
     sbom = res.get("sbom_analysis") or {}
     cyber = res.get("cyber") or {}
-    bio = res.get("biocompat") or {}
-    device = str(sbom.get("device_name") or cyber.get("device_name") or "Implant Device")
+    # cyber.device_name holds the name typed on the screen (or the file name if left blank).
+    device = str(cyber.get("device_name") or sbom.get("device_name") or "Implant Device")
+    no_parts = bool(sbom) and int(sbom.get("component_count", 0) or 0) == 0
+    if passed:
+        verdict = "No known serious flaws in our short list (prototype)"
+    elif no_parts:
+        verdict = "No libraries found in this file (prototype)"
+    else:
+        example_hits = len(sbom.get("detected_firmware_cves") or []) if sbom else 0
+        total_serious = int(sbom.get("critical_unpatched_cves", 0) or 0) if sbom else 0
+        if example_hits > 0 and total_serious - example_hits <= 0:
+            verdict = "Matches in the short example flaw list (details not checked, check before acting)"
+        else:
+            verdict = "Action needed: serious flaws found (prototype)"
 
+    fmt = str(sbom.get("bom_format", ""))
+    ver = str(sbom.get("spec_version", ""))
+    if fmt and ver.upper().startswith(fmt.upper()):
+        ver = ver[len(fmt):].lstrip("- ")
     kpis = [
-        ("Device / Firmware", device),
-        ("Tenant / Actor", f"{run['tenant_id']} / {run['actor']}"),
-        ("FDA 524B Cyber RTA", "PASS" if cyber.get("passed") else "HOLD"),
-        ("ISO 10993 Biocompat", "PASS" if bio.get("passed") else "HOLD"),
-        ("SBOM Format & Components", f"{sbom.get('bom_format', 'CycloneDX')} {sbom.get('spec_version', '1.5')} ({sbom.get('component_count', 0)} comps)" if sbom else "Default 524B Profile"),
-        ("Critical Unpatched CVEs", str(sbom.get("critical_unpatched_cves", 0))),
+        ("Device / firmware", device),
+        ("Parts list read", f"{fmt} {ver} ({sbom.get('component_count', 0)} libraries)".strip() if sbom else "No parts list (default profile)"),
+        ("Serious flaws (critical or high)", str(sbom.get("critical_unpatched_cves", cyber.get("critical_unpatched_cves", 0)) or 0)),
+        ("524B-S1 Libraries listed", ("Done" if int(sbom.get("component_count", 0) or 0) > 0 else "Needs action") if sbom else "Not checked"),
+        ("524B-S2 Known flaws (example list)", "No match" if passed or (sbom and int(sbom.get("critical_unpatched_cves", 0) or 0) == 0) else "Needs action"),
+        ("524B-S3 Patch and disclosure plan", "Not checked"),
+        ("524B-S4 Report fingerprint", "Done (this report only)"),
+        ("ISO 10993 body safety", "Not checked: example numbers" if sbom else "Not checked: typed-in numbers"),
     ]
     findings: List[str] = []
-    for v in (cyber.get("violations") or []) + (bio.get("violations") or []):
-        findings.append(str(v))
-    if not findings:
-        findings.append("All automated FDA Section 524B, CycloneDX SBOM, ISO 10993, and eSTAR readiness checks passed.")
+    for f in sbom.get("detected_firmware_cves") or []:
+        findings.append(f"{f.get('component')} {f.get('version')}: {f.get('cve_id')} ({f.get('severity')}). {f.get('remediation')}")
+    if no_parts:
+        findings.append("No libraries found. Check the file lists them under components or packages.")
+    if not sbom:
+        for v in cyber.get("violations") or []:
+            findings.append(str(v))
+    findings.append("Flaw list is a short example list. Its flaw IDs, versions and risk levels were not checked. A real flaw search is still needed.")
+    if sbom:
+        findings.append("Body-safety (ISO 10993) used built-in example numbers, not your lab data.")
+    else:
+        findings.append("Body-safety (ISO 10993) used numbers typed in, not checked against a lab report.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroReg Copilot — FDA 524B & ISO 10993 Report ({device})",
-        subtitle="Automated Pre-Submission Regulatory & Cybersecurity Dossier Summary",
+        title=f"NeuroReg Copilot (prototype) - Parts list check ({device})",
+        subtitle="First-pass summary from an untested prototype. Not for submission.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
         findings=findings,
-        charter_note=CHARTER,
+        charter_note=PDF_CHARTER,
     )
     return pdf, verdict, device
 
@@ -178,8 +209,9 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             critical_unpatched_cves=int(sbom_info["critical_unpatched_cves"]),
         )
         bio = audit_iso10993_biocompat(device_name=device)
+        bio["input_source"] = "built_in_example_numbers_not_measured"
         estar = generate_fda_estar_manifest(startup_slug=device.lower().replace(" ", "-"))
-        all_ok = bool(cyber["passed"] and bio["passed"])
+        all_ok = bool(cyber["passed"] and bio["passed"] and sbom_info["component_count"] > 0)
         proj = store.create_project(tid, actor, device, "implantable-sbom", "FDA 524B SBOM Upload", 64)
         rec = store.record_run(
             tid,
@@ -221,7 +253,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
-            charter_note=CHARTER,
+            charter_note=ZIP_CHARTER,
         )
         fname = f"neuroreg_{device.lower().replace(' ', '_')}_dossier.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}

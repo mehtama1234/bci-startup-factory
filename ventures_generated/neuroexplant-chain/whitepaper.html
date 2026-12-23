@@ -1,49 +1,116 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSterile Explant &amp; Reverse-Logistics OS — Technical White Paper</title>
+  <title>NeuroSterile Explant Check (prototype) — white paper</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <style>
+    :root {
+      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
+      --control: #7d6c5a; --ink: #2b2622; --muted: #54493f;
+      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26; --on-espresso: #f3ede2;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 50; }
+    .skip:focus { left: 8px; top: 8px; }
+    .bar { background: var(--espresso); color: var(--on-espresso); }
+    .bar-in { max-width: 1080px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+    .brand { color: var(--on-espresso); font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 17px; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    .bar nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .bar nav a { color: #eadfce; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; }
+    .bar nav a:hover, .bar nav a[aria-current="page"] { color: #fff; text-decoration: underline; }
+    .bar :focus-visible { outline-color: #e3b98f; }
+    main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+    .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .02em; border: 1.5px dashed var(--control); background: var(--sand); color: var(--ink); border-radius: 4px; padding: 2px 10px; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 32px; line-height: 1.2; margin: 10px 0 8px; color: var(--ink); font-weight: 700; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1.25; margin: 0 0 10px; color: var(--ink); }
+    h3 { font-family: system-ui, sans-serif; font-size: 17px; margin: 0 0 6px; color: var(--ink); }
+    .lead { font-size: 19px; max-width: 760px; margin: 0 0 6px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--sand); }
+    .btn-main { background: var(--rust); border-color: var(--rust); color: #fff; font-size: 16px; }
+    .btn-main:hover { background: var(--rust-dark); border-color: var(--rust-dark); }
+    .card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px; margin-top: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid .card { margin-top: 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 27px; } }
+    .num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font: 700 14px system-ui, sans-serif; margin-bottom: 8px; }
+    .limits { border: 1.5px dashed var(--control); background: var(--sand); border-radius: 6px; padding: 14px 16px; margin-top: 18px; font-size: 15px; }
+    .limits ul, .card ul { margin: 6px 0 0; padding-left: 20px; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-word; }
+    footer { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; font-family: system-ui, sans-serif; font-size: 14px; color: var(--muted); }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+    @media print { .bar, .no-print { display: none !important; } html, body { background: #fff; } }
+  </style>
 </head>
 <body>
-<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">Signal Desk <span>&middot; neuroexplant-chain</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="/v/neuroexplant-chain/landing">Overview</a><a href="/v/neuroexplant-chain/">Live App</a><a href="/v/neuroexplant-chain/deck">12-Slide Deck</a><a href="/v/neuroexplant-chain/whitepaper" aria-current="page">White Paper</a><a href="/portal">Console</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
-  <div class="sf-wrap" style="max-width:880px;">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · neuroexplant-chain</div>
-      <h1 data-plain="NeuroSterile Explant &amp; Reverse-Logistics OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture" data-tech="NeuroSterile Explant &amp; Reverse-Logistics OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture · SignalForge Verified SaaS">NeuroSterile Explant &amp; Reverse-Logistics OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
-      <p class="sf-lead">Vertical: Compliance · Target Stakeholders: Implantable BCI QA/RA Directors, Clinical Trial Logistics &amp; Explant Labs</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
-        <a class="sf-btn" href="/landing">Landing Page</a>
-        <a class="sf-btn" href="/deck">12-Slide Deck</a>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-      </div>
+  <a class="skip" href="#main">Skip to the main content</a>
+  <header class="bar no-print">
+    <div class="bar-in">
+      <a class="brand" href="landing">NeuroSterile Explant Check</a>
+      <nav aria-label="Main"><a href="landing">Overview</a><a href="./">Try the app</a><a href="deck">Pitch deck</a><a href="whitepaper" aria-current="page">White paper</a></nav>
+    </div>
+  </header>
+  <main id="main" style="max-width:880px;">
+    <span class="tag">Prototype · demo data only</span>
+    <h1>White paper: how the prototype works</h1>
+    <p class="lead">Prototype: check the return trail of removed brain implants. For quality teams at brain-implant makers.</p>
+    <div class="row no-print">
+      <a class="btn btn-main" href="./">Try the app</a>
+      <button type="button" class="btn" onclick="window.print()">Print or save as PDF</button>
     </div>
 
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>1. Abstract &amp; Industry Problem</h2>
-      <p>FDA 21 CFR 803 MDR and ISO 13485 require strict biohazard chain-of-custody and &lt;=30-day root-cause failure analysis (RCFA) on explanted neural devices; manual spreadsheet tracking frequently triggers FDA Form 483 observations.</p>
-      <p>NeuroSterile Explant &amp; Reverse-Logistics OS addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (95% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
-    </div>
+    <section class="card" aria-labelledby="w1">
+      <h2 id="w1">1. The problem</h2>
+      <p>A removed brain implant must go back to its maker sealed, cooled where needed, and tracked at every hand-over. This record is called the chain of custody. Many teams keep it in spreadsheets, where a failed step is easy to miss. This is our view and has not been checked with buyers.</p>
+      <p style="margin-bottom:0;">The FDA's rule 21 CFR 803 (Medical Device Reporting) sets deadlines for reporting device problems, often 30 days. It does not set a 30-day deadline for the root-cause analysis itself. ISO 13485 is the quality-system standard for device makers. This prototype checks neither.</p>
+    </section>
 
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>2. Modular System Architecture</h2>
+    <section class="card" aria-labelledby="w2">
+      <h2 id="w2">2. What the check does today</h2>
       <ul>
-        <li><strong>Identity &amp; Access Control:</strong> Salted 120,000-iteration PBKDF2-HMAC-SHA256 user accounts, HS256 JWT sessions, and SHA-256 hashed programmatic API keys (<code>X-API-Key</code>) with instant revocation.</li>
-        <li><strong>Multi-Tenant Persistence:</strong> SQLite WAL for single-node local/edge deployments with idempotent PostgreSQL Row-Level Security (RLS) migration SQL for multi-replica horizontal cloud scale.</li>
-        <li><strong>Fail-Closed Evidence Pipeline:</strong> Real CSV artifact ingestion computes deterministic pass rates against the 95% threshold, seals a canonical SHA-256 receipt in the audit ledger, and renders branded PDF 1.4 reports plus tamper-evident ZIP dossiers (<code>MANIFEST_SHA256.json</code>).</li>
-        <li><strong>AI Agent &amp; Developer Interop:</strong> Native Model Context Protocol (<code>POST /mcp</code> + stdio), OpenAPI 3.1 explorer (<code>/docs</code>), Prometheus telemetry (<code>/metrics</code>), HMAC-SHA256 outbound webhooks, and dual zero-dep Python &amp; ESM JS/TS SDKs.</li>
+        <li>It reads a CSV table (plain text, values split by commas) with a <code>status</code> column.</li>
+        <li>The words fail, error, rejected and denied count as failed. A blank status counts as passed.</li>
+        <li>Any failed step puts the whole log on hold. The log passes only when no step failed.</li>
+        <li>It lists each failed step and suggests who to ask about it.</li>
+        <li>It does not read dates, names or places. Checks for late steps are planned but not built yet.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>3. Verification &amp; Cloud Deployment Readiness</h2>
-      <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
-    </div>
+    <section class="card" aria-labelledby="w3">
+      <h2 id="w3">3. Records</h2>
+      <p>Each check is stored with a fingerprint: a SHA-256 code worked out from the result. If the stored result changes, the code no longer matches. Each fingerprint is also linked to the one before it.</p>
+      <p style="margin-bottom:0;">The PDF and ZIP downloads are prototype records, not official or signed records. They are not 21 CFR Part 11 compliant (the FDA rule for electronic records and signatures). That work is planned.</p>
+    </section>
 
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> NeuroSterile Explant OS runs deterministic in-silico 21 CFR 803 chain-of-custody and RCFA turnaround audits; physical biohazard handling and formal FDA eMDR filing remain required.</div>
-  </div>
-<script src="/ui/signal-desk.js"></script>
+    <section class="card" aria-labelledby="w4">
+      <h2 id="w4">4. Technical detail (for developers)</h2>
+      <ul>
+        <li><strong>Accounts:</strong> passwords are stored as salted PBKDF2-HMAC-SHA256 hashes. Sessions use HS256 JWT tokens (signed login tokens). The demo gives each browser tab its own workspace.</li>
+        <li><strong>API keys:</strong> scoped keys, sent in the <code>X-API-Key</code> header, can be revoked at once.</li>
+        <li><strong>Storage:</strong> SQLite on one machine. A migration to PostgreSQL with row-level security (each customer sees only its rows) is drafted, not tested in production.</li>
+        <li><strong>Interfaces:</strong> an OpenAPI 3.1 description at <code>/docs</code>, a Model Context Protocol endpoint at <code>POST /mcp</code> for AI agents, signed webhooks, and Prometheus metrics at <code>/metrics</code>.</li>
+        <li><strong>Testing:</strong> automated developer checks run on the code. The product has not been tested with real makers or devices.</li>
+      </ul>
+    </section>
+
+    <aside class="limits" aria-labelledby="wl">
+      <strong id="wl">Prototype, not FDA cleared or approved. No customers yet.</strong>
+      <p style="margin:6px 0 0;">It does not file FDA reports and does not replace safe handling of the device, which can carry blood or tissue.</p>
+    </aside>
+  </main>
+  <footer class="no-print">
+    <p style="margin:0;">For developers (technical pages for testing the prototype): <a href="/portal">Developer console</a> · <a href="/docs">API reference</a></p>
+  </footer>
 </body>
 </html>

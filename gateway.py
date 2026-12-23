@@ -778,6 +778,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, pb_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
+            if method == "GET" and path in ("/explore", "/explore.html"):
+                ex_file = FACTORY_ROOT / "docs" / "explore.html"
+                if ex_file.is_file():
+                    self._send_bytes(200, ex_file.read_bytes(), "text/html; charset=utf-8")
+                    return
+
             if method == "GET" and path in ("/home", "/index.html"):
                 home_file = FACTORY_ROOT / "docs" / "index.html"
                 if home_file.is_file():

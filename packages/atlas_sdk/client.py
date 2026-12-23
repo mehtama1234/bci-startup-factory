@@ -314,7 +314,7 @@ class BCIAtlasClient:
             if not p.is_file():
                 mismatches.append(f"missing:{fname}")
                 continue
-            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            actual = hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()  # line-ending neutral (Windows autocrlf vs Linux)
             if actual != expected_sha:
                 mismatches.append(f"drift:{fname}")
         return {

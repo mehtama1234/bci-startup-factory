@@ -1,4 +1,4 @@
-"""Standalone Product #2: SignalQC Cloud — Real EEG CSV/EDF Upload, BIDS/NWB Drift, Pharma CDx & PDF/ZIP SaaS."""
+"""Standalone Product #2: SignalQC Cloud (studio prototype) - EEG CSV/EDF channel check with PDF/ZIP report. Not a medical device."""
 from __future__ import annotations
 
 import base64
@@ -22,12 +22,19 @@ from packages.bci_storage import SQLiteProjectStore
 from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
 
+# Example prices only (not live). Planned features are marked "not built yet".
 PRICING = [
-    {"id": "signalqc_lab", "name": "Lab Cloud", "price_usd_mo": 799, "seats": 10, "features": ["Real CSV/TSV/EDF Recording Upload & QC", "Branded PDF & Signed ZIP QC Reports", "BIDS 1.9 / NWB 2.7 Drift Alignment"]},
-    {"id": "signalqc_pharma", "name": "Pharma Phase II/III", "price_usd_mo": 2999, "seats": 50, "features": ["21 CFR Part 11 Blinded Central QC", "Multi-Site ICC & CV Harmonization", "FDA BQP Biomarker Export"]},
+    {"id": "signalqc_lab", "name": "Lab (example price, not live)", "price_usd_mo": 799, "seats": 10, "features": ["CSV, TSV or EDF file check for flat, overloaded and mains-hum channels", "PDF or ZIP report", "Planned: drift check between sessions. Not built yet."]},
+    {"id": "signalqc_pharma", "name": "Clinical trial (example price, not live)", "price_usd_mo": 2999, "seats": 50, "features": ["Planned: checks across many sites. Not built yet.", "Planned: audit trail. Not built yet.", "Planned: biomarker reliability check. Not built yet."]},
 ]
 
-CHARTER = "SignalQC Cloud performs deterministic neural-signal QC, BIDS/NWB drift, and biomarker checks; clinical neurophysiologist review and 21 CFR Part 11 site validation remain required."
+CHARTER = "Prototype. Not FDA cleared. Not for patient care. Checks channels for flat, overloaded and mains-hum signals only. A trained reviewer must check every recording."
+
+# One flat limit for CSV and EDF: a channel whose typical size (RMS) is below this many microvolts barely moves.
+FLAT_RMS_UV = 0.05
+SATURATED_UV = 5000.0
+LINE_NOISE_RATIO = 0.45
+SIMULATED_NOTE = "The drift and biomarker checks are simulated with fixed example numbers. They were not run on your file. Not built yet."
 
 
 def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
@@ -43,6 +50,7 @@ def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
         raise ValueError("no_signal_channels_found")
 
     cols: List[List[float]] = [[] for _ in ch_names]
+    skipped: List[int] = [0 for _ in ch_names]
     for row in rows[1:]:
         if len(row) < start_col + len(ch_names):
             continue
@@ -50,26 +58,27 @@ def _analyze_recording_csv(csv_text: str) -> Dict[str, Any]:
             try:
                 cols[idx].append(float(row[start_col + idx]))
             except ValueError:
-                pass
+                skipped[idx] += 1
 
     ch_stats: List[Dict[str, Any]] = []
     flatline_channels = 0
     saturated_channels = 0
-    for name, vals in zip(ch_names, cols):
+    for name, vals, n_skip in zip(ch_names, cols, skipped):
         if not vals:
             flatline_channels += 1
+            ch_stats.append({"channel": name, "samples": 0, "rms_uv": 0.0, "dc_offset_uv": 0.0, "flatline": True, "saturated": False, "no_numbers": True, "non_numeric_skipped": n_skip})
             continue
         mean_v = sum(vals) / len(vals)
         var_v = sum((v - mean_v) ** 2 for v in vals) / max(1, len(vals))
         rms = math.sqrt(var_v)
         peak = max(abs(v) for v in vals)
-        is_flat = rms < 1e-4
-        is_sat = peak > 5000.0
+        is_flat = rms < FLAT_RMS_UV
+        is_sat = peak > SATURATED_UV
         if is_flat:
             flatline_channels += 1
         if is_sat:
             saturated_channels += 1
-        ch_stats.append({"channel": name, "samples": len(vals), "rms_uv": round(rms, 3), "dc_offset_uv": round(mean_v, 3), "flatline": is_flat, "saturated": is_sat})
+        ch_stats.append({"channel": name, "samples": len(vals), "rms_uv": round(rms, 3), "dc_offset_uv": round(mean_v, 3), "flatline": is_flat, "saturated": is_sat, "non_numeric_skipped": n_skip})
 
     usable_pct = round(100.0 * (len(ch_names) - flatline_channels - saturated_channels) / max(1, len(ch_names)), 1)
     return {
@@ -119,6 +128,8 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
         "record_duration_s": rec_duration_s,
         "usable_channels_pct": 100.0 if num_signals > 0 else 0.0,
         "passed": version == "0" and num_signals > 0,
+        # Only the header was read: no channel signal was checked. The page shows "Not checked".
+        "signals_checked": False,
     }
 
     # Full 16-bit binary EDF signal + ADC sample decoding when full EDF payload is provided
@@ -167,11 +178,14 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
                 rms = math.sqrt(var_v)
                 peak = max(abs(v) for v in vals)
                 fs = (nsamp[ci] / rec_duration_s) if rec_duration_s > 0 else 256.0
-                p60 = _goertzel_power([v - mean_v for v in vals], 60.0, fs)
+                centred = [v - mean_v for v in vals]
+                p60 = _goertzel_power(centred, 60.0, fs)
+                p50 = _goertzel_power(centred, 50.0, fs)
                 line_ratio = round(p60 / max(1e-6, var_v), 3) if var_v > 1e-6 else 0.0
-                is_flat = rms < 0.05
-                is_sat = peak > 5000.0
-                is_noisy = line_ratio > 0.45
+                line50_ratio = round(p50 / max(1e-6, var_v), 3) if var_v > 1e-6 else 0.0
+                is_flat = rms < FLAT_RMS_UV
+                is_sat = peak > SATURATED_UV
+                is_noisy = max(line_ratio, line50_ratio) > LINE_NOISE_RATIO
                 if is_flat or is_sat or is_noisy:
                     bad_ch += 1
                 ch_stats.append({
@@ -181,6 +195,7 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
                     "rms_uv": round(rms, 3),
                     "dc_offset_uv": round(mean_v, 3),
                     "line60_ratio": line_ratio,
+                    "line50_ratio": line50_ratio,
                     "flatline": is_flat,
                     "saturated": is_sat,
                     "line_noise_flag": is_noisy,
@@ -191,39 +206,121 @@ def _analyze_edf_header_b64(edf_b64: str) -> Dict[str, Any]:
                 "decoded_samples_per_channel": max((c["samples"] for c in ch_stats), default=0),
                 "usable_channels_pct": max(0.0, usable_pct),
                 "passed": version == "0" and usable_pct >= 85.0,
+                "signals_checked": True,
                 "channels": ch_stats[:16],
             })
 
     return base_res
 
 
+def _problem_list(rec_qc: Dict[str, Any]) -> List[str]:
+    out: List[str] = []
+    for c in rec_qc.get("channels") or []:
+        p = []
+        if c.get("no_numbers"):
+            p.append("no numbers found")
+        elif c.get("flatline"):
+            p.append("flat")
+        if c.get("saturated"):
+            p.append("overloaded")
+        if c.get("line_noise_flag"):
+            p.append("mains hum")
+        if p:
+            out.append(f"{c.get('channel')} ({', '.join(p)})")
+    return out
+
+
+def _hidden_channels_note(n_hidden: int, n_shown: int) -> str:
+    """Plain words for channels counted in the percentage but not listed."""
+    many = n_hidden != 1
+    if n_shown < 16:
+        # Up to 16 channels are listed, so any missing ones had no data to check.
+        return f"{n_hidden} channel{'s' if many else ''} had no data, so {'they count' if many else 'it counts'} as {'problem channels' if many else 'a problem channel'}. {'They are' if many else 'It is'} not listed."
+    return f"{n_hidden} more channel{'s' if many else ''} {'are' if many else 'is'} counted in the percentage but not listed. Only the first 16 channels are listed. Channels with no data are not listed either."
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "SIGNAL_QC_CLINICAL_PASS" if passed else "SIGNAL_QC_REVIEW_REQUIRED"
     rec_qc = res.get("recording_qc") or {}
     drift = res.get("drift") or {}
     cdx = res.get("cdx") or {}
     ds_name = str(drift.get("dataset_name") or cdx.get("assay_name") or "EEG Recording")
+    header_only = rec_qc.get("format") == "EDF_BINARY_HEADER"
 
+    if not rec_qc:
+        verdict = "Needs review (no recording was checked)"
+    elif header_only:
+        verdict = "Not checked (only the file header was read)"
+    elif rec_qc.get("passed"):
+        verdict = "Passed this prototype check"
+    else:
+        verdict = "Needs review"
+    problems = _problem_list(rec_qc) if rec_qc else []
+
+    if rec_qc and header_only:
+        rec_line = f"EDF header only, {rec_qc.get('channel_count', 0)} channels, none checked"
+    elif rec_qc:
+        rec_line = f"{rec_qc.get('usable_channels_pct', 0)}% of {rec_qc.get('channel_count', 0)} channels usable"
+    else:
+        rec_line = "No file uploaded"
+    # Short problem row for the summary box. If the list is too long, say how many more there are.
+    if rec_qc and not header_only:
+        if not problems:
+            prob_row = "None found"
+        else:
+            # The PDF box holds 46 characters, so end a long list with a clear count.
+            prob_row = ", ".join(problems)
+            if len(prob_row) > 46:
+                shown: List[str] = []
+                for i, item in enumerate(problems):
+                    tail = f" +{len(problems) - i - 1} more, see Findings"
+                    if len(", ".join(shown + [item]) + tail) > 46:
+                        break
+                    shown.append(item)
+                left = len(problems) - len(shown)
+                prob_row = (", ".join(shown) + f" +{left} more, see Findings") if shown else f"{left} channels, full list in Findings"
+    else:
+        prob_row = "Not checked"
     kpis = [
-        ("Dataset / Recording", ds_name),
-        ("Tenant / Actor", f"{run['tenant_id']} / {run['actor']}"),
-        ("Uploaded Recording QC", f"{rec_qc.get('format', 'Standard')} · {rec_qc.get('channel_count', 64)} ch · {rec_qc.get('usable_channels_pct', 100.0)}% usable" if rec_qc else "Standard BIDS/NWB Profile"),
-        ("BIDS/NWB Drift Calibration", "PASS" if drift.get("passed") else "HOLD"),
-        ("CNS Pharma CDx Reliability", "PASS" if cdx.get("passed") else "HOLD"),
+        ("Recording", ds_name),
+        ("Channel check (run on your file)", rec_line),
+        ("Problem channels", prob_row),
+        ("Drift check (not built yet)", "Simulated, not run on your file"),
+        ("Biomarker check (not built yet)", "Simulated, not run on your file"),
+        ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
     ]
-    findings: List[str] = []
-    for v in (drift.get("violations") or []) + (cdx.get("violations") or []):
-        findings.append(str(v))
-    if rec_qc and not rec_qc.get("passed", True):
-        findings.append(f"Uploaded recording usable channel rate ({rec_qc.get('usable_channels_pct')}%) below 85% floor.")
-    if not findings:
-        findings.append("All uploaded recording channel QC, BIDS/NWB drift calibration, and CNS Pharma CDx checks passed.")
+    findings: List[str] = ["Prototype. Not FDA cleared. Not for patient care."]
+    if header_only:
+        findings.append("We could only read the file's header, so no channels were checked. The file may be cut short. Try exporting it again.")
+    elif rec_qc and not rec_qc.get("passed", True) and rec_qc.get("format") == "EDF_FULL_16BIT_ADC" and str(rec_qc.get("edf_version")) != "0" and float(rec_qc.get("usable_channels_pct") or 0) >= 85.0:
+        findings.append("The file's header does not say EDF version 0, so it may not be a standard EDF file. Export it again as plain EDF (EDF version 0), not EDF+ or BDF.")
+    elif rec_qc and not rec_qc.get("passed", True):
+        findings.append(f"Only {rec_qc.get('usable_channels_pct')}% of channels look usable. The pass mark is 85%.")
+    elif rec_qc:
+        findings.append(f"{rec_qc.get('usable_channels_pct')}% of channels show no flat, overloaded or mains-hum problem.")
+    else:
+        findings.append("No recording was uploaded, so no channels were checked.")
+    n_all = int(rec_qc.get("channel_count") or 0) if rec_qc and not header_only else 0
+    n_shown = len(rec_qc.get("channels") or []) if rec_qc else 0
+    n_hidden = max(0, n_all - n_shown)
+    if problems:
+        # Each finding prints on at most two lines, so split a long list into parts.
+        lead = "Problem channels in the list: " if n_hidden else "Problem channels: "
+        part: List[str] = []
+        for item in problems:
+            if part and len(lead + ", ".join(part + [item])) > 150:
+                findings.append(lead + ", ".join(part) + ".")
+                lead, part = "More problem channels: ", []
+            part.append(item)
+        findings.append(lead + ", ".join(part) + ".")
+    if n_hidden:
+        findings.append(_hidden_channels_note(n_hidden, n_shown))
+    findings.append(SIMULATED_NOTE)
 
     pdf = build_branded_pdf(
-        title=f"SignalQC Cloud — Clinical EEG/iEEG QC Report ({ds_name})",
-        subtitle="Automated Recording Integrity, BIDS/NWB Drift & Pharma CDx Verification",
+        title=f"SignalQC Cloud (prototype) EEG check: {ds_name}",
+        subtitle="Studio prototype - not a medical device. Checks for flat, overloaded and mains-hum channels.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -275,7 +372,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             actor,
             "signalqc_recording_upload",
             {"filename": ds_name, "format": rec_qc["format"]},
-            {"passed": all_ok, "recording_qc": rec_qc, "drift": drift, "cdx": cdx},
+            {"passed": all_ok, "recording_qc": rec_qc, "drift": drift, "cdx": cdx, "simulated_checks_note": SIMULATED_NOTE, "disclaimer": "Prototype. Not FDA cleared. Not for patient care."},
         )
         store.record_usage(tid, actor, "signalqc_upload", 1)
         return 200, {
@@ -303,7 +400,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
         pdf, verdict, ds_name = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="signalqc-cloud",
-            title=f"SignalQC Cloud Dossier — {ds_name}",
+            title=f"SignalQC Cloud (prototype) report bundle - {ds_name}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],

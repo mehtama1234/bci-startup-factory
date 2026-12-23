@@ -1,9 +1,13 @@
-# NeuroSterile Explant & Reverse-Logistics OS (`neuroexplant-chain`)
+# NeuroSterile Explant Check (prototype) (`neuroexplant-chain`)
 
-Generated with **SignalForge App Studio** (`compliance` template).
+Prototype: check the return trail of removed brain implants. For quality teams at brain-implant makers.
 
-## Run Locally
+Any failed step in a handling log puts the log on hold. Dates are not checked yet.
+Not FDA cleared or approved. Not a Part 11 compliant record. No customers yet.
+
+## Run locally
 ```bash
-python app.py
-# Open http://127.0.0.1:8400/ (App), /portal (Dev Console), /docs (OpenAPI 3.1), POST /mcp (MCP JSON-RPC)
+PORT=8400 python app.py
+# Open http://127.0.0.1:8400/ (app), /landing, /deck, /whitepaper
+# For developers: /portal (console), /docs (OpenAPI 3.1), POST /mcp
 ```

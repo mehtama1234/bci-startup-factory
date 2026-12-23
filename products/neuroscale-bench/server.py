@@ -19,24 +19,24 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "scale_pro",
-        "name": "Translational Pro",
+        "name": "Team (example price, not live)",
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "GLP Ovine/Porcine/NHP to Human Allometric Scaling Gate",
-            "5-Domain Coupled Physics-to-P&L Co-Design & Auto-Repair",
-            "Bioheat, MEMS Yield, Wireless Link & Hospital Margin Solver",
+            "Prototype: study length rule-of-thumb check (90 days or more)",
+            "Prototype: five simple design checks with a suggested fix",
+            "Planned, not built yet: saved run history",
         ],
     },
     {
         "id": "scale_enterprise",
-        "name": "Foundry Co-Design Enterprise",
+        "name": "Company (example price, not live)",
         "price_usd_mo": 2999,
         "seats": 50,
         "features": [
-            "Unlimited Hardware/Clinical Spec-Repair Sweeps",
-            "Dedicated PostgreSQL RLS & Pre-Sub IDE Exports",
-            "21 CFR Part 11 SHA-256 Co-Design Audit Receipts",
+            "Planned, not built yet: batch runs",
+            "Planned, not built yet: export packs for regulator meetings",
+            "Planned, not built yet: record fingerprints for audits (not a validated compliance system)",
         ],
     },
 ]

@@ -14,6 +14,7 @@ import hashlib
 import json
 import pathlib
 import re
+import sys
 from typing import Dict, List, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -72,11 +73,16 @@ def _ensure_cmdk(raw: str, is_subdir: bool) -> str:
     return raw.replace("</body>", f'  <script src="{src}"></script>\n</body>', 1)
 
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import page_scope  # noqa: E402
+
+
 def main() -> int:
+    only = page_scope.only_arg(sys.argv[1:])
     flagship_pages = sorted(DOCS.glob("*.html"))
     deck_pages = sorted((DOCS / "decks").glob("*.html"))
     memo_pages = sorted((DOCS / "memos").glob("*.html"))
-    all_pages = flagship_pages + deck_pages + memo_pages
+    all_pages = flagship_pages + deck_pages + memo_pages if only is None else page_scope.scoped_pages(only)
 
     stats: Dict[str, int] = {
         "total_scanned": len(all_pages),

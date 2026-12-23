@@ -19,24 +19,24 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "sterile_pro",
-        "name": "Pre-Clinical QA Pro",
+        "name": "Pre-clinical QA (planned, example price, not live)",
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "ISO 11135/11137 Terminal Sterilization & ISO 10993-7 Residuals",
-            "ASTM F1980 Accelerated Shelf-Life & Barrier Integrity Gate",
-            "10-Year Implantable Li-Ion / Solid-State Battery SoH & Swelling",
+            "Prototype sterilization desk check (method and shelf life; other values fixed examples)",
+            "Packaging shelf-life rule (12 months or more)",
+            "Simple battery wear and swelling model (prototype, not lab-checked)",
         ],
     },
     {
         "id": "sterile_enterprise",
-        "name": "MedDevice QA Enterprise",
+        "name": "Larger teams (planned, example price, not live)",
         "price_usd_mo": 2999,
         "seats": 50,
         "features": [
-            "Multi-SKU Sterilization & Battery Reliability Dossiers",
-            "Dedicated PostgreSQL RLS & FDA IDE/PMA Exports",
-            "21 CFR Part 11 SHA-256 Pre-Clinical Receipts",
+            "Planned: checks for many devices at once (not built yet)",
+            "Planned: separate database per team (not built yet)",
+            "Planned: exportable reports (not built yet)",
         ],
     },
 ]

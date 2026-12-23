@@ -1,232 +1,662 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroBoardroom PitchRoom &amp; Cap-Table OS · Medtech VC IC Memo &amp; Runway SaaS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroBoardroom (prototype) · Will the cash outlast the next FDA step? A runway check for BCI startups</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; } .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; } .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; } .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light, then dark). This screen links nothing outside itself. */
+    :root{
+      --paper:#f4ede1;--card:#fbf8f2;--sand:#ece3d3;--espresso:#2a1f19;--ink:#211a16;--mute:#54493f;--quiet:#6b5f54;
+      --line:#dccfba;--line-strong:#b9a98f;--rust:#9b4019;--rust-wash:#f6e9dc;--on-dark:#f4ede1;
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);--hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;--hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);
+      --bar:#2a1f19;--on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;--side:#ece3d3;--wax:#2a1f19;--hatch-w:1.25px;
+      color-scheme:light;
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --t-label:.875rem;--t-body:1rem;--t-read:1.125rem;--t-lede:1.3125rem;--t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);--t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);--t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);--t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);
+      --track-kicker:.16em;--measure:62ch;
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;--page-w:1040px;--hit:44px;--r:6px;--bar-h:56px;--side-w:400px;
+      --ring:2px solid var(--ink);--ring-off:3px;
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.7,0,.84,0);--ease-pen:cubic-bezier(.45,0,.55,1);--stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-read)/1.6 var(--font-read);overflow-wrap:break-word;overflow-x:clip}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h1 em{font-style:italic}
+    h2{font-size:var(--t-panel);line-height:1.15}
+    h3{font-size:var(--t-h3);line-height:1.25;margin-top:var(--s3)}
+    p{margin:0 0 var(--s2);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px}
+    .skip{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:var(--s15) var(--s2);z-index:50;font:600 var(--t-body)/1 var(--font-ui)}
+    .skip:focus{left:var(--s1);top:var(--s1)}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+    /* ---- app bar: espresso, the startup's mark and name ---- */
+    .bar{background:var(--bar);color:var(--on-bar);min-height:var(--bar-h);display:flex;align-items:center;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;padding:var(--s0) var(--s3)}
+    .brand{display:flex;align-items:center;gap:var(--s15);min-width:0}
+    .nbr-lockup{display:block;color:var(--on-bar);overflow:visible;max-width:100%;height:auto;width:210px}
+    .nbr-word{fill:currentColor}
+    .bar .proto{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--on-bar-mute)}
+    .tools{display:flex;gap:var(--s1)}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:var(--s1) var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .chip:focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- "you are here" strip ---- */
+    .where{background:var(--card);border-bottom:1px solid var(--line);padding:var(--s1) var(--s3);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .where ol{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:var(--s2);flex-wrap:wrap}
+    .where li{font:500 var(--t-label)/1 var(--font-ui);color:var(--mute);padding:var(--s1) 0;border-bottom:2px solid transparent;display:flex;align-items:center;gap:var(--s1)}
+    .where li b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-strong);font:600 var(--t-label)/1 var(--font-mono)}
+    .where li[aria-current="step"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+    .where li[aria-current="step"] b{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+    /* ---- page and panels ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s6)}
+    .kicker{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s1)}
+    .lede{font-size:var(--t-lede);line-height:1.45;max-width:var(--measure)}
+    .muted{color:var(--mute)}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-sheet);padding:var(--s3);margin:var(--s3) 0}
+    .panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s15);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .panel__head h2{margin:0}
+    .panel__head .sub{font:400 var(--t-label)/1.3 var(--font-ui);color:var(--mute)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);min-height:26px;padding:2px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);font:600 var(--t-label)/1.2 var(--font-ui);white-space:nowrap;vertical-align:middle}
+    .pill--ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .pill--notrun{border-style:dashed;background:repeating-linear-gradient(135deg,var(--hatch-ground) 0 5px,color-mix(in srgb,var(--hatch-line) 22%,var(--hatch-ground)) 5px 6px)}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0}
+    .rows>li{display:grid;grid-template-columns:32px 1fr;gap:var(--s15);align-items:start;padding:var(--s15) 0;border-top:1px dashed var(--line)}
+    .rows>li:first-child{border-top:0}
+    .disc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 var(--t-label)/1 var(--font-mono)}
+    .rows b{font:600 var(--t-body)/1.4 var(--font-ui);display:block}
+    .rows span.t{font:400 var(--t-body)/1.5 var(--font-read)}
+
+    /* ---- form ---- */
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s0)}
+    .hint{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s1)}
+    input[type="number"]{width:100%;max-width:220px;min-height:var(--hit);padding:var(--s1) 10px;font:400 var(--t-body)/1.2 var(--font-ui);border-radius:var(--r);border:1px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2) var(--s3)}
+    .field{min-width:0}
+    .unitwrap{display:flex;align-items:center;gap:var(--s1)}
+    .unit{font:400 var(--t-label)/1 var(--font-ui);color:var(--mute)}
+    .live{font:600 var(--t-body)/1.4 var(--font-ui);margin:0 0 var(--s15)}
+    .live:empty{display:none}
+    input[aria-invalid="true"]{border:3px double var(--ink)}
+    .check{display:flex;align-items:center;gap:10px;min-height:var(--hit);margin-top:var(--s0);font-weight:600;cursor:pointer}
+    .check input{width:24px;height:24px;margin:0;accent-color:var(--ink);flex:none}
+    input[type="number"]:disabled{opacity:.6}
+    .err{font:600 var(--t-label)/1.4 var(--font-ui);margin:var(--s0) 0 0}
+    .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--s2);align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body)/1.1 var(--font-ui);cursor:pointer;transition:transform var(--t-press) var(--ease-in)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--rust);border-color:var(--rust);color:var(--paper)}
+    .btn[disabled]{opacity:.6;cursor:wait}
+    .ex-note{margin:var(--s1) 0 0}
+    .boundary--gap{margin-top:var(--s2)}
+    .boundary{border:1px dashed var(--line-strong);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.55 var(--font-read);max-width:none}
+
+    /* ---- the staircase: cash against the FDA flag ---- */
+    .stair{margin:var(--s1) 0 var(--s15);border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15)}
+    .stair svg{display:block;width:100%;height:auto}
+    /* the same three-face blocks, post and pennant as FIG. 1 on the landing page: top, front and side faces in ink line */
+    .stair .ft,.stair .fl,.stair .fr,.stair .blk-spare{stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
+    .stair .ft{fill:var(--face-top)}
+    .stair .fl{fill:var(--face-left)}
+    .stair .fr{fill:var(--face-right)}
+    .stair .blk-spare{fill:url(#nbr-hatch)}
+    .stair .tick{stroke:var(--line-strong);stroke-width:1}
+    .stair .short{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+    .stair .rule18{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 4}
+    .stair .flag{stroke:var(--ink);stroke-width:1.1;fill:var(--face-top);stroke-linejoin:round}
+    .stair .stop{stroke:var(--ink);stroke-width:2.5}
+    .stair .hl{stroke:var(--hatch-line);stroke-width:1}
+    .stair .hg{fill:var(--hatch-ground)}
+    .axis{display:flex;justify-content:space-between;font:400 var(--t-label)/1 var(--font-mono);color:var(--mute);margin-top:var(--s0)}
+    .key{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);list-style:none;padding:0;margin:var(--s1) 0 0;font:400 var(--t-label)/1.3 var(--font-ui);color:var(--mute)}
+    .key li{display:flex;align-items:center;gap:var(--s1)}
+    .sw{display:inline-block;width:18px;height:12px;border:1.2px solid var(--ink);background:var(--face-left)}
+    .sw--spare{background:repeating-linear-gradient(135deg,var(--hatch-ground) 0 3px,var(--hatch-line) 3px 4px)}
+    .sw--short{background:var(--paper);border:2px dashed var(--ink)}
+    .sw--rule{border:0;border-top:1.5px dashed var(--mute);height:0;width:18px}
+    .readout{font:400 var(--t-lede)/1.4 var(--font-display);margin:var(--s15) 0 var(--s1);max-width:none}
+    .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2) var(--s3);margin-top:var(--s15)}
+    .slider output{font:600 var(--t-body)/1 var(--font-mono)}
+    input[type="range"]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);cursor:pointer;background:transparent}
+    .stale{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;border:3px double var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);margin:0 0 var(--s15);font:600 var(--t-body)/1.4 var(--font-ui)}
+    .stale[hidden]{display:none}
+
+    /* ---- results: a counts row, gaps drawn as gaps ---- */
+    .status{font:400 var(--t-body)/1.5 var(--font-ui);padding:var(--s15) var(--s2);border-radius:var(--r);border:1px dashed var(--line-strong);background:var(--sand);max-width:none}
+    .status.is-error{border:3px double var(--ink);background:var(--card)}
+    .verdict{font:400 var(--t-lede)/1.35 var(--font-display);margin:0 0 var(--s1);max-width:none}
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:var(--s2) 0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .count{padding:var(--s2) var(--s2) var(--s2) var(--s3);border-left:1px solid var(--line);border-top:1px solid var(--line);margin:-1px 0 0 -1px;min-width:0}
+    .count .k{font:500 var(--t-label)/1.35 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+    .count .v{font:400 var(--t-display)/1.1 var(--font-display);margin:var(--s0) 0}
+    .count .m{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0}
+    .count .m strong{color:var(--ink)}
+    .count.flag{box-shadow:inset 0 0 0 3px var(--ink)}
+    .count.notrun{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 7px calc(7px + var(--hatch-w))),var(--hatch-ground)}
+    .count.notrun .v{font-style:italic;color:var(--mute);font-size:var(--t-panel)}
+    .rule-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s15) 0 0}
+    ul{padding-left:22px}
+    ol.steps{margin:0 0 var(--s2);padding-left:22px}
+    ol.steps li{margin-bottom:var(--s0)}
+    .aside{margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--line)}
+    .aside-k{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0}
+    details{margin-top:var(--s15)}
+    summary{min-height:var(--hit);display:flex;align-items:center;cursor:pointer;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px;font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    table{border-collapse:collapse;width:100%;font:400 var(--t-body)/1.4 var(--font-ui)}
+    th,td{text-align:left;border-bottom:1px solid var(--line);padding:var(--s1) 6px;vertical-align:top}
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s15)}
+    .plan{border:1px dashed var(--line-strong);border-radius:var(--r);padding:var(--s2);background:var(--sand)}
+    .code{font:400 var(--t-label)/1.4 var(--font-mono);word-break:break-all}
+    @media (max-width:700px){
+      .bar{padding:var(--s0) var(--gutter)}
+      .bar .proto{display:none}
+      .where{padding:var(--s1) var(--gutter)}
+      .where ol{margin-left:0}
+      .panel{padding:var(--s2)}
+      .nbr-lockup{width:180px}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media print{.bar,.where,.no-print{display:none!important} body{background:var(--card)} .panel{break-inside:avoid;box-shadow:none}}
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neuroboardroom Vc <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #40 · NeuroBoardroom PitchRoom &amp; Cap-Table OS · Port 8340</div>
-      <h1 data-plain="Series A/B Venture Runway, Non-Dilutive Grants &amp; IC Memo OS" data-tech="Series A/B Venture Runway, Non-Dilutive Grants &amp; IC Memo OS · Verified Engineering Desk">Series A/B Venture Runway, Non-Dilutive Grants &amp; IC Memo OS</h1>
-      <p class="sub">Built for neurotech CEOs, board members, and medtech VC partners. Model NIH/ARPA-H non-dilutive grant leverage, founder ownership post-Series A, burn multiple, and SHA-256 signed Investment Committee memos.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h3>Founder Boardroom Pro</h3><div class="price">$699 / mo</div><button class="btn btn-primary" onclick="checkout('board_pro')">Start Pro Checkout (Stripe)</button></div>
-      <div class="card"><h3>Venture Partner Enterprise</h3><div class="price">$2,499 / mo</div><button class="btn" onclick="checkout('board_enterprise')">Start Enterprise Checkout</button></div>
-      <div class="card"><h3>Live IC Memo &amp; Runway Runner</h3><input id="st" value="VenoLink Stent-16" /><button class="btn btn-primary" onclick="runBoard()">Generate IC Memo + Runway Model</button></div>
-    </div>
-    <div class="card" style="margin-bottom:16px;"><h3>Signed Boardroom IC Output</h3><pre id="out">Authenticating...</pre></div>
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> Deterministic venture capital efficiency and IC diligence templates; does not constitute financial, legal, tax, or investment advice.</div>
+<a class="skip" href="#main">Skip to the main task</a>
+<header class="bar no-print">
+  <span class="brand">
+    <svg class="nbr-lockup" viewBox="0 0 250 44" width="250" height="44" role="img" aria-label="NeuroBoardroom: a cash staircase stepping down past a small flag"><title>NeuroBoardroom</title><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 37.3c9.8-.5 25.1.6 39.2-.3"/><path d="M5.2 8.9l5.4.2.1 4.7 5.3-.2.2 4.6 5.1.1.1 4.5 5.3-.1.1 4.7 5.2-.2.2 4.5 4.4.1.1 5.2"/><path d="M24.3 37.1c-.2-9.8.1-20.6-.3-30.4"/><path d="M24.1 6.8l8.3 2.6-8.2 2.7"/><path d="M36.9 34.1l.2 5.6"/></g><path class="nbr-word" d="M52.8 29V27.9L55.1 27.7H55.8L58.3 27.9V29ZM54.8 29V15.4H55.7L56 22.4V29ZM62 16V14.9H67.4V16L65.1 16.2H64.6ZM64.4 29.1 55.8 17.1H55.4L55.1 16.1L52.8 16V14.9H56.7L64.5 26L64.4 26L64.2 21.4V14.9H65.5V29.1ZM73.7 29.3Q72.1 29.3 71 28.6Q69.9 28 69.3 26.8Q68.7 25.6 68.7 24Q68.7 22.3 69.3 21.1Q69.9 19.8 71 19.1Q72.2 18.4 73.6 18.4Q74.9 18.4 75.8 18.9Q76.8 19.4 77.3 20.3Q77.8 21.3 77.8 22.5Q77.8 22.9 77.8 23.3Q77.7 23.7 77.7 24H69.8V23H75.3Q75.7 22.8 75.9 22.6Q76 22.3 76 21.9Q76 21.1 75.7 20.6Q75.4 20 74.9 19.8Q74.3 19.5 73.6 19.5Q72.8 19.5 72.1 19.9Q71.4 20.4 71 21.3Q70.6 22.3 70.6 23.8Q70.6 25.1 71.1 26Q71.5 26.9 72.3 27.4Q73.1 27.8 74.1 27.8Q75.2 27.8 76 27.4Q76.7 27 77.3 26.4L78 26.9Q77.5 27.6 76.9 28.1Q76.4 28.7 75.6 29Q74.8 29.3 73.7 29.3ZM83.8 29.3Q82.3 29.3 81.5 28.4Q80.8 27.5 80.8 25.6L80.8 19.6L81.5 20.3L79.1 19.8V19L82.2 18.6L82.7 18.7L82.7 21.3V25.3Q82.7 26.5 83.1 27.1Q83.6 27.6 84.5 27.6Q85 27.6 85.6 27.5Q86.2 27.3 86.8 26.9Q87.3 26.6 87.9 26.1L88 27.1H87.4Q87 27.7 86.4 28.2Q85.9 28.7 85.2 29Q84.5 29.3 83.8 29.3ZM87.9 29.2 87.7 26.8 87.6 26.8 87.6 20.2 85.9 19.8V19L89 18.6L89.5 18.7L89.5 21.3V27.8L91.1 28.1V29ZM92.6 29V28L95 27.8H95.6L98.2 28V29ZM94.2 29Q94.2 28.4 94.2 27.6Q94.3 26.8 94.3 26Q94.3 25.2 94.3 24.5V23.4Q94.3 22.8 94.3 22.4Q94.3 21.9 94.2 21.5Q94.2 21.1 94.2 20.6L92.5 20.5V19.6L95.2 18.5L95.8 18.6L96 21.5L96.2 21.5V24.5Q96.2 25.2 96.2 26Q96.2 26.8 96.2 27.6Q96.2 28.4 96.2 29ZM96 23.1 95.8 21.5H96.3Q96.6 20.6 97.1 19.9Q97.5 19.2 98.1 18.8Q98.7 18.5 99.3 18.5Q100 18.5 100.4 18.8Q100.8 19.1 100.9 19.4Q100.9 20.1 100.6 20.5Q100.3 21 99.6 21Q99.1 21 98.8 20.8Q98.5 20.6 98.2 20.4L97.7 19.9L98.8 19.8Q97.8 20.3 97.1 21.2Q96.4 22 96 23.1ZM106.9 29.3Q105.5 29.3 104.4 28.6Q103.2 28 102.5 26.8Q101.8 25.6 101.8 23.9Q101.8 22.1 102.5 20.9Q103.2 19.7 104.4 19Q105.5 18.4 106.9 18.4Q108.2 18.4 109.4 19Q110.5 19.7 111.3 20.9Q112 22.1 112 23.8Q112 25.6 111.3 26.8Q110.5 28 109.4 28.6Q108.2 29.3 106.9 29.3ZM106.9 28.2Q107.8 28.2 108.5 27.7Q109.2 27.2 109.5 26.2Q109.9 25.3 109.9 23.9Q109.9 22.4 109.5 21.5Q109.2 20.5 108.5 20Q107.8 19.5 106.9 19.5Q105.9 19.5 105.3 20Q104.6 20.5 104.2 21.5Q103.9 22.4 103.9 23.8Q103.9 25.3 104.2 26.2Q104.6 27.2 105.3 27.7Q105.9 28.2 106.9 28.2ZM113.2 29V27.9L115.9 27.7H116.2V29ZM115.3 29Q115.3 27.9 115.3 26.8Q115.3 25.7 115.3 24.7Q115.3 23.6 115.3 22.5V21.4Q115.3 20.3 115.3 19.3Q115.3 18.2 115.3 17.1Q115.3 16 115.3 14.9H117.5Q117.5 16 117.5 17.1Q117.5 18.2 117.5 19.3Q117.5 20.3 117.5 21.4V22.3Q117.5 23.5 117.5 24.6Q117.5 25.7 117.5 26.8Q117.5 27.9 117.5 29ZM116.6 29V27.8H119Q121.1 27.8 122 27.1Q123 26.4 123 25.1Q123 23.7 122.1 23Q121.1 22.3 119 22.3H116.4V21.1H118.9Q120.1 21.1 120.8 20.9Q121.6 20.6 122 20Q122.4 19.4 122.4 18.5Q122.4 17.6 122 17.1Q121.6 16.5 120.9 16.3Q120.2 16.1 119.1 16.1H116.6V14.9H119.6Q121 14.9 122.2 15.3Q123.3 15.7 123.9 16.5Q124.5 17.3 124.5 18.3Q124.5 19.4 124 20.1Q123.4 20.7 122.5 21.1Q121.5 21.5 120.2 21.6V21.7Q121.8 21.8 122.9 22.2Q124 22.6 124.6 23.3Q125.2 24 125.2 25.1Q125.2 25.9 124.9 26.6Q124.5 27.3 123.8 27.9Q123 28.4 122 28.7Q120.9 29 119.4 29ZM113.2 16V14.9H116.2V16.2H115.9ZM132 29.3Q130.7 29.3 129.5 28.6Q128.4 28 127.6 26.8Q126.9 25.6 126.9 23.9Q126.9 22.1 127.6 20.9Q128.4 19.7 129.5 19Q130.7 18.4 132 18.4Q133.3 18.4 134.5 19Q135.7 19.7 136.4 20.9Q137.1 22.1 137.1 23.8Q137.1 25.6 136.4 26.8Q135.7 28 134.5 28.6Q133.3 29.3 132 29.3ZM132 28.2Q133 28.2 133.6 27.7Q134.3 27.2 134.7 26.2Q135 25.3 135 23.9Q135 22.4 134.7 21.5Q134.3 20.5 133.6 20Q133 19.5 132 19.5Q131.1 19.5 130.4 20Q129.7 20.5 129.4 21.5Q129 22.4 129 23.8Q129 25.3 129.4 26.2Q129.7 27.2 130.4 27.7Q131.1 28.2 132 28.2ZM141.8 29.3Q140.6 29.3 139.7 28.6Q138.9 27.9 138.9 26.6Q138.9 25.8 139.2 25.2Q139.5 24.6 140.3 24.1Q141 23.7 142.3 23.3Q142.9 23.1 143.5 23Q144.1 22.8 144.7 22.7Q145.3 22.5 145.9 22.3V23.2Q145.1 23.4 144.4 23.7Q143.6 23.9 142.9 24.1Q142 24.4 141.6 24.7Q141.1 25.1 141 25.4Q140.8 25.8 140.8 26.2Q140.8 27 141.3 27.4Q141.8 27.8 142.6 27.8Q143.1 27.8 143.5 27.7Q143.9 27.5 144.4 27.1Q144.9 26.7 145.6 26.1L145.7 27.3H145Q144.5 27.9 144.1 28.3Q143.7 28.8 143.1 29Q142.6 29.3 141.8 29.3ZM147.2 29.2Q146.3 29.2 145.8 28.6Q145.2 28.1 145.2 26.9L145.1 26.9V22Q145.1 21.1 144.9 20.5Q144.7 19.9 144.2 19.7Q143.7 19.5 142.9 19.5Q142.4 19.5 141.9 19.6Q141.4 19.7 140.9 19.9L141.7 19L141.4 20.9Q141.3 21.6 141 21.9Q140.7 22.2 140.2 22.2Q139.7 22.2 139.5 21.9Q139.2 21.6 139.1 21.3Q139.4 20 140.6 19.2Q141.7 18.4 143.5 18.4Q144.5 18.4 145.3 18.8Q146.1 19.1 146.6 19.9Q147 20.7 147 22V26.7Q147 27.4 147.2 27.6Q147.5 27.9 147.9 27.9Q148.2 27.9 148.4 27.8Q148.6 27.7 148.7 27.6L149.1 28.3Q148.7 28.7 148.3 29Q147.8 29.2 147.2 29.2ZM149.9 29V28L152.3 27.8H152.9L155.6 28V29ZM151.6 29Q151.6 28.4 151.6 27.6Q151.6 26.8 151.6 26Q151.6 25.2 151.6 24.5V23.4Q151.6 22.8 151.6 22.4Q151.6 21.9 151.6 21.5Q151.6 21.1 151.6 20.6L149.8 20.5V19.6L152.6 18.5L153.2 18.6L153.4 21.5L153.5 21.5V24.5Q153.5 25.2 153.5 26Q153.5 26.8 153.5 27.6Q153.5 28.4 153.5 29ZM153.3 23.1 153.2 21.5H153.6Q154 20.6 154.4 19.9Q154.9 19.2 155.5 18.8Q156 18.5 156.7 18.5Q157.3 18.5 157.7 18.8Q158.1 19.1 158.3 19.4Q158.3 20.1 157.9 20.5Q157.6 21 156.9 21Q156.5 21 156.1 20.8Q155.8 20.6 155.6 20.4L155.1 19.9L156.2 19.8Q155.1 20.3 154.4 21.2Q153.7 22 153.3 23.1ZM163.5 29.3Q162.2 29.3 161.2 28.6Q160.3 28 159.7 26.8Q159.1 25.6 159.1 23.9Q159.1 22.2 159.7 21Q160.3 19.7 161.3 19.1Q162.3 18.4 163.6 18.4Q164.3 18.4 164.9 18.6Q165.4 18.9 165.9 19.3Q166.3 19.7 166.7 20.3H167.4L167.3 21.7Q166.4 20.7 165.7 20.2Q165 19.7 164.1 19.7Q163.3 19.7 162.6 20.1Q162 20.6 161.6 21.5Q161.2 22.4 161.2 23.8Q161.2 25.2 161.6 26.1Q161.9 27 162.6 27.5Q163.3 27.9 164.1 27.9Q165.1 27.9 165.8 27.4Q166.5 26.9 167.3 25.8L167.4 27.2H166.7Q166.3 27.8 165.9 28.3Q165.5 28.7 164.9 29Q164.3 29.3 163.5 29.3ZM167 29.1 166.8 26.9 166.7 26.9V20.7L166.8 20.6L166.8 15.5L164.9 15.2V14.3L168.1 13.6L168.7 13.6L168.6 16.3V27.7L170.4 28V29ZM171.8 29V28L174.2 27.8H174.7L177.4 28V29ZM173.4 29Q173.4 28.4 173.4 27.6Q173.4 26.8 173.4 26Q173.4 25.2 173.4 24.5V23.4Q173.4 22.8 173.4 22.4Q173.4 21.9 173.4 21.5Q173.4 21.1 173.4 20.6L171.7 20.5V19.6L174.4 18.5L175 18.6L175.2 21.5L175.4 21.5V24.5Q175.4 25.2 175.4 26Q175.4 26.8 175.4 27.6Q175.4 28.4 175.4 29ZM175.2 23.1 175 21.5H175.5Q175.8 20.6 176.3 19.9Q176.7 19.2 177.3 18.8Q177.9 18.5 178.5 18.5Q179.2 18.5 179.6 18.8Q180 19.1 180.1 19.4Q180.1 20.1 179.8 20.5Q179.4 21 178.8 21Q178.3 21 178 20.8Q177.7 20.6 177.4 20.4L176.9 19.9L178 19.8Q177 20.3 176.3 21.2Q175.6 22 175.2 23.1ZM186.1 29.3Q184.7 29.3 183.6 28.6Q182.4 28 181.7 26.8Q181 25.6 181 23.9Q181 22.1 181.7 20.9Q182.4 19.7 183.6 19Q184.7 18.4 186.1 18.4Q187.4 18.4 188.6 19Q189.7 19.7 190.4 20.9Q191.2 22.1 191.2 23.8Q191.2 25.6 190.4 26.8Q189.7 28 188.6 28.6Q187.4 29.3 186.1 29.3ZM186.1 28.2Q187 28.2 187.7 27.7Q188.4 27.2 188.7 26.2Q189.1 25.3 189.1 23.9Q189.1 22.4 188.7 21.5Q188.4 20.5 187.7 20Q187 19.5 186.1 19.5Q185.1 19.5 184.4 20Q183.8 20.5 183.4 21.5Q183.1 22.4 183.1 23.8Q183.1 25.3 183.4 26.2Q183.8 27.2 184.4 27.7Q185.1 28.2 186.1 28.2ZM198 29.3Q196.7 29.3 195.5 28.6Q194.4 28 193.6 26.8Q192.9 25.6 192.9 23.9Q192.9 22.1 193.6 20.9Q194.4 19.7 195.5 19Q196.7 18.4 198 18.4Q199.3 18.4 200.5 19Q201.7 19.7 202.4 20.9Q203.1 22.1 203.1 23.8Q203.1 25.6 202.4 26.8Q201.7 28 200.5 28.6Q199.3 29.3 198 29.3ZM198 28.2Q199 28.2 199.7 27.7Q200.3 27.2 200.7 26.2Q201 25.3 201 23.9Q201 22.4 200.7 21.5Q200.3 20.5 199.7 20Q199 19.5 198 19.5Q197.1 19.5 196.4 20Q195.7 20.5 195.4 21.5Q195 22.4 195 23.8Q195 25.3 195.4 26.2Q195.7 27.2 196.4 27.7Q197.1 28.2 198 28.2ZM204.8 29V28L207.1 27.8H207.7L209.9 28V29ZM206.4 29Q206.4 28.4 206.4 27.6Q206.5 26.8 206.5 26Q206.5 25.2 206.5 24.5V23.4Q206.5 22.8 206.5 22.4Q206.5 21.9 206.4 21.5Q206.4 21.1 206.4 20.6L204.7 20.5V19.6L207.4 18.5L208 18.6L208.3 20.9L208.4 20.9V24.5Q208.4 25.2 208.4 26Q208.4 26.8 208.4 27.6Q208.4 28.4 208.4 29ZM211.5 29V28L213.8 27.8H214.4L216.7 28V29ZM213.1 29Q213.1 28.4 213.1 27.6Q213.1 26.8 213.1 26Q213.1 25.2 213.1 24.5V22.4Q213.1 21.1 212.7 20.6Q212.3 20.1 211.3 20.1Q210.8 20.1 210.3 20.2Q209.8 20.4 209.2 20.7Q208.7 21 208.1 21.5L207.9 20.6H208.4Q208.8 20 209.4 19.5Q210 19 210.6 18.7Q211.3 18.4 212.1 18.4Q213.6 18.4 214.3 19.3Q215 20.2 215 22.1V24.5Q215 25.2 215 26Q215 26.8 215 27.6Q215 28.4 215.1 29ZM218.2 29V28L220.5 27.8H221.1L223.3 28V29ZM219.8 29Q219.8 28.4 219.8 27.6Q219.8 26.8 219.8 26Q219.8 25.2 219.8 24.5V22.4Q219.8 21.1 219.4 20.6Q219 20.1 218 20.1Q217.5 20.1 217 20.2Q216.5 20.4 215.9 20.7Q215.4 21 214.8 21.5L214.6 20.6H215.1Q215.5 20 216.1 19.5Q216.6 19 217.3 18.7Q218 18.4 218.8 18.4Q220.2 18.4 221 19.3Q221.7 20.2 221.7 22V24.5Q221.7 25.2 221.7 26Q221.7 26.8 221.7 27.6Q221.7 28.4 221.7 29Z"/></svg>
+    <span class="proto">Prototype</span>
+  </span>
+  <div class="tools">
+    <button type="button" class="chip" id="themeBtn" aria-pressed="false">Dark theme</button>
+    <button type="button" class="chip" id="printBtn">Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() { const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"board_live", actor:"gp@medtechvc.io", role:"founder"})}); tok = (await r.json()).token; await runBoard(); }
-    async function runBoard() { const r = await fetch("/api/boardroom/memo", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({startup_name:document.getElementById("st").value})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    async function checkout(plan_id) { const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"gp@medtechvc.io"})}); document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2); }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neuroboardroom-vc)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+</header>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <span class="where__now">Funding check <span>· one made-up example or your own numbers</span></span>
+  <ol>
+    <li id="stepNums" aria-current="step"><b>1</b>Six numbers</li>
+    <li id="stepFlag"><b>2</b>Cash against the flag</li>
+    <li id="stepRes"><b>3</b>Four checks</li>
+  </ol>
+</nav>
+
+<main id="main">
+  <section aria-labelledby="title">
+    <p class="kicker">For BCI founders and board members</p>
+    <span class="pill pill--notrun">Prototype · not tested with real companies</span>
+    <h1 id="title">Will the cash outlast <em>the next FDA step?</em></h1>
+    <p class="lede">Type six numbers and see the month your cash runs out, set against your next FDA step, plus four warning checks.</p>
+    <p>Nothing you type is checked against real data. The sample investor memo always describes one made-up device, never yours.</p>
+    <p>It is for founders and board members of brain-computer interface (BCI) startups. A BCI is a device that reads brain signals.</p>
+    <p class="muted">A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator. It is a finance tool for startup teams, not a medical device. It is not financial, legal, tax or investment advice.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="taskTitle">
+    <div class="panel__head"><h2 id="taskTitle">Your six funding numbers</h2><span class="sub">or the safe or risky example</span></div>
+    <ol class="steps">
+      <li>Type your six numbers, or keep the made-up numbers already in the boxes.</li>
+      <li>Press <strong>Check these numbers</strong>.</li>
+      <li>Read the results below and the suggested next steps.</li>
+    </ol>
+    <p class="hint">Want to see what a problem looks like? Press <strong>Try the risky example</strong>.</p>
+    <form id="memoForm" novalidate>
+      <div class="fields" id="fields"></div>
+      <div class="row">
+        <button type="submit" class="btn btn-primary" id="runBtn">Check these numbers</button>
+        <button type="button" class="btn" id="exampleBtn" aria-describedby="exNote">Use the safe example</button>
+        <button type="button" class="btn" id="riskyBtn" aria-describedby="exNote">Try the risky example</button>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+      <p class="hint ex-note" id="exNote">Each example button fills the boxes, runs the check and saves these numbers on our demo server.</p>
+    </form>
+    <p class="boundary boundary--gap">
+      <strong>How this prototype works:</strong> your six numbers drive the four funding checks.
+      The investor memo part always describes the same made-up stent device, not your company.
+      Nothing you type is checked against real data.
+      When you press any of the three buttons above, the six numbers in the boxes are saved on our demo server. They cannot be deleted yet.
+      Do not type numbers you are not allowed to share.
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="flagTitle" id="flagPanel">
+    <div class="panel__head"><h2 id="flagTitle">Move the spend, watch the flag</h2><span class="pill pill--notrun">Preview, not a check</span></div>
+    <p>Cash drains one step every two months. The flag is your next FDA (Food and Drug Administration) step. Hatched steps are spare months after it. A dashed empty bar shows months short of it.</p>
+    <div class="stair">
+      <svg id="stairSvg" viewBox="0 0 640 170" role="img" aria-labelledby="readout"><defs><pattern id="nbr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hg" width="6" height="6"/><line class="hl" x1="0" y1="0" x2="0" y2="6"/></pattern></defs><g id="stairG"></g></svg>
+      <div class="axis" aria-hidden="true"><span>Month 0</span><span id="axisMid"></span><span id="axisEnd"></span></div>
+      <ul class="key" aria-hidden="true">
+        <li><span class="sw"></span>cash before the flag</li>
+        <li><span class="sw sw--spare"></span>spare months: cash left after the flag</li>
+        <li><span class="sw sw--short"></span>months short: cash gone before the flag</li>
+        <li><span class="sw sw--rule"></span>18 months, our limit for check 1</li>
+      </ul>
+    </div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+    <div class="sliders">
+      <div class="slider">
+        <label for="burnRange">Monthly spend after income: <output id="burnOut" for="burnRange"></output></label>
+        <input type="range" id="burnRange" min="0.05" max="5" step="0.01" aria-describedby="burnHint" />
+        <p class="hint" id="burnHint">Moves the same box as in the form above. Up to $5 million here; type more in the box.</p>
+      </div>
+      <div class="slider">
+        <label for="fdaRange">Months to next FDA step: <output id="fdaOut" for="fdaRange"></output></label>
+        <input type="range" id="fdaRange" min="1" max="60" step="1" aria-describedby="fdaHint" />
+        <p class="hint" id="fdaHint">Moves the flag. 1 to 60 whole months.</p>
+      </div>
+    </div>
+    <p class="rule-note">This preview does one sum: investor money plus grants, divided by monthly spend. It does not run the four checks or save anything.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="resTitle" aria-busy="false" id="results">
+    <div class="panel__head"><h2 id="resTitle">Four checks on these numbers</h2><span class="sub" id="resSub">not run yet</span></div>
+    <p class="live" id="liveStatus" role="status" aria-live="polite"></p>
+    <p class="stale" id="staleNote" hidden><span class="pill pill--ink">Out of date</span> Numbers changed since this check. Press Check these numbers again.</p>
+    <div id="resBody"></div>
+  </section>
+
+  <p class="boundary"><strong>Our honesty rules:</strong> Funding results are simple sums on the numbers you typed. Memo results come from a computer model of a made-up device. Nothing here is measured.
+  No regulator, such as the US Food and Drug Administration (FDA), has reviewed or approved anything here. That is all our honesty rules say. NeuroForge OS calls them its Truth-in-Evidence Charter. No longer version is published yet.</p>
+
+  <section class="panel" aria-labelledby="plansTitle">
+    <div class="panel__head"><h2 id="plansTitle">Paid plans (planned)</h2><span class="pill pill--notrun">Not live</span></div>
+    <details>
+      <summary>Show planned paid plans</summary>
+      <p>Paid plans are planned, not live. Prices are examples only. Checkout is not built yet, so there is nothing to buy.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Founder Boardroom</h3>
+          <p><strong>$699 a month</strong> (example price, not live). Up to 10 seats.</p>
+          <p class="muted">Planned: runway check, investor memo summary, saved records.</p>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
+        <div class="plan">
+          <h3>Venture Partner</h3>
+          <p><strong>$2,499 a month</strong> (example price, not live). Up to 50 seats.</p>
+          <p class="muted">Planned: summaries across many startups and exports for fund investors.</p>
         </div>
       </div>
-    </section></div>
+    </details>
+  </section>
+</main>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+(function () {
+  var tok = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var EXAMPLE = "VenoLink Stent-16";
+
+  var FIELDS = [
+    { key: "equity_raised_usd_m", label: "Investor money you still have in the bank", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
+      hint: "Cash from investors that you have not spent yet. 0 to 1,000." },
+    { key: "non_dilutive_grants_usd_m", label: "Grant money you still have", unit: "$ million", min: 0, max: 1000, step: "0.1", int: false,
+      hint: "Grant cash you have not spent yet. Grants, such as government research grants, do not cost you any shares in your company. 0 to 1,000." },
+    { key: "monthly_net_burn_usd_m", label: "Monthly spend after income", unit: "$ million", min: 0.05, max: 100, step: "0.01", int: false,
+      hint: "Cash going out each month minus cash coming in. 0.05 to 100." },
+    { key: "months_to_next_fda_milestone", label: "Months to next FDA step", unit: "months", min: 1, max: 60, step: "1", int: true,
+      hint: "Whole months until your next planned step with the US regulator (FDA). 1 to 60." },
+    { key: "founder_ownership_post_series_a_pct", label: "Founder ownership after Series A", unit: "%", min: 0, max: 100, step: "0.1", int: false,
+      hint: "Share the founders keep after the first big investor round. If you have not raised it yet, use your best estimate. 0 to 100." },
+    { key: "burn_multiple", label: "Burn multiple", unit: "times", min: 0, max: 10, step: "0.01", int: false,
+      hint: "How many dollars you spend for each new dollar of yearly sales. No sales yet? Tick the box below instead. 0 to 10." }
+  ];
+  var SAFE = { equity_raised_usd_m: 22, non_dilutive_grants_usd_m: 7.5, monthly_net_burn_usd_m: 0.95,
+    months_to_next_fda_milestone: 20, founder_ownership_post_series_a_pct: 46.5, burn_multiple: 1.25 };
+  var RISKY = { equity_raised_usd_m: 12.3, non_dilutive_grants_usd_m: 1, monthly_net_burn_usd_m: 0.95,
+    months_to_next_fda_milestone: 20, founder_ownership_post_series_a_pct: 36, burn_multiple: 2.1 };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+
+  $("fields").innerHTML = FIELDS.map(function (f) {
+    return '<div class="field"><label for="f_' + f.key + '">' + esc(f.label) + ' (' + esc(f.unit) + ')</label>' +
+      '<p class="hint" id="h_' + f.key + '">' + esc(f.hint) + '</p>' +
+      '<div class="unitwrap"><input type="number" inputmode="decimal" id="f_' + f.key + '" name="' + f.key + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" required aria-describedby="h_' + f.key + ' e_' + f.key + '" />' +
+      '<span class="unit" aria-hidden="true">' + esc(f.unit) + '</span></div>' +
+      (f.key === "burn_multiple" ? '<label class="check" for="noSales"><input type="checkbox" id="noSales" /> We have no sales yet</label>' : '') +
+      '<p class="err" id="e_' + f.key + '" hidden></p></div>';
+  }).join("");
+
+  function noSales() { return $("noSales").checked; }
+  function syncNoSales() {
+    var el = $("f_burn_multiple");
+    el.disabled = noSales();
+    if (noSales()) clearErr("burn_multiple");
+  }
+  $("noSales").addEventListener("change", function () { syncNoSales(); markStale(); });
+
+  function fill(vals) {
+    FIELDS.forEach(function (f) { $("f_" + f.key).value = vals[f.key]; clearErr(f.key); });
+    $("noSales").checked = false; syncNoSales();
+    drawStair();
+  }
+  function clearErr(key) { $("e_" + key).hidden = true; $("e_" + key).textContent = ""; $("f_" + key).setAttribute("aria-invalid", "false"); }
+
+  function validate() {
+    var out = {}, first = null;
+    FIELDS.forEach(function (f) {
+      var el = $("f_" + f.key), raw = el.value.trim(), msg = "";
+      if (f.key === "burn_multiple" && noSales()) { out[f.key] = 0; return; }
+      var n = Number(raw);
+      if (raw === "" || el.validity.badInput) msg = "Please type a number for " + f.label.toLowerCase() + ".";
+      else if (!isFinite(n)) msg = "Please type a number.";
+      else if (f.int && Math.floor(n) !== n) msg = "Please use a whole number of months.";
+      else if (n < f.min || n > f.max) msg = "Please use a number from " + f.min + " to " + f.max.toLocaleString("en-US") + ".";
+      $("e_" + f.key).textContent = msg;
+      $("e_" + f.key).hidden = !msg;
+      el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg && !first) first = el;
+      out[f.key] = n;
+    });
+    if (first) { first.focus(); return null; }
+    return out;
+  }
+
+  function sameAs(a, b) { return FIELDS.every(function (f) { return Number(a[f.key]) === Number(b[f.key]); }); }
+
+  function setStatus(html, isError) {
+    $("resBody").innerHTML = '<p class="status' + (isError ? ' is-error' : '') + '">' + html + '</p>' +
+      (isError ? '<div class="row"><button type="button" class="btn" id="retryBtn">Try again</button></div>' : '');
+    if (isError) $("retryBtn").addEventListener("click", run);
+  }
+
+  // Before any check: the four checks are drawn as gaps ("not run"), never as zero.
+  function renderEmpty() {
+    var cell = function (n, k) { return '<div class="count notrun"><div class="k">Check ' + n + ' of 4 · ' + k + ' <span class="pill pill--notrun">Not run</span></div><div class="v">Not run</div><p class="m">Press Check these numbers.</p></div>'; };
+    $("resBody").innerHTML = '<p class="status">No results yet. Press <strong>Check these numbers</strong> above.</p>' +
+      '<div class="counts" aria-label="Four checks, not run yet">' + cell(1, "Runway") + cell(2, "Share from grants") + cell(3, "Founder ownership") + cell(4, "Burn multiple") + '</div>';
+  }
+
+  function tenantId() {
+    var t = null;
+    try { t = localStorage.getItem("nb_tenant"); } catch (_) {}
+    if (!t) {
+      t = "board_demo_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      try { localStorage.setItem("nb_tenant", t); } catch (_) {}
+    }
+    return t;
+  }
+
+  async function getToken() {
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tenant_id: tenantId(), actor: "pilot-user@demo.invalid", role: "founder" }) });
+    var j = await r.json();
+    if (!r.ok || !j.token) throw new Error("sign-in");
+    tok = j.token;
+  }
+
+  var RULES = {
+    GRANT_LEVERAGE_LOW: "Grants are under 20% of total money. One option is to look for more grant funding. Talk to your board first.",
+    RUNWAY_SHORT: "Cash may run out too close to the next FDA step. One option is to cut monthly spend or raise more. Talk to your board first.",
+    RUNWAY_UNDER_18: "Runway is under 18 months. One option is to cut monthly spend or raise more. Talk to your board first.",
+    BUFFER_UNDER_3: "Less than 3 months spare after the next FDA step. One option is to cut monthly spend or raise more. Talk to your board first.",
+    FOUNDER_DILUTION_SEVERE: "Founders would own under 40% after the Series A round. One option is to look again at round size and price. Talk to your board first.",
+    BURN_MULTIPLE_HIGH: "Spending looks high for the sales it brings in. One option is to look again at the budget. Talk to your board first."
+  };
+
+  function fmt(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+
+  /* ---- the staircase preview: one sum, (investor money + grants) / monthly spend, redrawn as the numbers move ---- */
+  var W = 640, H = 170, X0 = 14, X1 = 606, BASE = 140, TOP = 22, DX = 10, DY = -6, RAIL = 5;
+  /* one block in the three-face style of FIG. 1: front face, top face, right side face */
+  function poly(cls, pts) { return '<polygon class="' + cls + '" points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") + '"/>'; }
+  function block(x, y, w, h, front, k) {
+    var dx = DX * (k || 1), dy = DY * (k || 1);
+    return poly("ft", [[x, y], [x + dx, y + dy], [x + w + dx, y + dy], [x + w, y]]) +
+           poly("fr", [[x + w, y], [x + w + dx, y + dy], [x + w + dx, y + h + dy], [x + w, y + h]]) +
+           poly(front, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  }
+  function num(key) { var v = Number($("f_" + key).value); return isFinite(v) ? v : NaN; }
+  function drawStair() {
+    var eq = num("equity_raised_usd_m"), gr = num("non_dilutive_grants_usd_m"), burn = num("monthly_net_burn_usd_m"), fda = num("months_to_next_fda_milestone");
+    var g = $("stairG");
+    $("burnOut").textContent = isFinite(burn) ? "$" + fmt(burn) + " million" : "not set";
+    $("fdaOut").textContent = isFinite(fda) ? fmt(fda) + " months" : "not set";
+    if (!(eq >= 0) || !(gr >= 0) || !(burn >= 0.05) || !(fda >= 1)) {
+      g.innerHTML = "";
+      $("readout").textContent = "Preview paused: type investor money, grants, a monthly spend of at least 0.05 and months to the FDA step.";
+      $("axisMid").textContent = ""; $("axisEnd").textContent = "";
+      return;
+    }
+    var total = eq + gr, runway = Math.round(total / burn * 10) / 10, spare = Math.round((runway - fda) * 10) / 10;
+    var span = Math.min(72, Math.max(36, Math.ceil(Math.max(runway, fda) / 6) * 6 + 6));
+    var px = function (m) { return X0 + (Math.min(m, span) / span) * (X1 - X0); };
+    var out = [];
+    /* the month rail: a low slab, as in FIG. 1, with a tick every six months */
+    out.push(block(X0, BASE, X1 - X0, RAIL, "fl"));
+    for (var m = 6; m < span; m += 6) out.push('<line class="tick" x1="' + px(m).toFixed(1) + '" y1="' + (BASE + RAIL) + '" x2="' + px(m).toFixed(1) + '" y2="' + (BASE + RAIL + 7) + '"/>');
+    var end = Math.min(runway, span);
+    for (var s = 0; s < end; s += 2) {
+      var left = total - burn * s, h = Math.max(2, left / Math.max(total, 0.01) * (BASE - TOP - 18));
+      var w = px(Math.min(s + 2, end)) - px(s) - 1.5;
+      if (w <= 0.5) continue;
+      out.push(block(px(s), BASE - h, w, h, s >= fda ? "blk-spare" : "fl"));
+    }
+    if (runway < fda) {
+      var sx = px(runway), sw = Math.max(1, px(fda) - px(runway)), sy = BASE - 16;
+      out.push('<path class="short" d="M' + sx.toFixed(1) + " " + BASE + "V" + sy + "h" + sw.toFixed(1) + "V" + BASE + "M" + sx.toFixed(1) + " " + sy + "l" + DX + " " + DY + "h" + sw.toFixed(1) + "l" + (-DX) + " " + (-DY) + "m" + DX + " " + DY + "v16" + '"/>');
+    }
+    out.push('<line class="rule18" x1="' + px(18).toFixed(1) + '" y1="' + (TOP - 6) + '" x2="' + px(18).toFixed(1) + '" y2="' + (BASE + 12) + '"/>');
+    if (runway <= span) out.push('<line class="stop" x1="' + px(runway).toFixed(1) + '" y1="' + (BASE - 14) + '" x2="' + px(runway).toFixed(1) + '" y2="' + (BASE + 14) + '"/>');
+    /* the FDA flag: a slim post with a closed pennant, as in FIG. 1 */
+    var fx = px(fda);
+    out.push(block(fx - 1.5, TOP - 8, 3, BASE - TOP + 8, "fl", 0.35));
+    out.push(poly("flag", [[fx + 1.5, TOP - 8], [fx + 26, TOP - 1], [fx + 1.5, TOP + 6]]));
+    g.innerHTML = out.join("");
+    $("axisMid").textContent = "Month " + span / 2;
+    $("axisEnd").textContent = "Month " + span;
+    var say, m1 = function (n) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    if (runway > span) say = "Cash lasts past month " + span + ": about " + m1(runway) + " months, " + m1(spare) + " months after the flag.";
+    else if (spare >= 0) say = "Cash runs out at month " + m1(runway) + ", " + m1(spare) + " months after the flag at month " + fmt(fda) + ".";
+    else say = "Cash runs out at month " + m1(runway) + ", " + m1(-spare) + " months before the flag at month " + fmt(fda) + ".";
+    $("readout").textContent = "Preview: " + say;
+    var br = $("burnRange"); br.max = String(Math.max(5, Math.ceil(burn))); br.value = String(burn);
+    $("fdaRange").value = String(fda);
+  }
+  $("burnRange").addEventListener("input", function () { $("f_monthly_net_burn_usd_m").value = this.value; clearErr("monthly_net_burn_usd_m"); drawStair(); markStale(); setStep("stepFlag"); });
+  $("fdaRange").addEventListener("input", function () { $("f_months_to_next_fda_milestone").value = this.value; clearErr("months_to_next_fda_milestone"); drawStair(); markStale(); setStep("stepFlag"); });
+
+  var lastRun = null;
+  function markStale() { if (lastRun) $("staleNote").hidden = false; }
+  function setStep(id) { ["stepNums", "stepFlag", "stepRes"].forEach(function (s) { if (s === id) $(s).setAttribute("aria-current", "step"); else $(s).removeAttribute("aria-current"); }); }
+
+  function render(d, inputs, kind, nosales) {
+    var rw = d.venture_runway || {}, cm = rw.capital_model || {}, memo = d.ic_memo || {}, hi = memo.executive_highlights || {};
+    var viol = rw.violations || [];
+    var flags = viol.map(function (v) { return String(v).split(":")[0]; });
+    var uniq = flags.filter(function (f, i) { return flags.indexOf(f) === i; });
+    if (nosales) uniq = uniq.filter(function (f) { return f !== "BURN_MULTIPLE_HIGH"; });
+    var ok = uniq.length === 0;
+    var total = nosales ? 3 : 4;
+    var verdict;
+    if (ok && kind === "example") verdict = "Example result: on the made-up numbers, all four checks pass. This is not about your company.";
+    else if (ok && nosales) verdict = "Done. 3 of 3 checks that apply pass on the numbers you typed. The burn multiple check does not apply with no sales. This is a rough model, not advice.";
+    else if (ok) verdict = "Done. All four checks pass on the numbers you typed. This is a rough model, not advice.";
+    else verdict = "Needs attention. " + uniq.length + " of " + total + (nosales ? " checks that apply" : " checks") + " did not pass on " + (kind === "custom" ? "the numbers you typed." : "these made-up example numbers.");
+
+    // Work out which runway reason caused the warning.
+    var rmo = Number(cm.runway_months), buf = Number(cm.milestone_buffer_months);
+    var runwayReasons = [];
+    if (uniq.indexOf("RUNWAY_SHORT") >= 0) {
+      if (isFinite(rmo) && rmo < 18) runwayReasons.push("RUNWAY_UNDER_18");
+      if (isFinite(buf) && buf < 3) runwayReasons.push("BUFFER_UNDER_3");
+      if (!runwayReasons.length) runwayReasons.push("RUNWAY_SHORT");
+    }
+    var cardFlags = uniq.filter(function (f) { return f !== "RUNWAY_SHORT"; }).concat(runwayReasons);
+
+    function metric(flag, label, value, meaning, na) {
+      // If the runway reason cannot be told apart, both runway cards show the general message.
+      if ((flag === "RUNWAY_UNDER_18" || flag === "BUFFER_UNDER_3") && cardFlags.indexOf("RUNWAY_SHORT") >= 0) flag = "RUNWAY_SHORT";
+      var f = !!flag && cardFlags.indexOf(flag) >= 0;
+      var msg = RULES[flag];
+      var pill = na ? '<span class="pill pill--notrun">Does not apply</span>' : f ? '<span class="pill pill--ink">Warning</span>' : (flag ? '<span class="pill">Within our limit</span>' : '');
+      return '<div class="count' + (f ? ' flag' : '') + (na ? ' notrun' : '') + '"><div class="k">' + label + ' ' + pill + '</div><div class="v">' + value + '</div><p class="m">' + meaning + '</p>' +
+        (f ? '<p class="m"><strong>What this flags:</strong> ' + esc(msg) + '</p>' : '') + '</div>';
+    }
+    var comps = (hi.closest_60_galaxy_comparables || []).filter(function (c) { return c !== EXAMPLE && c !== memo.startup_name; });
+    var html = '';
+    html += '<p class="verdict">' + esc(verdict) + '</p>';
+    html += '<p>Your numbers are saved on our demo server, linked to this browser. You cannot view or delete saved records yet.</p>';
+    html += '<p class="rule-note">Six cards, four checks. Check 1, runway, has two cards. Total money is a sum, not a check. These four limits are set by NeuroForge OS; nobody else has checked them.</p>';
+    html += '<div class="counts">';
+    html += metric("RUNWAY_UNDER_18", "Check 1 of 4 · Runway: months of cash", esc(cm.runway_months) + " months", "How long the money you still have lasts at the current monthly spend. Our limit: at least 18.");
+    if (isFinite(buf) && buf < 0) html += metric("BUFFER_UNDER_3", "Check 1 of 4 · Runway: spare time after next FDA step", "None", "Cash runs out about " + esc(fmt(-buf)) + " months before the next FDA step. Our limit: at least 3 months spare.");
+    else html += metric("BUFFER_UNDER_3", "Check 1 of 4 · Runway: spare time after next FDA step", esc(cm.milestone_buffer_months) + " months", "Months of cash left after the next planned FDA step. Our limit: at least 3.");
+    html += metric("GRANT_LEVERAGE_LOW", "Check 2 of 4 · Share from grants", esc(cm.non_dilutive_share_pct) + "%", "Part of your money that comes from grants, which do not cost you shares. Our limit: at least 20%.");
+    html += metric("FOUNDER_DILUTION_SEVERE", "Check 3 of 4 · Founder ownership after Series A", esc(cm.founder_ownership_post_series_a_pct) + "%", "Series A is the first big investor round. Our limit: founders keep at least 40%.");
+    if (nosales) html += metric("", "Check 4 of 4 · Burn multiple", "Does not apply", "You have no sales yet, so this check is left out.", true);
+    else html += metric("BURN_MULTIPLE_HIGH", "Check 4 of 4 · Burn multiple", esc(cm.burn_multiple) + "&times;", "How many dollars you spend for each new dollar of yearly sales. Lower is better. Our limit: 1.6 or less.");
+    html += metric("", "Not a check · Total money", "$" + esc(cm.total_capital_usd_m) + " million", "Investor and grant money you still have, in US dollars.");
+    html += '</div>';
+
+    html += '<h3>What this means</h3>';
+    var reasons = uniq.filter(function (f) { return f !== "RUNWAY_SHORT"; }).concat(runwayReasons);
+    if (uniq.length) {
+      html += '<ul>' + reasons.map(function (f) { return '<li>' + esc(RULES[f] || f) + '</li>'; }).join("") + '</ul>';
+    } else if (kind === "example") {
+      html += '<p>All four funding rules pass on the example numbers. This says nothing about your real company.</p>';
+    } else if (nosales) {
+      html += '<p>All 3 funding rules that apply pass on your numbers. The burn multiple rule does not apply until you have sales. NeuroForge OS set these limits and nobody else has checked them, so check them with your board.</p>';
+    } else {
+      html += '<p>All four funding rules pass on your numbers. NeuroForge OS set these limits and nobody else has checked them, so check them with your board.</p>';
+    }
+
+    html += '<h3>What to do next</h3><ol class="steps">' +
+      (uniq.length ? '<li>Change the flagged numbers above and press <strong>Check these numbers</strong> again to see what would fix them.</li>'
+                   : '<li>Try your own numbers, or press <strong>Try the risky example</strong> to see warnings.</li>') +
+      '<li>Check any funding plan with your accountant, lawyer or board before you act on it.</li></ol>';
+
+    html += '<details><summary>Numbers used</summary><table><tbody>' + FIELDS.map(function (f) {
+      var val = (f.key === "burn_multiple" && nosales) ? "Does not apply (no sales yet)" : fmt(inputs[f.key]) + " " + f.unit;
+      return '<tr><th scope="row">' + esc(f.label) + '</th><td>' + esc(val) + '</td></tr>';
+    }).join("") + '</tbody></table></details>';
+
+    html += '<details><summary>Record details</summary>' +
+      '<p>Record ID: <span class="code">' + esc(d.project_id) + '</span></p>' +
+      '<p>Receipt fingerprint (a code that changes if the saved record is changed): <span class="code">' + esc(d.receipt_sha256) + '</span></p>' +
+      '<details><summary>Technical data for reviewers (model wording, not checked)</summary>' +
+      '<p>This is the raw saved record. Its wording comes from a computer model and has not been checked. Words such as READY, PASS, INVESTABLE or GENERATED mean a computer rule passed. They are not a regulator or investor decision.</p>' +
+      '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details></details>';
+    html += '<section class="aside" aria-label="Optional sample memo"><p class="aside-k">Separate from your results</p><details><summary>Optional: see a sample investor memo for a made-up device</summary>';
+    html += '<p class="muted">This part does not use your numbers. It always describes the same made-up device, a stent placed in a blood vessel in the brain that reads brain signals without opening the skull.</p><ul>';
+    if (hi.primary_bottleneck) html += '<li><strong>Main hard problem for the example stent device, according to the computer model (not checked by a person):</strong> the vessel must heal around the implant within about 6 months and stay mostly open.</li>';
+    if (comps.length) html += '<li><strong>These names are not about your company:</strong> real companies that a computer match links to the made-up example device. A person has not checked this match. This says nothing about those companies. Names: ' + esc(comps.join(", ")) + '</li>';
+    if (hi.projected_gross_margin_pct != null) html += '<li><strong>Estimated profit share per device (a guess):</strong> ' + esc(hi.projected_gross_margin_pct) + '%, from a made-up price of $34,000 per device. This is the share of the price left after making the device. It is a guess, not a forecast.</li>';
+    html += '<li><strong>Example device checklist:</strong> made-up engineering, cost and paperwork checks on the example device ' + (memo.ic_diligence_ready ? 'all passed' : 'did not all pass') + '. These are computer checks only, not reviews by any regulator or investor.</li>';
+    html += '</ul>';
+    if (hi.primary_bottleneck) html += '<details><summary>Technical detail (model wording, not checked)</summary><p>' + esc(hi.primary_bottleneck) + '</p></details>';
+    html += '</details></section>';
+    $("resBody").innerHTML = html;
+    $("resSub").textContent = ok ? "all " + total + " that apply within our limits" : uniq.length + " of " + total + " with a warning";
+    $("staleNote").hidden = true;
+    lastRun = inputs;
+    setStep("stepRes");
+    $("liveStatus").textContent = "Results ready. " + (ok ? "All " + total + " checks that apply passed." : uniq.length + " of " + total + " checks did not pass.");
+  }
+
+  var busy = false;
+  function setButtons(on) { ["runBtn", "exampleBtn", "riskyBtn"].forEach(function (id) { $(id).disabled = on; }); }
+
+  async function run(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var inputs = validate();
+    if (!inputs) return;
+    var nosales = noSales();
+    var kind = !nosales && (sameAs(inputs, SAFE) || sameAs(inputs, RISKY)) ? "example" : "custom";
+    if (busy) return;
+    busy = true;
+    var btn = $("runBtn");
+    setButtons(true); btn.textContent = "Working…";
+    $("results").setAttribute("aria-busy", "true");
+    $("liveStatus").textContent = "Working on your results.";
+    setStatus("Checking your numbers. This usually takes a second or two.");
+    try {
+      if (!tok) await getToken();
+      var payload = { startup_name: EXAMPLE };
+      FIELDS.forEach(function (f) { payload[f.key] = inputs[f.key]; });
+      var send = function () { return fetch("/api/boardroom/memo", { method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+        body: JSON.stringify(payload) }); };
+      var r = await send();
+      if (r.status === 401) { tok = ""; await getToken(); r = await send(); }
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) throw new Error("server");
+      render(j, inputs, kind, nosales);
+      $("resTitle").focus();
+    } catch (e) {
+      $("liveStatus").textContent = "No results. Something went wrong.";
+      setStatus(e && e.message === "sign-in"
+        ? "We could not start a demo session. Wait a minute, then press Try again."
+        : "Something went wrong and no results were made. Check your connection, then try again.", true);
+    } finally {
+      busy = false; setButtons(false); btn.textContent = "Check these numbers";
+      $("results").setAttribute("aria-busy", "false");
+    }
+  }
+
+  fill(SAFE);
+  renderEmpty();
+  $("resTitle").setAttribute("tabindex", "-1");
+  $("memoForm").addEventListener("submit", run);
+  FIELDS.forEach(function (f) { $("f_" + f.key).addEventListener("input", function () { if (!$("e_" + f.key).hidden) clearErr(f.key); drawStair(); markStale(); }); });
+  $("exampleBtn").addEventListener("click", function () { if (busy) return; fill(SAFE); run(); });
+  $("riskyBtn").addEventListener("click", function () { if (busy) return; fill(RISKY); run(); });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    $("themeBtn").setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    try { localStorage.setItem("sd_theme", t); } catch (_) {}
+  }
+  var saved = null; try { saved = localStorage.getItem("sd_theme"); } catch (_) {}
+  var sysDark = false; try { sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (_) {}
+  var start = (saved === "research-dark" || saved === "dark") ? "dark" : (saved === "research-light" || saved === "light") ? "light" : (sysDark ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", start);
+  $("themeBtn").setAttribute("aria-pressed", start === "dark" ? "true" : "false");
+  $("themeBtn").addEventListener("click", function () {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+})();
 </script>
 </body>
 </html>

@@ -3,47 +3,90 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroCaregiver Burnout &amp; Home-Ops OS — Technical White Paper</title>
+  <title>NeuroCaregiver Ops (prototype): technical notes</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
+  <style>
+    :root { --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba; --ink: #2b2622; --muted: #564c43; --rust: #9a4a22; --espresso: #3a2e26; --peach: #e3b98f; }
+    html, body { background: var(--page); color: var(--ink); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--paper); color: var(--ink); padding: 10px 14px; z-index: 60; min-height: 44px; }
+    .skip:focus { left: 8px; }
+    .sf-appbar { flex-wrap: wrap; height: auto; }
+    .sf-appbar__brand { min-height: 44px; display: inline-flex; align-items: center; }
+    .sf-appbar__nav { flex-wrap: wrap; gap: 4px; }
+    .sf-appbar__nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; font-size: 14px; }
+    .notes { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
+    .notes h1 { font-size: clamp(26px, 6vw, 34px); line-height: 1.2; margin: 8px 0 10px; }
+    .notes h2 { font-size: 20px; margin: 0 0 8px; }
+    .notes p, .notes li { font-size: 16px; }
+    .notes ul { padding-left: 22px; margin: 0; }
+    .notes li { margin-bottom: 6px; }
+    .proto { display: inline-block; border: 1.5px dashed #7d6c5a; background: var(--sand); padding: 2px 10px; border-radius: 4px; font-weight: 700; font-size: 14px; }
+    .box { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px 18px; margin-bottom: 16px; }
+    .honest { border: 1.5px dashed #7d6c5a; background: var(--sand); border-radius: 6px; padding: 14px 18px; margin-bottom: 16px; }
+    .site-foot { max-width: 820px; margin: 0 auto; padding: 0 16px 40px; font-size: 15px; color: var(--muted); }
+    .site-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ink); }
+    code { font-size: 0.95em; background: var(--sand); padding: 0 4px; border-radius: 3px; }
+  </style>
 </head>
 <body>
-<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">Signal Desk <span>&middot; neurocaregiver-ops</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="/v/neurocaregiver-ops/landing">Overview</a><a href="/v/neurocaregiver-ops/">Live App</a><a href="/v/neurocaregiver-ops/deck">12-Slide Deck</a><a href="/v/neurocaregiver-ops/whitepaper" aria-current="page">White Paper</a><a href="/portal">Console</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
-  <div class="sf-wrap" style="max-width:880px;">
-    <div class="sf-hero">
-      <div class="sf-eyebrow">Technical White Paper &amp; Architecture Specification · neurocaregiver-ops</div>
-      <h1 data-plain="NeuroCaregiver Burnout &amp; Home-Ops OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture" data-tech="NeuroCaregiver Burnout &amp; Home-Ops OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture · SignalForge Verified SaaS">NeuroCaregiver Burnout &amp; Home-Ops OS: Deterministic Fail-Closed Verification &amp; Cryptographic Evidence Architecture</h1>
-      <p class="sf-lead">Vertical: Telemetry · Target Stakeholders: Clinical Trial Sponsors, Home-Use BCI Companies, Specialized Neuro-Rehab Networks</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="sf-btn sf-btn-primary" href="/">Open Live App</a>
-        <a class="sf-btn" href="/landing">Landing Page</a>
-        <a class="sf-btn" href="/deck">12-Slide Deck</a>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-      </div>
-    </div>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="./">NeuroCaregiver Ops <span>&middot; prototype</span></a><nav class="sf-appbar__nav" aria-label="Main"><a href="landing">Overview</a><a href="./">App</a><a href="deck">Pitch deck</a><a href="whitepaper" aria-current="page">Technical notes</a></nav></header>
+<main class="notes" id="main">
+  <span class="proto">Prototype, not a medical device</span>
+  <h1>Technical notes: how the weekly task check works</h1>
+  <p>These notes explain what the prototype does, step by step, in plain words. They also say what it does not do.</p>
 
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>1. Abstract &amp; Industry Problem</h2>
-      <p>Home-use BCI trials (Synchron, Neuralink, Blackrock) suffer high attrition because unpaid family caregivers spend 2-4 hrs/day on donning, charging, and troubleshooting with zero sponsor telemetry on burnout or home uptime.</p>
-      <p>NeuroCaregiver Burnout &amp; Home-Ops OS addresses this gap with a zero-dependency, tenant-isolated SaaS verification workbench engineered on <strong>SignalForge Kit</strong>, delivering deterministic pass/fail gating (85% release floor), cryptographic 21 CFR Part 11 SHA-256 receipts, and automated PDF 1.4 / signed ZIP evidence packaging.</p>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>2. Modular System Architecture</h2>
-      <ul>
-        <li><strong>Identity &amp; Access Control:</strong> Salted 120,000-iteration PBKDF2-HMAC-SHA256 user accounts, HS256 JWT sessions, and SHA-256 hashed programmatic API keys (<code>X-API-Key</code>) with instant revocation.</li>
-        <li><strong>Multi-Tenant Persistence:</strong> SQLite WAL for single-node local/edge deployments with idempotent PostgreSQL Row-Level Security (RLS) migration SQL for multi-replica horizontal cloud scale.</li>
-        <li><strong>Fail-Closed Evidence Pipeline:</strong> Real CSV artifact ingestion computes deterministic pass rates against the 85% threshold, seals a canonical SHA-256 receipt in the audit ledger, and renders branded PDF 1.4 reports plus tamper-evident ZIP dossiers (<code>MANIFEST_SHA256.json</code>).</li>
-        <li><strong>AI Agent &amp; Developer Interop:</strong> Native Model Context Protocol (<code>POST /mcp</code> + stdio), OpenAPI 3.1 explorer (<code>/docs</code>), Prometheus telemetry (<code>/metrics</code>), HMAC-SHA256 outbound webhooks, and dual zero-dep Python &amp; ESM JS/TS SDKs.</li>
-      </ul>
-    </div>
-
-    <div class="sf-card" style="margin-bottom:16px;">
-      <h2>3. Verification &amp; Cloud Deployment Readiness</h2>
-      <p>Every release passes 10 automated end-to-end verification gates via <code>signalforge verify</code> and cloud preflight via <code>signalforge deploy --check</code> (non-root UID 10001 Dockerfile, Render blueprint, secret hygiene, and database backend detection).</p>
-    </div>
-
-    <div class="sf-notice"><strong>Truth-in-Evidence Charter:</strong> NeuroCaregiver Home-Ops OS runs deterministic in-silico caregiver burden and home-uptime telemetry audits; clinical social work and IRB oversight remain required.</div>
+  <div class="honest" role="note">
+    <strong>Honest status.</strong> This is not a claim of 21 CFR Part 11 compliance, the US rule for electronic records. The prototype has not been tested with carers or study teams. It does not measure burnout or stress.
   </div>
-<script src="/ui/signal-desk.js"></script>
+
+  <section class="box" aria-labelledby="h-problem">
+    <h2 id="h-problem">1. The problem we think exists</h2>
+    <p>In home studies of brain-computer interfaces (BCIs, devices that read brain signals), a family carer often charges, fits and fixes the device. We think this takes real time each day. How much is not known yet.</p>
+    <p>Study teams rarely see this work. So a hard week can go unnoticed until someone leaves the study.</p>
+  </section>
+
+  <section class="box" aria-labelledby="h-how">
+    <h2 id="h-how">2. What the check does</h2>
+    <ul>
+      <li>You paste a task list. Each line is one task, with a <code>status</code> column.</li>
+      <li>It counts the tasks not done. These are lines marked fail, missed, skipped, no, not done, error, or left blank.</li>
+      <li>It works out the share of tasks that went fine. If that is 85% or more, the week is "On track". Otherwise it is "Needs a closer look".</li>
+      <li>It lists the tasks not done by day and name, so you know what to ask about.</li>
+    </ul>
+  </section>
+
+  <section class="box" aria-labelledby="h-line">
+    <h2 id="h-line">3. About the 85% line</h2>
+    <p>85% is a starting guess, not a clinical standard. Your study team can choose a different line.</p>
+    <p>With short lists the line is coarse. With 8 tasks, 7 done (87.5%) is on track, but 6 done (75%) is not.</p>
+  </section>
+
+  <section class="box" aria-labelledby="h-records">
+    <h2 id="h-records">4. Saved results and files</h2>
+    <ul>
+      <li>Each check is saved with a fingerprint. This is a SHA-256 code that changes if the saved result is edited later. It is a simple tamper check, not a regulatory sign-off.</li>
+      <li>You can download the latest check as a PDF report or a ZIP file. The ZIP holds the PDF, the raw result and a list of fingerprints.</li>
+      <li>In the test version, each browser tab gets its own test space. Nothing is kept between visits on purpose.</li>
+    </ul>
+  </section>
+
+  <section class="box" aria-labelledby="h-not">
+    <h2 id="h-not">5. What is not built yet</h2>
+    <ul>
+      <li>No accounts, sign-up or payment for pilot users.</li>
+      <li>No link to any BCI device or app. You type or paste the list yourself.</li>
+      <li>No carer strain survey, and no alerts to a social worker. Both are planned.</li>
+      <li>No medical advice. A social worker or care team should review any concern.</li>
+    </ul>
+  </section>
+
+  <p>Any real study would need review by an ethics board and clinical social work oversight.</p>
+</main>
+<footer class="site-foot">
+  <p>NeuroCaregiver Ops is an untested studio prototype. It is not a medical device.</p>
+  <p><a href="./">App</a> · <a href="landing">Overview</a> · <a href="deck">Pitch deck</a></p>
+</footer>
 </body>
 </html>

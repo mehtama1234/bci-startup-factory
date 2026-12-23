@@ -22,11 +22,11 @@ from products._report_export import build_branded_pdf, build_signed_dossier_zip
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "diligence_founder", "name": "Founder Desk", "price_usd_mo": 399, "seats": 3, "features": ["1,000-Trial Monte Carlo FIH Risk", "Cap-Table & Data-Room CSV/JSON Upload", "Branded PDF 1.4 & SHA-256 ZIP IC Memos"]},
-    {"id": "diligence_fund", "name": "VC Fund / Hospital VAC", "price_usd_mo": 1499, "seats": 20, "features": ["60-Company Neurotech Benchmarks", "Hospital MS-DRG + NTAP ROI", "Multi-Deal Portfolio Diligence"]},
+    {"id": "diligence_founder", "name": "Founder Desk", "price_usd_mo": 399, "seats": 3, "features": ["Example price, not live: payment is not built yet", "Cap table (CSV) and cash summary checks", "Simulation of cash to a first study in people (500 trials, example model)", "PDF memo and ZIP bundle"]},
+    {"id": "diligence_fund", "name": "Fund or hospital team", "price_usd_mo": 1499, "seats": 20, "features": ["Example price, not live: payment is not built yet", "Hospital cost and payment check (fixed example payment values)", "Many deals in one place (planned, not built yet)", "Comparison with other startups (not built yet)"]},
 ]
 
-CHARTER = "NeuroVAC & Diligence Desk runs deterministic in-silico Monte Carlo runway, cap-table, and Hospital VAC ROI models; formal legal, financial, and clinical due diligence remain required."
+CHARTER = "Prototype, example models, not advice. Uses fixed example numbers, not real hospital or market data. Full legal, financial and clinical review is still needed."
 
 
 def _parse_cap_table_csv(csv_text: str) -> Dict[str, Any]:
@@ -91,37 +91,63 @@ def _parse_dataroom_json(raw: Any) -> Dict[str, Any]:
     }
 
 
+_PLAIN_ISSUES = [
+    ("HOSPITAL_UNDERWATER", "With the example hospital payment and costs, hospitals would lose money on each case, so a hospital buying committee would likely say no. Next: test a lower device price."),
+    ("COE_BREAKEVEN_HIGH", "A hospital would need too many cases a year to cover its set-up cost. Next: test a lower device price."),
+    ("PRIOR_AUTH_SLA_BREACH", "Insurer approval would take longer than the 14-day target (based on example insurer figures, not this startup's)."),
+    ("APPEAL_OVERTURN_LOW", "Too few insurer refusals would be overturned on appeal (based on example insurer figures, not this startup's)."),
+    ("MFG_MARGIN_LOW", "The startup keeps less than 65% of the device price after example making costs. Next: test a higher price or ask about costs."),
+    ("GRANT_LEVERAGE_LOW", "Grants are under 20% of cash plus grants. Next: ask about public grant plans."),
+    ("RUNWAY_SHORT", "Cash may run out before FDA permission to start a first study in people, with less than 3 months to spare. Next: ask about the next raise."),
+    ("FOUNDER_DILUTION_SEVERE", "Founders would own under 40% after the next funding round. This is a fixed guess, not taken from the cap table."),
+    ("BURN_MULTIPLE_HIGH", "Spending is high for the progress made (example assumption)."),
+]
+
+
+def _plain_issue(code: Any) -> str:
+    s = str(code)
+    for key, text in _PLAIN_ISSUES:
+        if s.startswith(key):
+            return text
+    return s
+
+
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "IC_DILIGENCE_INVESTABLE" if passed else "IC_DILIGENCE_HOLD"
+    verdict = "Worth a closer look (not advice)" if passed else "Hold: issues to ask about"
     upload = res.get("upload_analysis") or {}
     coe = res.get("coe") or {}
     vc = res.get("vc") or {}
     mc = res.get("mc") or {}
-    startup = str(upload.get("startup_name") or coe.get("program_name") or vc.get("startup_name") or "Neurotech Venture")
+    startup = str(upload.get("startup_name") or coe.get("program_name") or vc.get("startup_name") or "Brain-device startup")
 
+    def _ok(flag: Any) -> str:
+        return "Passes" if flag else "Hold"
+
+    fmt = upload.get("format")
+    file_label = {"CAP_TABLE_CSV": "Cap table (who owns shares)", "DATAROOM_JSON": "Cash summary"}.get(str(fmt), "Typed-in numbers")
     kpis = [
-        ("Target Venture", startup),
-        ("Tenant / Analyst", f"{run['tenant_id']} / {run['actor']}"),
-        ("Uploaded Artifact", f"{upload.get('format', 'Standard')} · {'PASS' if upload.get('passed', True) else 'HOLD'}"),
-        ("Hospital VAC / MS-DRG ROI", "PASS" if coe.get("passed") else "HOLD"),
-        ("Venture Runway & Grants", "PASS" if vc.get("passed") else "HOLD"),
-        ("Monte Carlo Trials", str(mc.get("trials", 500))),
+        ("Startup checked", startup),
+        ("Workspace", "Shared demo workspace" if str(run["tenant_id"]) == "vac_demo" else str(run["actor"])),
+        (file_label, _ok(upload.get("passed", True))),
+        ("Hospital money check (example values)", _ok(coe.get("passed"))),
+        ("Will the cash last to a first human study (FDA go-ahead)?", _ok(vc.get("passed"))),
+        ("Possible futures tried (context only)", str(mc.get("trials", 500))),
     ]
     findings: List[str] = []
-    if upload.get("format") == "CAP_TABLE_CSV":
-        findings.append(f"Cap table parsed: {upload.get('shareholder_count')} holders, founder/common ownership {upload.get('founder_common_pct')}% (20% floor).")
-    elif upload.get("format") == "DATAROOM_JSON":
-        findings.append(f"Data room parsed: implied runway {upload.get('implied_runway_months')} months (18-month floor).")
+    if fmt == "CAP_TABLE_CSV":
+        findings.append(f"Cap table: {upload.get('shareholder_count')} holders. Founders and ordinary (common) shareholders own {upload.get('founder_common_pct')}%. We look for at least 20%.")
+    elif fmt == "DATAROOM_JSON":
+        findings.append(f"Cash summary: cash plus grants last about {upload.get('implied_runway_months')} months. We look for at least 18.")
     for v in (coe.get("violations") or []) + (vc.get("violations") or []):
-        findings.append(str(v))
-    if not findings:
-        findings.append("All Monte Carlo risk, Hospital VAC MS-DRG/NTAP ROI, and venture runway gates passed.")
+        findings.append(_plain_issue(v))
+    if len(findings) <= 1:
+        findings.append("No problems found in the file, hospital or runway checks. These use fixed example models. Next: full legal, financial and clinical review.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroVAC & Diligence Desk — IC & Hospital VAC Memo ({startup})",
-        subtitle="Monte Carlo FIH Risk, Cap-Table Integrity & Hospital Value Analysis Committee ROI",
+        title=f"First-pass check: {startup}",
+        subtitle="Prototype · example models · not advice. NeuroVAC Diligence Desk memo.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -165,6 +191,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
                 cash_m = float(body.get("available_cash_usd_m", max(18.0, upload["total_invested_usd"] / 1_000_000.0)))
                 grants_m = float(body.get("non_dilutive_grants_usd_m", 7.5))
                 asp = float(body.get("device_asp_usd", 38_000.0))
+                burn_m = 0.95  # fixed example spending; the cap-table mode has no spending field
             elif body.get("dataroom_json") is not None:
                 upload = _parse_dataroom_json(body["dataroom_json"])
                 name = upload["startup_name"]
@@ -172,6 +199,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
                 cash_m = upload["available_cash_usd_m"]
                 grants_m = upload["non_dilutive_grants_usd_m"]
                 asp = upload["device_asp_usd"]
+                burn_m = upload["monthly_burn_usd_m"]
             else:
                 return 400, {"ok": False, "error": "provide_dataroom_json_or_cap_table_csv"}
         except Exception as exc:
@@ -179,7 +207,13 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
 
         mc = run_venture_monte_carlo(modality=modality, available_cash_usd_m=cash_m, trials=500)
         coe = model_hospital_reimburse_ops(program_name=name, device_asp_usd=asp)
-        vc = model_bci_venture_runway(startup_name=name, non_dilutive_grants_usd_m=grants_m)
+        # Runway uses the user's own cash and monthly spending, so it matches the file card.
+        vc = model_bci_venture_runway(
+            startup_name=name,
+            equity_raised_usd_m=cash_m,
+            non_dilutive_grants_usd_m=grants_m,
+            monthly_net_burn_usd_m=burn_m,
+        )
         investable = bool(upload["passed"] and coe["passed"] and vc["passed"])
         proj = store.create_project(tid, actor, name, modality, "Uploaded Diligence Data-Room", 16)
         rec = store.record_run(

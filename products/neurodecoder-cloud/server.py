@@ -1,4 +1,4 @@
-"""Standalone Product #7: NeuroDecoder Cloud — Real-Time BCI Decoder, Eval CSV Upload, Continual Learning, Speech Phoneme & NFM Zero-Shot SaaS."""
+"""Standalone Product #7: NeuroDecoder Cloud (prototype). Checks a BCI decoder trial log (CSV) against prototype limits, plus simulator checks."""
 from __future__ import annotations
 
 import csv
@@ -30,9 +30,9 @@ PRICING = [
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "Real Closed-Loop Decoder Trial CSV Upload",
-            "Nightly Continual-Learning Forgetting & PCCP Guard",
-            "Branded PDF 1.4 & SHA-256 Signed PCCP ZIP Dossiers",
+            "Planned: trial log (CSV) checks against prototype limits",
+            "Planned: simulated learning-over-time check",
+            "Planned: PDF report and ZIP bundle with a SHA-256 fingerprint (not a signature)",
         ],
     },
     {
@@ -41,14 +41,24 @@ PRICING = [
         "price_usd_mo": 3499,
         "seats": 50,
         "features": [
-            "Unlimited FDA PCCP / NIST AI RMF Model Card Exports",
-            "Dedicated PostgreSQL RLS & CI/CD Model Release Gates",
-            "21 CFR Part 11 SHA-256 Signed Benchmark Ledger",
+            "Planned: more seats and checks (not built yet)",
+            "Planned: a separate database per team (not built yet)",
+            "Planned: release checks in your build pipeline (not built yet)",
         ],
     },
 ]
 
-CHARTER = "NeuroDecoder Cloud runs deterministic in-silico neural decoder trial audits, FDA PCCP guardrails, and NIST AI RMF model cards; locked clinical validation cohorts and FDA PMA/De Novo clearance remain required."
+CHARTER = "NeuroDecoder Cloud is a prototype. It runs software-only checks against limits we picked. It is not an FDA document and is not cleared or approved by the FDA."
+
+VERDICT_MEETS = "Meets prototype limits (stand-in values are not marked)"
+VERDICT_MISSES = "Does not meet prototype limits"
+
+SIM_LABELS = [
+    ("cursor", "Cursor control simulation"),
+    ("continual", "Learning-over-time check (fixed example inputs)"),
+    ("speech", "Speech decoding check (limit: 15% word error rate)"),
+    ("nfm", "New-user transfer check (fixed example inputs)"),
+]
 
 
 def _parse_decoder_eval_csv(csv_text: str) -> Dict[str, Any]:
@@ -57,26 +67,38 @@ def _parse_decoder_eval_csv(csv_text: str) -> Dict[str, Any]:
     bitrates: List[float] = []
     wers: List[float] = []
     hits = 0
+    hit_known = 0
     total = 0
+    # Empty cells are left out of the averages instead of being filled in.
+    # A column with no values at all falls back to a fixed stand-in, except
+    # target_hit: with no hit data the hit rate counts as 0% (fails closed).
     for r in reader:
         if not r:
             continue
         norm = {str(k or "").strip().lower(): str(v or "").strip() for k, v in r.items()}
         total += 1
-        latencies.append(float(norm.get("latency_ms") or "20.0"))
-        bitrates.append(float(norm.get("bitrate_bps") or "4.5"))
-        wers.append(float(norm.get("wer_pct") or "12.0"))
-        hit_raw = norm.get("target_hit") or norm.get("hit") or "true"
-        if hit_raw.lower() in {"1", "true", "yes", "y", "hit"}:
-            hits += 1
+        if norm.get("latency_ms"):
+            latencies.append(float(norm["latency_ms"]))
+        if norm.get("bitrate_bps"):
+            bitrates.append(float(norm["bitrate_bps"]))
+        if norm.get("wer_pct"):
+            wers.append(float(norm["wer_pct"]))
+        hit_raw = norm.get("target_hit") or norm.get("hit") or ""
+        if hit_raw:
+            hit_known += 1
+            if hit_raw.lower() in {"1", "true", "yes", "y", "hit"}:
+                hits += 1
     if total == 0:
         raise ValueError("decoder_eval_csv_has_no_rows")
+    latencies = latencies or [20.0]
+    bitrates = bitrates or [4.5]
+    wers = wers or [12.0]
     lat_sorted = sorted(latencies)
     p95_idx = min(len(lat_sorted) - 1, int(0.95 * (len(lat_sorted) - 1)))
     p95_lat = round(lat_sorted[p95_idx], 2)
     mean_bitrate = round(sum(bitrates) / len(bitrates), 3)
     mean_wer = round(sum(wers) / len(wers), 2)
-    hit_rate = round(100.0 * hits / total, 2)
+    hit_rate = round(100.0 * hits / hit_known, 2) if hit_known else 0.0
     passed = p95_lat <= 40.0 and hit_rate >= 85.0 and mean_wer <= 20.0
     return {
         "format": "DECODER_EVAL_CSV",
@@ -92,7 +114,7 @@ def _parse_decoder_eval_csv(csv_text: str) -> Dict[str, Any]:
 def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
     res = run["result"]
     passed = bool(run["passed"])
-    verdict = "PCCP_DECODER_PASS" if passed else "PCCP_DECODER_HOLD"
+    verdict = VERDICT_MEETS if passed else VERDICT_MISSES
     eval_csv = res.get("eval_upload") or {}
     kpis_d = res.get("kpis") or {}
     nfm = res.get("nfm") or {}
@@ -100,21 +122,32 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
     kpis = [
         ("Decoder Model", model_name),
-        ("Tenant / ML Lead", f"{run['tenant_id']} / {run['actor']}"),
-        ("Uploaded Eval Trials", f"{eval_csv.get('trial_count', 0)} trials · p95 {eval_csv.get('p95_latency_ms', 0)} ms · {eval_csv.get('target_hit_rate_pct', 0)}% hit" if eval_csv else "Standard 4-Engine Benchmark"),
-        ("Fitts Throughput", f"{kpis_d.get('fitts_throughput_bps', 0)} bps"),
-        ("Speech WER / WPM", f"{kpis_d.get('speech_wer_pct', 0)}% WER · {kpis_d.get('speech_wpm', 0)} WPM"),
-        ("NFM Day-0 Zero-Shot", f"{kpis_d.get('nfm_zero_shot_day0_pct', 0)}%"),
+        ("Workspace / user", f"{run['tenant_id']} / {run['actor']}"),
+        ("Your trial log", f"{eval_csv.get('trial_count', 0)} trials · slow-case delay {eval_csv.get('p95_latency_ms', 0)} ms · {eval_csv.get('target_hit_rate_pct', 0)}% hit" if eval_csv else "Simulator only (no file uploaded)"),
+        ("Cursor simulation (other inputs fixed)", f"{kpis_d.get('fitts_throughput_bps', 0)} bits per second"),
+        ("Speech check: word error rate", f"{kpis_d.get('speech_wer_pct', 0)}%"),
+        ("Speaking speed (fixed example input)", f"{kpis_d.get('speech_wpm', 0)} words a minute"),
+        ("New-user transfer (example input)", f"{kpis_d.get('nfm_zero_shot_day0_pct', 0)}%"),
     ]
     findings: List[str] = []
     if eval_csv and not eval_csv.get("passed", True):
-        findings.append(f"Uploaded trial log breached SLA (p95={eval_csv.get('p95_latency_ms')} ms, hit={eval_csv.get('target_hit_rate_pct')}%, WER={eval_csv.get('mean_wer_pct')}%).")
-    if not findings:
-        findings.append("All closed-loop Fitts cursor, continual learning retention, speech WER, and NFM zero-shot gates passed.")
+        findings.append(f"Trial log misses a prototype limit (slow-case delay {eval_csv.get('p95_latency_ms')} ms, limit 40; hit rate {eval_csv.get('target_hit_rate_pct')}%, limit 85; word error rate {eval_csv.get('mean_wer_pct')}%, limit 20).")
+    elif eval_csv:
+        findings.append("Trial log meets all three prototype limits (delay, hit rate, word error rate).")
+    if eval_csv:
+        findings.append("If your file had no delay or word error rate values, a stand-in value was used. This report does not mark stand-in values.")
+    for key, label in SIM_LABELS:
+        check = res.get(key) or {}
+        if check and not check.get("passed", True):
+            why = "; ".join(str(v) for v in (check.get("violations") or [])[:2])
+            findings.append(f"Simulator check did not pass: {label}." + (f" Reason: {why}" if why else ""))
+    if bool(res.get("decoder_ready", passed)) and passed:
+        findings.append("All simulator checks passed. Two of them use fixed example inputs, not your data.")
+    findings.append("Limits were picked by us for this prototype. They are not from the FDA or any standard.")
 
     pdf = build_branded_pdf(
-        title=f"NeuroDecoder Cloud — FDA PCCP & Decoder Benchmark Report ({model_name})",
-        subtitle="Closed-Loop BCI Latency, Continual Learning, Speech Phoneme & NFM Zero-Shot Audit",
+        title="Prototype decoder check report (not an FDA document)",
+        subtitle=f"Decoder: {model_name[:40]}. Software-only checks. Not clinical evidence.",
         verdict=verdict,
         receipt_sha256=run["receipt_sha256"],
         kpi_rows=kpis,
@@ -284,9 +317,8 @@ def _handle_api(
             "pccp_release_gate": "PASS" if latest_run["passed"] else "HOLD",
             "kpis": latest_run["result"].get("kpis", {}),
             "regulatory_standards": [
-                "FDA Predetermined Change Control Plan (PCCP) for AI/ML-Enabled Device Software Functions",
-                "NIST AI RMF 1.0 (Map / Measure / Manage)",
-                "IEC 62304 Class C Software Lifecycle & 21 CFR Part 11 Audit Trail",
+                "Background reading only, no compliance claimed: FDA guidance on Predetermined Change Control Plans (PCCP)",
+                "Background reading only, no compliance claimed: NIST AI Risk Management Framework 1.0",
             ],
             "truth_in_evidence": CHARTER,
         }
@@ -298,7 +330,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_benchmark_runs_found"}
         pdf, _verdict, model_name = _build_pdf_for_run(run)
-        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_pccp_report.pdf"
+        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_prototype_report.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/decoder/export.zip":
@@ -308,14 +340,14 @@ def _handle_api(
         pdf, verdict, model_name = _build_pdf_for_run(run)
         zbytes = build_signed_dossier_zip(
             product_slug="neurodecoder-cloud",
-            title=f"NeuroDecoder Cloud PCCP Dossier — {model_name}",
+            title=f"NeuroDecoder Cloud prototype check bundle (not an FDA document) - {model_name}",
             verdict=verdict,
             receipt_sha256=run["receipt_sha256"],
             audit_payload=run["result"],
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_bundle.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None

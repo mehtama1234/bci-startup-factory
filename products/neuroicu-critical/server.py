@@ -20,24 +20,24 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "icu_pro",
-        "name": "Critical & Home Care Pro",
+        "name": "Care Team (planned, example price, not live)",
         "price_usd_mo": 699,
         "seats": 10,
         "features": [
-            "Rapid Bedside ICU EEG Seizure Triage & ROI Verifier",
-            "Multi-Hour Cognitive Load & NASA-TLX Pacing Auditor",
-            "IEC 60601-1-11 Home Caregiver & Tele-BCI Uptime Gate",
+            "ICU brain-monitor setup check (prototype)",
+            "Staff workload check (prototype)",
+            "Home caregiver fitting check (prototype)",
         ],
     },
     {
         "id": "icu_enterprise",
-        "name": "Hospital System Enterprise",
+        "name": "Hospital System (planned, example price, not live)",
         "price_usd_mo": 2599,
         "seats": 50,
         "features": [
-            "Hospital-Wide ICU & Home Tele-BCI Fleet QA",
-            "Dedicated PostgreSQL RLS & Nursing Usability Logs",
-            "21 CFR Part 11 SHA-256 Care Ops Receipts",
+            "Checks across several units (planned, not built yet)",
+            "Saved history of checks (planned, not built yet)",
+            "Up to 50 staff (planned)",
         ],
     },
 ]

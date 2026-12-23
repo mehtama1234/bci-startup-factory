@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroShield RNS · Our untested idea for a seizure-catching brain implant · Sense.Silicon</title>
+<meta name="description" content="NeuroShield RNS is our untested idea, with a made-up working name: a skull implant that listens for a seizure starting and answers with a short pulse.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<style>
+/* NeuroShield RNS only: the mark and wordmark. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+<script>
+  /* The site remembers "research-dark" or "research-light"; the house kit reads data-theme dark or light. */
+  (function () {
+    try {
+      var t = localStorage.getItem("sd_theme");
+      if (t === "research-dark") document.documentElement.setAttribute("data-theme", "dark");
+      if (t === "research-light") document.documentElement.setAttribute("data-theme", "light");
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar sd-espresso-bar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../memos/index.html">Companies and ideas</a>
+    <a href="../memos/neuroshield-rns.html">Read the full notes</a>
+    <a href="../decks/neuroshield-rns.html">Slide show</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">Our ideas <span>· NeuroShield RNS, a working name</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 7">
+    <li data-state="here"><span class="hk-sr">What it is</span></li>
+    <li><span class="hk-sr">The problem</span></li>
+    <li><span class="hk-sr">The drawing</span></li>
+    <li><span class="hk-sr">Listen, then pulse</span></li>
+    <li><span class="hk-sr">Read a listen-only week</span></li>
+    <li><span class="hk-sr">Evidence and gaps</span></li>
+    <li><span class="hk-sr">The rest of the plan</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="on-h">
+      <div class="hk-board__top">
+        <div>
+          <svg class="hk-mark" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="NeuroShield RNS mark: a calm brain trace, a short burst of sharp spikes as a seizure starts, one small pulse, then the trace calm again"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 23.8 c 1.7 -1.5, 3.3 -1.7, 4.9 -.2 s 3.2 1.6, 4.8 .1 s 3.1 -1.4, 4.6 .3" stroke-width="1.3"/><path d="M15.9 24 L17.6 15.2 L19.3 31.6 L21.2 9.4 L23.1 35.2 L24.8 17.8 L25.9 23.4" stroke-width="1.7"/><path d="M31.6 23.6 c 1.5 -.9, 2.9 -1, 4.3 -.1 s 2.9 .9, 4.3 0 s 2.8 -.7, 4.2 .1" stroke-width="1.3"/><path d="M1.8 4.6 h 22.6" stroke-width="1" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="27.6" y="13.4" width="2.4" height="20.4" rx=".6"/></g><text x="56" y="26">NeuroShield<tspan class="hk-mark__tag" dx="7">RNS</tspan></text></svg>
+          <p class="hk-kicker"><span>Our idea, not a product</span></p>
+          <h1 id="on-h" class="hk-board__head">NeuroShield RNS: <em>a brain implant that would listen for weeks, then answer a seizure with a short pulse as it starts.</em></h1>
+        </div>
+      </div>
+      <p class="hk-lede">For adults whose seizures start in one part of the brain and keep coming despite drugs, and the epilepsy teams who treat them.</p>
+      <p>Planned difference from NeuroPace's approved implant: ours would aim to be safe in a strong MRI (magnetic resonance imaging) scanner. Untested; NeuroPace's scanner rules not checked.</p>
+      <dl class="hk-kv" aria-label="Where this idea stands">
+        <div><dt>Stage</dt><dd>untested idea on paper</dd></div>
+        <div><dt>Built</dt><dd>nothing yet</dd></div>
+        <div data-state="notrun"><dt>Tested in people</dt><dd>not yet</dd></div>
+        <div><dt>Allowed for sale by the FDA, the US regulator</dt><dd>no</dd></div>
+      </dl>
+      <div class="hk-board__meta">
+        <span class="hk-flag">data updated 18 December 2026</span>
+      </div>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="../memos/neuroshield-rns.html">Read the full notes</a>
+      </div>
+      <p>Or <a href="../decks/neuroshield-rns.html">see the slide show</a>. No team contact yet; the name is made up. We plan and fund brain-device companies, so we are not neutral.</p>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="prob-h">
+      <div class="hk-panel__head">
+        <h2 id="prob-h" class="hk-panel__sub">Seizures that drugs do not stop, seen by patient, doctor and hospital <span>· our wording, not real quotes</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patient: "I still have seizures on the best drugs."</b><span>Seizures that keep coming risk injury and, rarely, sudden unexpected death. Source: a 2017 American Academy of Neurology guideline.</span></div><span class="hk-pill">Public record</span></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Epilepsy doctor: "It has to react fast, but not fire on everything."</b><span>Our own target, not set by doctors: catch a seizure within 100 milliseconds. Every false alarm wastes battery.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Hospital: "Can this patient go in our 3 T scanner tonight?"</b><span>3 T, or 3 tesla, means a strong MRI scanner. Metal leads can heat up in one.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="drawing" data-hk-step aria-labelledby="dr-h">
+      <h2 id="dr-h" class="hk-panel__sub">A strip on the brain that listens first and pulses only at a start <span>· parts A to E, and one test not yet run (F)</span></h2>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.619"><svg class="dk" viewBox="-344.04 -193.60 620.09 383.00" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run"><title>Scalp, skull and brain drawn as separate layers, with an implant in the skull, two leads, a review screen and a test not yet run</title><polygon class="sh" points="0.0,14.0 84.9,63.0 24.2,98.0 -60.6,49.0"/><polygon class="ft e" points="0.0,-28.0 200.1,87.5 97.0,147.0 -103.1,31.5"/><polygon class="fl e" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><polygon class="fr e" points="200.1,94.5 97.0,154.0 97.0,147.0 200.1,87.5"/><polygon class="side-h" points="-103.1,38.5 97.0,154.0 97.0,147.0 -103.1,31.5"/><path class="gl" d="M18.2 -17.5L-84.9 42.0M36.4 -7.0L-66.7 52.5M54.6 3.5L-48.5 63.0M72.7 14.0L-30.3 73.5M90.9 24.5L-12.1 84.0M109.1 35.0L6.1 94.5M127.3 45.5L24.2 105.0M145.5 56.0L42.4 115.5M163.7 66.5L60.6 126.0M181.9 77.0L78.8 136.5M-18.2 -17.5L181.9 98.0M-36.4 -7.0L163.7 108.5M-54.6 3.5L145.5 119.0M-72.7 14.0L127.3 129.5M-90.9 24.5L109.1 140.0"/><path class="dash" d="M-60.6 25.2L-60.6 -156.8"/><path class="dash" d="M24.2 74.2L24.2 -107.8"/><path class="dash" d="M84.9 39.2L84.9 -142.8"/><g data-sp="brain"><polygon class="ft e" points="0.0,-26.6 84.9,22.4 24.2,57.4 -60.6,8.4"/><polygon class="fl e" points="-60.6,28.0 24.2,77.0 24.2,57.4 -60.6,8.4"/><polygon class="fr e" points="84.9,42.0 24.2,77.0 24.2,57.4 84.9,22.4"/></g><g data-sp="brain"><path class="ln-fill" d="M-9.1 -14.4 L5.5 -1.8 L31.5 5.6 L44.3 20.6 L64.9 28.3"/></g><g data-sp="brain"><path class="ln-fill" d="M-24.2 -5.6 L-9.7 7.0 L16.4 14.3 L29.1 29.4 L49.7 37.1"/></g><g data-sp="brain"><path class="ln-fill" d="M-39.4 3.1 L-24.9 15.7 L1.2 23.1 L13.9 38.1 L34.6 45.8"/></g><g data-sp="depth lead"><path class="tb tb-o" d="M21.8 14.0 L21.8 35.7" stroke-width="6.6"/><path class="tb tb-i" d="M21.8 14.0 L21.8 35.7" stroke-width="4.1"/></g><g data-sp="depth lead"><path class="dash" d="M21.8 36.4 L21.8 51.1"/></g><g data-sp="brain-surface strip"><g class="focus"><polygon class="ft e" points="-14.5,-12.9 24.2,9.5 13.3,15.8 -25.5,-6.6"/><polygon class="fl e" points="-25.5,-4.9 13.3,17.5 13.3,15.8 -25.5,-6.6"/><polygon class="fr e" points="24.2,11.2 13.3,17.5 13.3,15.8 24.2,9.5"/></g></g><g data-sp="strip contacts"><polygon class="ln-fill" points="-12.5,-5.5 -12.8,-5.3 -13.2,-5.2 -13.6,-5.1 -14.1,-5.0 -14.5,-5.0 -15.0,-5.0 -15.4,-5.1 -15.9,-5.2 -16.3,-5.3 -16.6,-5.5 -16.9,-5.7 -17.1,-5.9 -17.3,-6.1 -17.4,-6.4 -17.5,-6.7 -17.4,-6.9 -17.3,-7.2 -17.1,-7.4 -16.9,-7.7 -16.6,-7.9 -16.3,-8.0 -15.9,-8.2 -15.4,-8.3 -15.0,-8.3 -14.5,-8.3 -14.1,-8.3 -13.6,-8.3 -13.2,-8.2 -12.8,-8.0 -12.5,-7.9 -12.2,-7.7 -12.0,-7.4 -11.8,-7.2 -11.7,-6.9 -11.6,-6.7 -11.7,-6.4 -11.8,-6.1 -12.0,-5.9 -12.2,-5.7"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="-3.0,-0.0 -3.4,0.2 -3.8,0.3 -4.2,0.4 -4.6,0.5 -5.1,0.5 -5.5,0.5 -6.0,0.4 -6.4,0.3 -6.8,0.2 -7.2,-0.0 -7.5,-0.2 -7.7,-0.4 -7.9,-0.7 -8.0,-0.9 -8.0,-1.2 -8.0,-1.5 -7.9,-1.7 -7.7,-2.0 -7.5,-2.2 -7.2,-2.4 -6.8,-2.6 -6.4,-2.7 -6.0,-2.8 -5.5,-2.9 -5.1,-2.9 -4.6,-2.9 -4.2,-2.8 -3.8,-2.7 -3.4,-2.6 -3.0,-2.4 -2.7,-2.2 -2.5,-2.0 -2.3,-1.7 -2.2,-1.5 -2.2,-1.2 -2.2,-0.9 -2.3,-0.7 -2.5,-0.4 -2.7,-0.2"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="6.4,5.4 6.1,5.6 5.7,5.8 5.3,5.9 4.8,5.9 4.4,5.9 3.9,5.9 3.5,5.9 3.0,5.8 2.7,5.6 2.3,5.4 2.0,5.2 1.8,5.0 1.6,4.8 1.5,4.5 1.4,4.3 1.5,4.0 1.6,3.7 1.8,3.5 2.0,3.3 2.3,3.1 2.7,2.9 3.0,2.8 3.5,2.7 3.9,2.6 4.4,2.6 4.8,2.6 5.3,2.7 5.7,2.8 6.1,2.9 6.4,3.1 6.7,3.3 7.0,3.5 7.1,3.7 7.2,4.0 7.3,4.3 7.2,4.5 7.1,4.8 7.0,5.0 6.7,5.2"/></g><g data-sp="strip contacts"><polygon class="ln-fill" points="15.9,10.9 15.5,11.1 15.1,11.2 14.7,11.3 14.3,11.4 13.8,11.4 13.4,11.4 12.9,11.3 12.5,11.2 12.1,11.1 11.8,10.9 11.5,10.7 11.2,10.5 11.0,10.2 10.9,10.0 10.9,9.7 10.9,9.5 11.0,9.2 11.2,9.0 11.5,8.7 11.8,8.5 12.1,8.4 12.5,8.2 12.9,8.1 13.4,8.1 13.8,8.0 14.3,8.1 14.7,8.1 15.1,8.2 15.5,8.4 15.9,8.5 16.2,8.7 16.4,9.0 16.6,9.2 16.7,9.5 16.7,9.7 16.7,10.0 16.6,10.2 16.4,10.5 16.2,10.7"/></g><g data-sp="skull"><polygon class="ft e" points="0.0,-134.4 84.9,-85.4 24.2,-50.4 -60.6,-99.4"/><polygon class="fl e" points="-60.6,-89.6 24.2,-40.6 24.2,-50.4 -60.6,-99.4"/><polygon class="fr e" points="84.9,-75.6 24.2,-40.6 24.2,-50.4 84.9,-85.4"/></g><g data-sp="skull"><polygon class="tex" points="-60.6,-91.3 24.2,-42.3 24.2,-48.7 -60.6,-97.7"/></g><g data-sp="implant in the skull"><polygon class="ft e" points="12.1,-113.4 43.6,-95.2 24.2,-84.0 -7.3,-102.2"/><polygon class="fl e" points="-7.3,-97.3 24.2,-79.1 24.2,-84.0 -7.3,-102.2"/><polygon class="fr e" points="43.6,-90.3 24.2,-79.1 24.2,-84.0 43.6,-95.2"/></g><g data-sp="implant in the skull"><polygon class="fr e" points="12.2,-100.1 12.3,-100.6 12.5,-101.2 12.8,-101.7 13.3,-102.1 13.9,-102.5 14.7,-102.9 15.5,-103.2 16.3,-103.4 17.2,-103.5 18.2,-103.6 19.1,-103.5 20.0,-103.4 20.9,-103.2 21.7,-102.9 22.4,-102.5 23.0,-102.1 23.5,-101.7 23.9,-101.2 24.1,-100.6 24.2,-100.1 24.2,-98.7 24.1,-98.2 23.9,-97.6 23.5,-97.1 23.0,-96.7 22.4,-96.2 21.7,-95.9 20.9,-95.6 20.0,-95.4 19.1,-95.3 18.2,-95.2 17.2,-95.3 16.3,-95.4 15.5,-95.6 14.7,-95.9 13.9,-96.2 13.3,-96.7 12.8,-97.1 12.5,-97.6 12.3,-98.2 12.2,-98.7"/><polygon class="ft e" points="22.4,-97.7 21.7,-97.3 20.9,-97.0 20.0,-96.8 19.1,-96.7 18.2,-96.6 17.2,-96.7 16.3,-96.8 15.5,-97.0 14.7,-97.3 13.9,-97.7 13.3,-98.1 12.8,-98.5 12.5,-99.0 12.3,-99.6 12.2,-100.1 12.3,-100.6 12.5,-101.2 12.8,-101.7 13.3,-102.1 13.9,-102.5 14.7,-102.9 15.5,-103.2 16.3,-103.4 17.2,-103.5 18.2,-103.6 19.1,-103.5 20.0,-103.4 20.9,-103.2 21.7,-102.9 22.4,-102.5 23.0,-102.1 23.5,-101.7 23.9,-101.2 24.1,-100.6 24.2,-100.1 24.1,-99.6 23.9,-99.0 23.5,-98.5 23.0,-98.1"/><polygon class="ln-fill" points="20.4,-98.8 20.0,-98.7 19.6,-98.5 19.1,-98.4 18.7,-98.3 18.2,-98.3 17.7,-98.3 17.2,-98.4 16.8,-98.5 16.4,-98.7 16.0,-98.8 15.7,-99.1 15.4,-99.3 15.3,-99.5 15.1,-99.8 15.1,-100.1 15.1,-100.4 15.3,-100.7 15.4,-100.9 15.7,-101.1 16.0,-101.4 16.4,-101.5 16.8,-101.7 17.2,-101.8 17.7,-101.9 18.2,-101.9 18.7,-101.9 19.1,-101.8 19.6,-101.7 20.0,-101.5 20.4,-101.4 20.7,-101.1 20.9,-100.9 21.1,-100.7 21.2,-100.4 21.3,-100.1 21.2,-99.8 21.1,-99.5 20.9,-99.3 20.7,-99.1"/></g><g data-sp="implant in the skull"><path class="tb tb-o" d="M-2.4 -96.6 L-13.3 -74.9 L-17.6 -8.8" stroke-width="5.9"/><path class="tb tb-i" d="M-2.4 -96.6 L-13.3 -74.9 L-17.6 -8.8" stroke-width="3.4"/></g><g data-sp="implant in the skull"><path class="tb tb-o" d="M19.4 -84.0 L21.8 -53.2 L21.8 14.0" stroke-width="5.9"/><path class="tb tb-i" d="M19.4 -84.0 L21.8 -53.2 L21.8 14.0" stroke-width="3.4"/></g><g data-sp="scalp"><polygon class="ft e" points="0.0,-187.6 84.9,-138.6 24.2,-103.6 -60.6,-152.6"/><polygon class="fl e" points="-60.6,-148.4 24.2,-99.4 24.2,-103.6 -60.6,-152.6"/><polygon class="fr e" points="84.9,-134.4 24.2,-99.4 24.2,-103.6 84.9,-138.6"/></g><g data-sp="clinician review screen"><polygon class="ft e" points="118.8,16.8 150.3,35.0 128.5,47.6 97.0,29.4"/><polygon class="fl e" points="97.0,77.0 128.5,95.2 128.5,47.6 97.0,29.4"/><polygon class="fr e" points="150.3,82.6 128.5,95.2 128.5,47.6 150.3,35.0"/></g><g data-sp="clinician review screen"><polygon class="fd" points="100.0,62.0 125.5,76.7 125.5,50.1 100.0,35.4"/></g><g data-sp="clinician review screen"><path class="ln-fill" d="M101.7 49.1 L107.8 51.2 L110.2 44.2 L112.6 63.8 L115.1 55.4 L122.3 61.0"/></g><g data-sp="clinician review screen"><path class="dash" d="M72.7 -129.5 L94.6 -100.8 L123.7 32.2"/></g><g data-sp="test in people"><g data-state="notrun"><polygon class="tex" points="72.7,85.4 114.0,109.2 84.9,126.0 43.6,102.2"/><path class="ghost" d="M72.7 85.4L114.0 109.2M114.0 109.2L84.9 126.0M84.9 126.0L43.6 102.2M43.6 102.2L72.7 85.4M72.7 68.6L114.0 92.4M114.0 92.4L84.9 109.2M84.9 109.2L43.6 85.4M43.6 85.4L72.7 68.6M72.7 85.4L72.7 68.6M114.0 109.2L114.0 92.4M84.9 126.0L84.9 109.2M43.6 102.2L43.6 85.4"/></g></g><g data-sp="brain-surface strip"><polygon class="halo" points="24.9,16.2 21.3,17.9 17.4,19.5 13.2,20.7 8.7,21.5 4.1,22.1 -0.6,22.2 -5.3,22.1 -9.9,21.5 -14.4,20.7 -18.6,19.5 -22.5,17.9 -26.1,16.2 -29.2,14.1 -31.8,11.9 -33.9,9.4 -35.4,6.8 -36.3,4.2 -36.6,1.5 -36.3,-1.3 -35.4,-3.9 -33.9,-6.5 -31.8,-8.9 -29.2,-11.2 -26.1,-13.2 -22.5,-15.0 -18.6,-16.5 -14.4,-17.8 -9.9,-18.6 -5.3,-19.2 -0.6,-19.3 4.1,-19.2 8.7,-18.6 13.2,-17.8 17.4,-16.5 21.3,-15.0 24.9,-13.2 28.0,-11.2 30.6,-8.9 32.7,-6.5 34.2,-3.9 35.1,-1.3 35.4,1.5 35.1,4.2 34.2,6.8 32.7,9.4 30.6,11.9 28.0,14.1"/></g><path class="co-l" d="M-36.4 -164.5L-106.4 -164.5"/><circle class="co-d" cx="-36.4" cy="-164.5" r="2.6"/><path class="co-l" d="M2.4 -105.7L-92.6 -105.7"/><circle class="co-d" cx="2.4" cy="-105.7" r="2.6"/><path class="co-l co-f" d="M-23.0 -7.7L-118.0 -23.7"/><circle class="co-d co-f" cx="-23.0" cy="-7.7" r="2.6"/><path class="co-l" d="M-36.4 5.6L-106.4 19.6"/><circle class="co-d" cx="-36.4" cy="5.6" r="2.6"/><path class="co-l" d="M132.2 27.3L152.2 -12.7"/><circle class="co-d" cx="132.2" cy="27.3" r="2.6"/><path class="co-l" d="M63.0 113.4L63.0 153.4"/><circle class="co-d" cx="63.0" cy="113.4" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:38.33%;--y:7.60%"><span class="hk-co__k" aria-hidden="true">A</span><b>Scalp</b><span class="hk-co__v">closed over the implant</span></span><span class="hk-co" data-side="left" style="--x:40.55%;--y:22.95%"><span class="hk-co__k" aria-hidden="true">B</span><b>Implant in the skull</b><span class="hk-co__v">battery and detector</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:36.45%;--y:44.36%"><span class="hk-co__k" aria-hidden="true">C</span><b>Brain-surface strip</b><span class="hk-co__v">listens first, pulses later</span></span><span class="hk-co" data-side="left" style="--x:38.33%;--y:55.67%"><span class="hk-co__k" aria-hidden="true">D</span><b>Brain</b><span class="hk-co__v">a deeper lead reaches in</span></span><span class="hk-co" data-side="above" style="--x:80.02%;--y:47.23%"><span class="hk-co__k" aria-hidden="true">E</span><b>Clinician screen</b><span class="hk-co__v">reviews logged events</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:65.65%;--y:90.60%"><span class="hk-co__k" aria-hidden="true">F</span><b>Test in people</b><span class="hk-co__v">not run; not a part</span></span></div></div><ul class="hk-sr"><li>A: Scalp, closed over the implant</li><li>B: Implant in the skull, battery and detector</li><li>C: Brain-surface strip, listens first, pulses later</li><li>D: Brain, a deeper lead reaches in</li><li>E: Clinician screen, reviews logged events</li><li>F: Test in people, not run; not a part</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E show where each part would sit. C, ringed and coloured, is the strip that would listen for weeks before any pulse.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+      <p>Three computer model results, none measured in a person or animal. The 62 ms was not run on real brain recordings; its false alarm rate is unknown. Heating was not run to the ASTM F2182 method. The 10 years rests on that unknown rate.</p>
+      <dl class="hk-counts" aria-label="Results from our computer model">
+        <div><dt>Time to spot a seizure</dt><dd><b class="hk-fig">62 ms</b><span>62 thousandths of a second (62 ms) or less</span><span class="hk-pill">Our calculation</span></dd></div>
+        <div><dt>Heating rise in a 3 T scanner</dt><dd><b class="hk-fig">Under 0.5 °C</b><span>near the leads, model only</span><span class="hk-pill">Our calculation</span></dd></div>
+        <div><dt>Battery life</dt><dd><b class="hk-fig">10 years</b><span>no battery has been built</span><span class="hk-pill">Our calculation</span></dd></div>
+      </dl>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
+      <div class="hk-panel__head">
+        <h2 id="how-h" class="hk-panel__sub">Weeks of listening come before any pulse <span>· one operation, then two phases, planned and not built</span></h2>
+      </div>
+      <p>RNS means responsive neurostimulation: it acts only when it detects a seizure.</p>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>One operation</b><span>A brain surgeon places a strip on the brain and a deeper lead. A small sealed implant is set into the skull.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Weeks of listening only</b><span>The implant logs possible seizures without pulsing. The epilepsy doctor reviews them, then turns pulses on.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>A short pulse when a seizure starts</b><span>The implant sends a short pulse meant to stop it. The doctor adjusts settings at each visit.</span></div></li>
+      </ol>
+      <details class="hk-fold"><summary><span>The nine parts, device and software</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Implant in the skull</b> A sealed metal case set into the bone. It holds the battery and the seizure detector.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Two kinds of lead</b> A thin strip on the brain surface, and a deeper lead that reaches below it.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Graphene contacts</b> Graphene is a sheet of carbon one atom thick. Ours would be full of tiny pores.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Meant to be scanner-safe</b> Our goal is to stay cool in a 3 T MRI scanner.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Pulse balance record</b> Logs that each pulse is charge-balanced, putting in and taking back the same electric charge. This design is meant to protect brain tissue.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Hardware cut-off</b> Planned, not built. A separate switch with its own power, so a software fault cannot keep pulsing.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Clinician review software</b> An online service where doctors review logged events and change settings.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">8</span><div><b>Patient seizure diary</b> A simple phone screen or paper booklet. Patients or carers log seizures and warning feelings.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">9</span><div><b>Link from implant to software</b> Not chosen yet; see the open questions.</div></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section id="review" class="hk-panel" data-hk-step aria-labelledby="rv-h">
+      <svg class="hk-mark" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="NeuroShield RNS mark: a calm brain trace, a short burst of sharp spikes as a seizure starts, one small pulse, then the trace calm again"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 23.8 c 1.7 -1.5, 3.3 -1.7, 4.9 -.2 s 3.2 1.6, 4.8 .1 s 3.1 -1.4, 4.6 .3" stroke-width="1.3"/><path d="M15.9 24 L17.6 15.2 L19.3 31.6 L21.2 9.4 L23.1 35.2 L24.8 17.8 L25.9 23.4" stroke-width="1.7"/><path d="M31.6 23.6 c 1.5 -.9, 2.9 -1, 4.3 -.1 s 2.9 .9, 4.3 0 s 2.8 -.7, 4.2 .1" stroke-width="1.3"/><path d="M1.8 4.6 h 22.6" stroke-width="1" stroke-dasharray="1.2 2.6"/></g><g fill="currentColor"><rect x="27.6" y="13.4" width="2.4" height="20.4" rx=".6"/></g><text x="56" y="26">NeuroShield<tspan class="hk-mark__tag" dx="7">RNS</tspan></text></svg>
+      <h2 id="rv-h" class="hk-panel__sub">Read one listen-only week the way the epilepsy doctor would <span>· the Event review screen, a draft</span></h2>
+      <p>Before any pulse, the doctor reads each logged event beside the patient's diary. Mark each one below.</p>
+      <figure class="hk-figure"><div class="hk-stage" style="--ar:3.765"><svg class="dk" id="ev-svg" viewBox="0 0 640 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One made-up listen-only week, Monday to Sunday: a calm brain trace with five short bursts, numbered 1 to 5. Small diamonds above three of them mark diary entries. A dotted line along the top means listen only. A mark below each burst shows how it was reviewed."><polygon class="win" points="1,1 639,1 639,169 1,169"/><path class="dash" d="M20 22 L620 22"/><path class="gl" d="M20.0 132 L20.0 142M105.7 132 L105.7 142M191.4 132 L191.4 142M277.1 132 L277.1 142M362.9 132 L362.9 142M448.6 132 L448.6 142M534.3 132 L534.3 142M620.0 132 L620.0 142"/><path class="lq" d="M20.0 82.9 L24.0 79.9 L28.0 79.6 L32.0 80.9 L36.0 80.6 L40.0 80.6 L44.0 83.3 L48.0 85.0 L52.0 83.5 L56.0 82.8 L60.0 83.3 L64.0 81.6 L68.0 79.0 L72.0 79.7 L76.0 81.4 L80.0 81.2 L84.0 81.8 L88.0 84.4 L92.0 85.0 L96.0 82.9 L100.0 82.2 L104.0 82.4 L108.0 80.4 L112.0 78.7 L116.0 80.3 L120.0 82.2 L124.0 82.0 L128.0 82.8 L132.0 85.0 L136.0 84.5 L140.0 81.9 L144.0 81.4 L148.0 81.6 L152.0 79.7 L156.0 79.0 L160.0 81.4 L164.0 83.1 L168.0 82.7 L172.0 83.5 L176.0 85.0 L180.0 83.5 L184.0 80.8 L188.0 80.7 L192.0 81.0 L196.0 79.5 L200.0 79.7 L204.0 82.7 L208.0 83.9 L212.0 83.1 L216.0 83.8 L220.0 84.5 L224.0 82.2 L228.0 79.8 L232.0 80.4 L236.0 80.8 L240.0 79.8 L244.0 80.9 L248.0 83.9 L252.0 84.3 L256.0 83.1 L260.0 83.6 L264.0 83.6 L268.0 80.9 L272.0 79.2 L276.0 80.4 L280.0 81.0 L284.0 80.5 L288.0 82.2 L292.0 84.8 L296.0 84.3 L300.0 82.7 L304.0 83.0 L308.0 82.4 L312.0 79.7 L316.0 79.0 L320.0 81.0 L324.0 81.6 L328.0 81.4 L332.0 83.4 L336.0 85.3 L340.0 83.8 L344.0 82.0 L348.0 82.2 L352.0 81.4 L356.0 79.0 L360.0 79.4 L364.0 81.9 L368.0 82.4 L372.0 82.3 L376.0 84.2 L380.0 85.1 L384.0 82.8 L388.0 81.1 L392.0 81.5 L396.0 80.6 L400.0 78.9 L404.0 80.3 L408.0 83.0 L412.0 83.1 L416.0 83.0 L420.0 84.6 L424.0 84.4 L428.0 81.5 L432.0 80.3 L436.0 81.0 L440.0 80.2 L444.0 79.3 L448.0 81.6 L452.0 84.0 L456.0 83.5 L460.0 83.2 L464.0 84.4 L468.0 83.3 L472.0 80.3 L476.0 79.8 L480.0 80.9 L484.0 80.3 L488.0 80.2 L492.0 82.9 L496.0 84.7 L500.0 83.6 L504.0 83.1 L508.0 83.7 L512.0 82.0 L516.0 79.3 L520.0 79.7 L524.0 81.2 L528.0 80.8 L532.0 81.3 L536.0 84.1 L540.0 85.0 L544.0 83.1 L548.0 82.6 L552.0 82.8 L556.0 80.7 L560.0 78.8 L564.0 80.1 L568.0 81.8 L572.0 81.5 L576.0 82.5 L580.0 84.9 L584.0 84.7 L588.0 82.3 L592.0 81.8 L596.0 81.9 L600.0 79.8 L604.0 78.8 L608.0 81.0 L612.0 82.7 L616.0 82.3 L620.0 83.4"/><path class="ln" stroke-width="1.6" d="M30.8 82 L33.8 70 L36.8 96 L39.8 56 L42.8 104 L45.8 66 L48.8 90 L50.8 82"/><g id="ev-m1" data-mark="none"><path class="ghost" data-k="none" d="M34.8 110 L46.8 110 L46.8 122 L34.8 122 Z"/><circle class="dot" data-k="seizure" cx="40.8" cy="116" r="5.5" display="none"/><path class="ln" stroke-width="1.8" data-k="false" d="M35.8 111 L45.8 121 M45.8 111 L35.8 121" display="none"/><g data-k="unsure" display="none"><polygon class="tex" points="34.8,110 46.8,110 46.8,122 34.8,122"/><path class="ln" d="M34.8 110 L46.8 110 L46.8 122 L34.8 122 Z"/></g></g><path class="ln" stroke-width="1.6" d="M147.6 82 L150.6 70 L153.6 96 L156.6 56 L159.6 104 L162.6 66 L165.6 90 L167.6 82"/><path class="ln" d="M157.6 26 L162.6 31 L157.6 36 L152.6 31 Z"/><g id="ev-m2" data-mark="none"><path class="ghost" data-k="none" d="M151.6 110 L163.6 110 L163.6 122 L151.6 122 Z"/><circle class="dot" data-k="seizure" cx="157.6" cy="116" r="5.5" display="none"/><path class="ln" stroke-width="1.8" data-k="false" d="M152.6 111 L162.6 121 M162.6 111 L152.6 121" display="none"/><g data-k="unsure" display="none"><polygon class="tex" points="151.6,110 163.6,110 163.6,122 151.6,122"/><path class="ln" d="M151.6 110 L163.6 110 L163.6 122 L151.6 122 Z"/></g></g><path class="ln" stroke-width="1.6" d="M299.6 82 L302.6 70 L305.6 96 L308.6 56 L311.6 104 L314.6 66 L317.6 90 L319.6 82"/><path class="ln" d="M309.9 26 L314.9 31 L309.9 36 L304.9 31 Z"/><g id="ev-m3" data-mark="none"><path class="ghost" data-k="none" d="M303.6 110 L315.6 110 L315.6 122 L303.6 122 Z"/><circle class="dot" data-k="seizure" cx="309.6" cy="116" r="5.5" display="none"/><path class="ln" stroke-width="1.8" data-k="false" d="M304.6 111 L314.6 121 M314.6 111 L304.6 121" display="none"/><g data-k="unsure" display="none"><polygon class="tex" points="303.6,110 315.6,110 315.6,122 303.6,122"/><path class="ln" d="M303.6 110 L315.6 110 L315.6 122 L303.6 122 Z"/></g></g><path class="ln" stroke-width="1.6" d="M428.9 82 L431.9 70 L434.9 96 L437.9 56 L440.9 104 L443.9 66 L446.9 90 L448.9 82"/><g id="ev-m4" data-mark="none"><path class="ghost" data-k="none" d="M432.9 110 L444.9 110 L444.9 122 L432.9 122 Z"/><circle class="dot" data-k="seizure" cx="438.9" cy="116" r="5.5" display="none"/><path class="ln" stroke-width="1.8" data-k="false" d="M433.9 111 L443.9 121 M443.9 111 L433.9 121" display="none"/><g data-k="unsure" display="none"><polygon class="tex" points="432.9,110 444.9,110 444.9,122 432.9,122"/><path class="ln" d="M432.9 110 L444.9 110 L444.9 122 L432.9 122 Z"/></g></g><path class="ln" stroke-width="1.6" d="M566.4 82 L569.4 70 L572.4 96 L575.4 56 L578.4 104 L581.4 66 L584.4 90 L586.4 82"/><path class="ln" d="M576.2 26 L581.2 31 L576.2 36 L571.2 31 Z"/><g id="ev-m5" data-mark="none"><path class="ghost" data-k="none" d="M570.4 110 L582.4 110 L582.4 122 L570.4 122 Z"/><circle class="dot" data-k="seizure" cx="576.4" cy="116" r="5.5" display="none"/><path class="ln" stroke-width="1.8" data-k="false" d="M571.4 111 L581.4 121 M581.4 111 L571.4 121" display="none"/><g data-k="unsure" display="none"><polygon class="tex" points="570.4,110 582.4,110 582.4,122 570.4,122"/><path class="ln" d="M570.4 110 L582.4 110 L582.4 122 L570.4 122 Z"/></g></g></svg></div><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">One made-up week, Monday to Sunday. Dotted top line: listen only, pulses off. Bursts 1 to 5: logged events. Diamonds: diary entries. Below each: dashed box, not reviewed; dot, seizure; cross, false alarm; stripes, unsure.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      <ol class="hk-rows" id="ev-list">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b id="ev-k1">Event 1, Monday 05:50</b> <span>Possible seizure start logged. Diary: nothing logged; the patient was likely asleep.</span><div class="hk-choice" role="radiogroup" aria-labelledby="ev-k1"><label><input type="radio" name="ev1" value="seizure"><span>Seizure</span></label><label><input type="radio" name="ev1" value="false"><span>False alarm</span></label><label><input type="radio" name="ev1" value="unsure"><span>Unsure</span></label></div></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b id="ev-k2">Event 2, Tuesday 14:32</b> <span>Possible start logged. Diary at 14:32, from a carer: "Seizure: not aware".</span><div class="hk-choice" role="radiogroup" aria-labelledby="ev-k2"><label><input type="radio" name="ev2" value="seizure"><span>Seizure</span></label><label><input type="radio" name="ev2" value="false"><span>False alarm</span></label><label><input type="radio" name="ev2" value="unsure"><span>Unsure</span></label></div></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b id="ev-k3">Event 3, Thursday 09:05</b> <span>Possible start logged. Diary at 09:10: "A warning feeling".</span><div class="hk-choice" role="radiogroup" aria-labelledby="ev-k3"><label><input type="radio" name="ev3" value="seizure"><span>Seizure</span></label><label><input type="radio" name="ev3" value="false"><span>False alarm</span></label><label><input type="radio" name="ev3" value="unsure"><span>Unsure</span></label></div></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b id="ev-k4">Event 4, Friday 21:18</b> <span>Possible start logged. Diary: nothing logged.</span><div class="hk-choice" role="radiogroup" aria-labelledby="ev-k4"><label><input type="radio" name="ev4" value="seizure"><span>Seizure</span></label><label><input type="radio" name="ev4" value="false"><span>False alarm</span></label><label><input type="radio" name="ev4" value="unsure"><span>Unsure</span></label></div></div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b id="ev-k5">Event 5, Sunday 11:47</b> <span>Possible start logged. Diary at 11:45: "Seizure: stayed aware".</span><div class="hk-choice" role="radiogroup" aria-labelledby="ev-k5"><label><input type="radio" name="ev5" value="seizure"><span>Seizure</span></label><label><input type="radio" name="ev5" value="false"><span>False alarm</span></label><label><input type="radio" name="ev5" value="unsure"><span>Unsure</span></label></div></div></li>
+      </ol>
+      <ol class="hk-rows" id="ev-out" aria-live="polite">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Reviewed</b> <span id="ev-n">0 of 5 events.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>On the screen</b> <span id="ev-s">"Mark every event before the ready check."</span></div></li>
+      </ol>
+      <div class="hk-panel__acts"><button class="hk-btn hk-btn--line" type="button" id="ev-go" disabled>Go to the ready check</button></div>
+      <p>Our design only, with a made-up week and diary. No implant exists, so nothing here turns pulses on.</p>
+    </section>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="known-h">
+      <div class="hk-panel__head">
+        <h2 id="known-h" class="hk-panel__sub">An approved implant already works this way; ours is untested <span>· gaps drawn as gaps</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Already used in people</b><span>NeuroPace, a real company, sells an approved implant that works this way. Its results say nothing about ours.</span></div><span class="hk-pill">Public record</span></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Detector on real signals</b><span>Not known yet how well it works outside our model, or how often it gives false alarms.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Graphene over years</b><span>Not known yet whether contacts made of graphene with tiny pores last 10 years in the body.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Cost and patents</b><span>Not known yet: cost to make, and whether patents block it.</span></div></li>
+      </ol>
+      <details class="hk-fold"><summary><span>What we know so far, each with its label · 7 items</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>NeuroPace, a real company</b> Its RNS System is approved by the FDA for adults with focal epilepsy that drugs do not control. Focal means seizures start in one part of the brain.</div><span class="hk-pill">Public record</span></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>NeuroPace's later results</b> Study NCT02403843, on the US public list of tests in people, followed 324 patients after approval. A separate review of 150 patients at 8 US epilepsy centres was published in 2020 (Razavi and others, in the journal Epilepsia). Among those followed 3 years or more, half had their seizures cut by 82% or more. This was a different, approved device, not ours.</div><span class="hk-pill">Public record</span></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Inbrain Neuroelectronics, a real company</b> Uses graphene. It holds an FDA Breakthrough Device designation for Parkinson's disease, which speeds review. It is not an approval.</div><span class="hk-pill">Public record</span></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Hospital payment</b> Medicare already pays hospitals for this kind of skull implant surgery, under group MS-DRG 023. Our implant would still need its own approval before any payment.</div><span class="hk-pill">Public record</span></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Example prices</b> System $42,000; review software $1,200 a year per clinician. Example price, not live. Not sales.</div><span class="hk-pill">Teaching picture</span></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Example money and time to first sale</b> About $58 million over about 64 months. That beats the typical route below only because we guessed a faster route, a guess we have not checked. No sale can come before full approval.</div><span class="hk-pill">Teaching picture</span></li>
+        <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Typical full-approval route</b> About 6.5 years and $65 million of evidence. An example for planning; real programmes vary.</div><span class="hk-pill">Teaching picture</span></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section id="questions" class="hk-panel" aria-labelledby="oq-h">
+      <div class="hk-panel__head">
+        <h2 id="oq-h" class="hk-panel__sub">Six choices we have not made yet <span>· each one changes the design</span></h2>
+      </div>
+      <p>The biggest one: how data leaves the implant. It shapes the patient screens, scan mode and the battery.</p>
+      <details class="hk-fold"><summary><span>All six open choices</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How does data leave the implant?</b><span>A wand held over the head, or a wireless link. This shapes the patient screens.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is scanner safety reason enough to switch?</b><span>Doctors know NeuroPace well. Its current scanner rules: source not checked here.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should seizure prediction be in the first version, or a later one?</b><span>The answer shapes the battery and the screens.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which hospital first?</b><span>For the early test in people. Our notes suggest UC San Francisco. It has not been approached.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Share the sealed case with our other implant ideas?</b><span>Our supply notes suggest it.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>What source backs how many patients drugs fail?</b><span>Until it is linked, this page shows no figure.</span></div></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section id="screens" class="hk-panel" data-hk-step aria-labelledby="ux-h">
+      <h2 id="ux-h" class="hk-panel__sub">Draft screens for patient, carer, nurse, surgeon and scanner staff <span>· one action per screen</span></h2>
+      <p>Our design proposal only, none built or tried. Each screen keeps one order: the implant listens, a person logs, the doctor judges.</p>
+
+      <details class="hk-fold"><summary><span>Patient and carer, every day · 5 steps</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Home</b> "Your implant last sent an update to your doctor today at 07:10. This is normal." Also: next review date, and a small "Past logs" link. Action: log a seizure.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>When</b> "Now", "Earlier today" or "Another day", for overnight or before. Action: pick one, or "Back" to leave.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>What kind</b> "A warning feeling", "Seizure: stayed aware", "Seizure: not aware" or "Not sure". Action: tap one to save, or "Back".</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Saved</b> "Your doctor will see this at your next review. No one is watching this live." Action: done. Below it: "Picked the wrong one? Change this log."</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Sending</b> Assumed automatic. The patient does nothing.</div></li>
+      </ol>
+      <p>Home and "Saved" both say: "This app does not call for help. If a seizure lasts more than 5 minutes, or another seizure starts before the person has recovered, call 911." Wording for a clinician to check.</p>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Past logs: find, change or undo · 4 steps</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Find it</b> The small "Past logs" link on Home, or "Change this log" just after saving. Action: open past logs.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Past logs</b> Newest first, in words: "Today 14:32. Seizure: not aware." Logs from the last 24 hours show "Change". Action: open a log.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Change this log</b> "You can change the time or the kind until 14:32 tomorrow. Your doctor will see both the first entry and the change." It reuses the "When" pickers and the four "What kind" pictures. "Back" leaves without saving. Action: save the change. Or "Remove this log" asks: "Remove this log? Your doctor will see it was removed." Buttons: "Remove" and "Keep this log".</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Changed</b> "Changed. Your doctor will see this at your next review." Action: done.</div></li>
+      </ol>
+      <p>After 24 hours a log says: "This log can no longer be changed. Tell your doctor at your next review." These steps also undo a mis-tap, such as "Seizure now" pressed by accident.</p>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>"Seizure now", for a carer during a seizure · 4 steps</span></summary><div class="hk-fold__body">
+      <p>The carer uses the app on their own phone, linked to the patient. The lock screen widget is on the carer's phone.</p>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Find it</b> A large button on the lock screen widget, or the top of Home. Action: press "Seizure now".</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Time stamped</b> "Time stamped: 14:32. Add details later. If a seizure lasts more than 5 minutes, or another seizure starts before the person has recovered, call 911. Pressed by mistake? Remove this log." The last line is a link.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Reminder, 1 hour later</b> "You logged a seizure at 14:32. Add what kind when you are ready." Action: add details.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>What kind</b> The same four choices, with the time filled in. Action: pick one.</div></li>
+      </ol>
+      <p>Never finished? The doctor still sees "Seizure at 14:32, kind not added".</p>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>First visit with the epilepsy nurse · 6 steps</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Welcome</b> "Your implant is listening. You do not need to do anything for it to work."</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Listen-only weeks</b> "For the first weeks it only listens. Your doctor will turn pulses on at a review."</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Add a carer</b> A carer can log seizures, and see past logs and the review date. The carer uses the app on their own phone, linked to the patient. How the phones are linked is not known yet. One idea: the nurse shows a one-time code. Action: add a carer, or skip.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Practise a log</b> A pretend seizure, with the nurse watching. Action: log a practice seizure.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Scanner card</b> The wallet card below. Action: put it in your wallet.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Teach back</b> The patient explains the card in their own words. Action: the nurse ticks it.</div></li>
+      </ol>
+      <ul>
+        <li><b>Card front.</b> "BRAIN IMPLANT. Do not scan until scan mode is confirmed. Call the epilepsy team on call, 24 hours." Then the number.</li>
+        <li><b>Card front, below.</b> "No answer in 15 minutes? Do not scan. Call the hospital switchboard and ask for neurology on call."</li>
+        <li><b>Not known yet: an urgent scan.</b> What to do if the scan is urgent and cannot wait. The treating doctor decides. Wording for a clinician to check.</li>
+        <li><b>Card back.</b> "I have an implant in my skull for epilepsy. Only the epilepsy team can switch scan mode on and off. Scan done? Ask the epilepsy team to switch scan mode off."</li>
+        <li><b>If I cannot speak.</b> "Ask my carer, or check my medical ID." Then the carer's name and phone.</li>
+        <li><b>Removing a carer later.</b> Settings, then People. "Remove Sam? Sam will no longer be able to log seizures or see your logs."</li>
+        <li><b>"Your first week" sheet.</b> Who to call and when, and the line "This app does not call for help."</li>
+      </ul>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Turning pulses on, the biggest day for the patient · 5 steps</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Ready check, doctor</b> Weeks of listen-only events, with the false alarm count. Action: next.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Turn on pulses, doctor</b> Starting settings, inside fixed safety limits. Action: turn on pulses.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Waiting, doctor</b> "Waiting for the implant to confirm pulses are on." Pulses stay off until it does.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>What changed today, patient</b> "Today we turned pulses on. Your implant will now send a short pulse when it spots a seizure starting."</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Home, patient</b> "Pulses have been on since 3 March. Your implant now listens and pulses."</div></li>
+      </ol>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Epilepsy doctor or nurse · first set-up and each review · 9 steps</span></summary><div class="hk-fold__body">
+      <h3>First set-up</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>New patient</b> The surgeon's theatre record. Action: accept the record.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Detection on</b> Listen-only mode: detection on, pulses off. Action: turn on detection.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Print sheet</b> "Your first week", in the patient's language, with clinic numbers. Action: print.</div></li>
+      </ol>
+      <h3>Each review</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patient list</b> Safety first: "Pulse check failed on 2 March." Then missing updates: "No data for 9 days." Action: open a patient.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Event review</b> Each detection beside any diary entry from the same time. Action: mark it seizure, false alarm or unsure.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Summary</b> Detections, pulses and false alarms since the last review, in numbers and words. Action: next.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Settings</b> Old and new side by side, inside fixed safety limits. Action: send new settings.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Waiting</b> "Waiting for the implant to confirm the new settings." Old settings stay until it does.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>What changed</b> A plain sheet for the patient. Action: print it or send it.</div></li>
+      </ol>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Surgeon, scanner staff and buyer · how each hands over · 8 steps</span></summary><div class="hk-fold__body">
+      <h3>Brain surgeon and theatre nurse, in the operation</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Lead check</b> Each contact as "reading well", "weak" or "not reading", readable from 2 metres. Action: a nurse outside the sterile area presses "Confirm the leads" at the console, our untested plan.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Implant check</b> The implant hears signals and its pulse check passed. Action: approve closing the wound.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Theatre record</b> A summary for the epilepsy doctor. Action: send the record.</div></li>
+      </ol>
+      <h3>Scanner staff, often at night</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Wallet card</b> "BRAIN IMPLANT. Do not scan until scan mode is confirmed." Action: call the epilepsy team.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Scan mode check</b> On the epilepsy team's own on-call tool. They tell scanner staff by phone. Not known yet: whether scan mode is switched from afar or in person. Action: the on-call doctor or nurse presses "Confirm before the scan starts".</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>After the scan</b> The card back: "Scan done? Ask the epilepsy team to switch scan mode off." Action: call the epilepsy team.</div></li>
+      </ol>
+      <h3>Hospital buyer or test sponsor</h3>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Evidence summary</b> What is known and not known yet, each with its label. Action: open the test site pack.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Test site pack</b> Staff time, training and scanner rules a test site would need. Action: ask to talk to the team.</div></li>
+      </ol>
+      <p>A link to hospital patient records is not designed yet.</p>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Left out of the first version, on purpose · 7 items</span></summary><div class="hk-fold__body">
+      <ul>
+        <li><b>Alerts to carers on each detection.</b> False alarms would cause worry. We need the real false alarm rate first.</li>
+        <li><b>Calling for help.</b> The app and implant call no one. The screens say so plainly.</li>
+        <li><b>Settings changed by the patient.</b> Only the epilepsy team changes settings, inside fixed limits.</li>
+        <li><b>Seizure warnings before they start.</b> Prediction is not in the first version.</li>
+        <li><b>Smartwatch link.</b> A second device to test and support, not needed to prove the implant.</li>
+        <li><b>Link to hospital records.</b> Not designed yet. Reports are printed or exported instead.</li>
+        <li><b>Children's screens.</b> The first version is for adults only.</li>
+      </ul>
+      </div></details>
+
+      <details class="hk-fold"><summary><span>Guesses we have not tested · 11 cheap tests</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Carers log in three taps</b> Paper prototype with 5 carers, timed, during a pretend seizure.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Patients tell listening from pulsing</b> Printed screens, talked through with 5 adults with epilepsy.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>"Stayed aware" and "not aware" are never mixed up</b> Tested in the same talk-through.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>The two worrying messages are clear</b> Show "Pulse check failed" and "No recent news" to 5 patients and 5 carers. Ask: "What would you do now, and how worried are you?"</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Carers finish a "Seizure now" log</b> Paper prototype, with the reminder card an hour later.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Three months' battery warning feels safe</b> Ask in the 5 patient sessions, with carers.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Night staff act on the card</b> Show it to 5 scanner staff for 10 seconds, then ask what they would do.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">8</span><div><b>Event review is quick</b> Clickable mock-up with public brain recordings, tried by 5 epilepsy doctors.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">9</span><div><b>App or paper booklet</b> Ask only in the 5 patient sessions, with carers. Doctors cannot answer for patients.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">10</span><div><b>Theatre words are readable</b> Print the screen at size and read it from 2 metres, with 3 theatre staff.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">11</span><div><b>"What changed today" is understood</b> 5 patients read it, including the pulses-on day, then explain it back.</div></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section id="problems" class="hk-panel" aria-labelledby="fail-h">
+      <h2 id="fail-h" class="hk-panel__sub">The words on screen when something fails, and the safe fallback <span>· who sees it</span></h2>
+      <p>When in doubt, the implant does less: it keeps listening, holds pulses off and says so in words, never a blank or a zero. The clinic fills in phone numbers.</p>
+      <details class="hk-fold"><summary><span>Eleven problems: who sees it, what the screen says, and the safe fallback</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Detector unsure</b> Doctor sees: "Unsure: review this event." Fallback: no pulse is sent.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Weak contact</b> Doctor sees: "Contact 3 on the strip is not reading well." Fallback: pulses through it pause; other contacts keep working.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Pulse check failed</b> Patient sees: "Your implant has paused pulses as a safety step. It is still listening. Keep taking your seizure medicines as usual." Then the team and out-of-hours numbers. Fallback: the planned hardware cut-off holds pulses off until a doctor checks.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Scan mode off</b> Scanner staff see: "Do not scan yet." Fallback: the scan waits for the epilepsy team. Switching from afar or in person depends on how data leaves the implant.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>On-call team does not answer</b> Scanner staff follow the switchboard step on the wallet card. Fallback: the scan waits, longer if switching needs someone in person. Not known yet: an urgent scan that cannot wait. The treating doctor decides.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Setting out of range</b> Doctor sees: "This setting is outside the safety limit. It was not sent." Fallback: old settings stay.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">7</span><div><b>Settings not confirmed</b> Doctor sees: "The old settings are still on." Fallback: try again at the next link. When that comes depends on how data leaves the implant, an open question.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">8</span><div><b>No recent news</b> Patient sees: "Your implant last sent an update to your doctor 3 days ago." Then what to do, and the team's number. "Keep your phone charged and near you tonight" is a placeholder. It depends on how data leaves the implant, an open question. Fallback: the doctor's list flags it too.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">9</span><div><b>Diary cannot connect</b> Patient sees: "Saved on this phone." Fallback: it sends when back online.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">10</span><div><b>Wrong time or kind logged</b> Patient or carer sees: "You can change this log for 24 hours." They change it through "Past logs" on Home. Fallback: the first entry is kept.</div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">11</span><div><b>Battery near its end</b> Patient sees: "Your implant battery has about 3 months left. Your team will plan a new one with you." Our untested rule: tell the patient at a review, in words, at least 3 months ahead.</div></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section class="hk-panel" aria-labelledby="real-h">
+      <h2 id="real-h" class="hk-panel__sub">Screens for someone just after a seizure, or gloved in theatre <span>· seven design rules</span></h2>
+      <p>Just after a seizure: one button. The judging comes later, from the doctor.</p>
+      <details class="hk-fold"><summary><span>The seven rules for tired, stressed or gloved users</span></summary><div class="hk-fold__body">
+      <ul>
+        <li><b>After a seizure.</b> One large button, no time limit and no typing.</li>
+        <li><b>Carers in a hurry.</b> "Seizure now" works with one thumb. Lock screen use is not known yet.</li>
+        <li><b>No flashing.</b> Some seizures are set off by flashing light, so no screen flashes or blinks.</li>
+        <li><b>Words, not colour.</b> Every state is in words and a shape, in large type.</li>
+        <li><b>Language and reading.</b> Plain words, pictures, several languages and a paper booklet.</li>
+        <li><b>Theatre.</b> Lead check words read from 2 metres, by staff in gloves who cannot touch the screen.</li>
+        <li><b>Night scanner staff.</b> A card readable in 10 seconds, with no login and no app.</li>
+      </ul>
+      </div></details>
+    </section>
+
+    <section id="first" class="hk-panel" aria-labelledby="v1-h">
+      <h2 id="v1-h" class="hk-panel__sub">The first implant: adults, one strip, one deeper lead <span>· what is in, what is left out</span></h2>
+      <p>Small on purpose: it listens, pulses only at a start, and only the care team changes settings.</p>
+      <details class="hk-fold"><summary><span>What is in, and what is left out · 9 items</span></summary><div class="hk-fold__body">
+      <h3>In</h3>
+      <ul>
+        <li>One skull implant with one surface strip and one deeper lead, for adults.</li>
+        <li>Seizure detection with a short responsive pulse.</li>
+        <li>The pulse balance record, fixed safety limits and the hardware cut-off (planned, not built).</li>
+        <li>Scan mode for a 3 tesla scanner.</li>
+        <li>Clinician review software, and a patient seizure diary.</li>
+      </ul>
+      <h3>Left out</h3>
+      <ul>
+        <li>Children and teenagers.</li>
+        <li>Seizures that start across the whole brain at once.</li>
+        <li>Settings changed by the patient at home.</li>
+        <li>A recharging battery.</li>
+      </ul>
+      </div></details>
+    </section>
+    <section id="approval" class="hk-panel" aria-labelledby="path-h">
+      <h2 id="path-h" class="hk-panel__sub">The full-approval route a permanent brain implant must take <span>· in plain words</span></h2>
+      <p>A permanent brain implant is the highest-risk group of device, called Class III. It needs full approval from the FDA. Like our implant, the route watches before it acts.</p>
+      <details class="hk-fold"><summary><span>The five steps, in order</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Bench and animal safety tests</b> Heat, electrical safety, sealing, and how long the parts last.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Permission to test in people</b> The FDA must agree before any test in people. This permission is called an investigational device exemption (IDE).</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Early small test</b> Usually 5 to 15 patients, mainly to check safety.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Large test at several hospitals</b> Must show real benefit for patients.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Full approval</b> Called premarket approval (PMA) by the FDA.</div></li>
+      </ol>
+      <p>A similar implant, the NeuroPace RNS System, took this route. The FDA gave it full approval in 2013 (P100026).</p>
+      </div></details>
+      <details class="hk-fold"><summary><span>Evidence it would need · 6 items</span></summary><div class="hk-fold__body">
+      <ul>
+        <li>Scanner heating tests to the ASTM F2182 method, a standard way to measure heating.</li>
+        <li>Seizure detection checked on real recorded brain signals, with its false alarm rate.</li>
+        <li>Proof that the graphene contacts and sealed case last for years in the body.</li>
+        <li>Battery life tests, sped up in the lab.</li>
+        <li>Software and cyber security records, and a quality system for making medical devices.</li>
+        <li>Results from both tests in people.</li>
+      </ul>
+      </div></details>
+      <p>Our main barrier: paying for a large test against NeuroPace's more than 10 years of data.</p>
+    </section>
+
+    <section id="risks" class="hk-panel" aria-labelledby="risk-h">
+      <h2 id="risk-h" class="hk-panel__sub">Six ways it could fail, each with a cheap first test</h2>
+      <p>False alarms come first: the battery and carers' trust both depend on them.</p>
+      <details class="hk-fold"><summary><span>Six risks, each with its test</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Too many false alarms</b> Run the detector on public recorded seizure data and count false alarms per day.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Leads may heat in scanners</b> Heat test a dummy implant in a gel model of the body, to the ASTM F2182 method.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Graphene may wear out</b> Age contacts in warm salt water and pulse them millions of times.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Battery may not last</b> Feed the power model with false alarm counts from risk 1.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Doctors may not switch</b> Ten interviews with epilepsy doctors who already use the NeuroPace system.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">6</span><div><b>Patents may block us</b> A professional search on detection, sealing and chip designs before building.</div></li>
+      </ol>
+      </div></details>
+    </section>
+
+    <section id="milestones" class="hk-panel" aria-labelledby="ms-h">
+      <h2 id="ms-h" class="hk-panel__sub">The first 18 months, as plans and not promises</h2>
+      <p>Listening first here too: the detector meets public recordings before anything is built.</p>
+      <details class="hk-fold"><summary><span>Five steps, month by month</span></summary><div class="hk-fold__body">
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Months 0 to 3</b> Detector tested on public recordings; ten doctor interviews; patent search.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Months 3 to 6</b> First graphene contact samples; ageing tests begin in warm salt water.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Months 6 to 9</b> Dummy implant heat tested in a gel body model; first screens tested on paper.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Months 9 to 12</b> An early meeting with the FDA; quality system started.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Months 12 to 18</b> Bench prototype of implant and leads; a plan for animal safety tests.</div></li>
+      </ol>
+      </div></details>
+    </section>
+
+  </div>
+
+  <aside class="hk-board__side" aria-label="The three evidence labels">
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">Three labels on every figure here <span>· and what each one promises</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b> From a public source, such as the FDA's public list of approvals.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b> Our own engineering model, never measured in a person.</div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b> An example number or sketch for planning, not a design, a sale or a result.</div></li>
+      </ol>
+    </section>
+
+    <section class="hk-panel" aria-labelledby="more-h">
+      <h2 id="more-h" class="hk-panel__sub">The full notes, the slides and a word list</h2>
+      <ul>
+        <li><a href="../memos/neuroshield-rns.html">Read the full notes</a></li>
+        <li><a href="../decks/neuroshield-rns.html">Slide show on NeuroShield RNS</a></li>
+        <li><a href="../BCI_PLAIN_GLOSSARY.html">Plain word list</a></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script>
+  /* Read one listen-only week: the reader marks each made-up event; the marks, the count and the screen words follow. No data, no implant. */
+  (function () {
+    var list = document.getElementById('ev-list');
+    if (!list) return;
+    var N = 5, go = document.getElementById('ev-go'), n = document.getElementById('ev-n'), s = document.getElementById('ev-s');
+    /* Diary entries that name a seizure: Event 2 and Event 5. */
+    var diary = { 1: '"Seizure: not aware"', 4: '"Seizure: stayed aware"' };
+    var words = { seizure: 'seizure', 'false': 'false alarm', unsure: 'unsure' };
+    function marks() {
+      var m = [];
+      for (var i = 1; i <= N; i++) { var c = list.querySelector('input[name="ev' + i + '"]:checked'); m.push(c ? c.value : 'none'); }
+      return m;
+    }
+    function count(m, k) { return m.filter(function (v) { return v === k; }).length; }
+    function plural(k, c) { return c + ' ' + words[k] + (c === 1 || k === 'unsure' ? '' : 's'); }
+    function show() {
+      var m = marks(), done = N - count(m, 'none');
+      m.forEach(function (v, i) {
+        var g = document.getElementById('ev-m' + (i + 1));
+        g.setAttribute('data-mark', v);
+        Array.prototype.forEach.call(g.querySelectorAll('[data-k]'), function (el) {
+          if (el.getAttribute('data-k') === v) el.removeAttribute('display'); else el.setAttribute('display', 'none');
+        });
+      });
+      n.textContent = done + ' of ' + N + ' events. So far: ' + plural('seizure', count(m, 'seizure')) + ', ' + plural('false', count(m, 'false')) + ', ' + count(m, 'unsure') + ' unsure.';
+      go.disabled = done < N;
+      s.textContent = done < N ? '"Mark every event before the ready check. ' + (N - done) + ' left."' : '"All 5 events marked. Next: the ready check."';
+    }
+    function second(m) {
+      var out = [], u = count(m, 'unsure');
+      m.forEach(function (v, i) {
+        if (v === 'false' && diary[i]) out.push('You marked Event ' + (i + 1) + ' a false alarm, but the diary says ' + diary[i] + '.');
+      });
+      if (u) out.push(u + (u === 1 ? ' event is' : ' events are') + ' still unsure.');
+      if (!out.length) return '';
+      return 'Not ready yet. ' + out.join(' ') + ' The doctor would look at ' + (out.length === 1 && u < 2 ? 'it' : 'these') + ' again, beside the diary, before the ready check. Pulses are still off.';
+    }
+    list.addEventListener('change', show);
+    go.addEventListener('click', function () {
+      var m = marks(), held = second(m);
+      s.textContent = held || 'Ready check: "Listen-only week: 5 events. ' + plural('false', count(m, 'false')) + ', 0 unsure. Pulses are still off." No mark clashes with a diary entry. Turning pulses on is a separate step, inside fixed safety limits.';
+    });
+  })();
+</script>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

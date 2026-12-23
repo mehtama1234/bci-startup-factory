@@ -17,19 +17,20 @@ from packages.bci_storage import SQLiteProjectStore
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "edge_pro", "name": "Edge AI Pro", "price_usd_mo": 899, "seats": 10, "features": ["1,536+ Ch HD-Probe Spike Sorting & DMA Zero-Drop QA", "On-Implant 22nm FDSOI NFM Quantization & SRAM Compiler", "SHA-256 Silicon Runtime Receipts"]},
-    {"id": "edge_enterprise", "name": "Silicon Runtime Enterprise", "price_usd_mo": 2999, "seats": 50, "features": ["Multi-Silicon NFM Roofline & Thermal Sign-Off", "Dedicated PostgreSQL RLS & CI/CD Compiler Gates", "21 CFR Part 11 Signed Firmware Ledger"]},
+    {"id": "edge_pro", "name": "Edge Pro (planned, example price, not live)", "price_usd_mo": 899, "seats": 10, "features": ["Spike sorting checks for large probes (planned)", "Chip memory, speed and power estimates (planned)", "A record code for each result (planned)"]},
+    {"id": "edge_enterprise", "name": "Edge Team (planned, example price, not live)", "price_usd_mo": 2999, "seats": 50, "features": ["Compare several chips side by side (planned)", "Run checks from your build system (planned)", "Change log for firmware settings (planned)"]},
 ]
 
 
 def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, Any], store: SQLiteProjectStore) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/edge/compile":
-        probe = str(body.get("probe_name", "NeuroPixel-384x4"))
-        sorting = verify_hd_probe_spike_sorting(probe_name=probe, channel_count=int(body.get("channel_count", 1536)))
-        edge = compile_edge_nfm_budget(nfm_backbone=str(body.get("nfm_backbone", "NDT3")), target_silicon=str(body.get("target_silicon", "IMPLANT_22NM_FDSOI")))
+        probe = str(body.get("probe_name", "Example-probe-1536"))
+        channels = int(body.get("channel_count", 1536))
+        sorting = verify_hd_probe_spike_sorting(probe_name=probe, channel_count=channels)
+        edge = compile_edge_nfm_budget(nfm_backbone=str(body.get("nfm_backbone", "NDT3")), target_silicon=str(body.get("target_silicon", "IMPLANT_22NM_FDSOI")), channel_count=channels)
         edge_ready = bool(sorting["passed"] and edge["memory_budget"]["passed"] and edge["compute_and_power"]["passed"] and edge["accuracy_retention"]["passed"])
-        proj = store.create_project(tid, actor, probe, "edge-ai-spikes", "Spike Sorting / Edge NFM", int(body.get("channel_count", 1536)))
+        proj = store.create_project(tid, actor, probe, "edge-ai-spikes", "Spike Sorting / Edge NFM", channels)
         rec = store.record_run(tid, proj["project_id"], actor, "neurospike_edge_suite", body, {"edge_ready": edge_ready, "spike_sorting": sorting, "edge_nfm": edge})
         store.record_usage(tid, actor, "edge_ai_compile", 1)
         return 200, {"ok": True, "project_id": proj["project_id"], "receipt_sha256": rec["receipt_sha256"], "edge_ready": edge_ready, "spike_sorting": sorting, "edge_nfm": edge}

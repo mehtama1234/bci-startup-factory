@@ -297,10 +297,10 @@
           footStatus.textContent = "● All Systems Operational (" + r.data.saved_runs + " runs · " + r.data.users + " orgs)";
           footStatus.style.color = "#e3b98f";
         } else {
-          footStatus.textContent = "● Static Deal-Room Mode";
+          footStatus.textContent = "● Offline copy: saving and sharing are off";
         }
       }).catch(function () {
-        footStatus.textContent = "● Static Deal-Room Mode";
+        footStatus.textContent = "● Offline copy: saving and sharing are off";
       });
     }
   }

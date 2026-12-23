@@ -35,8 +35,8 @@ PRICING = [
         "seats": 50,
         "features": [
             "Multi-Lab Polysomnography & Neurostim QA Suite",
-            "Dedicated PostgreSQL RLS & FDA 510(k)/PMA Exports",
-            "21 CFR Part 11 SHA-256 Sleep Therapy Receipts",
+            "Planned, not built: shared run history and exports",
+            "Planned, not built: tamper-evident run records (no regulatory compliance claimed)",
         ],
     },
 ]

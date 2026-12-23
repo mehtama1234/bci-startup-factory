@@ -1,308 +1,1010 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroReimburse &amp; Payer OS — CMS CPT/NTAP &amp; Claims Audit SaaS</title>
+  <title>NeuroReimburse (prototype): check a batch of insurance claims for a brain-device procedure</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+    :root{
+      /* ---- colour: light = warm paper ---- */
+      --paper:#f4ede1;          /* the page */
+      --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+      --sand:#ece3d3;           /* a quiet band or ground */
+      --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+      --ink:#211a16;            /* text and edges */
+      --mute:#54493f;           /* secondary text */
+      --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+      --line:#dccfba;           /* hairlines */
+      --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+      --rust:#9b4019;           /* the one thing in focus */
+      --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+      --on-dark:#f4ede1;        /* text on espresso */
+      --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+      --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+      --hatch-line:#7d7268;     /* "not known / not run" hatch */
+      --hatch-ground:#efe7da;
+      --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+      --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+      --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+      --bar:#2a1f19;            /* v2: the app bar: espresso */
+      --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+      --side:#ece3d3;           /* v2: the board's right-hand column */
+      --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+      --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+      color-scheme:light;
+    
+      /* ---- type ---- */
+      --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+      --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+      --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+      --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+      /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+      --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+      --t-body:1rem;            /* 16px: UI, notes, captions */
+      --t-read:1.125rem;        /* 18px: reading text */
+      --t-lede:1.3125rem;       /* 21px */
+      --t-h3:1.375rem;
+      --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+      --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+      --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+      --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+      --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+      --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+      --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+      --measure:62ch;
+    
+      /* ---- spacing: an 8px scale, with a half step ---- */
+      --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+      --gutter:16px;            /* the page's side gutter on a phone; never less */
+      --page-w:1040px;
+      --hit:44px;               /* minimum tap target, both ways */
+      --r:6px;
+      --bar-h:56px;             /* v2: the dark app bar */
+      --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+    
+      /* ---- focus ---- */
+      --ring:2px solid var(--ink);--ring-off:3px;
+    
+      /* ---- motion: six named motions use these (see README, "Motion") ---- */
+      --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+      --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+      --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+      --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+      --stagger:40ms;
     }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}}
+    :root[data-theme=dark]{
+      --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+      --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+      --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+      --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+      --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+      --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+      --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+      color-scheme:dark}
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none;max-width:100%}
+    .hk-mark{display:block;color:inherit;overflow:visible;max-width:100%;height:auto}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-tools{display:inline-flex;gap:var(--s1);margin-left:auto}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:24ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .sub{font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+    .counts>div[data-state=hold]{outline:4px double var(--ink);outline-offset:-8px}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__k{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:var(--s1);border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);vertical-align:.3em}
+    .hint{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:var(--s0) 0 var(--s15)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--denied{border:3px double var(--ink);font-weight:700}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--preview{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    .field-hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+    input[type=text],input[type=email],input[type=password],input[type=number],textarea{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);font:400 var(--t-body)/1.3 var(--font-ui);border-radius:var(--r);border:1.25px solid var(--line-strong);background:var(--paper);color:var(--ink)}
+    textarea{font:400 var(--t-label)/1.5 var(--font-mono);min-height:190px;resize:vertical;white-space:pre;overflow-x:auto}
+    input[type=file]{font:400 var(--t-label)/1.4 var(--font-ui);min-height:var(--hit);max-width:100%;color:var(--ink)}
+    input[type=file]::file-selector-button{min-height:var(--hit);padding:0 var(--s15);margin-right:var(--s15);border:1.25px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:600 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    input[aria-invalid=true],textarea[aria-invalid=true]{border:3px double var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s2)}
+    @media (max-width:640px){.row2{grid-template-columns:1fr}}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15)}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;min-width:var(--hit);padding:0 var(--s3);border-radius:0;background:transparent;color:var(--ink);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 var(--hair-2);text-decoration:none;transition:transform var(--t-press) var(--ease-in)}
+    .btn:hover{background:var(--sand)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--solid{background:var(--ink);color:var(--paper);box-shadow:0 3px 0 0 var(--hair-2)}
+    .btn--solid:hover{background:var(--ink)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:var(--s15) 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--ink)}
+    .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:500 var(--t-body)/1.3 var(--font-ui);color:var(--ink)}
+    .fold>summary::-webkit-details-marker{display:none}
+    .fold>summary::before{content:"[+";color:var(--quiet)}
+    .fold>summary::after{content:"]";color:var(--quiet);margin-left:auto}
+    .fold[open]>summary::before{content:"[\2212"}
+    .fold ul{margin:var(--s0) 0 var(--s15);padding-left:var(--s3)}
+    .fold li{margin:2px 0}
+    table{border-collapse:collapse;width:100%;font:400 var(--t-label)/1.45 var(--font-ui)}
+    th,td{text-align:left;padding:var(--s1);border-bottom:1px dashed var(--hair-2);vertical-align:top}
+    th{font-weight:600;border-bottom:1px solid var(--line)}
+    td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+    .table-scroll{overflow-x:auto;max-width:100%}
+    .table-scroll table{min-width:460px}
+    code,.code{font:400 var(--t-label)/1.4 var(--font-mono)}
+
+    /* ---- the denial line: ruler and ledger ---- */
+    .ruler-wrap{margin:var(--s15) 0 var(--s1)}
+    .ruler{display:block;width:100%;height:78px}
+    .r-base{stroke:var(--ink);stroke-width:1.4}
+    .r-past{fill:url(#nr-hatch);color:var(--hatch-line)}
+    .r-tick{stroke:var(--ink);stroke-width:1}
+    .r-lim{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+    .r-lim2{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3}
+    .r-ptr{fill:var(--ink);transition:transform var(--t2) var(--ease)}
+    .r-ghost{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2}
+    .r-num{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .r-num--lim{fill:var(--ink);font-weight:600}
+    .say{font:600 var(--t-body)/1.45 var(--font-ui);margin:0 0 var(--s1)}
+    .say-more{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin:0 0 var(--s15)}
+    .preview-note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);border-left:2px solid var(--line-strong);padding-left:var(--s15);margin:0 0 var(--s15)}
+    .ledger{list-style:none;margin:0 0 var(--s15);padding:0;border-top:1px solid var(--line);max-height:560px;overflow-y:auto}
+    .claim{border-bottom:1px dashed var(--hair-2)}
+    .claim__body{display:grid;gap:var(--s0);width:100%;padding:var(--s15) var(--s1);font:400 var(--t-label)/1.45 var(--font-ui);color:var(--ink);text-align:left;background:transparent;border:0}
+    button.claim__body{min-height:var(--hit);cursor:pointer;border-radius:0}
+    button.claim__body:hover{background:var(--sand)}
+    .claim__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1)}
+    .claim__head b{font:600 var(--t-label)/1.35 var(--font-ui)}
+    .claim__t{color:var(--mute)}
+    .claim__do{font:600 var(--t-label)/1.35 var(--font-ui);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair-2)}
+    .bar{display:block;width:100%;height:14px}
+    .b-billed{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+    .b-paid{fill:var(--line-strong)}
+    .b-denied{fill:url(#nr-hatch);color:var(--hatch-line);stroke:var(--ink);stroke-width:1.2}
+    .b-won{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+    .claim[data-state=nostatus] .claim__body{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 22%,transparent) 6px calc(6px + var(--hatch-w)))}
+    .state{border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s15)}
+
+    /* ---- result ---- */
+    .status{font:600 var(--t-body)/1.45 var(--font-ui);margin:var(--s15) 0 0;min-height:22px}
+    #result:focus{outline:none}
+    #result:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    #result ul.plain{padding-left:var(--s3);margin:var(--s1) 0;font:400 var(--t-body)/1.5 var(--font-ui)}
+    #result ul.plain li{margin:var(--s0) 0}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui);background:var(--card)}
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict strong{display:block;font:400 var(--t-h3)/1.25 var(--font-display);margin-bottom:var(--s1)}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:var(--s15) 0;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+    .kpi{background:var(--paper);padding:var(--s15) var(--s2);min-width:0}
+    .kpi .k{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .kpi .v{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s0) 0;font-variant-numeric:lining-nums tabular-nums}
+    .kpi .x{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label)/1.45 var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+    /* ---- plans and footer ---- */
+    .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s2);margin-top:var(--s1)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .plan h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s0)}
+    .charter{margin-top:var(--s3)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .bar-tools{margin-left:0}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
-    }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media print{.appbar,.no-print{display:none!important}html,body{background:var(--card)}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neuroreimburse Pro <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #9</div>
-    <h1 data-plain="NeuroReimburse &amp; Payer OS" data-tech="NeuroReimburse &amp; Payer OS · Verified Engineering Desk">NeuroReimburse &amp; Payer OS</h1>
-    <p class="lead">Upload a real CPT/ICD-10 payer claims batch <code>.csv</code> to audit denial rates, net realization, CMS NTAP/TCET eligibility, and global market access — then download a branded PDF 1.4 payer dossier or SHA-256 signed ZIP pack.</p>
+<a class="skip" href="#claims">Skip to the claims check</a>
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="nr-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.3"></line></pattern></defs></svg>
 
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="access@neurohealth.io" placeholder="access@company.io" />
-      <input id="pwd" type="password" value="PayerOS!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
+<header class="appbar no-print">
+  <a class="brand" href="#top" aria-label="NeuroReimburse claims check, top of the screen">
+    <svg class="hk-mark" width="356" height="40" viewBox="0 0 356 40" role="img" aria-label="NeuroReimburse mark: a claim slip with four ruled rows, three ticked and one crossed out"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 4.4 C12.1 4.1, 18.4 4.3, 24.2 4.2 L31.4 11.3 C31.2 19.6, 31.5 27.9, 31.3 36.1 C22.8 36.3, 14.6 35.9, 6.2 36.2 C6.5 25.6, 6.1 15.1, 6.3 4.4 Z" stroke-width="1.6"/><path d="M24.2 4.4 C24.1 6.8, 24.3 9.1, 24.2 11.2 C26.6 11.3, 29.1 11.2, 31.2 11.3" stroke-width="1.3"/><path d="M15.2 14.2 C18.6 14.0, 21.9 14.4, 25.4 14.1 M15.2 20.1 C19.4 19.9, 23.8 20.3, 27.6 20.0 M15.2 26.1 C18.9 25.9, 22.6 26.3, 26.2 26.0 M15.2 32.0 C18.2 31.9, 21.3 32.2, 24.1 31.9" stroke-width="1.3"/><path d="M14.1 28.2 C18.8 26.9, 23.9 25.3, 28.4 24.1" stroke-width="1.5"/><path d="M9.1 14.3 L10.4 15.7 L12.6 12.6 M9.1 20.2 L10.4 21.6 L12.6 18.5 M9.1 32.1 L10.4 33.5 L12.6 30.4" stroke-width="1.4"/><path d="M9.2 24.6 L12.4 27.7 M12.4 24.6 L9.2 27.7" stroke-width="1.5"/></g><text x="42" y="27">NeuroReimburse</text><text class="hk-mark__tag" x="224" y="27">CLAIMS CHECK</text></svg>
+  </a>
+  <span class="bar-pill">Prototype, not for real billing decisions</span>
+  <span class="bar-tools">
+    <button type="button" class="chip" data-sd-theme-toggle>Dark</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
+  </span>
+</header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload CPT / ICD-10 Claims Batch CSV</h3>
-        <input id="claimsFile" type="file" accept=".csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Audit Claims CSV</button>
-        <button class="btn" onclick="uploadSampleClaims()">Load Sample CPT/MAC Claims CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/reimburse/export.pdf', 'neuroreimburse_payer_dossier.pdf')">Download PDF 1.4 Dossier</button>
-          <button class="btn" onclick="downloadFile('/api/reimburse/export.zip', 'neuroreimburse_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Claims check <span>· one batch</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="1" aria-current="step"><span class="n" aria-hidden="true">1</span>Add claims</li>
+    <li data-step="2"><span class="n" aria-hidden="true">2</span>Check</li>
+    <li data-step="3"><span class="n" aria-hidden="true">3</span>Read</li>
+    <li data-step="4"><span class="n" aria-hidden="true">4</span>Download</li>
+  </ol>
+</nav>
+
+<main id="top">
+  <p class="kicker">Software prototype · for billing and market access teams</p>
+  <h1>Check a batch of insurance claims <em>for a brain-device procedure.</em></h1>
+  <p class="lede">Paste or upload your claims list. In one click you see how many claims insurers denied and how much they paid. It also roughly checks whether the standard payment plus add-on is at least $5,000 (an example threshold) above the device price. Other costs of the stay are left out. It uses a made-up device price and hospital payment, which you can change under Advanced in step 1.</p>
+  <p class="sub">For hospital billing staff and device "market access" teams (the people who get insurers to pay for a new device). This is an early prototype made by NeuroForge OS. It is not medical coding advice.</p>
+
+  <dl class="counts" aria-label="This batch, in counts">
+    <div id="cClaims" data-state="notrun"><dt>Claims in the box</dt><dd><b class="fig" id="cClaimsFig">Not read</b><span id="cClaimsSub">read from the claims box</span></dd></div>
+    <div id="cDenied" data-state="notrun"><dt>Denied in the box</dt><dd><b class="fig" id="cDeniedFig">Not read</b><span id="cDeniedSub">example limit: 25% or less</span></dd></div>
+    <div id="cAnswer" data-state="notrun"><dt>Answer from the last check</dt><dd><b class="fig" id="cAnswerFig">Not run</b><span id="cAnswerSub">no check run yet</span></dd></div>
+    <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="fig">Not yet</b><span>no hospital or insurer has used it</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <section class="panel" id="claims" aria-labelledby="s1">
+      <h2 id="s1"><span class="panel__k" aria-hidden="true">1</span>Add your claims</h2>
+      <p class="hint">One claim per row, as CSV (comma-separated values, like a spreadsheet saved as text). The first row must name the columns. An example is already filled in, so you can press Check claims straight away.</p>
+      <div class="notice" id="phiWarn"><p><strong>Use made-up claims only.</strong> The test server is not set up for HIPAA, the US health privacy law.</p></div>
+      <details class="fold">
+        <summary>Which columns do I need?</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Columns table, scrolls sideways on small screens">
+        <table>
+          <thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Needed?</th></tr></thead>
+          <tbody>
+            <tr><td><code>billed_usd</code></td><td>Amount charged, in US dollars. Cannot be blank or negative.</td><td>Yes</td></tr>
+            <tr><td><code>paid_usd</code></td><td>Amount the insurer paid, in US dollars. Cannot be negative. Blank counts as 0.</td><td>Yes</td></tr>
+            <tr><td><code>status</code></td><td>"approved" or "denied". Anything other than denied or rejected (including pending, or blank) counts as approved.</td><td>Recommended</td></tr>
+            <tr><td><code>cpt_code</code></td><td>CPT code: the US code for the procedure done</td><td>Optional</td></tr>
+            <tr><td><code>payer</code></td><td>Who pays, for example Medicare or a private insurer. Put quotes round a name with a comma, like "Blue Cross, Inc."</td><td>Optional</td></tr>
+            <tr><td><code>icd10_code</code>, <code>claim_id</code></td><td>Diagnosis code and your own claim number</td><td>Optional</td></tr>
+          </tbody>
+        </table>
         </div>
-      </div>
-      <div class="card">
-        <h3>Market Access Pro · $799 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">8 seats · Unlimited CPT/ICD-10 claims CSV audits, CMS NTAP/TCET modeling &amp; PDF/ZIP dossiers.</p>
-        <button class="btn btn-primary" onclick="checkout('reimburse_pro')">Market Access Pro ($799/mo)</button>
-        <button class="btn" onclick="checkout('reimburse_enterprise')">Enterprise ($2,999/mo)</button>
-      </div>
-    </div>
+      </details>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Payer Audit &amp; Account Telemetry</h3>
-      <pre id="out">Authenticating market access workspace...</pre>
-    </div>
+      <label for="claimsFile">Upload a .csv file <span class="field-hint">Optional. It replaces the text in the box below.</span></label>
+      <input id="claimsFile" type="file" accept=".csv,text/csv" aria-describedby="fileErr" />
+      <p class="err" id="fileErr" role="alert"></p>
 
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroReimburse &amp; Payer OS runs deterministic <em>in-silico</em> CPT/ICD-10 claims audits, CMS NTAP/TCET models, and global harmonization checks; certified medical coding and payer contract verification remain required.</div>
-  </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"reimb_live", actor:"access@neurohealth.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleClaims();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelected() {
-      const f = document.getElementById("claimsFile").files[0];
-      if (!f) { alert("Select a .csv file first, or click Load Sample CPT/MAC Claims CSV."); return; }
-      const txt = await f.text();
-      const r = await fetch("/api/reimburse/upload-claims", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, claims_csv:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function uploadSampleClaims() {
-      const csv = [
-        "claim_id,cpt_code,icd10_code,payer,billed_usd,paid_usd,status",
-        "CLM-101,61867,G12.21,Medicare_MAC,44500,42100,approved",
-        "CLM-102,61867,G12.21,Medicare_MAC,44500,42100,approved",
-        "CLM-103,95970,G12.21,UnitedHealthcare,3800,3420,approved",
-        "CLM-104,61867,G82.50,Anthem_BCBS,44500,41800,approved",
-        "CLM-105,61867,G82.50,Cigna,44500,0,denied",
-        "CLM-106,95970,G82.50,Medicare_MAC,3800,3650,approved"
-      ].join("\n");
-      const r = await fetch("/api/reimburse/upload-claims", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"venolink_q1_claims.csv", device_name:"VenoLink Stent-16", claims_csv:csv})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neuroreimburse-pro)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
+      <label for="claimsText">Claims list (CSV) <span class="field-hint">Example data: 6 made-up claims. Edit freely.</span></label>
+      <textarea id="claimsText" spellcheck="false" aria-describedby="csvErr"></textarea>
+      <p class="err" id="csvErr" role="alert"></p>
+      <div class="acts">
+        <button type="button" class="btn" id="resetSample">Put the example back</button>
+        <button type="button" class="btn" id="highSample">Load an example with high denials</button>
       </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+      <p class="hint" id="sampleHint">Both example buttons replace what is in the box. If you typed or uploaded your own claims, the page asks first.</p>
+
+      <label for="deviceName">Report title (for example the device name) <span class="field-hint">Shown at the top of the result and the report.</span></label>
+      <input id="deviceName" type="text" value="Example deep brain stimulation lead (made-up)" maxlength="80" />
+
+      <details class="fold">
+        <summary>Advanced: device price and hospital payment (optional)</summary>
+        <p class="hint">These two numbers feed the hospital money check. The defaults are made-up examples.</p>
+        <p class="hint">This prototype assumes the device has FDA Breakthrough status (a US fast-review label) and a permanent (Category I) CPT procedure code. It does not check either. You cannot change these yet. If your device does not have both, the money check below may be wrong.</p>
+        <div class="row2">
+          <div>
+            <label for="asp">Device price per patient, US dollars <span class="field-hint">Between 1,000 and 500,000. Example: 34,000.</span></label>
+            <input id="asp" type="number" inputmode="decimal" min="1000" max="500000" step="100" value="34000" aria-describedby="aspErr" />
+            <p class="err" id="aspErr" role="alert"></p>
+          </div>
+          <div>
+            <label for="drg">Standard hospital payment for the stay, US dollars <span class="field-hint">Medicare "DRG" base payment (DRG: the fixed amount Medicare pays for a type of hospital stay). Between 1,000 and 500,000. Example: 42,000.</span></label>
+            <input id="drg" type="number" inputmode="decimal" min="1000" max="500000" step="100" value="42000" aria-describedby="drgErr" />
+            <p class="err" id="drgErr" role="alert"></p>
           </div>
         </div>
+      </details>
+    </section>
+
+    <section class="panel" id="ledgerPanel" aria-labelledby="lg-h">
+      <h2 id="lg-h">The denial line</h2>
+      <p class="hint">Every claim in the box, drawn before you send it. A bar is the money billed; the solid part is the money paid. Denied claims are hatched.</p>
+      <p class="preview-note">Preview only. Tap a denied claim to see the batch if that appeal is won. It never changes the box. The answer comes only from Check claims.</p>
+      <div class="ruler-wrap" id="rulerWrap"><svg class="ruler" id="ruler" role="img" aria-labelledby="say"></svg></div>
+      <p class="say" id="say" tabindex="-1" aria-live="polite">Reading the claims box.</p>
+      <p class="say-more" id="sayMore"></p>
+      <div id="ledgerEmpty" class="state" hidden></div>
+      <ul class="ledger" id="ledger" aria-label="Claims in the box, one row each"></ul>
+      <div class="acts"><button type="button" class="btn" id="clearPreview" hidden>Clear the previews</button></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="s2">
+    <h2 id="s2"><span class="panel__k" aria-hidden="true">2</span>Check the claims</h2>
+    <p class="hint">Takes about a second. Your claims go to this prototype's server to be checked. Nothing is sent to any insurer.</p>
+    <p class="hint" id="keepNote"><strong>What the server keeps.</strong> It does not keep your uploaded file or your claim rows. It keeps the file name, the report title, and the totals and counts by insurer and code. These are kept with no time limit, until someone signed in to your team's account deletes them. There is no delete button yet. A team can only delete all its data at once, through the prototype's API (application programming interface).</p>
+    <button type="button" class="btn btn--solid" id="runBtn" onclick="uploadSelected()">Check claims</button>
+    <p class="status" id="runStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="s3">
+    <h2 id="s3"><span class="panel__k" aria-hidden="true">3</span>Read the result</h2>
+    <div id="result" tabindex="-1">
+      <p class="state" id="emptyMsg">Not run yet. Do steps 1 and 2 above, then your result appears here.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="s4">
+    <h2 id="s4"><span class="panel__k" aria-hidden="true">4</span>Download a report</h2>
+    <p class="hint">The report covers your most recent check in this browser tab. The PDF is a short summary. The ZIP holds the PDF, the full results (totals and counts, not your claim rows) and a checksum. A checksum is a fingerprint that shows if the files were changed.</p>
+    <div class="acts">
+      <button type="button" class="btn" id="pdfBtn" disabled onclick="downloadFile('/api/reimburse/export.pdf', 'neuroreimburse_report.pdf')">Download PDF report</button>
+      <button type="button" class="btn" id="zipBtn" disabled onclick="downloadFile('/api/reimburse/export.zip', 'neuroreimburse_report.zip')">Download ZIP pack</button>
+    </div>
+    <p class="status" id="dlStatus" role="status" aria-live="polite">Run a check first. The buttons switch on after that.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel no-print" aria-labelledby="s5">
+      <h2 id="s5">Your account (optional)</h2>
+      <p class="hint" id="auth-status">You do not need an account. Without one, this browser tab is the only way to reach your checks again. If you sign in, your checks are saved to your account. After you reload the page, sign in again to download them.</p>
+      <details class="fold">
+        <summary>Sign up or sign in</summary>
+        <div class="row2">
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@hospital.org" aria-describedby="emailErr" />
+            <p class="err" id="emailErr" role="alert"></p>
+          </div>
+          <div>
+            <label for="pwd">Password <span class="field-hint">At least 8 characters.</span></label>
+            <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" />
+            <p class="err" id="pwdErr" role="alert"></p>
+          </div>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn" onclick="registerUser()">Sign up</button>
+          <button type="button" class="btn" onclick="loginUser()">Sign in</button>
+        </div>
+        <p class="status" id="authMsg" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="s6">
+      <h2 id="s6">Planned prices (not for sale yet)</h2>
+      <p class="hint">Example prices, not live. Billing is not built yet, so you cannot buy anything here.</p>
+      <div class="plans">
+        <div class="plan"><h3>Market Access Pro</h3><p>$799 a month, for up to 8 people. <span class="pill pill--notrun">example price, not live</span></p></div>
+        <div class="plan"><h3>Payer Enterprise</h3><p>$2,999 a month, for up to 40 people. <span class="pill pill--notrun">example price, not live</span></p></div>
       </div>
-    </section></div>
+    </section>
+  </div>
+
+  <div class="notice charter"><p><strong>What this prototype can and cannot do:</strong> this prototype runs simple, fixed rules on the data you give it. It has not been tested with real hospitals or insurers. A certified medical coder and your insurer contracts must confirm any result. Nothing here is cleared or approved by the FDA (the US Food and Drug Administration) or any regulator. We list these limits so you know what the result can and cannot tell you. They follow our own honesty rules, which we call the Truth-in-Evidence Charter.</p></div>
+
+  <details class="fold no-print">
+    <summary>For developers only: raw server reply. You can ignore this.</summary>
+    <pre id="out">Nothing yet.</pre>
+  </details>
+</main>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
+  let tok = "";
+  let hasRun = false;
+  const SAMPLE = [
+    "claim_id,cpt_code,icd10_code,payer,billed_usd,paid_usd,status",
+    "CLM-101,61867,G12.21,Medicare_MAC,44500,42100,approved",
+    "CLM-102,61867,G12.21,Medicare_MAC,44500,42100,approved",
+    "CLM-103,95970,G12.21,UnitedHealthcare,3800,3420,approved",
+    "CLM-104,61867,G82.50,Anthem_BCBS,44500,41800,approved",
+    "CLM-105,61867,G82.50,Cigna,44500,0,denied",
+    "CLM-106,95970,G82.50,Medicare_MAC,3800,3650,approved"
+  ].join("\n");
+  const SAMPLE_HIGH = [
+    "claim_id,cpt_code,icd10_code,payer,billed_usd,paid_usd,status",
+    "CLM-201,61867,G12.21,Medicare_MAC,44500,42100,approved",
+    "CLM-202,61867,G12.21,Aetna,44500,0,denied",
+    "CLM-203,95970,G12.21,UnitedHealthcare,3800,0,denied",
+    "CLM-204,61867,G82.50,\"Blue Cross, Inc.\",44500,0,denied",
+    "CLM-205,61867,G82.50,Cigna,44500,41200,approved",
+    "CLM-206,95970,G82.50,Medicare_MAC,3800,3650,approved"
+  ].join("\n");
+  let lastCsv = "";
+  let hasResult = false;
+  let signedIn = false;
+  const STALE_MSG = "This result is from your previous check, not the data now in the boxes. Press Check claims to update it.";
+  function markStale() {
+    if (!hasResult || $("staleNote")) return;
+    const n = document.createElement("p");
+    n.id = "staleNote"; n.className = "stale"; n.setAttribute("role", "status");
+    n.textContent = STALE_MSG;
+    $("result").prepend(n);
+    setAnswer("Out of date", "the box changed after the last check", true);
+    setStep(1);
+    if (hasRun) $("dlStatus").textContent = "The report still covers your previous check, not the data now in the boxes.";
+  }
+  const $ = (id) => document.getElementById(id);
+  function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+  function usd(n) { return "$" + Number(n || 0).toLocaleString("en-US", {maximumFractionDigits: 0}); }
+  function setErr(input, errEl, msg) {
+    if (errEl) errEl.textContent = msg || "";
+    if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+  }
+  async function api(method, path, body, auth) {
+    const headers = {"Content-Type": "application/json"};
+    if (auth && tok) headers["Authorization"] = "Bearer " + tok;
+    const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method, headers, body: body ? JSON.stringify(body) : undefined});
+    let d = {};
+    try { d = await r.json(); } catch (_) { d = {ok: false, error: "bad_response"}; }
+    return {status: r.status, data: d};
+  }
+
+  async function init() {
+    $("claimsText").value = SAMPLE;
+    drawLedger();
+    try {
+      let tid = "";
+      try { tid = sessionStorage.getItem("reimb_demo_tenant") || ""; } catch (_) {}
+      if (!tid) {
+        const rnd = (window.crypto && crypto.getRandomValues) ? Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("") : String(Date.now()) + Math.random().toString(16).slice(2);
+        tid = "reimb_demo_" + rnd;
+        try { sessionStorage.setItem("reimb_demo_tenant", tid); } catch (_) {}
       }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
+      const {data} = await api("POST", "/api/auth/token", {tenant_id: tid, actor: "demo-user", role: "founder"});
+      tok = data.token || "";
+      if (!tok) throw new Error("no token");
+      let saved = "";
+      try { saved = sessionStorage.getItem("reimb_demo_has_run") || ""; } catch (_) {}
+      if (saved) {
+        hasRun = true; setDownloads();
+        $("dlStatus").textContent = "Ready. The report uses your last check from before the page reloaded.";
       }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
+    } catch (_) {
+      $("runStatus").textContent = "Could not start the demo session. Check that the server is running, then reload the page.";
+    }
+  }
+
+  const AUTH_ERRORS = {
+    invalid_email: "That email does not look right. Check it has an @ sign.",
+    password_too_short_min_8: "The password needs at least 8 characters.",
+    email_already_registered: "That email already has an account. Use Sign in instead.",
+    invalid_credentials: "Email or password is wrong. Try again, or sign up."
+  };
+  function checkAuthInputs() {
+    const e = $("email"), p = $("pwd");
+    let ok = true;
+    if (!e.value.includes("@")) { setErr(e, $("emailErr"), "Enter your email, for example you@hospital.org."); ok = false; } else setErr(e, $("emailErr"), "");
+    if (p.value.length < 8) { setErr(p, $("pwdErr"), "The password needs at least 8 characters."); ok = false; } else setErr(p, $("pwdErr"), "");
+    return ok;
+  }
+  async function authCall(path, verb) {
+    if (!checkAuthInputs()) return;
+    $("authMsg").textContent = "Working...";
+    try {
+      const {data} = await api("POST", path, {email: $("email").value.trim(), password: $("pwd").value});
+      $("out").textContent = JSON.stringify(data, null, 2);
+      if (data.token) {
+        tok = data.token;
+        signedIn = true;
+        hasRun = true; setDownloads();
+        $("dlStatus").textContent = "Signed in. The buttons download the most recent check saved to your account.";
+        $("authMsg").textContent = "Done. " + verb + " as " + data.user.email + ".";
+        $("auth-status").textContent = "Done: you are " + verb.toLowerCase() + " as " + data.user.email + ". New checks now save to your account. Earlier checks stay in this tab, so press Check claims again to save one there.";
+      } else {
+        $("authMsg").textContent = AUTH_ERRORS[data.error] || ("That did not work (" + (data.error || "unknown error") + "). Please try again.");
       }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
+    } catch (_) {
+      $("authMsg").textContent = "Could not reach the server. Check your connection and try again.";
+    }
+  }
+  function registerUser() { $("pwd").setAttribute("autocomplete", "new-password"); return authCall("/api/auth/register", "Signed up"); }
+  function loginUser() { $("pwd").setAttribute("autocomplete", "current-password"); return authCall("/api/auth/login", "Signed in"); }
+
+  // Reads CSV the same way the server does (quoted fields may hold commas).
+  function parseCsv(txt) {
+    const rows = []; let row = [], cell = "", q = false;
+    const t = txt.trim();
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) {
+        if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && t[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += ch;
+    }
+    row.push(cell); rows.push(row);
+    return rows.filter((r) => r.some((c) => c.trim() !== ""));
+  }
+  function csvRecords(txt) {
+    const rows = parseCsv(txt);
+    if (!rows.length) return {head: [], recs: []};
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const recs = rows.slice(1).map((r, n) => {
+      const o = {_row: n + 2, _n: n + 1};
+      head.forEach((h, i) => { o[h] = String(r[i] == null ? "" : r[i]).trim(); });
+      return o;
+    });
+    return {head, recs};
+  }
+  // Name a claim the way a billing lead counts: its own claim_id, or "Claim 1" for the first claim under the column names.
+  function claimName(r) { return r.claim_id ? r.claim_id : "Claim " + r._n; }
+  function pctR(v) { return Math.round(Number(v) || 0); }
+  function isDenied(status) { const s = String(status || "").toLowerCase(); return s.includes("den") || s.includes("reject"); }
+  function checkCsv(txt) {
+    if (!txt.trim()) return "The claims box is empty. Paste your CSV, upload a file, or press \u201cPut the example back\u201d.";
+    const {head, recs} = csvRecords(txt);
+    const missing = ["billed_usd", "paid_usd"].filter((c) => !head.includes(c));
+    if (missing.length) return "The first row needs these column names: " + missing.join(" and ") + ". Open \u201cWhich columns do I need?\u201d for help.";
+    if (!recs.length) return "There are column names but no claims. Add at least one claim row.";
+    for (const r of recs) {
+      if (r.billed_usd === "") return claimName(r) + " (line " + r._row + " of the box): billed_usd is empty. Enter the amount charged, like 44500.";
+      for (const name of ["billed_usd", "paid_usd"]) {
+        const v = r[name];
+        if (v === "") continue;
+        if (/^-\d+(\.\d+)?$/.test(v)) return claimName(r) + " (line " + r._row + " of the box): amounts cannot be negative. " + name + " says \u201c" + v + "\u201d.";
+        if (!/^\d+(\.\d+)?$/.test(v)) return claimName(r) + " (line " + r._row + " of the box): " + name + " must be a plain number, like 44500. It says \u201c" + v + "\u201d.";
       }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
+    }
+    return "";
+  }
+  function checkNum(input, errEl) {
+    const v = Number(input.value);
+    if (input.value === "" || !isFinite(v) || v < 1000 || v > 500000) {
+      setErr(input, errEl, "Enter a number between 1,000 and 500,000 US dollars.");
+      return null;
+    }
+    setErr(input, errEl, "");
+    return v;
+  }
+
+  $("claimsFile").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0];
+    setErr($("claimsFile"), $("fileErr"), "");
+    if (!f) return;
+    if (!/\.csv$/i.test(f.name)) { setErr($("claimsFile"), $("fileErr"), "Please choose a .csv file. In a spreadsheet, use Save As, then CSV."); return; }
+    if (f.size > 5 * 1024 * 1024) { setErr($("claimsFile"), $("fileErr"), "That file is over 5 MB. Split it into smaller batches."); return; }
+    $("claimsText").value = await f.text();
+    const base = f.name.replace(/\.csv$/i, "");
+    $("deviceName").dataset.fileName = f.name;
+    if (!$("deviceName").dataset.touched) $("deviceName").value = base;
+    markStale(); drawLedger();
+    $("runStatus").textContent = "Loaded " + f.name + ". Now press Check claims.";
+  });
+  $("deviceName").addEventListener("input", () => { $("deviceName").dataset.touched = "1"; markStale(); });
+  ["claimsText", "asp", "drg"].forEach((id) => $(id).addEventListener("input", markStale));
+  function okToReplace() {
+    const v = $("claimsText").value.trim();
+    if (!v || v === SAMPLE.trim() || v === SAMPLE_HIGH.trim()) return true;
+    return window.confirm("This replaces the claims in the box with example data. Your own claims will be lost. Continue?");
+  }
+  $("resetSample").addEventListener("click", () => {
+    if (!okToReplace()) return;
+    $("claimsText").value = SAMPLE; $("claimsFile").value = ""; $("deviceName").value = "Example deep brain stimulation lead (made-up)";
+    delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
+    setErr($("claimsText"), $("csvErr"), "");
+    markStale(); drawLedger();
+    $("runStatus").textContent = "Example put back: 6 made-up claims, 1 denied. Now press Check claims.";
+  });
+  $("highSample").addEventListener("click", () => {
+    if (!okToReplace()) return;
+    $("claimsText").value = SAMPLE_HIGH; $("claimsFile").value = ""; $("deviceName").value = "Example deep brain stimulation lead (made-up, high denials)";
+    delete $("deviceName").dataset.fileName; delete $("deviceName").dataset.touched;
+    setErr($("claimsText"), $("csvErr"), "");
+    markStale(); drawLedger();
+    $("runStatus").textContent = "Loaded an example with 3 of 6 claims denied. Now press Check claims.";
+  });
+
+  const PARSE_HELP = "The server could not read the claims. Check every billed_usd and paid_usd value is a plain number.";
+  const RUN_ERRORS = {
+    provide_claims_csv: "The claims box is empty. Paste your CSV, upload a file, or press \u201cPut the example back\u201d.",
+    bad_response: "The server sent back something this page could not read. Wait a moment, then press Check claims again.",
+    "claims_parse_failed: claims_csv_has_no_rows": "The server found no claim rows. Add at least one row under the column names.",
+    unauthorized: "Your session ran out. Reload the page, or sign in again.",
+    quota_exceeded: "This demo has reached its limit of checks for now. Try again later."
+  };
+  function runErrorText(err, status) {
+    const e = String(err || "");
+    if (RUN_ERRORS[e]) return RUN_ERRORS[e];
+    if (e.startsWith("claims_parse_failed")) return PARSE_HELP;
+    if (status >= 500) return "Something went wrong on the server. Wait a moment, then try again.";
+    return "The check did not work. Check your data against \u201cWhich columns do I need?\u201d and try again.";
+  }
+  async function uploadSelected() {
+    const txt = $("claimsText").value;
+    const csvMsg = checkCsv(txt);
+    setErr($("claimsText"), $("csvErr"), csvMsg);
+    const asp = checkNum($("asp"), $("aspErr"));
+    const drg = checkNum($("drg"), $("drgErr"));
+    if (asp === null || drg === null) $("asp").closest("details").open = true;
+    if (csvMsg || asp === null || drg === null) {
+      markStale();
+      $("runStatus").textContent = "Please fix the problem marked above, then press Check claims again.";
+      return;
+    }
+    if (!tok) { $("runStatus").textContent = "No session yet. Reload the page and try again."; return; }
+    const btn = $("runBtn");
+    btn.disabled = true; $("runStatus").textContent = "Checking your claims...";
+    setStep(2);
+    try {
+      const body = {
+        filename: $("deviceName").dataset.fileName || "claims_batch.csv",
+        device_name: $("deviceName").value.trim() || "Unnamed device",
+        claims_csv: txt, device_asp_usd: asp, ms_drg_base_payment_usd: drg
+      };
+      const {status, data} = await api("POST", "/api/reimburse/upload-claims", body, true);
+      $("out").textContent = JSON.stringify(data, null, 2);
+      if (status === 401) { markStale(); $("runStatus").textContent = "Your session ran out. Reload the page, or sign in again."; return; }
+      if (!data.ok) {
+        markStale();
+        $("runStatus").textContent = runErrorText(data.error, status);
+        return;
+      }
+      lastCsv = txt;
+      renderResult(data);
+      hasResult = true;
+      hasRun = true; setDownloads();
+      if (!signedIn) { try { sessionStorage.setItem("reimb_demo_has_run", "1"); } catch (_) {} }
+      $("runStatus").textContent = "Done. Your result is in step 3.";
+      // Match the verdict in step 3: blank statuses turn a pass into "check your status column", in the hold style.
+      const blankN = csvRecords(txt).recs.filter((r) => !r.status).length;
+      if (data.market_access_ready && blankN) setAnswer("Check statuses", blankN + (blankN === 1 ? " claim has" : " claims have") + " no status, so the denial rate may be too low; see step 3", false, true);
+      else setAnswer(data.market_access_ready ? "Ready" : "Hold", data.market_access_ready ? "passed the prototype's example checks; not an approval" : "see step 3 for the reason", false, !data.market_access_ready);
+      setStep(3);
+      $("result").focus();
+    } catch (_) {
+      markStale();
+      $("runStatus").textContent = "Could not reach the server. Check your connection and try again.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  const ISSUE_TEXT = {
+    REIMBURSEMENT_VALLEY_OF_DEATH: "There is no permanent procedure code and the device does not qualify for Medicare's fast-track coverage. Insurers may have no clear way to pay.",
+    UNDERWATER_DRG: "The standard payment plus add-on is less than $5,000 above the device price (other costs of the stay left out). The $5,000 is an example threshold chosen for this prototype."
+  };
+  function issueCode(v) { return String(v).split(":")[0]; }
+  function cptText(s) {
+    if (/^Category I\b/.test(s || "") && !/^Category III/.test(s)) return "a permanent (Category I) procedure code exists, as assumed";
+    if (/^Category III/.test(s || "")) return "only a temporary (Category III) tracking code exists. A permanent code often takes 3 to 5 years";
+    return "not known";
+  }
+
+  function renderResult(d) {
+    const c = d.claims_audit || {}, p = d.payer_coding || {};
+    const MONEY_CODES = ["UNDERWATER_DRG", "REIMBURSEMENT_VALLEY_OF_DEATH"];
+    // High denials (PRIOR_AUTH_BOTTLENECK) belong to the claims check, so the money check looks only at money issues.
+    const claimsOk = c.passed !== false, moneyOk = !(p.violations || []).some((v) => MONEY_CODES.includes(issueCode(v)));
+    // The four-market trial check uses fixed made-up values and always passes, so it does not decide this result.
+    const ready = claimsOk && moneyOk;
+    // The money check ran on the made-up Advanced defaults (34,000 device price, 42,000 payment) if these match.
+    const usedDefaults = Math.round((p.total_hospital_reimb_usd || 0) - (p.hospital_headroom_usd || 0)) === 34000 &&
+      Math.round((p.total_hospital_reimb_usd || 0) - (p.cms_ntap_max_addon_usd || 0)) === 42000;
+    const pv = p.violations || [];
+    const issues = [];
+    const over35 = pv.some((v) => issueCode(v) === "PRIOR_AUTH_BOTTLENECK");
+    if (!claimsOk) {
+      issues.push(c.total_paid_usd > 0
+        ? pctR(c.denial_rate_pct) + "% of claims were denied. That is above the 25% example limit."
+        : "Insurers paid nothing on these claims.");
+      if (c.total_paid_usd > 0 && over35) issues.push("It is also above 35%, a second example limit this prototype uses to flag that insurers may not pay for the device at all.");
+    } else if (over35) {
+      issues.push("More than 35% of claims were denied. 35% is a second example limit this prototype uses to flag that insurers may not pay for the device at all.");
+    }
+    pv.forEach((v) => { const k = issueCode(v); if (k !== "PRIOR_AUTH_BOTTLENECK") issues.push(ISSUE_TEXT[k] || String(v)); });
+
+    const {recs} = csvRecords(lastCsv);
+    const denied = recs.filter((r) => isDenied(r.status));
+    const odd = recs.filter((r) => r.status && !isDenied(r.status) && !/^(approved?|paid|accepted|ok)$/i.test(r.status));
+    const deniedTable = denied.length
+      ? '<h3 id="deniedHead">Denied claims</h3><div class="table-scroll" tabindex="0" role="region" aria-labelledby="deniedHead"><table><thead><tr><th scope="col">Claim ID</th><th scope="col">Insurer</th><th scope="col">CPT code</th><th scope="col" class="num">Billed</th><th scope="col" class="num">Paid</th><th scope="col">Claim no.</th></tr></thead><tbody>' +
+        denied.map((r) => "<tr><td>" + esc(r.claim_id || "(none)") + "</td><td>" + esc((r.payer || "not given").replace(/_/g, " ")) + "</td><td>" + esc(r.cpt_code || r.cpt || "not given") + '</td><td class="num">' + usd(r.billed_usd) + '</td><td class="num">' + usd(r.paid_usd) + "</td><td>" + r._n + "</td></tr>").join("") +
+        "</tbody></table></div>"
+      : "";
+    const oddNote = odd.length
+      ? "<li>Counted as approved, but check them: " + odd.map((r) => esc(claimName(r)) + " says \u201c" + esc(r.status) + "\u201d").join(", ") + ". Anything other than denied or rejected counts as approved.</li>"
+      : "";
+    const noStatus = recs.filter((r) => !r.status);
+    const noStatusNote = noStatus.length
+      ? "<li>No status given for " + noStatus.length + (noStatus.length === 1 ? " claim, so it was" : " claims, so they were") + " counted as approved. The denial rate may be too low.</li>"
+      : "";
+    // Count from the rows you gave, so a blank insurer or code shows as "not given", not a default value.
+    const tally = (pick) => {
+      const t = {};
+      recs.forEach((r) => { const k = pick(r) || "not given"; t[k] = (t[k] || 0) + 1; });
+      return Object.entries(t);
+    };
+    const fromRows = recs.length && recs.length === c.claim_count;
+    const payers = (fromRows ? tally((r) => r.payer) : Object.entries(c.payer_breakdown || {})).map(([k, n]) => esc(k.replace(/_/g, " ")) + " (" + n + ")").join(", ");
+    const cpts = (fromRows ? tally((r) => r.cpt_code || r.cpt) : Object.entries(c.cpt_breakdown || {})).map(([k, n]) => esc(k) + " (" + n + ")").join(", ");
+    const next = (noStatus.length ? "<li>Fill in \u201capproved\u201d or \u201cdenied\u201d for each claim with no status, then run the check again.</li>" : "") + (ready
+      ? "<li>Share the PDF report with your billing lead (step 4). It is marked as a prototype.</li><li>Ask a certified medical coder to confirm the codes before any real use.</li>"
+      : (denied.length ? "<li>Start with the denied claims in the table above. Find out why each insurer said no.</li>" : "") +
+        (claimsOk
+          ? "<li>Check the device price and hospital payment under Advanced in step 1. Or talk to your market access lead about the payment gap.</li>"
+          : "<li>Fix the issues listed above, then run the check again.</li>") +
+        "<li>Ask a certified medical coder to review before any real use.</li>");
+    let head;
+    if (ready && noStatus.length) head = "Check your status column: " + noStatus.length + (noStatus.length === 1 ? " claim has" : " claims have") + " no status, so the denial rate may be too low";
+    else if (ready) head = "\u2713 Passed the prototype's example checks";
+    else if (!claimsOk) head = c.total_paid_usd > 0 ? "Hold: denial rate above the 25% example limit" : "Hold: insurers paid nothing";
+    else head = "Hold: the hospital money check found a problem";
+    const defaultsNote = usedDefaults
+      ? "<div>The hospital money check used the made-up example device price and payment. Enter your own under Advanced in step 1.</div>"
+      : "";
+    $("result").innerHTML =
+      '<div class="verdict' + (ready && !noStatus.length ? "" : " hold") + '"><strong>' + head + "</strong>" +
+      "<div>Report: " + esc(p.device_name || "this device") + ".</div>" + (ready && !noStatus.length ? "<div>Denials were at or under the 25% example limit, and the hospital money check passed. This is not an approval.</div>" : "") + "<div>The 25% limit is an example threshold chosen for this prototype, not an industry rule.</div>" + defaultsNote +
+      "<div>Assumes FDA Breakthrough status and a permanent (Category I) CPT code. Not checked.</div></div>" +
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="k">Claims checked</div><div class="v">' + (c.claim_count || 0) + "</div></div>" +
+        '<div class="kpi"><div class="k">Denied</div><div class="v">' + (c.denied_claims || 0) + " (" + pctR(c.denial_rate_pct) + '%)</div><div class="x">Example limit: 25% or less</div></div>' +
+        '<div class="kpi"><div class="k">Billed</div><div class="v">' + usd(c.total_billed_usd) + "</div></div>" +
+        '<div class="kpi"><div class="k">Paid</div><div class="v">' + usd(c.total_paid_usd) + '</div><div class="x">' + pctR(c.net_realization_pct) + "% of what was billed</div></div>" +
+      "</div>" +
+      "<h3>What this means</h3><ul class=\"plain\">" +
+        "<li>Insurers denied " + (c.denied_claims || 0) + " of " + (c.claim_count || 0) + " claims and paid " + pctR(c.net_realization_pct) + "% of the money billed.</li>" +
+        (issues.length ? issues.map((i) => "<li>" + esc(i) + "</li>").join("") : (noStatus.length ? "" : "<li>No problems found by the simple rules in this prototype.</li>")) +
+        noStatusNote +
+        oddNote +
+      "</ul>" +
+      deniedTable +
+      "<h3>What to do next</h3><ul class=\"plain\">" + next + "</ul>" +
+      "<details class=\"fold\"><summary>More detail: hospital money check</summary><ul class=\"plain\">" +
+        "<li>Procedure code: " + esc(cptText(p.cpt_pathway)) + ". A CPT code is the US code for the procedure done.</li>" +
+        "<li>NTAP (New Technology Add-on Payment, extra Medicare money for a new device), rough estimate: up to " + usd(p.cms_ntap_max_addon_usd) + " per stay. This is a simple formula, not the official Medicare calculation.</li>" +
+        "<li>Standard payment for the stay (DRG, the fixed Medicare amount for a type of stay) plus the NTAP estimate: " + usd(p.total_hospital_reimb_usd) + ". That minus the device price (other costs of the stay left out): " + usd(p.hospital_headroom_usd) + ".</li>" +
+        "<li>TCET (Transitional Coverage for Emerging Technologies, a Medicare fast-track): " + (p.cms_tcet_eligible ? "may qualify, but only if the device really has Breakthrough status (assumed here, not checked)" : "does not qualify on these inputs") + ".</li>" +
+        "<li>Four-market trial check (US, EU, UK and Japan): runs on fixed made-up numbers, so it always passes on an upload. It does not change this result.</li>" +
+      "</ul></details>" +
+      "<details class=\"fold\"><summary>More detail: claims by insurer and code</summary><ul class=\"plain\">" +
+        "<li>By insurer: " + (payers || "none listed") + "</li><li>By procedure code: " + (cpts || "none listed") + "</li></ul></details>";
+  }
+
+  function setDownloads() {
+    $("pdfBtn").disabled = !hasRun; $("zipBtn").disabled = !hasRun;
+    $("dlStatus").textContent = hasRun ? "Ready. The report uses your latest check." : "Run a check first. The buttons switch on after that.";
+  }
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  async function downloadFile(path, filename) {
+    $("dlStatus").textContent = "Preparing your file...";
+    try {
+      const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), {headers: {"Authorization": "Bearer " + tok}});
+      if (r.status === 404) { $("dlStatus").textContent = "No check is saved here yet. Press Check claims in step 2, then download."; return; }
+      if (!r.ok) { $("dlStatus").textContent = "The download did not work (error " + r.status + "). Try again, or reload the page."; return; }
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("dlStatus").textContent = "Done. " + filename + " is downloading.";
+      setStep(4);
+    } catch (_) {
+      $("dlStatus").textContent = "Could not reach the server. Check your connection and try again.";
+    }
+  }
+
+  // ---- "you are here" steps and the answer count ----
+  function setStep(n) {
+    document.querySelectorAll("#steps li").forEach((li) => {
+      const k = Number(li.dataset.step);
+      if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      if (k < n) li.dataset.state = "done"; else delete li.dataset.state;
+    });
+  }
+  function setAnswer(fig, sub, gap, hold) {
+    const box = $("cAnswer");
+    if (gap) box.dataset.state = "notrun"; else if (hold) box.dataset.state = "hold"; else delete box.dataset.state;
+    $("cAnswerFig").textContent = fig;
+    $("cAnswerSub").textContent = sub;
+  }
+
+  // ---- the denial line: a preview drawn from the claims box; the answer comes only from the server ----
+  const LIMIT = 25, FLAG = 35, MAX_ROWS = 60;
+  const won = new Set();
+  function pct2(n, d) { return d ? Math.round(10000 * n / d) / 100 : 0; }
+  function amount(v) { if (v === "" || v == null) return 0; return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; }
+  function drawRuler(p, base) {
+    const svg = $("ruler");
+    const W = Math.max(260, Math.round($("rulerWrap").clientWidth || 320)), H = 78, L = 12, R = W - 20, y = 34;
+    const x = (v) => L + (R - L) * Math.max(0, Math.min(100, v)) / 100;
+    const tri = (v, cls) => '<path class="' + cls + '" d="M' + x(v).toFixed(1) + " " + (y - 3) + " l-7 -13 h14 z" + '"/>';
+    let s = '<rect class="r-past" x="' + x(LIMIT).toFixed(1) + '" y="' + (y - 9) + '" width="' + (R - x(LIMIT)).toFixed(1) + '" height="9"/>';
+    s += '<line class="r-base" x1="' + L + '" y1="' + y + '" x2="' + R + '" y2="' + y + '"/>';
+    [0, 50, 75, 100].forEach((v) => { s += '<line class="r-tick" x1="' + x(v) + '" y1="' + y + '" x2="' + x(v) + '" y2="' + (y + 6) + '"/>'; });
+    s += '<line class="r-lim" x1="' + x(LIMIT) + '" y1="' + (y - 14) + '" x2="' + x(LIMIT) + '" y2="' + (y + 10) + '"/>';
+    s += '<line class="r-lim2" x1="' + x(FLAG) + '" y1="' + (y - 12) + '" x2="' + x(FLAG) + '" y2="' + (y + 10) + '"/>';
+    s += '<text class="r-num" x="' + L + '" y="' + (y + 26) + '">0%</text>';
+    s += '<text class="r-num r-num--lim" x="' + x(LIMIT) + '" y="' + (y + 26) + '" text-anchor="middle">25%</text>';
+    s += '<text class="r-num" x="' + (x(FLAG) + 6) + '" y="' + (y + 26) + '">35%</text>';
+    s += '<text class="r-num" x="' + R + '" y="' + (y + 26) + '" text-anchor="end">100%</text>';
+    if (p !== null) {
+      if (base !== null && base !== p) s += tri(base, "r-ghost");
+      s += tri(p, "r-ptr");
+    }
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = s;
+  }
+  function drawLedger() {
+    const {head, recs} = csvRecords($("claimsText").value);
+    const list = $("ledger"), empty = $("ledgerEmpty");
+    list.innerHTML = "";
+    if (!head.includes("billed_usd") || !recs.length) {
+      won.clear();
+      empty.hidden = false;
+      empty.textContent = !recs.length ? "Nothing to draw: the box has no claim rows yet." : "Nothing to draw: the first row needs a billed_usd column.";
+      $("say").textContent = "Not read. The denial line needs at least one claim row with billed_usd.";
+      $("sayMore").textContent = "";
+      $("clearPreview").hidden = true;
+      $("cClaims").dataset.state = "notrun"; $("cClaimsFig").textContent = "Not read"; $("cClaimsSub").textContent = "no rows the page can read";
+      $("cDenied").dataset.state = "notrun"; $("cDeniedFig").textContent = "Not read"; $("cDeniedSub").textContent = "example limit: 25% or less";
+      drawRuler(null, null);
+      return;
+    }
+    empty.hidden = true;
+    const rows = recs.map((r) => ({r, billed: amount(r.billed_usd), paid: amount(r.paid_usd), denied: isDenied(r.status), blank: !r.status}));
+    [...won].forEach((k) => { if (!rows.some((x) => x.r._row === k && x.denied)) won.delete(k); });
+    const total = rows.length;
+    const deniedN = rows.filter((x) => x.denied).length;
+    const wonN = won.size;
+    const nowDenied = deniedN - wonN;
+    const base = pct2(deniedN, total), p = pct2(nowDenied, total);
+    const maxBilled = Math.max(1, ...rows.map((x) => x.billed || 0));
+    const billedSum = rows.reduce((a, x) => a + (x.billed || 0), 0);
+    const paidSum = rows.reduce((a, x) => a + (x.paid || 0), 0);
+    const unread = rows.filter((x) => x.billed === null || x.paid === null).length;
+    const blanks = rows.filter((x) => x.blank).length;
+
+    rows.slice(0, MAX_ROWS).forEach((x) => {
+      const r = x.r, isWon = won.has(r._row);
+      const li = document.createElement("li");
+      li.className = "claim";
+      li.dataset.state = x.denied ? (isWon ? "won" : "denied") : (x.blank ? "nostatus" : "paid");
+      const who = esc((r.payer || "payer not given").replace(/_/g, " ")) + " · " + (r.cpt_code || r.cpt ? "CPT " + esc(r.cpt_code || r.cpt) : "code not given");
+      const pill = x.denied
+        ? (isWon ? '<span class="pill pill--preview">appeal won (preview)</span>' : '<span class="pill pill--denied">denied</span>')
+        : (x.blank ? '<span class="pill pill--notrun">no status: counted as approved</span>' : '<span class="pill">paid</span>');
+      const wB = x.billed === null ? 0 : 200 * x.billed / maxBilled;
+      const wP = x.paid === null || x.billed === null ? 0 : 200 * Math.min(x.paid, x.billed) / maxBilled;
+      const bar = x.billed === null ? "" :
+        '<svg class="bar" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">' +
+        (x.denied && !isWon ? '<rect class="b-denied" x=".6" y=".6" width="' + Math.max(1, wB - 1.2).toFixed(1) + '" height="12.8" vector-effect="non-scaling-stroke"/>'
+          : (isWon ? '<rect class="b-won" x=".6" y=".6" width="' + Math.max(1, wB - 1.2).toFixed(1) + '" height="12.8" vector-effect="non-scaling-stroke"/>'
+            : '<rect class="b-billed" x=".6" y=".6" width="' + Math.max(1, wB - 1.2).toFixed(1) + '" height="12.8" vector-effect="non-scaling-stroke"/><rect class="b-paid" x=".6" y=".6" width="' + Math.max(0, wP - 1.2).toFixed(1) + '" height="12.8"/>')) +
+        "</svg>";
+      const money = x.billed === null || x.paid === null
+        ? "Amounts not read: billed_usd and paid_usd must be plain numbers."
+        : (isWon ? usd(x.billed) + " billed · what a won appeal would pay is not known"
+          : usd(x.billed) + " billed · " + usd(x.paid) + " paid" + (x.denied ? " · " + usd(Math.max(0, x.billed - x.paid)) + " unpaid" : ""));
+      const inner = '<span class="claim__head"><b>' + esc(claimName(r)) + " · " + who + "</b>" + pill + "</span>" + bar + '<span class="claim__t">' + money + "</span>";
+      if (x.denied) {
+        li.innerHTML = '<button type="button" class="claim__body" aria-pressed="' + (isWon ? "true" : "false") + '">' + inner +
+          '<span class="claim__do">' + (isWon ? "Undo this preview" : "Preview this appeal as won") + "</span></button>";
+        li.querySelector("button").addEventListener("click", () => {
+          if (won.has(r._row)) won.delete(r._row); else won.add(r._row);
+          drawLedger();
+          const again = document.querySelector('#ledger li[data-row="' + r._row + '"] button');
+          if (again) again.focus();
         });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+      } else {
+        li.innerHTML = '<div class="claim__body">' + inner + "</div>";
+      }
+      li.dataset.row = r._row;
+      list.appendChild(li);
+    });
+    if (total > MAX_ROWS) {
+      const li = document.createElement("li");
+      li.className = "claim"; li.dataset.state = "nostatus";
+      li.innerHTML = '<div class="claim__body"><span class="claim__t">' + (total - MAX_ROWS) + " more claims are counted above but not drawn here.</span></div>";
+      list.appendChild(li);
+    }
+
+    // One rounding for every share on this screen: whole percents and whole points, so the ruler text and the counts row agree.
+    const pR = Math.round(p), gap = Math.abs(pR - LIMIT);
+    const dist = p === LIMIT ? "That is right on the 25% line." : (gap === 0 ? "That is just " + (p < LIMIT ? "under" : "over") + " the 25% line" : "That is " + gap + (gap === 1 ? " point " : " points ") + (p < LIMIT ? "under" : "over") + " the 25% line");
+    let say = nowDenied + " of " + total + " claims denied" + (wonN ? " if " + (wonN === 1 ? "that appeal is" : "those " + wonN + " appeals are") + " won" : "") + ": " + pR + "%. ";
+    say += dist + (p === LIMIT ? "" : (p <= LIMIT ? "." : ", so the check would say hold."));
+    if (p > FLAG) say += " It is also over the 35% line for the second flag.";
+    $("say").textContent = say;
+    const more = [];
+    if (wonN) more.push("Without the preview: " + deniedN + " of " + total + " denied, " + Math.round(base) + "%. The dashed marker shows it.");
+    if (paidSum <= 0 && !unread) more.push("Insurers paid nothing in this box, so the check would say hold whatever the denial share.");
+    if (!unread) more.push("Paid in the box: " + usd(paidSum) + " of " + usd(billedSum) + " billed (" + Math.round(pct2(paidSum, billedSum)) + "%)" + (wonN ? ". A won appeal's payment is not known, so this does not move." : "."));
+    if (blanks) more.push(blanks + (blanks === 1 ? " claim has" : " claims have") + " no status and count as approved, so the share may be too low.");
+    if (unread) more.push(unread + (unread === 1 ? " row has" : " rows have") + " amounts the page cannot read. Check claims will show what to fix.");
+    $("sayMore").textContent = more.join(" ");
+    $("clearPreview").hidden = !wonN;
+
+    delete $("cClaims").dataset.state;
+    $("cClaimsFig").textContent = String(total);
+    $("cClaimsSub").textContent = "read from the claims box, before any check";
+    delete $("cDenied").dataset.state;
+    $("cDeniedFig").textContent = nowDenied + " (" + Math.round(p) + "%)";
+    $("cDeniedSub").textContent = wonN ? "with " + wonN + " appeal" + (wonN === 1 ? "" : "s") + " previewed as won; limit 25%" : "example limit: 25% or less";
+    drawRuler(p, base);
+  }
+  $("clearPreview").addEventListener("click", () => { won.clear(); drawLedger(); $("say").focus(); });
+  $("claimsText").addEventListener("input", drawLedger);
+  let rz = 0;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawLedger, 120); });
+
+  (function theme() {
+    const KEY = "sd_theme";
+    const sysDark = () => window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : sysDark(); };
+    function label() { document.querySelectorAll("[data-sd-theme-toggle]").forEach((b) => { b.textContent = isDark() ? "Light" : "Dark"; }); }
+    function set(dark) {
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      try { localStorage.setItem(KEY, dark ? "research-dark" : "research-light"); } catch (_) {}
+      label();
+    }
+    let saved = "";
+    try { saved = localStorage.getItem(KEY) || ""; } catch (_) {}
+    if (saved) set(saved === "research-dark" || saved === "dark");
+    label();
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach((b) => b.addEventListener("click", () => set(!isDark())));
+    document.querySelectorAll("[data-sd-print]").forEach((b) => b.addEventListener("click", () => window.print()));
+  })();
+  init();
 </script>
 </body>
 </html>

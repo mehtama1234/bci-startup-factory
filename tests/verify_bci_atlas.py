@@ -1124,21 +1124,45 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                         failures.append(f"/home 1440x900 overflow: {home_audit['scrollWidth']} > {home_audit['clientWidth']}")
                     if home_audit["greenViolations"]:
                         failures.append(f"/home green violations: {home_audit['greenViolations'][:3]}")
+                    # The home page is the guide only; the role picker, heat check and search live on /explore.
+                    ctx_x = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+                    page_x = ctx_x.new_page()
+                    xc_errs, xp_errs, xf_reqs = [], [], []
+                    _attach_error_listeners(page_x, "/explore(1440)", xc_errs, xp_errs, xf_reqs)
+                    resp_x = page_x.goto(f"{base}/explore", wait_until="networkidle", timeout=25000)
+                    if not resp_x or resp_x.status != 200:
+                        failures.append(f"/explore HTTP {resp_x.status if resp_x else 0}")
+                    page_x.wait_for_timeout(300)
+                    ex_audit = page_x.evaluate(AUDIT_JS)
+                    if ex_audit["overflowX"]:
+                        failures.append(f"/explore 1440x900 overflow: {ex_audit['scrollWidth']} > {ex_audit['clientWidth']}")
+                    if ex_audit["greenViolations"]:
+                        failures.append(f"/explore green violations: {ex_audit['greenViolations'][:3]}")
                     # Role switcher check
-                    page_h.locator('[data-role="founder"]').click()
-                    if "Knowledge Graph" not in (page_h.locator("#ns-role-panel").text_content() or ""):
-                        failures.append("/home role switcher did not update to Founder recommendations")
+                    page_x.locator('[data-role="founder"]').click()
+                    if "Knowledge Graph" not in (page_x.locator("#ns-role-panel").text_content() or ""):
+                        failures.append("/explore role switcher did not update to Founder recommendations")
                     # Venture Workbench layer + thermal conflict check
-                    page_h.locator('[data-wb-layer="cortex"]').click()
-                    page_h.locator("#wb-power").fill("76")
-                    page_h.locator("#wb-power").dispatch_event("input")
-                    if "CONFLICT" not in (page_h.locator("#wb-output").text_content() or ""):
-                        failures.append("/home Venture Workbench did not trigger 2.0 C CONFLICT shutoff at 76 mW")
+                    page_x.locator('[data-wb-layer="cortex"]').click()
+                    page_x.locator("#wb-power").fill("76")
+                    page_x.locator("#wb-power").dispatch_event("input")
+                    # The landing page marks the over-limit state with data-state="over" and plain words;
+                    # older builds printed "CONFLICT".
+                    wb_txt = page_x.locator("#wb-output").text_content() or ""
+                    wb_state = page_x.locator("#wb-output").get_attribute("data-state") or ""
+                    if wb_state != "over" and "CONFLICT" not in wb_txt:
+                        failures.append("/explore heat check did not show the 2.0 C over-limit state at 76 mW")
                     # Live 38-startup search check
-                    page_h.locator("#ns-search").fill("SpikeLink")
-                    page_h.wait_for_timeout(150)
-                    if "SpikeLink OS" not in (page_h.locator("#ns-search-results").text_content() or ""):
-                        failures.append("/home live 38-startup search did not match SpikeLink OS")
+                    page_x.locator("#ns-search").fill("SpikeLink")
+                    page_x.wait_for_timeout(150)
+                    if "SpikeLink OS" not in (page_x.locator("#ns-search-results").text_content() or ""):
+                        failures.append("/explore live 38-startup search did not match SpikeLink OS")
+                    if xc_errs or xp_errs or xf_reqs:
+                        failures.append(f"/explore errors: console={xc_errs} page={xp_errs} net={xf_reqs}")
+                    ctx_x.close()
+                    # The home page must link to /explore
+                    if not page_h.locator('a[href^="explore.html"]').count():
+                        failures.append("/home does not link to explore.html")
                     # Universal ⌘K Command Palette check (sense-cmdk.js)
                     page_h.locator("#sense-cmdk-fab").click()
                     page_h.wait_for_timeout(200)

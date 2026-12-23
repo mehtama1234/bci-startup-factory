@@ -1,306 +1,1131 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroSafety Bench — MRI RF Heating, Lead Fatigue &amp; Thermal SaaS</title>
+  <title>NeuroSafety Bench (prototype): four peaks from an implant bench log, held against four limit lines</title>
   <style>
-    :root { --bg:#f3ede2; --card:#fbf7f0; --ink:#2b2622; --muted:#6f675f; --accent:#9a4a22; --line:#d8cfc0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-    .eyebrow { font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
-    h1 { font-size:32px; margin:6px 0 8px; }
-    .lead { color:var(--muted); max-width:740px; margin:0 0 20px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-    .card h3 { margin:0 0 8px; font-size:17px; }
-    .authbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#efe7d8; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:18px; font-family:system-ui,sans-serif; font-size:13px; }
-    input[type="email"], input[type="password"], input[type="file"] { padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; font-family:system-ui,sans-serif; font-size:13px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); font-family:system-ui,sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin:4px 6px 4px 0; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    pre { background:#231f1c; color:#f3ede2; padding:14px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-    .notice { border-left:3px solid var(--accent); padding:10px 14px; background:#efe7d8; font-family:system-ui,sans-serif; font-size:12.5px; color:var(--muted); }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so nothing is linked. */
+:root{
+  /* ---- colour: light = warm paper ---- */
+  --paper:#f4ede1;          /* the page */
+  --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+  --sand:#ece3d3;           /* a quiet band or ground */
+  --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+  --ink:#211a16;            /* text and edges */
+  --mute:#54493f;           /* secondary text */
+  --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+  --line:#dccfba;           /* hairlines */
+  --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+  --rust:#9b4019;           /* the one thing in focus */
+  --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+  --on-dark:#f4ede1;        /* text on espresso */
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;     /* "not known / not run" hatch */
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+  --bar:#2a1f19;            /* v2: the app bar: espresso */
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;           /* v2: the board's right-hand column */
+  --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+  --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+  color-scheme:light;
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+  /* ---- type ---- */
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+  --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+  --t-body:1rem;            /* 16px: UI, notes, captions */
+  --t-read:1.125rem;        /* 18px: reading text */
+  --t-lede:1.3125rem;       /* 21px */
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+  --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+  --measure:62ch;
+
+  /* ---- spacing: an 8px scale, with a half step ---- */
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;            /* the page's side gutter on a phone; never less */
+  --page-w:1040px;
+  --hit:44px;               /* minimum tap target, both ways */
+  --r:6px;
+  --bar-h:56px;             /* v2: the dark app bar */
+  --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+  /* ---- focus ---- */
+  --ring:2px solid var(--ink);--ring-off:3px;
+
+  /* ---- motion: six named motions use these (see README, "Motion") ---- */
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+  --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+  --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+  --stagger:40ms;
+}
+
+/* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+        Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+        or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.55 var(--font-read);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+    ::selection{background:var(--ink);color:var(--paper)}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--hair-2)}
+    svg{max-width:100%}
+    [hidden]{display:none!important}
+    .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
+    .skip:focus{top:var(--s1)}
+    .sans{font-family:var(--font-ui)}
+    .muted{color:var(--mute)}
+
+    /* ---- app bar with the mark ---- */
+    .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
+    .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:250px;height:40px}
+    .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+    .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+    .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-link{margin-left:auto;min-height:var(--hit);padding:0 var(--s1);background:transparent;color:var(--on-bar);border:0;font:400 var(--t-label)/1 var(--font-ui);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+    .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
+
+    /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
+    .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
+    .where__k{font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);white-space:nowrap}
+    .where__now{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .where__now span{font-weight:400;color:var(--mute)}
+    .steps{display:flex;flex-wrap:wrap;gap:0 var(--s2);list-style:none;margin:0 0 0 auto;padding:0}
+    .steps li{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);font:400 var(--t-label)/1.2 var(--font-ui);color:var(--mute);border-bottom:3px solid transparent}
+    .steps li .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink);font:500 var(--t-label)/1 var(--font-mono);color:var(--ink)}
+    .steps li[data-state=done] .n{background:var(--ink);color:var(--paper)}
+    .steps li[aria-current=step]{color:var(--ink);font-weight:600;border-bottom-color:var(--rust)}
+
+    /* ---- page ---- */
+    main{max-width:var(--page-w);margin:0 auto;padding:var(--s4) var(--gutter) var(--s5)}
+    .kicker{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    h1{font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;max-width:28ch}
+    h1 em{font-style:italic}
+    .lede{font-size:var(--t-read);line-height:1.5;max-width:60ch}
+    .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-body)/1.5 var(--font-ui);max-width:var(--measure)}
+    .notice p{margin:0}
+    .notice--end{margin-top:var(--s3)}
+
+    /* ---- counts row: a gap is drawn as a gap, never as zero ---- */
+    .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;margin:var(--s3) 0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .counts>div{padding:var(--s2) var(--s2) var(--s2) var(--s3);background:var(--card);min-width:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:0}
+    .counts .fig{display:block;margin:var(--s0) 0;font:400 var(--t-display)/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+    .counts dd>span{font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts>div[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w))),var(--card)}
+    .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
+
+    /* ---- panels and rows ---- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);min-width:0;margin-bottom:var(--s3)}
+    .panel h2{font:400 var(--t-panel)/1.12 var(--font-display);margin:0 0 var(--s1)}
+    .panel h3{font:600 var(--t-body)/1.3 var(--font-ui);margin:var(--s2) 0 var(--s1)}
+    .panel__head{display:flex;gap:var(--s15);align-items:flex-start}
+    .panel__sub{font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+    .num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 var(--t-label)/1 var(--font-mono);margin-top:4px}
+    .rows{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .rows>li{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2);font:400 var(--t-body)/1.45 var(--font-ui)}
+    .rows>li:last-child{border-bottom:0}
+    .rows>li[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);padding:2px var(--s15);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);background:var(--card);color:var(--ink);white-space:nowrap}
+    .pill--notrun{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
+    .pill--past{border:3px double var(--ink);font-weight:700}
+    .pill--stale{border-style:dashed;font-style:italic}
+
+    /* ---- form ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s15);min-width:0}
+    legend{font:600 var(--t-body)/1.35 var(--font-ui);margin-bottom:var(--s1);padding:0}
+    .choices{display:flex;flex-wrap:wrap;gap:var(--s1)}
+    .choice{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);padding:var(--s0) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);cursor:pointer;font:400 var(--t-body)/1.2 var(--font-ui)}
+    .choice:has(input:checked){border:2px solid var(--ink);background:var(--sand);font-weight:600}
+    .choice input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+    label.f{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:var(--s15) 0 var(--s0)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;max-width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border:1.25px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.2 var(--font-ui)}
+    textarea{font:400 var(--t-label)/1.5 var(--font-mono);min-height:150px;resize:vertical}
+    input[type=file]{font:400 var(--t-body)/1.2 var(--font-ui);min-height:var(--hit);max-width:100%}
+    input[type=range]{width:100%;min-height:var(--hit);margin:0;accent-color:var(--ink);background:transparent;cursor:pointer}
+    input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border:3px double var(--ink)}
+    .err{display:block;font:700 var(--t-label)/1.4 var(--font-ui);color:var(--ink);margin:var(--s0) 0 0}
+    .err:not(:empty)::before{content:"\2715  "}
+    .err:empty{display:none}
+    .warn{border-left:3px solid var(--ink);background:var(--sand);padding:var(--s1) var(--s15);font:400 var(--t-label)/1.5 var(--font-ui);margin:var(--s1) 0 0;max-width:none}
+    .warn:empty{display:none}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 var(--s2)}
+    .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s15);align-items:center}
+    code,.mono{font-family:var(--font-mono);font-size:var(--t-label);overflow-wrap:anywhere}
+    button{font:600 var(--t-body)/1.1 var(--font-ui)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border-radius:0;background:transparent;color:var(--ink);border:1.25px solid var(--ink);cursor:pointer;box-shadow:0 2px 0 0 var(--hair-2);transition:transform var(--t-press) var(--ease-in)}
+    .btn:hover{background:var(--sand)}
+    .btn:active{transform:translateY(2px);box-shadow:none}
+    .btn--main{background:var(--ink);color:var(--paper);min-height:48px;padding:0 var(--s3);box-shadow:0 3px 0 0 var(--hair-2)}
+    .btn--main:hover{background:var(--espresso)}
+    .btn[disabled]{cursor:not-allowed;background:transparent;color:var(--quiet);border:1.25px dashed var(--hair-2);box-shadow:none}
+    .status{font:400 var(--t-body)/1.45 var(--font-ui);margin-top:var(--s15)}
+    .status:empty{display:none}
+
+    /* ---- the headroom rack ---- */
+    .rack{list-style:none;margin:0 0 var(--s2);padding:0;border-top:1px solid var(--line)}
+    .peak{padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2)}
+    .peak:last-child{border-bottom:0}
+    .peak__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s1)}
+    .peak__head b{font:600 var(--t-body)/1.3 var(--font-ui)}
+    .peak__t{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s0) 0 0}
+    .peak__t strong{color:var(--ink);font-weight:600}
+    .peak[data-state=notrun]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--hatch-line) 30%,transparent) 6px calc(6px + var(--hatch-w)));margin:0 calc(-1 * var(--s1));padding-inline:var(--s1)}
+    .ruler{display:block;width:100%;height:auto;margin-top:var(--s1)}
+    .r-base{stroke:var(--ink);stroke-width:1.2}
+    .r-tick{stroke:var(--ink);stroke-width:1}
+    .r-past{fill:url(#nsb-hatch);color:var(--hatch-line)}
+    .r-gap{fill:url(#nsb-hatch);color:var(--hatch-line)}
+    .r-lim{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}
+    .r-bar{fill:var(--sand);stroke:var(--ink);stroke-width:1.2;transition:width var(--t2) var(--ease)}
+    .peak[data-over=yes] .r-bar{fill:var(--ink)}
+    .r-cap{fill:var(--ink)}
+    .r-num{font-family:var(--font-mono);font-size:var(--t-label);fill:var(--mute)}
+    .replay{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15) var(--s2);margin:0 0 var(--s2)}
+    .replay label{display:block;font:600 var(--t-body)/1.35 var(--font-ui);margin:0 0 var(--s0)}
+    .replay__out{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--ink);margin:var(--s1) 0 0}
+    .firsts{list-style:none;margin:var(--s1) 0 0;padding:0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .firsts li{padding:2px 0}
+    .firsts li strong{color:var(--ink)}
+    .rack-verdict{margin:0 0 var(--s15);padding:var(--s1) var(--s15);border:1.25px solid var(--ink);border-radius:var(--r);background:var(--paper);font:600 var(--t-body)/1.45 var(--font-ui);color:var(--ink)}
+    .rack-verdict[data-over=yes]{border:4px double var(--ink)}
+    .rack-mode{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;margin:0 0 var(--s15)}
+
+    /* ---- result ---- */
+    .verdict{border:1.25px solid var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:var(--s1) 0 var(--s15);background:var(--paper);font:600 var(--t-body)/1.45 var(--font-ui)}
+    .verdict.hold{border:4px double var(--ink)}
+    .verdict small{display:block;font-weight:400;font-size:var(--t-body);margin-top:var(--s0)}
+    .gaps{font:400 var(--t-body)/1.5 var(--font-ui);margin:0 0 var(--s15);padding:var(--s15) var(--s2);border:1.25px dashed var(--hair-2);background:var(--hatch-ground);border-radius:var(--r);max-width:none}
+    .stale{border:1.25px dashed var(--ink);border-radius:var(--r);padding:var(--s15) var(--s2);margin:0 0 var(--s15);font:600 var(--t-body)/1.45 var(--font-ui);background:transparent;max-width:none}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font:400 var(--t-body)/1.45 var(--font-ui)}
+    caption{text-align:left;caption-side:top;padding-bottom:var(--s1);font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+    th,td{text-align:left;padding:var(--s1);border-bottom:1px solid var(--line);vertical-align:top}
+    th{background:var(--sand);font-weight:600}
+    td.res{font-weight:700;white-space:nowrap}
+    td.res[data-over=yes]{text-decoration:underline;text-decoration-style:double;text-underline-offset:4px}
+    @media (max-width:640px){
+      table,caption,thead,tbody,tr,th,td{display:block}
+      thead{position:absolute;left:-9999px}
+      tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:var(--s15);background:var(--paper)}
+      td{border:0;padding:var(--s0) var(--s15)}
+      td::before{content:attr(data-label) ": ";font-weight:600;color:var(--mute)}
+      td:first-child{padding-top:var(--s15)}
+      td:first-child::before{content:""}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    ul.plain{margin:var(--s1) 0;padding-left:var(--s3);font:400 var(--t-body)/1.5 var(--font-ui)}
+    ul.plain li{margin:var(--s0) 0}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body)/1.3 var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:var(--s15);border-radius:var(--r);overflow:auto;font:400 var(--t-label)/1.45 var(--font-mono);max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere}
+    #s3h:focus{outline:none}
+
+    /* ---- side cards and footer ---- */
+    .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s3);align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s2) var(--s3)}
+    .card h2{font:400 var(--t-h3)/1.25 var(--font-display)}
+    .card.quiet{background:transparent;border-style:dashed}
+    details.acct{margin-top:0}
+    details.acct summary{font:400 var(--t-h3)/1.25 var(--font-display)}
+    .charter{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute);margin-top:var(--s2)}
+    @media (max-width:520px){
+      .panel{padding:var(--s2)}
+      .appbar,.where{padding-inline:var(--gutter)}
+      .steps{margin-left:0}
+      .bar-link{margin-left:0}
+      .hk-mark{width:220px;height:36px}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
-    }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    @media print{.appbar,.where,.no-print,.side{display:none!important}body{background:var(--card)}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neurosafety Bench <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="eyebrow">NeuroForge Holdings · Standalone SaaS Product #6</div>
-    <h1 data-plain="NeuroSafety Bench" data-tech="NeuroSafety Bench · Verified Engineering Desk">NeuroSafety Bench</h1>
-    <p class="lead">Upload a real MRI RF / thermal / lead-fatigue bench telemetry <code>.csv</code> to verify ISO/TS 10974 heating, 10-year cyclic strain, and IEC 60601-1 wireless charging ceilings — then export a branded PDF 1.4 DHF report or SHA-256 signed ZIP dossier.</p>
+<a class="skip" href="#main">Skip to main content</a>
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs><pattern id="nsb-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.3"></line></pattern></defs></svg>
 
-    <div class="authbar">
-      <strong>Account:</strong>
-      <input id="email" type="email" value="hw@spikelink.io" placeholder="hw@implant.io" />
-      <input id="pwd" type="password" value="SafetyBench!2026" placeholder="password (min 8 chars)" />
-      <button class="btn btn-primary" onclick="registerUser()">Sign Up</button>
-      <button class="btn" onclick="loginUser()">Sign In</button>
-      <span id="auth-status" style="color:var(--muted);">Demo session active</span>
-    </div>
+<header class="appbar no-print">
+  <a class="brand" href="#main" aria-label="NeuroSafety Bench, top of the screen">
+    <svg class="hk-mark" width="250" height="40" viewBox="0 0 250 40" role="img" aria-label="NeuroSafety Bench mark: a coiled implant wire whose loops climb toward a dashed limit line and stop just under it"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.6 L38.5 9.2" stroke-width="1.4" stroke-dasharray="3.2 2.6"/><path d="M2.9 32.9 L2.5 32.8 L2.0 32.3 L1.9 31.6 L1.9 30.5 L2.2 29.0 L2.4 27.8 L3.1 26.7 L4.1 25.6 L5.2 25.0 L6.3 24.6 L7.4 24.8 L8.6 25.2 L9.4 26.1 L10.0 27.2 L10.7 28.4 L10.8 29.8 L10.7 31.1 L10.5 32.3 L10.0 32.8 L9.5 32.9 L9.0 32.7 L8.6 32.0 L8.6 31.0 L8.4 29.6 L8.5 27.8 L9.1 26.1 L9.8 24.6 L10.7 23.3 L11.9 22.5 L12.9 22.0 L13.9 22.0 L15.0 22.7 L15.9 23.9 L16.7 25.3 L17.1 27.1 L17.3 28.9 L17.3 30.5 L16.9 32.0 L16.7 32.6 L16.3 33.1 L15.6 32.8 L15.3 31.7 L15.2 30.5 L15.0 28.6 L15.1 26.4 L15.8 24.4 L16.5 22.4 L17.2 20.8 L18.5 19.8 L19.4 19.4 L20.7 19.5 L21.6 20.5 L22.6 22.0 L23.2 23.6 L23.6 25.9 L23.9 28.0 L24.0 30.0 L23.6 31.7 L23.2 32.6 L22.7 33.0 L22.3 32.6 L21.9 31.7 L21.7 29.7 L21.5 27.7 L21.9 25.2 L22.3 22.7 L22.9 20.3 L23.9 18.5 L25.0 17.2 L26.1 16.7 L27.3 17.0 L28.3 18.1 L29.1 19.7 L29.8 22.0 L30.2 24.6 L30.7 27.2 L30.5 29.4 L30.2 31.3 L29.8 32.5 L29.4 33.0 L29.0 32.6 L28.6 31.4 L28.1 29.4 L28.2 26.8 L28.3 24.0 L28.8 20.8 L29.5 18.4 L30.4 16.2 L31.5 14.5 L32.6 13.9" stroke-width="1.5"/></g><circle cx="32.6" cy="13.9" r="1.8" fill="currentColor"/><text x="46" y="27">NeuroSafety</text><text class="hk-mark__tag" x="178" y="27">BENCH</text></svg>
+  </a>
+  <span class="bar-pill">Prototype, not a lab test</span>
+  <button type="button" id="printBtn" class="bar-link">Print this page</button>
+</header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>1. Upload Bench Telemetry CSV</h3>
-        <input id="benchFile" type="file" accept=".csv" style="width:100%;margin-bottom:10px;" />
-        <button class="btn btn-primary" onclick="uploadSelected()">Verify Bench CSV</button>
-        <button class="btn" onclick="uploadSampleBench()">Load Sample 3.0T MRI Bench CSV</button>
-        <div style="margin-top:10px;">
-          <button class="btn" onclick="downloadFile('/api/safety/export.pdf', 'neurosafety_dhf_report.pdf')">Download PDF 1.4 DHF Report</button>
-          <button class="btn" onclick="downloadFile('/api/safety/export.zip', 'neurosafety_signed_dossier.zip')">Download SHA-256 ZIP Dossier</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Hardware Verification Pro · $699 / mo</h3>
-        <p style="color:var(--muted);font-size:13px;margin:4px 0 10px;">8 seats · Unlimited bench telemetry CSV audits, ISO/TS 10974 &amp; signed PDF/ZIP DHF exports.</p>
-        <button class="btn btn-primary" onclick="checkout('safety_pro')">Verification Pro ($699/mo)</button>
-        <button class="btn" onclick="checkout('safety_enterprise')">Enterprise ($2,499/mo)</button>
-      </div>
-    </div>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are at</span>
+  <b class="where__now">Bench log check <span>· four peaks, four limit lines</span></b>
+  <ol class="steps" id="steps">
+    <li data-step="1" aria-current="step"><span class="n" aria-hidden="true">1</span>Choose readings</li>
+    <li data-step="2"><span class="n" aria-hidden="true">2</span>Run the check</li>
+    <li data-step="3"><span class="n" aria-hidden="true">3</span>Read the result</li>
+  </ol>
+</nav>
 
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Hardware Verification Output &amp; Telemetry</h3>
-      <pre id="out">Authenticating hardware safety workspace...</pre>
-    </div>
+<main id="main">
+  <p class="kicker">Software prototype · for implant test teams</p>
+  <h1>Hold four peak readings up against <em>four fixed limit lines, before the lab visit.</em></h1>
+  <p class="lede">For implant hardware engineers and regulatory staff. Paste a bench log. See each peak against its limit line, and whether the run is a pass or a hold.</p>
+  <div class="notice"><p><strong>This is a prototype.</strong> It is a comparison of your highest readings with fixed numbers in the code, not a lab test. It is not cleared or approved by the FDA (US Food and Drug Administration) or anyone else. Real devices still need testing at an accredited lab.</p></div>
 
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroSafety Bench runs deterministic <em>in-silico</em> MRI RF heating, cyclic lead fatigue, and IEC 60601-1 wireless thermal checks; accredited ISO/IEC 17025 lab testing remains required.</div>
-  </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"hw_live", actor:"hw@spikelink.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await uploadSampleBench();
-    }
-    async function registerUser() {
-      const r = await fetch("/api/auth/register", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed up: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function loginUser() {
-      const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pwd").value})});
-      const d = await r.json();
-      if (d.token) { tok = d.token; document.getElementById("auth-status").textContent = "Signed in: " + d.user.email; }
-      document.getElementById("out").textContent = JSON.stringify(d, null, 2);
-    }
-    async function uploadSelected() {
-      const f = document.getElementById("benchFile").files[0];
-      if (!f) { alert("Select a .csv file first, or click Load Sample 3.0T MRI Bench CSV."); return; }
-      const txt = await f.text();
-      const r = await fetch("/api/safety/upload-benchlog", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:f.name, bench_csv:txt})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function uploadSampleBench() {
-      const csv = [
-        "timestamp_s,rf_tip_delta_t_c,skin_temp_c,coil_delta_t_c,strain_pct",
-        "0,0.12,37.1,0.15,0.14",
-        "60,0.68,37.8,0.74,0.19",
-        "120,1.04,38.3,1.12,0.22",
-        "180,1.18,38.6,1.24,0.21"
-      ].join("\n");
-      const r = await fetch("/api/safety/upload-benchlog", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok}, body:JSON.stringify({filename:"spikelink_3t_mri_bench.csv", device_name:"SpikeLink-1024", bench_csv:csv})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function downloadFile(path, filename) {
-      const base = window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : "";
-      const r = await fetch(base + path, {headers:{"Authorization":"Bearer "+tok}});
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:document.getElementById("email").value})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for intracortical: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neurosafety-bench)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive intracortical cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; wireless power coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Flush skull bone titanium pocket</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Protective fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Hair-thin flexible threads</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Movement nerve layer</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+  <dl class="counts" aria-label="This log, in counts">
+    <div id="cRows"><dt>Rows in the log</dt><dd><b class="fig" id="cRowsFig">4</b><span id="cRowsSub">read on this screen, before any run</span></dd></div>
+    <div id="cOver" data-state="notrun"><dt>Peaks through their line</dt><dd><b class="fig" id="cOverFig">Not run</b><span id="cOverSub">no check run yet</span></dd></div>
+    <div id="cMiss" data-state="notrun"><dt>Peaks not checked</dt><dd><b class="fig" id="cMissFig">Not run</b><span id="cMissSub">counted when you run the check</span></dd></div>
+    <div data-state="notrun"><dt>Tested at an accredited lab</dt><dd><b class="fig">Not yet</b><span>no lab work, no real users</span></dd></div>
+  </dl>
+
+  <div class="grid">
+    <div>
+      <!-- Step 1 -->
+      <section class="panel" aria-labelledby="s1h">
+        <div class="panel__head"><span class="num" aria-hidden="true">1</span>
+          <div><h2 id="s1h">Choose your readings</h2>
+          <p class="panel__sub">A sample bench log is already filled in. You can run it as it is.</p></div></div>
+
+        <fieldset>
+          <legend>Where do the readings come from?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="src" value="text" checked /> Sample or pasted log</label>
+            <label class="choice"><input type="radio" name="src" value="file" /> My CSV file</label>
+            <label class="choice"><input type="radio" name="src" value="manual" /> Type peak values</label>
+          </div>
+        </fieldset>
+
+        <label class="f" for="deviceName">Device name
+          <span class="hint">Shown on the report. Up to 60 characters.</span></label>
+        <input id="deviceName" type="text" maxlength="60" value="Example implant A" aria-describedby="deviceNameErr" />
+        <div id="deviceNameErr" class="err" role="alert"></div>
+
+        <!-- Paste panel -->
+        <div id="panel-text">
+          <label class="f" for="csvText">Bench log (CSV text: one row per reading, values split by commas)
+            <span class="hint">Columns used: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Temperatures in °C, strain in %. You can copy rows from a spreadsheet. The first row must be the column names.</span></label>
+          <textarea id="csvText" spellcheck="false" aria-describedby="csvTextErr csvTextWarn"></textarea>
+          <div id="csvTextErr" class="err" role="alert"></div>
+          <div id="csvTextWarn" class="warn"></div>
+          <div class="acts">
+            <button type="button" class="btn" id="resetSample">Reset to passing sample</button>
+            <button type="button" class="btn" id="failSample">Load a failing sample</button>
           </div>
         </div>
+
+        <!-- File panel -->
+        <div id="panel-file" hidden>
+          <label class="f" for="benchFile">Bench log file (.csv)
+            <span class="hint">Same columns as the sample: <code>rf_tip_delta_t_c</code>, <code>skin_temp_c</code>, <code>coil_delta_t_c</code>, <code>strain_pct</code>. Up to 2 MB.</span></label>
+          <input id="benchFile" type="file" accept=".csv,text/csv" aria-describedby="benchFileErr benchFileWarn" />
+          <div id="benchFileErr" class="err" role="alert"></div>
+          <div id="benchFileWarn" class="warn"></div>
+          <p class="hint">The file check assumes a 3.0 tesla MRI scanner, MP35N coil wire and a 10-year life. To change these, use "Type peak values".</p>
+        </div>
+
+        <!-- Manual panel -->
+        <div id="panel-manual" hidden>
+          <p class="hint">Enter the highest value you saw in each test. The scanner strength, wire material and implant life you pick here only apply to typed values. Pasted logs and files always use 3.0 T, MP35N wire and 10 years.</p>
+          <div class="grid2">
+            <div>
+              <label class="f" for="mField">MRI scanner strength
+                <span class="hint">In tesla (T), the unit of magnet strength. Pick the scanner your test used. The 2.0 °C limit is the same for both. Your choice is shown on the result.</span></label>
+              <select id="mField"><option value="1.5">1.5 T</option><option value="3.0" selected>3.0 T</option></select>
+            </div>
+            <div>
+              <label class="f" for="mRf">Wire tip warming in MRI (°C)
+                <span class="hint">Rise above body temperature. Allowed range 0 to 20.</span></label>
+              <input id="mRf" type="number" step="0.01" min="0" max="20" value="1.15" inputmode="decimal" aria-describedby="mRfErr" />
+              <div id="mRfErr" class="err" role="alert"></div>
+            </div>
+            <div>
+              <label class="f" for="mSkin">Charger skin temperature (°C)
+                <span class="hint">Surface touching the skin. Allowed range 20 to 60.</span></label>
+              <input id="mSkin" type="number" step="0.1" min="20" max="60" value="38.6" inputmode="decimal" aria-describedby="mSkinErr" />
+              <div id="mSkinErr" class="err" role="alert"></div>
+            </div>
+            <div>
+              <label class="f" for="mCoil">Implant coil warming while charging (°C)
+                <span class="hint">Rise above body temperature. Allowed range 0 to 20.</span></label>
+              <input id="mCoil" type="number" step="0.01" min="0" max="20" value="1.25" inputmode="decimal" aria-describedby="mCoilErr" />
+              <div id="mCoilErr" class="err" role="alert"></div>
+            </div>
+            <div>
+              <label class="f" for="mStrain">Wire flex (peak strain, %)
+                <span class="hint">How much the wire stretches each bend. Above 0 and up to 5.</span></label>
+              <input id="mStrain" type="number" step="0.01" min="0.001" max="5" value="0.22" inputmode="decimal" aria-describedby="mStrainErr" />
+              <div id="mStrainErr" class="err" role="alert"></div>
+            </div>
+            <div>
+              <label class="f" for="mMat">Wire material
+                <span class="hint">If unsure, leave as MP35N, the most common choice.</span></label>
+              <select id="mMat">
+                <option value="MP35N_COIL" selected>MP35N coiled wire (nickel-cobalt alloy)</option>
+                <option value="PT_IR_WIRE">Platinum-iridium wire</option>
+                <option value="POLYIMIDE_THIN_FILM">Polyimide thin film (plastic)</option>
+                <option value="LCP_FLEX">LCP flex (liquid crystal polymer)</option>
+              </select>
+            </div>
+            <div>
+              <label class="f" for="mYears">Planned implant life (years)
+                <span class="hint">Whole years from 1 to 30.</span></label>
+              <input id="mYears" type="number" step="1" min="1" max="30" value="10" inputmode="numeric" aria-describedby="mYearsErr" />
+              <div id="mYearsErr" class="err" role="alert"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="panel" aria-labelledby="s2h">
+        <div class="panel__head"><span class="num" aria-hidden="true">2</span>
+          <div><h2 id="s2h">Run the check</h2>
+          <p class="panel__sub">It takes about a second. Only your latest run is kept for this browser tab.</p></div></div>
+        <button type="button" class="btn btn--main" id="runBtn">Run the check</button>
+        <div id="runStatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- The headroom rack: the signature view -->
+    <section class="panel" id="rackPanel" aria-labelledby="rackH">
+      <h2 id="rackH">The headroom rack: four peaks against four limit lines</h2>
+      <p class="panel__sub">Each ruler puts its limit line at the same place. A bar past the dashed line is a hold. Hatching marks a reading that is not checked.</p>
+      <div class="rack-mode"><span class="pill pill--stale" id="rackMode">Preview from this screen</span><span class="hint" id="rackModeNote">The server gives the answer when you run the check.</span></div>
+      <div class="replay" id="replay">
+        <label for="rowSlider" id="rowLbl">Replay the log: rows 1 to 4 of 4</label>
+        <input type="range" id="rowSlider" min="1" max="4" step="1" value="4" aria-describedby="rowOut" />
+        <p class="replay__out" id="rowOut" aria-live="polite"></p>
+        <ul class="firsts" id="firsts"></ul>
       </div>
-    </section></div>
+      <p class="hint" id="noReplay" hidden>Typed peaks have no rows to replay. The rack shows the four values you typed.</p>
+      <p class="rack-verdict" id="rackVerdict" role="status" hidden></p>
+      <ul class="rack" id="rack" aria-label="Four peaks and their limit lines"></ul>
+      <p class="hint">Limit lines are fixed in the prototype's code: 2.0 °C, 41 °C, 2.0 °C and, for logs, 0.325 % flex. The code allows MP35N wire 0.65 % flex over 10 years. Half of that (a 2x margin) is 0.325 %, which is under the code's 0.35 % cap. Their source is not checked here.</p>
+    </section>
+  </div>
+
+  <!-- Step 3 -->
+  <section class="panel" aria-labelledby="s3h">
+    <div class="panel__head"><span class="num" aria-hidden="true">3</span>
+      <div><h2 id="s3h" tabindex="-1">Read the result</h2></div></div>
+    <div id="results" aria-live="polite">
+      <p class="sans muted" id="emptyMsg">No result yet. Press "Run the check" in step 2 to see one here.</p>
+    </div>
+
+    <h3>Download a report</h3>
+    <p class="hint">Only your latest run can be downloaded. Runs are lost when you close this tab, signed in or not. The PDF is a printable summary. The ZIP holds the PDF, the raw data and a record code our team can use to confirm the data has not been changed.</p>
+    <div class="acts">
+      <button type="button" class="btn" id="pdfBtn" disabled>Download PDF report</button>
+      <button type="button" class="btn" id="zipBtn" disabled>Download ZIP bundle</button>
+    </div>
+    <p class="warn" id="pdfWarn" hidden></p>
+    <p class="hint" id="dlHint">Run a check first. Then these buttons work.</p>
+    <div id="dlStatus" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="side">
+    <section class="card quiet" aria-labelledby="priceH">
+      <h2 id="priceH">Prices we are considering (example prices, not live)</h2>
+      <ul class="plain">
+        <li>Pro: $699 a month, for up to 8 team members.</li>
+        <li>Enterprise: $2,499 a month, for up to 40 team members.</li>
+      </ul>
+      <p class="hint">Paying is not built yet. The prototype is free to try.</p>
+    </section>
+    <details class="card acct">
+      <summary id="acctH">Account (optional, adds nothing yet)</summary>
+      <p class="hint" id="authStatus">You do not need an account. Signing in changes nothing you would notice yet. Runs still last only until you close this tab.</p>
+      <p class="hint"><strong>Sign-in is a prototype. Do not use a real work password. Signing in clears the result on screen.</strong></p>
+      <form id="authForm" novalidate>
+        <label class="f" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailErr" />
+        <div id="emailErr" class="err" role="alert"></div>
+        <label class="f" for="pwd">Password <span class="hint">At least 8 characters.</span></label>
+        <input id="pwd" type="password" autocomplete="current-password" aria-describedby="pwdErr" />
+        <div id="pwdErr" class="err" role="alert"></div>
+        <div class="acts">
+          <button type="submit" class="btn" data-mode="register">Sign up</button>
+          <button type="submit" class="btn" data-mode="login">Sign in</button>
+        </div>
+        <div id="authMsg" class="status" role="status" aria-live="polite"></div>
+      </form>
+    </details>
+  </div>
+
+  <div class="notice notice--end"><p><strong>What this tool can and cannot tell you</strong>: NeuroSafety Bench compares your highest readings with fixed numbers in the code (no lab work). It covers MRI wire-tip heating, wire wear and wireless charger heat. Testing at an accredited medical-device lab is still required. The limits are screening limits picked for this prototype (2.0 °C, 41 °C, 2.0 °C and 0.325 % flex for logs). Their source is not checked here. They are not a full standard.</p></div>
+  <p class="charter">Anything this prototype did not check is marked "Not checked". (Our team's name for this rule: Truth-in-Evidence Charter.)</p>
+</main>
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."}, {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."}, {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+(function () {
+  "use strict";
+  var tok = "";
+  var lastOk = false;
+  var PASS_CSV = [
+    "timestamp_s,rf_tip_delta_t_c,skin_temp_c,coil_delta_t_c,strain_pct",
+    "0,0.12,37.1,0.15,0.14",
+    "60,0.68,37.8,0.74,0.19",
+    "120,1.04,38.3,1.12,0.22",
+    "180,1.18,38.6,1.24,0.21"
+  ].join("\n");
+  var FAIL_CSV = [
+    "timestamp_s,rf_tip_delta_t_c,skin_temp_c,coil_delta_t_c,strain_pct",
+    "0,0.20,37.2,0.20,0.15",
+    "60,1.40,39.5,1.10,0.24",
+    "120,2.35,41.6,1.70,0.31",
+    "180,2.60,42.1,1.90,0.33"
+  ].join("\n");
+  var COLS = [
+    { names:["rf_tip_delta_t_c","rf_dt_c"], label:"wire tip warming in MRI (rf_tip_delta_t_c)" },
+    { names:["skin_temp_c","skin_surface_temp_c"], label:"charger skin temperature (skin_temp_c)" },
+    { names:["coil_delta_t_c","implant_coil_delta_t_c"], label:"implant coil warming (coil_delta_t_c)" },
+    { names:["strain_pct","peak_cyclic_strain_pct"], label:"wire flex (strain_pct)" }
+  ];
+  var resultShown = false;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function setErr(input, errEl, msg) {
+    errEl.textContent = msg || "";
+    if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+  }
+  function src() { return document.querySelector("input[name=src]:checked").value; }
+
+  // ---- source panels ----
+  function showPanel() {
+    var s = src();
+    $("panel-text").hidden = s !== "text";
+    $("panel-file").hidden = s !== "file";
+    $("panel-manual").hidden = s !== "manual";
+  }
+  document.querySelectorAll("input[name=src]").forEach(function (r) { r.addEventListener("change", showPanel); });
+  $("csvText").value = PASS_CSV;
+  $("resetSample").addEventListener("click", function () { $("csvText").value = PASS_CSV; checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
+  $("failSample").addEventListener("click", function () { $("csvText").value = FAIL_CSV; checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
+  $("csvText").addEventListener("input", function () { checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn")); });
+
+  // Indexes (into COLS) of columns not named in the header row.
+  // A column that is named but blank in every row counts as missing too,
+  // because the server would read the blanks as 0 (or 37 °C for skin).
+  function missingIdx(text) {
+    var lines = String(text || "").trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    var head = (lines[0] || "").split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var rows = lines.slice(1).map(function (l) { return l.split(","); });
+    var out = [];
+    COLS.forEach(function (c, i) {
+      var has = c.names.some(function (n) {
+        var j = head.indexOf(n);
+        return j >= 0 && rows.some(function (cells) { return (cells[j] || "").trim() !== ""; });
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
+      if (!has) out.push(i);
+    });
+    return out;
+  }
+
+  // Client-side CSV check: returns true if usable. Mirrors what the server reads.
+  function checkCsv(text, input, errEl, warnEl) {
+    warnEl.textContent = "";
+    var lines = String(text || "").trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (lines.length === 0) { setErr(input, errEl, "The log is empty. Paste some readings or reset to the sample."); return false; }
+    if (lines.length < 2) { setErr(input, errEl, "The log has a header row but no readings. Add at least one row of numbers."); return false; }
+    var head = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var found = COLS.filter(function (c) { return c.names.some(function (n) { return head.indexOf(n) >= 0; }); });
+    if (found.length === 0) { setErr(input, errEl, "None of the expected column names are in the first row. The first row must name the columns, for example rf_tip_delta_t_c."); return false; }
+    for (var i = 1; i < lines.length; i++) {
+      var cells = lines[i].split(",");
+      for (var j = 0; j < head.length; j++) {
+        var known = COLS.some(function (c) { return c.names.indexOf(head[j]) >= 0; });
+        if (!known) continue;
+        var v = (cells[j] || "").trim();
+        if (v !== "" && isNaN(Number(v))) { setErr(input, errEl, "Row " + (i + 1) + " has \"" + v + "\" in column " + head[j] + ". Use plain numbers only, like 1.25."); return false; }
+      }
+    }
+    setErr(input, errEl, "");
+    var missing = missingIdx(text).map(function (i) { return COLS[i]; });
+    if (missing.length) {
+      warnEl.textContent = (missing.length > 1 ? "Missing or empty columns: " : "Missing or empty column: ") + missing.map(function (m) { return m.label; }).join("; ") +
+        ". We could not check this reading, so its row will show \"Not checked\". Add the column with numbers to get a full result.";
+    } else if (/(^|,)\s*(,|$)/m.test(lines.slice(1).join("\n"))) {
+      warnEl.textContent = "Some cells are blank. Blank cells count as 0 (or 37 °C for skin), so fill them in if you can.";
+    }
+    return true;
+  }
+
+  var fileText = null;
+  $("benchFile").addEventListener("change", function () {
+    var f = this.files[0]; fileText = null; rowPick = null; drawRack();
+    $("benchFileWarn").textContent = "";
+    if (!f) { setErr(this, $("benchFileErr"), ""); return; }
+    if (!/\.csv$/i.test(f.name)) { setErr(this, $("benchFileErr"), "That file is not a .csv file. Save it as CSV and choose it again."); return; }
+    if (f.size > 2 * 1024 * 1024) { setErr(this, $("benchFileErr"), "That file is over 2 MB. Send only the rows you need."); return; }
+    var input = this;
+    f.text().then(function (t) {
+      if (checkCsv(t, input, $("benchFileErr"), $("benchFileWarn"))) fileText = t;
+      rowPick = null; drawRack();
+      if (!$("deviceName").value.trim()) $("deviceName").value = f.name.replace(/\.csv$/i, "");
+    });
+  });
+
+  function numField(id, min, max, label, intOnly, minExclusive) {
+    var el = $(id), err = $(id + "Err"), raw = el.value.trim();
+    if (raw === "") { setErr(el, err, "Enter a number for " + label + "."); return null; }
+    var v = Number(raw);
+    if (isNaN(v)) { setErr(el, err, "Use a plain number, like 1.25."); return null; }
+    if (intOnly && Math.floor(v) !== v) { setErr(el, err, "Use a whole number of years, like 10."); return null; }
+    if ((minExclusive ? v <= min : v < min) || v > max) {
+      setErr(el, err, minExclusive ? "Must be above " + min + " and at most " + max + "." : "Must be between " + min + " and " + max + ".");
+      return null;
+    }
+    setErr(el, err, ""); return v;
+  }
+  ["mRf","mSkin","mCoil","mStrain","mYears"].forEach(function (id) { $(id).addEventListener("input", function () { setErr($(id), $(id + "Err"), ""); }); });
+
+  // ---- API helpers ----
+  function registerUser(email, pwd) { return apiPost("/api/auth/register", { email: email, password: pwd }, false); }
+  function apiPost(path, body, auth) {
+    var h = { "Content-Type": "application/json" };
+    if (auth) h.Authorization = "Bearer " + tok;
+    return fetch("/api/" + path.replace(/^\/api\//, ""), { method:"POST", headers:h, body:JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok:false, error:"bad_response" }; }).then(function (d) { d._status = r.status; return d; }); });
+  }
+  function plainError(d) {
+    var e = String((d && d.error) || "unknown");
+    if (e === "unauthorized") return "Your session ran out. Reload the page to start a new one.";
+    if (e === "provide_bench_csv") return "No readings were sent. Add a bench log first.";
+    if (e.indexOf("benchlog_csv_has_no_rows") >= 0) return "The log has no readings under the header row.";
+    if (e.indexOf("could not convert") >= 0) return "A value in the log is not a number. Check that every reading is a plain number.";
+    if (e.indexOf("benchlog_parse_failed") >= 0) return "The log could not be read. Check that it is comma-separated with a header row.";
+    if (e === "invalid_credentials") return "That email and password do not match. Check them, or sign up.";
+    if (e === "email_already_registered") return "That email already has an account. Use Sign in instead.";
+    if (e === "invalid_json") return "The request was garbled. Try again.";
+    if (e === "no_safety_runs_to_export") return "There is no run to put in a report yet. Run a check first.";
+    if (/password/i.test(e)) return "The password was not accepted. Use at least 8 characters.";
+    if (/email/i.test(e)) return "The email was not accepted. Check it is typed correctly.";
+    return "Something went wrong. Try again in a moment.";
+  }
+
+  function guestTenant() {
+    var key = "neurosafety_guest_tenant", t = null;
+    try { t = window.sessionStorage.getItem(key); } catch (e) {}
+    if (!t) {
+      var a = new Uint8Array(6); (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.floor(Math.random() * 256); });
+      t = "neurosafety_demo_" + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      try { window.sessionStorage.setItem(key, t); } catch (e) {}
+    }
+    return t;
+  }
+  function startSession() {
+    $("runStatus").textContent = "Getting ready...";
+    $("runBtn").disabled = true;
+    return apiPost("/api/auth/token", { tenant_id:guestTenant(), actor:"guest", role:"founder" }, false)
+      .then(function (d) {
+        if (!d.token) throw new Error("no token");
+        tok = d.token; $("runStatus").textContent = ""; $("runBtn").disabled = false;
+      })
+      .catch(function () {
+        $("runStatus").innerHTML = "Could not reach the server, so the check cannot run. Check your connection. ";
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Try again";
+        b.addEventListener("click", startSession); $("runStatus").appendChild(b);
       });
-    })();
+  }
+
+  // ---- run ----
+  $("runBtn").addEventListener("click", function () {
+    var dev = $("deviceName").value.trim();
+    if (!dev) { setErr($("deviceName"), $("deviceNameErr"), "Enter a device name. It appears on the report."); $("deviceName").focus(); return; }
+    setErr($("deviceName"), $("deviceNameErr"), "");
+    var s = src(), path, body, miss = [];
+    if (s === "text") {
+      if (!checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn"))) { $("csvText").focus(); return; }
+      path = "/api/safety/upload-benchlog";
+      body = { filename: dev + ".csv", device_name: dev, bench_csv: $("csvText").value };
+      miss = missingIdx($("csvText").value);
+    } else if (s === "file") {
+      if (!fileText) {
+        if (!$("benchFileErr").textContent) setErr($("benchFile"), $("benchFileErr"), "Choose a .csv file first, or switch to the sample log.");
+        $("benchFile").focus(); return;
+      }
+      var f = $("benchFile").files[0];
+      path = "/api/safety/upload-benchlog";
+      body = { filename: f ? f.name : dev + ".csv", device_name: dev, bench_csv: fileText };
+      miss = missingIdx(fileText);
+    } else {
+      var rf = numField("mRf", 0, 20, "wire tip warming"), skin = numField("mSkin", 20, 60, "skin temperature"),
+          coil = numField("mCoil", 0, 20, "coil warming"), strain = numField("mStrain", 0, 5, "wire flex", false, true),
+          yrs = numField("mYears", 1, 30, "implant life", true);
+      if ([rf, skin, coil, strain, yrs].some(function (v) { return v === null; })) {
+        var bad = document.querySelector("#panel-manual [aria-invalid=true]"); if (bad) bad.focus(); return;
+      }
+      path = "/api/safety/verify";
+      body = { device_name: dev, field_strength_tesla: Number($("mField").value), conductor_material: $("mMat").value,
+               rf_tip_delta_t_c: rf, skin_surface_temp_c: skin, implant_coil_delta_t_c: coil,
+               peak_cyclic_strain_pct: strain, target_service_years: yrs };
+    }
+    $("runBtn").disabled = true;
+    setStep(2);
+    $("runStatus").textContent = "Checking your readings...";
+    apiPost(path, body, true).then(function (d) {
+      $("runBtn").disabled = false;
+      if (!d.ok) { $("runStatus").textContent = plainError(d); return; }
+      $("runStatus").textContent = "Done. The result is in step 3.";
+      renderResult(d, s, miss); resultShown = true;
+      setServerRack(d, s, miss); setStep(3);
+      $("pdfWarn").hidden = true;
+      if (miss.length) {
+        lastOk = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlHint").textContent = "Add the missing columns and run again to download a report.";
+      } else {
+        lastOk = true; $("pdfBtn").disabled = false; $("zipBtn").disabled = false;
+        $("dlHint").textContent = "Ready. These download your latest run in this browser tab.";
+      }
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("s3h").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"start" });
+    }).catch(function () {
+      $("runBtn").disabled = false;
+      $("runStatus").textContent = "Could not reach the server. Check your connection and press Run the check again.";
+    });
+  });
+
+  var PLAIN = {
+    ASTM_F2182_RF_HEATING_FAIL: "Scanner heat is through its 2.0 °C line. The code names ASTM F2182.",
+    IEC60601_SKIN_BURN_RISK: "Charger skin heat is through its 41.0 °C line. The code names IEC 60601-1.",
+    ISO14708_COIL_HEATING: "Coil warming is through its 2.0 °C line. The code names ISO 14708-3.",
+    FATIGUE_SF_LOW: "Wire wear margin is under its 2x minimum."
+  };
+  function plainViolation(v) {
+    var code = String(v).split(":")[0];
+    return PLAIN[code] || String(v).replace(/^[A-Z0-9_]+:\s*/, "");
+  }
+
+  // The server's peaks and limit lines, shared by the verdict, the table and the rack.
+  function serverModel(d, miss) {
+    var bench = d.bench_telemetry, mech = (d.lead_fatigue || {}).mechanics || {}, lab = (d.mri_rf || {}).mri_labeling || {};
+    var flexLim = mech.effective_endurance_strain_pct != null ? mech.effective_endurance_strain_pct / 2 : null;
+    var vals, lims, rows = 0;
+    if (bench) {
+      vals = [bench.peak_rf_tip_delta_t_c, bench.peak_skin_surface_temp_c, bench.peak_implant_coil_delta_t_c, bench.peak_cyclic_strain_pct];
+      lims = [2.0, 41.0, 2.0, flexLim != null ? Math.min(0.35, flexLim) : LOG_FLEX];
+      rows = bench.sample_count;
+    } else {
+      vals = [lab.rf_tip_delta_t_c != null ? lab.rf_tip_delta_t_c : Number($("mRf").value), Number($("mSkin").value), Number($("mCoil").value),
+              mech.peak_cyclic_strain_pct != null ? mech.peak_cyclic_strain_pct : Number($("mStrain").value)];
+      lims = [2.0, 41.0, 2.0, flexLim];
+    }
+    return { mode: "server", values: vals, lims: lims, miss: miss || [], rows: rows, k: rows, typed: !bench, safe: !!d.hardware_safe,
+             wear: ((d.lead_fatigue || {}).violations || []).some(function (v) { return String(v).indexOf("FATIGUE_SF") === 0; }) };
+  }
+  // Peaks through their lines, each with the amount over.
+  function overList(m) {
+    var out = [];
+    PEAKS.forEach(function (p, c) {
+      var v = m.values[c], lim = m.lims[c];
+      if (m.miss.indexOf(c) >= 0 || v == null || lim == null || isNaN(v)) return;
+      if (v > lim + 1e-9) out.push({ c: c, short: p.short, v: v, lim: lim, unit: p.unit, by: fmt(v - lim) + p.unit });
+    });
+    return out;
+  }
+  // One sentence in the rack's own terms: "Hold: Scanner heat is over by 0.6 °C".
+  function verdictLine(m) {
+    var ov = overList(m), miss = m.miss.length;
+    if (ov.length) return "Hold: " + ov.map(function (o, i) { return (i ? o.short.toLowerCase() : o.short) + " is over by " + o.by; }).join("; ") + ".";
+    if (!m.safe) return m.wear ? "Hold: the wire wear margin is under its 2x minimum. See What to do next below."
+                              : "Hold: another check is through its line. See What to do next below.";
+    if (miss) return "Not a pass yet: " + miss + " of 4 peaks not checked. The rest are under their lines.";
+    return "Pass: every peak is under its line. This is a screening pass only.";
+  }
+
+  function renderResult(d, s, miss) {
+    miss = miss || [];
+    function gone(i) { return miss.indexOf(i) >= 0; }
+    var mri = d.mri_rf || {}, fat = d.lead_fatigue || {}, wl = d.wireless_charging || {}, bench = d.bench_telemetry;
+    var lab = mri.mri_labeling || {}, mech = fat.mechanics || {};
+    var rf = bench ? bench.peak_rf_tip_delta_t_c : lab.rf_tip_delta_t_c;
+    var skin = bench ? bench.peak_skin_surface_temp_c : null;
+    var coil = bench ? bench.peak_implant_coil_delta_t_c : null;
+    if (!bench) {
+      skin = Number($("mSkin").value); coil = Number($("mCoil").value);
+    }
+    var vs = (wl.violations || []).map(String);
+    var skinBad = vs.some(function (v) { return v.indexOf("IEC60601_SKIN") === 0; });
+    var coilBad = vs.some(function (v) { return v.indexOf("ISO14708_COIL") === 0; });
+    var rfBad = (mri.violations || []).some(function (v) { return String(v).indexOf("ASTM_F2182") === 0; });
+    var strainLog = bench ? bench.peak_cyclic_strain_pct : null;
+    var flexBad = bench != null && strainLog > 0.35;
+    if (gone(0)) rfBad = false;
+    if (gone(1)) skinBad = false;
+    if (gone(2)) coilBad = false;
+    if (gone(3)) flexBad = false;
+    var fatBad = !gone(3) && (!fat.passed || flexBad);
+    function res(bad) { return bad ? "Hold: through the line" : "Pass: under the line"; }
+    function cell(i, bad, val) { return gone(i) ? ["not measured", "Not checked: column missing or empty"] : [val, res(bad)]; }
+    var c0 = cell(0, rfBad, rf != null ? rf + " °C" : "not known");
+    var c1 = cell(1, skinBad, skin != null ? skin + " °C" : "not known");
+    var c2 = cell(2, coilBad, coil != null ? coil + " °C" : "not known");
+    var c3 = cell(3, fatBad, (mech.peak_cyclic_strain_pct != null ? mech.peak_cyclic_strain_pct + " % strain" : "not known") + (mech.fatigue_safety_factor != null ? " (margin " + mech.fatigue_safety_factor + "x)" : ""));
+    var rows = [
+      ["Wire tip warming in MRI", c0[0], "2.0 °C or less", c0[1], "Scanner radio waves (RF, radio frequency) warm the wire tip."],
+      ["Charger skin temperature", c1[0], "41.0 °C or less", c1[1], "Skin temperature where the charger touches the skin."],
+      ["Implant coil warming while charging", c2[0], "2.0 °C or less", c2[1], "Warming of the coil inside the implant while it charges."],
+      ["Wire wear over " + (mech.target_service_years || 10) + " years", c3[0], (bench ? "Flex 0.325 % or less" : "Margin 2x or more"), c3[1], bench ? "Flex is how far the wire stretches at each bend." : "Margin = how far under the code's 10-year flex limit the wire stays. 2x means it flexes half that limit."]
+    ];
+    var hold = !d.hardware_safe;
+    var msgs = [];
+    var sm = serverModel(d, miss);
+    function line(c, name, src) {
+      var v = sm.values[c], lim = sm.lims[c];
+      return name + ": peak " + fmt(v) + PEAKS[c].unit + ", limit line " + fmt(lim) + PEAKS[c].unit + ", over by " + fmt(v - lim) + PEAKS[c].unit + "." + (src ? " The code names " + src + "." : "");
+    }
+    if (rfBad) msgs.push(line(0, "Scanner heat", "ASTM F2182"));
+    if (skinBad) msgs.push(line(1, "Charger skin heat", "IEC 60601-1"));
+    if (coilBad) msgs.push(line(2, "Coil warming", "ISO 14708-3"));
+    if (fatBad && bench && sm.lims[3] != null && sm.values[3] > sm.lims[3] + 1e-9) msgs.push(line(3, "Wire flex", ""));
+    else if (fatBad && !fat.passed) msgs.push("Wire wear: margin " + (mech.fatigue_safety_factor != null ? mech.fatigue_safety_factor + "x" : "not known") + ", minimum 2x" + (mech.fatigue_safety_factor != null ? ", short by " + fmt(2 - mech.fatigue_safety_factor) + "x" : "") + ".");
+    (mri.violations || []).concat(fat.violations || [], wl.violations || []).forEach(function (v) {
+      var c = String(v).split(":")[0];
+      if (!/^(ASTM_F2182|IEC60601_SKIN|ISO14708_COIL|FATIGUE_SF)/.test(c)) msgs.push(plainViolation(v));
+    });
+    if (bench && !bench.passed && msgs.length === 0) msgs.push("A bench peak is through its line. The Result column above shows which.");
+    var partly = miss.length > 0;
+
+    var h = "";
+    var missNote = miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing from your log, so " + (miss.length === 1 ? "that check was" : "those checks were") + " not done.";
+    h += '<div class="verdict ' + (hold ? "hold" : "ok") + '">' +
+         (hold ? esc(verdictLine(sm)) : partly ? "Not a pass yet: " + miss.length + " of 4 readings " + (miss.length === 1 ? "was" : "were") + " missing" : "Pass: every peak is under its line. This is a screening pass only.") +
+         '<small>' + (hold ? "\"What to do next\" below gives each peak, its line and the amount over." + (partly ? " " + missNote : "") : partly ? "The readings you gave are under their lines. " + missNote : "This checks four numbers only. Testing at an accredited lab is still needed.") + '</small></div>';
+    h += '<p class="sans gaps"><strong>Not checked at all:</strong> magnet pull, seal leaks, bend radius and charger speed. The tool used made-up passing values for these, so this result tells you nothing about them.' +
+         (s !== "manual" ? " File and pasted logs also assume a 3.0 T scanner, MP35N wire and a 10-year life." : "") + '</p>';
+    h += '<p class="sans">Device: <strong>' + esc(mri.device_name || $("deviceName").value) + '</strong>' +
+         (bench ? " · " + bench.sample_count + (bench.sample_count === 1 ? " reading" : " readings") + " checked (highest value used)" : " · typed peak values") +
+         ' · MRI at ' + esc(mri.field_strength_tesla || 3) + ' T</p>';
+    h += '<div class="tbl-wrap"><table><caption>Each check compares your highest reading with a screening limit picked for this prototype (source not checked here).</caption><thead><tr><th scope="col">Check</th><th scope="col">Your value</th><th scope="col">Limit</th><th scope="col">Result</th><th scope="col">Why it matters</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr><td data-label="Check"><strong>' + esc(r[0]) + '</strong></td><td data-label="Your value">' + esc(r[1]) + '</td><td data-label="Limit">' + esc(r[2]) +
+           '</td><td data-label="Result" class="res"' + (r[3].indexOf("Hold") === 0 ? ' data-over="yes"' : "") + '>' + esc(r[3]) + '</td><td data-label="Why it matters">' + esc(r[4]) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    if (bench && !gone(3)) h += '<p class="sans hint">For logs, the wire flex line is 0.325 % at each bend. The note under the headroom rack gives the reason.</p>';
+    h += '<h3>What to do next</h3><ul class="plain sans">';
+    if (partly) h += "<li>Add the missing " + (miss.length === 1 ? "column" : "columns") + " (" + esc(miss.map(function (i) { return COLS[i].label; }).join("; ")) + ") and run the check again.</li>";
+    if (hold) {
+      msgs.forEach(function (m) { h += "<li>" + esc(m) + "</li>"; });
+      h += "<li>Change the design or test set-up, then run the check again with new readings.</li>";
+    } else {
+      if (!partly) h += "<li>Download the PDF screening summary below to share with your team. It is marked as a prototype, not a lab test.</li>";
+      h += "<li>Plan the real tests at an accredited lab. This tool does not replace them.</li>";
+    }
+    h += "</ul>";
+    h += '<details><summary>Show the raw data (for developers)</summary><p class="sans hint">Record code (our team can use it to confirm the data has not been changed): <span class="mono">' + esc(String(d.receipt_sha256 || "").slice(0, 16)) + '…</span>. It is a prototype check, not legal proof.</p><pre>' + esc(JSON.stringify(d, function (k, v) { return k === "_status" ? undefined : v; }, 2)) + '</pre></details>';
+    $("results").innerHTML = h;
+  }
+
+  // ---- the headroom rack: four peaks against four limit lines ----
+  // A preview read from this screen until a run; then the server's peaks. The server alone gives the answer.
+  var server = null, rackStale = false, rowPick = null;
+  var LOG_FLEX = 0.325; // logs: MP35N 10-year flex limit 0.65 % halved (2x margin) = 0.325 %, under the 0.35 % cap
+  var PEAKS = [
+    { name:"Wire tip warming in MRI", short:"Scanner heat", unit:" °C", lo:0, lim:2.0, init:0 },
+    { name:"Charger skin temperature", short:"Charger skin heat", unit:" °C", lo:35, lim:41.0, init:37 },
+    { name:"Implant coil warming while charging", short:"Coil warming", unit:" °C", lo:0, lim:2.0, init:0 },
+    { name:"Wire flex", short:"Wire flex", unit:" %", lo:0, lim:LOG_FLEX, init:0 }
+  ];
+  var X0 = 8, X1 = 312, XL = X0 + (X1 - X0) * 2 / 3;
+  function fmt(v) { var t = String(Math.round(v * 1000) / 1000); return /^-?\d+$/.test(t) ? t + ".0" : t; }
+
+  function parseRows(text) {
+    var lines = String(text || "").trim().split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (lines.length < 2) return null;
+    var head = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var idx = COLS.map(function (c) {
+      for (var k = 0; k < c.names.length; k++) { var j = head.indexOf(c.names[k]); if (j >= 0) return j; }
+      return -1;
+    });
+    var tIdx = head.indexOf("timestamp_s");
+    var rows = [];
+    for (var i = 1; i < lines.length; i++) {
+      var cells = lines[i].split(",");
+      var vals = idx.map(function (j, c) {
+        var v = j >= 0 ? (cells[j] || "").trim() : "";
+        var n = v === "" ? PEAKS[c].init : Number(v);
+        return isNaN(n) ? null : n;
+      });
+      if (vals.some(function (v) { return v === null; })) return null;
+      rows.push({ t: tIdx >= 0 ? (cells[tIdx] || "").trim() : "", vals: vals });
+    }
+    return { rows: rows, miss: missingIdx(text) };
+  }
+
+  function logText() {
+    var s = src();
+    if (s === "text") return $("csvText").value;
+    if (s === "file") return fileText;
+    return null;
+  }
+
+  function ruler(state, value, peak) {
+    var h = '<svg class="ruler" viewBox="0 0 320 36" aria-hidden="true" focusable="false">';
+    if (state === "gap") {
+      h += '<rect class="r-gap" x="' + X0 + '" y="10" width="' + (X1 - X0) + '" height="14"></rect>';
+    } else {
+      h += '<rect class="r-past" x="' + XL.toFixed(1) + '" y="10" width="' + (X1 - XL).toFixed(1) + '" height="14"></rect>';
+      var x = X0 + (value - peak.lo) / (peak.lim - peak.lo) * (XL - X0);
+      x = Math.max(X0, Math.min(X1, x));
+      h += '<rect class="r-bar" x="' + X0 + '" y="12" width="' + Math.max(0, x - X0).toFixed(1) + '" height="10"></rect>';
+      h += '<rect class="r-cap" x="' + (x - 1.5).toFixed(1) + '" y="6" width="3" height="22"></rect>';
+    }
+    h += '<path class="r-base" d="M' + X0 + ' 30H' + X1 + '"></path>';
+    h += '<path class="r-tick" d="M' + X0 + ' 26V34"></path>';
+    h += '<path class="r-lim" d="M' + XL.toFixed(1) + ' 2V34"></path>';
+    return h + '</svg>';
+  }
+
+  function rackModel() {
+    // Returns { mode, values[4] (null = not checked), lims[4], miss, rows, k, note }
+    var s = src();
+    var useServer = server && !rackStale && (rowPick === null || !server.rows || rowPick === server.rows);
+    if (useServer) return server;
+    if (s === "manual") {
+      var ids = ["mRf", "mSkin", "mCoil", "mStrain"];
+      var vals = ids.map(function (id) { var v = Number($(id).value); return $(id).value.trim() === "" || isNaN(v) ? null : v; });
+      return { mode: "preview", values: vals, lims: [2.0, 41.0, 2.0, null], miss: [], rows: 0, k: 0, typed: true };
+    }
+    var text = logText();
+    var parsed = text ? parseRows(text) : null;
+    if (!parsed) return { mode: "preview", values: [null, null, null, null], lims: [2.0, 41.0, 2.0, LOG_FLEX], miss: [0, 1, 2, 3], rows: 0, k: 0, empty: true, noFile: s === "file" && !fileText };
+    var n = parsed.rows.length, k = rowPick === null ? n : Math.min(Math.max(1, rowPick), n);
+    var peaks = PEAKS.map(function (p) { return p.init; });
+    for (var i = 0; i < k; i++) parsed.rows[i].vals.forEach(function (v, c) { peaks[c] = Math.max(peaks[c], v); });
+    return { mode: "preview", values: peaks, lims: [2.0, 41.0, 2.0, LOG_FLEX], miss: parsed.miss, rows: n, k: k, parsed: parsed };
+  }
+
+  function drawRack() {
+    var m = rackModel();
+    var isLog = !m.typed;
+    $("replay").hidden = !isLog || m.empty;
+    $("noReplay").hidden = !m.typed;
+    var rv = $("rackVerdict");
+    if (m.mode === "server") {
+      rv.textContent = verdictLine(m); rv.hidden = false;
+      rv.setAttribute("data-over", /^Hold/.test(rv.textContent) ? "yes" : "no");
+    } else { rv.hidden = true; rv.textContent = ""; }
+    if (m.mode === "server") {
+      $("rackMode").textContent = "Server result";
+      $("rackMode").className = "pill";
+      $("rackModeNote").textContent = "These are the peaks the server read in your latest run.";
+    } else {
+      $("rackMode").textContent = rackStale ? "Inputs changed since this run" : (m.k && m.k < m.rows ? "Preview: rows 1 to " + m.k : "Preview from this screen");
+      $("rackMode").className = "pill pill--stale";
+      $("rackModeNote").textContent = rackStale ? "Run the check again to see the server's peaks." : "The server gives the answer when you run the check.";
+    }
+    var out = "";
+    PEAKS.forEach(function (p, c) {
+      var gone = m.miss.indexOf(c) >= 0 || m.values[c] === null;
+      var lim = m.lims[c];
+      var peakDef = { lo: p.lo, lim: lim };
+      if (gone || lim === null) {
+        var why = m.noFile ? "No file read yet." : m.empty ? "No readings to read yet." :
+          gone ? "Not checked: column missing or empty." : "The limit depends on the wire and life you chose. The server sets it when you run the check.";
+        var shown = !gone && lim === null ? "<strong>" + esc(fmt(m.values[c]) + p.unit) + "</strong> typed peak. " : "";
+        out += '<li class="peak" data-state="notrun"><div class="peak__head"><b>' + esc(p.name) + '</b><span class="pill pill--notrun">' + (gone ? "Not checked" : "Line set by the server") + '</span></div>' +
+          ruler("gap") + '<p class="peak__t">' + shown + esc(why) + '</p></li>';
+        return;
+      }
+      var v = m.values[c], over = v > lim + 1e-9, diff = Math.abs(v - lim);
+      var offEnd = (v - p.lo) / (lim - p.lo) > 1.5 ? " Off the end of the ruler." : "";
+      var offStart = v < p.lo ? " Below the start of the ruler (" + fmt(p.lo) + p.unit + ")." : "";
+      out += '<li class="peak" data-over="' + (over ? "yes" : "no") + '"><div class="peak__head"><b>' + esc(p.name) + '</b><span class="pill' + (over ? " pill--past" : "") + '">' + (over ? "Through the line" : "Under the line") + '</span></div>' +
+        ruler("on", v, peakDef) +
+        '<p class="peak__t"><strong>' + esc(fmt(v) + p.unit) + '</strong> peak · limit ' + esc(fmt(lim) + p.unit) + ' · ' +
+        esc(over ? "over by " + fmt(diff) + p.unit : fmt(diff) + p.unit + " under the line") + '.' + esc(offEnd + offStart) + '</p></li>';
+    });
+    $("rack").innerHTML = out;
+
+    // the replay slider and the first crossing in each column
+    if (isLog && !m.empty) {
+      var parsed = m.parsed || (logText() ? parseRows(logText()) : null);
+      var n = parsed ? parsed.rows.length : 0;
+      var k = rowPick === null ? n : Math.min(Math.max(1, rowPick), n);
+      $("rowSlider").max = String(Math.max(1, n));
+      $("rowSlider").value = String(k);
+      $("rowSlider").disabled = n < 2;
+      $("rowLbl").textContent = "Replay the log: rows 1 to " + k + " of " + n;
+      var row = parsed && parsed.rows[k - 1];
+      var crossedNow = [];
+      var firsts = "";
+      if (parsed) {
+        PEAKS.forEach(function (p, c) {
+          if (parsed.miss.indexOf(c) >= 0) { firsts += "<li><strong>" + esc(p.short) + "</strong>: not checked, column missing or empty.</li>"; return; }
+          var lim = c === 3 ? LOG_FLEX : p.lim, first = -1;
+          for (var i = 0; i < n; i++) if (parsed.rows[i].vals[c] > lim + 1e-9) { first = i; break; }
+          if (first < 0) firsts += "<li><strong>" + esc(p.short) + "</strong>: stayed under its line in all " + n + (n === 1 ? " row." : " rows.") + "</li>";
+          else {
+            var t = parsed.rows[first].t;
+            firsts += "<li><strong>" + esc(p.short) + "</strong>: first went through its line at row " + (first + 1) + (t !== "" ? " (" + esc(t) + " s)" : "") + ".</li>";
+            if (first === k - 1) crossedNow.push(p.short);
+          }
+        });
+      }
+      $("firsts").innerHTML = firsts;
+      $("rowOut").textContent = row ? "Showing the highest values in rows 1 to " + k + "." + (row.t !== "" ? " Row " + k + " was logged at " + row.t + " s." : "") +
+        (crossedNow.length ? " This row first pushed " + crossedNow.join(" and ") + " through the line." : "") : "";
+    }
+
+    // the counts row, before any run
+    if (m.mode !== "server") {
+      var cr = $("cRows");
+      if (m.typed) { cr.removeAttribute("data-state"); $("cRowsFig").textContent = "Typed"; $("cRowsSub").textContent = "four peak values, no rows to replay"; }
+      else if (m.empty) { cr.setAttribute("data-state", "notrun"); $("cRowsFig").textContent = m.noFile ? "No file" : "None"; $("cRowsSub").textContent = m.noFile ? "choose a .csv file to read its rows" : "no rows of readings yet"; }
+      else { cr.removeAttribute("data-state"); $("cRowsFig").textContent = String(m.rows); $("cRowsSub").textContent = "read on this screen, before any run"; }
+    }
+  }
+
+  function setServerRack(d, s, miss) {
+    var bench = d.bench_telemetry;
+    server = serverModel(d, miss);
+    var vals = server.values, lims = server.lims, rows = server.rows;
+    rackStale = false; rowPick = null;
+    drawRack();
+    // counts from the server's answer
+    var over = 0;
+    vals.forEach(function (v, c) { if ((miss || []).indexOf(c) < 0 && lims[c] != null && v > lims[c] + 1e-9) over++; });
+    if (!bench && !(d.lead_fatigue || {}).passed && !(lims[3] != null && vals[3] > lims[3] + 1e-9)) over++;
+    var checked = 4 - (miss || []).length;
+    $("cOver").removeAttribute("data-state"); $("cOverFig").textContent = String(over);
+    $("cOverSub").textContent = "of " + checked + " peaks checked by the server";
+    $("cMiss").removeAttribute("data-state"); $("cMissFig").textContent = String((miss || []).length);
+    $("cMissSub").textContent = (miss || []).length ? "columns missing or empty in your log" : "all four readings had numbers";
+    $("cRows").removeAttribute("data-state");
+    $("cRowsFig").textContent = bench ? String(rows) : "Typed";
+    $("cRowsSub").textContent = bench ? "read by the server in this run" : "four peak values, no rows to replay";
+  }
+
+  function resetCounts() {
+    ["cOver", "cMiss"].forEach(function (id) { $(id).setAttribute("data-state", "notrun"); $(id + "Fig").textContent = "Not run"; });
+    $("cOverSub").textContent = "no check run yet";
+    $("cMissSub").textContent = "counted when you run the check";
+  }
+
+  function setStep(n) {
+    document.querySelectorAll("#steps li").forEach(function (li) {
+      var k = Number(li.getAttribute("data-step"));
+      if (k < n) li.setAttribute("data-state", "done"); else li.removeAttribute("data-state");
+      if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
+  // ---- downloads ----
+  // Served from the fleet at /p/<slug>/, downloads must go under that prefix.
+  function fleetBase() { return window.location.pathname.startsWith("/p/") ? window.location.pathname.replace(/\/$/, "") : ""; }
+  function downloadFile(path, filename) {
+    if (!lastOk) return;
+    $("dlStatus").textContent = "Preparing your file...";
+    fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), { headers: { Authorization: "Bearer " + tok } }).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { throw new Error(plainError(d)); });
+      return r.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      $("dlStatus").textContent = "Done. Check your downloads folder for " + filename + ".";
+    }).catch(function (e) {
+      $("dlStatus").textContent = (e && e.message && e.message !== "Failed to fetch") ? e.message : "The download failed. Check your connection and try again.";
+    });
+  }
+  $("pdfBtn").addEventListener("click", function () { downloadFile("/api/safety/export.pdf", "neurosafety_report.pdf"); });
+  $("zipBtn").addEventListener("click", function () { downloadFile("/api/safety/export.zip", "neurosafety_bundle.zip"); });
+
+  // ---- account ----
+  var authMode = "login";
+  document.querySelectorAll("#authForm button[type=submit]").forEach(function (b) {
+    function pick() { authMode = b.getAttribute("data-mode"); $("pwd").setAttribute("autocomplete", authMode === "register" ? "new-password" : "current-password"); }
+    b.addEventListener("pointerdown", pick); b.addEventListener("focus", pick); b.addEventListener("click", pick);
+  });
+  $("authForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = $("email").value.trim(), pwd = $("pwd").value, ok = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr($("email"), $("emailErr"), "Enter an email like you@example.com."); ok = false; } else setErr($("email"), $("emailErr"), "");
+    if (pwd.length < 8) { setErr($("pwd"), $("pwdErr"), "The password needs at least 8 characters."); ok = false; } else setErr($("pwd"), $("pwdErr"), "");
+    if (!ok) return;
+    $("authMsg").textContent = authMode === "register" ? "Creating your account..." : "Signing in...";
+    (authMode === "register" ? registerUser(email, pwd) : apiPost("/api/auth/login", { email: email, password: pwd }, false)).then(function (d) {
+      if (d.token) {
+        tok = d.token; lastOk = false; $("pdfBtn").disabled = true; $("zipBtn").disabled = true;
+        $("dlHint").textContent = "Run a check first. Then these buttons work.";
+        $("pdfWarn").hidden = true;
+        $("dlStatus").textContent = "";
+        var who = (d.user && d.user.email) || email;
+        $("authStatus").textContent = (authMode === "register" ? "Signed up" : "Signed in") + " as " + who + ". Signing in changes nothing yet. Runs still last only until you close this tab.";
+        $("runStatus").textContent = "";
+        $("authMsg").textContent = "Done. Run the check again to see a result and download a report.";
+        resultShown = false; server = null; rackStale = false; drawRack(); setStep(1); resetCounts();
+        $("results").innerHTML = '<p class="sans muted" id="emptyMsg">You signed in, so the old result was cleared. Press "Run the check" in step 2 to see a new one.</p>';
+      } else {
+        $("authMsg").textContent = plainError(d);
+      }
+    }).catch(function () { $("authMsg").textContent = "Could not reach the server. Try again."; });
+  });
+
+  function markStale() {
+    if (server) { server = null; rackStale = true; setStep(1); }
+    drawRack();
+    if (!resultShown || $("staleNote")) return;
+    var p = document.createElement("p"); p.id = "staleNote"; p.className = "stale";
+    p.textContent = "Your inputs changed since this result. Press Run the check again.";
+    $("results").insertBefore(p, $("results").firstChild);
+    if (lastOk) $("dlHint").textContent = "Your inputs changed. These buttons still download the earlier result shown below.";
+  }
+  ["deviceName","csvText","benchFile","mField","mRf","mSkin","mCoil","mStrain","mMat","mYears"].forEach(function (id) {
+    $(id).addEventListener("input", markStale); $(id).addEventListener("change", markStale);
+  });
+  document.querySelectorAll("input[name=src]").forEach(function (r) { r.addEventListener("change", markStale); });
+  $("resetSample").addEventListener("click", markStale);
+  $("failSample").addEventListener("click", markStale);
+
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  checkCsv($("csvText").value, $("csvText"), $("csvTextErr"), $("csvTextWarn"));
+  $("rowSlider").addEventListener("input", function () { rowPick = Number(this.value); drawRack(); });
+  document.querySelectorAll("input[name=src]").forEach(function (r) { r.addEventListener("change", function () { rowPick = null; drawRack(); }); });
+  ["csvText","mRf","mSkin","mCoil","mStrain","mMat","mYears"].forEach(function (id) { $(id).addEventListener("input", function () { rowPick = null; drawRack(); }); });
+  $("resetSample").addEventListener("click", function () { rowPick = null; drawRack(); });
+  $("failSample").addEventListener("click", function () { rowPick = null; drawRack(); });
+  drawRack();
+  startSession();
+})();
 </script>
 </body>
 </html>

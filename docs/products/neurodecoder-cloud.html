@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroDecoder Cloud · A software prototype that reads a brain decoder's trial log down to its slow end</title>
+<meta name="description" content="NeuroDecoder Cloud is a software prototype. Research teams paste a decoder trial log. It sorts the trials by delay, reads the slow end, and gives pass or hold against draft limits, plus a report.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<style>
+/* NeuroDecoder Cloud only: the mark and wordmark. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+/* FIG. 2: the product screen's own ruler drawing, ink only. Kit tokens only. */
+.hk-ruler{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:var(--s15)}
+.hk-ruler .hk-ruler__b{fill:var(--line-strong)}
+.hk-ruler .hk-ruler__cut,.hk-ruler .hk-ruler__caret{fill:var(--ink)}
+.hk-ruler .hk-ruler__pick{stroke:var(--ink);stroke-width:2.5}
+.hk-ruler .hk-ruler__lim{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5;fill:none}
+.hk-ruler .hk-ruler__base{stroke:var(--ink);stroke-width:1}
+@media (max-width:600px){.hk-figure .hk-rows>li{grid-template-columns:auto minmax(0,1fr)}.hk-figure .hk-rows>li>.hk-pill{grid-column:2;justify-self:start}}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroDecoder Cloud <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 7">
+    <li data-state="here"><span class="hk-sr">The slow end of the log</span></li>
+    <li><span class="hk-sr">A lab's log</span></li>
+    <li><span class="hk-sr">Paste, run, read</span></li>
+    <li><span class="hk-sr">One slow trial</span></li>
+    <li><span class="hk-sr">Arithmetic, stand-ins, simulator</span></li>
+    <li><span class="hk-sr">Built and left for later</span></li>
+    <li><span class="hk-sr">Choices still open</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nd-h">
+      <div class="hk-board__top">
+        <div>
+          <svg class="hk-mark" width="250" height="42" viewBox="0 0 250 42" role="img" aria-label="NeuroDecoder Cloud mark: seven trial delays sorted from fast to slow under a dashed draft limit, with a caret under the trial the check reads"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 6.9 C8.6 6.4, 20.4 7.2, 38.6 6.6" stroke-width="1.1" stroke-dasharray="2.2 2.6"/><path d="M4.1 33.8 C4.2 31, 3.9 28.2, 4.1 25.6" stroke-width="2"/><path d="M9.2 33.9 C9.1 30.6, 9.4 27.4, 9.2 24.1" stroke-width="2"/><path d="M14.1 33.7 C14.3 30, 14 26.2, 14.2 22.4" stroke-width="2"/><path d="M19.2 33.9 C19.1 29.6, 19.4 25.1, 19.1 20.8" stroke-width="2"/><path d="M24.1 33.8 C24.3 29, 24 23.8, 24.2 19.2" stroke-width="2"/><path d="M29.2 33.9 C29 28.4, 29.4 22.6, 29.1 17.1" stroke-width="2.4"/><path d="M35.6 33.8 C35.8 27, 35.4 19.6, 35.7 12.4" stroke-width="1.5"/><path d="M26.4 40.2 C27.3 39, 28.2 37.8, 29.1 36.6 C30 37.8, 30.9 39, 31.9 40.1" stroke-width="1.2"/></g><text x="48" y="27">NeuroDecoder<tspan class="hk-mark__tag" dx="8">CLOUD</tspan></text></svg>
+          <p class="hk-kicker"><span>Software prototype</span><span>For decoder research teams</span></p>
+          <h1 id="nd-h" class="hk-board__head">NeuroDecoder Cloud: <em>read a decoder's trial log down to its slow end, then get pass or hold.</em></h1>
+        </div>
+      </div>
+      <p class="hk-lede">It is for research teams who build decoders for a BCI (brain-computer interface). A decoder is software that turns brain signals into cursor moves or words.</p>
+      <p>Not for hospitals or patient care yet. It is for labs and companies testing decoders before any study in people.</p>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users, and not approved by any regulator.</p>
+      <p><b>Read this first.</b> Today only your log's three numbers are about your decoder. The four simulated checks can still turn a pass into a hold.</p>
+      <p>NeuroForge OS is the project that runs this Sense.Silicon guide.</p>
+      <p><b>What you can do now.</b> The demo is not public yet. A working screen exists today, but only the builders have run it. Once it opens, the next step is to paste your own log and read pass or hold. There is no pilot and no contact address yet. Related ideas are on the <a href="../explore.html">Explore page</a>.</p>
+      <div class="hk-panel__acts">
+        <a class="hk-btn" href="#fig2">See the slow-end ruler</a>
+      </div>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:2.109"><svg class="dk" viewBox="-203.08 -61.50 605.04 286.90" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The slow end of a decoder trial log: twenty trials sorted by delay, the 19th trial that the check reads, a dashed 40 ms draft limit, simulated checks and a study in people not yet done"><title>The slow end of a decoder trial log: twenty trials sorted by delay, the 19th trial that the check reads, a dashed 40 ms draft limit, simulated checks and a study in people not yet done</title><polygon class="sh" points="-6.2,12.0 24.9,30.0 -6.2,48.0 -37.4,30.0"/><polygon class="sh" points="178.7,115.2 203.7,129.6 178.7,144.0 153.8,129.6"/><polygon class="ft e" points="-4.2,-20.4 251.5,127.2 197.5,158.4 -58.2,10.8"/><polygon class="fl e" points="-58.2,16.8 197.5,164.4 197.5,158.4 -58.2,10.8"/><polygon class="fr e" points="251.5,133.2 197.5,164.4 197.5,158.4 251.5,127.2"/><polygon class="side-h" points="-58.2,16.8 197.5,164.4 197.5,158.4 -58.2,10.8"/><path class="gl" d="M12.5 -10.8L-41.6 20.4M29.1 -1.2L-24.9 30.0M45.7 8.4L-8.3 39.6M62.4 18.0L8.3 49.2M79.0 27.6L24.9 58.8M95.6 37.2L41.6 68.4M112.2 46.8L58.2 78.0M128.9 56.4L74.8 87.6M145.5 66.0L91.5 97.2M162.1 75.6L108.1 106.8M178.7 85.2L124.7 116.4M195.4 94.8L141.3 126.0M212.0 104.4L158.0 135.6M228.6 114.0L174.6 145.2M245.3 123.6L191.2 154.8M-20.8 -10.8L234.9 136.8M-37.4 -1.2L218.2 146.4M-54.0 8.4L201.6 156.0"/><g data-sp="trial log"><polygon class="ft e" points="-6.2,-3.8 22.9,13.0 -6.2,29.8 -35.3,13.0"/><polygon class="fl e" points="-35.3,14.4 -6.2,31.2 -6.2,29.8 -35.3,13.0"/><polygon class="fr e" points="22.9,14.4 -6.2,31.2 -6.2,29.8 22.9,13.0"/></g><g data-sp="trial log"><polygon class="ft e" points="-6.2,-4.1 22.9,12.7 -6.2,29.5 -35.3,12.7"/><polygon class="fl e" points="-35.3,14.2 -6.2,31.0 -6.2,29.5 -35.3,12.7"/><polygon class="fr e" points="22.9,14.2 -6.2,31.0 -6.2,29.5 22.9,12.7"/></g><g data-sp="trial log"><polygon class="ft e" points="-6.2,-4.3 22.9,12.5 -6.2,29.3 -35.3,12.5"/><polygon class="fl e" points="-35.3,13.9 -6.2,30.7 -6.2,29.3 -35.3,12.5"/><polygon class="fr e" points="22.9,13.9 -6.2,30.7 -6.2,29.3 22.9,12.5"/></g><g data-sp="trial log"><path class="ln" d="M-5.2 -0.9L16.6 11.7"/></g><g data-sp="trial log"><path class="ln" d="M-9.9 1.8L12.0 14.4"/></g><g data-sp="trial log"><path class="ln" d="M-14.5 4.5L7.3 17.1"/></g><g data-sp="trial log"><path class="ln" d="M-19.2 7.2L2.6 19.8"/></g><g data-sp="trial log"><path class="ln" d="M-23.9 9.9L-2.1 22.5"/></g><g data-sp="trial log"><path class="dash" d="M18.7 18.0L29.1 24.0"/></g><g data-sp="draft limit"><polygon class="ft e" points="28.6,-55.5 29.4,-55.0 28.6,-54.5 27.7,-55.0"/><polygon class="fl e" points="27.7,26.6 28.6,27.1 28.6,-54.5 27.7,-55.0"/><polygon class="fr e" points="29.4,26.6 28.6,27.1 28.6,-54.5 29.4,-55.0"/></g><g data-sp="sorted trials"><polygon class="ft e" points="33.3,-2.0 37.2,0.3 33.3,2.6 29.3,0.3"/><polygon class="fl e" points="29.3,29.9 33.3,32.2 33.3,2.6 29.3,0.3"/><polygon class="fr e" points="37.2,29.9 33.3,32.2 33.3,2.6 37.2,0.3"/></g><g data-sp="sorted trials"><polygon class="ft e" points="39.7,1.7 43.6,4.0 39.7,6.3 35.7,4.0"/><polygon class="fl e" points="35.7,33.6 39.7,35.9 39.7,6.3 35.7,4.0"/><polygon class="fr e" points="43.6,33.6 39.7,35.9 39.7,6.3 43.6,4.0"/></g><g data-sp="sorted trials"><polygon class="ft e" points="46.1,3.2 50.1,5.5 46.1,7.8 42.2,5.5"/><polygon class="fl e" points="42.2,37.3 46.1,39.6 46.1,7.8 42.2,5.5"/><polygon class="fr e" points="50.1,37.3 46.1,39.6 46.1,7.8 50.1,5.5"/></g><g data-sp="sorted trials"><polygon class="ft e" points="52.6,6.9 56.5,9.2 52.6,11.5 48.6,9.2"/><polygon class="fl e" points="48.6,41.0 52.6,43.3 52.6,11.5 48.6,9.2"/><polygon class="fr e" points="56.5,41.0 52.6,43.3 52.6,11.5 56.5,9.2"/></g><g data-sp="sorted trials"><polygon class="ft e" points="59.0,10.7 63.0,12.9 59.0,15.2 55.1,12.9"/><polygon class="fl e" points="55.1,44.8 59.0,47.0 59.0,15.2 55.1,12.9"/><polygon class="fr e" points="63.0,44.8 59.0,47.0 59.0,15.2 63.0,12.9"/></g><g data-sp="sorted trials"><polygon class="ft e" points="65.5,12.1 69.4,14.4 65.5,16.7 61.5,14.4"/><polygon class="fl e" points="61.5,48.5 65.5,50.8 65.5,16.7 61.5,14.4"/><polygon class="fr e" points="69.4,48.5 65.5,50.8 65.5,16.7 69.4,14.4"/></g><g data-sp="sorted trials"><polygon class="ft e" points="71.9,15.9 75.9,18.1 71.9,20.4 68.0,18.1"/><polygon class="fl e" points="68.0,52.2 71.9,54.5 71.9,20.4 68.0,18.1"/><polygon class="fr e" points="75.9,52.2 71.9,54.5 71.9,20.4 75.9,18.1"/></g><g data-sp="sorted trials"><polygon class="ft e" points="78.4,19.6 82.3,21.9 78.4,24.1 74.4,21.9"/><polygon class="fl e" points="74.4,55.9 78.4,58.2 78.4,24.1 74.4,21.9"/><polygon class="fr e" points="82.3,55.9 78.4,58.2 78.4,24.1 82.3,21.9"/></g><g data-sp="sorted trials"><polygon class="ft e" points="84.8,21.0 88.8,23.3 84.8,25.6 80.9,23.3"/><polygon class="fl e" points="80.9,59.6 84.8,61.9 84.8,25.6 80.9,23.3"/><polygon class="fr e" points="88.8,59.6 84.8,61.9 84.8,25.6 88.8,23.3"/></g><g data-sp="sorted trials"><polygon class="ft e" points="91.2,24.8 95.2,27.0 91.2,29.3 87.3,27.0"/><polygon class="fl e" points="87.3,63.4 91.2,65.6 91.2,29.3 87.3,27.0"/><polygon class="fr e" points="95.2,63.4 91.2,65.6 91.2,29.3 95.2,27.0"/></g><g data-sp="sorted trials"><polygon class="ft e" points="97.7,28.5 101.6,30.8 97.7,33.0 93.7,30.8"/><polygon class="fl e" points="93.7,67.1 97.7,69.4 97.7,33.0 93.7,30.8"/><polygon class="fr e" points="101.6,67.1 97.7,69.4 97.7,33.0 101.6,30.8"/></g><g data-sp="sorted trials"><polygon class="ft e" points="104.1,30.0 108.1,32.2 104.1,34.5 100.2,32.2"/><polygon class="fl e" points="100.2,70.8 104.1,73.1 104.1,34.5 100.2,32.2"/><polygon class="fr e" points="108.1,70.8 104.1,73.1 104.1,34.5 108.1,32.2"/></g><g data-sp="sorted trials"><polygon class="ft e" points="110.6,33.7 114.5,36.0 110.6,38.2 106.6,36.0"/><polygon class="fl e" points="106.6,74.5 110.6,76.8 110.6,38.2 106.6,36.0"/><polygon class="fr e" points="114.5,74.5 110.6,76.8 110.6,38.2 114.5,36.0"/></g><g data-sp="sorted trials"><polygon class="ft e" points="117.0,37.4 121.0,39.7 117.0,42.0 113.1,39.7"/><polygon class="fl e" points="113.1,78.2 117.0,80.5 117.0,42.0 113.1,39.7"/><polygon class="fr e" points="121.0,78.2 117.0,80.5 117.0,42.0 121.0,39.7"/></g><g data-sp="sorted trials"><polygon class="ft e" points="123.5,38.9 127.4,41.2 123.5,43.4 119.5,41.2"/><polygon class="fl e" points="119.5,82.0 123.5,84.2 123.5,43.4 119.5,41.2"/><polygon class="fr e" points="127.4,82.0 123.5,84.2 123.5,43.4 127.4,41.2"/></g><g data-sp="sorted trials"><polygon class="ft e" points="129.9,42.6 133.9,44.9 129.9,47.2 126.0,44.9"/><polygon class="fl e" points="126.0,85.7 129.9,88.0 129.9,47.2 126.0,44.9"/><polygon class="fr e" points="133.9,85.7 129.9,88.0 129.9,47.2 133.9,44.9"/></g><g data-sp="sorted trials"><polygon class="ft e" points="136.3,46.3 140.3,48.6 136.3,50.9 132.4,48.6"/><polygon class="fl e" points="132.4,89.4 136.3,91.7 136.3,50.9 132.4,48.6"/><polygon class="fr e" points="140.3,89.4 136.3,91.7 136.3,50.9 140.3,48.6"/></g><g data-sp="sorted trials"><polygon class="ft e" points="142.8,47.8 146.7,50.1 142.8,52.4 138.8,50.1"/><polygon class="fl e" points="138.8,93.1 142.8,95.4 142.8,52.4 138.8,50.1"/><polygon class="fr e" points="146.7,93.1 142.8,95.4 142.8,52.4 146.7,50.1"/></g><g data-sp="slow-end trial"><g class="focus"><polygon class="ft e" points="149.2,51.5 153.2,53.8 149.2,56.1 145.3,53.8"/><polygon class="fl e" points="145.3,96.8 149.2,99.1 149.2,56.1 145.3,53.8"/><polygon class="fr e" points="153.2,96.8 149.2,99.1 149.2,56.1 153.2,53.8"/></g></g><g data-sp="sorted trials"><polygon class="ft e" points="155.7,45.0 159.6,47.3 155.7,49.6 151.7,47.3"/><polygon class="fl e" points="151.7,100.6 155.7,102.8 155.7,49.6 151.7,47.3"/><polygon class="fr e" points="159.6,100.6 155.7,102.8 155.7,49.6 159.6,47.3"/></g><g data-sp="draft limit"><polygon class="ft e" points="161.4,21.2 162.2,21.7 161.4,22.1 160.6,21.7"/><polygon class="fl e" points="160.6,103.3 161.4,103.7 161.4,22.1 160.6,21.7"/><polygon class="fr e" points="162.2,103.3 161.4,103.7 161.4,22.1 162.2,21.7"/></g><g data-sp="draft limit"><path class="dash" d="M28.6 -55.0L161.4 21.7"/></g><g data-sp="simulated checks"><path class="dash" d="M163.8 101.8L168.4 104.4"/></g><g data-sp="simulated checks"><polygon class="ft e" points="178.7,92.4 189.7,98.7 178.7,105.0 167.8,98.7"/><polygon class="fl e" points="167.8,108.3 178.7,114.6 178.7,105.0 167.8,98.7"/><polygon class="fr e" points="189.7,108.3 178.7,114.6 178.7,105.0 189.7,98.7"/></g><g data-sp="simulated checks"><polygon class="ft e" points="165.8,102.3 176.7,108.6 165.8,114.9 154.8,108.6"/><polygon class="fl e" points="154.8,115.8 165.8,122.1 165.8,114.9 154.8,108.6"/><polygon class="fr e" points="176.7,115.8 165.8,122.1 165.8,114.9 176.7,108.6"/></g><g data-sp="simulated checks"><polygon class="ft e" points="191.7,102.3 202.6,108.6 191.7,114.9 180.8,108.6"/><polygon class="fl e" points="180.8,115.8 191.7,122.1 191.7,114.9 180.8,108.6"/><polygon class="fr e" points="202.6,115.8 191.7,122.1 191.7,114.9 202.6,108.6"/></g><g data-sp="simulated checks"><polygon class="ft e" points="178.7,112.2 189.7,118.5 178.7,124.8 167.8,118.5"/><polygon class="fl e" points="167.8,123.3 178.7,129.6 178.7,124.8 167.8,118.5"/><polygon class="fr e" points="189.7,123.3 178.7,129.6 178.7,124.8 189.7,118.5"/></g><g data-sp="study in people"><path class="dash" d="M195.4 120.0L201.6 123.6"/></g><g data-sp="study in people"><g data-state="notrun"><polygon class="tex" points="211.0,121.8 231.7,133.8 211.0,145.8 190.2,133.8"/><path class="ghost" d="M211.0 121.8L231.7 133.8M231.7 133.8L211.0 145.8M211.0 145.8L190.2 133.8M190.2 133.8L211.0 121.8M211.0 105.0L231.7 117.0M231.7 117.0L211.0 129.0M211.0 129.0L190.2 117.0M190.2 117.0L211.0 105.0M211.0 121.8L211.0 105.0M231.7 133.8L231.7 117.0M211.0 145.8L211.0 129.0M190.2 133.8L190.2 117.0"/></g></g><g data-sp="slow-end trial"><polygon class="halo" points="157.5,101.4 156.4,102.0 155.1,102.5 153.7,102.9 152.3,103.2 150.8,103.3 149.2,103.4 147.7,103.3 146.2,103.2 144.7,102.9 143.4,102.5 142.1,102.0 140.9,101.4 139.9,100.7 139.1,100.0 138.4,99.2 137.9,98.4 137.6,97.5 137.5,96.6 137.6,95.7 137.9,94.8 138.4,94.0 139.1,93.2 139.9,92.5 140.9,91.8 142.1,91.2 143.4,90.7 144.7,90.3 146.2,90.0 147.7,89.9 149.2,89.8 150.8,89.9 152.3,90.0 153.7,90.3 155.1,90.7 156.4,91.2 157.5,91.8 158.6,92.5 159.4,93.2 160.1,94.0 160.6,94.8 160.9,95.7 161.0,96.6 160.9,97.5 160.6,98.4 160.1,99.2 159.4,100.0 158.6,100.7"/></g><path class="co-l" d="M-2.1 6.6L-47.1 51.6"/><circle class="co-d" cx="-2.1" cy="6.6" r="2.6"/><path class="co-l" d="M59.0 10.7L-1.0 90.7"/><circle class="co-d" cx="59.0" cy="10.7" r="2.6"/><path class="co-l co-f" d="M151.2 52.7L191.2 12.7"/><circle class="co-d co-f" cx="151.2" cy="52.7" r="2.6"/><path class="co-l" d="M44.7 -45.7L-25.3 -45.7"/><circle class="co-d" cx="44.7" cy="-45.7" r="2.6"/><path class="co-l" d="M178.7 104.4L208.7 189.4"/><circle class="co-d" cx="178.7" cy="104.4" r="2.6"/><path class="co-l" d="M211.0 117.0L246.0 47.0"/><circle class="co-d" cx="211.0" cy="117.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:25.78%;--y:39.42%"><span class="hk-co__k" aria-hidden="true">A</span><b>Trial log</b><span class="hk-co__v">one trial per row</span></span><span class="hk-co" data-side="below" style="--x:33.40%;--y:53.03%"><span class="hk-co__k" aria-hidden="true">B</span><b>Trials, sorted by delay</b><span class="hk-co__v">fastest 14.5 ms</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:65.17%;--y:25.85%"><span class="hk-co__k" aria-hidden="true">C</span><b>Slow-end trial</b><span class="hk-co__v">19th of 20: 21.1 ms</span></span><span class="hk-co" data-side="left" style="--x:29.38%;--y:5.50%"><span class="hk-co__k" aria-hidden="true">D</span><b>Draft limit</b><span class="hk-co__v">40 ms; the team&#x27;s choice</span></span><span class="hk-co" data-side="below" style="--x:68.07%;--y:87.45%"><span class="hk-co__k" aria-hidden="true">E</span><b>Simulated checks</b><span class="hk-co__v">two use only fixed numbers</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:74.22%;--y:37.82%"><span class="hk-co__k" aria-hidden="true">F</span><b>Study in people</b><span class="hk-co__v">not done; a gap</span></span></div></div><ul class="hk-sr"><li>A: Trial log, one trial per row</li><li>B: Trials, sorted by delay, fastest 14.5 ms</li><li>C: Slow-end trial, 19th of 20: 21.1 ms</li><li>D: Draft limit, 40 ms; the team&#x27;s choice</li><li>E: Simulated checks, two use only fixed numbers</li><li>F: Study in people, not done; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Bar heights follow the example log&#x27;s delays. C is in colour: the check reads that one trial, not the average. The last bar, the slowest trial at 26.1 ms, does not decide. F is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+    </section>
+
+    <dl class="hk-counts" aria-label="Draft limits">
+      <div><dt>Slow-end delay limit</dt><dd><span><span class="hk-pill">Draft</span></span><b class="hk-fig">40 ms</b><span>or less, for 95 in 100 trials (ms means thousandths of a second)</span></dd></div>
+      <div><dt>Hit rate limit</dt><dd><span><span class="hk-pill">Draft</span></span><b class="hk-fig">85%</b><span>or more of trials must reach the target</span></dd></div>
+      <div><dt>Word error limit</dt><dd><span><span class="hk-pill">Draft</span></span><b class="hk-fig">20%</b><span>or fewer words decoded wrong, on average</span></dd></div>
+    </dl>
+    <p><b>The team's choice, not a calculation.</b> The 40 ms, 85% and 20% limits are numbers the team picked and wrote into the code. Nobody outside the team has agreed them.</p>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pb-h">
+      <div class="hk-panel__head">
+        <h2 id="pb-h" class="hk-panel__sub">A lab's trial log, and the write-up nobody has time for <span>· our guess, not an interview</span></h2>
+      </div>
+      <p>"We run many trials with our decoder. Each one logs a delay, a hit or a miss, and the words it got wrong."</p>
+      <p>"Turning that log into a clear yes or no takes time. Writing it up for our records takes longer."</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="hw-h">
+      <div class="hk-panel__head">
+        <h2 id="hw-h" class="hk-panel__sub">Paste a trial log, run the check, read pass or hold <span>· what the prototype does today</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Paste a trial log</b><span>A CSV file (a plain text table with commas), one trial per row. An example log of 20 trials comes filled in.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Run the check</b><span>The server works out the hit rate, the word error rate and the slow-end delay. It compares them with the draft limits.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Read and download</b><span>The result says pass or hold. You can download a PDF report and a ZIP bundle with the raw numbers.</span></div></li>
+      </ol>
+      <p><b>How pass or hold is decided.</b> A log that misses any of the three draft limits always gets a hold. A log that meets them can still get a hold if one of the four simulated checks fails. Two of them use only fixed numbers, and the other two use them for part of their inputs.</p>
+    </section>
+
+    <section id="slow" class="hk-panel" data-hk-step aria-labelledby="sl-h">
+      <div class="hk-panel__head">
+        <h2 id="sl-h" class="hk-panel__sub">Why one slow trial sets the delay verdict <span>· the rule the server uses</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Sort, then read one trial</b><span>The server sorts your trials by delay. It reads the trial that 95 in 100 stay under, not the average.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>In 20 trials, the 19th</b><span>The second slowest trial decides it. In the example log that trial took 21.1 ms, under the 40 ms draft limit. The slowest took 26.1 ms, but it does not decide.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Twenty trials are too few</b><span>Twenty trials are too few to measure a 95-in-100 delay reliably. With fewer than 10, the screen warns you.</span></div></li>
+      </ol>
+      <p><b>The slow-end ruler on the screen.</b> The screen draws your log as bars sorted by delay. A slider walks the trials and names each one. It is a preview in your browser; the verdict comes only from the server.</p>
+      <figure class="hk-figure" id="fig2" aria-labelledby="f2-t">
+        <svg class="hk-ruler" viewBox="0 0 640 220" role="img" aria-label="The product screen's slow-end ruler for the example log: 20 trials sorted by delay, a dashed 40 ms draft limit, and the 19th trial in solid ink with a caret under it"><rect class="hk-ruler__b" x="12.4" y="143.8" width="22.5" height="56.2"></rect><rect class="hk-ruler__b" x="43.6" y="143.8" width="22.5" height="56.2"></rect><rect class="hk-ruler__b" x="74.8" y="139.6" width="22.5" height="60.4"></rect><rect class="hk-ruler__b" x="106.0" y="139.6" width="22.5" height="60.4"></rect><rect class="hk-ruler__b" x="137.2" y="139.6" width="22.5" height="60.4"></rect><rect class="hk-ruler__b" x="168.4" y="135.3" width="22.5" height="64.7"></rect><rect class="hk-ruler__b" x="199.6" y="135.3" width="22.5" height="64.7"></rect><rect class="hk-ruler__b" x="230.8" y="135.3" width="22.5" height="64.7"></rect><rect class="hk-ruler__b" x="262.0" y="131.0" width="22.5" height="69.0"></rect><rect class="hk-ruler__b" x="293.2" y="131.0" width="22.5" height="69.0"></rect><rect class="hk-ruler__b" x="324.4" y="131.0" width="22.5" height="69.0"></rect><rect class="hk-ruler__b" x="355.6" y="126.8" width="22.5" height="73.2"></rect><rect class="hk-ruler__b" x="386.8" y="126.8" width="22.5" height="73.2"></rect><rect class="hk-ruler__b" x="418.0" y="126.8" width="22.5" height="73.2"></rect><rect class="hk-ruler__b" x="449.2" y="122.5" width="22.5" height="77.5"></rect><rect class="hk-ruler__b" x="480.4" y="122.5" width="22.5" height="77.5"></rect><rect class="hk-ruler__b" x="511.6" y="122.5" width="22.5" height="77.5"></rect><rect class="hk-ruler__b" x="542.8" y="118.2" width="22.5" height="81.8"></rect><rect class="hk-ruler__cut hk-ruler__pick" x="574.0" y="118.2" width="22.5" height="81.8"></rect><rect class="hk-ruler__b" x="605.2" y="98.9" width="22.5" height="101.1"></rect><line class="hk-ruler__base" x1="8" y1="200" x2="632" y2="200"></line><line class="hk-ruler__lim" x1="8" y1="45.0" x2="632" y2="45.0"></line><polygon class="hk-ruler__caret" points="578.2,218 585.2,205 592.2,218"></polygon></svg>
+        <p>Dashed line: the 40 ms draft limit. Solid bar with a caret: the trial the check reads. The last bar is the slowest trial.</p>
+        <p><b>At the 19th trial the screen says:</b> "Place 19 of 20 by delay: TR-13, 21.1 ms, a hit, 11.6% of words wrong. This is the trial the check reads for the slow-end delay."</p>
+        <ol class="hk-rows" aria-label="The screen's preview rows for the example log">
+          <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Slow-end delay</b><span>21.1 ms (place 19 of 20) · draft limit 40 ms or less</span></div><span class="hk-pill">Within draft limit</span></li>
+          <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Target hit rate</b><span>95% (19 of 20) · draft limit 85% or more</span></div><span class="hk-pill">Within draft limit</span></li>
+          <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Average word errors, all 20 trials</b><span>11% · draft limit 20% or less</span></div><span class="hk-pill">Within draft limit</span></li>
+        </ol>
+        <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t" id="f2-t">The real screen's ruler and preview rows, for the builders' example log. The bars come from the screen's own drawing code. The rows are a preview, not the verdict.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">Your file's arithmetic, its stand-ins, and the simulator <span>· gaps shown as gaps</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The log check is real arithmetic</b><span>Delay, hit rate and word errors come straight from your file, if those columns are in it. See item 3.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Other checks use a simulator</b><span>Four more checks run in software only. Two use only fixed stand-in numbers, and two use them in part. The PDF calls them simulator checks but does not show which numbers are fixed; that is a gap.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Missing columns get stand-ins</b><span>If your log lacks a column, the server fills in a fixed value. That part is then not about your data. A missing hit column counts as 0%. The web form warns before the check runs. The PDF report does not mark stand-in values; that is a gap.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b><span>Not known yet. No research team or clinician has reviewed them.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save teams time?</b><span>Not known yet. Nobody has measured it.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would a regulator accept the report?</b><span>Not known yet. The report is a draft, not a filing. No regulator has seen it.</span></div></li>
+      </ol>
+      <details class="hk-fold"><summary><span>The four simulated checks</span></summary><div class="hk-fold__body"><ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Cursor test</b><span>A made-up cursor task, scored for speed and accuracy. It uses your slow-end delay; the rest are fixed numbers.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Nightly updates</b><span>Meant to check that a self-updating decoder does not forget old skills. Today it uses only fixed numbers, so it says nothing about your decoder.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Speech</b><span>Word and sound error rates, speaking pace, and delay to audio. It uses your word error rate; pace and audio delay are fixed numbers.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>New-user start</b><span>Meant to show how well a shared model works on a person it has never seen. Today it uses only fixed numbers, so it says nothing about your decoder.</span></div></li>
+      </ol></div></details>
+      <p>The report uses the term PCCP (predetermined change control plan). It is a plan type described in guidance from the FDA (the US medical device regulator). It plans updates to AI in medical devices. Source not checked here. Using this term does not mean the FDA has seen or accepted the report.</p>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">Built today in the log checker, and left for later <span>· built or not built</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Log check · built</b><span>Paste or load a trial log and get pass or hold.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Slow-end ruler · built</b><span>A browser preview of your trials sorted by delay. It does not save anything or change the verdict.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Reports · built</b><span>A PDF report and a ZIP bundle for the latest check. The ZIP also holds a fingerprint file. It lists a SHA-256 code for each file inside the ZIP, the PDF included. A code changes if any byte of its file changes. The ZIP as a whole has no code.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Recent checks and accounts · built</b><span>A list of past checks. Accounts are built: each team signs in and should see only its own checks. Only the builders have tested this; no outside security check yet.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Left for later · not built</b><span>Payments, real study data, and any use with patients.</span></div></li>
+      </ol>
+      <p><b>Example price, not live:</b> $899 a month for 10 people, or $3,499 a month for 50. Nothing is for sale yet.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this prototype stands and what to ask">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A prototype <em>run only by its builders.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Working software. Its builders ran it on the 20-trial example log; no outside team has checked it. Twenty trials are too few to measure a 95-in-100 delay reliably.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No. No regulator has reviewed it, and it is not meant for use with patients.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Money</b><span>Payments are not built. No sales, no customers.</span></div></li>
+      </ol>
+      <div class="hk-panel__acts">
+        <a class="hk-btn hk-btn--line" href="../explore.html">See related ideas on the Explore page</a>
+      </div>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">Where the 40, 85 and 20 come from, and what FIG. 1 is <span>· how each kind is marked</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Draft</b><span>the team's choice: numbers the team picked, not measured or worked out; used on the three draft limits</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real data; used on FIG. 1 and FIG. 2. The prices carry their own mark: example price, not live</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" data-hk-step aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Three choices about the log checker the team has not made <span>· open</span></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who sets the limits?</b><span>Should teams set their own limits, or keep ours?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Keep the simulated checks?</b><span>Or show only the checks that use the team's own data?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Cursor or speech first?</b><span>Which kind of decoder team should try it first?</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-wrap hk-section" aria-label="Site footer">
+  <p class="hk-kicker">Sense.Silicon</p>
+  <p>Brain devices in plain English. This page describes a prototype, not a product on sale.</p>
+  <p class="hk-panel__acts"><a class="hk-btn hk-btn--ghost" href="../index.html">Home</a><a class="hk-btn hk-btn--ghost" href="../explore.html">Explore</a></p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5"/></svg>What</a>
+  <a href="#slow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19v-4M10 19v-6M14 19v-8M18 19v-12"/><path d="M4 5h16" stroke-dasharray="2 2"/></svg>Slow end</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Gaps</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

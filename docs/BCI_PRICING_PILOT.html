@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="sd-kit/fonts.css" />
   <link rel="stylesheet" href="sd-kit/signal-desk-ui.css" />
   <link rel="stylesheet" href="sd-kit/bci-sense-board.css" />
+  <link rel="stylesheet" href="sd-kit/premium-wow.css" />
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.6; }
@@ -45,7 +46,20 @@
     }
     .code-blk { background: #241c17; color: #f3ede2; padding: 12px 14px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px; overflow-x: auto; line-height: 1.5; }
     @media (max-width: 920px) { .tier-grid, .pilot-grid { grid-template-columns: 1fr; } }
+    .roi-ctl { display: flex; flex-direction: column; gap: 14px; }
+    .roi-ctl label { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-label); font-size: 13px; font-weight: 600; color: var(--ink); }
+    .roi-ctl .roi-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .roi-ctl output { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+    .roi-ctl small { font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--muted); }
+    .roi-ctl input[type=range] { width: 100%; accent-color: var(--pw-c700); }
+    .roi-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .roi-kpi { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+    .roi-kpi span { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .roi-kpi b { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .roi-kpi.is-key b { color: var(--rust); }
+    @media (max-width: 720px) { .roi-kpis { grid-template-columns: 1fr; } }
   </style>
+  <link rel="stylesheet" href="sd-kit/house-finish.css" data-hf />
 </head>
 <body>
   <header class="pr-top sd-espresso-bar no-print" aria-label="Pricing and Enterprise Pilots navigation">
@@ -101,7 +115,7 @@
           <li>Private team workspaces (up to 10 engineers)</li>
           <li>Unlimited saved &amp; shareable Chip, Safety &amp; Hospital-Pay runs</li>
           <li>Zero-dependency Python CLI &amp; automated safety-gate reports</li>
-          <li>1-click Markdown specs &amp; 20 print-ready slide decks</li>
+          <li>1-click Markdown specs &amp; 44 print-ready slide decks</li>
         </ul>
         <button type="button" class="pr-btn pr-btn--rust" data-pick-tier="pro_team">Start Pro Team Pilot &rarr;</button>
       </article>
@@ -119,6 +133,39 @@
         </ul>
         <button type="button" class="pr-btn" data-pick-tier="enterprise_deal_room">Request Enterprise Pilot &rarr;</button>
       </article>
+    </section>
+
+
+    <!-- TEAM SIZE / TIME-SAVED ESTIMATOR -->
+    <section class="pw-panel" id="roi-estimator" aria-label="Team size and time saved estimator">
+      <p class="pw-sub"><span class="sd-ico sm" style="-webkit-mask-image:url('sd-kit/icons/sliders.svg');mask-image:url('sd-kit/icons/sliders.svg');" aria-hidden="true"></span> Estimator · your numbers, not ours</p>
+      <h2>How Much Engineering Time Would a Shared Platform Give Back to Your Team?</h2>
+      <p class="pw-lede">Brain-device teams spend hours every week rebuilding heat, safety and hospital-pay spreadsheets and writing the same evidence documents. Set your team size and how much of that work the shared tools would replace, and compare it with the plan price.</p>
+      <div class="pw-grid" style="grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);">
+        <div class="pw-card roi-ctl">
+          <label for="roi-team"><span class="roi-row">Engineers and analysts on the team <output id="roi-team-v">6</output></span>
+            <input id="roi-team" type="range" min="1" max="40" step="1" value="6" /></label>
+          <label for="roi-hours"><span class="roi-row">Hours per person each week on this work <output id="roi-hours-v">6 h</output></span>
+            <input id="roi-hours" type="range" min="1" max="20" step="1" value="6" />
+            <small>Safety and heat checks, hospital-pay models, company research, evidence paperwork.</small></label>
+          <label for="roi-share"><span class="roi-row">Share of that work the platform replaces <output id="roi-share-v">35%</output></span>
+            <input id="roi-share" type="range" min="5" max="80" step="5" value="35" />
+            <small>Your assumption. Start low if you are unsure.</small></label>
+          <label for="roi-rate"><span class="roi-row">Cost of one engineering hour <output id="roi-rate-v">$120</output></span>
+            <input id="roi-rate" type="range" min="40" max="300" step="10" value="120" />
+            <small>Salary, benefits and overhead divided by working hours.</small></label>
+        </div>
+        <div class="pw-card">
+          <div class="roi-kpis" aria-live="polite">
+            <div class="roi-kpi"><span>Hours back each month</span><b id="roi-k-hours">–</b></div>
+            <div class="roi-kpi"><span>Value of that time</span><b id="roi-k-value">–</b></div>
+            <div class="roi-kpi is-key"><span>Left after the plan</span><b id="roi-k-net">–</b></div>
+          </div>
+          <div id="roi-chart"></div>
+          <p class="pw-note" id="roi-plan-note"></p>
+        </div>
+      </div>
+      <p class="pw-note">Illustrative estimate (illustrative_commercial_model) built only from the four inputs above. It is not a quote or a promise of results. Plan prices are the published list prices on this page.</p>
     </section>
 
     <!-- LIVE PILOT REQUEST FORM + CLOUD DEPLOY CHECKLIST -->
@@ -219,6 +266,65 @@ python run_neuroforge.py</div>
         else { document.documentElement.setAttribute("data-theme", "research-dark"); tBtn.textContent = "Paper light"; }
       });
     })();
+  </script>
+
+  <script>
+  (function () {
+    var ids = ["roi-team", "roi-hours", "roi-share", "roi-rate"];
+    function v(id) { return +document.getElementById(id).value; }
+    function money(n) { var a = Math.abs(Math.round(n)); var s = a >= 10000 ? "$" + (a / 1000).toFixed(a >= 100000 ? 0 : 1) + "k" : "$" + a.toLocaleString("en-US"); return (n < 0 ? "−" : "") + s; }
+    function render() {
+      var team = v("roi-team"), hrs = v("roi-hours"), share = v("roi-share") / 100, rate = v("roi-rate");
+      document.getElementById("roi-team-v").textContent = team;
+      document.getElementById("roi-hours-v").textContent = hrs + " h";
+      document.getElementById("roi-share-v").textContent = Math.round(share * 100) + "%";
+      document.getElementById("roi-rate-v").textContent = "$" + rate;
+      var weeks = 52 / 12;
+      var workCost = team * hrs * weeks * rate;
+      var savedH = team * hrs * weeks * share;
+      var saved = savedH * rate;
+      var plan = team <= 10 ? { name: "Pro Engineering Team", price: 290 } : { name: "Enterprise Deal Room", price: 2500 };
+      var net = saved - plan.price;
+      document.getElementById("roi-k-hours").textContent = Math.round(savedH).toLocaleString("en-US") + " h";
+      document.getElementById("roi-k-value").textContent = money(saved);
+      document.getElementById("roi-k-net").textContent = money(net);
+      var payDays = saved > 0 ? Math.max(1, Math.round(plan.price / (saved / 30))) : null;
+      document.getElementById("roi-plan-note").textContent = "Compared with the " + plan.name + " plan at $" + plan.price.toLocaleString("en-US") + " a month (teams over 10 move to Enterprise)."
+        + (payDays ? " At these inputs the plan pays for itself in about " + payDays + " day" + (payDays === 1 ? "" : "s") + " each month." : "");
+      // chart 1: monthly bars
+      var W = 560, L = 170, R = 70, rows = [
+        ["This work costs you", workCost, "bar-alt"], ["Time given back", saved, "bar"], ["Plan price", plan.price, "accent"]
+      ];
+      var max = Math.max(workCost, plan.price, 1), sc = (W - L - R) / max;
+      var svg = '<svg class="pw-svg" viewBox="0 0 ' + W + ' 300" role="img" aria-label="Monthly cost of the work, value of time saved, and plan price, plus a 12-month running total">';
+      svg += '<text class="pw-sub" x="0" y="10" style="fill:var(--pw-c500);font-size:10.5px;letter-spacing:.1em;">EACH MONTH</text>';
+      rows.forEach(function (r, i) {
+        var y = 22 + i * 30, w = Math.max(2, r[1] * sc);
+        svg += '<text class="bar-name" x="0" y="' + (y + 14) + '">' + r[0] + '</text><rect class="' + r[2] + '" x="' + L + '" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="18" rx="2"></rect>'
+          + '<text class="bar-val" x="' + (L + w + 6).toFixed(1) + '" y="' + (y + 16) + '">' + money(r[1]) + '</text>';
+      });
+      // chart 2: 12-month running total
+      var T = 140, H = 130, PL = 46, PW = W - PL - 70;
+      var cumS = [], cumP = [];
+      for (var m = 0; m <= 12; m++) { cumS.push(saved * m); cumP.push(plan.price * m); }
+      var top = Math.max(cumS[12], cumP[12], 1) * 1.08;
+      function X(m) { return PL + PW * m / 12; } function Y(val) { return T + H - H * val / top; }
+      svg += '<text style="fill:var(--pw-c500);font-size:10.5px;letter-spacing:.1em;" x="0" y="' + (T - 10) + '">RUNNING TOTAL OVER 12 MONTHS</text>';
+      [0, 0.5, 1].forEach(function (f) { var yy = Y(top * f); svg += '<line class="grid" x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (PL + PW) + '" y2="' + yy.toFixed(1) + '"/><text class="tick" x="' + (PL - 6) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end">' + money(top * f) + '</text>'; });
+      [0, 3, 6, 9, 12].forEach(function (m) { svg += '<text class="tick" x="' + X(m).toFixed(1) + '" y="' + (T + H + 14) + '" text-anchor="middle">' + (m === 0 ? "start" : "month " + m) + '</text>'; });
+      var area = "M" + X(0) + "," + Y(0) + cumS.map(function (val, m) { return " L" + X(m).toFixed(1) + "," + Y(val).toFixed(1); }).join("") + " L" + X(12) + "," + Y(0) + " Z";
+      svg += '<path d="' + area + '" style="fill:var(--pw-c300);fill-opacity:.35;"/>';
+      svg += '<polyline points="' + cumS.map(function (val, m) { return X(m).toFixed(1) + "," + Y(val).toFixed(1); }).join(" ") + '" style="fill:none;stroke:var(--pw-c700);stroke-width:2.5;"/>';
+      svg += '<polyline points="' + cumP.map(function (val, m) { return X(m).toFixed(1) + "," + Y(val).toFixed(1); }).join(" ") + '" class="limit" style="fill:none;"/>';
+      svg += '<text class="bar-val" x="' + (X(12) + 6) + '" y="' + (Y(cumS[12]) + 4).toFixed(1) + '">' + money(cumS[12]) + '</text>';
+      svg += '<text class="limit-lab" x="' + (X(12) + 6) + '" y="' + (Y(cumP[12]) + 4).toFixed(1) + '">' + money(cumP[12]) + '</text>';
+      svg += '</svg>';
+      document.getElementById("roi-chart").innerHTML = svg
+        + '<ul class="pw-legend"><li><span class="pw-key" style="border-radius:2px;background:var(--pw-c700)"></span>Time given back</li><li><span class="pw-key pw-key--line"></span>Plan price paid</li></ul>';
+    }
+    ids.forEach(function (id) { document.getElementById(id).addEventListener("input", render); });
+    render();
+  })();
   </script>
 </body>
 </html>

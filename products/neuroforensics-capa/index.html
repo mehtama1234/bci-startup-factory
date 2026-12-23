@@ -1,282 +1,808 @@
 <!doctype html>
-<html lang="en" data-theme="research-light">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroForensics &amp; Post-Market CAPA · Explant SEM/EIS &amp; FDA Part 7 Recall SaaS</title>
+  <title>NeuroForensics CAPA (prototype) · the lab file and the field file of a returned brain implant, read as one case</title>
   <style>
-    :root { --bg:#f3ede2; --surface:#fbf7f0; --ink:#2b2622; --muted:#5a4b41; --border:#d8cfc0; --accent:#9a4a22; --danger:#7c2d23; --danger-soft:#f2e4e0; --serif:"Newsreader",Georgia,serif; --sans:"Inter",-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); padding:28px 22px 56px; line-height:1.5; }
-    .wrap { max-width:1160px; margin:0 auto; }
-    .hero { border-bottom:3px double var(--border); padding-bottom:18px; margin-bottom:20px; }
-    .kicker { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); }
-    h1 { font-family:var(--serif); font-size:36px; margin:4px 0 6px; }
-    .sub { color:var(--muted); max-width:780px; margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    .card h3 { font-family:var(--serif); margin:0 0 6px; font-size:21px; }
-    .price { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; font-size:13px; }
-    .btn-primary { background:var(--accent); color:#fbf7f0; border-color:var(--accent); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { font-size:11.5px; color:var(--muted); font-weight:600; display:block; }
-    input { width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); margin:4px 0 10px; color:var(--ink); }
-    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:var(--mono); font-size:11px; overflow:auto; max-height:300px; }
-    .notice { padding:12px 14px; border-radius:10px; background:var(--danger-soft); border-left:4px solid var(--danger); font-size:12.5px; }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
+    /* House design tokens, copied from the house kit's tokens.css (light and dark). This screen is served alone, so it links nothing. */
+:root{
+  /* ---- colour: light = warm paper ---- */
+  --paper:#f4ede1;          /* the page */
+  --card:#fbf8f2;           /* a raised sheet: cards, dialogs, figure plates */
+  --sand:#ece3d3;           /* a quiet band or ground */
+  --espresso:#2a1f19;       /* dark blocks, stamps, the rail */
+  --ink:#211a16;            /* text and edges */
+  --mute:#54493f;           /* secondary text */
+  --quiet:#6b5f54;          /* captions, notes (still 4.5:1 on paper) */
+  --line:#dccfba;           /* hairlines */
+  --line-strong:#b9a98f;    /* stronger rules, dark fills in drawings */
+  --rust:#9b4019;           /* the one thing in focus */
+  --rust-wash:#f6e9dc;      /* a pale ground for a rust hatch */
+  --on-dark:#f4ede1;        /* text on espresso */
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --hair-2:color-mix(in srgb,var(--ink) 28%,transparent);
+  --hatch-line:#7d7268;     /* "not known / not run" hatch */
+  --hatch-ground:#efe7da;
+  --face-top:#fbf8f2;--face-left:#ebe3d6;--face-right:#ddd3c4;   /* drawing face tones */
+  --shadow-sheet:0 1px 0 rgba(42,31,25,.05),0 24px 48px -26px rgba(42,31,25,.38);
+  --shadow-lift:0 1px 0 rgba(42,31,25,.06),0 6px 14px -8px rgba(42,31,25,.35);   /* v2: a callout label, a lens */
+  --bar:#2a1f19;            /* v2: the app bar: espresso */
+  --on-bar:#f4ede1;--on-bar-mute:#cdbfad;--bar-line:#4a3a30;
+  --side:#ece3d3;           /* v2: the board's right-hand column */
+  --wax:#2a1f19;            /* v2: a seal is pressed in espresso wax, never rust */
+  --hatch-w:1.25px;         /* v2: hatch line width (wider in dark so it survives on near-black) */
+  color-scheme:light;
 
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --bg: #3b2f28 !important; --surface: #46382f !important; --surface-alt: #30261f !important;
-      --card: #46382f !important; --ink: #f3ece1 !important; --muted: #dccfbe !important;
-      --ink-muted: #dccfbe !important; --border: #5a4a3e !important;
-      --accent: #e3b98f !important; --accent-strong: #f0c9a0 !important;
-      --danger: #f2a48f !important; --danger-soft: #4a2a22 !important;
+  /* ---- type ---- */
+  --font-display:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter","Palatino Linotype",Georgia,serif;   /* headlines, answers, display figures */
+  --font-read:"Source Serif 4","Iowan Old Style",Charter,"Bitstream Charter",Georgia,serif;                         /* reading text */
+  --font-ui:Inter,"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;                                     /* labels, buttons, pills, rows */
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;           /* title blocks, scale ticks, part numbers */
+  /* one scale; nothing else sets a font size. rem, so the reader's setting still works */
+  --t-label:.875rem;        /* 14px: the smallest text; never go under it */
+  --t-body:1rem;            /* 16px: UI, notes, captions */
+  --t-read:1.125rem;        /* 18px: reading text */
+  --t-lede:1.3125rem;       /* 21px */
+  --t-h3:1.375rem;
+  --t-h2:clamp(1.625rem,1.2rem + 1.4vw,2.125rem);
+  --t-h1:clamp(2.125rem,1.4rem + 3vw,3.5rem);
+  --t-num:clamp(2.5rem,1.6rem + 4vw,4.5rem);   /* an answer numeral */
+  --t-board:clamp(1.875rem,1.15rem + 2.3vw,2.875rem);   /* v2: a board's headline (one line at 1440) */
+  --t-panel:clamp(1.5rem,1.2rem + .9vw,2rem);           /* v2: a card panel's title */
+  --t-display:clamp(2.5rem,1.9rem + 1.9vw,3.5rem);      /* v2: a display figure in a count row */
+  --track-kicker:.16em;                                 /* v2: letter spacing of mono capitals (kickers, count labels) */
+  --measure:62ch;
+
+  /* ---- spacing: an 8px scale, with a half step ---- */
+  --s0:4px;--s1:8px;--s15:12px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --gutter:16px;            /* the page's side gutter on a phone; never less */
+  --page-w:1040px;
+  --hit:44px;               /* minimum tap target, both ways */
+  --r:6px;
+  --bar-h:56px;             /* v2: the dark app bar */
+  --side-w:400px;           /* v2: a board's right-hand panel at desktop */
+
+  /* ---- focus ---- */
+  --ring:2px solid var(--ink);--ring-off:3px;
+
+  /* ---- motion: six named motions use these (see README, "Motion") ---- */
+  --t1:160ms;--t2:320ms;--t3:640ms;--t-press:80ms;
+  --ease:cubic-bezier(.16,1,.3,1);          /* arrive */
+  --ease-in:cubic-bezier(.7,0,.84,0);       /* leave, press */
+  --ease-pen:cubic-bezier(.45,0,.55,1);     /* a steady pen: drawing a line */
+  --stagger:40ms;
+}
+
+/* ---- dark = an instrument panel. Rust stays rust (a darker burnt orange, never coral): the same hue, lifted only enough to read on near-black.
+        Hatching gets a lighter, wider line so it stays visible on near-black. By the reader's system setting, unless the page pins light with data-theme=light;
+        or pinned dark with data-theme=dark. The two blocks below must stay identical. ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --paper:#0f0b09;--card:#1a1411;--sand:#221a16;--espresso:#2a211b;--ink:#f1e6d6;--mute:#cdbfad;--quiet:#ab9d8b;
+  --line:#3b3029;--line-strong:#5a4a3e;--rust:#c8622f;--rust-wash:#33200f;--on-dark:#f1e6d6;
+  --hatch-line:#9a8d7e;--hatch-ground:#1f1813;--hatch-w:1.5px;
+  --face-top:#41362c;--face-left:#2e251e;--face-right:#1f1814;
+  --shadow-sheet:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #000,0 30px 70px -30px rgba(0,0,0,.9);
+  --shadow-lift:0 0 0 1px #000,0 8px 18px -8px rgba(0,0,0,.8);
+  --bar:#060403;--on-bar:#f1e6d6;--on-bar-mute:#ab9d8b;--bar-line:#3b3029;--side:#15100d;--wax:#f1e6d6;
+  color-scheme:dark}
+    /* The NeuroForensics CAPA mark (same SVG as the landing page). */
+.nf-mark{display:block;height:3rem;margin:0 0 var(--s2);width:auto;max-width:100%;color:var(--ink);overflow:visible}
+.nf-mark .nf-ink path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nf-mark text{fill:currentColor}
+.nf-mark .nf-word{font-family:var(--font-display);font-size:var(--t-h3)}
+.nf-mark .nf-sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:.06em}
+    /* ---- base ---- */
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s6)}
+    body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.6 var(--font-read);overflow-x:clip;overflow-wrap:break-word}
+    h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance;margin:0 0 var(--s15)}
+    h1{font-size:var(--t-board);line-height:1.1}
+    h2{font-size:var(--t-panel);line-height:1.2}
+    h3{font-size:var(--t-h3);line-height:1.25}
+    p{margin:0 0 var(--s15);max-width:var(--measure)}
+    a{color:inherit;text-underline-offset:4px}
+    :focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+    .skip{position:absolute;left:-9999px;top:0}
+    .skip:focus{left:var(--s1);top:var(--s1);z-index:99;background:var(--card);color:var(--ink);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center}
+    .muted{color:var(--mute)}
+    .small{font:400 var(--t-label)/1.5 var(--font-ui)}
+    /* ---- app bar ---- */
+    .bar{position:sticky;top:0;z-index:40;min-height:var(--bar-h);background:var(--bar);color:var(--on-bar);display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:var(--s0) var(--s2);flex-wrap:wrap;border-bottom:1px solid var(--bar-line)}
+    .brand{display:inline-flex;align-items:center;gap:var(--s15);min-height:var(--hit);color:var(--on-bar);text-decoration:none}
+    .brand .nf-mark{color:var(--on-bar);margin:0;height:2.75rem}
+    .bar .flag{font:500 var(--t-label)/1.2 var(--font-mono);color:var(--on-bar-mute);border:1px dashed var(--bar-line);border-radius:var(--r);padding:var(--s0) var(--s1)}
+    .tools{display:inline-flex;gap:var(--s1);flex-wrap:wrap}
+    .chip{min-height:var(--hit);min-width:var(--hit);padding:var(--s0) var(--s15);background:transparent;color:var(--on-bar);border:1px solid var(--bar-line);border-radius:var(--r);font:500 var(--t-label) var(--font-ui);cursor:pointer}
+    .chip:hover{border-color:var(--on-bar-mute)}
+    .bar :focus-visible{outline-color:var(--on-bar)}
+    /* ---- you are here (the screen's one rust mark: the current step) ---- */
+    .where{display:flex;align-items:center;gap:var(--s15);flex-wrap:wrap;padding:var(--s0) var(--s2);background:var(--sand);border-bottom:1px solid var(--line);font:500 var(--t-label) var(--font-ui)}
+    .where__k{font-family:var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+    .where ol{list-style:none;margin:0;padding:0;display:flex;gap:var(--s1);flex-wrap:wrap}
+    .where li{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);color:var(--mute);border-bottom:3px solid transparent}
+    .where li[aria-current="step"]{color:var(--ink);font-weight:700;border-bottom-color:var(--rust)}
+    /* ---- page ---- */
+    .wrap{max-width:1160px;margin:0 auto;padding:var(--s3) var(--gutter) var(--s6)}
+    .kicker{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute);margin:0 0 var(--s1)}
+    .lede{font-size:var(--t-read);font-family:var(--font-read)}
+    .head{padding-bottom:var(--s2);margin-bottom:var(--s3);border-bottom:1px solid var(--line)}
+    .pills{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s1) 0 0;padding:0;list-style:none}
+    .pill{display:inline-flex;align-items:center;gap:var(--s0);min-height:1.75rem;padding:0 var(--s1);border:1px solid var(--hair-2);border-radius:999px;font:500 var(--t-label)/1.2 var(--font-ui);color:var(--ink);background:var(--card);white-space:nowrap}
+    .pill--hold{border:2px solid var(--ink);font-weight:700}
+    .pill--pass{border-color:var(--ink)}
+    .pill--gap{border-style:dashed;color:var(--mute);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 5px,transparent 5px 9px)}
+    .pill--flag{border:1px dashed var(--ink);font-weight:600}
+    /* ---- counts row ---- */
+    .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+    .counts>div{padding:var(--s15) var(--s2);border-left:1px solid var(--line);min-width:0}
+    .counts>div:first-child{border-left:0}
+    .counts dt{font:500 var(--t-label)/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+    .counts dd{margin:var(--s0) 0 0}
+    .counts b{display:block;font:400 var(--t-panel)/1.1 var(--font-display)}
+    .counts span{display:block;font:400 var(--t-label)/1.4 var(--font-ui);color:var(--mute)}
+    .counts [data-state="notrun"]{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px)}
+    .counts [data-state="notrun"] b{font-style:italic;color:var(--mute)}
+    /* ---- panels and rows ---- */
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--s3);align-items:start}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sheet);padding:var(--s3);margin-bottom:var(--s3);min-width:0}
+    .panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s1);flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:var(--s15);margin-bottom:var(--s2)}
+    .panel__head h2{margin:0}
+    .disc{display:inline-flex;align-items:center;justify-content:center;min-width:1.75rem;height:1.75rem;padding:0 var(--s0);border-radius:999px;background:var(--espresso);color:var(--on-dark);font:600 var(--t-label) var(--font-mono);margin-right:var(--s1);flex:none}
+    .disc--open{background:transparent;color:var(--ink);border:1px dashed var(--ink)}
+    .rows{list-style:none;margin:0;padding:0}
+    .rows>li{padding:var(--s15) 0;border-top:1px solid var(--line)}
+    .rows>li:first-child{border-top:0}
+    .note{border:1px dashed var(--line-strong);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.5 var(--font-ui);margin:0 0 var(--s15)}
+    .note p{max-width:none;margin:0}
+    /* ---- form ---- */
+    fieldset{border:0;padding:0;margin:0 0 var(--s2);min-width:0}
+    legend{display:flex;align-items:center;font:600 var(--t-body) var(--font-ui);padding:0;margin:var(--s15) 0 var(--s1)}
+    .field{margin-bottom:var(--s2)}
+    label{display:block;font:600 var(--t-body)/1.35 var(--font-ui)}
+    .hint{display:block;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:2px 0 var(--s0)}
+    input[type=text],input:not([type]),input[type=number],select{width:100%;min-height:var(--hit);padding:var(--s1) var(--s15);border-radius:var(--r);border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);font:400 var(--t-body) var(--font-ui)}
+    input[type=number]{max-width:11rem}
+    input[aria-invalid="true"]{border:3px double var(--ink)}
+    .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s2)}
+    .err{display:block;font:700 var(--t-label) var(--font-ui);margin-top:var(--s0)}
+    .err:empty{display:none}
+    .err::before{content:"\2715  "}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:var(--s1) var(--s2);border-radius:var(--r);border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 var(--t-body) var(--font-ui);cursor:pointer;text-align:left}
+    .btn:hover{background:var(--sand)}
+    .btn-primary{background:var(--ink);color:var(--paper)}
+    .btn-primary:hover{background:var(--espresso);color:var(--on-dark)}
+    .btn[disabled]{opacity:.6;cursor:wait}
+    .btn-row{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s1) 0 var(--s2)}
+    /* ---- the hold ledger (signature) ---- */
+    .ledger-sum{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s15);font:600 var(--t-body)/1.4 var(--font-ui)}
+    .lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s0) var(--s1);align-items:start}
+    .lrow .nm{font:600 var(--t-body)/1.35 var(--font-ui)}
+    .lrow .meta{grid-column:2 / -1;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .lrow .meta b{color:var(--ink)}
+    .lrow .viz{grid-column:2 / -1}
+    .lrow.is-over{background:var(--sand);margin:0 calc(var(--s1) * -1);padding:var(--s15) var(--s1)}
+    .lrow.is-preset,.lrow.is-silent{background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px);margin:0 calc(var(--s1) * -1);padding:var(--s15) var(--s1)}
+    .track{position:relative;height:14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);margin:var(--s1) 0 0}
+    .track__over{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(-45deg,var(--line-strong) 0 1.5px,transparent 1.5px 6px)}
+    .track__limit{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
+    .track__at{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:var(--ink);border-radius:1px}
+    .is-preset .track,.is-silent .track{border-style:dashed;background:transparent}
+    .scale{display:flex;justify-content:space-between;font:400 var(--t-label) var(--font-mono);color:var(--mute);margin:var(--s0) 0 0}
+    /* the recall grid: how bad (rows) by how likely (columns) */
+    .grid-wrap{margin:var(--s15) 0 var(--s1)}
+    .rgrid{display:grid;grid-template-columns:minmax(5.5rem,auto) repeat(3,minmax(0,1fr));gap:var(--s0);align-items:stretch}
+    .rgrid .ax{font:500 var(--t-label)/1.3 var(--font-ui);color:var(--mute);display:flex;align-items:center}
+    .rgrid .ax--col{justify-content:center;text-align:center;align-items:end;padding-bottom:var(--s0)}
+    .cell{min-height:56px;min-width:var(--hit);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:var(--s0) var(--s1);border:1px solid var(--line-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);font:600 var(--t-label)/1.25 var(--font-ui);cursor:pointer;text-align:left}
+    .cell span{font-weight:400}
+    .cell:hover{border-color:var(--ink)}
+    .cell[data-cls="I"]{border:3px double var(--ink)}
+    .cell[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .units-line{margin-top:var(--s15)}
+    /* ---- result ---- */
+    .status{border:1px dashed var(--line-strong);background:repeating-linear-gradient(45deg,var(--hatch-ground) 0 6px,var(--card) 6px 10px);border-radius:var(--r);padding:var(--s2);font:400 var(--t-body)/1.5 var(--font-ui)}
+    .verdict{border:1px solid var(--ink);border-radius:var(--r);padding:var(--s2);margin-bottom:var(--s15);background:var(--paper);font-family:var(--font-ui)}
+    .verdict.is-hold{border:4px double var(--ink)}
+    .verdict.is-notice{border:2px dashed var(--ink)}
+    .verdict .big{display:block;font:400 var(--t-h3)/1.3 var(--font-display);margin:0 0 var(--s0)}
+    .stale{display:block;border:2px dashed var(--ink);border-radius:var(--r);padding:var(--s1) var(--s15);margin-bottom:var(--s15);font:400 var(--t-label)/1.4 var(--font-ui)}
+    .stale strong{display:block;font-weight:700}
+    .is-stale .stale-body{opacity:.55}
+    .group{font:600 var(--t-body) var(--font-ui);margin:var(--s2) 0 var(--s0)}
+    .next{margin:0 0 var(--s1);padding-left:var(--s3);font-family:var(--font-ui)}
+    .next li{margin:var(--s0) 0}
+    .checks{list-style:none;margin:0;padding:0;font-family:var(--font-ui)}
+    .checks li{padding:var(--s1) 0;border-top:1px solid var(--line)}
+    .checks li:first-child{border-top:0}
+    .checks .mark{display:inline-block;min-width:7.5rem;font:600 var(--t-label) var(--font-mono)}
+    .receipt{font-family:var(--font-mono);word-break:break-all}
+    details{margin-top:var(--s15)}
+    summary{cursor:pointer;min-height:var(--hit);display:flex;align-items:center;font:600 var(--t-body) var(--font-ui)}
+    pre{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s15);font:400 var(--t-label) var(--font-mono);overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+    #res-h{scroll-margin-top:var(--s7)}
+    /* ---- prices, limits, words, charter ---- */
+    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+    .plan{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--paper)}
+    .plan p{font-family:var(--font-ui)}
+    .price{font:400 var(--t-h3)/1.2 var(--font-display);margin:var(--s0) 0}
+    .words dt{font:600 var(--t-body) var(--font-ui);margin-top:var(--s15)}
+    .words dd{margin:2px 0 0;font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
+    .lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+    footer{max-width:1160px;margin:0 auto;padding:0 var(--gutter) var(--s5);font:400 var(--t-label) var(--font-ui);color:var(--mute)}
+    @media (max-width:900px){
+      .layout,.lower{grid-template-columns:minmax(0,1fr)}
+      .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .counts>div:nth-child(3){border-left:0}
+      .counts>div:nth-child(n+3){border-top:1px solid var(--line)}
+      .plans{grid-template-columns:minmax(0,1fr)}
+      .panel{padding:var(--s2)}
     }
-    [data-theme="research-dark"] pre, [data-theme="dark"] pre {
-      background: #30261f !important; color: #f3ece1 !important; border-color: #5a4a3e !important;
+    @media (max-width:560px){
+      .bar{position:static}
+      .bar .flag{display:none}
+      .two{grid-template-columns:minmax(0,1fr)}
+      .rgrid{grid-template-columns:minmax(4.5rem,auto) repeat(3,minmax(0,1fr))}
+      .cell{padding:var(--s0)}
     }
-    [data-theme="research-dark"] input, [data-theme="research-dark"] select, [data-theme="research-dark"] textarea,
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-      background: #3b2f28 !important; color: #f3ece1 !important; border-color: #b3a291 !important;
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
-    [data-theme="research-dark"] .authbar, [data-theme="dark"] .authbar,
-    [data-theme="research-dark"] .notice, [data-theme="dark"] .notice {
-      background: #30261f !important; color: #f3ece1 !important;
+    @media print{
+      .bar,.where,.no-print{display:none!important}
+      .panel{box-shadow:none}
     }
-    [data-theme="research-dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink),
-    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-hi):not(.btn-ink) {
-      background: #46382f !important; color: #f3ece1 !important; border-color: #b3a291 !important;
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
   </style>
 </head>
 <body>
-<header class="sd-bar no-print"><a class="sd-brand" href="/">Neuroforensics Capa <em>Signal Desk</em></a><nav class="sd-nav"><a href="/" aria-current="page">Product Desk</a><a href="/portal">Developer Console</a><a href="/studio">App Studio</a><a href="/docs">OpenAPI 3.1</a></nav><div class="sd-tools"><button type="button" class="sd-chip" data-sd-jargon>Plain words</button><button type="button" class="sd-chip" data-sd-theme-toggle>Warm dark</button><button type="button" class="sd-chip" data-sd-print>Print</button></div></header>
-  <div class="wrap">
-    <div class="hero">
-      <div class="kicker">Standalone Production SaaS #19 · NeuroForensics &amp; Post-Market CAPA · Port 8319</div>
-      <h1 data-plain="Explant SEM/EIS Failure Forensics &amp; FDA Part 7 Recall CAPA Desk" data-tech="Explant SEM/EIS Failure Forensics &amp; FDA Part 7 Recall CAPA Desk · Verified Engineering Desk">Explant SEM/EIS Failure Forensics &amp; FDA Part 7 Recall CAPA Desk</h1>
-      <p class="sub">Built for post-market neurotech QA/RA and vigilance directors. Audit 21 CFR 820.198 explant biohazard custody, SEM/EIS dielectric drift, and 21 CFR Part 7 / 806 field recall health-hazard evaluations with SHA-256 receipts.</p>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Post-Market QA Pro</h3>
-        <div class="price">$799 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">10 seats · Explant SEM/EIS forensics &amp; FDA Part 7 recall/CAPA SLA triage.</p>
-        <button class="btn btn-primary" onclick="checkout('capa_pro')">Start Pro Checkout (Stripe)</button>
-      </div>
-      <div class="card">
-        <h3>QMS Vigilance Enterprise</h3>
-        <div class="price">$2,899 / mo</div>
-        <p style="color:var(--muted);font-size:13.5px;">50 seats · Unlimited vigilance dossiers, PostgreSQL RLS &amp; 21 CFR Part 11 logs.</p>
-        <button class="btn" onclick="checkout('capa_enterprise')">Start Enterprise Checkout</button>
-      </div>
-      <div class="card">
-        <h3>Live Forensics &amp; CAPA Runner</h3>
-        <label>Explant Case ID</label>
-        <input id="cid" value="EXPLANT-2026-009" />
-        <div class="row">
-          <div><label>EIS Drift Ratio</label><input id="eis" type="number" step="0.05" value="1.45" /></div>
-          <div><label>CAPA Age (days)</label><input id="age" type="number" value="22" /></div>
-        </div>
-        <button class="btn btn-primary" onclick="runFor()">Run Explant Forensics + Part 7 CAPA</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Signed Vigilance Output &amp; Checkout Telemetry</h3>
-      <pre id="out">Authenticating post-market QMS workspace...</pre>
-    </div>
-
-    <div class="notice"><strong>Truth-in-Evidence Charter:</strong> NeuroForensics &amp; Post-Market CAPA performs deterministic <em>in-silico</em> vigilance and CAPA triage; accredited SEM/micro-CT lab reports and formal FDA MedWatch/806 filings remain mandatory.</div>
+<a class="skip" href="#main">Skip to the case check</a>
+<header class="bar no-print">
+  <a class="brand" href="#main" aria-label="NeuroForensics CAPA, go to the case check"><svg class="nf-mark" viewBox="0 0 212 44" role="img" aria-label="NeuroForensics CAPA"><title>NeuroForensics CAPA</title><g class="nf-ink"><path d="M3.4 14.6C3.8 9.6 7.6 6.6 11.6 7C15.9 7.4 18.8 11 18.4 15.4C18 19.9 14.3 22.8 10.2 22.4C6.2 22 3.1 18.8 3.4 14.6Z"/><path d="M8 15.6C7.9 13.1 9.6 11.3 11.8 11.2"/><path d="M13.6 17.4C14.6 16.8 15.2 15.9 15.3 14.8"/><path d="M16.9 20.4C21.4 23 23.3 27.4 22 31.8"/><path d="M20.1 30.2L24.1 28.9L33 33.5L28.6 41.9L19.7 37.3L18.6 33.2Z"/><path d="M23.1 33.1C23.1 33.8 22.6 34.3 21.9 34.3C21.2 34.3 20.7 33.8 20.7 33.1C20.7 32.4 21.2 31.9 21.9 31.9C22.6 31.9 23.1 32.4 23.1 33.1"/><path d="M25.2 33.3L29.6 35.7"/><path d="M23.9 35.8L27.1 37.5"/></g><text class="nf-word" x="42" y="23">NeuroForensics</text><text class="nf-sub" x="43" y="39">CAPA · CASE CHECK</text></svg></a>
+  <span class="flag">Prototype · not cleared by the FDA · files nothing</span>
+  <div class="tools">
+    <button type="button" class="chip" data-sd-jargon aria-pressed="false">Show technical codes</button>
+    <button type="button" class="chip" data-sd-theme-toggle>Warm dark</button>
+    <button type="button" class="chip" data-sd-print>Print</button>
   </div>
-  <script>
-    let tok = "";
-    async function init() {
-      const r = await fetch("/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tenant_id:"capa_live", actor:"qms@neurovigil.io", role:"founder"})});
-      tok = (await r.json()).token;
-      await runFor();
-    }
-    async function runFor() {
-      const r = await fetch("/api/forensics/audit", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
-        body:JSON.stringify({
-          case_id:document.getElementById("cid").value,
-          eis_impedance_drift_ratio:Number(document.getElementById("eis").value || 1.45),
-          capa_age_days:Number(document.getElementById("age").value || 22)
-        })
-      });
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    async function checkout(plan_id) {
-      const r = await fetch("/api/billing/checkout", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({plan_id, email:"qms@neurovigil.io"})});
-      document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
-    }
-    init();
-  </script>
-<div style="max-width:1180px;margin:16px auto 0;padding:0 20px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for ecog: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive Hardware &amp; Safety Cutaway (neuroforensics-capa)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive ecog cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; magnetic link</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Low-profile skull slot</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Under-dura fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>12-micron sensor sheet</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Speech cortex folds</span></button></div>
+</header>
+<nav class="where no-print" aria-label="You are here">
+  <span class="where__k">You are here</span>
+  <ol id="whereSteps">
+    <li data-step="1" aria-current="step">1 · Enter the case</li>
+    <li data-step="2">2 · Read the hold ledger</li>
+    <li data-step="3">3 · Run the check</li>
+    <li data-step="4">4 · Keep the receipt</li>
+  </ol>
+</nav>
+
+<div class="wrap">
+  <header class="head">
+    <p class="kicker">Case check · for quality and regulatory staff</p>
+    <h1 data-plain="The lab file and the field file, read as one case" data-tech="Explant SEM/EIS forensics and 21 CFR Part 7 / 806 recall CAPA triage">The lab file and the field file, read as one case</h1>
+    <p class="lede">For quality and regulatory staff at brain-computer interface (BCI) implant makers. Enter the lab file's test numbers for a removed implant and the field file's problem seen in patients. You get a plain answer with next steps: clear, clear with a report flagged by our preset rule, or hold for your team to review.</p>
+    <p class="muted">This is an untested software prototype by NeuroForge OS. Its rules are simple fixed limits. Results are a first sort, not a lab report or a legal decision.</p>
+    <ul class="pills" aria-label="Status">
+      <li class="pill">Prototype</li>
+      <li class="pill pill--gap">Not tested with real users</li>
+      <li class="pill pill--gap">Not cleared or approved by the FDA</li>
+      <li class="pill">Files nothing</li>
+    </ul>
+  </header>
+
+  <main id="main">
+    <dl class="counts" aria-label="What this check covers">
+      <div><dt>Rule checks</dt><dd><b>2</b><span>one for the lab file, one for the field file</span></dd></div>
+      <div><dt>Limits you can move</dt><dd><b>2 of 4</b><span>two implant limits are preset</span></dd></div>
+      <div><dt>Hold reasons, preview</dt><dd><b id="cntHold">0</b><span id="cntHoldNote">from the ledger, before you run</span></dd></div>
+      <div id="cntRunsBox" data-state="notrun"><dt>Checks run here</dt><dd><b id="cntRuns">Not run yet</b><span id="cntRunsNote">no check in this visit</span></dd></div>
+    </dl>
+
+    <div class="layout">
+      <section id="check" class="panel" aria-labelledby="check-h">
+        <div class="panel__head"><h2 id="check-h">Check one case</h2><span class="pill">Six typed values</span></div>
+        <p class="small muted">The form is filled with a worked example. It passes every check, but our preset rule flags a report to the FDA. Press <strong>Run check</strong> to see a result now, or change the numbers first.</p>
+        <div class="btn-row no-print">
+          <button type="button" class="btn" id="exPass">Load a passing example (report flagged)</button>
+          <button type="button" class="btn" id="exHold">Load a hold example</button>
         </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
+        <form id="caseForm" novalidate>
+          <fieldset>
+            <legend><span class="disc" aria-hidden="true">1</span>Name the case</legend>
+            <div class="field">
+              <label for="cid" data-plain="Case ID" data-tech="case_id (explant case reference)">Case ID</label>
+              <span class="hint" id="cid-h">Your own reference for this removed implant. Up to 64 characters.</span>
+              <input id="cid" name="case_id" value="EXPLANT-2026-009" maxlength="64" aria-describedby="cid-h cid-e" required />
+              <div class="err" id="cid-e"></div>
+            </div>
+            <div class="field">
+              <label for="evt" data-plain="Problem seen in the field" data-tech="event_title (field anomaly, 21 CFR 820.198 complaint)">Problem seen in the field</label>
+              <span class="hint" id="evt-h">A short title for what went wrong in patients' devices. Up to 120 characters.</span>
+              <input id="evt" name="event_title" value="Bluetooth data packets dropping" maxlength="120" aria-describedby="evt-h evt-e" required />
+              <div class="err" id="evt-e"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="disc" aria-hidden="true">2</span>Lab file: the removed implant's test results</legend>
+            <p class="hint">Every limit in this step is this prototype's fixed example limit, not a published standard.</p>
+            <div class="two">
+              <div class="field">
+                <label for="eis" data-plain="Impedance change (times baseline)" data-tech="EIS drift ratio (eis_impedance_drift_ratio)">Impedance change (times baseline)</label>
+                <span class="hint" id="eis-h">Electrical resistance now, divided by before implant. From an EIS (impedance) test. 0.1 to 20. Limit: 2.5.</span>
+                <input id="eis" type="number" inputmode="decimal" step="0.05" min="0.1" max="20" value="1.45" aria-describedby="eis-h eis-e" />
+                <div class="err" id="eis-e"></div>
+              </div>
+              <div class="field">
+                <label for="rcd" data-plain="Days spent looking for the root cause so far" data-tech="capa_root_cause_days (failure analysis duration)">Days spent looking for the root cause so far</label>
+                <span class="hint" id="rcd-h">Days the lab failure study has taken so far. Over 30 days puts the case on hold, even if the study is still running. Enter 0 to 3650.</span>
+                <input id="rcd" type="number" inputmode="numeric" step="1" min="0" max="3650" value="18" aria-describedby="rcd-h rcd-e" />
+                <div class="err" id="rcd-e"></div>
+              </div>
+            </div>
+            <div class="note"><p>Four values are fixed for now: custody record and micro-CT scan done (yes), coating cracks 0.4% of sites, root cause confirmed (yes) and software update fix available (yes). Editing them is not built yet.</p></div>
+            <p class="hint">The software fix value affects whether a report to the FDA is needed. The root-cause value affects the fix-plan deadline, which is not checked yet.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="disc" aria-hidden="true">3</span>Field file: rate the problem</legend>
+            <div class="two">
+              <div class="field">
+                <label for="sev" data-plain="How bad could harm be?" data-tech="severity_level (21 CFR 7.41 health hazard)">How bad could harm be?</label>
+                <span class="hint" id="sev-h">The worst likely result for a patient.</span>
+                <select id="sev" aria-describedby="sev-h">
+                  <option value="minor">Minor (brief discomfort, no treatment needed)</option>
+                  <option value="moderate" selected>Moderate (harm that heals or can be reversed)</option>
+                  <option value="life_threatening">Life-threatening (could cause serious injury or death)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prob" data-plain="How likely is harm?" data-tech="probability_of_harm (remote / low / reasonable)">How likely is harm?</label>
+                <span class="hint" id="prob-h">Your team's best estimate today.</span>
+                <select id="prob" aria-describedby="prob-h">
+                  <option value="remote">Very unlikely (not seen, hard to imagine)</option>
+                  <option value="low" selected>Low (could happen, but rarely)</option>
+                  <option value="reasonable">Reasonably likely (has happened or could easily happen)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="units" data-plain="Implanted devices affected" data-tech="affected_implanted_units">Implanted devices affected</label>
+                <span class="hint" id="units-h">Whole number, 0 to 1,000,000.</span>
+                <input id="units" type="number" inputmode="numeric" step="1" min="0" max="1000000" value="120" aria-describedby="units-h units-e" />
+                <div class="err" id="units-e"></div>
+              </div>
+              <div class="field">
+                <label for="age" data-plain="Days the fix plan has been open (optional, for reference)" data-tech="capa_age_days (21 CFR 820.100 CAPA age)">Days the fix plan has been open (optional, for reference)</label>
+                <span class="hint" id="age-h">Counts from the day the CAPA (corrective and preventive action) was opened. You can leave this blank. The fix-plan deadline is not checked yet, so this value does not change the result.</span>
+                <input id="age" type="number" inputmode="numeric" step="1" min="0" max="3650" value="22" aria-describedby="age-h age-e" />
+                <div class="err" id="age-e"></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="runBtn"><span aria-hidden="true">4&nbsp;·&nbsp;</span>Run check</button>
+          </div>
+          <p class="err" id="formErr" role="alert"></p>
+        </form>
+      </section>
+
+      <div>
+        <section id="ledger" class="panel" aria-labelledby="ledger-h">
+          <div class="panel__head"><h2 id="ledger-h">What would tip this case to hold</h2><span class="pill pill--gap">Preview, not the answer</span></div>
+          <p class="small muted">A live list of the ways a case can go on hold. It moves as you type, using only the rules printed on this screen. The answer comes only from <strong>Run check</strong>.</p>
+          <p class="ledger-sum" id="ledgerSum" aria-live="polite"></p>
+          <ul class="rows" id="ledgerRows"></ul>
+
+          <div class="grid-wrap">
+            <h3 class="group" id="grid-h">Our guess at the recall class: tap a box to set both answers</h3>
+            <p class="small muted" id="grid-d">Rows are how bad harm could be. Columns are how likely. The FDA (US Food and Drug Administration) makes the real call; this is only our guess.</p>
+            <div class="rgrid" id="rgrid" role="group" aria-labelledby="grid-h" aria-describedby="grid-d"></div>
+          </div>
+          <div class="units-line" id="unitsLine"></div>
+        </section>
+
+        <section id="results" class="panel" aria-labelledby="res-h" aria-live="polite">
+          <div class="panel__head"><h2 id="res-h">Result</h2><span class="pill" id="resPill">Not run yet</span></div>
+          <div id="resBody">
+            <p class="status">No result yet. Press <strong>Run check</strong> to test the example case. It takes about a second.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="lower">
+      <section id="plans" class="panel" aria-labelledby="plans-h">
+        <div class="panel__head"><h2 id="plans-h">Plans</h2><span class="pill pill--gap">Paying is not built yet</span></div>
+        <p class="small">These are example prices, not live. No card is taken and no account is charged.</p>
+        <div class="plans">
+          <div class="plan">
+            <h3>Up to 10 people</h3>
+            <p class="price">$799 a month</p>
+            <p class="small muted">example price, not live</p>
+            <p class="small"What it would cover: Removed-implant checks and recall sorting (prototype, in this page). Fix-plan deadline tracking (not built yet).</p>
+          </div>
+          <div class="plan">
+            <h3>Up to 50 people</h3>
+            <p class="price">$2,899 a month</p>
+            <p class="small muted">example price, not live</p>
+            <p class="small"What it would cover: Larger case limits, a separate database per company and signed audit records. None of these are built yet. Signed records would not be validated for Part 11, the FDA rule for electronic records.</p>
           </div>
         </div>
-      </div>
-    </section></div>
+      </section>
+
+      <section id="limits" class="panel" aria-labelledby="limits-h">
+        <div class="panel__head"><h2 id="limits-h">What this prototype can and cannot do</h2></div>
+        <ul class="rows small">
+          <li>It compares your numbers with a few fixed limits. It does not look at images or lab data.</li>
+          <li>It is not cleared or approved by the FDA (US Food and Drug Administration). Its accuracy is not known yet.</li>
+          <li>You still need an accredited failure lab report on the removed implant.</li>
+          <li>Any real recall or report to the FDA must be made by your team through official channels.</li>
+          <li>Each run is saved in a demo workspace on this server. Each browser gets its own workspace, but it is not private or secure. Others on this server could reach your case IDs and problem titles. Do not enter patient names or other personal data.</li>
+          <li>Four values are fixed for now: custody record and micro-CT scan done (yes), coating cracks 0.4% of sites, root cause confirmed (yes) and software update fix available (yes). Editing them is not built yet.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section id="words" class="panel" aria-labelledby="words-h">
+      <div class="panel__head"><h2 id="words-h">Word list</h2></div>
+      <dl class="words">
+        <dt>Custody record</dt><dd>A signed log of who handled the removed implant and when.</dd>
+        <dt>Explant</dt><dd>An implant that was taken out of a patient and sent back for study.</dd>
+        <dt>EIS (electrochemical impedance spectroscopy)</dt><dd>An electrical test that shows how much the implant's contacts resist current.</dd>
+        <dt>SEM (scanning electron microscope)</dt><dd>A very strong microscope used to spot cracks in the implant's coating.</dd>
+        <dt>Micro-CT (micro computed tomography)</dt><dd>A very detailed 3D X-ray scan of a small object, here the removed implant. It is not a scan of the patient.</dd>
+        <dt>CAPA (corrective and preventive action)</dt><dd>A company's written plan to find a problem's cause and stop it happening again.</dd>
+        <dt>FDA Part 7 recall classes</dt><dd>US rules that sort recalls. Class I is the most serious. Class III is the least.</dd>
+        <dt>Part 806 report</dt><dd>A report to the FDA, due within 10 working days, that is usually needed when a maker corrects or removes devices in the field to lower a health risk. Your regulatory lead decides if it applies.</dd>
+        <dt>Receipt code</dt><dd>A fingerprint of this run's inputs and result, for your records. Checking a code in this product is not built yet.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+<footer class="pagefoot">
+  <p>This screen says plainly what is built, what is only planned and what is not known yet. NeuroForge OS writes every page to this rule, its Truth-in-Evidence Charter.</p>
+</footer>
+
 <script>
-    (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & magnetic link", "tech": "Scalp & Sub-Galeal Coil", "why": "Streams 250x compressed surface signals without wires."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Low-profile skull slot", "tech": "Titanium Burr-Hole Slot", "why": "Protects ribbon bend radius >= 2.5 mm over 10 years."}, {"n": "3", "depth": "11 - 13 mm", "plain": "Under-dura fluid cushion", "tech": "Subdural Space", "why": "Holds thin film flat against brain folds with minimal scar."}, {"n": "4", "depth": "13 - 14 mm", "plain": "12-micron sensor sheet", "tech": "Polyimide / PtIr ECoG Film", "why": "Drapes gently on brain surface with zero tissue piercing."}, {"n": "5", "depth": "14 - 17 mm", "plain": "Speech cortex folds", "tech": "Ventral Sensorimotor Cortex", "why": "Reads high-frequency speech cues without penetrating vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
+(function () {
+  var tok = "";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  var techMode = false, runsDone = 0;
+
+  // ---- you are here: the current step carries the screen's one rust mark ----
+  function setStep(n) {
+    document.querySelectorAll("#whereSteps li").forEach(function (li) {
+      if (li.getAttribute("data-step") === String(n)) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
+  var EXAMPLES = {
+    pass: { cid: "EXPLANT-2026-009", evt: "Bluetooth data packets dropping", eis: 1.45, rcd: 18, sev: "moderate", prob: "low", units: 120, age: 22 },
+    hold: { cid: "EXPLANT-2026-014", evt: "Stimulation stays on after stop command", eis: 3.1, rcd: 41, sev: "life_threatening", prob: "reasonable", units: 35, age: 12 }
+  };
+  function loadExample(ex) {
+    Object.keys(ex).forEach(function (k) { $(k).value = ex[k]; });
+    clearErrors();
+    hasResult = false; $("results").classList.remove("is-stale");
+    $("resPill").textContent = "Not run yet";
+    $("resBody").innerHTML = '<p class="status">Example loaded. Press <strong>Run check</strong> to see its result.</p>';
+    updateLedger();
+    setStep(1);
+    $("runBtn").focus();
+  }
+  $("exPass").addEventListener("click", function () { loadExample(EXAMPLES.pass); });
+  $("exHold").addEventListener("click", function () { loadExample(EXAMPLES.hold); });
+
+  function setErr(id, msg) {
+    var input = $(id), box = $(id + "-e");
+    if (msg) { input.setAttribute("aria-invalid", "true"); box.textContent = msg; }
+    else { input.removeAttribute("aria-invalid"); box.textContent = ""; }
+    return !msg;
+  }
+  function clearErrors() { ["cid","evt","eis","rcd","units","age"].forEach(function (id) { setErr(id, ""); }); $("formErr").textContent = ""; }
+  function numCheck(id, min, max, whole, name) {
+    var raw = $(id).value.trim();
+    if (raw === "") return setErr(id, "Please enter " + name + ".");
+    var v = Number(raw);
+    if (!isFinite(v)) return setErr(id, "Please enter a number.");
+    if (whole && Math.floor(v) !== v) return setErr(id, "Please enter a whole number, with no decimal point.");
+    if (v < min || v > max) return setErr(id, "Please enter a number from " + min.toLocaleString() + " to " + max.toLocaleString() + ".");
+    return setErr(id, "");
+  }
+  function validate() {
+    var ok = true;
+    ok = setErr("cid", $("cid").value.trim() ? "" : "Please enter a case ID, for example EXPLANT-2026-009.") && ok;
+    ok = setErr("evt", $("evt").value.trim() ? "" : "Please describe the problem in a few words.") && ok;
+    ok = numCheck("eis", 0.1, 20, false, "the impedance change") && ok;
+    ok = numCheck("rcd", 0, 3650, true, "the number of days") && ok;
+    ok = numCheck("units", 0, 1000000, true, "the number of devices") && ok;
+    if ($("age").value.trim() !== "") ok = numCheck("age", 0, 3650, true, "the number of days") && ok;
+    if (!ok) {
+      $("formErr").textContent = "Some answers need fixing. See the notes under each field.";
+      var first = document.querySelector('[aria-invalid="true"]'); if (first) first.focus();
+    }
+    return ok;
+  }
+  ["cid","evt","eis","rcd","units","age"].forEach(function (id) {
+    $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) { setErr(id, ""); } });
+  });
+
+  // ---- the hold ledger: a preview from the rules printed on this screen; the answer comes only from the check ----
+  var SEV = [["life_threatening", "Life-threatening"], ["moderate", "Moderate"], ["minor", "Minor"]];
+  var PROB = [["remote", "Very unlikely"], ["low", "Low"], ["reasonable", "Reasonably likely"]];
+  function guessClass(sev, prob) {
+    if (sev === "life_threatening" && (prob === "low" || prob === "reasonable")) return "I";
+    if (sev === "moderate" || (sev === "life_threatening" && prob === "remote")) return "II";
+    return "III";
+  }
+  function fmt(n, d) { return (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+  function pct(v, max) { return Math.max(0, Math.min(100, v / max * 100)); }
+  function rail(v, limit, max, unitLabel) {
+    var at = v === null ? "" : '<span class="track__at" style="left:' + pct(v, max) + '%"></span>';
+    return '<div class="track" aria-hidden="true"><span class="track__over" style="left:' + pct(limit, max) + '%"></span><span class="track__limit" style="left:' + pct(limit, max) + '%"></span>' + at + '</div>' +
+      '<div class="scale" aria-hidden="true"><span>0</span><span>limit ' + esc(limit) + '</span><span>' + esc(max) + unitLabel + '</span></div>';
+  }
+  function readNum(id) { var raw = $(id).value.trim(); if (raw === "") return null; var v = Number(raw); return isFinite(v) ? v : null; }
+  function updateLedger() {
+    var eis = readNum("eis"), rcd = readNum("rcd"), units = readNum("units");
+    var sev = $("sev").value, prob = $("prob").value, cls = guessClass(sev, prob);
+    var holds = 0, rows = [];
+    function row(state, disc, name, pillHtml, meta, viz) {
+      var c = state === "over" ? " is-over" : state === "preset" ? " is-preset" : state === "silent" ? " is-silent" : "";
+      rows.push('<li class="lrow' + c + '"><span class="disc' + (state === "preset" || state === "silent" ? " disc--open" : "") + '" aria-hidden="true">' + disc + '</span><span class="nm">' + name + '</span>' + pillHtml + '<span class="meta">' + meta + '</span>' + (viz ? '<div class="viz">' + viz + '</div>' : '') + '</li>');
+    }
+    // C2 impedance change
+    if (eis === null) row("silent", "C2", "Impedance change", '<span class="pill pill--gap">Not entered</span>', "Type a number to see the room left before the 2.5 limit.", rail(null, 2.5, 5, "×"));
+    else if (eis > 2.5) { holds++; row("over", "C2", "Impedance change", '<span class="pill pill--hold">Would hold</span>', "<b>" + fmt(eis, 2) + " times</b> is " + fmt(eis - 2.5, 2) + " over the 2.5 limit.", rail(eis, 2.5, 5, "×")); }
+    else row("", "C2", "Impedance change", '<span class="pill pill--pass">Inside</span>', "<b>" + fmt(eis, 2) + " times</b>: " + fmt(2.5 - eis, 2) + " under the 2.5 limit.", rail(eis, 2.5, 5, "×"));
+    // C4 days to root cause
+    if (rcd === null) row("silent", "C4", "Days to the root cause", '<span class="pill pill--gap">Not entered</span>', "Type a number to see the room left before the 30-day limit.", rail(null, 30, 60, " days"));
+    else if (rcd > 30) { holds++; row("over", "C4", "Days to the root cause", '<span class="pill pill--hold">Would hold</span>', "<b>" + esc(rcd) + " days</b> is " + esc(rcd - 30) + " over the 30-day limit.", rail(rcd, 30, 60, " days")); }
+    else row("", "C4", "Days to the root cause", '<span class="pill pill--pass">Inside</span>', "<b>" + esc(rcd) + " days</b>: " + esc(30 - rcd) + " left before the 30-day limit.", rail(rcd, 30, 60, " days"));
+    // C1 and C3 are preset
+    row("preset", "C1", "Custody record and micro-CT scan", '<span class="pill pill--gap">Preset</span>', "Preset to record and scan done, so it always passes today. Editing it is not built yet.", "");
+    row("preset", "C3", "Coating cracks", '<span class="pill pill--gap">Preset</span>', "Preset to 0.4% of sites, under the 1% limit, so it always passes today.", rail(0.4, 1, 2, "%"));
+    // D1 to D3 recall class guess: the code matches the landing page's rule list
+    if (cls === "I") { holds++; row("over", "D1", "Our guess: Class I", '<span class="pill pill--hold">Would hold</span>', "Life-threatening harm rated low or reasonably likely. A Class I guess puts the case on hold for your team to review.", ""); }
+    else row("", cls === "II" ? "D2" : "D3", "Our guess: Class " + cls, '<span class="pill pill--pass">Does not hold</span>', "Only a Class I guess (D1) puts the case on hold. Class II (D2) and Class III (D3) pass this check.", "");
+    // D4 late fix plan: silent
+    row("silent", "D4", "Late fix plan", '<span class="pill pill--gap">Silent today</span>', "Cannot fire: the screen always assumes the root cause is confirmed, so this rule never counts.", "");
+    $("ledgerRows").innerHTML = rows.join("");
+    $("ledgerSum").innerHTML = holds
+      ? '<span class="pill pill--hold">Leaning hold</span> <span>' + holds + (holds === 1 ? " reason" : " reasons") + " in this preview. Run the check for the answer.</span>"
+      : '<span class="pill pill--pass">Leaning clear</span> <span>No reason to hold in this preview. Two implant limits are preset.</span>';
+    $("cntHold").textContent = String(holds);
+    // the grid
+    var g = '<span class="ax" aria-hidden="true"></span>' + PROB.map(function (p) { return '<span class="ax ax--col" aria-hidden="true">' + esc(p[1]) + '</span>'; }).join("");
+    SEV.forEach(function (s) {
+      g += '<span class="ax" aria-hidden="true">' + esc(s[1]) + '</span>';
+      PROB.forEach(function (p) {
+        var c = guessClass(s[0], p[0]), on = s[0] === sev && p[0] === prob;
+        g += '<button type="button" class="cell" data-sev="' + s[0] + '" data-prob="' + p[0] + '" data-cls="' + c + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(s[1]) + " harm, " + esc(p[1].toLowerCase()) + ": our guess Class " + c + (c === "I" ? ", holds" : ", does not hold") + '">Class ' + c + '<span>' + (c === "I" ? "holds" : "no hold") + '</span></button>';
       });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
-    })();
+    });
+    var focusedCell = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("cell") ? [document.activeElement.getAttribute("data-sev"), document.activeElement.getAttribute("data-prob")] : null;
+    $("rgrid").innerHTML = g;
+    if (focusedCell) { var again = $("rgrid").querySelector('[data-sev="' + focusedCell[0] + '"][data-prob="' + focusedCell[1] + '"]'); if (again) again.focus(); }
+    // the device-count line for the report flag
+    var u;
+    if (cls === "I") u = '<span class="pill pill--flag">Report flag: always</span> For a Class I guess, our preset rule always flags a Part 806 report.';
+    else if (cls === "III") u = '<span class="pill">Report flag: never</span> For a Class III guess, the prototype never flags a report.';
+    else if (units === null) u = '<span class="pill pill--gap">Devices: not entered</span> For a Class II guess, the flag starts at 50 devices.';
+    else u = (units >= 50 ? '<span class="pill pill--flag">Report flagged by our preset rule</span> ' : '<span class="pill">Report flag: none</span> ') + esc(units.toLocaleString()) + " devices. For a Class II guess with a software fix (preset to yes), the flag starts at 50. This is our placeholder, not an FDA rule." + rail(Math.min(units, 200), 50, 200, "+");
+    $("unitsLine").innerHTML = '<p class="small">' + u + '</p>';
+  }
+  $("rgrid").addEventListener("click", function (e) {
+    var b = e.target.closest(".cell"); if (!b) return;
+    $("sev").value = b.getAttribute("data-sev");
+    $("prob").value = b.getAttribute("data-prob");
+    $("sev").dispatchEvent(new Event("change", { bubbles: true }));
+    setStep(2);
+  });
+  $("ledger").addEventListener("focusin", function () { setStep(2); });
+  $("caseForm").addEventListener("focusin", function () { if (!hasResult) setStep(1); });
+
+  function pilotTenant() {
+    var k = "capa_pilot_tenant", t = "";
+    try { t = localStorage.getItem(k) || ""; } catch (_) {}
+    if (!/^capa_pilot_[a-z0-9]{10}$/.test(t)) {
+      t = "capa_pilot_" + Math.random().toString(36).slice(2, 12).padEnd(10, "0");
+      try { localStorage.setItem(k, t); } catch (_) {}
+    }
+    return t;
+  }
+  function tw(plain, tech) { return '<span data-plain="' + esc(plain) + '" data-tech="' + esc(tech) + '">' + esc(techMode ? tech : plain) + '</span>'; }
+  async function getToken() {
+    var r = await fetch("/api/auth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenant_id: pilotTenant(), actor: "pilot@capa-demo.local", role: "founder" }) });
+    if (!r.ok) throw new Error("token");
+    var j = await r.json();
+    if (!j.token) throw new Error("token");
+    tok = j.token;
+  }
+
+  var CLASS_TEXT = {
+    "FDA_CLASS_I_RECALL_IMMEDIATE": ["Our guess: Class I recall (most serious)", "By our preset rule, the problem could cause serious injury or death. Your recall team and regulatory lead decide what to do with devices already implanted."],
+    "FDA_CLASS_II_FIELD_CORRECTION": ["Our guess: Class II field correction", "Our guess: harm would heal or can be reversed, or serious harm is very unlikely. Your team decides if a correction, such as a software update, is needed."],
+    "FDA_CLASS_III_OR_ROUTINE_CAPA": ["Our guess: Class III or routine fix", "Our guess: harm would be minor. Your team decides if your normal fix plan is enough."]
+  };
+  function forensicsChecks(f) {
+    var d = f.forensics || {};
+    return [
+      ["C1", d.chain_of_custody_and_microct_done, "Custody record and micro-CT scan of the removed implant done", "Chain of custody and micro-CT", d.chain_of_custody_and_microct_done ? "Yes (fixed example value)" : "No"],
+      ["C2", d.eis_impedance_drift_ratio <= 2.5, "Impedance change", "EIS drift ratio", d.eis_impedance_drift_ratio + " times baseline. Limit 2.5."],
+      ["C3", d.sem_delamination_site_pct <= 1.0, "Coating cracks seen by microscope", "SEM delamination site %", d.sem_delamination_site_pct + "% of sites. Limit 1%. Fixed example value."],
+      ["C4", d.capa_root_cause_days <= 30, "Days spent looking for the root cause", "CAPA root-cause days", d.capa_root_cause_days + " days. Limit 30."]
+    ];
+  }
+  function recallRule() {
+    return 'How this prototype picks the group: Class I when harm could be life-threatening and is at least low likelihood. Class II for moderate harm, or life-threatening but very unlikely. Class III for minor harm.';
+  }
+  function reportRule(c) {
+    var n = esc(c.affected_implanted_units);
+    if (c.recall_classification === "FDA_CLASS_I_RECALL_IMMEDIATE") return 'For a Class I guess, our preset rule always flags a report.';
+    if (c.recall_classification === "FDA_CLASS_II_FIELD_CORRECTION") return 'For a Class II problem with a software fix available, our preset rule flags a report at 50 or more affected devices. This case has ' + n + '. The software fix value is fixed for now. The 50-device trigger is our placeholder, not an FDA rule.';
+    return 'For a Class III or routine guess, our preset rule never flags a report.';
+  }
+  function render(data) {
+    var f = data.explant_forensics || {}, c = data.qms_capa || {};
+    var clear = !!data.vigilance_clear;
+    var report = !!c.fda_21cfr806_10day_report_required;
+    var isClassI = c.recall_classification === "FDA_CLASS_I_RECALL_IMMEDIATE";
+    var cls = CLASS_TEXT[c.recall_classification] || [c.recall_classification || "Unknown", ""];
+    var clsCode = isClassI ? "D1" : c.recall_classification === "FDA_CLASS_II_FIELD_CORRECTION" ? "D2" : "D3";
+    var reportStep = "Plan a Part 806 report to the FDA, flagged by our preset rule. The rule allows 10 working days. Ask your regulatory lead to confirm.";
+    var next = [];
+    if (clear && report) next.push(reportStep);
+    if (!f.passed) next.push("Ask your failure lab and quality lead to review the failed checks below.");
+    if (isClassI) next.push("Our guess is Class I, so the case is on hold. Ask your recall team and regulatory lead to review it. The FDA makes the real call.");
+    if (!clear && report) next.push(reportStep);
+    if (clear) next.push("Keep the receipt code with your complaint file. Re-run if any number changes.");
+    next.push("Confirm this result with your own experts. This prototype is a first sort only.");
+
+    var d = f.forensics || {}, tips = [];
+    if (!d.chain_of_custody_and_microct_done) tips.push("C1: custody record or micro-CT scan missing");
+    if (d.eis_impedance_drift_ratio > 2.5) tips.push("C2: " + fmt(d.eis_impedance_drift_ratio, 2) + " times, " + fmt(d.eis_impedance_drift_ratio - 2.5, 2) + " over the 2.5 limit");
+    if (d.sem_delamination_site_pct > 1) tips.push("C3: " + d.sem_delamination_site_pct + "% of sites, " + fmt(d.sem_delamination_site_pct - 1, 2) + " over the 1% limit");
+    if (d.capa_root_cause_days > 30) tips.push("C4: " + d.capa_root_cause_days + " days, " + (d.capa_root_cause_days - 30) + " over the 30-day limit");
+    if (isClassI) tips.push("D1: our guess is Class I");
+    if (c.root_cause_verified === false && c.capa_age_days > c.capa_sla_days) tips.push("D4: fix plan open " + c.capa_age_days + " days, over the " + c.capa_sla_days + "-day example deadline");
+    if (!tips.length) tips.push("a rule this screen does not name; see the raw result data");
+    var html = '<div class="stale-body">';
+    html += '<div class="verdict' + (clear ? (report ? ' is-notice' : '') : ' is-hold') + '">';
+    if (!clear) {
+      html += '<span class="big">Hold: for your team to review</span>Case ' + esc(f.case_id) + ' is on hold. ' + (tips.length === 1 ? 'This rule tipped it' : 'These rules tipped it') + ': ' + esc(tips.join('; ')) + '. Hold means your team should review the case; the tool does not stop shipments or start a recall.';
+    } else if (report) {
+      html += '<span class="big">Clear, with a report flagged by our preset rule</span>No check you entered failed for case ' + esc(f.case_id) + '. Four values are fixed for now (see step 2), and the fix-plan deadline is not checked yet. Our preset rule still flags a Part 806 report to the FDA. See the first item under What to do next.';
+    } else {
+      html += '<span class="big">Clear for now</span>No check you entered failed for case ' + esc(f.case_id) + '. Four values are fixed for now (see step 2), and the fix-plan deadline is not checked yet. Report to the FDA: not flagged by this prototype. Our 50-device trigger is a placeholder; the rule may still require a report. Ask your regulatory lead.';
+    }
+    html += '</div>';
+
+    html += '<h3 class="group">What to do next</h3><ol class="next">' + next.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+
+    html += '<h3 class="group">Removed-implant checks: ' + (f.passed ? 'all passed' : 'at least one failed') + ' (2 of 4 use fixed example values)' + '</h3><p class="small muted">The limits below are this prototype\'s fixed example limits, not a published standard.</p><ul class="checks">';
+    forensicsChecks(f).forEach(function (row) {
+      html += '<li><span class="mark">' + row[0] + ' · ' + (row[1] ? 'Pass' : 'Fail') + '</span> <strong>' + tw(row[2], row[3]) + '</strong>: ' + esc(row[4]) + '</li>';
+    });
+    html += '</ul>';
+
+    html += '<h3 class="group">Field problem: ' + esc(c.event_title || "") + '</h3><ul class="checks">';
+    html += '<li><span class="mark">' + clsCode + ' · ' + (isClassI ? 'Fail' : 'Pass') + '</span> <strong>' + tw("Recall group", "Recall class") + ':</strong> ' + tw(cls[0], c.recall_classification || "UNKNOWN") + '. ' + esc(cls[1]) + (isClassI ? ' <strong>Our guess is Class I, so the case is on hold for your team to review.</strong>' : '') + ' ' + recallRule() + '</li>';
+    html += '<li><span class="mark">' + clsCode + ' · ' + (report ? 'Flag' : 'No flag') + '</span> <strong>' + tw("Part 806 report to the FDA needed?", "21 CFR 806 10-day report required?") + '</strong> ' + (report ? 'Flagged by our preset rule.' : 'Not flagged by this prototype. Our 50-device trigger is a placeholder; the rule may still require a report. Ask your regulatory lead.') + ' ' + reportRule(c) + '</li>';
+    html += '<li><span class="mark">D4 · Silent</span> <strong>' + tw("Fix-plan deadline", "21 CFR 820.100 CAPA SLA") + ':</strong> This prototype\'s example deadline: ' + esc(c.capa_sla_days) + ' days for this group (not an FDA rule). ' + ($("age").value.trim() === "" ? 'Days open: not entered.' : 'Open for ' + esc(c.capa_age_days) + ' days.') + ' Not checked yet: the deadline check is not built.</li>';
+    html += '</ul>';
+
+    html += '<p class="small muted">Receipt code (a fingerprint of this run, see word list): <span class="receipt">' + esc(data.receipt_sha256 || "none") + '</span></p>';
+    html += '<details><summary>Show the raw result data</summary><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
+    html += '</div>';
+    $("resBody").innerHTML = html;
+    $("resPill").textContent = clear ? (report ? "Clear, report flagged" : "Clear") : "Hold";
+    $("resPill").className = "pill " + (clear ? (report ? "pill--flag" : "pill--pass") : "pill--hold");
+    hasResult = true;
+    $("results").classList.remove("is-stale");
+    runsDone++;
+    $("cntRunsBox").removeAttribute("data-state");
+    $("cntRuns").textContent = String(runsDone);
+    $("cntRunsNote").textContent = runsDone === 1 ? "check in this visit, saved with a receipt" : "checks in this visit, each saved with a receipt";
+    setStep(4);
+  }
+  var hasResult = false;
+  function markStale() {
+    updateLedger();
+    if (!hasResult || $("staleNote")) return;
+    $("results").classList.add("is-stale");
+    $("resPill").textContent = "Out of date";
+    $("resPill").className = "pill pill--gap";
+    var n = document.createElement("div");
+    n.id = "staleNote"; n.className = "stale"; n.setAttribute("role", "status");
+    n.innerHTML = '<strong>This result is out of date</strong>You changed the form. This result is for the old answers. Press Run check again.';
+    $("resBody").insertBefore(n, $("resBody").firstChild);
+  }
+  $("caseForm").addEventListener("input", markStale);
+  $("caseForm").addEventListener("change", markStale);
+  function showError(msg) {
+    hasResult = false; $("results").classList.remove("is-stale");
+    $("resPill").textContent = "Did not run"; $("resPill").className = "pill pill--gap";
+    $("resBody").innerHTML = '<div class="status" role="alert"><strong>The check did not run.</strong> ' + esc(msg) + '<div class="btn-row"><button type="button" class="btn" id="retryBtn">Try again</button></div></div>';
+    $("retryBtn").addEventListener("click", run);
+  }
+
+  async function run() {
+    clearErrors();
+    if (!validate()) return;
+    var btn = $("runBtn");
+    btn.disabled = true;
+    setStep(3);
+    hasResult = false; $("results").classList.remove("is-stale");
+    $("results").setAttribute("aria-busy", "true");
+    $("resPill").textContent = "Checking"; $("resPill").className = "pill";
+    $("resBody").innerHTML = '<p class="status">Checking the case. This takes about a second.</p>';
+    try {
+      if (!tok) await getToken();
+      var body = {
+        case_id: $("cid").value.trim(),
+        event_title: $("evt").value.trim(),
+        eis_impedance_drift_ratio: Number($("eis").value),
+        capa_root_cause_days: Number($("rcd").value),
+        affected_implanted_units: Number($("units").value),
+        severity_level: $("sev").value,
+        probability_of_harm: $("prob").value,
+        capa_age_days: $("age").value.trim() === "" ? 0 : Number($("age").value)
+      };
+      var r = await fetch("/api/forensics/audit", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok }, body: JSON.stringify(body) });
+      if (r.status === 401) { tok = ""; throw new Error("Your demo session ended. Press Try again to start a new one."); }
+      if (!r.ok) throw new Error("The server answered with an error (code " + r.status + "). Check your numbers and press Try again.");
+      var data = await r.json();
+      if (!data.ok) throw new Error("The server could not finish the check. Press Try again.");
+      render(data);
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        $("results").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+    } catch (e) {
+      var m = (e && e.message && e.message !== "token" && e.message.indexOf("fetch") === -1) ? e.message : "We could not reach the demo server. Check your internet connection, then press Try again. If it keeps failing, the demo server may be down.";
+      showError(m);
+    } finally {
+      btn.disabled = false;
+      $("results").removeAttribute("aria-busy");
+    }
+  }
+  $("caseForm").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+
+  // ---- theme, technical codes and print ----
+  var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme";
+  function getTheme() {
+    try { var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY); if (v === "research-dark" || v === "dark") return "dark"; if (v === "research-light" || v === "light") return "light"; } catch (_) {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function setTheme(t) {
+    var next = (t === "dark" || t === "research-dark") ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next === "dark" ? "research-dark" : "research-light"); localStorage.setItem(LEGACY_KEY, next); } catch (_) {}
+    document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "dark" ? "Paper light" : "Warm dark"; });
+  }
+  function setJargon(isTech) {
+    techMode = !!isTech;
+    document.documentElement.setAttribute("data-sd-jargon", techMode ? "tech" : "plain");
+    document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { if (b.tagName === "BUTTON") { b.textContent = techMode ? "Show plain words" : "Show technical codes"; b.setAttribute("aria-pressed", techMode ? "true" : "false"); } });
+    document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) { el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain"); });
+  }
+  setTheme(getTheme());
+  document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.addEventListener("click", function () { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }); });
+  document.querySelectorAll("button[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
+  document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  updateLedger();
+})();
 </script>
 </body>
 </html>

@@ -22,6 +22,9 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import honest_labels as H  # noqa: E402
+
 FACTORY_ROOT = Path(__file__).resolve().parents[1]
 ATLAS_DIR = FACTORY_ROOT / "atlas_data"
 DOCS_DIR = FACTORY_ROOT / "docs"
@@ -846,6 +849,7 @@ def _render_deck_html(title: str, subtitle: str, slides: List[Dict[str, str]], s
         if (ev.key === "ArrowRight" || ev.key === "PageDown") {{ show(cur + 1); }}
         else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {{ show(cur - 1); }}
         else if (ev.key.toLowerCase() === "g") {{ setMode(document.body.classList.contains("grid-mode") ? "stage" : "grid"); }}
+        else if (ev.key.toLowerCase() === "f") {{ if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {{}}); else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {{}}); }}
       }});
       show(0);
     }})();
@@ -1265,19 +1269,21 @@ def build_startup_deck(s: Dict[str, Any], d: Dict[str, Any], names: Dict[str, st
             "kicker": f"STARTUP DEAL DECK · {s['modality_label'].upper()}",
             "title": f"{s['name']} — Plain-English Executive Brief",
             "body": f'<p style="font-size:18px;">{_esc(pb["problem_solved"])}</p>'
-                    f'<div class="pub-box" style="margin-top:14px;"><h4>Current Stage &amp; Boundary</h4><p>{_esc(s["stage_summary"])}</p></div>',
+                    f'<div class="pub-box" style="margin-top:14px;"><h4>{_esc(H.LBL_STAGE)}</h4><p>{_esc(s["stage_summary"])}</p>'
+                    f'<p style="margin-top:6px;"><strong>{_esc(H.LBL_ROUTE)}:</strong> {_esc(H.route_text(s))}</p>'
+                    f'<p style="margin-top:8px;"><a href="../startups/{_esc(s["id"])}.html" style="color:var(--rust-dark);font-weight:700;">{_esc(H.PRODUCT_PAGE_TEXT)}</a></p></div>',
         },
         {
             "kicker": "WHY IT IS HARD & OUR EDGE",
             "title": "The Real Engineering Bottleneck — And How We Solve It",
             "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Why It Is Actually Hard</h4><p>{_esc(pb["why_hard"])}</p></div>'
-                    f'<div class="pub-box"><h4>Our Unique Advantage</h4><p>{_esc(pb["unique_value"])}</p></div></div>',
+                    f'<div class="pub-box"><h4>Our Planned Advantage (computer model only)</h4><p>{_esc(pb["unique_value"])}</p></div></div>',
         },
         {
             "kicker": "BUYER, MONEY & CHANNELS",
             "title": "Who Pays, Why They Care & How We Reach Them",
-            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Value</h4><p><strong>{_esc(pb["target_buyer"])}</strong> — {_esc(pb["why_care_and_buyer"])}</p></div>'
-                    f'<div class="pub-box"><h4>How It Makes Money (Illustrative)</h4><p>{_esc(pb["monetization"])}</p>'
+            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Target Buyer &amp; Intended Value</h4><p><strong>{_esc(pb["target_buyer"])}</strong> — {_esc(H.LBL_BENEFIT)}: {_esc(pb["why_care_and_buyer"])}</p></div>'
+                    f'<div class="pub-box"><h4>{_esc(H.LBL_MONEY)}</h4><p>{_esc(pb["monetization"])}</p>'
                     f'<ul style="margin-top:8px;">{"".join(f"<li>{_esc(c)}</li>" for c in pb["distribution_channels"])}</ul></div></div>',
         },
         {
@@ -1290,17 +1296,18 @@ def build_startup_deck(s: Dict[str, Any], d: Dict[str, Any], names: Dict[str, st
         },
         {
             "kicker": "SCIENCE & CLINICAL TRIAL BAR",
-            "title": "Verified Literature Signals & Benchmark NCT Studies",
+            "title": "Published Science Signals & Other Companies' Trials",
             "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Science Tailwinds vs. Threats</h4>'
                     f'<p><strong>{lit["accelerating_count"]}</strong> linked tailwinds (<strong>{lit["clinic_ready_count"]}</strong> clinic-ready) · <strong>{lit["threatening_count"]}</strong> threats.</p></div>'
-                    f'<div class="pub-box"><h4>Benchmark ClinicalTrials.gov Studies</h4><ul>{trials_li}</ul></div></div>',
+                    f'<div class="pub-box"><h4>Other Companies&#x27; ClinicalTrials.gov Studies (benchmarks, not ours)</h4><ul>{trials_li}</ul></div></div>',
         },
         {
             "kicker": "FDA PATH & HOSPITAL BILLING",
-            "title": "Approval Precedent, Billing Codes & Hospital ROI",
-            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>FDA Path &amp; Precedent</h4><p><strong>{_esc(reg["fda_pathway_name"])}</strong></p><p style="margin-top:6px;">{_esc(reg["nearest_fda_precedent"])}</p></div>'
-                    f'<div class="pub-box"><h4>Billing Codes &amp; Hospital ROI</h4><p>{"".join(f"<span class=pub-badge>{_esc(c)}</span>" for c in reg["target_billing_codes"])}</p>'
-                    f'<p style="margin-top:6px;">{_esc(reg["hospital_roi_driver_plain"])}</p>'
+            "title": "Planned FDA Route, Billing Codes & Intended Hospital Benefit",
+            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Planned FDA Route (not filed) &amp; Precedent</h4><p><strong>{_esc(H.LBL_ROUTE)}: {_esc(H.route_text(s, reg["fda_pathway_name"]))}</strong></p>'
+                    f'<p style="margin-top:6px;"><strong>{_esc(H.LBL_PRECEDENT)}:</strong> {_esc(reg["nearest_fda_precedent"])}</p></div>'
+                    f'<div class="pub-box"><h4>Billing Codes It Plans to Use &amp; Intended Benefit</h4><p>{"".join(f"<span class=pub-badge>{_esc(c)}</span>" for c in reg["target_billing_codes"])}</p>'
+                    f'<p style="margin-top:6px;"><strong>{_esc(H.LBL_BENEFIT)}:</strong> {_esc(reg["hospital_roi_driver_plain"])}</p>'
                     f'<p style="margin-top:6px;font-size:13px;color:var(--muted);"><strong>Main Bottleneck:</strong> {_esc(reg["biggest_reimbursement_bottleneck"])}</p></div></div>',
         },
         {
@@ -1311,14 +1318,16 @@ def build_startup_deck(s: Dict[str, Any], d: Dict[str, Any], names: Dict[str, st
         },
         {
             "kicker": "CAPITAL PLAN & STRATEGIC EXITS",
-            "title": "Illustrative Budget, Timeline & Likely Acquirers",
-            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Illustrative Capital Plan</h4>'
-                    f'<p><strong>Seed-to-1st-Revenue:</strong> ~${cap.get("seed_to_first_revenue_usd_m")}M · <strong>Est. Months:</strong> {reg.get("estimated_months_to_first_dollar")} mo · <strong>Clinical Risk:</strong> {cap.get("clinical_risk_0_to_100")}/100</p>'
-                    f'<p style="margin-top:6px;">{_esc(cap.get("capital_note_plain", ""))}</p></div>'
-                    f'<div class="pub-box"><h4>Likely Strategic Acquirers</h4><p>{_esc(", ".join(cap.get("likely_strategic_acquirers", [])) or "Specialty medtech acquirers")}</p>'
+            "title": "Example Budget, Timeline & Possible Acquirers",
+            "body": f'<div class="pub-grid-2"><div class="pub-box"><h4>Example Capital Plan (example figures, not a forecast)</h4>'
+                    f'<p><strong>{_esc(H.LBL_BUDGET)}:</strong> ~${cap.get("seed_to_first_revenue_usd_m")}M · <strong>{_esc(H.LBL_MONTHS)}:</strong> {reg.get("estimated_months_to_first_dollar")} mo · <strong>Clinical Risk:</strong> {cap.get("clinical_risk_0_to_100")}/100</p>'
+                    f'<p style="margin-top:6px;"><strong>{_esc(H.LBL_CAP_NOTE)}:</strong> {_esc(cap.get("capital_note_plain", ""))}</p></div>'
+                    f'<div class="pub-box"><h4>{_esc(H.LBL_ACQUIRERS)}</h4><p>{_esc(", ".join(cap.get("likely_strategic_acquirers", [])) or "Specialty medtech acquirers")}</p>'
                     f'<p style="margin-top:8px;"><a href="../memos/{_esc(s["id"])}.html" style="color:var(--rust-dark);font-weight:700;">Open Full 7-Layer Diligence Memo &rarr;</a></p></div></div>',
         },
     ]
+    # Every slide body above shows data fields verbatim; the labels around them are the honest framing for an idea
+    # that is untested in people, has filed nothing with a regulator and has no sales.
     return _render_deck_html(
         f"{s['name']} — 8-Slide Plain-English Deal Deck",
         f"Data-driven 8-slide brief for {s['name']} ({s['modality_label']}), synced directly from atlas_data/*.json.",
@@ -1330,7 +1339,7 @@ def build_decks_index(ours: List[Dict[str, Any]]) -> str:
     extra_css = ".idx-shell { max-width: 1020px; margin: 0 auto; padding: 26px 18px 64px; display: flex; flex-direction: column; gap: 18px; }"
     startup_cards = "".join(
         f'<div class="pub-box"><h4><a href="{_esc(s["id"])}.html" style="color:var(--rust-dark);text-decoration:none;">{_esc(s["name"])} &rarr;</a></h4>'
-        f'<p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">{_esc(s["modality_label"])} · {_esc(s["regulatory_pathway"])}</p>'
+        f'<p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">{_esc(s["modality_label"])} · {_esc(H.route_label(s))}</p>'
         f'<p>{_esc(s["playbook"]["problem_solved"][:135])}...</p></div>'
         for s in ours
     )
@@ -1386,7 +1395,9 @@ def build_decks_index(ours: List[Dict[str, Any]]) -> str:
     return _shared_head("Plain-English BCI White Paper & 18 Executive Decks · NeuroForge OS", "../", extra_css) + body
 
 
-def main() -> int:
+def main(startup_decks_only: bool = False) -> int:
+    """startup_decks_only=True rewrites only the 15 studio-idea decks (docs/decks/<id>.html), leaving the white paper,
+    master decks and docs/decks/index.html (which later passes have enhanced) untouched."""
     data = {
         "startups": _load("startups.json"),
         "patents": _load("patents.json"),
@@ -1398,6 +1409,15 @@ def main() -> int:
         "matrix": _load("strategy_matrix.json"),
     }
     DECKS_DIR.mkdir(parents=True, exist_ok=True)
+    startups = data["startups"]["startups"]
+    names = {s["id"]: s["name"] for s in startups}
+    dossiers = {d["startup_id"]: d for d in data["matrix"]["dossiers"]}
+    ours = [s for s in startups if s["cohort"] == "ours"]
+    if startup_decks_only:
+        for s in ours:
+            (DECKS_DIR / f"{s['id']}.html").write_text(build_startup_deck(s, dossiers[s["id"]], names), encoding="utf-8")
+        print(f"[OK] Generated {len(ours)} Startup Decks in docs/decks/ (startup decks only)")
+        return 0
 
     wp_path = DOCS_DIR / "BCI_ATLAS_WHITEPAPER.html"
     wp_path.write_text(build_whitepaper(data), encoding="utf-8")
@@ -1407,10 +1427,6 @@ def main() -> int:
     (DECKS_DIR / "technical-regulatory-deck.html").write_text(build_technical_regulatory_deck(data), encoding="utf-8")
     (DECKS_DIR / "real-world-hard-questions-deck.html").write_text(build_hard_questions_deck(), encoding="utf-8")
 
-    startups = data["startups"]["startups"]
-    names = {s["id"]: s["name"] for s in startups}
-    dossiers = {d["startup_id"]: d for d in data["matrix"]["dossiers"]}
-    ours = [s for s in startups if s["cohort"] == "ours"]
     for s in ours:
         (DECKS_DIR / f"{s['id']}.html").write_text(build_startup_deck(s, dossiers[s["id"]], names), encoding="utf-8")
 
@@ -1420,4 +1436,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(startup_decks_only="--startup-decks-only" in sys.argv[1:]))

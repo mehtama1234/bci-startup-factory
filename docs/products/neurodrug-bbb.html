@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroDrug BBB · A software prototype that checks planned brain drug-delivery ultrasound settings</title>
+<meta name="description" content="NeuroDrug BBB is a software prototype. You type three numbers for a planned ultrasound session, and it says whether each part is within limits or outside limits.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<style>
+/* NeuroDrug BBB only: the mark and wordmark. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the page</a>
+
+<header class="hk-appbar">
+  <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+  <nav class="hk-appbar__nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a href="../explore.html">Explore</a>
+  </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+  <span class="hk-where__k">You are at</span>
+  <b class="hk-where__now">NeuroDrug BBB <span>· a software prototype</span></b>
+  <ol class="hk-sliver" data-hk-sliver aria-label="Reading this page: part 1 of 8">
+    <li data-state="here"><span class="hk-sr">The window check</span></li>
+    <li><span class="hk-sr">The drawing of the three limits</span></li>
+    <li><span class="hk-sr">A trial team's worry</span></li>
+    <li><span class="hk-sr">Three kinds of limit</span></li>
+    <li><span class="hk-sr">The day-before check</span></li>
+    <li><span class="hk-sr">The limit rulers</span></li>
+    <li><span class="hk-sr">Facts and gaps</span></li>
+    <li><span class="hk-sr">The first screen</span></li>
+  </ol>
+</nav>
+
+<main id="main" class="hk-board">
+  <div class="hk-board__body">
+    <section id="what" data-hk-step aria-labelledby="nd-h">
+      <div class="hk-board__top">
+        <div>
+          <svg class="hk-mark" width="236" height="44" viewBox="0 0 210 40" role="img" aria-label="NeuroDrug BBB mark: a wavy blood vessel wall with a gap held open by two brackets, and a small capsule passing through the gap"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 22.4 C4.6 19.6, 7.8 24.6, 11.2 21.8 C12.8 20.6, 14 21.6, 15.4 21.9" stroke-width="1.8"/><path d="M24.8 21.7 C26.4 20.9, 28.2 22.8, 31.2 21.1 C34.2 19.4, 36.4 23.9, 39 21.3" stroke-width="1.8"/><path d="M17.6 14.6 C16.6 14.7, 15.9 14.5, 15.2 14.8 C15.4 19.2, 15.1 23.8, 15.3 28.6 C16 28.4, 16.8 28.7, 17.6 28.5" stroke-width="1.3"/><path d="M22.6 14.7 C23.4 14.5, 24.2 14.8, 24.9 14.6 C24.7 19.3, 25 23.9, 24.8 28.5 C24.1 28.7, 23.3 28.4, 22.6 28.6" stroke-width="1.3"/><path d="M18.3 12.2 C18.2 8.8, 21.8 8.7, 21.7 12.1 L21.8 19.7 C21.9 23.2, 18.1 23.1, 18.2 19.6 Z" stroke-width="1.4"/><path d="M18.3 15.9 C19.4 15.7, 20.6 16.1, 21.7 15.9" stroke-width="1"/></g><text x="48" y="26">NeuroDrug</text><text class="hk-mark__tag" x="162" y="26">BBB</text></svg>
+          <p class="hk-kicker"><span>Software prototype · not tested</span></p>
+          <h1 id="nd-h" class="hk-board__head">NeuroDrug BBB: <em>is a planned brain drug-delivery ultrasound session inside this prototype's limits?</em></h1>
+        </div>
+        <div class="hk-board__meta">
+          <span class="hk-flag">page updated 22 December 2026</span>
+        </div>
+      </div>
+      <p class="hk-lede">You type three numbers from a planned ultrasound session. Each one has its own kind of limit: a window, a ceiling or a floor. You get &ldquo;inside&rdquo; or &ldquo;outside&rdquo; for each number, and a receipt code for your notes.</p>
+      <p>It is meant for ultrasound device teams or drug trial teams. We have not yet chosen which comes first. The check screen's wording is written for one candidate: a trial coordinator or research nurse.</p>
+      <p><b>Status.</b> A software prototype by NeuroForge OS. Not tested with real users; not approved by any regulator.</p>
+      <p>What you can do today: look at FIG. 2 below. It shows the check screen's rulers, which move as you type.</p>
+      <p><a class="hk-btn" href="#rulers">See the rulers in FIG. 2</a> <a class="hk-btn hk-btn--line" href="../explore.html">See our other products on the Explore page</a></p>
+      <p>The check screen is not public yet, and there is no pilot contact yet.</p>
+    </section>
+
+    <section id="drawing" data-hk-step aria-labelledby="dr-h">
+      <h2 id="dr-h" class="hk-panel__sub">A window, a ceiling and a floor: the three limits one check compares</h2>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn " data-hk-loupe data-hk-first><div class="hk-stage" style="--ar:1.609"><svg class="dk" viewBox="-84.98 -106.00 444.79 276.40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Three rulers, one for each typed number: a strength window between too weak and too strong, a bubble noise ceiling, and a repeat-test floor, with a live feed that is not built and a saved record with a receipt code"><title>Three rulers, one for each typed number: a strength window between too weak and too strong, a bubble noise ceiling, and a repeat-test floor, with a live feed that is not built and a saved record with a receipt code</title><polygon class="sh" points="35.3,30.0 153.8,98.4 144.5,103.8 26.0,35.4"/><polygon class="sh" points="14.5,42.0 133.0,110.4 123.7,115.8 5.2,47.4"/><polygon class="sh" points="-6.2,54.0 112.2,122.4 101.8,128.4 -16.6,60.0"/><polygon class="sh" points="153.8,116.4 178.7,130.8 153.8,145.2 128.9,130.8"/><polygon class="ft e" points="0.0,-20.4 224.5,109.2 145.5,154.8 -79.0,25.2"/><polygon class="fl e" points="-79.0,31.2 145.5,160.8 145.5,154.8 -79.0,25.2"/><polygon class="fr e" points="224.5,115.2 145.5,160.8 145.5,154.8 224.5,109.2"/><polygon class="side-h" points="-79.0,31.2 145.5,160.8 145.5,154.8 -79.0,25.2"/><path class="gl" d="M15.6 -11.4L-63.4 34.2M31.2 -2.4L-47.8 43.2M46.8 6.6L-32.2 52.2M62.4 15.6L-16.6 61.2M77.9 24.6L-1.0 70.2M93.5 33.6L14.5 79.2M109.1 42.6L30.1 88.2M124.7 51.6L45.7 97.2M140.3 60.6L61.3 106.2M155.9 69.6L76.9 115.2M171.5 78.6L92.5 124.2M187.1 87.6L108.1 133.2M202.6 96.6L123.7 142.2M218.2 105.6L139.3 151.2M-15.6 -11.4L208.9 118.2M-31.2 -2.4L193.3 127.2M-46.8 6.6L177.7 136.2M-62.4 15.6L162.1 145.2M-77.9 24.6L146.5 154.2"/><g data-state="notrun"><polygon class="tex" points="-18.7,2.4 6.2,16.8 -18.7,31.2 -43.6,16.8"/><path class="ghost" d="M-18.7 2.4L6.2 16.8M6.2 16.8L-18.7 31.2M-18.7 31.2L-43.6 16.8M-43.6 16.8L-18.7 2.4M-18.7 -14.4L6.2 0.0M6.2 0.0L-18.7 14.4M-18.7 14.4L-43.6 0.0M-43.6 0.0L-18.7 -14.4M-18.7 2.4L-18.7 -14.4M6.2 16.8L6.2 0.0M-18.7 31.2L-18.7 14.4M-43.6 16.8L-43.6 0.0"/></g><path class="dash" d="M-6.2 19.2L6.2 26.4"/><g data-sp="repeat-test floor"><polygon class="ft e" points="35.3,13.8 153.8,82.2 144.5,87.6 26.0,19.2"/><polygon class="fl e" points="26.0,22.2 144.5,90.6 144.5,87.6 26.0,19.2"/><polygon class="fr e" points="153.8,85.2 144.5,90.6 144.5,87.6 153.8,82.2"/></g><g data-sp="repeat-test floor"><polygon class="ft e" points="87.3,29.4 90.9,31.5 81.6,36.9 77.9,34.8"/><polygon class="fl e" points="77.9,49.2 81.6,51.3 81.6,36.9 77.9,34.8"/><polygon class="fr e" points="90.9,45.9 81.6,51.3 81.6,36.9 90.9,31.5"/></g><g data-sp="repeat-test floor"><polygon class="ft e" points="113.8,51.3 115.9,52.5 113.8,53.7 111.7,52.5"/><polygon class="fl e" points="111.7,64.5 113.8,65.7 113.8,53.7 111.7,52.5"/><polygon class="fr e" points="115.9,64.5 113.8,65.7 113.8,53.7 115.9,52.5"/></g><g data-sp="repeat-test floor"><circle class="ft e" cx="113.8" cy="50.7" r="2.9"/></g><g data-sp="bubble noise ceiling"><polygon class="ft e" points="14.5,25.8 133.0,94.2 123.7,99.6 5.2,31.2"/><polygon class="fl e" points="5.2,34.2 123.7,102.6 123.7,99.6 5.2,31.2"/><polygon class="fr e" points="133.0,97.2 123.7,102.6 123.7,99.6 133.0,94.2"/></g><g data-sp="bubble noise ceiling"><polygon class="ft e" points="106.0,59.4 109.6,61.5 100.3,66.9 96.6,64.8"/><polygon class="fl e" points="96.6,84.0 100.3,86.1 100.3,66.9 96.6,64.8"/><polygon class="fr e" points="109.6,80.7 100.3,86.1 100.3,66.9 109.6,61.5"/></g><g data-sp="bubble noise ceiling"><polygon class="ft e" points="47.3,36.9 49.4,38.1 47.3,39.3 45.2,38.1"/><polygon class="fl e" points="45.2,50.1 47.3,51.3 47.3,39.3 45.2,38.1"/><polygon class="fr e" points="49.4,50.1 47.3,51.3 47.3,39.3 49.4,38.1"/></g><g data-sp="bubble noise ceiling"><circle class="ft e" cx="47.3" cy="36.3" r="2.9"/></g><g data-sp="strength scale"><polygon class="ft e" points="-6.2,37.2 29.1,57.6 18.7,63.6 -16.6,43.2"/><polygon class="fl e" points="-16.6,46.8 18.7,67.2 18.7,63.6 -16.6,43.2"/><polygon class="fr e" points="29.1,61.2 18.7,67.2 18.7,63.6 29.1,57.6"/></g><g data-sp="strength window"><g class="focus"><polygon class="ft e" points="29.1,55.8 72.7,81.0 62.4,87.0 18.7,61.8"/><polygon class="fl e" points="18.7,67.2 62.4,92.4 62.4,87.0 18.7,61.8"/><polygon class="fr e" points="72.7,86.4 62.4,92.4 62.4,87.0 72.7,81.0"/></g></g><g data-sp="strength scale"><polygon class="ft e" points="72.7,82.8 112.2,105.6 101.8,111.6 62.4,88.8"/><polygon class="fl e" points="62.4,92.4 101.8,115.2 101.8,111.6 62.4,88.8"/><polygon class="fr e" points="112.2,109.2 101.8,115.2 101.8,111.6 112.2,105.6"/></g><g data-sp="typed strength"><polygon class="ft e" points="49.4,58.5 51.4,59.7 49.4,60.9 47.3,59.7"/><polygon class="fl e" points="47.3,72.9 49.4,74.1 49.4,60.9 47.3,59.7"/><polygon class="fr e" points="51.4,72.9 49.4,74.1 49.4,60.9 51.4,59.7"/></g><g data-sp="typed strength"><circle class="ft e" cx="49.4" cy="57.9" r="2.9"/></g><g data-sp="saved record"><path class="ln" d="M126.8 98.4L141.3 106.8"/></g><g data-sp="saved record"><polygon class="fr e" points="137.6,97.2 137.8,95.7 138.4,94.3 139.4,93.0 140.7,91.7 142.4,90.6 144.3,89.7 146.5,88.9 148.8,88.3 151.3,88.0 153.8,87.9 156.3,88.0 158.8,88.3 161.2,88.9 163.3,89.7 165.2,90.6 166.9,91.7 168.2,93.0 169.2,94.3 169.8,95.7 170.0,97.2 170.0,116.4 169.8,117.9 169.2,119.3 168.2,120.6 166.9,121.9 165.2,123.0 163.3,124.0 161.2,124.7 158.8,125.3 156.3,125.6 153.8,125.7 151.3,125.6 148.8,125.3 146.5,124.7 144.3,124.0 142.4,123.0 140.7,121.9 139.4,120.6 138.4,119.3 137.8,117.9 137.6,116.4"/><polygon class="ft e" points="165.2,103.8 163.3,104.8 161.1,105.5 158.8,106.1 156.3,106.4 153.8,106.5 151.3,106.4 148.8,106.1 146.5,105.5 144.3,104.8 142.4,103.8 140.7,102.7 139.4,101.4 138.4,100.1 137.8,98.7 137.6,97.2 137.8,95.7 138.4,94.3 139.4,93.0 140.7,91.7 142.4,90.6 144.3,89.6 146.5,88.9 148.8,88.3 151.3,88.0 153.8,87.9 156.3,88.0 158.8,88.3 161.1,88.9 163.3,89.6 165.2,90.6 166.9,91.7 168.2,93.0 169.2,94.3 169.8,95.7 170.0,97.2 169.8,98.7 169.2,100.1 168.2,101.4 166.9,102.7"/><polygon class="ln-fill" points="161.1,101.4 159.9,102.0 158.5,102.5 157.0,102.8 155.4,103.1 153.8,103.1 152.2,103.1 150.6,102.8 149.1,102.5 147.8,102.0 146.5,101.4 145.5,100.7 144.6,99.9 144.0,99.0 143.6,98.1 143.5,97.2 143.6,96.3 144.0,95.4 144.6,94.5 145.5,93.7 146.5,93.0 147.8,92.4 149.1,91.9 150.6,91.6 152.2,91.3 153.8,91.3 155.4,91.3 157.0,91.6 158.5,91.9 159.9,92.4 161.1,93.0 162.1,93.7 163.0,94.5 163.6,95.4 164.0,96.3 164.1,97.2 164.0,98.1 163.6,99.0 163.0,99.9 162.1,100.7"/></g><g data-sp="strength window"><polygon class="halo" points="72.7,92.2 69.0,94.1 64.8,95.7 60.3,96.9 55.6,97.9 50.7,98.4 45.7,98.6 40.7,98.4 35.8,97.9 31.1,96.9 26.6,95.7 22.5,94.1 18.7,92.2 15.4,90.0 12.6,87.6 10.4,85.0 8.8,82.3 7.8,79.4 7.5,76.6 7.8,73.7 8.8,70.9 10.4,68.1 12.6,65.5 15.4,63.1 18.7,61.0 22.5,59.1 26.6,57.5 31.1,56.2 35.8,55.3 40.7,54.7 45.7,54.5 50.7,54.7 55.6,55.3 60.3,56.2 64.8,57.5 69.0,59.1 72.7,61.0 76.0,63.1 78.8,65.5 81.0,68.1 82.6,70.9 83.6,73.7 83.9,76.6 83.6,79.4 82.6,82.3 81.0,85.0 78.8,87.6 76.0,90.0"/></g><path class="co-l" d="M-18.7 0.0L-48.7 -70.0"/><circle class="co-d" cx="-18.7" cy="0.0" r="2.6"/><path class="co-l" d="M84.7 33.3L94.7 -36.7"/><circle class="co-d" cx="84.7" cy="33.3" r="2.6"/><path class="co-l" d="M103.4 63.3L173.4 3.3"/><circle class="co-d" cx="103.4" cy="63.3" r="2.6"/><path class="co-l co-f" d="M40.5 74.4L-49.5 134.4"/><circle class="co-d co-f" cx="40.5" cy="74.4" r="2.6"/><path class="co-l" d="M153.8 97.2L203.8 77.2"/><circle class="co-d" cx="153.8" cy="97.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" data-state="notrun" style="--x:8.16%;--y:13.02%"><span class="hk-co__k" aria-hidden="true">A</span><b>Live device or scan feed</b><span class="hk-co__v">not built; you type the numbers</span></span><span class="hk-co" data-side="above" style="--x:40.40%;--y:25.07%"><span class="hk-co__k" aria-hidden="true">D</span><b>Repeat-test floor</b><span class="hk-co__v">score 0.80 or more</span></span><span class="hk-co" data-side="right" style="--x:58.09%;--y:39.54%"><span class="hk-co__k" aria-hidden="true">C</span><b>Bubble noise ceiling</b><span class="hk-co__v">3.5 dB or less</span></span><span class="hk-co" data-side="below" data-state="focus" style="--x:7.98%;--y:86.98%"><span class="hk-co__k" aria-hidden="true">B</span><b>Strength window</b><span class="hk-co__v">MI 0.30 to 0.80, between too weak and too strong</span></span><span class="hk-co" data-side="right" style="--x:64.93%;--y:66.28%"><span class="hk-co__k" aria-hidden="true">E</span><b>Saved record</b><span class="hk-co__v">inside or outside the limits, with a receipt code</span></span></div></div><ul class="hk-sr"><li>A: Live device or scan feed, not built; you type the numbers (not run)</li><li>D: Repeat-test floor, score 0.80 or more</li><li>C: Bubble noise ceiling, 3.5 dB or less</li><li>B: Strength window, MI 0.30 to 0.80, between too weak and too strong</li><li>E: Saved record, inside or outside the limits, with a receipt code</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">Each number has its own kind of limit. B is in colour because the strength window is the limit this product is built around. A is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="problem" class="hk-panel" data-hk-step aria-labelledby="pr-h">
+      <div class="hk-panel__head">
+        <h2 id="pr-h" class="hk-panel__sub">Too weak keeps the barrier shut; too strong can cause small bleeds <span>· a trial team's worry, in our words, not a quote</span></h2>
+      </div>
+      <p>Most drugs cannot get past the blood-brain barrier (BBB), the lining of the brain's blood vessels. Gentle ultrasound plus tiny gas bubbles can open it for a few hours.</p>
+      <p>Too weak, and the barrier stays shut. Too strong, and small bleeds can happen. Before a session, a trial team wants a quick check of the planned numbers.</p>
+      <p>These are general background claims, source not checked here. We have not yet attached a published study.</p>
+      <p>The 12-hour closing time listed further down is the prototype's fixed example value, not a measured closing time.</p>
+    </section>
+
+    <section id="limits" data-hk-step aria-labelledby="lm-h">
+      <h2 id="lm-h" class="hk-panel__sub">Three numbers, three kinds of limit</h2>
+      <dl class="hk-counts" aria-label="The fixed limits in the prototype">
+        <div><dt>Strength window</dt><dd><b class="hk-fig">0.30 to 0.80</b><span>MI (mechanical index, a number with no unit); too weak below, too strong above</span></dd></div>
+        <div><dt>Bubble noise ceiling</dt><dd><b class="hk-fig">3.5 dB</b><span>or less above the background noise measured before the session</span></dd></div>
+        <div><dt>Repeat-test floor</dt><dd><b class="hk-fig">0.80</b><span>or more, on a 0 to 1 scale</span></dd></div>
+        <div data-state="notrun"><dt>Tested with real users</dt><dd><b class="hk-fig">Not yet</b><span>no trial team has used it</span></dd></div>
+      </dl>
+      <p><span class="hk-pill">Our calculation</span> The first three are the prototype's built-in rules, chosen by the team. The code gives no source for them. They are not checked against any device or drug. No clinician or regulator has reviewed them.</p>
+    </section>
+
+    <section id="how" class="hk-panel" data-hk-step aria-labelledby="how-h">
+      <div class="hk-panel__head">
+        <h2 id="how-h" class="hk-panel__sub">The day-before check: type, compare, keep the receipt <span>· one screen, one button</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Name the device</b><span>Type any label for the ultrasound device. It is saved with your result.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Enter two ultrasound numbers from a test shot</b><span>The strength, as MI. The rise in bubble noise above the pre-session background, in dB (decibels), read by a bubble listening sensor (PCD).</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Enter one brain-signal test score, or skip it</b><span>The ICC is a 0 to 1 repeat-test score. It shows how closely an EEG test (brain signals recorded from the scalp) repeats its answer. Drug trials may use that test to pick patients, so it must give steady answers.</span></div></li>
+      </ol>
+      <p>Press "Run check". Each part comes back as "within limits" or "outside limits", with a plain next step for each problem.</p>
+      <p>These next steps come from the same unreviewed team limits. They are not clinical advice.</p>
+    </section>
+
+    <section id="rulers" class="hk-panel" data-hk-step aria-labelledby="ru-h">
+      <div class="hk-panel__head">
+        <h2 id="ru-h" class="hk-panel__sub">Watching each number sit inside its own limit <span>· on the check screen</span></h2>
+      </div>
+      <p>Above the result, the screen draws three small rulers. As you type, a marker moves on each one at once.</p>
+      <div class="hk-board__lead">
+        <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:1.107"><svg class="dk" viewBox="-6.00 -51.10 320.00 289.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The product screen&#x27;s three limit rulers, with the inside-limits example&#x27;s ultrasound numbers typed in and the brain-signal step skipped: the strength marker inside its window, the bubble noise marker under its ceiling, and the skipped repeat-test ruler drawn hatched"><title>The product screen&#x27;s three limit rulers, with the inside-limits example&#x27;s ultrasound numbers typed in and the brain-signal step skipped: the strength marker inside its window, the bubble noise marker under its ceiling, and the skipped repeat-test ruler drawn hatched</title><g data-sp="strength ruler"><path class="ln" d="M0.0 22.0L0.0 29.7"/></g><g data-sp="strength ruler"><path class="ln" d="M77.0 22.0L77.0 29.7"/></g><g data-sp="bubble noise ruler"><path class="ln" d="M0.0 123.2L0.0 130.9"/></g><g data-sp="strength ruler"><path class="ln" d="M141.2 -1.1L141.2 22.0"/></g><g data-sp="strength ruler"><polygon class="ft e" points="77.0,7.7 205.3,7.7 205.3,22.0 77.0,22.0"/></g><g data-sp="strength ruler"><polygon class="dot" points="134.1,34.1 148.2,34.1 141.2,22.0"/></g><g data-sp="strength ruler"><path class="ln" d="M0.0 22.0L308.0 22.0"/></g><g data-sp="bubble noise ruler"><path class="ln" d="M79.2 100.1L79.2 123.2"/></g><g data-sp="bubble noise ruler"><polygon class="dot" points="72.2,135.3 86.2,135.3 79.2,123.2"/></g><g data-sp="strength ruler"><path class="ln" d="M205.3 22.0L205.3 29.7"/></g><g data-sp="bubble noise ruler"><polygon class="fd e" points="152.0,99.0 156.0,99.0 156.0,123.2 152.0,123.2"/></g><g data-sp="bubble noise ruler"><path class="ln" d="M0.0 123.2L308.0 123.2"/></g><g data-sp="bubble noise ruler"><path class="ln" d="M154.0 123.2L154.0 130.9"/></g><g data-sp="strength ruler"><path class="ln" d="M308.0 22.0L308.0 29.7"/></g><g data-sp="repeat-test ruler, skipped"><path class="ghost" d="M0.0 210.1 L308.0 210.1 L308.0 232.1 L0.0 232.1 L0.0 210.1"/></g><g data-sp="bubble noise ruler"><polygon class="sh" points="154.0,108.9 308.0,108.9 308.0,123.2 154.0,123.2"/></g><g data-sp="repeat-test ruler, skipped"><polygon class="tex" points="0.0,210.1 308.0,210.1 308.0,232.1 0.0,232.1"/></g><g data-sp="bubble noise ruler"><path class="ln" d="M308.0 123.2L308.0 130.9"/></g><path class="co-l" d="M141.2 -1.1L141.2 -15.1"/><circle class="co-d" cx="141.2" cy="-1.1" r="2.6"/><path class="co-l" d="M79.2 100.1L79.2 86.1"/><circle class="co-d" cx="79.2" cy="100.1" r="2.6"/><path class="co-l" d="M154.0 210.1L154.0 196.1"/><circle class="co-d" cx="154.0" cy="210.1" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:45.99%;--y:12.45%"><span class="hk-co__k" aria-hidden="true">1</span><b>Strength: inside the window</b><span class="hk-co__v">Inside the window, 0.25 from the nearest edge.</span></span><span class="hk-co" data-side="above" style="--x:26.63%;--y:47.44%"><span class="hk-co__k" aria-hidden="true">2</span><b>Bubble noise: under the ceiling</b><span class="hk-co__v">1.7 dB of room under the ceiling.</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:50.00%;--y:85.48%"><span class="hk-co__k" aria-hidden="true">3</span><b>Repeat-test score: skipped</b><span class="hk-co__v">not in the check, so nothing is shown</span></span></div></div><ul class="hk-sr"><li>1: Strength: inside the window, Inside the window, 0.25 from the nearest edge.</li><li>2: Bubble noise: under the ceiling, 1.7 dB of room under the ceiling.</li><li>3: Repeat-test score: skipped, not in the check, so nothing is shown (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">A still of the rulers on the check screen, with the brain-signal step skipped. They move as you type, but they are a preview: only Run check gives the result.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Strength: inside the window or not</b><span>The marker sits in the shaded window, or to one side. The words say how far, for example "Inside the window, 0.25 from the nearest edge."</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Bubble noise: under the ceiling or over it</b><span>The words give the distance in dB, for example "0.7 dB over the ceiling."</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Repeat-test score: above the floor or below it</b><span>If you skip the brain-signal step, this ruler is drawn hatched and says "skipped". It never shows zero.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">4</span><div><b>The server still gives the answer</b><span>The rulers are a preview, not the check. The result and the receipt code come only from pressing "Run check". Change a number afterwards and the result says so.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="known" class="hk-panel" data-hk-step aria-labelledby="kn-h">
+      <div class="hk-panel__head">
+        <h2 id="kn-h" class="hk-panel__sub">Three facts about the code, and three open gaps</h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>It compares typed numbers with fixed limits</b><span>That is all it does. The rules are short and written into the code.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Each run is saved with a receipt code</b><span>The receipt is a code made from the inputs and result (a SHA-256 hash). If either is changed, the code no longer matches. Today no one can check a code against a saved record, because saved records cannot be opened again. The code is shown once on the result screen; copy it yourself.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Two more rules use fixed example values</b><span>Bubble dose (10 microlitres per kg) and barrier closing time (12 hours) are fixed. The 12 hours is an example value, not a measured closing time. The form and the result both mark them as example values, not checked against your plan.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the limits fit a real device or drug</b><span>Not known yet. It never sees real patients, brain scans or devices.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether trial teams want it</b><span>Not known yet. No one outside the team has tried it.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>What real use would need</b><span>Brain scan (MRI) monitoring, clinical testing and a regulator's sign-off. None has started.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="first" class="hk-panel" data-hk-step aria-labelledby="v1-h">
+      <div class="hk-panel__head">
+        <h2 id="v1-h" class="hk-panel__sub">In the first check screen, and still out of it <span>· In is built; Out is not built</span></h2>
+      </div>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>The three-number check</b><span>Strength, bubble noise and the repeat-test score, with one ready-made demo inside the limits and one outside them.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Plain results</b><span>Each problem gets a short reason and a next step. One example: "Lower MI into the 0.30 to 0.80 window." These steps come from unreviewed team limits. They are not clinical advice.</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">In</span><div><b>Team accounts, in the code only</b><span>The code ties each saved record to a team account. The demo uses one shared test account, so nothing is kept apart there.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">Out</span><div><b>Not built yet</b><span>A live feed from a device or scan, one set of checks shared by several hospitals, viewing past checks, audit logs and payments.</span></div></li>
+      </ol>
+      <p><span class="hk-pill">Teaching picture</span> Example prices (not for sale): $1,099 a month for up to 10 people; $3,799 a month for up to 50. Each is an example price, not live. No one has paid.</p>
+    </section>
+  </div>
+
+  <aside class="hk-board__side" aria-label="Where this product stands and open questions">
+    <section id="status" class="hk-panel" aria-labelledby="st-h">
+      <div class="hk-panel__head">
+        <p class="hk-kicker">Where it stands</p>
+      </div>
+      <h2 id="st-h" class="hk-panel__title">A screen that runs in the team's own demo, <em>not a tested tool.</em></h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Stage</b><span>Software prototype that runs rule checks.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Tested with real users</b><span>Not yet.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Approved by a regulator</b><span>No.</span></div></li>
+        <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Money figures</b><span>Example prices only. Nothing to buy.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="labels" class="hk-panel" aria-labelledby="ev-h">
+      <h2 id="ev-h" class="hk-panel__sub">What the labels on NeuroDrug numbers mean</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Public record</b><span>from a public source, such as a published study; none on this page yet</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Our calculation</b><span>our own rules or model, never measured in a person</span></div></li>
+        <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Teaching picture</b><span>a drawing or example numbers, not real sales</span></div></li>
+      </ol>
+    </section>
+
+    <section id="questions" class="hk-panel" aria-labelledby="oq-h">
+      <h2 id="oq-h" class="hk-panel__sub">Four choices the NeuroDrug founders have not made</h2>
+      <ol class="hk-rows">
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who is the first user?</b><span>Ultrasound device teams, or drug trial teams?</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Should the form ask for bubble dose and barrier closing time?</b><span>Today those two rules use fixed example values.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Who reviews the limits?</b><span>A clinician should check them before anyone relies on the result.</span></div></li>
+        <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>One product or two?</b><span>The ultrasound check and the brain-signal test check could stand apart.</span></div></li>
+      </ol>
+    </section>
+  </aside>
+</main>
+
+<footer class="hk-wrap" aria-label="Site footer">
+  <p><b>Sense.Silicon</b> · Brain devices in plain English. NeuroDrug BBB is a software prototype by NeuroForge OS. Do not use it to make medical decisions.</p>
+  <p><a class="hk-btn hk-btn--line" href="../index.html">Home</a> <a class="hk-btn hk-btn--line" href="../explore.html">Explore</a></p>
+</footer>
+
+<nav class="hk-tabbar" aria-label="Page sections">
+  <a href="#what" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Top</a>
+  <a href="#limits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Limits</a>
+  <a href="#known"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Gaps</a>
+  <a href="#questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><circle cx="12" cy="17" r="3.5"/></svg>Questions</a>
+</nav>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

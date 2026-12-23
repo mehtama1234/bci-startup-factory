@@ -183,3 +183,45 @@ Before concluding, run **all 4 verification gates** from `C:\Users\mehta\.gemini
    git commit -m "feat(premium-wow): rich SVG charts, 2.5D artwork parity across all 38 startups, and executive UX polish"
    git -c http.sslBackend=openssl push origin main
    ```
+
+---
+
+## 5. Premium Visual Layer — How to Regenerate (added by the Premium Wow pass)
+
+All new visuals are generated from `docs/atlas_data/*.json` and are idempotent (re-running gives byte-identical pages). Injected blocks sit between `<!-- pw:NAME:start/end -->` markers in HTML and `/* pw:NAME:start/end */` markers inside `<style>`.
+
+```bash
+python scripts/enhance_startup_pages.py   # 38 memos + 38 company decks: 2.5D hero, 2x2 position chart, scorecard, 2026-2031 outlook, action footer
+python scripts/build_premium_visuals.py   # landing page, platform guide, both white papers, 7 workbench limit strips
+python scripts/enhance_master_decks.py    # 4 static master decks: per-slide visuals + speaker notes (N)
+python scripts/plain_headings_pass.py     # plain-English headings + doubled-word cleanup (run after the generators)
+python scripts/insert_spot_art.py         # hand-drawn spot illustrations beside chapter headings and on every master-deck slide
+```
+
+- Hand-drawn illustration and icon library: `scripts/spot_art.py` (17 drawings, 16 line icons, coloured only by CSS so dark mode follows).
+- Heading rule: every heading must make sense read alone, in everyday words, with no acronyms or insider terms. Add new rewrites to `HEADINGS` / `SUB_EXACT` in `plain_headings_pass.py`.
+
+- Shared styles: `docs/sd-kit/premium-wow.css` (coffee scale `--pw-c900 … --pw-c100`, rust reserved for one accent per chart).
+- Shared SVG builders: `scripts/premium_svg.py` (scatter, scorecard, outlook, hbar, flow).
+- Community Hub and Pricing additions (run filter, member monograms, invite link, savings estimator) are edited in place in those two pages.
+
+### House finish (borrowed from the Sense to Silicon house style)
+
+`docs/sd-kit/house-finish.css` is linked LAST on every page by `python scripts/apply_house_finish.py` (idempotent; re-run after adding pages).
+It sets the binding palette (light #211a16 ink / #9b4019 rust / #f4ede1 page / #fbf8f2 paper / #8f7d69 rules; dark #0f0b09 page / #ef8a57 rust / #f1e6d6 ink),
+the three house fonts bundled in `sd-kit/fonts/` (Fraunces display cut, Inter Tight, JetBrains Mono; licences alongside), light Fraunces headlines,
+mono kickers, quiet buttons with no rust fills, ink underlined links, hairline cards with one sheet shadow, and neutral status badges.
+Rust marks only the one thing in focus. `docs/ux-kit/` holds the gateway chrome so the 40 gateway pages are styled on static hosting too.
+
+## 6. Landing page built with the house method
+
+- Source: `house/index.src.html`. Build: `python3 scripts/build_landing_house.py` writes `docs/index.html` (drawing from
+  `scripts/landing_drawing.py`, tool rows from the TOOLS list in the build script). Never edit `docs/index.html` by hand.
+- Kit (MIT, vendored): `docs/sd-kit/house-kit/` (CSS, fonts, `premium.js`); page code `landing.css` and `landing.js` sit beside it.
+  Drawing kit: `scripts/house_drawkit/`. Guards: `house/guards/`.
+- Project lists: `house/bci-banned-terms.txt` (kept out of `docs/`) and `house/bci-labels.txt`
+  (Public record = verified_primary_public, Our calculation = in_silico_engineering_model, Teaching picture = illustrative_commercial_model).
+- Guards: `python3 -I house/guards/<name>_guard.py docs/index.html` for h1, words, token, type, terms (`--terms`), one_label (`--labels`);
+  browser guards take the served URL (run the gateway, then `http://127.0.0.1:<port>/home`) with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+- Design record and reader scores: `house/LANDING_DESIGN.md`.
+- The role picker, heat check, tool table and search now live on `docs/explore.html` (`/explore`); the home page is the guide only. The heat check marks the over state with `data-state="over"` on `#wb-output`.

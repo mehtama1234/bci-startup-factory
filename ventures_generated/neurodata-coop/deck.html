@@ -3,267 +3,181 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeuroData Co-Op &amp; Sovereign Biobank OS — 12-Slide Investor Pitch Deck</title>
+  <title>NeuroData Co-Op: pitch deck (prototype)</title>
   <link rel="stylesheet" href="/ui/signal-desk.css" />
   <style>
-    .slide { min-height: 300px; display: none; padding: 34px; margin-bottom: 18px; }
-    .slide.active { display: block; }
-    @media print { .slide { display: block !important; page-break-after: always; } .deck-nav { display: none; } }
-  </style>
-<style>
-    :root, [data-theme="research-light"] {
-      --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --line: #d9cdba;
-      --control-border: #8f7d69; --ink: #2b2622; --muted: #5a5047;
-      --rust: #9a4a22; --rust-dark: #6e3214; --espresso: #3a2e26;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #8b2e1f; --hold-wash: #f4e1d8;
-      --selected-fill: #f5e6d3; --selected-line: #9a4a22;
-      color-scheme: light;
-    }
-    [data-theme="research-dark"], [data-theme="dark"] {
-      --page: #3b2f28; --paper: #46382f; --sand: #30261f; --line: #5a4a3e;
-      --control-border: #b3a291; --ink: #f3ece1; --muted: #dccfbe;
-      --rust: #e3b98f; --rust-dark: #f0c9a0; --espresso: #30261f;
-      --on-espresso: #f3ede2; --peach: #e3b98f; --hold: #f2a48f; --hold-wash: #4a2a22;
-      --selected-fill: #573f31; --selected-line: #e3b98f;
-      color-scheme: dark;
+    :root {
+      --nd-page: #f3ede2; --nd-paper: #fbf7f0; --nd-sand: #ece4d5; --nd-line: #cdbfa9;
+      --nd-border: #7d6c5a; --nd-ink: #2b2622; --nd-muted: #51483f; --nd-rust: #9a4a22;
+      --nd-rust-dark: #7a3815; --nd-espresso: #3a2e26; --nd-cream: #f3ede2; --nd-peach: #e3b98f;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.55; overflow-x: clip; }
-    .sd-bar { position: sticky; top: 0; z-index: 40; height: 48px; max-height: 50px; background: var(--espresso); color: var(--on-espresso); border-bottom: 1px solid #5a4a3e; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .sd-bar::-webkit-scrollbar { display: none; }
-    .sd-brand { color: var(--on-espresso); text-decoration: none; font-family: Fraunces, Georgia, serif; font-size: 16px; font-weight: 600; flex-shrink: 0; }
-    .sd-brand em { font-style: italic; font-weight: 400; color: var(--peach); }
-    .sd-nav { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sd-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: #e5dacb; text-decoration: none; font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; }
-    .sd-nav a:hover, .sd-nav a[aria-current="page"] { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; }
-    .sd-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .sd-chip { min-height: 36px; padding: 4px 10px; background: transparent; color: var(--peach); border: 1px solid #5a4a3e; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .sd-state { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; }
-    .sd-state--verified { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
-    .sd-state--waiting { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); }
-    .sd-state--conflict { border: 3px double var(--hold); background: var(--hold-wash); color: var(--hold); }
-    .sd-cutaway { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 16px; margin-bottom: 18px; }
-    .sd-cutaway.is-conflict { border: 3px double var(--hold); background: var(--hold-wash); }
-    .sd-cutaway-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; margin-top: 10px; }
-    @media (max-width: 820px) { .sd-cutaway-grid { grid-template-columns: 1fr; } }
-    .sd-pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sd-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 4px; border: 1.5px solid var(--control-border); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .sd-pin[aria-pressed="true"] { background: var(--selected-fill); border-color: var(--selected-line); border-width: 2px; }
-    .sd-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--espresso); color: var(--on-espresso); font-family: ui-monospace, monospace; font-size: 12px; }
-    .sd-pin[aria-pressed="true"] .sd-pin-num { background: var(--rust); color: #fbf7f0; }
-    .sd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans Condensed", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .sd-btn-primary { background: var(--rust); color: #fbf7f0; border-color: var(--rust); }
-    [data-theme="research-dark"] .sd-btn-primary, [data-theme="dark"] .sd-btn-primary { color: #2b2622; }
-    .sd-btn-fail { background: var(--hold); color: #fbf7f0; border-color: var(--hold); }
-    [data-theme="research-dark"] .sd-btn-fail, [data-theme="dark"] .sd-btn-fail { color: #2b2622; }
-    .sd-boundary { border: 1.5px dashed var(--control-border); background: var(--sand); color: var(--muted); border-radius: 6px; padding: 12px 16px; margin-top: 18px; font-size: 14px; }
-    .sd-boundary strong { color: var(--ink); }
-    @media print {
-      .sd-bar, .no-print { display: none !important; }
-      html, body { background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .sd-cutaway, .card, .slide { break-inside: avoid; border-color: #3a2e26 !important; }
-    }
-    input[type="range"] { accent-color: var(--rust, #9a4a22); }
+    html body.nd { margin: 0; background: var(--nd-page); color: var(--nd-ink); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+    .nd a { color: var(--nd-ink); text-underline-offset: 3px; }
+    .nd :focus-visible { outline: 3px solid var(--nd-ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--nd-paper); }
+    .nd-skip { position: absolute; left: -9999px; top: 0; background: var(--nd-paper); padding: 10px 14px; z-index: 99; }
+    .nd-skip:focus { left: 8px; top: 8px; }
+    .nd-bar { background: var(--nd-espresso); color: var(--nd-cream); }
+    .nd-bar__in { max-width: 1040px; margin: 0 auto; padding: 4px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+    .nd-brand { color: var(--nd-cream) !important; text-decoration: none; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 18px; display: inline-flex; align-items: center; min-height: 44px; }
+    .nd-nav { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .nd-nav a { color: #eadfcf !important; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+    .nd-nav a:hover, .nd-nav a[aria-current="page"] { color: var(--nd-peach) !important; text-decoration: underline; }
+    .nd-nav a:focus-visible { outline-color: var(--nd-peach); box-shadow: none; }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; }
+    .nd-tag { display: inline-block; border: 1.5px dashed var(--nd-border); background: var(--nd-sand); color: var(--nd-ink); border-radius: 4px; padding: 2px 10px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; margin: 12px 0 8px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
+    h3 { font-size: 17px; margin: 16px 0 6px; font-family: system-ui, sans-serif; }
+    .nd-lead { font-size: 18px; max-width: 760px; margin: 0 0 12px; }
+    .nd-note { border-left: 4px solid var(--nd-ink); background: var(--nd-paper); padding: 10px 14px; margin: 16px 0 24px; max-width: 760px; font-size: 15px; }
+    .nd-card { background: var(--nd-paper); border: 1px solid var(--nd-line); border-top: 3px solid var(--nd-ink); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+    .nd-step { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--nd-espresso); color: var(--nd-cream); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; margin-right: 8px; vertical-align: 2px; }
+    .nd-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .nd-grid { grid-template-columns: 1fr; } }
+    label, .nd-label { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 15px; margin: 10px 0 4px; }
+    .nd-help { color: var(--nd-muted); font-size: 15px; margin: 0 0 8px; }
+    textarea { width: 100%; min-height: 180px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.5; padding: 10px; border: 1.5px solid var(--nd-border); border-radius: 4px; background: #fffdf9; color: var(--nd-ink); resize: vertical; }
+    textarea[aria-invalid="true"] { border: 3px double var(--nd-ink); }
+    input[type="file"] { font-size: 15px; min-height: 44px; max-width: 100%; padding: 8px 0; }
+    .nd-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .nd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; border: 1.5px solid var(--nd-ink); background: var(--nd-paper); color: var(--nd-ink); font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .nd-btn:hover { background: var(--nd-sand); }
+    .nd-btn[disabled] { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+    .nd-btn-main { background: var(--nd-rust); border-color: var(--nd-rust); color: #fbf7f0; font-size: 16px; padding: 10px 22px; }
+    .nd-btn-main:hover { background: var(--nd-rust-dark); }
+    .nd a.nd-btn-main { color: #fbf7f0; }
+    .nd a.nd-btn { text-decoration: none; }
+    .nd-err { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+    .nd-err:not(:empty)::before { content: "! "; font-weight: 800; }
+    .nd-tip { font-size: 15px; margin: 6px 0 0; color: var(--nd-muted); }
+    .nd-result { border: 1.5px dashed var(--nd-border); background: var(--nd-sand); border-radius: 6px; padding: 14px; min-height: 120px; }
+    .nd-result.is-ok { border: 2px solid var(--nd-ink); background: #fffdf9; }
+    .nd-result.is-hold { border: 4px double var(--nd-ink); background: #fffdf9; }
+    .nd-verdict { font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+    .nd-result p { margin: 6px 0; }
+    .nd-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; margin: 10px 0; }
+    .nd-facts dt { font-weight: 700; font-family: system-ui, sans-serif; }
+    .nd-facts dd { margin: 0; overflow-wrap: anywhere; }
+    .nd-mono { font-family: ui-monospace, Menlo, monospace; font-size: 14px; overflow-wrap: anywhere; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 6px 0; }
+    th, td { border: 1px solid var(--nd-line); padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
+    th { background: var(--nd-sand); font-family: system-ui, sans-serif; }
+    ul.nd-list { margin: 6px 0; padding-left: 20px; }
+    ul.nd-list li { margin: 4px 0; }
+    .nd-foot { border-top: 1px solid var(--nd-line); padding-top: 14px; margin-top: 24px; font-size: 15px; color: var(--nd-muted); }
+    .nd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .nd-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .nd-cols { grid-template-columns: 1fr; } }
+    .nd-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+    ol.nd-steps { padding-left: 22px; margin: 6px 0; } ol.nd-steps li { margin: 6px 0; }
+    .slide { display: none; min-height: 260px; } .slide.active { display: block; }
+    .nd-deckbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 16px; }
+    .nd-count { font-family: system-ui, sans-serif; font-weight: 700; min-width: 64px; text-align: center; }
+    .slide h2 { font-size: clamp(22px, 4vw, 30px); }
+    .slide p, .slide li { font-size: 17px; max-width: 760px; }
+    .nd-eyebrow { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--nd-muted); text-transform: uppercase; letter-spacing: .04em; }
+    @media print { .nd-bar, .nd-deckbar, .nd-skip { display: none !important; } .slide { display: block !important; break-inside: avoid; } }
   </style>
 </head>
-<body>
-<header class="sf-appbar no-print"><a class="sf-appbar__brand" href="landing">Signal Desk <span>&middot; neurodata-coop</span></a><nav class="sf-appbar__nav" aria-label="Primary"><a href="/v/neurodata-coop/landing">Overview</a><a href="/v/neurodata-coop/">Live App</a><a href="/v/neurodata-coop/deck" aria-current="page">12-Slide Deck</a><a href="/v/neurodata-coop/whitepaper">White Paper</a><a href="/portal">Console</a></nav><div class="sf-appbar__tools"><button type="button" class="sf-chip-btn" data-sf-toggle-jargon>Plain words</button><button type="button" class="sf-chip-btn" data-sf-toggle-theme>Warm dark</button><button type="button" class="sf-chip-btn" onclick="window.print()">Print</button></div></header>
-  <div class="sf-wrap">
-    <div class="sf-hero deck-nav" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <div>
-        <div class="sf-eyebrow">12-Slide Investor Pitch Deck · neurodata-coop</div>
-        <h1 style="font-size:26px;" data-plain="NeuroData Co-Op &amp; Sovereign Biobank OS" data-tech="NeuroData Co-Op &amp; Sovereign Biobank OS · SignalForge Verified SaaS">NeuroData Co-Op &amp; Sovereign Biobank OS</h1>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="sf-btn" onclick="step(-1)">&larr; Prev</button>
-        <span class="sf-pill sf-pill-accent" id="counter">1 / 12</span>
-        <button class="sf-btn sf-btn-primary" onclick="step(1)">Next &rarr;</button>
-        <button class="sf-btn" onclick="window.print()">Print / Save PDF</button>
-        <a class="sf-btn" href="/landing">Landing</a>
-        <a class="sf-btn" href="/">Live App</a>
-      </div>
+<body class="nd">
+  <a class="nd-skip" href="#main">Skip to content</a>
+  <header class="nd-bar">
+    <div class="nd-bar__in">
+      <a class="nd-brand" href="landing">NeuroData Co-Op</a>
+      <nav class="nd-nav" aria-label="Main">
+        <a href="landing">Overview</a>
+        <a href="./">Try the check</a>
+        <a href="deck" aria-current="page">Pitch deck</a>
+        <a href="whitepaper">Technical notes</a>
+      </nav>
     </div>
-    <section class="sf-card slide" data-slide="1">
-          <div class="sf-eyebrow">Slide 1 of 12 · 01 / Cover</div>
-          <h2 style="font-size:28px;margin-top:8px;">NeuroData Co-Op &amp; Sovereign Biobank OS</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Production-Ready Modular Compliance SaaS built on SignalForge Kit (`neurodata-coop`).</p>
-        </section>
-<section class="sf-card slide" data-slide="2">
-          <div class="sf-eyebrow">Slide 2 of 12 · 02 / The Pain Point</div>
-          <h2 style="font-size:28px;margin-top:8px;">An Unsolved Operational Bottleneck</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Neural Foundation Models are starved of diverse human iEEG/EEG training data because hospitals and patients refuse to share raw brain recordings without provable de-identification, consent lineage, and royalty attribution.</p>
-        </section>
-<section class="sf-card slide" data-slide="3">
-          <div class="sf-eyebrow">Slide 3 of 12 · 03 / Why Now</div>
-          <h2 style="font-size:28px;margin-top:8px;">2026 Regulatory & Market Inflection</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Regulated teams face stricter audit trails (21 CFR Part 11, ISO 13485, FDA MDR, payer VBCs) while still relying on error-prone spreadsheets.</p>
-        </section>
-<section class="sf-card slide" data-slide="4">
-          <div class="sf-eyebrow">Slide 4 of 12 · 04 / Product Solution</div>
-          <h2 style="font-size:28px;margin-top:8px;">Signal Desk Verification Workbench</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Upload real domain CSV artifacts, enforce a deterministic 100% fail-closed gate, and export branded PDF 1.4 + SHA-256 signed ZIP dossiers in one click.</p>
-        </section>
-<section class="sf-card slide" data-slide="5">
-          <div class="sf-eyebrow">Slide 5 of 12 · 05 / Cryptographic Trust</div>
-          <h2 style="font-size:28px;margin-top:8px;">21 CFR Part 11 Audit Ledger</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every run computes a canonical SHA-256 receipt stored in tenant-isolated SQLite WAL / PostgreSQL RLS and verifiable on demand via GET /api/runs/{id}/verify.</p>
-        </section>
-<section class="sf-card slide" data-slide="6">
-          <div class="sf-eyebrow">Slide 6 of 12 · 06 / Security & Multi-Tenancy</div>
-          <h2 style="font-size:28px;margin-top:8px;">Zero-Dependency Enterprise Core</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Salted 120k-iter PBKDF2-HMAC-SHA256 user accounts, HS256 JWTs, scoped SHA-256 X-API-Key authentication with instant revocation, and HMAC-SHA256 signed webhooks.</p>
-        </section>
-<section class="sf-card slide" data-slide="7">
-          <div class="sf-eyebrow">Slide 7 of 12 · 07 / Developer & AI Agent Stack</div>
-          <h2 style="font-size:28px;margin-top:8px;">Auto-MCP + Dual Python & TS SDKs</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Every endpoint auto-publishes to OpenAPI 3.1 (/docs), Model Context Protocol (POST /mcp + stdio), and zero-dep Python & ESM JS/TS client SDKs.</p>
-        </section>
-<section class="sf-card slide" data-slide="8">
-          <div class="sf-eyebrow">Slide 8 of 12 · 08 / Target Buyer & GTM</div>
-          <h2 style="font-size:28px;margin-top:8px;">Built for Academic Medical Centers, Neural AI Labs, Sovereign Biobank Consortia</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Land with self-serve Pro workspaces ($799/mo) and expand to multi-site Enterprise deployments ($2,999/mo) via signed compliance dossiers.</p>
-        </section>
-<section class="sf-card slide" data-slide="9">
-          <div class="sf-eyebrow">Slide 9 of 12 · 09 / Unit Economics</div>
-          <h2 style="font-size:28px;margin-top:8px;">Illustrative ARR Path: $203,844/yr (13 Accounts)</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">10 Pro accounts ($799/mo) + 3 Enterprise accounts ($2,999/mo) = $203,844/yr simulated ARR with >84% SaaS gross margin.</p>
-        </section>
-<section class="sf-card slide" data-slide="10">
-          <div class="sf-eyebrow">Slide 10 of 12 · 10 / Modular Scalability</div>
-          <h2 style="font-size:28px;margin-top:8px;">Cloud-Native Single Container to K8s</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Non-root Docker (UID 10001), 1-click Render/Fly blueprints, Prometheus /metrics, and PostgreSQL RLS migration SQL included out-of-the-box.</p>
-        </section>
-<section class="sf-card slide" data-slide="11">
-          <div class="sf-eyebrow">Slide 11 of 12 · 11 / Verification Proof</div>
-          <h2 style="font-size:28px;margin-top:8px;">Automated 10/10 Gate Certification</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">Verified via `signalforge verify`: auth, API key lifecycle, pass & fail-closed CSV gates, receipt integrity, PDF 1.4, ZIP SHA-256 manifest, MCP, webhooks & deploy preflight.</p>
-        </section>
-<section class="sf-card slide" data-slide="12">
-          <div class="sf-eyebrow">Slide 12 of 12 · 12 / Charter & Next Steps</div>
-          <h2 style="font-size:28px;margin-top:8px;">Truth-in-Evidence & Deployment</h2>
-          <p style="font-size:16px;color:var(--sf-muted);max-width:780px;margin-top:12px;">NeuroData Co-Op OS runs deterministic in-silico consent-lineage and de-identification verification; HIPAA Safe Harbor/Expert Determination and IRB DUA execution remain required.</p>
-        </section>
-  </div>
+  </header>
+  <main id="main">
+    <span class="nd-tag">Prototype · studio idea, not tested with users</span>
+    <h1>NeuroData Co-Op pitch deck</h1>
+    <div class="nd-deckbar">
+      <button type="button" class="nd-btn" id="prev">&larr; Previous</button>
+      <span class="nd-count" id="counter" aria-live="polite">1 / 12</span>
+      <button type="button" class="nd-btn" id="next">Next &rarr;</button>
+      <button type="button" class="nd-btn" id="printBtn">Print all slides</button>
+    </div>
+    <p class="nd-help">Tip: use the left and right arrow keys to move between slides.</p>
+    <section class="nd-card slide" data-slide="1" aria-labelledby="sl1">
+      <p class="nd-eyebrow">Slide 1 of 12 · Cover</p>
+      <h2 id="sl1">NeuroData Co-Op</h2>
+      <p>A planned data co-op for brain recordings. Donors keep a say in how their data is used. This deck describes a prototype, not a business with customers.</p>
+    </section>
+    <section class="nd-card slide" data-slide="2" aria-labelledby="sl2">
+      <p class="nd-eyebrow">Slide 2 of 12 · The problem</p>
+      <h2 id="sl2">Brain AI research is short of shared recordings</h2>
+      <p>AI models of the brain need many brain-wave recordings (EEG). Hospitals and donors hold back. They want proof of consent and proof that names are removed.</p><p>How big this problem is is not known yet.</p>
+    </section>
+    <section class="nd-card slide" data-slide="3" aria-labelledby="sl3">
+      <p class="nd-eyebrow">Slide 3 of 12 · Why now</p>
+      <h2 id="sl3">Rules on health data are getting stricter</h2>
+      <p>Research teams must show who agreed to what. Many still track this in spreadsheets. A single missed row can mean sharing without permission.</p>
+    </section>
+    <section class="nd-card slide" data-slide="4" aria-labelledby="sl4">
+      <p class="nd-eyebrow">Slide 4 of 12 · What we built</p>
+      <h2 id="sl4">A consent log check</h2>
+      <p>Paste a consent log. Any blocking row puts the whole list on hold. You get a plain result and a PDF report.</p><p><a class="nd-btn" href="./">Try it</a></p>
+    </section>
+    <section class="nd-card slide" data-slide="5" aria-labelledby="sl5">
+      <p class="nd-eyebrow">Slide 5 of 12 · Proof of what was checked</p>
+      <h2 id="sl5">A fingerprint for every check</h2>
+      <p>Each run gets a fingerprint (a SHA-256 hash). If anyone edits the result later, the fingerprint stops matching.</p><p>We have not checked this against FDA electronic record rules (21 CFR Part 11). That review is planned.</p>
+    </section>
+    <section class="nd-card slide" data-slide="6" aria-labelledby="sl6">
+      <p class="nd-eyebrow">Slide 6 of 12 · Security</p>
+      <h2 id="sl6">Accounts and keys, built on a shared studio kit</h2>
+      <p>The kit has password accounts, sign-in tokens and API keys (codes that let other software connect). Each team's data is kept apart. No outside security audit has been done yet.</p>
+    </section>
+    <section class="nd-card slide" data-slide="7" aria-labelledby="sl7">
+      <p class="nd-eyebrow">Slide 7 of 12 · For developers</p>
+      <h2 id="sl7">Other software can call the check</h2>
+      <p>The check has a web API with a documented format (OpenAPI). AI assistants can call it through MCP, a standard way for AI tools to use other software.</p>
+    </section>
+    <section class="nd-card slide" data-slide="8" aria-labelledby="sl8">
+      <p class="nd-eyebrow">Slide 8 of 12 · Who would buy</p>
+      <h2 id="sl8">Biobanks and hospital research teams</h2>
+      <p>We think biobanks, hospital data teams and AI labs would pay. We have not spoken to buyers yet.</p><p>Planned plans: Pro $799 a month, Enterprise $2,999 a month. Example prices, not live.</p>
+    </section>
+    <section class="nd-card slide" data-slide="9" aria-labelledby="sl9">
+      <p class="nd-eyebrow">Slide 9 of 12 · Money</p>
+      <h2 id="sl9">No revenue yet</h2>
+      <p>There are no customers and no sales. We will not project revenue until we have talked to buyers.</p>
+    </section>
+    <section class="nd-card slide" data-slide="10" aria-labelledby="sl10">
+      <p class="nd-eyebrow">Slide 10 of 12 · Running it</p>
+      <h2 id="sl10">Runs in one small container</h2>
+      <p>The prototype runs as a single app. Deploy files for common hosting services are included. It has not run for real users.</p>
+    </section>
+    <section class="nd-card slide" data-slide="11" aria-labelledby="sl11">
+      <p class="nd-eyebrow">Slide 11 of 12 · What is tested</p>
+      <h2 id="sl11">Automated tests on the prototype</h2>
+      <p>Software tests cover sign-in, the check, the report and the download. These test the code only. They say nothing about whether customers want it.</p>
+    </section>
+    <section class="nd-card slide" data-slide="12" aria-labelledby="sl12">
+      <p class="nd-eyebrow">Slide 12 of 12 · Limits and next steps</p>
+      <h2 id="sl12">What it does not replace</h2>
+      <p>It does not replace a HIPAA (US health privacy law) review, ethics board (IRB) approval or a signed data use agreement.</p><p>Next: talk to five biobank teams, then add consent scope and expiry checks.</p>
+    </section>
+
+    <p class="nd-foot">NeuroData Co-Op is a prototype from a venture studio. It has no customers or sales. Whether real teams need it is not known yet.</p>
+  </main>
+  <script src="/ui/signal-desk.js"></script>
   <script>
-    const slides = Array.from(document.querySelectorAll(".slide"));
-    let idx = 0;
-    function show(n) {
-      idx = (n + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
-      document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
-    }
-    function step(d) { show(idx + d); }
-    document.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
-    show(0);
-  </script>
-<script src="/ui/signal-desk.js"></script>
-<div class="sf-wrap" style="padding-top:0;padding-bottom:24px;">    <section class="sd-cutaway" data-sd-cutaway data-sd-selected-layer="4" data-sd-fail-msg="Safety limit crossed for intracortical: hardware interlock halted output.">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;">Interactive System &amp; Safety Layer Cutaway (neurodata-coop)</h2>
-        <span class="sd-state sd-state--verified" data-sd-cutaway-badge>WITHIN SAFE BOUNDS</span>
-      </div>
-      <div class="sd-cutaway-grid">
-        <div style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px;">
-          <svg style="display:block;width:100%;height:auto;" viewBox="0 0 540 270" role="img" aria-label="Interactive intracortical cutaway" data-sd-cutaway-svg></svg>
-          <div class="sd-pins"><button type="button" class="sd-pin" data-sd-pin="1" aria-pressed="false"><span class="sd-pin-num">1</span><span>Outer skin &amp; wireless power coil</span></button><button type="button" class="sd-pin" data-sd-pin="2" aria-pressed="false"><span class="sd-pin-num">2</span><span>Flush skull bone titanium pocket</span></button><button type="button" class="sd-pin" data-sd-pin="3" aria-pressed="false"><span class="sd-pin-num">3</span><span>Protective fluid cushion</span></button><button type="button" class="sd-pin" data-sd-pin="4" aria-pressed="true"><span class="sd-pin-num">4</span><span>Hair-thin flexible threads</span></button><button type="button" class="sd-pin" data-sd-pin="5" aria-pressed="false"><span class="sd-pin-num">5</span><span>Movement nerve layer</span></button></div>
-        </div>
-        <div>
-          <label style="display:flex;justify-content:space-between;font-family:sans-serif;font-weight:600;margin-bottom:6px;">
-            <span>Explode layer separation</span><span data-sd-explode-val>45%</span>
-          </label>
-          <input type="range" min="0" max="100" value="45" data-sd-explode style="width:100%;margin-bottom:12px;" />
-          <div data-sd-cutaway-info style="background:var(--page);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px;font-size:14px;"></div>
-          <p data-sd-cutaway-msg style="margin:0 0 10px 0;font-size:14px;font-weight:600;">All layers verified within physical safety limits.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="sd-btn sd-btn-fail" data-sd-test-failure>Test a failure</button>
-            <button type="button" class="sd-btn" data-sd-reset-safe>Reset safe defaults</button>
-          </div>
-        </div>
-      </div>
-    </section></div>
-<script>
     (function () {
-      var THEME_KEY = "sd_theme", LEGACY_KEY = "sf_theme", techMode = false;
-      var LAYERS = [{"n": "1", "depth": "0 - 4 mm", "plain": "Outer skin & wireless power coil", "tech": "Scalp & Inductive Telemetry", "why": "Keeps skin warming below 2.0 C while powering the implant."}, {"n": "2", "depth": "4 - 11 mm", "plain": "Flush skull bone titanium pocket", "tech": "Grade 23 Ti Pedestal & 22nm ASIC", "why": "Recesses electronics inside cranial bone with helium-tight seal."}, {"n": "3", "depth": "11 - 14 mm", "plain": "Protective fluid cushion", "tech": "Dura & CSF Bioheat Buffer", "why": "Absorbs brain motion and spreads chip heat safely."}, {"n": "4", "depth": "14 - 16 mm", "plain": "Hair-thin flexible threads", "tech": "Polyimide / SIROF Micro-Threads", "why": "Keeps Shannon k <= 1.85 so electrical pulses never harm cells."}, {"n": "5", "depth": "16 - 18 mm", "plain": "Movement nerve layer", "tech": "Layer V Motor Cortex (M1)", "why": "Maintains >= 180 um clearance from cortical blood vessels."}];
-      function getTheme() {
-        try {
-          var v = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (v === "research-dark" || v === "dark") return "research-dark";
-        } catch (_) {}
-        return "research-light";
-      }
-      function setTheme(t) {
-        var next = (t === "research-dark" || t === "dark") ? "research-dark" : "research-light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem(THEME_KEY, next); localStorage.setItem(LEGACY_KEY, next === "research-dark" ? "dark" : "light"); } catch (_) {}
-        document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) { b.textContent = next === "research-dark" ? "Paper light" : "Warm dark"; });
-        if (typeof window.onSdThemeChange === "function") window.onSdThemeChange(next);
-      }
-      function setJargon(isTech) {
-        techMode = Boolean(isTech);
-        document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.textContent = techMode ? "Technical codes" : "Plain words"; });
-        document.querySelectorAll("[data-plain][data-tech]").forEach(function (el) {
-          el.textContent = techMode ? el.getAttribute("data-tech") : el.getAttribute("data-plain");
-        });
-      }
-      function renderCutaway(root) {
-        var svg = root.querySelector("[data-sd-cutaway-svg]");
-        var info = root.querySelector("[data-sd-cutaway-info]");
-        var slider = root.querySelector("[data-sd-explode]");
-        var sel = Number(root.getAttribute("data-sd-selected-layer") || 4);
-        var sep = (Number(slider ? slider.value : 45) / 100) * 20;
-        if (svg) {
-          var out = ['<defs><pattern id="sdH" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 10L10 -2M6 10L10 6M-2 2L2 -2" stroke="var(--control-border)" stroke-width="1" opacity="0.45"/></pattern></defs>'];
-          LAYERS.forEach(function (L, idx) {
-            var y = Math.min(242, 34 + idx * 32 + idx * sep * 0.55);
-            var n = Number(L.n), active = n === sel;
-            var fill = active ? "var(--selected-fill)" : (idx % 2 === 0 ? "var(--paper)" : "var(--sand)");
-            var stroke = active ? "var(--rust)" : "var(--ink)";
-            out.push('<g data-layer-pick="' + n + '" style="cursor:pointer;"><polygon points="48,' + y + ' 320,' + (y - 16) + ' 392,' + (y + 8) + ' 120,' + (y + 24) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (active ? 2.2 : 1.4) + '"/><polygon points="48,' + y + ' 120,' + (y + 24) + ' 120,' + (y + 33) + ' 48,' + (y + 9) + '" fill="url(#sdH)" stroke="' + stroke + '" stroke-width="1.1"/><line x1="392" y1="' + (y + 10) + '" x2="424" y2="' + (y + 10) + '" stroke="' + stroke + '" stroke-width="1.4"/><circle cx="438" cy="' + (y + 10) + '" r="11" fill="' + (active ? "var(--rust)" : "var(--espresso)") + '" stroke="var(--paper)" stroke-width="2"/><text x="438" y="' + (y + 14) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace" fill="var(--on-espresso)">' + n + '</text><text x="456" y="' + (y + 14) + '" font-size="13" font-family="sans-serif" fill="var(--ink)">' + L.depth + '</text></g>');
-          });
-          svg.innerHTML = out.join("");
-          svg.querySelectorAll("[data-layer-pick]").forEach(function (g) {
-            g.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", g.getAttribute("data-layer-pick")); renderCutaway(root); });
-          });
-        }
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-sd-pin")) === sel ? "true" : "false"); });
-        if (info) {
-          var picked = LAYERS.find(function (l) { return Number(l.n) === sel; }) || LAYERS[0];
-          info.innerHTML = '<strong>Layer ' + picked.n + ' (' + picked.depth + '): <span data-plain="' + picked.plain + '" data-tech="' + picked.tech + '">' + (techMode ? picked.tech : picked.plain) + '</span></strong><div style="margin-top:4px;color:var(--muted);">' + picked.why + '</div>';
-        }
-      }
-      setTheme(getTheme());
-      document.querySelectorAll("[data-sd-theme-toggle]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var c = document.documentElement.getAttribute("data-theme");
-          setTheme(c === "research-dark" || c === "dark" ? "research-light" : "research-dark");
-        });
-      });
-      document.querySelectorAll("[data-sd-jargon]").forEach(function (b) { b.addEventListener("click", function () { setJargon(!techMode); }); });
-      document.querySelectorAll("[data-sd-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
-      document.querySelectorAll("[data-sd-cutaway]").forEach(function (root) {
-        renderCutaway(root);
-        var sl = root.querySelector("[data-sd-explode]");
-        if (sl) sl.addEventListener("input", function () {
-          var v = root.querySelector("[data-sd-explode-val]"); if (v) v.textContent = sl.value + "%"; renderCutaway(root);
-        });
-        root.querySelectorAll("[data-sd-pin]").forEach(function (b) {
-          b.addEventListener("click", function () { root.setAttribute("data-sd-selected-layer", b.getAttribute("data-sd-pin")); renderCutaway(root); });
-        });
-        var fb = root.querySelector("[data-sd-test-failure]"), rb = root.querySelector("[data-sd-reset-safe]");
-        var badge = root.querySelector("[data-sd-cutaway-badge]"), msg = root.querySelector("[data-sd-cutaway-msg]");
-        if (fb) fb.addEventListener("click", function () {
-          root.classList.add("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--conflict"; badge.textContent = "CONFLICT · UNSAFE LIMIT"; }
-          if (msg) msg.textContent = root.getAttribute("data-sd-fail-msg") || "Safety limit crossed — hardware interlock halted output.";
-        });
-        if (rb) rb.addEventListener("click", function () {
-          root.classList.remove("is-conflict");
-          if (badge) { badge.className = "sd-state sd-state--verified"; badge.textContent = "WITHIN SAFE BOUNDS"; }
-          if (msg) msg.textContent = "All layers verified within physical safety limits.";
-        });
-      });
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide")), idx = 0;
+      function show(k) { idx = (k + slides.length) % slides.length; slides.forEach(function (s, i) { s.classList.toggle("active", i === idx); }); document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length; }
+      document.getElementById("prev").addEventListener("click", function () { show(idx - 1); });
+      document.getElementById("next").addEventListener("click", function () { show(idx + 1); });
+      document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+      document.addEventListener("keydown", function (e) { var t = (document.activeElement || {}).tagName; if (t === "INPUT" || t === "TEXTAREA") return; if (e.key === "ArrowRight") show(idx + 1); if (e.key === "ArrowLeft") show(idx - 1); });
+      show(0);
     })();
-</script>
+  </script>
 </body>
 </html>

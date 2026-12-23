@@ -1,4 +1,9 @@
-"""Standalone Product #12: NeuroStim Closed-Loop Therapy OS — Adaptive DBS, Chronic Pain & Pediatric RNS SaaS."""
+"""Standalone Product #12: NeuroStim Closed-Loop (prototype).
+
+A learning prototype that compares a few brain stimulation design numbers with
+fixed example limits for mood DBS, chronic pain and child epilepsy (RNS) designs.
+It is threshold comparisons only. Not FDA-cleared, not a therapy system, not for patient care.
+"""
 from __future__ import annotations
 
 import os
@@ -20,24 +25,24 @@ from products._shared_saas import build_standalone_product_server
 PRICING = [
     {
         "id": "neuromod_pro",
-        "name": "Neuromod Pro",
+        "name": "Team (example price, not live)",
         "price_usd_mo": 899,
         "seats": 10,
         "features": [
-            "Closed-Loop Psychiatric Biomarker DBS & Hypomania Guardrail",
-            "Adaptive Chronic Pain ACC/OFC Biomarker & Opioid-Sparing Audit",
-            "Pediatric Epilepsy RNS Skull Growth & Subpart D Verification",
+            "Planned: mood DBS design pre-check against example limits",
+            "Planned: chronic pain design pre-check against example limits",
+            "Planned: child epilepsy implant design pre-check against example limits",
         ],
     },
     {
         "id": "neuromod_enterprise",
-        "name": "Clinical Therapy Enterprise",
+        "name": "Clinic group (example price, not live)",
         "price_usd_mo": 3299,
         "seats": 50,
         "features": [
-            "Multi-Indication Neuromodulation Safety Dossiers",
-            "Dedicated PostgreSQL RLS & Clinic Telemetry Hooks",
-            "21 CFR Part 11 SHA-256 Closed-Loop Therapy Receipts",
+            "Planned: reports that cover several therapies (not built yet)",
+            "Planned: separate data space per team (not built yet)",
+            "Planned: result fingerprints to spot later changes (not a regulatory compliance claim)",
         ],
     },
 ]
@@ -94,7 +99,7 @@ def _handle_api(
 def build_server(host: str = "0.0.0.0", port: int = 8312, data_dir: Path | None = None):
     return build_standalone_product_server(
         product_slug="neurostim-closedloop",
-        product_name="NeuroStim Closed-Loop Therapy OS",
+        product_name="NeuroStim Closed-Loop (prototype)",
         pricing_tiers=PRICING,
         ui_html_path=PRODUCT_DIR / "index.html",
         api_handler=_handle_api,
@@ -107,5 +112,5 @@ def build_server(host: str = "0.0.0.0", port: int = 8312, data_dir: Path | None 
 if __name__ == "__main__":
     p = int(os.environ.get("PORT", "8312"))
     srv = build_server(port=p)
-    print(f"NeuroStim Closed-Loop Therapy OS live on http://127.0.0.1:{p}/")
+    print(f"NeuroStim Closed-Loop prototype running on http://127.0.0.1:{p}/")
     srv.serve_forever()

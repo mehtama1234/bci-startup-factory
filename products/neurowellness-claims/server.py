@@ -1,4 +1,4 @@
-"""Standalone Product #34: NeuroWellness Claims & Consumer EMG Desk — FDA Wellness Boundary & Mass-Scale sEMG SaaS."""
+"""Standalone Product #34 (prototype): NeuroWellness Claims Check. Flags words from a short list in wearable ad copy. Not legal advice."""
 from __future__ import annotations
 
 import os
@@ -17,8 +17,8 @@ from packages.bci_wellness_claims import audit_wellness_vs_device_claims
 from products._shared_saas import build_standalone_product_server
 
 PRICING = [
-    {"id": "wellness_pro", "name": "Consumer Neuro Pro", "price_usd_mo": 499, "seats": 10, "features": ["FDA General Wellness vs. SaMD Marketing Copy Screener", "100k-Unit sEMG/Dry-EEG BOM COGS & LTV/CAC Modeler", "SHA-256 Consumer Launch Compliance Receipts"]},
-    {"id": "wellness_enterprise", "name": "Brand Compliance Enterprise", "price_usd_mo": 1799, "seats": 40, "features": ["Multi-SKU FTC/FDA Claim Screening Pipeline", "Dedicated PostgreSQL RLS & Legal Review Exports", "21 CFR Part 11 Marketing Audit Trail"]},
+    {"id": "wellness_pro", "name": "Consumer Neuro Pro (planned, example price, not live)", "price_usd_mo": 499, "seats": 10, "features": ["Wellness copy word check against a short 19-word list (prototype)", "Rough per-device profit estimate with fixed example numbers (prototype)", "SHA-256 fingerprint on each saved check (prototype; viewing past checks not built yet)"]},
+    {"id": "wellness_enterprise", "name": "Brand Compliance Enterprise (planned, example price, not live)", "price_usd_mo": 1799, "seats": 40, "features": ["Many products at once (planned, not built yet)", "Exports for your lawyer (planned, not built yet)", "Audit trail for marketing changes (planned, not built yet)"]},
 ]
 
 

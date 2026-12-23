@@ -1,4 +1,4 @@
-"""Standalone Product #21: NeuroDrug BBB & CNS Delivery OS — Focused Ultrasound BBB Opening & Pharma CDx SaaS."""
+"""Standalone Product #21: NeuroDrug BBB (prototype). Rule checks for a planned focused-ultrasound brain drug-delivery session."""
 from __future__ import annotations
 
 import os
@@ -23,9 +23,9 @@ PRICING = [
         "price_usd_mo": 1099,
         "seats": 10,
         "features": [
-            "Microbubble-Mediated FUS BBB Stable Cavitation Window",
-            "PCD Hemorrhage Guard & 24-Hr Re-Closure Kinetics",
-            "CNS Pharma Phase II/III EEG/MEG Companion Biomarker CDx",
+            "Example price, not live. Payments are not built yet.",
+            "Ultrasound strength (MI) and bubble noise rule checks (prototype)",
+            "Brain-signal (EEG) repeat-test score check (prototype)",
         ],
     },
     {
@@ -34,9 +34,9 @@ PRICING = [
         "price_usd_mo": 3799,
         "seats": 50,
         "features": [
-            "Multi-Site CNS Oncology & Alzheimer's Trial Packs",
-            "Dedicated PostgreSQL RLS & FDA BQP Exports",
-            "21 CFR Part 11 SHA-256 Cavitation & CDx Receipts",
+            "Example price, not live. Payments are not built yet.",
+            "Shared checks across trial sites: planned, not built yet",
+            "Audit logs and exports: planned, not built yet",
         ],
     },
 ]
