@@ -469,6 +469,66 @@
     </ul>
   </section>
 
+  <section class="panel" id="ns-sim" aria-label="Preclinical GLP Study Duration and Chip Thermal Envelope Simulator">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <p class="kicker" style="margin:0;">PRECLINICAL TRANSLATION SIMULATOR · GLP TO IDE</p>
+        <h2 style="margin:2px 0 0;">Chronic Animal Study Duration &amp; Implant Thermal Envelope</h2>
+      </div>
+      <span class="pill" id="ns-pill">IDE READY · 180 DAYS</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Chronic Large-Animal GLP Study Duration: <strong id="ns-dy-lbl" style="color:var(--rust);">180 days</strong>
+          <input type="range" id="ns-dy" min="15" max="365" step="5" value="180" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Implant Chip Dissipation Power: <strong id="ns-pw-lbl" style="color:var(--rust);">12 mW</strong>
+          <input type="range" id="ns-pw" min="2" max="80" step="1" value="12" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div class="acts no-print" style="margin-top:2px;">
+          <button type="button" class="btn btn--ghost" id="ns-ex-safe">180d / 12 mW GLP (Safe)</button>
+          <button type="button" class="btn" id="ns-ex-fail">45d / 55 mW Thermal Hold Fault</button>
+        </div>
+        <p class="hint" id="ns-room" style="margin:0;"></p>
+      </div>
+      <div>
+        <svg id="ns-svg" viewBox="0 0 420 124" role="img" aria-label="Chronic GLP duration gauge against 90 day IDE readiness floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="hint" style="margin:8px 0 0;"><strong>PM Translational Note:</strong> FDA IDE reviews expect &ge; 90-day chronic large-animal histology paired with &le; 2.0 &deg;C tissue warming (~40 mW intracortical cap). <em>Illustrative model only; not FDA advice.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var dyEl = document.getElementById("ns-dy"), pwEl = document.getElementById("ns-pw");
+      function draw() {
+        var dy = parseInt(dyEl.value, 10), pw = parseInt(pwEl.value, 10);
+        document.getElementById("ns-dy-lbl").textContent = dy + " days";
+        document.getElementById("ns-pw-lbl").textContent = pw + " mW";
+        var deg = +(pw * 0.05).toFixed(2);
+        var ok = dy >= 90 && deg <= 2.0;
+        var pill = document.getElementById("ns-pill");
+        pill.textContent = ok ? ("IDE READY · " + dy + " DAYS") : (deg > 2.0 ? ("THERMAL TRIP · +" + deg + " °C") : ("SHORT GLP · " + dy + " DAYS"));
+        pill.className = "pill" + (ok ? "" : " pill--notrun");
+        document.getElementById("ns-room").innerHTML = ok
+          ? "<strong>+" + (dy - 90) + " days above the 90-day GLP floor</strong> with estimated <strong>+" + deg.toFixed(2) + " °C</strong> cortical warming (&le; 2.0 °C cap)."
+          : (deg > 2.0 ? "<strong>Estimated tissue warming (+" + deg.toFixed(2) + " °C) exceeds 2.0 °C ISO 14708-3 limit</strong> — reduce ASIC power below 40 mW before animal cohort." : "<strong>GLP duration (" + dy + " days) falls short of 90-day floor</strong> — chronic encapsulation data will be incomplete for IDE filing.");
+        var scale = function (v) { return Math.min(380, Math.round((v / 365) * 380)); };
+        var limX = 20 + scale(90);
+        document.getElementById("ns-svg").innerHTML =
+          '<defs><pattern id="ns-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#ns-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + Math.max(8, scale(dy)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 24) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">90-DAY GLP FLOOR</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">GLP STUDY: ' + dy + ' DAYS · EST. WARMING: +' + deg.toFixed(2) + ' °C</text>';
+      }
+      dyEl.addEventListener("input", draw); pwEl.addEventListener("input", draw);
+      document.getElementById("ns-ex-safe").addEventListener("click", function () { dyEl.value = 180; pwEl.value = 12; draw(); });
+      document.getElementById("ns-ex-fail").addEventListener("click", function () { dyEl.value = 45; pwEl.value = 55; draw(); });
+      draw();
+    })();
+  </script>
+
   <section class="panel no-print" aria-labelledby="plansTitle" id="plansSec">
     <h2 id="plansTitle">Plans (planned, not live)</h2>
     <p class="panel__sub">Paid plans are not built yet. There is no checkout. Prices are examples, not live.</p>

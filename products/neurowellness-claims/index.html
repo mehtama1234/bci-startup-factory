@@ -329,6 +329,65 @@
     </details>
   </section>
 
+  <section class="panel" id="nw-sim" aria-label="FDA General Wellness Enforcement-Discretion and Ad Spend Risk Simulator">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <p class="kicker" style="margin:0;">GENERAL WELLNESS SIMULATOR · FDA / FTC CLAIM EXPOSURE</p>
+        <h2 style="margin:2px 0 0;">Disease-Claim Count &amp; Ad-Spend Enforcement Exposure</h2>
+      </div>
+      <span class="pill" id="nw-pill">WELLNESS SAFE HARBOR · 0 CLAIMS</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Disease or Treatment Claim Terms in Funnel: <strong id="nw-cl-lbl" style="color:var(--rust);">0 terms</strong>
+          <input type="range" id="nw-cl" min="0" max="8" step="1" value="0" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Monthly Paid Acquisition Spend Exposed: <strong id="nw-ad-lbl" style="color:var(--rust);">$45,000 / mo</strong>
+          <input type="range" id="nw-ad" min="10000" max="250000" step="5000" value="45000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div class="btns no-print" style="margin-top:2px;">
+          <button type="button" class="btn" id="nw-ex-safe">0 Claims / Wellness Copy (Safe)</button>
+          <button type="button" class="btn btn-primary" id="nw-ex-fail">3 Disease Claims Warning Fault</button>
+        </div>
+        <p class="muted" id="nw-room" style="margin:0;font-size:13.5px;"></p>
+      </div>
+      <div>
+        <svg id="nw-svg" viewBox="0 0 420 124" role="img" aria-label="Disease claim count gauge against zero-claim FDA general wellness boundary" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="muted" style="margin:8px 0 0;font-size:13px;"><strong>PM Growth-Compliance Note:</strong> A single unapproved disease claim (e.g., "treats ADHD" or "prevents seizures") voids FDA General Wellness discretion and risks Meta/Google ad-account suspension. <em>Illustrative model only; not legal advice.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var clEl = document.getElementById("nw-cl"), adEl = document.getElementById("nw-ad");
+      function draw() {
+        var cl = parseInt(clEl.value, 10), ad = parseInt(adEl.value, 10);
+        document.getElementById("nw-cl-lbl").textContent = cl + " term" + (cl === 1 ? "" : "s");
+        document.getElementById("nw-ad-lbl").textContent = "$" + ad.toLocaleString() + " / mo";
+        var ok = cl === 0;
+        var pill = document.getElementById("nw-pill");
+        pill.textContent = ok ? "WELLNESS SAFE HARBOR · 0 CLAIMS" : ("ENFORCEMENT RISK · " + cl + " CLAIM" + (cl === 1 ? "" : "S"));
+        pill.className = "pill" + (ok ? "" : " pill--notrun");
+        document.getElementById("nw-room").innerHTML = ok
+          ? "<strong>Zero disease/treatment claims detected</strong> — $" + ad.toLocaleString() + "/mo ad funnel stays inside FDA General Wellness safe harbor."
+          : "<strong>" + cl + " medical claim term" + (cl === 1 ? "" : "s") + " found</strong> — exposes <strong>$" + ad.toLocaleString() + "/mo</strong> in paid spend to FDA Warning Letter or ad-platform takedown.";
+        var scale = function (v) { return Math.min(380, Math.round((v / 8) * 380)); };
+        var limX = 20 + scale(1);
+        document.getElementById("nw-svg").innerHTML =
+          '<defs><pattern id="nw-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="' + limX + '" y="26" width="' + (400 - limX) + '" height="44" fill="url(#nw-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + (cl === 0 ? 10 : Math.max(12, scale(cl))) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 10) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">0-CLAIM SAFE HARBOR</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">DISEASE CLAIMS: ' + cl + ' · AD SPEND AT RISK: $' + (ok ? 0 : Math.round(ad / 1000)) + 'K/MO</text>';
+      }
+      clEl.addEventListener("input", draw); adEl.addEventListener("input", draw);
+      document.getElementById("nw-ex-safe").addEventListener("click", function () { clEl.value = 0; adEl.value = 45000; draw(); });
+      document.getElementById("nw-ex-fail").addEventListener("click", function () { clEl.value = 3; adEl.value = 120000; draw(); });
+      draw();
+    })();
+  </script>
+
   <section class="panel" aria-labelledby="plans-h">
     <h2 id="plans-h">Prices we plan to charge</h2>
     <p class="panel__sub">Sign-up and payment are not built yet. Prices below are example prices, not live.</p>

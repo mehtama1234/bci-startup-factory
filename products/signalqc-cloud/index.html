@@ -326,6 +326,66 @@
     <p class="small">These limits are prototype choices. They have not been checked against expert reviewers yet.</p>
   </section>
 
+  <section class="panel" id="sq-sim" aria-label="Multi-Site EEG Recording Yield and Re-Book Cost Simulator">
+    <div class="panel__head">
+      <div>
+        <p class="kicker" style="margin:0;">TRIAL DATA-QUALITY SIMULATOR · MULTI-SITE EEG QC</p>
+        <h2 style="margin:2px 0 0;">Usable Channel Yield &amp; Clinical Re-Book Cost Exposure</h2>
+      </div>
+      <span class="pill" id="sq-pill">SESSION PASS · 92%</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
+        <label style="font-weight:600;">Usable EEG Channels After Artifact Screen: <strong id="sq-ch-lbl" style="color:var(--rust);">92%</strong>
+          <input type="range" id="sq-ch" min="40" max="100" step="1" value="92" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <label style="font-weight:600;">Cost per Re-Booked Clinical Visit: <strong id="sq-ct-lbl" style="color:var(--rust);">$1,200</strong>
+          <input type="range" id="sq-ct" min="400" max="3500" step="100" value="1200" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;">
+          <button type="button" class="btn" id="sq-ex-safe">92% Clean Session (Pass)</button>
+          <button type="button" class="btn btn--main" id="sq-ex-fail">68% Loose-Cap Re-Book Fault</button>
+        </div>
+        <p class="hint" id="sq-room" style="margin:0;"></p>
+      </div>
+      <div>
+        <svg id="sq-svg" viewBox="0 0 420 124" role="img" aria-label="Usable EEG channel share gauge against 85 percent pass floor" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+        <p class="hint" style="margin:8px 0 0;"><strong>PM Clinical-Ops Note:</strong> Catching flat or mains-hum channels while the patient is still in the chair eliminates repeat visits across 40-patient multi-site biomarker trials. <em>Illustrative model only.</em></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var chEl = document.getElementById("sq-ch"), ctEl = document.getElementById("sq-ct");
+      function draw() {
+        var ch = parseInt(chEl.value, 10), ct = parseInt(ctEl.value, 10);
+        document.getElementById("sq-ch-lbl").textContent = ch + "%";
+        document.getElementById("sq-ct-lbl").textContent = "$" + ct.toLocaleString();
+        var ok = ch >= 85;
+        var trialWaste = ok ? 0 : Math.round(40 * ((85 - ch) / 45) * ct);
+        var pill = document.getElementById("sq-pill");
+        pill.textContent = ok ? ("SESSION PASS · " + ch + "%") : ("RE-BOOK NEEDED · " + ch + "%");
+        pill.className = "pill" + (ok ? "" : " pill--gap");
+        document.getElementById("sq-room").innerHTML = ok
+          ? "<strong>+" + (ch - 85) + " percentage points above</strong> the 85% usable-channel floor — <strong>$0</strong> repeat-visit waste."
+          : "<strong>Usable share (" + ch + "%) fell below 85% floor</strong> — triggers immediate re-seat or ~$<strong>" + trialWaste.toLocaleString() + "</strong> projected re-book waste across a 40-patient trial.";
+        var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
+        var limX = 20 + scale(85);
+        document.getElementById("sq-svg").innerHTML =
+          '<defs><pattern id="sq-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#sq-h)" opacity="0.5"/>'
+          + '<rect x="20" y="34" width="' + Math.max(8, scale(ch)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
+          + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
+          + '<text x="' + (limX - 76) + '" y="98" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">85% USABLE FLOOR</text>'
+          + '<text x="20" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--mute)">USABLE CHANNELS: ' + ch + '% · 40-PT RE-BOOK WASTE: $' + trialWaste.toLocaleString() + '</text>';
+      }
+      chEl.addEventListener("input", draw); ctEl.addEventListener("input", draw);
+      document.getElementById("sq-ex-safe").addEventListener("click", function () { chEl.value = 92; ctEl.value = 1200; draw(); });
+      document.getElementById("sq-ex-fail").addEventListener("click", function () { chEl.value = 68; ctEl.value = 1800; draw(); });
+      draw();
+    })();
+  </script>
+
   <section class="panel" aria-labelledby="acctTitle">
     <div class="panel__head"><h2 id="acctTitle">Keep your latest check with an account</h2><span class="pill">Optional</span></div>
     <p class="hint">You are using a demo workspace. You do not need an account to try the check. Accounts live only on this prototype server and may be wiped.</p>
