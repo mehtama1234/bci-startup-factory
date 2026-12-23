@@ -355,6 +355,79 @@
       })();
     </script>
 
+    <!-- HK_WAVE3_ROI -->
+    <section class="hk-pm-panel" id="w3-roi" aria-label="NeuroASIC Forge Competitor Trade-Off and OEM Silicon ROI Comparison">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">BUYER DILIGENCE &amp; COMPETITOR BENCHMARK · 65NM NEURAL ASIC</span>
+          <h3 style="margin:2px 0 0;font-family:Fraunces,Georgia,serif;font-size:21px;">Time-to-Silicon Trade-Off &amp; OEM NRE Savings</h3>
+        </div>
+        <button type="button" class="sd-btn no-print" id="w3-copy">Copy Buyer ROI Brief (.md)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" role="group" aria-label="Incumbent benchmark selector">
+        <button type="button" class="sd-pin" data-w3-cmp="0" aria-pressed="true"><span class="sd-pin-num">A</span><span>vs. Custom In-House Tapeout</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="1" aria-pressed="false"><span class="sd-pin-num">B</span><span>vs. Off-the-Shelf COTS (Intan)</span></button>
+        <button type="button" class="sd-pin" data-w3-cmp="2" aria-pressed="false"><span class="sd-pin-num">C</span><span>vs. Legacy 180nm Implant Die</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:start;">
+        <div style="background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px;font-family:system-ui,-apple-system,sans-serif;font-size:13.5px;">
+          <label style="font-weight:600;display:block;margin-bottom:10px;">OEM Implant Units Shipped (3-Yr Ramp): <strong id="w3-vol-lbl" style="color:var(--rust);">500 units</strong>
+            <input type="range" id="w3-vol" min="100" max="2000" step="100" value="500" style="width:100%;margin-top:6px;" />
+          </label>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);" id="w3-kicker">VS. CUSTOM IN-HOUSE TAPEOUT</div>
+          <p style="margin:6px 0 8px;color:var(--ink);" id="w3-summary"></p>
+          <div style="font-size:12.5px;color:var(--muted);" id="w3-metrics"></div>
+        </div>
+        <div>
+          <svg id="w3-svg" viewBox="0 0 420 124" role="img" aria-label="Side-by-side silicon bring-up months of NeuroASIC Forge vs incumbent" style="width:100%;height:auto;background:var(--page);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);"><strong>Diligence Boundary:</strong> Foundry NRE budgets, tapeout schedules, and per-die royalties are illustrative picks-and-shovels OEM models; not fabricated silicon.</p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var CMPS = [
+          { k: "VS. CUSTOM IN-HOUSE TAPEOUT", inc: "In-House 65nm (28 mos)", incMo: 28, ourMo: 4, baseSave: 8500, perUnit: 0.4, s: "Eliminates hiring a 12-person mixed-signal team and 28 months of mask-set respins—license a verified 65nm neural AFE die in 4 months.", m: "Saves ~$8.5M+ in upfront R&D burn before first-in-human IDE." },
+          { k: "VS. OFF-THE-SHELF COTS (INTAN)", inc: "COTS Bench Chip (Not Implantable)", incMo: 18, ourMo: 4, baseSave: 2200, perUnit: 1.2, s: "Delivers 4.5 µW/ch implantable-grade hermetic die with full ISO 13485 traceability—COTS bench chips fail thermal & FDA DHF audits.", m: "3.5x lower power per channel vs. discrete research amplifiers." },
+          { k: "VS. LEGACY 180NM IMPLANT DIE", inc: "Legacy 180nm (16 ch)", incMo: 22, ourMo: 4, baseSave: 4100, perUnit: 0.9, s: "Packs 16x more channels into the same 4.2 mm cranial footprint with integrated on-die spike compression and 524B crypto engine.", m: "Cuts titanium can volume by 60% while keeping noise < 2.2 µVrms." }
+        ];
+        var cur = 0, volEl = document.getElementById("w3-vol");
+        function draw() {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10);
+          document.getElementById("w3-vol-lbl").textContent = vol.toLocaleString() + " units";
+          document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+            b.setAttribute("aria-pressed", Number(b.getAttribute("data-w3-cmp")) === cur ? "true" : "false");
+          });
+          var totalK = Math.round(c.baseSave + vol * c.perUnit);
+          document.getElementById("w3-kicker").textContent = c.k + " · OEM CAPITAL SAVED: $" + (totalK / 1000).toFixed(1) + "M";
+          document.getElementById("w3-summary").textContent = c.s;
+          document.getElementById("w3-metrics").innerHTML = "<strong>Key Advantage:</strong> " + c.m;
+          var scale = function (v) { return Math.min(340, Math.round((v / 32) * 340)); };
+          document.getElementById("w3-svg").innerHTML =
+            '<defs><pattern id="w3-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+            + '<text x="20" y="18" font-family="ui-monospace,monospace" font-size="10.5" fill="#5a5047">MONTHS TO IMPLANT-GRADE SILICON (LOWER = FASTER)</text>'
+            + '<rect x="20" y="28" width="' + scale(c.incMo) + '" height="24" rx="3" fill="url(#w3-h)" stroke="#7d7268" stroke-width="1"/>'
+            + '<text x="30" y="44" font-family="ui-monospace,monospace" font-size="10.5" fill="#2b2622">' + c.incMo + ' mos (' + c.inc + ')</text>'
+            + '<rect x="20" y="62" width="' + Math.max(150, scale(c.ourMo)) + '" height="26" rx="3" fill="#2b2622"/>'
+            + '<text x="30" y="79" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#fbf7f0">NeuroASIC: ' + c.ourMo + ' mos</text>'
+            + '<text x="20" y="108" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#9a4a22">ILLUSTRATIVE OEM CAPITAL SAVED: $' + (totalK / 1000).toFixed(1) + 'M (' + vol.toLocaleString() + ' UNITS)</text>';
+        }
+        document.querySelectorAll("#w3-roi [data-w3-cmp]").forEach(function (b) {
+          b.addEventListener("click", function () { cur = Number(b.getAttribute("data-w3-cmp")); draw(); });
+        });
+        volEl.addEventListener("input", draw);
+        document.getElementById("w3-copy").addEventListener("click", function () {
+          var c = CMPS[cur], vol = parseInt(volEl.value, 10), btn = document.getElementById("w3-copy");
+          var totalK = Math.round(c.baseSave + vol * c.perUnit);
+          var md = "# NeuroASIC Forge — Buyer ROI Brief (" + c.k + ")\n- 3-Yr Volume: " + vol + " units\n- Time to Silicon: " + c.ourMo + " mos vs. " + c.incMo + " mos (" + c.inc + ")\n- Illustrative OEM Capital Saved: $" + (totalK / 1000).toFixed(1) + "M\n- Summary: " + c.s + "\n";
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(function () {});
+          btn.textContent = "Copied ROI Brief!";
+          setTimeout(function () { btn.textContent = "Copy Buyer ROI Brief (.md)"; }, 1600);
+        });
+        draw();
+      })();
+    </script>
+
     <!-- HK_PM_READINESS -->
     <section class="hk-pm-panel" aria-label="Product Management and Clinical Readiness">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
