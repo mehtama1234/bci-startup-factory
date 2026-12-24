@@ -418,7 +418,7 @@
       <div class="gate__head"><h2 id="ruler-h">The runway ruler</h2><span class="pill pill--preview">Preview, not the verdict</span></div>
       <p class="hint">Drag the numbers and watch where the cash runs out. The verdict comes only from the server when you run the check.</p>
       <p class="readout" id="rrRead" aria-live="polite">Cash and grants last about – months.</p>
-      <div class="ruler-wrap" id="rrWrap"><svg class="ruler-svg" id="rrSvg" role="img" aria-labelledby="rrRead"></svg></div>
+      <div class="ruler-wrap" id="rrWrap"><svg class="ruler-svg" id="rrSvg" role="img" aria-label="Runway ruler chart" aria-labelledby="rrRead"></svg></div>
       <ul class="legend" aria-label="What the ruler marks">
         <li><b>Bar</b> months the money lasts</li>
         <li><b>Dashed line</b> the 18-month floor</li>
@@ -795,7 +795,7 @@
     const m = cd.match(/filename="([^"]+)"/);
     if (m && lastName) {
       const got = m[1].replace(/^neurovac_/, "").replace(/_(ic_memo\.pdf|dossier\.zip)$/, "");
-      const want = lastName.toLowerCase().replace(/ /g, "_");
+      const want = lastName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "startup";
       if (got !== want) {
         $("dlStatus").className = "status is-error";
         $("dlStatus").textContent = "Download stopped. The latest check here is for \"" + got.replace(/_/g, " ") + "\", not " + lastName + ". Another visitor ran a check after you. Press Run the check again, then download straight away.";

@@ -115,6 +115,11 @@
     .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
     .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-actions{display:inline-flex;align-items:center;gap:var(--s1);margin-left:auto}
+    .bar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-label)/1 var(--font-ui);cursor:pointer}
+    .bar-btn:hover{background:color-mix(in srgb,var(--on-bar) 10%,transparent)}
+    @media (max-width:520px){.bar-actions{margin-left:0}}
+    @media print{.appbar,.where,.acts,.bar-actions,.skip{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none;break-inside:avoid}}
 
     /* ---- "you are here": the screen's one rust mark is the current step ---- */
     .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
@@ -273,6 +278,10 @@
   <header class="appbar">
     <a class="brand" href="#top" aria-label="NeuroWear Lab Check, top of the screen"><svg class="mark" width="272" height="40" viewBox="0 0 272 40" role="img" aria-label="NeuroWear Lab Check mark: a wristband, a light probe and a cell cluster each send up one rod against a single line"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 9.6 C9.8 8.9, 17.3 9.4, 24.6 9.1 C30.2 8.9, 34.8 9.5, 38.1 9.2" stroke-width="1.8"/><path d="M2.6 6.8 L2.4 12.4 M38.0 6.4 L38.2 12.1" stroke-width="1.3"/><path d="M8.1 29.3 L8.3 5.2 M20.2 25.4 L19.9 4.6 M32.0 28.6 L32.2 5.4" stroke-width="1.4"/><path d="M3.1 31.8 C3.4 29.2, 12.6 28.9, 13.2 31.6 C13.6 34.3, 3.0 34.6, 3.1 31.8 Z" stroke-width="1.4"/><path d="M16.4 25.6 L23.8 25.3 L20.3 36.4 Z" stroke-width="1.4"/></g><g fill="currentColor"><circle cx="29.6" cy="31.4" r="2.2"/><circle cx="34.3" cy="30.6" r="2.1"/><circle cx="32.1" cy="34.9" r="2.0"/></g><text x="48" y="27">NeuroWear</text><text class="mark__tag" x="172" y="27">LAB CHECK</text></svg></a>
     <span class="bar-pill">Prototype · not tested with real labs</span>
+    <div class="bar-actions">
+      <button type="button" class="bar-btn" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme">Dark theme</button>
+      <button type="button" class="bar-btn" id="print-btn" aria-label="Print this check report">Print</button>
+    </div>
   </header>
   <nav class="where" aria-label="You are here">
     <span class="where__k">You are at</span>
@@ -374,6 +383,7 @@
         <p class="notice" id="demo-note"><strong>Demo only.</strong> Do not enter confidential numbers. Runs are saved on this demo server. Our builders can see them too.</p>
         <div class="acts">
           <button type="submit" class="btn" id="run">Run the check</button>
+          <button type="button" class="btn btn--ghost" id="fail-preset">Load failing example</button>
           <button type="button" class="btn btn--ghost" id="reset">Reset example numbers</button>
         </div>
       </form>
@@ -520,7 +530,7 @@
         var el = $(f.id), msg = "";
         if (act.indexOf(f) >= 0) {
           var raw = el.value.trim(), v = Number(raw);
-          if (raw === "" || isNaN(v)) msg = "Please enter a number.";
+          if (raw === "" || isNaN(v) || !isFinite(v)) msg = "Please enter a number.";
           else if (v < f.min || v > f.max) msg = "Enter a number from " + f.min + " to " + f.max + " " + f.unit + ".";
           else if (f.whole && Math.floor(v) !== v) msg = "Enter a whole number of days.";
           if (msg) bad.push({ id:f.id, name:f.name }); else body[f.key] = v;
@@ -615,7 +625,7 @@
       shown.forEach(function (p) { h += partHtml(p, data, sent); });
       h += '<div class="receipt"><dl><dt>Run number</dt><dd>' + esc(data.project_id || "not given") + '</dd>';
       h += '<dt>Receipt code</dt><dd><code class="code" id="receipt">' + esc(data.receipt_sha256 || "not given") + '</code>';
-      h += '<button type="button" class="btn btn--ghost btn--small" id="copy">Copy receipt code</button> <span id="copy-msg" role="status"></span></dd></dl>';
+      h += '<div class="acts"><button type="button" class="btn btn--ghost btn--small" id="copy">Copy receipt code</button><button type="button" class="btn btn--ghost btn--small" id="download-json">Download JSON</button> <span id="copy-msg" role="status"></span></div></dd></dl>';
       h += '<p>The receipt code is a fingerprint of this result. If the result changes later, the code will not match. Keep both the run number and the receipt code if you want to ask about this run later. Viewing past runs is not built yet. Saved runs sit in a demo space for this browser only. Our builders can see them too.</p></div>';
       h += '<details class="fold"><summary>Technical data for engineers (raw output, not checked by a person)</summary><p>The receipt code is a SHA-256 hash (a fixed-length fingerprint) of the result below.</p><p>Words like \'clinical\' or \'standard\' in the codes below are leftover labels. These are lines we set ourselves; no one has reviewed them. No standards or clinical testing was done.</p>' + (shown.length < PARTS.length ? '<p>This data also includes the designs you did not pick, checked with example values. Ignore those.</p>' : '') + '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
       setBody(h);
@@ -624,6 +634,16 @@
         var done = function () { $("copy-msg").textContent = "Copied."; };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { $("copy-msg").textContent = "Copy did not work. Select the code and copy it by hand."; });
         else $("copy-msg").textContent = "Copy is not available here. Select the code and copy it by hand.";
+      });
+      $("download-json").addEventListener("click", function () {
+        var safeName = String(sent.platform_name || "neurowear-check").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 48) || "neurowear-check";
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = safeName + "-report.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        $("copy-msg").textContent = "Downloaded JSON report.";
       });
       $("verdict-h").focus();
       afterRun(ready, fails, shown.length, sent);
@@ -697,7 +717,7 @@
     function partOf(k) { return PARTS.filter(function (p) { return p.key === k; })[0]; }
     function readNum(f) {
       var raw = $(f.id).value.trim(), v = Number(raw);
-      if (raw === "" || isNaN(v) || v < f.min || v > f.max) return null;
+      if (raw === "" || isNaN(v) || !isFinite(v) || v < f.min || v > f.max) return null;
       return v;
     }
     function meets(f, v) { return f.dir === "max" ? v <= f.limit : v >= f.limit; }
@@ -796,6 +816,30 @@
     });
     $("plat").addEventListener("input", markStale);
     document.querySelectorAll('input[name="design"]').forEach(function (r) { r.addEventListener("change", drawSheet); });
+    var FAIL_PRESET = { acc: 90.5, lat: 38, loss: 4.4, heat: 2.1, po2: 32, days: 18 };
+    $("fail-preset").addEventListener("click", function () {
+      FIELDS.forEach(function (f) {
+        var val = FAIL_PRESET[f.id];
+        $(f.id).value = val;
+        $(f.id + "-r").value = Math.min(Math.max(val, f.lo), f.hi);
+        $(f.id + "-err").textContent = "";
+        $(f.id).setAttribute("aria-invalid", "false");
+      });
+      $("plat-err").textContent = ""; $("plat").setAttribute("aria-invalid", "false");
+      setStep(2);
+      drawSheet();
+    });
+    $("theme-toggle").addEventListener("click", function () {
+      var root = document.documentElement;
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      var btn = $("theme-toggle");
+      var isDark = next === "dark";
+      btn.textContent = isDark ? "Light theme" : "Dark theme";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    });
+    $("print-btn").addEventListener("click", function () { window.print(); });
     $("reset").addEventListener("click", function () {
       FIELDS.forEach(function (f) { $(f.id + "-r").value = f.def; });
       lastSent = null; verdictBox("not run", "press Run the check", true); setStep(1); drawSheet();

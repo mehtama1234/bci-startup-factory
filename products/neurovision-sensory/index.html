@@ -205,6 +205,7 @@
     @media (max-width:560px){
       .panel{padding:var(--s2)}
       .bar__tag{display:none}
+      .pill{white-space:normal;max-width:100%}
       .where__in{gap:0 var(--s15)}
       .where ol{gap:0 var(--s15)}
       .where li{padding:var(--s1) 0 calc(var(--s1) - 3px)}
@@ -224,10 +225,10 @@
 <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false"><defs><pattern id="nv-over" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="2"/></pattern></defs></svg>
 <a class="skip" href="#check">Skip to the check</a>
 <header class="bar no-print">
-  <span class="bar__brand"><svg class="nv-mark" viewBox="0 0 240 50" width="240" height="50" role="img" aria-labelledby="nv-mark-t"><title id="nv-mark-t">NeuroVision Sensory: three strands, one line</title><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6 C11.5 8.9 21.4 14.2 32.6 24.4" stroke-width="3" stroke-dasharray="0.1 5.2"/><path d="M2.8 25.9 C9.6 24.8 15.3 26.1 21.7 25.2 C25.6 24.7 29.1 24.9 32.6 24.6" stroke-width="2.2"/><path d="M3.1 40.8 C5.4 36.6 7.6 36.4 9.6 39.6 C11.7 43.1 13.9 42.9 15.8 38.9 C17.6 35.4 19.9 35.6 22.0 38.1 C25.3 41.4 28.6 31.2 32.6 24.9" stroke-width="2.2"/><path d="M32.6 24.7 C37.4 24.3 42.6 24.6 49.2 24.1" stroke-width="2.4"/><path d="M41.3 14.8 C41.0 20.9 41.2 27.4 40.7 34.2" stroke-width="2.6"/></g><text class="nv-mark__word" x="62" y="27" fill="currentColor">NeuroVision</text><text class="nv-mark__sub" x="63" y="45" fill="currentColor">SENSORY</text></svg><span class="bar__tag">prototype</span></span>
+  <span class="bar__brand"><svg class="nv-mark" viewBox="0 0 240 50" width="240" height="50" role="img" aria-label="NeuroVision Sensory" aria-labelledby="nv-mark-t"><title id="nv-mark-t">NeuroVision Sensory: three strands, one line</title><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6 C11.5 8.9 21.4 14.2 32.6 24.4" stroke-width="3" stroke-dasharray="0.1 5.2"/><path d="M2.8 25.9 C9.6 24.8 15.3 26.1 21.7 25.2 C25.6 24.7 29.1 24.9 32.6 24.6" stroke-width="2.2"/><path d="M3.1 40.8 C5.4 36.6 7.6 36.4 9.6 39.6 C11.7 43.1 13.9 42.9 15.8 38.9 C17.6 35.4 19.9 35.6 22.0 38.1 C25.3 41.4 28.6 31.2 32.6 24.9" stroke-width="2.2"/><path d="M32.6 24.7 C37.4 24.3 42.6 24.6 49.2 24.1" stroke-width="2.4"/><path d="M41.3 14.8 C41.0 20.9 41.2 27.4 40.7 34.2" stroke-width="2.6"/></g><text class="nv-mark__word" x="62" y="27" fill="currentColor">NeuroVision</text><text class="nv-mark__sub" x="63" y="45" fill="currentColor">SENSORY</text></svg><span class="bar__tag">prototype</span></span>
   <div class="bar__tools">
-    <button type="button" class="chip" data-sd-theme-toggle>Dark mode</button>
-    <button type="button" class="chip" data-sd-print>Print</button>
+    <button type="button" class="chip" data-sd-theme-toggle aria-label="Toggle color theme" aria-pressed="false">Dark mode</button>
+    <button type="button" class="chip" data-sd-print aria-label="Print results">Print</button>
   </div>
 </header>
 <nav class="where" aria-label="You are here">
@@ -641,7 +642,7 @@
         html += '</ul>';
       }
       var head = '<thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Limit</th></tr></thead><tbody>';
-      html += '<div class="table-wrap"><table><caption class="sr">' + x.title + ': your numbers</caption>' + head;
+      html += '<div class="table-wrap"><table><caption class="sr-only">' + x.title + ': your numbers</caption>' + head;
       x.rows.filter(function (r) { return !r[4]; }).forEach(function (row) {
         html += '<tr><td>' + esc(row[0]) + '</td><td class="num">' + fmt(met[row[1]], row[2]) + '</td><td>' + esc(row[3]) + '</td></tr>';
       });
@@ -649,7 +650,7 @@
       html += '<h4>Fixed example values' + (x.rows.some(function (r) { return r[1] === LOCKED; }) ? ' and the locked setting' : '') + ' (you cannot change these yet)</h4>';
       var hasUc = x.rows.some(function (r) { return r[2] === "µC/cm²"; });
       html += '<p class="small muted">You do not need to understand these to act on the result.' + (hasUc ? ' µC/cm² means millionths of a coulomb (a unit of electric charge) per square centimetre.' : '') + '</p>';
-      html += '<div class="table-wrap"><table><caption class="sr">' + x.title + ': fixed example values</caption>' + head;
+      html += '<div class="table-wrap"><table><caption class="sr-only">' + x.title + ': fixed example values</caption>' + head;
       x.rows.filter(function (r) { return r[4]; }).forEach(function (row) {
         var lockRow = row[1] === LOCKED;
         html += '<tr><td>' + esc(row[0]) + '</td><td>' + (lockRow ? 'Locked setting: ' : 'Fixed: ') + fmt(met[row[1]], row[2]) + ' <span class="muted">(' + (lockRow ? 'not checked yet' : 'chosen by us, not from your device') + ')</span></td><td>' + esc(row[3]) + '</td></tr>';
@@ -796,7 +797,11 @@
     return mq && mq.matches ? "dark" : "light";
   }
   function label() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-sd-theme-toggle]"), function (b) { b.textContent = effective() === "dark" ? "Light mode" : "Dark mode"; });
+    var dark = effective() === "dark";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sd-theme-toggle]"), function (b) {
+      b.textContent = dark ? "Light mode" : "Dark mode";
+      b.setAttribute("aria-pressed", dark ? "true" : "false");
+    });
   }
   function setTheme(t) {
     var next = t === "dark" ? "dark" : "light";
