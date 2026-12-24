@@ -1569,7 +1569,9 @@ def verify_gateway_and_playwright() -> Dict[str, Any]:
                         ("/first-principles-paper", "/first-principles-paper(1440)", lambda pg: pg.locator(".wp-fig img").count() >= 4),
                         ("/conference-deck", "/conference-deck(1440)", lambda pg: pg.locator(".slide").count() >= 16),
                         ("/encyclopedia", "/encyclopedia(1440)", lambda pg: pg.locator(".c-card").count() == 18 and pg.locator(".st-card").count() == 38),
-                        ("/platform", "/platform(1440)", lambda pg: pg.locator(".pl-svg-wrap svg").count() == 2 and pg.locator(".pl-card").count() >= 6),
+                        # house-style pass: the step diagram and the shared-core chart are HTML now (.hp-steps, .hp-core), and the page
+                        # carries its drawn figure (.hk-figure svg); its three figures each carry one evidence label
+                        ("/platform", "/platform(1440)", lambda pg: pg.locator(".hp-steps .hp-step").count() == 4 and pg.locator(".hp-core .hp-seg").count() == 4 and pg.locator(".hk-figure svg").count() == 1 and pg.locator("[data-hk-label]").count() == 3 and pg.locator(".pl-card").count() >= 6),
                         ("/community", "/community(1440)", lambda pg: pg.locator("#comm-list .cm-item").count() >= 3),
                         ("/pricing", "/pricing(1440)", lambda pg: pg.locator(".tier-card").count() == 3),
                         ("/fundraising-deck", "/fundraising-deck(1440)", lambda pg: pg.locator(".slide").count() == 10),
