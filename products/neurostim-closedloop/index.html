@@ -116,10 +116,13 @@
     /* ---- app bar with the mark ---- */
     .appbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s3);min-height:var(--bar-h);padding:var(--s0) var(--s3);background:var(--bar);color:var(--on-bar)}
     .brand{display:inline-flex;align-items:center;min-height:var(--hit);color:inherit;text-decoration:none}
-    .hk-mark{display:block;color:inherit;overflow:visible;width:310px;height:40px}
+    .hk-mark{display:block;color:inherit;overflow:visible;width:min(310px,100%);max-width:100%;height:40px}
     .hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
     .hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s15);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-label)/1.2 var(--font-ui);cursor:pointer}
+    .bar-btn:hover{border-color:var(--on-bar)}
+    .bar-btn:focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
     /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
     .where{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);min-height:52px;padding:var(--s0) var(--s3);border-bottom:1px solid var(--line);background:var(--paper)}
@@ -269,6 +272,7 @@
   <header class="appbar">
     <a class="brand" href="#main" aria-label="NeuroStim Closed-Loop, design check"><svg class="hk-mark" width="310" height="40" viewBox="0 0 310 40" role="img" aria-label="NeuroStim Closed-Loop mark: a brain trace spikes once through a dashed limit line, then curls back underneath with one square pulse, closing the loop"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 13.6 L38.4 13.1" stroke-width="1.3" stroke-dasharray="3.1 2.5"/><path d="M3.1 24.2 Q5.4 21.1 8.0 24.0 T13.1 24.3 T18.2 23.8 L20.6 23.6 L23.1 6.9 L25.6 26.2 L27.6 23.1 Q30.1 21.4 32.6 24.1 Q35.0 26.1 36.6 25.2 C39.8 27.2 39.6 35.6 33.1 35.9 L24.2 35.8 L24.1 30.9 L19.9 31.1 L20.0 35.9 L9.1 35.7 C2.6 35.5 1.0 29.1 3.1 24.2" stroke-width="1.5"/><path d="M15.2 33.4 L12.7 35.8 L15.1 38.2" stroke-width="1.4"/></g><circle cx="22.0" cy="13.4" r="1.9" fill="currentColor"/><text x="48" y="27">NeuroStim<tspan class="hk-mark__tag" dx="12">CLOSED-LOOP</tspan></text></svg></a>
     <span class="bar-pill">Prototype · not for patient care</span>
+    <button type="button" class="bar-btn no-print" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button>
   </header>
   <nav class="where" aria-label="You are here">
     <span class="where__k">You are at</span>
@@ -550,7 +554,7 @@
       var f = FIELDS[id], h = HEAD[id], row = document.querySelector('.head-row[data-field="' + id + '"]');
       var lx = xOf(id, h.line);
       var side = h.kind === "floor" ? '<rect class="r-side" x="' + X0 + '" y="10" width="' + (lx - X0) + '" height="18"/>' : '<rect class="r-side" x="' + lx + '" y="10" width="' + (X1 - lx) + '" height="18"/>';
-      var svg = '<svg class="ruler" viewBox="0 0 ' + W + ' 36" aria-hidden="true" focusable="false">' + side +
+      var svg = '<svg class="ruler" viewBox="0 0 ' + W + ' 36" role="img" aria-label="Headroom ruler for ' + esc(f.name) + ' (' + esc(h.lineTxt) + ')" focusable="false">' + side +
         '<line class="r-base" x1="' + X0 + '" y1="28" x2="' + X1 + '" y2="28"/>' +
         '<line class="r-base" x1="' + X0 + '" y1="24" x2="' + X0 + '" y2="32"/><line class="r-base" x1="' + X1 + '" y1="24" x2="' + X1 + '" y2="32"/>' +
         '<line class="r-lim" x1="' + lx + '" y1="4" x2="' + lx + '" y2="34"/>' +
@@ -829,6 +833,28 @@
         paintRuler(id); markStale();
       });
     });
+    /* ---------- theme toggle ---------- */
+    (function () {
+      var btn = $("theme-toggle");
+      if (!btn) return;
+      function isDark() {
+        var cur = document.documentElement.getAttribute("data-theme");
+        if (cur === "dark") return true;
+        if (cur === "light") return false;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+      function syncThemeBtn() {
+        var dark = isDark();
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        btn.textContent = dark ? "Light mode" : "Dark mode";
+      }
+      btn.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+        syncThemeBtn();
+      });
+      syncThemeBtn();
+    })();
     showTherapy();
     paintAll();
   </script>
