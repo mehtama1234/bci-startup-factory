@@ -75,6 +75,8 @@
     .counts>div[data-state=notrun] .fig{font-style:italic;color:var(--mute)}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:start}
     @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+    @media (max-width:520px){.panel{padding:var(--s2)}.appbar,.where{padding:var(--s0) var(--s2)}.mark{width:210px;height:auto}}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:var(--s3);box-shadow:var(--shadow-lift);margin-bottom:var(--s3)}
     .panel h2{font:400 var(--t-panel)/1.15 var(--font-display);margin:0 0 var(--s1)}
     .panel__sub{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:0 0 var(--s15)}
@@ -96,7 +98,7 @@
     .pill--past{border:3px double var(--ink);font-weight:700}
     .pill--check{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
     .strip{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s15) 0 var(--s2)}
-    .tile{padding:6px 10px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
+    .tile{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
     .tile.is-fail{background:transparent;color:var(--ink);border:2px double var(--ink)}
     .tile.is-check{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 32%,transparent) 5px 6.5px),var(--card);color:var(--ink);border-style:dashed}
     table{width:100%;border-collapse:collapse;font:400 .92rem/1.4 var(--font-ui)}
@@ -123,7 +125,7 @@
     <div class="appbar__end">
       <a class="bar-link" href="/docs/products/neurocaregiver-ops.html">Overview</a>
       <a class="bar-link" href="/explore.html">All 60 ideas</a>
-      <button type="button" class="bar-btn" id="themeBtn">Dark mode</button>
+      <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false">Dark mode</button>
     </div>
   </header>
 
@@ -175,13 +177,13 @@ Sun,Weekly check-in,done</textarea>
         </div>
         <div class="acts no-print">
           <button type="button" class="btn btn--ghost" id="btn-dl">Download report (.txt)</button>
-          <button type="button" class="btn btn--ghost" onclick="window.print()">Print PDF</button>
+          <button type="button" class="btn btn--ghost" id="btn-print" onclick="window.print()">Print PDF</button>
         </div>
       </section>
 
       <section class="panel">
         <h2>2. Live gauge &amp; interactive row strip</h2>
-        <div class="verdict" id="verdict-box">
+        <div class="verdict" id="verdict-box" aria-live="polite">
           <strong id="verdict-title">Run check to inspect rows</strong>
           <p id="verdict-desc"></p>
         </div>
@@ -193,7 +195,7 @@ Sun,Weekly check-in,done</textarea>
         </div>
 
         <p class="note">Tap any tile below to cycle its status (<code>pass</code> &rarr; <code>fail</code> &rarr; <code>pending</code> &rarr; <code>pass</code>) and watch the verdict and gauge redraw immediately:</p>
-        <div class="strip" id="row-strip"></div>
+        <div class="strip" id="row-strip" role="group" aria-label="Interactive weekly task tiles"></div>
         <p class="note" id="server-receipt"></p>
       </section>
     </div>
@@ -201,10 +203,12 @@ Sun,Weekly check-in,done</textarea>
     <section class="panel">
       <h2>3. Row-by-row breakdown: server rule vs. this screen</h2>
       <p class="panel__sub">Notice the honest difference: the server blocks only on four explicit words, while this screen also flags blank or unclear words so nothing passes silently.</p>
-      <table>
-        <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
-        <tbody id="row-table"></tbody>
-      </table>
+      <div class="table-wrap" role="region" aria-label="Row-by-row verification table" tabindex="0">
+        <table>
+          <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
+          <tbody id="row-table"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel" id="cg-sim" aria-label="Caregiver Setup Burden and 90-Day Abandonment Risk Simulator">
@@ -218,16 +222,16 @@ Sun,Weekly check-in,done</textarea>
       <div class="grid" style="margin-bottom:0;">
         <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
           <label style="font-weight:600;">Daily Headband &amp; Charger Setup Time: <strong id="cg-min-lbl" style="color:var(--rust);">7 min / day</strong>
-            <input type="range" id="cg-min" min="2" max="30" step="1" value="7" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+            <input type="range" id="cg-min" min="2" max="30" step="1" value="7" aria-label="Daily headband and charger setup time in minutes" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
           </label>
           <label style="font-weight:600;">Unplanned Disconnects / Re-Pairings: <strong id="cg-dc-lbl" style="color:var(--rust);">1 / week</strong>
-            <input type="range" id="cg-dc" min="0" max="14" step="1" value="1" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+            <input type="range" id="cg-dc" min="0" max="14" step="1" value="1" aria-label="Unplanned disconnects or re-pairings per week" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
           </label>
           <div class="acts no-print" style="margin-top:2px;">
             <button type="button" class="btn btn--ghost" id="cg-ex-safe">7 min Routine (Safe)</button>
             <button type="button" class="btn" id="cg-ex-fail">22 min Fatigue Fault</button>
           </div>
-          <p class="note" id="cg-room" style="margin:0;"></p>
+          <p class="note" id="cg-room" aria-live="polite" style="margin:0;"></p>
         </div>
         <div>
           <svg id="cg-svg" viewBox="0 0 420 124" role="img" aria-label="90-day abandonment risk gauge against 30 percent retention ceiling" style="width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;display:block;"></svg>
@@ -340,9 +344,26 @@ Sun,Weekly check-in,done</textarea>
 
         var needed = BLOCK_ANY ? total : Math.ceil((THRESH / 100) * total);
         var diff = passed - needed;
-        document.getElementById("gauge-room").innerHTML = diff >= 0 && unclear === 0 && blocked === 0
-          ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
-          : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).';
+        var meetsLine = total > 0 && diff >= 0 && unclear === 0 && (!BLOCK_ANY || blocked === 0);
+        document.getElementById("gauge-room").innerHTML = total === 0
+          ? 'Paste at least one data row with a status column to evaluate.'
+          : (meetsLine
+            ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
+            : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).');
+      }
+
+      var _tokenPromise = null;
+      function getSessionToken() {
+        if (!_tokenPromise) {
+          _tokenPromise = fetch("/api/auth/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tenant_id: SLUG + "_demo", actor: "coordinator@" + SLUG + ".io", role: "founder", tier: "pro" })
+          }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { return (d && d.token) ? d.token : null; })
+            .catch(function () { return null; });
+        }
+        return _tokenPromise;
       }
 
       function evaluate() {
@@ -365,9 +386,11 @@ Sun,Weekly check-in,done</textarea>
         gp.className = "pill " + (ok ? "" : (blocked > 0 ? "pill--past" : "pill--check"));
         gp.textContent = ok ? "Meets line" : (blocked > 0 ? "Held / Flagged" : "Check needed");
 
-        document.getElementById("verdict-title").textContent = ok
-          ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
-          : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")");
+        document.getElementById("verdict-title").textContent = total === 0
+          ? "No data rows to check"
+          : (ok
+            ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
+            : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")"));
         document.getElementById("verdict-desc").textContent =
           passed + " clear, " + blocked + " blocking, " + unclear + " unclear out of " + total + " rows.";
 
@@ -375,7 +398,8 @@ Sun,Weekly check-in,done</textarea>
 
         document.getElementById("row-strip").innerHTML = rows.map(function (r, i) {
           var cls = BLOCK[r.status] ? "tile is-fail" : (CLEAR[r.status] ? "tile" : "tile is-check");
-          return '<button type="button" class="' + cls + '" data-ri="' + i + '">' + esc(r.id) + ': ' + esc(r.status || "blank") + '</button>';
+          var stTxt = r.status || "blank";
+          return '<button type="button" class="' + cls + '" data-ri="' + i + '" aria-label="Cycle status for ' + esc(r.id) + ', currently ' + esc(stTxt) + '">' + esc(r.id) + ': ' + esc(stTxt) + '</button>';
         }).join("");
 
         document.getElementById("row-table").innerHTML = rows.map(function (r) {
@@ -386,11 +410,15 @@ Sun,Weekly check-in,done</textarea>
 
         setStep(2);
 
-        fetch("/api/" + SLUG + "/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
-        }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+        getSessionToken().then(function (tok) {
+          var hdrs = { "Content-Type": "application/json" };
+          if (tok) hdrs["Authorization"] = "Bearer " + tok;
+          return fetch("/api/" + SLUG + "/verify", {
+            method: "POST",
+            headers: hdrs,
+            body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
+          });
+        }).then(function (res) { return res && res.ok ? res.json() : null; }).then(function (data) {
           if (data && data.receipt_sha256) {
             document.getElementById("server-receipt").textContent = "Saved on server · Run receipt: " + data.receipt_sha256.slice(0, 16) + "...";
             setStep(3);
@@ -422,6 +450,7 @@ Sun,Weekly check-in,done</textarea>
         var dark = document.documentElement.getAttribute("data-theme") === "dark";
         document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
         tBtn.textContent = dark ? "Dark mode" : "Light mode";
+        tBtn.setAttribute("aria-pressed", dark ? "false" : "true");
       });
 
       evaluate();

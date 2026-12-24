@@ -96,12 +96,14 @@
     .pill--past{border:3px double var(--ink);font-weight:700}
     .pill--check{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
     .strip{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s15) 0 var(--s2)}
-    .tile{padding:6px 10px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
+    .tile{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
     .tile.is-fail{background:transparent;color:var(--ink);border:2px double var(--ink)}
     .tile.is-check{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 32%,transparent) 5px 6.5px),var(--card);color:var(--ink);border-style:dashed}
+    .table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
     table{width:100%;border-collapse:collapse;font:400 .92rem/1.4 var(--font-ui)}
     th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     th{font:500 .78rem/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    @media (max-width:520px){.appbar,.where{padding:var(--s1) var(--s2)}.panel{padding:var(--s2)}.mark{width:210px;height:34px}}
     .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
     .note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s1) 0 0}
     @media print{.appbar,.where,.no-print{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none}}
@@ -123,7 +125,7 @@
     <div class="appbar__end">
       <a class="bar-link" href="/docs/products/neuroexplant-chain.html">Overview</a>
       <a class="bar-link" href="/explore.html">All 60 ideas</a>
-      <button type="button" class="bar-btn" id="themeBtn">Dark mode</button>
+      <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false" aria-label="Toggle color theme">Dark mode</button>
     </div>
   </header>
 
@@ -179,7 +181,7 @@
 
       <section class="panel">
         <h2>2. Live gauge &amp; interactive row strip</h2>
-        <div class="verdict" id="verdict-box">
+        <div class="verdict" id="verdict-box" role="status" aria-live="polite">
           <strong id="verdict-title">Run check to inspect rows</strong>
           <p id="verdict-desc"></p>
         </div>
@@ -191,7 +193,7 @@
         </div>
 
         <p class="note">Tap any tile below to cycle its status (<code>pass</code> &rarr; <code>fail</code> &rarr; <code>pending</code> &rarr; <code>pass</code>) and watch the verdict and gauge redraw immediately:</p>
-        <div class="strip" id="row-strip"></div>
+        <div class="strip" id="row-strip" role="group" aria-label="Interactive row status tiles"></div>
         <p class="note" id="server-receipt"></p>
       </section>
     </div>
@@ -199,10 +201,12 @@
     <section class="panel">
       <h2>3. Row-by-row breakdown: server rule vs. this screen</h2>
       <p class="panel__sub">Notice the honest difference: the server blocks only on four explicit words, while this screen also flags blank or unclear words so nothing passes silently.</p>
-      <table>
-        <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
-        <tbody id="row-table"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
+          <tbody id="row-table"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel" id="ex-sim" aria-label="Explant Cold-Chain Transit Window and Forensic Evidence Simulator">
@@ -216,10 +220,10 @@
       <div class="grid" style="margin-bottom:0;">
         <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
           <label style="font-weight:600;">OR-to-Failure-Lab Transit Time: <strong id="ex-hr-lbl" style="color:var(--rust);">18 hours</strong>
-            <input type="range" id="ex-hr" min="4" max="96" step="1" value="18" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+            <input type="range" id="ex-hr" min="4" max="96" step="1" value="18" aria-label="OR-to-Failure-Lab Transit Time in hours" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
           </label>
           <label style="font-weight:600;">Peak Sterile Pouch Temperature: <strong id="ex-tp-lbl" style="color:var(--rust);">6.0 &deg;C</strong>
-            <input type="range" id="ex-tp" min="2" max="35" step="0.5" value="6" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+            <input type="range" id="ex-tp" min="2" max="35" step="0.5" value="6" aria-label="Peak Sterile Pouch Temperature in degrees Celsius" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
           </label>
           <div class="acts no-print" style="margin-top:2px;">
             <button type="button" class="btn btn--ghost" id="ex-ex-safe">18h / 6 &deg;C Courier (Safe)</button>
@@ -332,14 +336,16 @@
           + '<rect x="' + (X0 + passW).toFixed(1) + '" y="22" width="' + uncW.toFixed(1) + '" height="34" fill="url(#hk-hatch)" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="3 2"/>'
           + '<rect x="' + (X0 + passW + uncW).toFixed(1) + '" y="22" width="' + blkW.toFixed(1) + '" height="34" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>'
           + '<line x1="' + limX.toFixed(1) + '" y1="10" x2="' + limX.toFixed(1) + '" y2="68" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
-          + '<text x="' + Math.min(272, limX - 18).toFixed(1) + '" y="84" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">' + (BLOCK_ANY ? '100% CLEAN LINE' : THRESH + '% LINE') + '</text>'
+          + '<text x="348" y="84" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">' + (BLOCK_ANY ? '100% CLEAN LINE' : THRESH + '% LINE') + '</text>'
           + '<text x="' + X0 + '" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--mute)">Solid = clear (' + passed + ') · Hatched = unclear (' + unclear + ') · Open = blocked (' + blocked + ')</text>';
 
         var needed = BLOCK_ANY ? total : Math.ceil((THRESH / 100) * total);
         var diff = passed - needed;
-        document.getElementById("gauge-room").innerHTML = diff >= 0 && unclear === 0 && blocked === 0
-          ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
-          : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).';
+        document.getElementById("gauge-room").innerHTML = total === 0
+          ? '<strong>No data rows found</strong> — paste a CSV with a header and at least one row.'
+          : (diff >= 0 && unclear === 0 && blocked === 0
+            ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
+            : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).');
       }
 
       function evaluate() {
@@ -362,9 +368,11 @@
         gp.className = "pill " + (ok ? "" : (blocked > 0 ? "pill--past" : "pill--check"));
         gp.textContent = ok ? "Meets line" : (blocked > 0 ? "Held / Flagged" : "Check needed");
 
-        document.getElementById("verdict-title").textContent = ok
-          ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
-          : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")");
+        document.getElementById("verdict-title").textContent = total === 0
+          ? "No rows loaded (held until at least one row is checked)"
+          : (ok
+            ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
+            : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")"));
         document.getElementById("verdict-desc").textContent =
           passed + " clear, " + blocked + " blocking, " + unclear + " unclear out of " + total + " rows.";
 
@@ -372,7 +380,8 @@
 
         document.getElementById("row-strip").innerHTML = rows.map(function (r, i) {
           var cls = BLOCK[r.status] ? "tile is-fail" : (CLEAR[r.status] ? "tile" : "tile is-check");
-          return '<button type="button" class="' + cls + '" data-ri="' + i + '">' + esc(r.id) + ': ' + esc(r.status || "blank") + '</button>';
+          var stLabel = r.status || "blank";
+          return '<button type="button" class="' + cls + '" data-ri="' + i + '" aria-label="Cycle status for row ' + esc(r.id) + ', currently ' + esc(stLabel) + '">' + esc(r.id) + ': ' + esc(stLabel) + '</button>';
         }).join("");
 
         document.getElementById("row-table").innerHTML = rows.map(function (r) {
@@ -383,16 +392,34 @@
 
         setStep(2);
 
-        fetch("/api/" + SLUG + "/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
-        }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+        getAuthToken().then(function (tok) {
+          var headers = { "Content-Type": "application/json" };
+          if (tok) headers["Authorization"] = "Bearer " + tok;
+          return fetch("/api/" + SLUG + "/verify", {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
+          });
+        }).then(function (res) { return res && res.ok ? res.json() : null; }).then(function (data) {
           if (data && data.receipt_sha256) {
             document.getElementById("server-receipt").textContent = "Saved on server · Run receipt: " + data.receipt_sha256.slice(0, 16) + "...";
             setStep(3);
           }
         }).catch(function () {});
+      }
+
+      var _tokPromise = null;
+      function getAuthToken() {
+        if (!_tokPromise) {
+          _tokPromise = fetch("/api/auth/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tenant_id: SLUG + "_demo", actor: "qa@" + SLUG + ".io", role: "engineer", tier: "pro" })
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            return d && d.token ? d.token : "";
+          }).catch(function () { return ""; });
+        }
+        return _tokPromise;
       }
 
       document.getElementById("row-strip").addEventListener("click", function (e) {
@@ -419,6 +446,7 @@
         var dark = document.documentElement.getAttribute("data-theme") === "dark";
         document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
         tBtn.textContent = dark ? "Dark mode" : "Light mode";
+        tBtn.setAttribute("aria-pressed", dark ? "false" : "true");
       });
 
       evaluate();
