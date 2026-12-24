@@ -1,4 +1,4 @@
-"""S2S landing pages: the public front door of each BCI startup, at /s2s/startups/<slug>/ (and .../index.html).
+"""House-style landing pages: the public front door of each BCI startup, at /s2s/startups/<slug>/ (and .../index.html).
 
 One page per startup in the `startups` list from s2s.site.load(), plus its visions/<slug>.json. Every value is read
 from those files or worked out by packages.bci_regulatory; nothing is typed in here. All text from files passes
