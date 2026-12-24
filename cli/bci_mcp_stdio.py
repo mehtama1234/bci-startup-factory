@@ -20,6 +20,78 @@ if str(FACTORY_ROOT) not in sys.path:
     sys.path.insert(0, str(FACTORY_ROOT))
 
 from packages.bci_mcp import call_mcp_tool, list_mcp_tools
+from packages.bci_mcp.building_blocks import list_building_blocks
+from packages.bci_mcp.catalog_61 import list_all_61_mcp_tools
+from packages.kernel.block_composer import compose_and_run_blocks
+from packages.kernel.startup_scaffolder import default_startup_spec, scaffold_startup
+
+
+_FACTORY_MCP_TOOLS = [
+    {
+        "name": "factory_list_building_blocks",
+        "description": "Search reusable NeuroForge domain packages and functions in packages/registry.json.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "factory_list_all_startups",
+        "description": "List all 61+ verified NeuroForge startups with gateway URLs and primary endpoints.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "factory_compose_and_run_blocks",
+        "description": "Compose and run verified domain building blocks fail-closed and return a signed SHA-256 receipt.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "blocks": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["slug", "blocks"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "factory_scaffold_startup",
+        "description": "Scaffold a complete hardened startup (server.py, index.html, OpenAPI, llms.txt, Dockerfile, 6-dim QA suite).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "name": {"type": "string"},
+                "problem": {"type": "string"},
+                "out_dir": {"type": "string"},
+                "test_file": {"type": "string"},
+            },
+            "required": ["slug", "name", "out_dir", "test_file"],
+            "additionalProperties": False,
+        },
+    },
+]
+
+
+def _call_factory_mcp_tool(name: str, arguments: Dict[str, Any]) -> Any:
+    if name == "factory_list_building_blocks":
+        hits = list_building_blocks(query=str(arguments.get("query", "")), limit=int(arguments.get("limit", 25)))
+        return {"ok": True, "count": len(hits), "blocks": hits}
+    if name == "factory_list_all_startups":
+        tools = list_all_61_mcp_tools()
+        return {"ok": True, "count": len(tools), "startups": tools}
+    if name == "factory_compose_and_run_blocks":
+        st, data = compose_and_run_blocks(str(arguments.get("slug", "composed")), arguments.get("blocks") or [])
+        return {"status": st, **data}
+    if name == "factory_scaffold_startup":
+        spec = default_startup_spec(
+            str(arguments.get("slug", "")),
+            str(arguments.get("name", "")),
+            str(arguments.get("problem", "")),
+        )
+        created = scaffold_startup(spec, Path(str(arguments["out_dir"])), Path(str(arguments["test_file"])))
+        return {"ok": True, "slug": spec["slug"], "files": created}
+    return None
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Dict[str, Any]:
@@ -33,7 +105,7 @@ def handle_jsonrpc_message(msg: Dict[str, Any]) -> Dict[str, Any]:
             "id": req_id,
             "result": {
                 "protocolVersion": "2024-11-05",
-                "serverInfo": {"name": "neuroforge-bci-mcp", "version": "1.0.0"},
+                "serverInfo": {"name": "neuroforge-bci-mcp", "version": "2.0.0"},
                 "capabilities": {"tools": {}},
             },
         }
@@ -47,14 +119,15 @@ def handle_jsonrpc_message(msg: Dict[str, Any]) -> Dict[str, Any]:
                 "inputSchema": {"type": "object", "properties": {}, "additionalProperties": True},
             }
             for t in catalog["tools"]
-        ]
+        ] + _FACTORY_MCP_TOOLS
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
 
     if method == "tools/call":
         name = str(params.get("name", ""))
         arguments = params.get("arguments") or {}
         try:
-            out = call_mcp_tool(name, arguments)
+            factory_out = _call_factory_mcp_tool(name, arguments)
+            out = factory_out if factory_out is not None else call_mcp_tool(name, arguments)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,

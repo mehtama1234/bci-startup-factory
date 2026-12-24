@@ -1537,7 +1537,12 @@ def main(argv: List[str] | None = None) -> int:
     ns.add_argument("--spec-json", type=Path, default=None)
     ns.add_argument("--out-dir", type=Path, default=None)
     ns.add_argument("--test-file", type=Path, default=None)
+    ns.add_argument("--register", action="store_true", help="Auto-sync fleet indexes (llms.txt, agent.json, MCP, Lean briefs, dep graph)")
     ns.add_argument("--verify", action="store_true", help="Immediately run the generated 6-dimension + OWASP QA suite")
+    sf = sub.add_parser("sync-fleet", help="Check slug/port collisions and refresh all fleet indexes (OpenAPI, llms, MCP, Lean, dep graph)")
+    sf.add_argument("--check-only", action="store_true", help="Only verify collisions without rewriting generated files")
+    imp = sub.add_parser("impacted", help="List exact startups and 6-dim QA suites impacted by a changed file")
+    imp.add_argument("--changed", type=str, required=True)
 
     args = parser.parse_args(argv)
     if args.cmd == "list":
@@ -1575,8 +1580,28 @@ def main(argv: List[str] | None = None) -> int:
         test_file = args.test_file or (FACTORY_ROOT / "tests" / "products" / f"test_{spec['slug']}_full_suite.py")
         created = scaffold_startup(spec, target_dir, test_file)
         print(json.dumps({"status": "SCAFFOLDED", "slug": spec["slug"], "files": created}, indent=2))
+        if args.register:
+            from packages.kernel.fleet_sync import sync_fleet_indexes
+            sync_res = sync_fleet_indexes(check_only=False)
+            print(json.dumps({"sync_fleet": sync_res}, indent=2))
+            if sync_res.get("status") != "PASS":
+                return 1
         if args.verify:
             return subprocess.call([sys.executable, str(test_file)])
+        return 0
+    if args.cmd == "sync-fleet":
+        if str(FACTORY_ROOT) not in sys.path:
+            sys.path.insert(0, str(FACTORY_ROOT))
+        from packages.kernel.fleet_sync import sync_fleet_indexes
+        res = sync_fleet_indexes(check_only=bool(args.check_only))
+        print(json.dumps(res, indent=2))
+        return 0 if res.get("status") == "PASS" else 1
+    if args.cmd == "impacted":
+        if str(FACTORY_ROOT) not in sys.path:
+            sys.path.insert(0, str(FACTORY_ROOT))
+        from scripts.build_dependency_graph import find_impacted_startups
+        res = find_impacted_startups(args.changed)
+        print(json.dumps(res, indent=2))
         return 0
     return 1
 
