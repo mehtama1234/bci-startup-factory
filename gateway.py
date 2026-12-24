@@ -505,6 +505,48 @@ def _render_portal_html(fleet: Dict[str, Any]) -> bytes:
     return html_str.encode("utf-8")
 
 
+_DOCS_ROOT = (FACTORY_ROOT / "docs").resolve()
+_STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8", ".json": "application/json",
+    ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+}
+
+
+def _docs_static_file(path: str) -> Path | None:
+    """Map a request path to a file in docs/, so every public page also opens on the gateway at the same address."""
+    rel = path.lstrip("/")
+    if rel.startswith("docs/"):
+        rel = rel[len("docs/"):]
+    if not rel or rel.endswith("/"):
+        rel += "index.html"
+    target = (_DOCS_ROOT / rel).resolve()
+    if _DOCS_ROOT not in target.parents or not target.is_file() or target.suffix.lower() not in _STATIC_TYPES:
+        return None
+    return target
+
+
+_EMBEDDED_FLEET: Dict[str, Any] = {}
+
+
+def _embedded_fleet_port(data_dir: Path) -> int:
+    """Start the 45-product unified fleet server once, in-process on a private port, so /p/<slug>/ screens have their real APIs."""
+    import threading
+    lock = _EMBEDDED_FLEET.setdefault("lock", threading.Lock())
+    with lock:
+        if "port" not in _EMBEDDED_FLEET:
+            spec = importlib.util.spec_from_file_location("unified_fleet_server", FACTORY_ROOT / "products" / "unified_fleet_server.py")
+            mod = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(mod)
+            srv = mod.build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=data_dir / "unified-fleet")
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            _EMBEDDED_FLEET["server"] = srv
+            _EMBEDDED_FLEET["port"] = srv.server_address[1]
+    return int(_EMBEDDED_FLEET["port"])
+
+
 def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[ThreadingHTTPServer, Dict[str, Any]]:
     fleet = load_fleet_apps()
     data_dir = Path(os.environ.get("SF_DATA_DIR", str(FACTORY_ROOT / ".data")))
@@ -561,11 +603,37 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             self.end_headers()
             self.wfile.write(body)
 
+        def _proxy_to_fleet(self, method: str) -> None:
+            import http.client
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            body = self.rfile.read(length) if length > 0 else None
+            fwd = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "connection", "content-length", "accept-encoding")}
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", _embedded_fleet_port(data_dir), timeout=60)
+                conn.request(method, self.path, body=body, headers=fwd)
+                resp = conn.getresponse()
+                data = resp.read()
+                keep = {k: v for k, v in resp.getheaders() if k.lower() in ("location", "content-disposition", "cache-control", "x-request-id", "retry-after")}
+                self._send_bytes(resp.status, data, resp.getheader("Content-Type", "application/octet-stream"), keep)
+                conn.close()
+            except Exception as exc:  # the product fleet could not start or answer
+                self._send_json(502, {"error": "product_fleet_unavailable", "detail": type(exc).__name__})
+
         def _dispatch_request(self, method: str) -> None:
             metrics.inc("http_requests_total")
             parsed = urlparse(self.path)
             path = parsed.path
             query = parse_qs(parsed.query)
+
+            # Software product screens: /products/<slug>/ opens the real screen and API under /p/<slug>/.
+            if path.startswith("/products/"):
+                seg = path[len("/products/"):].strip("/").split("/")[0]
+                if seg and (FACTORY_ROOT / "products" / seg / "index.html").is_file():
+                    self._send_bytes(302, b"", "text/plain; charset=utf-8", {"Location": f"/p/{seg}/"})
+                    return
+            if path.startswith("/p/"):
+                self._proxy_to_fleet(method)
+                return
 
             client_ip = self.client_address[0] if self.client_address else "local"
             rl_key = self.headers.get("X-API-Key") or client_ip
@@ -612,8 +680,8 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         {
                             "ok": True,
                             "counts": {"hardware_studio": len(hw_ids), "software_startups": len(sw_ids), "total": len(hw_ids) + len(sw_ids)},
-                            "hardware_studio": [{"id": s, "landing_url": f"/docs/startups/{s}.html", "app_url": f"/apps/{s}", "deck_url": f"/docs/decks/{s}.html", "memo_url": f"/docs/memos/{s}.html"} for s in hw_ids],
-                            "software_startups": [{"id": s, "landing_url": f"/docs/products/{s}.html", "app_url": f"/products/{s}"} for s in sw_ids],
+                            "hardware_studio": [{"id": s, "landing_url": f"/startups/{s}.html", "app_url": f"/apps/{s}", "deck_url": f"/decks/{s}.html", "memo_url": f"/memos/{s}.html"} for s in hw_ids],
+                            "software_startups": [{"id": s, "landing_url": f"/products/{s}.html", "app_url": f"/products/{s}"} for s in sw_ids],
                         },
                     )
                     return
@@ -3248,6 +3316,12 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                         self._send_json(st, payload)
                     return
 
+            if method == "GET":
+                static = _docs_static_file(path)
+                if static is not None:
+                    self._send_bytes(200, static.read_bytes(), _STATIC_TYPES[static.suffix.lower()])
+                    return
+
             self._send_json(404, {"error": "not_found", "path": path})
 
         def do_OPTIONS(self) -> None:
@@ -3260,6 +3334,9 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
 
         def do_POST(self) -> None:
             self._dispatch_request("POST")
+
+        def do_DELETE(self) -> None:
+            self._dispatch_request("DELETE")
 
         def log_message(self, format: str, *args: Any) -> None:
             return
