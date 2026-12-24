@@ -1,6 +1,7 @@
 """Standalone Product #24: NeuroChem FSCV & Opto-Gene Safety OS — Dopamine Sensing & AAV Opto/Sonogenetic SaaS."""
 from __future__ import annotations
 
+import math
 import os
 import sys
 from pathlib import Path
@@ -42,7 +43,7 @@ PRICING = [
 ]
 
 
-# Plain-English input checks. Each entry: body key, label, unit, min, max, default.
+# Input bounds. Each entry: body key, label, unit, min, max, default.
 _NUMERIC_FIELDS = (
     ("sensitivity_retention_90d_pct", "Signal kept after 90 days", "%", 0.0, 100.0, 78.5),
     ("limit_of_detection_nm", "Smallest dopamine level it can detect", "nM", 0.1, 1000.0, 12.0),
@@ -52,7 +53,9 @@ _NUMERIC_FIELDS = (
 
 
 def _read_inputs(body: Dict[str, Any]) -> Tuple[Dict[str, float] | None, str]:
-    """Return (values, "") or (None, plain error message)."""
+    """Return (values, "") or (None, error message)."""
+    if not isinstance(body, dict):
+        return None, "Request body must be a JSON object."
     out: Dict[str, float] = {}
     for key, label, unit, lo, hi, default in _NUMERIC_FIELDS:
         raw = body.get(key, default)
@@ -63,7 +66,7 @@ def _read_inputs(body: Dict[str, Any]) -> Tuple[Dict[str, float] | None, str]:
             val = float(raw)
         except (TypeError, ValueError):
             return None, msg
-        if val != val or val < lo or val > hi:
+        if not math.isfinite(val) or val < lo or val > hi:
             return None, msg
         out[key] = val
     return out, ""
@@ -78,7 +81,12 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
     if method == "POST" and path == "/api/neurochem/verify":
-        program = str(body.get("program_name", "DopaOpto-v2")).strip()
+        if not isinstance(body, dict):
+            return 400, {"ok": False, "error": "Request body must be a JSON object."}
+        raw_program = body.get("program_name", "DopaOpto-v2")
+        if not isinstance(raw_program, str):
+            return 400, {"ok": False, "error": "Program name must be 1 to 60 characters."}
+        program = raw_program.strip()
         if not program or len(program) > 60:
             return 400, {"ok": False, "error": "Program name must be 1 to 60 characters."}
         vals, err = _read_inputs(body)
@@ -117,7 +125,7 @@ def _handle_api(
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8324, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neurochem-ecap",
         product_name="NeuroChem FSCV & Opto-Gene Safety OS",
         pricing_tiers=PRICING,
@@ -127,6 +135,9 @@ def build_server(host: str = "0.0.0.0", port: int = 8324, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    srv.socket.listen(128)
+    return srv
 
 
 if __name__ == "__main__":

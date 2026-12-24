@@ -225,6 +225,7 @@
   <span class="bar-pill">Prototype · not tested</span>
   <div class="appbar__end">
     <a class="bar-link" href="#feedback">About this prototype</a>
+    <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false" aria-label="Switch to dark theme">Dark mode</button>
     <button type="button" class="bar-btn" id="printBtn" disabled aria-describedby="printHint">Print this result</button>
     <span id="printHint" hidden>Available after you run a check.</span>
   </div>
@@ -306,7 +307,7 @@
 
       <div class="gauge" id="gBp">
         <div class="gauge__head"><b>Blood pressure dip</b><span class="pill" id="gBpPill">Within the example line</span></div>
-        <svg viewBox="0 0 320 124" role="img" aria-labelledby="gBpRoom">
+        <svg viewBox="0 0 320 124" role="img" aria-label="Blood pressure dip gauge" aria-describedby="gBpRoom">
           <line class="grid-l" x1="8" y1="18" x2="312" y2="18"></line>
           <line class="tick" x1="70" y1="8" x2="70" y2="24"></line>
           <path class="past" id="gBpPast" d=""></path>
@@ -320,7 +321,7 @@
 
       <div class="gauge" id="gHr">
         <div class="gauge__head"><b>Heart rate dip</b><span class="pill" id="gHrPill">Within the example line</span></div>
-        <svg viewBox="0 0 320 124" role="img" aria-labelledby="gHrRoom">
+        <svg viewBox="0 0 320 124" role="img" aria-label="Heart rate dip gauge" aria-describedby="gHrRoom">
           <path class="tr-gap" id="gHrStart" d=""></path>
           <line class="tick" id="gHrTick" x1="70" y1="36" x2="70" y2="52"></line>
           <path class="past" id="gHrPast" d=""></path>
@@ -559,7 +560,7 @@
       '</tbody></table>';
     var probs = "";
     if (all.length) {
-      probs = '<h3>Which limits were crossed, in plain words</h3><p class="small-note">These words are our plain reading of the rule names in the code. They are not reviewed medical advice. No heart doctor has reviewed the limits.</p><ul class="plain">' + all.map(function (s) {
+      probs = '<h3>Which limits were crossed</h3><p class="small-note">Summary of the triggered rules. They are not reviewed medical advice. No heart doctor has reviewed the limits.</p><ul class="plain">' + all.map(function (s) {
         var code = String(s).split(":")[0];
         return '<li>' + (PLAIN[code] ? esc(PLAIN[code]) : "Another limit was crossed. Open \u2018Show full technical output\u2019 below for details.") + '</li>';
       }).join("") + '</ul>';
@@ -626,6 +627,16 @@
   $("exSafe").addEventListener("click", function () { fill(18, 56); });
   $("exUnsafe").addEventListener("click", function () { fill(42, 40); });
   $("printBtn").addEventListener("click", function () { window.print(); });
+  $("themeBtn").addEventListener("click", function () {
+    var root = document.documentElement;
+    var isDark = root.getAttribute("data-theme") === "dark";
+    var next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    var btn = $("themeBtn");
+    btn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+    btn.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    btn.textContent = next === "dark" ? "Light mode" : "Dark mode";
+  });
   document.querySelector('a[href="#background"]').addEventListener("click", function () { $("background").open = true; });
   drawGauge();
 </script>
