@@ -725,7 +725,6 @@ def build_atlas_whitepaper() -> None:
         txt = _strip(txt, n)
     txt = _ensure_css(txt)
     txt = txt.replace("</a>\n      <a href=\"BCI_PLAIN_GLOSSARY.html\">", "</a>\n      <a href=\"BCI_PLAIN_GLOSSARY.html\">", 1)
-    txt = re.sub(r"(columns\.svg'\);\" aria-hidden=\"true\"></span>) 19 Decks</a>", r"\1 44 Decks</a>", txt)
     txt = _insert_before(txt, "  </style>", _css_block("atlas-css", ATLAS_CSS))
 
     # chapter ids from their headings
