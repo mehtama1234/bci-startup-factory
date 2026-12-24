@@ -1,5 +1,5 @@
 /* NeuroForge Universal Command Palette (Ctrl+K / Cmd+K)
-   Zero-dependency global navigation across all 11 Flagship Hubs, 38 Startups, 19 Decks & 38 Memos.
+   Zero-dependency global navigation across all 11 Flagship Hubs, 38 Startups, 45 Decks & 38 Memos.
    Palette: Coffee Espresso (#241c17 / #3a2e26) + Warm Cream (#f3ede2 / #fbf7f0) + Occasional Rust (#9a4a22). */
 (function () {
   "use strict";
