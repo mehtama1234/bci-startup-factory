@@ -96,12 +96,21 @@
     .pill--past{border:3px double var(--ink);font-weight:700}
     .pill--check{border-style:dashed;background:var(--hatch-ground);color:var(--mute)}
     .strip{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s15) 0 var(--s2)}
-    .tile{padding:6px 10px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
+    .tile{display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border-radius:4px;border:1.25px solid var(--ink);font:500 .82rem/1.2 var(--font-mono);cursor:pointer;background:var(--ink);color:var(--paper)}
     .tile.is-fail{background:transparent;color:var(--ink);border:2px double var(--ink)}
     .tile.is-check{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--hatch-line) 32%,transparent) 5px 6.5px),var(--card);color:var(--ink);border-style:dashed}
+    .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
     table{width:100%;border-collapse:collapse;font:400 .92rem/1.4 var(--font-ui)}
     th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     th{font:500 .78rem/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+    input[type=range]{min-height:36px;cursor:pointer}
+    @media (max-width:600px){
+      .appbar,.where{padding-left:var(--s2);padding-right:var(--s2)}
+      .panel{padding:var(--s2)}
+      .mark{width:210px;height:34px}
+      .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .counts>div{padding:var(--s15) var(--s2)}
+    }
     .notice{border:1.25px dashed var(--hair-2);background:var(--sand);border-radius:var(--r);padding:var(--s15) var(--s2);font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
     .note{font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute);margin:var(--s1) 0 0}
     @media print{.appbar,.where,.no-print{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none}}
@@ -123,7 +132,7 @@
     <div class="appbar__end">
       <a class="bar-link" href="/docs/products/neuroinsure-risk.html">Overview</a>
       <a class="bar-link" href="/explore.html">All 60 ideas</a>
-      <button type="button" class="bar-btn" id="themeBtn">Dark mode</button>
+      <button type="button" class="bar-btn" id="themeBtn" aria-pressed="false" aria-label="Toggle dark mode">Dark mode</button>
     </div>
   </header>
 
@@ -177,13 +186,13 @@ T-10,Firmware rollback,pass</textarea>
         </div>
         <div class="acts no-print">
           <button type="button" class="btn btn--ghost" id="btn-dl">Download report (.txt)</button>
-          <button type="button" class="btn btn--ghost" onclick="window.print()">Print PDF</button>
+          <button type="button" class="btn btn--ghost" id="btn-print" onclick="window.print()">Print PDF</button>
         </div>
       </section>
 
       <section class="panel">
         <h2>2. Live gauge &amp; interactive row strip</h2>
-        <div class="verdict" id="verdict-box">
+        <div class="verdict" id="verdict-box" aria-live="polite">
           <strong id="verdict-title">Run check to inspect rows</strong>
           <p id="verdict-desc"></p>
         </div>
@@ -195,18 +204,20 @@ T-10,Firmware rollback,pass</textarea>
         </div>
 
         <p class="note">Tap any tile below to cycle its status (<code>pass</code> &rarr; <code>fail</code> &rarr; <code>pending</code> &rarr; <code>pass</code>) and watch the verdict and gauge redraw immediately:</p>
-        <div class="strip" id="row-strip"></div>
-        <p class="note" id="server-receipt"></p>
+        <div class="strip" id="row-strip" role="group" aria-label="Interactive row status tiles"></div>
+        <p class="note" id="server-receipt" aria-live="polite"></p>
       </section>
     </div>
 
     <section class="panel">
       <h2>3. Row-by-row breakdown: server rule vs. this screen</h2>
       <p class="panel__sub">Notice the honest difference: the server blocks only on four explicit words, while this screen also flags blank or unclear words so nothing passes silently.</p>
-      <table>
-        <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
-        <tbody id="row-table"></tbody>
-      </table>
+      <div class="table-wrap" role="region" aria-label="Row-by-row breakdown table" tabindex="0">
+        <table>
+          <thead><tr><th>Row</th><th>Item</th><th>Raw status</th><th>Server rule</th><th>This screen</th></tr></thead>
+          <tbody id="row-table"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel" id="ni-sim" aria-label="Implant Liability Revision Rate and Reinsurance Attachment Simulator">
@@ -215,7 +226,7 @@ T-10,Firmware rollback,pass</textarea>
           <p class="kicker" style="margin:0;">ACTUARIAL LIABILITY SIMULATOR · PARAMETRIC UNDERWRITING</p>
           <h2 style="margin:2px 0 0;">5-Year Implant Revision Rate &amp; Parametric Loss Ceiling</h2>
         </div>
-        <span class="pill" id="ni-pill">INSURABLE · 3.2%</span>
+        <span class="pill" id="ni-pill">STANDARD TIER · 3.2%</span>
       </div>
       <div class="grid" style="margin-bottom:0;">
         <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
@@ -282,6 +293,21 @@ T-10,Firmware rollback,pass</textarea>
       var SAMPLE_PASS = "test_id,bench_test,status\nT-01,2.0C thermal soak,pass\nT-02,Hermetic helium leak,pass\nT-03,3T MRI tip heating,pass\nT-04,Charge balance 100M,pass\nT-05,Flex fatigue 5yr,fail\nT-06,Battery cutoff,pass\nT-07,RF AES-256 link,pass\nT-08,Saltwater 37C soak,pass\nT-09,Drop shock,pass\nT-10,Firmware rollback,pass";
       var SAMPLE_FAIL = "test_id,bench_test,status\nT-01,2.0C thermal soak,pass\nT-02,Hermetic helium leak,fail\nT-03,3T MRI tip heating,pending\nT-04,Charge balance 100M,pass\nT-05,Flex fatigue 5yr,fail\nT-06,Battery cutoff,pass\nT-07,RF AES-256 link,\nT-08,Saltwater 37C soak,pass\nT-09,Drop shock,pass\nT-10,Firmware rollback,pass";
       var csvEl = document.getElementById("csv-in");
+      var authTokenPromise = null;
+      var evalSeq = 0;
+
+      function getSessionToken() {
+        if (!authTokenPromise) {
+          authTokenPromise = fetch("/api/auth/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tenant_id: SLUG + "_demo", actor: "underwriter@" + SLUG + ".io", role: "founder", tier: "pro" })
+          }).then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) { return (data && data.token) ? data.token : null; })
+            .catch(function () { authTokenPromise = null; return null; });
+        }
+        return authTokenPromise;
+      }
 
       window.registerUser = function (email) { return Promise.resolve({ ok: true, email: email || "demo@local" }); };
       window.downloadFile = function (filename, text) {
@@ -323,7 +349,7 @@ T-10,Firmware rollback,pass</textarea>
         })).join("\n");
       }
 
-      function drawGauge(total, passed, unclear, blocked, pct) {
+      function drawGauge(total, passed, unclear, blocked, pct, ok) {
         var svg = document.getElementById("gauge-svg");
         var W = 336, X0 = 12;
         var passW = total ? (passed / total) * W : 0;
@@ -339,14 +365,30 @@ T-10,Firmware rollback,pass</textarea>
           + '<text x="' + Math.min(272, limX - 18).toFixed(1) + '" y="84" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rust)">' + (BLOCK_ANY ? '100% CLEAN LINE' : THRESH + '% LINE') + '</text>'
           + '<text x="' + X0 + '" y="14" font-family="var(--font-mono)" font-size="10" fill="var(--mute)">Solid = clear (' + passed + ') · Hatched = unclear (' + unclear + ') · Open = blocked (' + blocked + ')</text>';
 
+        var roomEl = document.getElementById("gauge-room");
+        if (total === 0) {
+          roomEl.innerHTML = 'Add at least 1 data row to evaluate against the ' + THRESH + '% line.';
+          return;
+        }
         var needed = BLOCK_ANY ? total : Math.ceil((THRESH / 100) * total);
         var diff = passed - needed;
-        document.getElementById("gauge-room").innerHTML = diff >= 0 && unclear === 0 && blocked === 0
-          ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
-          : '<strong>Short by ' + Math.max(1, needed - passed) + ' clean row' + (Math.max(1, needed - passed) === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).';
+        if (ok) {
+          roomEl.innerHTML = diff > 0
+            ? '<strong>' + diff + ' row' + (diff === 1 ? '' : 's') + ' to spare</strong> above the required ' + needed + ' of ' + total + ' clean rows.'
+            : '<strong>Meets the exact ' + needed + ' of ' + total + ' clean-row minimum</strong> with zero unclear rows.';
+        } else if (diff < 0 && unclear > 0) {
+          var shortBy = needed - passed;
+          roomEl.innerHTML = '<strong>Short by ' + shortBy + ' clean row' + (shortBy === 1 ? '' : 's') + '</strong> and <strong>' + unclear + ' unclear row' + (unclear === 1 ? '' : 's') + '</strong> must be resolved (need ' + needed + ' of ' + total + ' explicitly clear rows).';
+        } else if (diff < 0) {
+          var miss = needed - passed;
+          roomEl.innerHTML = '<strong>Short by ' + miss + ' clean row' + (miss === 1 ? '' : 's') + '</strong> (need ' + needed + ' of ' + total + ' explicitly clear rows with zero unclear words).';
+        } else {
+          roomEl.innerHTML = '<strong>' + unclear + ' unclear row' + (unclear === 1 ? '' : 's') + ' must be resolved</strong> before the ' + THRESH + '% line can pass.';
+        }
       }
 
       function evaluate() {
+        var seq = ++evalSeq;
         var rows = parseRows();
         var total = rows.length, blocked = 0, unclear = 0, passed = 0;
         rows.forEach(function (r) {
@@ -355,7 +397,9 @@ T-10,Firmware rollback,pass</textarea>
           else unclear++;
         });
         var pct = total ? Math.round((passed / total) * 1000) / 10 : 0;
-        var ok = BLOCK_ANY ? (blocked === 0 && unclear === 0 && total > 0) : (pct >= THRESH && unclear === 0 && total > 0);
+        var ok = BLOCK_ANY
+          ? (blocked === 0 && unclear === 0 && total > 0)
+          : (total > 0 && unclear === 0 && (passed * 100 >= total * THRESH));
         document.getElementById("c-total").textContent = String(total);
         document.getElementById("c-pct").textContent = pct.toFixed(1) + "%";
         document.getElementById("c-unclear").textContent = String(unclear);
@@ -363,36 +407,48 @@ T-10,Firmware rollback,pass</textarea>
         var vb = document.getElementById("verdict-box");
         vb.classList.toggle("fail", !ok);
         var gp = document.getElementById("gauge-pill");
-        gp.className = "pill " + (ok ? "" : (blocked > 0 ? "pill--past" : "pill--check"));
-        gp.textContent = ok ? "Meets line" : (blocked > 0 ? "Held / Flagged" : "Check needed");
+        if (total === 0) {
+          gp.className = "pill pill--check";
+          gp.textContent = "No rows";
+          document.getElementById("verdict-title").textContent = "No CSV data rows to check";
+          document.getElementById("verdict-desc").textContent = "Paste a header row plus at least one data row with a status column, or load an example.";
+        } else {
+          gp.className = "pill " + (ok ? "" : (blocked > 0 ? "pill--past" : "pill--check"));
+          gp.textContent = ok ? "Meets line" : (blocked > 0 ? "Held / Flagged" : "Check needed");
+          document.getElementById("verdict-title").textContent = ok
+            ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
+            : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")");
+          document.getElementById("verdict-desc").textContent =
+            passed + " clear, " + blocked + " blocking, " + unclear + " unclear out of " + total + " rows.";
+        }
 
-        document.getElementById("verdict-title").textContent = ok
-          ? (BLOCK_ANY ? "No blocking or unclear rows found" : "Meets the " + THRESH + "% line (" + pct.toFixed(1) + "%)")
-          : (blocked > 0 ? "Hold / Flagged for review (" + blocked + " blocking row" + (blocked > 1 ? "s" : "") + ")" : "Not sure yet (" + unclear + " unclear or blank row" + (unclear > 1 ? "s" : "") + ")");
-        document.getElementById("verdict-desc").textContent =
-          passed + " clear, " + blocked + " blocking, " + unclear + " unclear out of " + total + " rows.";
-
-        drawGauge(total, passed, unclear, blocked, pct);
+        drawGauge(total, passed, unclear, blocked, pct, ok);
 
         document.getElementById("row-strip").innerHTML = rows.map(function (r, i) {
           var cls = BLOCK[r.status] ? "tile is-fail" : (CLEAR[r.status] ? "tile" : "tile is-check");
-          return '<button type="button" class="' + cls + '" data-ri="' + i + '">' + esc(r.id) + ': ' + esc(r.status || "blank") + '</button>';
+          var stTxt = r.status || "blank";
+          return '<button type="button" class="' + cls + '" data-ri="' + i + '" aria-label="Row ' + esc(r.id) + ': ' + esc(stTxt) + '. Tap to cycle status.">' + esc(r.id) + ': ' + esc(stTxt) + '</button>';
         }).join("");
 
-        document.getElementById("row-table").innerHTML = rows.map(function (r) {
-          var srv = BLOCK[r.status] ? "Blocked" : "Passed (non-blocking word)";
-          var scr = BLOCK[r.status] ? "Blocked" : (CLEAR[r.status] ? "Clear" : "Check needed (held)");
-          return '<tr><td><code>' + esc(r.id) + '</code></td><td>' + esc(r.item) + '</td><td><code>' + esc(r.status || "(blank)") + '</code></td><td>' + srv + '</td><td><strong>' + scr + '</strong></td></tr>';
-        }).join("");
+        document.getElementById("row-table").innerHTML = rows.length
+          ? rows.map(function (r) {
+              var srv = BLOCK[r.status] ? "Blocked" : "Passed (non-blocking word)";
+              var scr = BLOCK[r.status] ? "Blocked" : (CLEAR[r.status] ? "Clear" : "Check needed (held)");
+              return '<tr><td><code>' + esc(r.id) + '</code></td><td>' + esc(r.item) + '</td><td><code>' + esc(r.status || "(blank)") + '</code></td><td>' + srv + '</td><td><strong>' + scr + '</strong></td></tr>';
+            }).join("")
+          : '<tr><td colspan="5">No data rows loaded.</td></tr>';
 
         setStep(2);
 
-        fetch("/api/" + SLUG + "/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
-        }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
-          if (data && data.receipt_sha256) {
+        getSessionToken().then(function (tok) {
+          if (!tok || seq !== evalSeq) return null;
+          return fetch("/api/" + SLUG + "/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+            body: JSON.stringify({ total_rows: total, passed_rows: passed, blocked_rows: blocked, unclear_rows: unclear })
+          });
+        }).then(function (res) { return (res && res.ok) ? res.json() : null; }).then(function (data) {
+          if (seq === evalSeq && data && data.receipt_sha256) {
             document.getElementById("server-receipt").textContent = "Saved on server · Run receipt: " + data.receipt_sha256.slice(0, 16) + "...";
             setStep(3);
           }
@@ -423,6 +479,7 @@ T-10,Firmware rollback,pass</textarea>
         var dark = document.documentElement.getAttribute("data-theme") === "dark";
         document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
         tBtn.textContent = dark ? "Dark mode" : "Light mode";
+        tBtn.setAttribute("aria-pressed", dark ? "false" : "true");
       });
 
       evaluate();

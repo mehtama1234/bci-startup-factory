@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -48,10 +50,97 @@ PRICING = [
 CHARTER = "Prototype computer estimate only. It does not inspect real wafers and cannot release a batch. Real cleanroom measurements and QA sign-off are still needed. Not FDA cleared or approved."
 
 REQUIRED_COLUMNS = ("impedance_kohm", "leakage_na", "pass_fail")
+MAX_CSV_BYTES = 2 * 1024 * 1024
+
+
+def _safe_filename_slug(raw: str, fallback: str = "wafer_lot") -> str:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", str(raw or "").lower()).strip("_")
+    return slug[:64] if slug else fallback
+
+
+def _require_str(body: Dict[str, Any], key: str, default: str, *, max_len: int = 120) -> str:
+    if key not in body or body[key] is None:
+        return default
+    raw = body[key]
+    if not isinstance(raw, str):
+        raise ValueError(f"invalid_{key}_must_be_string")
+    val = raw.strip()
+    if not val:
+        return default
+    if len(val) > max_len:
+        raise ValueError(f"invalid_{key}_too_long")
+    return val
+
+
+def _require_float(
+    body: Dict[str, Any],
+    key: str,
+    default: float,
+    *,
+    min_val: float | None = None,
+    max_val: float | None = None,
+    gt_val: float | None = None,
+) -> float:
+    if key not in body:
+        return default
+    raw = body[key]
+    if raw is None or isinstance(raw, (bool, list, dict)):
+        raise ValueError(f"invalid_{key}_must_be_number")
+    try:
+        val = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_{key}_not_a_number") from exc
+    if not math.isfinite(val):
+        raise ValueError(f"invalid_{key}_must_be_finite")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"invalid_{key}_below_min_{min_val}")
+    if gt_val is not None and val <= gt_val:
+        raise ValueError(f"invalid_{key}_must_exceed_{gt_val}")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"invalid_{key}_above_max_{max_val}")
+    return val
+
+
+def _require_int(
+    body: Dict[str, Any],
+    key: str,
+    default: int,
+    *,
+    min_val: int | None = None,
+    max_val: int | None = None,
+) -> int:
+    if key not in body:
+        return default
+    raw = body[key]
+    if raw is None or isinstance(raw, (bool, list, dict)):
+        raise ValueError(f"invalid_{key}_must_be_integer")
+    if isinstance(raw, int):
+        val = raw
+    elif isinstance(raw, float):
+        if not math.isfinite(raw) or not raw.is_integer():
+            raise ValueError(f"invalid_{key}_must_be_integer")
+        val = int(raw)
+    elif isinstance(raw, str):
+        s = raw.strip()
+        if not re.fullmatch(r"[+-]?\d+", s):
+            raise ValueError(f"invalid_{key}_must_be_integer")
+        val = int(s)
+    else:
+        raise ValueError(f"invalid_{key}_must_be_integer")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"invalid_{key}_below_min_{min_val}")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"invalid_{key}_above_max_{max_val}")
+    return val
 
 
 def _parse_wafermap_csv(csv_text: str) -> Dict[str, Any]:
-    reader = csv.DictReader(io.StringIO(csv_text.strip()))
+    cleaned = csv_text.lstrip("\ufeff").strip()
+    if not cleaned:
+        raise ValueError("wafermap_csv_has_no_rows")
+    if len(cleaned.encode("utf-8")) > MAX_CSV_BYTES:
+        raise ValueError("wafermap_csv_too_large")
+    reader = csv.DictReader(io.StringIO(cleaned))
     headers = [str(h or "").strip() for h in (reader.fieldnames or [])]
     lowered = {h.lower() for h in headers}
     missing = [c for c in REQUIRED_COLUMNS if c not in lowered and not (c == "pass_fail" and "status" in lowered)]
@@ -63,12 +152,16 @@ def _parse_wafermap_csv(csv_text: str) -> Dict[str, Any]:
     impedances: List[float] = []
     leakages: List[float] = []
     for r in reader:
-        if not r:
+        if not r or not any(str(v or "").strip() for v in r.values()):
             continue
         norm = {str(k or "").strip().lower(): str(v or "").strip() for k, v in r.items()}
         total_dies += 1
         imp = float(norm.get("impedance_kohm") or "45.0")
         leak = float(norm.get("leakage_na") or "0.8")
+        if not math.isfinite(imp) or imp < 0.0:
+            raise ValueError("invalid_impedance_kohm_must_be_finite_non_negative")
+        if not math.isfinite(leak) or leak < 0.0:
+            raise ValueError("invalid_leakage_na_must_be_finite_non_negative")
         pf = (norm.get("pass_fail") or norm.get("status") or "pass").lower()
         impedances.append(imp)
         leakages.append(leak)
@@ -143,27 +236,40 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
 
+    if method == "POST" and path in ("/api/fab/release", "/api/fab/upload-wafermap") and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "json_body_must_be_object"}
+
     if method == "POST" and path == "/api/fab/release":
-        lot_id = str(body.get("lot_id", "WAFER-PI-2026-042"))
-        device = str(body.get("device_name", "SpikeLink-2048"))
-        channels = int(body.get("channel_count", 2048))
+        try:
+            lot_id = _require_str(body, "lot_id", "WAFER-PI-2026-042")
+            device = _require_str(body, "device_name", "SpikeLink-2048")
+            modality = _require_str(body, "modality", "intracortical")
+            channels = _require_int(body, "channel_count", 2048, min_val=1, max_val=1_000_000)
+            site_yield = _require_float(body, "site_impedance_yield_pct", 97.6, min_val=0.0, max_val=100.0)
+            die_yield = _require_float(body, "wafer_die_yield_pct", 78.5, min_val=0.0, max_val=100.0)
+            particles = _require_int(body, "iso5_particles_per_m3", 1280, min_val=0, max_val=100_000_000)
+            compression = _require_float(body, "compression_ratio", 240.0, gt_val=0.0, max_val=100_000.0)
+            power_uw = _require_float(body, "power_uw_per_channel", 8.5, min_val=0.0, max_val=100_000.0)
+            battery_months = _require_float(body, "implant_battery_buffer_months", 9.0, min_val=0.0, max_val=600.0)
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
 
         wafer = verify_cleanroom_wafer_yield(
             lot_id=lot_id,
-            site_impedance_yield_pct=float(body.get("site_impedance_yield_pct", 97.6)),
-            wafer_die_yield_pct=float(body.get("wafer_die_yield_pct", 78.5)),
-            iso5_particles_per_m3=int(body.get("iso5_particles_per_m3", 1280)),
+            site_impedance_yield_pct=site_yield,
+            wafer_die_yield_pct=die_yield,
+            iso5_particles_per_m3=particles,
         )
         asic = verify_neuromorphic_spike_asic(
             asic_name=f"{device}-ASIC",
             channel_count=channels,
-            compression_ratio=float(body.get("compression_ratio", 240.0)),
-            power_uw_per_channel=float(body.get("power_uw_per_channel", 8.5)),
+            compression_ratio=compression,
+            power_uw_per_channel=power_uw,
         )
         supply = audit_supply_chain_resilience(
             device_name=device,
-            modality=str(body.get("modality", "intracortical")),
-            implant_battery_buffer_months=float(body.get("implant_battery_buffer_months", 9.0)),
+            modality=modality,
+            implant_battery_buffer_months=battery_months,
         )
         lot_release_ready = bool(wafer["passed"] and asic["passed"] and supply["passed"])
         proj = store.create_project(tid, actor, f"{device} ({lot_id})", "microfab-asic", "Wafer check (prototype estimate)", channels)
@@ -187,13 +293,17 @@ def _handle_api(
         }
 
     if method == "POST" and path == "/api/fab/upload-wafermap":
-        fname = str(body.get("filename") or "wafer_lot_042.csv")
-        lot_id = str(body.get("lot_id") or Path(fname).stem.upper())
-        device = str(body.get("device_name") or "SpikeLink-2048")
-        if not body.get("wafermap_csv"):
+        try:
+            fname = _require_str(body, "filename", "wafer_lot_042.csv")
+            lot_id = _require_str(body, "lot_id", Path(fname).stem.upper() or "WAFER-LOT")
+            device = _require_str(body, "device_name", "SpikeLink-2048")
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
+        raw_csv = body.get("wafermap_csv")
+        if not isinstance(raw_csv, str) or not raw_csv.strip():
             return 400, {"ok": False, "error": "provide_wafermap_csv"}
         try:
-            wmap = _parse_wafermap_csv(str(body["wafermap_csv"]))
+            wmap = _parse_wafermap_csv(raw_csv)
         except Exception as exc:
             return 400, {"ok": False, "error": f"wafermap_parse_failed: {exc}"}
 
@@ -227,7 +337,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_fab_runs_to_export"}
         pdf, _verdict, lot_id = _build_pdf_for_run(run)
-        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_summary.pdf"
+        fname = f"neurofab_{_safe_filename_slug(lot_id)}_summary.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/fab/export.zip":
@@ -244,14 +354,14 @@ def _handle_api(
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurofab_{lot_id.lower().replace(' ', '_')}_pack.zip"
+        fname = f"neurofab_{_safe_filename_slug(lot_id)}_pack.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8308, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neurofab-yield",
         product_name="NeuroFab Yield & Supply Ops",
         pricing_tiers=PRICING,
@@ -261,6 +371,8 @@ def build_server(host: str = "0.0.0.0", port: int = 8308, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    return srv
 
 
 if __name__ == "__main__":

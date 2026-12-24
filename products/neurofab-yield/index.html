@@ -163,8 +163,9 @@
     .err{font:600 var(--t-body)/1.5 var(--font-ui);border-left:4px solid var(--ink);padding:var(--s1) var(--s15);background:var(--sand);margin:var(--s1) 0}
     .err:empty{display:none}
     .err::before{content:"Problem: "}
-    .two{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s2)}
-    @media (max-width:640px){.two{grid-template-columns:1fr}}
+    .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 var(--s2)}
+    @media (max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+    input[type="range"]{min-height:36px;cursor:pointer}
 
     /* ---- buttons ---- */
     .hk-acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s15) 0 0}
@@ -345,7 +346,7 @@ DIE-07,210.5,6.40,fail</pre>
     <div id="mapGap" class="hk-gap" hidden><p>No table read yet. Choose an example wafer, or a CSV file that passes the checks in step 1.</p></div>
     <div id="mapBox" class="hk-wafer">
       <div class="hk-wafer__plot">
-        <svg class="hk-wafer__svg" id="waferSvg" viewBox="0 0 300 300" role="img" aria-labelledby="waferTitle"><title id="waferTitle">Wafer map</title></svg>
+        <svg class="hk-wafer__svg" id="waferSvg" viewBox="0 0 300 300" role="img" aria-label="Wafer map" aria-labelledby="waferTitle"><title id="waferTitle">Wafer map</title></svg>
         <ul class="hk-legend" aria-hidden="true">
           <li><i class="k-pass"></i>Passes</li>
           <li><i class="k-fail"></i>Fails</li>
@@ -359,7 +360,7 @@ DIE-07,210.5,6.40,fail</pre>
           <button type="button" class="hk-btn" id="nextDie">Next die to check</button>
         </div>
         <p class="hk-read" id="dieRead" aria-live="polite">No die picked yet.</p>
-        <svg class="hk-tally" id="tallySvg" viewBox="0 0 320 64" role="img" aria-labelledby="tallyTitle"><title id="tallyTitle">Passing dies against the floor</title></svg>
+        <svg class="hk-tally" id="tallySvg" viewBox="0 0 320 64" role="img" aria-label="Passing dies against the floor" aria-labelledby="tallyTitle"><title id="tallyTitle">Passing dies against the floor</title></svg>
         <p class="hk-read" id="tallyRead" aria-live="polite">No count yet.</p>
         <label class="hk-switch"><input type="checkbox" id="strictBlanks" /> Count blank cells as fails (stricter than the server)</label>
       </div>
@@ -437,7 +438,7 @@ DIE-07,210.5,6.40,fail</pre>
         var scale = function (v) { return Math.min(380, Math.round((v / 100) * 380)); };
         var limX = 20 + scale(70);
         document.getElementById("fy-svg").innerHTML =
-          '<defs><pattern id="fy-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#7d7268" stroke-width="1.2"/></pattern></defs>'
+          '<defs><pattern id="fy-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch-line)" stroke-width="1.2"/></pattern></defs>'
           + '<rect x="20" y="26" width="' + (limX - 20) + '" height="44" fill="url(#fy-h)" opacity="0.5"/>'
           + '<rect x="20" y="34" width="' + Math.max(8, scale(yd)) + '" height="28" rx="3" fill="' + (ok ? 'var(--ink)' : 'var(--rust)') + '"/>'
           + '<line x1="' + limX + '" y1="26" x2="' + limX + '" y2="82" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>'
