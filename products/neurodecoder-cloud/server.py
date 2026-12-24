@@ -5,7 +5,9 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -61,6 +63,55 @@ SIM_LABELS = [
 ]
 
 
+def _sanitize_filename_slug(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", str(name or "").lower()).strip("_")
+    return slug[:60] or "model"
+
+
+def _parse_finite_float(
+    body: Dict[str, Any],
+    key: str,
+    default: float,
+    *,
+    min_val: float | None = None,
+    max_val: float | None = None,
+) -> float:
+    if key not in body:
+        return float(default)
+    raw = body[key]
+    if raw is None or isinstance(raw, bool) or not isinstance(raw, (int, float, str)):
+        raise ValueError(f"invalid_{key}")
+    try:
+        val = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_{key}") from exc
+    if not math.isfinite(val):
+        raise ValueError(f"non_finite_{key}")
+    if min_val is not None and val < min_val:
+        raise ValueError(f"{key}_below_min")
+    if max_val is not None and val > max_val:
+        raise ValueError(f"{key}_above_max")
+    return val
+
+
+def _parse_strict_bool(body: Dict[str, Any], key: str, default: bool) -> bool:
+    if key not in body:
+        return bool(default)
+    raw = body[key]
+    if not isinstance(raw, bool):
+        raise ValueError(f"invalid_bool_{key}")
+    return raw
+
+
+def _parse_csv_nonneg_float(raw: str, col: str) -> float:
+    val = float(raw)
+    if not math.isfinite(val):
+        raise ValueError(f"non_finite_{col}")
+    if val < 0.0:
+        raise ValueError(f"negative_{col}")
+    return val
+
+
 def _parse_decoder_eval_csv(csv_text: str) -> Dict[str, Any]:
     reader = csv.DictReader(io.StringIO(csv_text.strip()))
     latencies: List[float] = []
@@ -78,11 +129,11 @@ def _parse_decoder_eval_csv(csv_text: str) -> Dict[str, Any]:
         norm = {str(k or "").strip().lower(): str(v or "").strip() for k, v in r.items()}
         total += 1
         if norm.get("latency_ms"):
-            latencies.append(float(norm["latency_ms"]))
+            latencies.append(_parse_csv_nonneg_float(norm["latency_ms"], "latency_ms"))
         if norm.get("bitrate_bps"):
-            bitrates.append(float(norm["bitrate_bps"]))
+            bitrates.append(_parse_csv_nonneg_float(norm["bitrate_bps"], "bitrate_bps"))
         if norm.get("wer_pct"):
-            wers.append(float(norm["wer_pct"]))
+            wers.append(_parse_csv_nonneg_float(norm["wer_pct"], "wer_pct"))
         hit_raw = norm.get("target_hit") or norm.get("hit") or ""
         if hit_raw:
             hit_known += 1
@@ -166,36 +217,56 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
 
+    if method == "POST" and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "invalid_json_object"}
+
     if method == "POST" and path == "/api/decoder/benchmark":
-        model_name = str(body.get("model_name", "NeuroForge-NFM-v3"))
-        neural_snr_db = float(body.get("neural_snr_db", 14.5))
-        edge_latency_ms = float(body.get("edge_latency_ms", 18.0))
-        speaking_rate_wpm = float(body.get("speaking_rate_wpm", 72.0))
+        raw_name = body.get("model_name", "NeuroForge-NFM-v3")
+        if raw_name is None or not isinstance(raw_name, str) or not raw_name.strip():
+            return 400, {"ok": False, "error": "invalid_model_name"}
+        model_name = raw_name.strip()[:120]
+        try:
+            neural_snr_db = _parse_finite_float(body, "neural_snr_db", 14.5, min_val=-30.0, max_val=100.0)
+            cross_day_drift_pct = _parse_finite_float(body, "cross_day_drift_pct", 12.0, min_val=0.0, max_val=100.0)
+            edge_latency_ms = _parse_finite_float(body, "edge_latency_ms", 18.0, min_val=0.0, max_val=10000.0)
+            pccp_abstention_enabled = _parse_strict_bool(body, "pccp_abstention_enabled", True)
+            baseline_accuracy_pct = _parse_finite_float(body, "baseline_accuracy_pct", 91.5, min_val=0.0, max_val=100.0)
+            adapted_accuracy_pct = _parse_finite_float(body, "adapted_accuracy_pct", 93.2, min_val=0.0, max_val=100.0)
+            prior_task_retention_pct = _parse_finite_float(body, "prior_task_retention_pct", 90.4, min_val=0.0, max_val=100.0)
+            weight_kl_divergence = _parse_finite_float(body, "weight_kl_divergence", 0.08, min_val=0.0, max_val=100.0)
+            word_error_rate_pct = _parse_finite_float(body, "word_error_rate_pct", 11.4, min_val=0.0, max_val=200.0)
+            phoneme_error_rate_pct = _parse_finite_float(body, "phoneme_error_rate_pct", 14.2, min_val=0.0, max_val=200.0)
+            speaking_rate_wpm = _parse_finite_float(body, "speaking_rate_wpm", 72.0, min_val=0.0, max_val=500.0)
+            streaming_audio_latency_ms = _parse_finite_float(body, "streaming_audio_latency_ms", 110.0, min_val=0.0, max_val=10000.0)
+            zero_shot_day0_acc_pct = _parse_finite_float(body, "zero_shot_day0_acc_pct", 78.4, min_val=0.0, max_val=100.0)
+            few_shot_5min_acc_pct = _parse_finite_float(body, "few_shot_5min_acc_pct", 91.6, min_val=0.0, max_val=100.0)
+        except ValueError as exc:
+            return 400, {"ok": False, "error": f"invalid_parameter: {exc}"}
 
         cursor = run_closed_loop_cursor_sim(
             neural_snr_db=neural_snr_db,
-            cross_day_drift_pct=float(body.get("cross_day_drift_pct", 12.0)),
+            cross_day_drift_pct=cross_day_drift_pct,
             edge_latency_ms=edge_latency_ms,
-            pccp_abstention_enabled=bool(body.get("pccp_abstention_enabled", True)),
+            pccp_abstention_enabled=pccp_abstention_enabled,
         )
         continual = verify_continual_decoder_stability(
             decoder_id=f"{model_name}-Nightly",
-            baseline_accuracy_pct=float(body.get("baseline_accuracy_pct", 91.5)),
-            adapted_accuracy_pct=float(body.get("adapted_accuracy_pct", 93.2)),
-            prior_task_retention_pct=float(body.get("prior_task_retention_pct", 90.4)),
-            weight_kl_divergence=float(body.get("weight_kl_divergence", 0.08)),
+            baseline_accuracy_pct=baseline_accuracy_pct,
+            adapted_accuracy_pct=adapted_accuracy_pct,
+            prior_task_retention_pct=prior_task_retention_pct,
+            weight_kl_divergence=weight_kl_divergence,
         )
         speech = evaluate_speech_phoneme_decoder(
             decoder_name=f"{model_name}-Speech",
-            word_error_rate_pct=float(body.get("word_error_rate_pct", 11.4)),
-            phoneme_error_rate_pct=float(body.get("phoneme_error_rate_pct", 14.2)),
+            word_error_rate_pct=word_error_rate_pct,
+            phoneme_error_rate_pct=phoneme_error_rate_pct,
             speaking_rate_wpm=speaking_rate_wpm,
-            streaming_audio_latency_ms=float(body.get("streaming_audio_latency_ms", 110.0)),
+            streaming_audio_latency_ms=streaming_audio_latency_ms,
         )
         nfm = verify_nfm_zero_shot_transfer(
             model_name=model_name,
-            zero_shot_day0_acc_pct=float(body.get("zero_shot_day0_acc_pct", 78.4)),
-            few_shot_5min_acc_pct=float(body.get("few_shot_5min_acc_pct", 91.6)),
+            zero_shot_day0_acc_pct=zero_shot_day0_acc_pct,
+            few_shot_5min_acc_pct=few_shot_5min_acc_pct,
             edge_latency_ms=min(edge_latency_ms, 24.0),
         )
 
@@ -231,12 +302,15 @@ def _handle_api(
         }
 
     if method == "POST" and path == "/api/decoder/upload-eval":
-        fname = str(body.get("filename") or "decoder_eval_trials.csv")
-        model_name = str(body.get("model_name") or Path(fname).stem)
-        if not body.get("eval_csv"):
+        raw_fname = body.get("filename")
+        fname = raw_fname.strip() if isinstance(raw_fname, str) and raw_fname.strip() else "decoder_eval_trials.csv"
+        raw_model = body.get("model_name")
+        model_name = (raw_model.strip() if isinstance(raw_model, str) and raw_model.strip() else Path(fname).stem)[:120]
+        raw_csv = body.get("eval_csv")
+        if not isinstance(raw_csv, str) or not raw_csv.strip():
             return 400, {"ok": False, "error": "provide_eval_csv"}
         try:
-            ev = _parse_decoder_eval_csv(str(body["eval_csv"]))
+            ev = _parse_decoder_eval_csv(raw_csv)
         except Exception as exc:
             return 400, {"ok": False, "error": f"decoder_eval_parse_failed: {exc}"}
 
@@ -330,7 +404,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_benchmark_runs_found"}
         pdf, _verdict, model_name = _build_pdf_for_run(run)
-        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_prototype_report.pdf"
+        fname = f"neurodecoder_{_sanitize_filename_slug(model_name)}_prototype_report.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/decoder/export.zip":
@@ -347,14 +421,14 @@ def _handle_api(
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neurodecoder_{model_name.lower().replace(' ', '_')}_bundle.zip"
+        fname = f"neurodecoder_{_sanitize_filename_slug(model_name)}_bundle.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8307, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neurodecoder-cloud",
         product_name="NeuroDecoder Cloud",
         pricing_tiers=PRICING,
@@ -364,6 +438,12 @@ def build_server(host: str = "0.0.0.0", port: int = 8307, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    try:
+        srv.socket.listen(128)
+    except OSError:
+        pass
+    return srv
 
 
 if __name__ == "__main__":

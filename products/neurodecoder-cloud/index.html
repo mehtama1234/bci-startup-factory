@@ -438,7 +438,10 @@
   function plainError(code) {
     code = String(code || "");
     if (ERRORS[code]) return ERRORS[code];
-    if (code.indexOf("decoder_eval_parse_failed") === 0) return "The server could not read a number in the log. Check that number columns hold only numbers.";
+    if (code.indexOf("decoder_eval_parse_failed") === 0) {
+      if (code.indexOf("negative_") >= 0 || code.indexOf("non_finite_") >= 0) return "The server rejected a negative or invalid number in the log. Delay, bitrate, and word error rate must be 0 or higher.";
+      return "The server could not read a number in the log. Check that number columns hold only numbers.";
+    }
     return "Something went wrong (" + code + "). Try again, or put the example back.";
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -536,6 +539,7 @@
         }
         var v = Number(raw);
         if (!isFinite(v)) { out.error = "Line " + (i + 1) + ": \"" + raw + "\" in " + key + " is not a number. Use digits only, like 18.5."; return out; }
+        if (v < 0) { out.error = "Line " + (i + 1) + ": " + key + " cannot be negative (" + raw + "). Use 0 or higher."; return out; }
         var r = RANGES[key];
         if ((v < r[0] || v > r[1]) && outOfRange.length < 3) outOfRange.push("line " + (i + 1) + " " + key + " = " + v + " (expected " + r[0] + " to " + r[1] + " " + r[2] + ")");
       }

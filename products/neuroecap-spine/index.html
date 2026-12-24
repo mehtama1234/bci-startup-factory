@@ -314,7 +314,7 @@
 
         <div class="gauge" aria-labelledby="gg-h">
           <h3 id="gg-h">The listening gap <span class="pill pill--fixed">preview, not a verdict</span></h3>
-          <svg class="gauge__svg" viewBox="0 0 320 110" aria-hidden="true" focusable="false">
+          <svg class="gauge__svg" viewBox="0 0 320 110" role="img" aria-label="Listening gap diagram showing the pulse, hatched recovery gap, 150 microsecond limit, and nerve reply wave">
             <defs><pattern id="gg-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>
             <path class="base" d="M6 70 L22 70 L22 14 L28 14 L28 70"/>
             <rect id="gg-gap" class="gap" x="28" y="62" width="88" height="16"/>
@@ -452,7 +452,7 @@
   // ---- the gap gauge: a preview from the three limits printed on this screen; the verdict comes only from the server ----
   var X0 = 28, PX = 0.8, LIM = 150, REPLY = 156;
   function drawGauge() {
-    var v = Number($("blk").value), ok = $("blk").value.trim() !== "" && !isNaN(v) && v >= 0;
+    var v = Number($("blk").value), ok = $("blk").value.trim() !== "" && Number.isFinite(v) && v >= 0;
     var w = ok ? Math.min(v, 355) * PX : 0, end = X0 + w;
     $("gg-gap").setAttribute("width", w.toFixed(1));
     $("gg-tail").setAttribute("d", "M" + end.toFixed(1) + " 70 L" + Math.max(end, REPLY).toFixed(1) + " 70");
@@ -463,11 +463,11 @@
     else t = fmt(v - LIM) + " microseconds over the limit we set. The sensor may miss the nerve's reply.";
     $("gg-read").textContent = t;
 
-    var wv = Number($("win").value), wok = $("win").value.trim() !== "" && !isNaN(wv);
+    var wv = Number($("win").value), wok = $("win").value.trim() !== "" && Number.isFinite(wv);
     $("win-m").style.left = Math.max(0, Math.min(100, wok ? wv : 0)) + "%";
     $("win-read").textContent = "Dashed line: the 90% limit. " + (!wok ? "Type a percentage to place it on the ruler." : wv >= 90 ? fmt(wv - 90) + " points to spare above the limit we set." : fmt(90 - wv) + " points short of the limit we set.");
 
-    var lv = Number($("lat").value), lok = $("lat").value.trim() !== "" && !isNaN(lv);
+    var lv = Number($("lat").value), lok = $("lat").value.trim() !== "" && Number.isFinite(lv);
     $("lat-m").style.left = Math.max(0, Math.min(100, lok ? lv / 10 : 0)) + "%";
     $("lat-read").textContent = "Dashed line: the 500 millisecond limit. " + (!lok ? "Type a delay to place it on the ruler." : (lv <= 500 ? fmt(500 - lv) + " milliseconds to spare before the limit we set." : fmt(lv - 500) + " milliseconds over the limit we set.")) + (lok && lv > 1000 ? " Off the right end of the ruler." : "");
   }
@@ -506,7 +506,7 @@
     if (!dev) first = "dev";
     FIELDS.forEach(function (f) {
       var raw = $(f.id).value.trim(), n = Number(raw), msg = "";
-      if (raw === "" || isNaN(n)) msg = "Please enter a number.";
+      if (raw === "" || !Number.isFinite(n)) msg = "Please enter a number.";
       else if (n < f.min || n > f.max) msg = f.name + " must be between " + f.min + " and " + f.max + ".";
       setErr(f.id, msg);
       if (msg && !first) first = f.id;
@@ -561,10 +561,11 @@
       "</tbody></table>";
     html += explain(all);
     html += '<p class="note">Saved as record <span class="mono">' + esc(d.project_id || "not known") + '</span>. Fingerprint code, for a later comparison with a copy kept elsewhere; only that comparison shows a change, and no tool here does it yet: <span class="mono">' + esc((d.receipt_sha256 || "").slice(0, 16)) + "&hellip;</span></p>";
-    html += '<button type="button" class="btn" id="histbtn">View past checks</button><div id="hist" class="hist" aria-live="polite"></div>';
+    html += '<div class="actions no-print"><button type="button" class="btn" id="histbtn">View past checks</button><button type="button" class="btn" id="printbtn">Print this result</button></div><div id="hist" class="hist" aria-live="polite"></div>';
     html += '<details><summary>Show full technical output</summary><p class="note">Raw data for developers. Wording here is not reviewed. Names of companies, rules or standards in it are not claims of approval or fact.</p><pre>' + esc(JSON.stringify(d, null, 2)) + "</pre></details>";
     $("result").innerHTML = html;
     $("histbtn").addEventListener("click", loadHistory);
+    $("printbtn").addEventListener("click", function () { window.print(); });
     checked = values(); markStale(); counts(ok); step(3);
     reveal("Result ready");
   }

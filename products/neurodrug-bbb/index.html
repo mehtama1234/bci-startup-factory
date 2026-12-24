@@ -57,7 +57,7 @@
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .skip{position:absolute;left:var(--gutter);top:-100px;background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);min-height:var(--hit);display:inline-flex;align-items:center;z-index:60}
     .skip:focus{top:var(--s1)}
-    .mute{color:var(--mute)}
+    .mute,.muted{color:var(--mute)}
     .small{font:400 var(--t-label)/1.5 var(--font-ui);color:var(--mute)}
     .ui{font-family:var(--font-ui)}
     .mono{font-family:var(--font-mono);font-size:var(--t-label);word-break:break-all}
@@ -376,8 +376,8 @@
   var tok = "";
   var iccTouched = false;
   var fromExample = true; /* untouched pre-filled numbers are example values */
-  function skipEeg() { return $("skip-eeg").checked; }
   var $ = function (id) { return document.getElementById(id); };
+  function skipEeg() { return $("skip-eeg").checked; }
   var EXAMPLES = {
     safe: { dev: "Test rig A", mi: "0.55", pcd: "1.8", icc: "0.88" },
     bad:  { dev: "Test rig A", mi: "0.95", pcd: "4.2", icc: "0.72" }
@@ -483,7 +483,7 @@
         : "Change the numbers in the form (on the left, or above on a phone) and press <strong>Run check</strong>. Or press <strong>Fill inside-limits example</strong> to compare.") + "</p>" +
       '<p><strong>Receipt code:</strong> <span class="mono" id="receipt">' + esc(d.receipt_sha256 || "not returned") + "</span></p>" +
       '<p class="muted small">Saved on the demo server, but past checks cannot be opened here yet, so keep a copy in your notes.</p>' +
-      (d.receipt_sha256 ? '<div class="btns"><button type="button" class="btn" id="copy-receipt">Copy receipt code</button></div><p class="muted small" id="copy-msg" role="status"></p>' : "") +
+      (d.receipt_sha256 ? '<div class="btns"><button type="button" class="btn" id="copy-receipt">Copy receipt code</button><button type="button" class="btn" id="print-receipt">Print summary</button></div><p class="muted small" id="copy-msg" role="status"></p>' : "") +
       "<p class=\"muted small\">Fixed example values, not checked against your plan: bubble dose " + esc(b.microbubble_dose_ul_kg) + " microlitres per kg, barrier closing time " + esc(b.expected_reclosure_hours) + " hours. A fixed ultrasound on-time of " + esc(b.sonication_duration_s) + " seconds is saved with the check. It is not one of your numbers and is not checked.</p>";
     show(html);
     runs++;
@@ -499,6 +499,8 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(fallbackCopy(code)); });
       else done(fallbackCopy(code));
     });
+    var pb = $("print-receipt");
+    if (pb) pb.addEventListener("click", function () { if (window.print) window.print(); });
   }
   function fallbackCopy(text) {
     try { var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "-1000px"; document.body.appendChild(t); t.select(); var ok = document.execCommand("copy"); document.body.removeChild(t); return ok; } catch (_) { return false; }
@@ -588,7 +590,7 @@
   async function run(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (!validate()) {
-      show('<p class="muted">Some fields need fixing first. See the red messages in the form.</p>');
+      show('<p class="muted">Some fields need fixing first. See the error messages in the form.</p>');
       return;
     }
     var btn = $("run");
@@ -602,7 +604,8 @@
       var payload = {
         device_name: $("dev").value.trim(),
         mechanical_index_mi: Number($("mi").value),
-        pcd_broadband_emission_db: Number($("pcd").value)
+        pcd_broadband_emission_db: Number($("pcd").value),
+        skip_eeg: sent.skipped
       };
       if (!sent.skipped) payload.test_retest_icc = Number($("icc").value);
       var r = await fetch("/api/bbb/verify", {
