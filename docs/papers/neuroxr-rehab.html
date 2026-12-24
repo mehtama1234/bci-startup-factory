@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroXR Rehab · White paper</title>
+<meta name="description" content="A white paper on NeuroXR Rehab, a software prototype that checks an AR speech board's blink rate and a VR rehab room's lag against seven fixed rules. What it does today, why its seizure warning band cannot fail yet, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroXR Rehab only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroXR Rehab">
+ <a href="../products/neuroxr-rehab.html">Product page</a>
+ <a href="../decks/neuroxr-rehab.html">Slide deck</a>
+ <a href="neuroxr-rehab.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroXR Rehab <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">What we have not tested</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="236" height="44" viewBox="0 0 236 44" role="img" aria-label="NeuroXR Rehab mark: hand-drawn glasses; one lens holds a blinking square wave, the other three letter tiles with the middle one picked"><g transform="translate(1 -1) scale(1.3)"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.1 12.4 C7.8 10.9, 15.2 10.6, 19.6 11.8 C21.0 15.6, 20.7 24.9, 19.2 28.6 C14.6 30.1, 7.4 29.8, 3.4 28.9 C1.9 24.6, 2.0 16.3, 3.1 12.4 Z" stroke-width="1.4"/><path d="M26.4 11.9 C30.9 10.7, 38.6 10.8, 42.9 12.2 C44.2 16.1, 44.0 25.0, 42.6 28.7 C38.1 30.0, 30.6 29.9, 26.7 28.8 C25.3 24.7, 25.2 16.0, 26.4 11.9 Z" stroke-width="1.4"/><path d="M19.8 15.6 C21.6 13.9, 24.4 13.8, 26.2 15.5" stroke-width="1.3"/><path d="M43.0 14.1 C46.2 12.8, 48.9 12.1, 51.4 12.6" stroke-width="1.3"/><path d="M5.0 24.2 L6.9 24.1 L7.0 16.3 L9.6 16.4 L9.5 24.3 L11.6 24.2 L11.7 16.2 L14.2 16.4 L14.1 24.1 L17.6 24.2" stroke-width="1.2"/><path d="M28.9 18.0 L32.3 18.1 L32.2 22.9 L28.8 22.8 Z M38.0 18.1 L41.3 18.0 L41.4 22.8 L38.1 22.9 Z" stroke-width="1"/></g><path d="M33.5 17.6 L36.9 17.7 L36.8 23.3 L33.4 23.2 Z" fill="currentColor"/></g><text x="76" y="29">NeuroXR</text><text class="hk-mark__tag" x="176" y="29">REHAB</text></svg>
+ <h1>NeuroXR Rehab: <em>a seizure warning band that cannot fail yet, and six other rules for headset plans</em></h1>
+ <p class="hk-lede">For speech board engineers, and clinic leads planning a VR (virtual reality) rehab room. What the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. We plan and explain these products, so we are not an independent judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroXR Rehab in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroXR Rehab checks a planned AR (augmented reality) speech board and a planned VR rehab room against seven fixed rules.</li>
+ <li>You type four numbers: blink rate, typing speed, VR screen delay and patients per therapist.</li>
+ <li>Only three rules can fail today. The seizure warning band cannot fail, because dimming is fixed at 22%.</li>
+ <li>It is working software on our own test server. No headset, patient, doctor or invited tester has used it.</li>
+ <li>We ask a speech board team and a VR rehab clinic lead to compare their plans with the rules. We ask a seizure doctor to review the blink rule.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A speech board that blinks, and a VR room that lags</h2>
+ <p>AR glasses lay pictures over the real world. VR headsets show a whole made-up scene.</p>
+ <p>An AR speech board lets a person spell by looking at letters that blink in the glasses. Each letter blinks at its own rate.</p>
+ <p>A brain-signal cap picks up which letter the person looks at. The brain echoes the blink rate of that letter, so the cap can tell them apart.</p>
+ <p>That is useful for people who cannot speak or type. But some blink rates can trigger seizures in people who are sensitive to light.</p>
+ <h3>The first person who would use it</h3>
+ <p>The first person it is for is an engineer on a small team building an AR speech board, before anyone wears it.</p>
+ <p>They have planned numbers: a blink rate and a typing speed. They want a short written check to take to a seizure doctor or a light safety adviser.</p>
+ <h3>The second person: a clinic lead planning a VR rehab room</h3>
+ <p>In that room, patients do movement exercises inside a headset, sometimes with small electric pulses to weak muscles.</p>
+ <p>The picture must follow a head turn quickly, or patients may feel sick. The room also has to pay its way, so one therapist should watch more than one patient.</p>
+ <p>Our summary of both worries, not a quote: "Are our numbers even close, before we spend money on a headset?"</p>
+ <p>We have not interviewed any speech board team or clinic. These worries are our reading of the problem.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Four typed numbers, seven fixed rules, one saved result</h2>
+ <p>The check screen asks for a device name and four numbers. It sends them to our test server, which runs two rule checks.</p>
+ <p>One check covers the AR speech board with four rules. The other covers the VR room with three. All seven must pass for a "ready" result.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.852"><svg class="dk" viewBox="-251.47 -119.50 584.78 315.70" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The blink ruler: a letter board feeds a ruler of blink rates from 0 to 60 a second, with a warning band from 14 to 26, an example rate of 34, dimming fixed at 22%, and no real headset connected"><title>The blink ruler: a letter board feeds a ruler of blink rates from 0 to 60 a second, with a warning band from 14 to 26, an example rate of 34, dimming fixed at 22%, and no real headset connected</title><polygon class="sh" points="-4.8,11.2 1.2,14.7 -37.6,37.1 -43.6,33.6"/><polygon class="sh" points="17.0,39.2 198.8,144.2 186.7,151.2 4.8,46.2"/><polygon class="ft e" points="0.0,-26.6 257.0,121.8 169.7,172.2 -87.3,23.8"/><polygon class="fl e" points="-87.3,30.8 169.7,179.2 169.7,172.2 -87.3,23.8"/><polygon class="fr e" points="257.0,128.8 169.7,179.2 169.7,172.2 257.0,121.8"/><polygon class="side-h" points="-87.3,30.8 169.7,179.2 169.7,172.2 -87.3,23.8"/><path class="gl" d="M30.3 -9.1L-57.0 41.3M60.6 8.4L-26.7 58.8M90.9 25.9L3.6 76.3M121.2 43.4L33.9 93.8M151.6 60.9L64.3 111.3M181.9 78.4L94.6 128.8M212.2 95.9L124.9 146.3M242.5 113.4L155.2 163.8M-30.3 -9.1L226.7 139.3M-60.6 8.4L196.4 156.8"/><g data-state="notrun"><polygon class="tex" points="-60.6,19.6 -41.2,30.8 -55.8,39.2 -75.2,28.0"/><path class="ghost" d="M-60.6 19.6L-41.2 30.8M-41.2 30.8L-55.8 39.2M-55.8 39.2L-75.2 28.0M-75.2 28.0L-60.6 19.6M-60.6 5.6L-41.2 16.8M-41.2 16.8L-55.8 25.2M-55.8 25.2L-75.2 14.0M-75.2 14.0L-60.6 5.6M-60.6 19.6L-60.6 5.6M-41.2 30.8L-41.2 16.8M-55.8 39.2L-55.8 25.2M-75.2 28.0L-75.2 14.0"/></g><path class="dash" d="M-41.2 15.4L-50.9 21.0"/><g data-sp="letter board"><polygon class="ft e" points="-4.8,-46.2 1.2,-42.7 -37.6,-20.3 -43.6,-23.8"/><polygon class="fl e" points="-43.6,18.2 -37.6,21.7 -37.6,-20.3 -43.6,-23.8"/><polygon class="fr e" points="1.2,-0.7 -37.6,21.7 -37.6,-20.3 1.2,-42.7"/></g><g data-sp="letter board"><path class="ln" d="M-3.0 -5.9 L-10.3 -1.7 L-10.3 -9.4 L-3.0 -13.6 L-3.0 -5.9"/></g><g data-sp="letter board"><path class="ln" d="M-14.5 0.7 L-21.8 4.9 L-21.8 -2.8 L-14.5 -7.0 L-14.5 0.7"/></g><g data-sp="letter board"><path class="ln" d="M-26.1 7.4 L-33.3 11.6 L-33.3 3.9 L-26.1 -0.3 L-26.1 7.4"/></g><g data-sp="letter board"><path class="ln" d="M-3.0 -17.8 L-10.3 -13.6 L-10.3 -21.3 L-3.0 -25.5 L-3.0 -17.8"/></g><g data-sp="letter board"><path class="ln" d="M-26.1 -4.5 L-33.3 -0.3 L-33.3 -8.0 L-26.1 -12.2 L-26.1 -4.5"/></g><g data-sp="letter board"><path class="ln" d="M-3.0 -29.7 L-10.3 -25.5 L-10.3 -33.2 L-3.0 -37.4 L-3.0 -29.7"/></g><g data-sp="letter board"><path class="ln" d="M-14.5 -23.1 L-21.8 -18.9 L-21.8 -26.6 L-14.5 -30.8 L-14.5 -23.1"/></g><g data-sp="letter board"><path class="ln" d="M-26.1 -16.4 L-33.3 -12.2 L-33.3 -19.9 L-26.1 -24.1 L-26.1 -16.4"/></g><g data-sp="looked-at letter"><polygon class="ft e" points="-14.5,-18.9 -10.3,-16.5 -17.6,-12.3 -21.8,-14.7"/><polygon class="fl e" points="-21.8,-7.0 -17.6,-4.5 -17.6,-12.3 -21.8,-14.7"/><polygon class="fr e" points="-10.3,-8.8 -17.6,-4.5 -17.6,-12.3 -10.3,-16.5"/></g><g data-sp="blink-rate ruler"><polygon class="ft e" points="17.0,21.7 198.8,126.7 186.7,133.7 4.8,28.7"/><polygon class="fl e" points="4.8,32.2 186.7,137.2 186.7,133.7 4.8,28.7"/><polygon class="fr e" points="198.8,130.2 186.7,137.2 186.7,133.7 198.8,126.7"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M-13.9 -9.5L12.1 24.5"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M4.8 28.7L0.0 31.5"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M35.2 46.2L30.3 49.0"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M65.5 63.7L60.6 66.5"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M95.8 81.2L90.9 84.0"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M126.1 98.7L121.2 101.5"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M156.4 116.2L151.6 119.0"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M186.7 133.7L181.9 136.5"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M20.0 37.4L17.6 38.9"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M50.3 55.0L47.9 56.4"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M80.6 72.5L78.2 73.9"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M110.9 90.0L108.5 91.4"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M141.2 107.5L138.8 108.9"/></g><g data-sp="blink-rate ruler"><path class="ln" d="M171.6 125.0L169.1 126.3"/></g><g data-sp="warning band"><g class="focus"><polygon class="ft e" points="59.4,36.4 95.8,57.4 83.7,64.4 47.3,43.4"/><polygon class="fl e" points="47.3,53.2 83.7,74.2 83.7,64.4 47.3,43.4"/><polygon class="fr e" points="95.8,67.2 83.7,74.2 83.7,64.4 95.8,57.4"/></g></g><g data-sp="example rate"><polygon class="ft e" points="115.4,51.9 117.4,53.1 115.4,54.2 113.5,53.1"/><polygon class="fl e" points="113.5,83.9 115.4,85.0 115.4,54.2 113.5,53.1"/><polygon class="fr e" points="117.4,83.9 115.4,85.0 115.4,54.2 117.4,53.1"/></g><g data-sp="example rate"><polygon class="ft e" points="117.4,54.5 128.3,60.8 127.1,61.5 116.2,55.2"/><polygon class="fl e" points="116.2,62.9 127.1,69.2 127.1,61.5 116.2,55.2"/><polygon class="fr e" points="128.3,68.5 127.1,69.2 127.1,61.5 128.3,60.8"/></g><g data-sp="dimming dial"><polygon class="fr e" points="32.9,72.8 33.0,71.7 33.5,70.7 34.2,69.7 35.1,68.7 36.4,67.9 37.8,67.2 39.4,66.6 41.1,66.2 43.0,66.0 44.9,65.9 46.7,66.0 48.6,66.2 50.3,66.6 51.9,67.2 53.4,67.9 54.6,68.7 55.5,69.7 56.3,70.7 56.7,71.7 56.9,72.8 56.9,79.1 56.7,80.2 56.3,81.2 55.5,82.2 54.6,83.2 53.4,84.0 51.9,84.7 50.3,85.3 48.6,85.7 46.7,85.9 44.9,86.0 43.0,85.9 41.1,85.7 39.4,85.3 37.8,84.7 36.4,84.0 35.1,83.2 34.2,82.2 33.5,81.2 33.0,80.2 32.9,79.1"/><polygon class="ft e" points="53.3,77.7 51.9,78.4 50.3,79.0 48.6,79.4 46.7,79.6 44.9,79.7 43.0,79.6 41.2,79.4 39.4,79.0 37.8,78.4 36.4,77.7 35.1,76.9 34.2,75.9 33.4,74.9 33.0,73.9 32.9,72.8 33.0,71.7 33.4,70.7 34.2,69.7 35.1,68.7 36.4,67.9 37.8,67.2 39.4,66.6 41.2,66.2 43.0,66.0 44.9,65.9 46.7,66.0 48.6,66.2 50.3,66.6 51.9,67.2 53.3,67.9 54.6,68.7 55.6,69.7 56.3,70.7 56.7,71.7 56.9,72.8 56.7,73.9 56.3,74.9 55.6,75.9 54.6,76.9"/><polygon class="ln" points="49.1,75.2 48.4,75.6 47.6,75.9 46.7,76.1 45.8,76.2 44.9,76.3 43.9,76.2 43.0,76.1 42.1,75.9 41.3,75.6 40.6,75.2 40.0,74.8 39.5,74.4 39.2,73.9 38.9,73.3 38.9,72.8 38.9,72.3 39.2,71.7 39.5,71.2 40.0,70.8 40.6,70.3 41.3,70.0 42.1,69.7 43.0,69.5 43.9,69.4 44.9,69.3 45.8,69.4 46.7,69.5 47.6,69.7 48.4,70.0 49.1,70.3 49.7,70.8 50.2,71.2 50.6,71.7 50.8,72.3 50.9,72.8 50.8,73.3 50.6,73.9 50.2,74.4 49.7,74.8"/></g><g data-sp="dimming dial"><path class="dash" d="M53.3 71.4L65.5 64.4"/></g><g data-sp="dimming dial"><path class="ln" d="M44.9 72.8L55.8 71.4"/></g><g data-sp="warning band"><polygon class="halo" points="98.2,78.8 94.5,80.7 90.4,82.3 86.0,83.5 81.3,84.5 76.5,85.0 71.5,85.2 66.6,85.0 61.8,84.5 57.1,83.5 52.7,82.3 48.6,80.7 44.9,78.8 41.6,76.7 38.9,74.3 36.7,71.8 35.1,69.1 34.1,66.3 33.8,63.4 34.1,60.6 35.1,57.8 36.7,55.1 38.9,52.5 41.6,50.2 44.9,48.0 48.6,46.1 52.7,44.6 57.1,43.3 61.8,42.4 66.6,41.8 71.5,41.6 76.5,41.8 81.3,42.4 86.0,43.3 90.4,44.6 94.5,46.1 98.2,48.0 101.5,50.2 104.2,52.5 106.4,55.1 108.0,57.8 108.9,60.6 109.3,63.4 108.9,66.3 108.0,69.1 106.4,71.8 104.2,74.3 101.5,76.7"/></g><path class="co-l" d="M-6.1 -38.5L-36.1 -83.5"/><circle class="co-d" cx="-6.1" cy="-38.5" r="2.6"/><path class="co-l" d="M180.7 130.2L200.7 160.2"/><circle class="co-d" cx="180.7" cy="130.2" r="2.6"/><path class="co-l co-f" d="M77.6 46.9L117.6 -23.1"/><circle class="co-d co-f" cx="77.6" cy="46.9" r="2.6"/><path class="co-l" d="M127.3 60.2L177.3 30.2"/><circle class="co-d" cx="127.3" cy="60.2" r="2.6"/><path class="co-l" d="M53.3 77.7L63.3 122.7"/><circle class="co-d" cx="53.3" cy="77.7" r="2.6"/><path class="co-l" d="M-65.5 26.6L-95.5 56.6"/><circle class="co-d" cx="-65.5" cy="26.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:36.84%;--y:11.40%"><span class="hk-co__k" aria-hidden="true">A</span><b>Letter board</b><span class="hk-co__v">letters blink; a cap reads which one</span></span><span class="hk-co" data-side="below" style="--x:77.32%;--y:88.60%"><span class="hk-co__k" aria-hidden="true">B</span><b>Blink-rate ruler</b><span class="hk-co__v">0 to 60 blinks a second</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:63.11%;--y:30.54%"><span class="hk-co__k" aria-hidden="true">C</span><b>Warning band</b><span class="hk-co__v">14 to 26 blinks a second</span></span><span class="hk-co" data-side="right" style="--x:73.32%;--y:47.42%"><span class="hk-co__k" aria-hidden="true">D</span><b>Example rate</b><span class="hk-co__v">34 a second, outside the band</span></span><span class="hk-co" data-side="below" style="--x:53.84%;--y:76.72%"><span class="hk-co__k" aria-hidden="true">E</span><b>Dimming</b><span class="hk-co__v">fixed at 22%, so C cannot fail yet</span></span><span class="hk-co" data-side="left" data-state="notrun" style="--x:26.68%;--y:55.78%"><span class="hk-co__k" aria-hidden="true">F</span><b>Real headset</b><span class="hk-co__v">not connected; a gap</span></span></div></div><ul class="hk-sr"><li>A: Letter board, letters blink; a cap reads which one</li><li>B: Blink-rate ruler, 0 to 60 blinks a second</li><li>C: Warning band, 14 to 26 blinks a second</li><li>D: Example rate, 34 a second, outside the band</li><li>E: Dimming, fixed at 22%, so C cannot fail yet</li><li>F: Real headset, not connected; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">C is the warning band, our own limit. At the fixed 22% dimming, E, the band rule cannot fail yet. F is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the letter board (A) feeds a ruler of blink rates (B) from 0 to 60 a second. The warning band (C) covers 14 to 26.</p>
+ <p>The example rate (D) is 34 blinks a second, outside the band. The dimming dial (E) is fixed at 22%.</p>
+ <p>The band rule only fails when letters dim by more than 30% on each blink. At 22%, it cannot fail, whatever rate you type.</p>
+ <p>The real headset (F) is a gap. The prototype has never read a headset, a cap or a brain signal.</p>
+ <h3>The seven rules, and which can fail today</h3>
+ <p>B stands for the speech board check and C for the VR room check. "ms" means milliseconds, thousandths of a second. "dB" means decibels.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Rule</th><th scope="col">Limit</th><th scope="col">Example value</th><th scope="col">Can it fail?</th></tr></thead>
+ <tbody>
+ <tr><td>B1 blink rate</td><td>fails at 14 to 26 a second, only above 30% dimming</td><td class="hk-mono">34 a second, 22% fixed</td><td>No, dimming is fixed</td></tr>
+ <tr><td>B2 typing speed</td><td>12 words a minute or more</td><td class="hk-mono">24 (typed)</td><td>Yes</td></tr>
+ <tr><td>B3 eye plus brain delay</td><td>120 ms or less</td><td class="hk-mono">85 ms (fixed)</td><td>No, value is fixed</td></tr>
+ <tr><td>B4 gross margin</td><td>60% or more</td><td class="hk-mono">76.8% (fixed inputs)</td><td>No, inputs are fixed</td></tr>
+ <tr><td>C1 VR screen delay</td><td>20 ms or less</td><td class="hk-mono">14.5 ms (typed)</td><td>Yes</td></tr>
+ <tr><td>C2 patients per therapist</td><td>2 or more</td><td class="hk-mono">4 (typed)</td><td>Yes</td></tr>
+ <tr><td>C3 signal cleaning</td><td>18 dB or more</td><td class="hk-mono">26 dB (fixed)</td><td>No, value is fixed</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The seven rules as the server code holds them, with the screen's example values. The margin is worked out from two fixed money inputs.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>Rule B4 asks that the device cost no more than 40% of an assumed Medicare payment. So 60% or more is left before other costs.</p>
+ <p>Rule B3 caps the delay from the eye landing on a letter to the brain signal picking it. The 120 ms limit is our own, not from a study.</p>
+ <p>Rule C3 is about electric pulses to muscles. They add noise to the brain signal, and cleaning must cut that noise by 18 dB or more.</p>
+ <h3>What moves in the browser, and what only the server decides</h3>
+ <p>On the screen, a blink ruler redraws as you drag or type a rate. Words say how far outside the band you are, such as "8 a second above the band".</p>
+ <p>Inside the band, the ruler never says pass. It says the server rule cannot fail at the fixed 22% dimming, so its pass means nothing.</p>
+ <p>Three short rulers show typing speed, VR delay and patients per therapist, each with its limit line. The screen never blinks or flashes anything.</p>
+ <p>After a check, a seven-cell tally fills in: over the limit, within the limit, fixed example, or not tested. Before a check, each cell reads "not run".</p>
+ <p>The rulers are drawn in your browser. The verdict and the saved record come only from the server check.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a headset, a patient or a clinic.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any of the seven limits against a published source.</span></p>
+ <p>The code names IEEE 1789, a guide on light flicker from the Institute of Electrical and Electronics Engineers (IEEE). The code cites no section of that guide for the 14 to 26 band.</p>
+ <p>Whether the band matches that guide has not been checked. The code also names Medicare code E2510, for speech devices. The assumed payment has not been checked against the Medicare fee list. Whether this device would qualify for E2510 is not known.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Three of seven rules can fail.</b> <span>Typing speed, VR screen delay and patients per therapist. Three others use fixed example values that always pass.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The blink rule always passes.</b> <span>It needs more than 30% dimming to fail. The prototype always uses 22%, so we mark it not tested.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The margin rule always passes.</b> <span>A build cost of $1,950 against an assumed $8,400 payment is 23%. That leaves 76.8%, above the 60% line.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>A band rate can still pass.</b> <span>The screen's failing example types 20 blinks a second. It fails on typing, delay and staffing, but the blink rule passes.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>The code's message disagrees with its rule.</b> <span>The rule checks 14 to 26 a second. Its failure message says 15 to 25. Nobody has fixed or explained this yet.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$699 a month for up to 10 people, or $2,399 a month for up to 40. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the blink ruler, not a picture of the screen or a device.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">B</span><div><b>The fixed values.</b> <span>The 22% dimming, the 85 ms delay, the 26 dB cleaning and both money inputs are example numbers.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users or a headset.</b> Only the checks on our own machines have run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the warning band the right one?</b> <span>Test: a seizure doctor or light safety adviser compares the band and the 30% line with the guide they trust.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can the blink rule fail at all?</b> <span>Test: let dimming be typed, then run rates inside and outside the band at several dimming levels.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a written check help an engineer?</b> <span>Test: one speech board team runs its planned numbers and takes the result to its own adviser.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the lag and staffing limits close?</b> <span>Test: a clinic lead compares the 20 ms and 2-patient lines with their own plans.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is a pass ever read as safe?</b> <span>Test: show sample results to readers and note every time a pass is read as safe.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the numbers match a real headset?</b> <span>Test: much later, read a headset's own settings instead of typed numbers. Not planned yet.</span></div></li>
+ </ol>
+ <p>During any first test, nobody would act on a result. No patient data would be used.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: outside the band never means safe</h3>
+ <p>Passing the blink rule does not show a blink rate is safe. Rates outside the 14 to 26 band can also trigger seizures.</p>
+ <p>We say "outside the band", never "safe". A seizure doctor or light safety adviser must judge any real board.</p>
+ <p>A "not ready" result can mean a money rule failed, not a safety rule. The screen says which rule failed.</p>
+ <p>If a number changes after a check, the answer is marked "numbers changed since this check".</p>
+ <h3>Privacy: all checks are saved together, so enter nothing private</h3>
+ <p>Each check saves the device name, the four numbers and the result on our test server. Checks from every invited tester are stored together in one demo account.</p>
+ <p>The demo team can see saved checks, and so can anyone with technical access to that account. The screen does not show them to other invited testers.</p>
+ <p>So the screen asks people not to enter anything private. Viewing or deleting past checks is not built yet.</p>
+ <p>Each result is saved with a code made from its contents. We do not claim the code proves a result was not changed.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No one has assessed whether NeuroXR Rehab counts as a medical device.</p>
+ <p>The first question is whether a planning check like this is a medical device at all. US Food and Drug Administration (FDA) guidance on software that supports clinical decisions would need checking by an expert.</p>
+ <p>A speech board with a brain-signal cap may well be a medical device itself. Our tool only checks plans for one, which may be treated differently.</p>
+ <p>If our tool is a device, a lower-risk route might apply. That could be a 510(k), if a similar device is already on sale, or De Novo, if not.</p>
+ <p>Which route applies, if any, is not known. NeuroXR Rehab is not cleared by the FDA or approved by any regulator.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>One product or two?</b> <span>Speech board builders and VR rehab clinics are different buyers. Should each get its own check?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Who reviews the seizure rule first?</b> <span>A brain doctor who treats seizures, or a light flicker safety expert?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Should money rules sit beside safety rules?</b> <span>Patients per therapist can fail the whole check, just as a safety rule would. Gross margin could too, once its inputs can be typed.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>How should people reach the team?</b> <span>There is no contact route yet, and no way to ask for an invitation. The owner has not decided.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>AR</dt><dd>Augmented reality: glasses that lay pictures over the real world.</dd></div>
+ <div><dt>VR</dt><dd>Virtual reality: a headset that shows a whole made-up scene.</dd></div>
+ <div><dt>Blink rate</dt><dd>How many times a second a letter blinks. Board settings may call it Hz (hertz).</dd></div>
+ <div><dt>SSVEP</dt><dd>Steady-state visually evoked potential: the brain signal that echoes a blinking light. Board settings may label the blink rate with this term.</dd></div>
+ <div><dt>Dimming</dt><dd>How much darker a letter goes on each blink, as a percentage.</dd></div>
+ <div><dt>Warning band</dt><dd>The blink rates the prototype warns about: 14 to 26 a second. Our own limit, a rough rule of thumb; source not checked here.</dd></div>
+ <div><dt>VR screen delay</dt><dd>The time from a head turn to the picture moving, in milliseconds.</dd></div>
+ <div><dt>Gross margin</dt><dd>The share of the price left after the cost of building the device, before other costs.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroxr-rehab.html">NeuroXR Rehab product page</a></li>
+ <li><a href="../decks/neuroxr-rehab.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own limit, rule of thumb or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

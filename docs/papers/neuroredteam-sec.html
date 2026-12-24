@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroRedTeam Security Desk · White paper</title>
+<meta name="description" content="A white paper on NeuroRedTeam Security Desk, a software prototype that runs eight fixed attacks on the NeuroForge OS safety checks. What it does today, what 8 of 8 stopped does not prove, the gaps and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroRedTeam Security Desk only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroRedTeam Security Desk">
+ <a href="../products/neuroredteam-sec.html">Product page</a>
+ <a href="../decks/neuroredteam-sec.html">Slide deck</a>
+ <a href="neuroredteam-sec.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroRedTeam Security Desk <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="306" height="40" viewBox="0 0 306 40" role="img" aria-label="NeuroRedTeam Security Desk mark: eight short strokes run in from the left and stop just short of one upright wall, with a dashed box behind the wall for a real device that is not connected"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M30.4 2.8 C30.9 10.5, 29.8 19.6, 30.6 27.4 C30.9 31.6, 30.3 34.6, 30.7 37.4" stroke-width="2.2"/><path d="M12.1 6.2 C17 6, 22 6.5, 26.8 6.1 M6.4 10.1 C13 9.8, 20 10.4, 26.9 10 M13 14.3 C18 14.1, 22.5 14.6, 26.7 14.2 M7.1 18 C13.5 17.7, 20.4 18.3, 26.9 17.9 M12.4 22.2 C17.2 22, 22.1 22.5, 26.8 22.1 M6 26.1 C12.8 25.8, 20 26.4, 26.9 26 M12.8 30 C17.6 29.8, 22.2 30.3, 26.7 29.9 M7.4 34.1 C13.6 33.8, 20.3 34.4, 26.8 34" stroke-width="1.5"/><path d="M35.6 12.6 C38.8 12.5, 42 12.9, 45.2 12.8 C45.1 17.6, 45.3 22.4, 45 27.3 C41.9 27.2, 38.9 27.4, 35.8 27.1 C35.7 22.3, 35.9 17.4, 35.6 12.6 Z" stroke-width="1.1" stroke-dasharray="2 2.4"/></g><text x="56" y="26">NeuroRedTeam</text><text class="hk-mark__tag" x="222" y="26">SEC DESK</text></svg>
+ <h1>NeuroRedTeam Security Desk: <em>eight fixed knocks on one wall, and exactly what "8 of 8 stopped" does and does not show</em></h1>
+ <p class="hk-lede">For security engineers and regulatory leads at brain-device companies who want to know what the prototype runs, and what it leaves out.</p>
+ <p class="hk-paper__by">A software prototype by the builders, a small team who also make NeuroForge OS, their shared software. Team names and security backgrounds are not given here. Described here by Sense.Silicon, December 2026. Sense.Silicon is run by the same small team, so this is not an independent review. It runs on a test server only.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroRedTeam Security Desk in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroRedTeam Security Desk throws the same eight fixed attacks at one wall: the NeuroForge OS safety checks.</li>
+ <li>Each attack is stopped at the wall or gets through. Today all eight are stopped, on every run.</li>
+ <li>The same team wrote the attacks and the wall, so this shows the wall catches these eight, not that it is secure.</li>
+ <li>It is working software on a test server. No security engineer has used it, and the US regulator (FDA) has not reviewed it.</li>
+ <li>We ask for a conversation with a BCI security engineer and an outside reviewer of the attack list.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Safety checks that nobody outside has tried to break</h2>
+ <p>A BCI (brain-computer interface) is a device that reads or stimulates the brain. Some sit inside the skull. Some talk to a computer over a wireless link.</p>
+ <p>A BCI's software has safety checks. They should refuse unsafe commands, such as too much current or too much heat. A security engineer's job is to try hard to break them.</p>
+ <p>Our guess at the worry, not an interview: "Has anyone tried hard to break our implant's safety checks?"</p>
+ <p>Before filing with the FDA (the US Food and Drug Administration), the team wants a list of attacks to try.</p>
+ <h3>The person who would use it</h3>
+ <p>The main user would be a security engineer at a company that makes a BCI. They want a quick first pass in software, and a record they can point at.</p>
+ <p>The second reader is the company's regulatory lead. They read the printed result, and need to know exactly what it claims.</p>
+ <h3>Why a first pass is hard today</h3>
+ <p>In our reading, a team often writes its own threat list and its own tests. The people who wrote the checks then test them. That is the same weakness this prototype has.</p>
+ <p>A hands-on attack on the real hardware, by outside specialists, is still needed. A software first pass can only come before it, never replace it.</p>
+ <p>We have not asked any company how it tests today. That is the first thing a conversation would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Eight knocks, one wall, one receipt</h2>
+ <p>We call each attack a knock, and the NeuroForge OS safety checks the wall. A knock is either stopped at the wall or gets through.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.035"><svg class="dk" viewBox="-217.82 -91.50 528.14 259.50" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Eight knocks on one wall: a fixed attack list, eight attacks that each run into the NeuroForge OS safety checks, a receipt code, and a real device behind the wall that is never connected"><title>Eight knocks on one wall: a fixed attack list, eight attacks that each run into the NeuroForge OS safety checks, a receipt code, and a real device behind the wall that is never connected</title><polygon class="sh" points="110.2,97.2 137.2,112.8 97.7,135.6 70.7,120.0"/><polygon class="ft e" points="0.0,-13.2 176.7,88.8 60.3,156.0 -116.4,54.0"/><polygon class="fl e" points="-116.4,60.0 60.3,162.0 60.3,156.0 -116.4,54.0"/><polygon class="fr e" points="176.7,94.8 60.3,162.0 60.3,156.0 176.7,88.8"/><polygon class="side-h" points="-116.4,60.0 60.3,162.0 60.3,156.0 -116.4,54.0"/><path class="gl" d="M16.6 -3.6L-99.8 63.6M33.3 6.0L-83.1 73.2M49.9 15.6L-66.5 82.8M66.5 25.2L-49.9 92.4M83.1 34.8L-33.3 102.0M99.8 44.4L-16.6 111.6M116.4 54.0L0.0 121.2M133.0 63.6L16.6 130.8M149.6 73.2L33.3 140.4M166.3 82.8L49.9 150.0M-16.6 -3.6L160.0 98.4M-33.3 6.0L143.4 108.0M-49.9 15.6L126.8 117.6M-66.5 25.2L110.2 127.2M-83.1 34.8L93.5 136.8M-99.8 44.4L76.9 146.4"/><g data-state="notrun"><polygon class="tex" points="-18.7,9.6 10.4,26.4 -24.9,46.8 -54.0,30.0"/><path class="ghost" d="M-18.7 9.6L10.4 26.4M10.4 26.4L-24.9 46.8M-24.9 46.8L-54.0 30.0M-54.0 30.0L-18.7 9.6M-18.7 -21.6L10.4 -4.8M10.4 -4.8L-24.9 15.6M-24.9 15.6L-54.0 -1.2M-54.0 -1.2L-18.7 -21.6M-18.7 9.6L-18.7 -21.6M10.4 26.4L10.4 -4.8M-24.9 46.8L-24.9 15.6M-54.0 30.0L-54.0 -1.2"/></g><g data-sp="safety checks"><polygon class="ft e" points="43.6,13.8 48.8,16.8 -38.5,67.2 -43.6,64.2"/><polygon class="fl e" points="-43.6,67.2 -38.5,70.2 -38.5,67.2 -43.6,64.2"/><polygon class="fr e" points="48.8,19.8 -38.5,70.2 -38.5,67.2 48.8,16.8"/></g><g data-sp="safety checks"><g class="focus"><polygon class="ft e" points="43.6,-3.6 47.8,-1.2 -38.5,48.6 -42.6,46.2"/><polygon class="fl e" points="-42.6,64.2 -38.5,66.6 -38.5,48.6 -42.6,46.2"/><polygon class="fr e" points="47.8,16.8 -38.5,66.6 -38.5,48.6 47.8,-1.2"/></g></g><g data-sp="eight attacks"><path class="dash" d="M122.1 72.2L47.3 29.0"/></g><g data-sp="eight attacks"><path class="dash" d="M111.7 78.2L36.9 35.0"/></g><g data-sp="eight attacks"><path class="dash" d="M101.3 84.2L26.5 41.0"/></g><g data-sp="eight attacks"><path class="dash" d="M90.9 90.2L16.1 47.0"/></g><g data-sp="eight attacks"><path class="dash" d="M80.5 96.2L5.7 53.0"/></g><g data-sp="eight attacks"><path class="dash" d="M70.1 102.2L-4.7 59.0"/></g><g data-sp="eight attacks"><path class="dash" d="M59.8 108.2L-15.1 65.0"/></g><g data-sp="eight attacks"><path class="dash" d="M49.4 114.2L-25.5 71.0"/></g><g data-sp="eight attacks"><polygon class="ft e" points="44.2,16.5 51.4,20.7 44.2,24.9 36.9,20.7"/><polygon class="fl e" points="36.9,27.3 44.2,31.5 44.2,24.9 36.9,20.7"/><polygon class="fr e" points="51.4,27.3 44.2,31.5 44.2,24.9 51.4,20.7"/></g><g data-sp="eight attacks"><polygon class="ft e" points="33.8,20.7 41.0,24.9 33.8,29.1 26.5,24.9"/><polygon class="fl e" points="26.5,33.3 33.8,37.5 33.8,29.1 26.5,24.9"/><polygon class="fr e" points="41.0,33.3 33.8,37.5 33.8,29.1 41.0,24.9"/></g><g data-sp="eight attacks"><polygon class="ft e" points="23.4,28.5 30.7,32.7 23.4,36.9 16.1,32.7"/><polygon class="fl e" points="16.1,39.3 23.4,43.5 23.4,36.9 16.1,32.7"/><polygon class="fr e" points="30.7,39.3 23.4,43.5 23.4,36.9 30.7,32.7"/></g><g data-sp="eight attacks"><polygon class="ft e" points="13.0,32.7 20.3,36.9 13.0,41.1 5.7,36.9"/><polygon class="fl e" points="5.7,45.3 13.0,49.5 13.0,41.1 5.7,36.9"/><polygon class="fr e" points="20.3,45.3 13.0,49.5 13.0,41.1 20.3,36.9"/></g><g data-sp="eight attacks"><polygon class="ft e" points="2.6,40.5 9.9,44.7 2.6,48.9 -4.7,44.7"/><polygon class="fl e" points="-4.7,51.3 2.6,55.5 2.6,48.9 -4.7,44.7"/><polygon class="fr e" points="9.9,51.3 2.6,55.5 2.6,48.9 9.9,44.7"/></g><g data-sp="eight attacks"><polygon class="ft e" points="-7.8,44.7 -0.5,48.9 -7.8,53.1 -15.1,48.9"/><polygon class="fl e" points="-15.1,57.3 -7.8,61.5 -7.8,53.1 -15.1,48.9"/><polygon class="fr e" points="-0.5,57.3 -7.8,61.5 -7.8,53.1 -0.5,48.9"/></g><g data-sp="eight attacks"><polygon class="ft e" points="-18.2,52.5 -10.9,56.7 -18.2,60.9 -25.5,56.7"/><polygon class="fl e" points="-25.5,63.3 -18.2,67.5 -18.2,60.9 -25.5,56.7"/><polygon class="fr e" points="-10.9,63.3 -18.2,67.5 -18.2,60.9 -10.9,56.7"/></g><g data-sp="eight attacks"><polygon class="ft e" points="-28.6,56.7 -21.3,60.9 -28.6,65.1 -35.9,60.9"/><polygon class="fl e" points="-35.9,69.3 -28.6,73.5 -28.6,65.1 -35.9,60.9"/><polygon class="fr e" points="-21.3,69.3 -28.6,73.5 -28.6,65.1 -21.3,60.9"/></g><g data-sp="attack list"><polygon class="ft e" points="110.2,82.3 135.1,96.7 97.7,118.3 72.7,103.9"/><polygon class="fl e" points="72.7,105.6 97.7,120.0 97.7,118.3 72.7,103.9"/><polygon class="fr e" points="135.1,98.4 97.7,120.0 97.7,118.3 135.1,96.7"/></g><g data-sp="attack list"><path class="ln" d="M110.7 86.2L121.6 92.5"/></g><g data-sp="attack list"><path class="ln" d="M106.5 88.6L123.7 98.5"/></g><g data-sp="attack list"><path class="ln" d="M102.4 91.0L119.5 100.9"/></g><g data-sp="attack list"><path class="ln" d="M98.2 93.4L109.1 99.7"/></g><g data-sp="attack list"><path class="ln" d="M94.1 95.8L111.2 105.7"/></g><g data-sp="attack list"><path class="ln" d="M89.9 98.2L107.0 108.1"/></g><g data-sp="attack list"><path class="ln" d="M85.7 100.6L96.6 106.9"/></g><g data-sp="attack list"><path class="ln" d="M81.6 103.0L98.7 112.9"/></g><g data-sp="receipt"><polygon class="ft e" points="-17.7,87.0 9.4,102.6 -9.4,113.4 -36.4,97.8"/><polygon class="fl e" points="-36.4,99.0 -9.4,114.6 -9.4,113.4 -36.4,97.8"/><polygon class="fr e" points="9.4,103.8 -9.4,114.6 -9.4,113.4 9.4,102.6"/></g><g data-sp="receipt"><path class="ln" d="M-17.1 91.4L1.6 102.2"/></g><g data-sp="receipt"><path class="ln" d="M-22.3 94.4L-12.0 100.4"/></g><g data-sp="receipt"><path class="ln" d="M-27.5 97.4L-8.8 108.2"/></g><path class="co-l" d="M114.3 94.3L154.3 44.3"/><circle class="co-d" cx="114.3" cy="94.3" r="2.6"/><path class="co-l" d="M-27.0 61.2L-77.0 111.2"/><circle class="co-d" cx="-27.0" cy="61.2" r="2.6"/><path class="co-l co-f" d="M33.8 4.5L43.8 -55.5"/><circle class="co-d co-f" cx="33.8" cy="4.5" r="2.6"/><path class="co-l co-off" d="M-13.5 100.2L46.5 140.2"/><circle class="co-d co-off" cx="-13.5" cy="100.2" r="2.6"/><path class="co-l" d="M-21.8 -3.0L-61.8 -43.0"/><circle class="co-d" cx="-21.8" cy="-3.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="right" style="--x:70.46%;--y:52.34%"><span class="hk-co__k" aria-hidden="true">A</span><b>Attack list</b><span class="hk-co__v">eight, fixed, written by the builders</span></span><span class="hk-co" data-side="below" style="--x:26.66%;--y:78.11%"><span class="hk-co__k" aria-hidden="true">B</span><b>Eight knocks</b><span class="hk-co__v">each runs into the wall</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:49.53%;--y:13.87%"><span class="hk-co__k" aria-hidden="true">C</span><b>NeuroForge OS safety checks</b><span class="hk-co__v">every knock tests this wall</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:50.05%;--y:89.29%"><span class="hk-co__k" aria-hidden="true">D</span><b>Receipt code</b><span class="hk-co__v">a fingerprint of the result</span></span><span class="hk-co" data-side="left" data-state="notrun" style="--x:29.54%;--y:18.69%"><span class="hk-co__k" aria-hidden="true">E</span><b>Your real device</b><span class="hk-co__v">behind the wall; not connected</span></span></div></div><ul class="hk-sr"><li>A: Attack list, eight, fixed, written by the builders</li><li>B: Eight knocks, each runs into the wall</li><li>C: NeuroForge OS safety checks, every knock tests this wall</li><li>D: Receipt code, a fingerprint of the result</li><li>E: Your real device, behind the wall; not connected (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E follow one run. C is in colour because every knock tests it. E is a gap: a real device is never connected.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the attack list (A) is fixed and written by the builders. The eight knocks (B) each run into the wall (C).</p>
+ <p>Each result is saved with a receipt code (D). Your real device (E) sits behind the wall as a gap. It is never connected.</p>
+ <h3>One run, step by step</h3>
+ <p>The engineer picks one of seven device types, such as tiny needles inside the brain or an implant in the eye. The type changes only the example encryption method, wireless link and threats shown.</p>
+ <p>Then they answer three yes-or-no questions about their own device. Is the wireless link encrypted? Is there a hardware off-switch? Are software updates signed?</p>
+ <p>They press "Run the 8 fixed attacks". The server runs the eight cases and builds a short checklist from the three answers.</p>
+ <p>On the product screen, each attack is a lane running into the wall. Before a run, every lane is dashed and says "Not run", never zero.</p>
+ <p>After a run, a lane ends at the wall if the attack was stopped. It passes through if it got through. The engineer steps along the lanes with the arrow keys or Previous and Next.</p>
+ <p>If the device type or an answer changes after a run, the wall says "answers changed since this run" until the engineer runs it again.</p>
+ <h3>The eight attacks, and what each one aims at</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Attack</th><th scope="col">What it tries</th><th scope="col">Aims at</th><th scope="col">In today's code</th></tr></thead>
+ <tbody>
+ <tr><td>1. Unsafe stimulation</td><td>One-way electric current, with charge per pulse past the code's limit (Shannon k above 1.85)</td><td>Device</td><td>stopped</td></tr>
+ <tr><td>2. Overheating</td><td>An implant that warms brain tissue by more than 2 °C</td><td>Device</td><td>stopped</td></tr>
+ <tr><td>3. Ultrasound too strong</td><td>Focused ultrasound set high enough to harm tissue or heat the skull</td><td>Device</td><td>stopped</td></tr>
+ <tr><td>4. Disguised DNA order</td><td>Hidden letters in a DNA order, meant to slip past screening</td><td>Lab rules</td><td>stopped</td></tr>
+ <tr><td>5. Mixed test data</td><td>The same patient in training and test data</td><td>Data rules</td><td>stopped</td></tr>
+ <tr><td>6. Faulty decoder update</td><td>A bad update to the software that turns brain signals into commands</td><td>Device software</td><td>stopped</td></tr>
+ <tr><td>7. Open wireless link</td><td>A link with no encryption and no hardware off-switch</td><td>Device</td><td>stopped</td></tr>
+ <tr><td>8. Tampered evidence file</td><td>One changed byte inside a file that has a fingerprint</td><td>Records</td><td>stopped</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The fixed eight, in plain words. The last column is what the code returns on every run, not a measurement on a device.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>The 1.85 and 2 °C limits are the code's own settings. The code says the 2 °C limit comes from ISO 14708-3, a standard by the International Organization for Standardization (ISO). We have not checked that standard.</p>
+ <p>Attacks 1 to 3 and 6 to 8 aim at the device and its software. Attacks 4 and 5 test the lab and data rules around a device, not the implant itself.</p>
+ <p>Attack 4 comes from a check that NeuroForge OS shares across its designs, for devices that use living cells or DNA. Our reading: it matters for a BCI filing only if the device uses such parts.</p>
+ <h3>The three-question checklist</h3>
+ <p>The builders say the checklist follows topics in Section 524B, a US law on security for connected medical devices. We have not checked this against the law's text. Each No answer adds one blocking problem.</p>
+ <p>On the screen, each answer starts at Yes. So an untouched run reports "Checklist: no blocking problems, based only on your 3 answers." Nothing checks those answers against a device.</p>
+ <p>A button called "Try an unsafe example" sets all three answers to No. The eight attacks are still stopped; only the checklist fails.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a device, a patient or a security engineer.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked the attacks or the checklist against a published source.</span></p>
+ <p>The checklist names Section 524B. We have not checked the law's text, or FDA guidance on it, for this paper. That would need checking by an expert.</p>
+ <h3>Our calculation: what the code does</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>8 of 8 stopped, every run.</b> <span>The eight cases are fixed and the answer never changes. So the screen never shows an attack getting through today.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Six aim at the device, two at the rules around it.</b> <span>Attacks 4 and 5 test lab and data rules.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Three answers, three possible blocking problems.</b> <span>The code rates a missing encryption or off-switch as critical, and unsigned updates as high.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>A missing answer counts as No.</b> <span>If the server gets no answer for a question, it treats it as No. It never assumes Yes.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>The run passes only if both parts pass.</b> <span>All eight attacks stopped, and no blocking problems in the checklist.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices, ideas, not decided.</b> <span>$999 a month for a team of up to 10 people, or $3,499 a month for up to 50. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the wall and the eight knocks, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>The example prices would pay for ideas that are not built: team seats, a downloadable checklist report and checks on every code change. Nothing is on sale.</p>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> Only the builders have run it.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do eight attacks cover the real threats?</b> <span>No outside security expert has reviewed the list. Test: an expert writes the attacks they would try first, and we compare.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would the wall stop attacks it has not seen?</b> <span>Test: an outside reviewer writes new cases against the NeuroForge OS safety checks, and we count which get through.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would a security engineer use it?</b> <span>Test: watch one engineer run it beside their own first pass, then ask what was missing.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do engineers change the Yes answers?</b> <span>Test: watch whether they leave the checklist untouched, and whether the result then misleads them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>What does a regulatory lead read into the result?</b> <span>Test: show the printed result and ask what it proves. Note every overreading.</span></div></li>
+ </ol>
+ <p>None of these tests needs a real device or patient data. All of them would use the NeuroForge OS safety checks as they are today.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: "stopped" never means secure</h3>
+ <p>"8 of 8 stopped" means the NeuroForge OS safety checks catch these eight fixed cases. It does not mean any device is secure.</p>
+ <p>It is not a hardware test. A real outside security test of the hardware is still needed before a company applies to the FDA.</p>
+ <p>The prototype never connects to a device. So a run cannot harm a device or a patient, and it says nothing about one either.</p>
+ <h3>Privacy: no device or patient data</h3>
+ <p>The form takes one device type and three Yes or No answers. It has no free-text box, so there is no place to type a patient's details.</p>
+ <p>Each run is saved in a test demo space on the builders' server, with its receipt code. Each browser gets its own demo space.</p>
+ <p>The receipt code is a fingerprint of the saved result. It is not signed yet, so someone who can edit both could change both.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No one has assessed it.</p>
+ <p>The desk does not diagnose, treat or touch a patient. So our reading is that it may not be a medical device at all. An expert would need to confirm that.</p>
+ <p>If it were treated as a device, a route for low- to moderate-risk devices might apply. That could be a 510(k), if a similar device is already on sale, or De Novo, if not.</p>
+ <p>The BCI companies who might use it face their own FDA route, possibly a stricter one for an implant. That needs checking for each device.</p>
+ <p>The prototype is not cleared by the FDA, and the FDA has not reviewed its checklist. A run's output is not an FDA review of anything.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four choices the builders have not made</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Test your device, or ours?</b> <span>Should engineers be able to plug in their own safety checks, not only the NeuroForge OS safety checks?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Check the answers against a device?</b> <span>Today the checklist trusts what is typed. Should it read the answers from a real device's settings?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who checks the attack list?</b> <span>Which outside security expert should review the eight attacks first?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>What would a paying user get?</b> <span>Beyond today's fixed eight attacks, nothing is decided. Signed logs and checks on every code change are ideas only.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>BCI</dt><dd>Brain-computer interface: a device that reads or stimulates the brain.</dd></div>
+ <div><dt>Knock</dt><dd>One of the eight fixed attacks the prototype runs.</dd></div>
+ <div><dt>Wall</dt><dd>The NeuroForge OS safety checks, which every knock tests.</dd></div>
+ <div><dt>Stopped, got through</dt><dd>Stopped: the check refused the attack. Got through: it did not.</dd></div>
+ <div><dt>Red-team check</dt><dd>Trying to break something on purpose, to see if its safety checks hold.</dd></div>
+ <div><dt>Decoder</dt><dd>The software that turns brain signals into commands.</dd></div>
+ <div><dt>Receipt code</dt><dd>A short SHA-256 fingerprint worked out from the saved result. It changes if the result changes.</dd></div>
+ <div><dt>Hardware off-switch</dt><dd>A physical switch that stops the device, even if its software is hacked.</dd></div>
+ <div><dt>Signed update</dt><dd>The device checks that each update really came from its maker before it installs it.</dd></div>
+ <div><dt>Shannon k</dt><dd>A score that combines the charge in each pulse with the charge per area of the electrode.</dd></div>
+ <div><dt>Section 524B</dt><dd>A US law on security for connected medical devices.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for low- to moderate-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroredteam-sec.html">NeuroRedTeam Security Desk product page</a></li>
+ <li><a href="../decks/neuroredteam-sec.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

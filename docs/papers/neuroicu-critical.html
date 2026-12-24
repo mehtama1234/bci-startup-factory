@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroICU Care Desk · White paper</title>
+<meta name="description" content="A white paper on NeuroICU Care Desk, a software prototype that compares typed numbers about one quick brain-wave kit with limits for the ICU bed, the shift and the home. What it does today, the limits it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroICU Care Desk only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroICU Care Desk">
+ <a href="../products/neuroicu-critical.html">Product page</a>
+ <a href="../decks/neuroicu-critical.html">Slide deck</a>
+ <a href="neuroicu-critical.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroICU Care Desk <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="252" height="40" viewBox="0 0 252 40" role="img" aria-label="NeuroICU Care Desk mark: a headband with three electrodes above a calm brain-wave line that breaks into a short run of spikes"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 16.4 C5.6 9.8, 11.4 6.1, 19.3 6.2 C27.1 6.4, 32.6 10.2, 34.1 16.1" stroke-width="1.7"/><path d="M1.6 28.2 C3.9 27.7, 6.2 28.5, 8.7 27.9 L10.5 27.8 L12.1 21.4 L13.6 33.1 L15.2 20.6 L16.8 32.6 L18.4 22.3 L19.9 30.8 L21.4 27.7 C24.6 28.3, 28.9 27.5, 36.2 28.1" stroke-width="1.5"/></g><g fill="currentColor"><circle cx="8.1" cy="10.6" r="1.7"/><circle cx="19.3" cy="6.3" r="1.7"/><circle cx="30.6" cy="10.2" r="1.7"/></g><text x="46" y="27">NeuroICU</text><text class="hk-mark__tag" x="150" y="27">CARE DESK</text></svg>
+ <h1>NeuroICU Care Desk: <em>one quick brain-wave kit, and a check that asks if it passes at the bed, across the shift and at home</em></h1>
+ <p class="hk-lede">For charge nurses, ICU educators and home care team leads who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. NeuroForge OS is the studio that builds these prototypes. No people are named, and no company plan is set out. We plan and describe these prototypes ourselves, so we are not an independent judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroICU Care Desk in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroICU Care Desk checks one quick EEG (brain-wave recording) kit in three places: the ICU (intensive care unit) bed, a nursing shift and home.</li>
+ <li>A care team types four numbers. The desk compares them, plus ten fixed example values, with our planning limits for each place.</li>
+ <li>The kit is ready only if all three places pass. Ready means inside our unreviewed limits, never clinically ready.</li>
+ <li>It is working software on a test server. No nurse, carer, patient or real user has tried it, and no neurologist has reviewed the limits.</li>
+ <li>We ask for a conversation with a care team and a neurologist. There is no contact route yet.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Some seizures make no movement, and a kit that finds them must work in three places</h2>
+ <p>Some seizures cause no visible shaking. Only a brain-wave recording shows these silent seizures.</p>
+ <p>A full EEG needs a trained technician to place many electrodes. A quick EEG kit is meant to be fitted faster, by the nurse at the bed.</p>
+ <p class="hk-zone"><span><b>General background, not checked here.</b> The two paragraphs above are common clinical knowledge. We have not checked them against a public source.</span></p>
+ <p>Our guess at the worry, not an interview: a new quick kit sounds good. But is it fast to fit, does it catch enough, and can tired staff and family carers use it?</p>
+ <p>Those are three questions in three places. A kit that is quick at the bed can still be too hard at home.</p>
+ <h3>The person who would use it</h3>
+ <p>The main user is a charge nurse or ICU educator asked to judge a new quick kit before a trial. They have a vendor sheet or a small timed trial.</p>
+ <p>They want a calm check of four numbers to bring to the unit's neurologist and buyer. The second user is the home care team lead who will train family carers.</p>
+ <p>The neurologist and the buyer still decide. The desk compares numbers; it does not judge a kit, a patient or a recording.</p>
+ <h3>Why one check is hard today</h3>
+ <p>Each place has its own measure: minutes and catch rate at the bed, workload on the shift, fitting time at home.</p>
+ <p>Our guess is that a vendor sheet reports only the bed numbers. We have not checked any sheet, and we have not spoken to any care team about how they judge kits today.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">One kit is joined to the bed, the shift and the home, and must pass in all three</h2>
+ <p>The desk asks one question: does the same kit pass in all three places? Figure 1 shows the idea as a drawing, not as the screen.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.707"><svg class="dk" viewBox="-103.69 -92.60 457.65 268.10" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One quick brain-wave kit checked in three places: an ICU bed, a nurses&#x27; desk with a shift clock, and a home, with tests with nurses and carers not yet done"><title>One quick brain-wave kit checked in three places: an ICU bed, a nurses&#x27; desk with a shift clock, and a home, with tests with nurses and carers not yet done</title><polygon class="sh" points="-4.2,10.8 27.0,28.8 -24.9,58.8 -56.1,40.8"/><polygon class="sh" points="62.4,56.4 95.6,75.6 74.8,87.6 41.6,68.4"/><polygon class="sh" points="128.9,94.8 160.0,112.8 128.9,130.8 97.7,112.8"/><polygon class="ft e" points="-4.2,-20.4 218.2,108.0 124.7,162.0 -97.7,33.6"/><polygon class="fl e" points="-97.7,39.6 124.7,168.0 124.7,162.0 -97.7,33.6"/><polygon class="fr e" points="218.2,114.0 124.7,168.0 124.7,162.0 218.2,108.0"/><polygon class="side-h" points="-97.7,39.6 124.7,168.0 124.7,162.0 -97.7,33.6"/><path class="gl" d="M11.4 -11.4L-82.1 42.6M27.0 -2.4L-66.5 51.6M42.6 6.6L-50.9 60.6M58.2 15.6L-35.3 69.6M73.8 24.6L-19.7 78.6M89.4 33.6L-4.2 87.6M105.0 42.6L11.4 96.6M120.6 51.6L27.0 105.6M136.1 60.6L42.6 114.6M151.7 69.6L58.2 123.6M167.3 78.6L73.8 132.6M182.9 87.6L89.4 141.6M198.5 96.6L105.0 150.6M214.1 105.6L120.6 159.6M-19.7 -11.4L202.6 117.0M-35.3 -2.4L187.1 126.0M-50.9 6.6L171.5 135.0M-66.5 15.6L155.9 144.0M-82.1 24.6L140.3 153.0"/><g data-sp="one kit"><path class="dash" d="M38.5 80.9L-10.4 38.3"/></g><g data-sp="one kit"><path class="dash" d="M38.5 80.9L56.1 64.7"/></g><g data-sp="one kit"><path class="dash" d="M38.5 80.9L101.8 95.9"/></g><g data-sp="ICU bed"><polygon class="ft e" points="-4.2,-31.2 27.0,-13.2 24.7,-11.9 -6.4,-29.9"/><polygon class="fl e" points="-6.4,-2.3 24.7,15.7 24.7,-11.9 -6.4,-29.9"/><polygon class="fr e" points="27.0,14.4 24.7,15.7 24.7,-11.9 27.0,-13.2"/></g><g data-sp="ICU bed"><polygon class="ft e" points="-6.4,-11.9 24.7,6.1 -23.1,33.7 -54.2,15.7"/><polygon class="fl e" points="-54.2,25.3 -23.1,43.3 -23.1,33.7 -54.2,15.7"/><polygon class="fr e" points="24.7,15.7 -23.1,43.3 -23.1,33.7 24.7,6.1"/></g><g data-sp="ICU bed"><polygon class="ft e" points="-6.2,-15.0 22.9,1.8 -22.9,28.2 -52.0,11.4"/><polygon class="fl e" points="-52.0,15.6 -22.9,32.4 -22.9,28.2 -52.0,11.4"/><polygon class="fr e" points="22.9,6.0 -22.9,32.4 -22.9,28.2 22.9,1.8"/></g><g data-sp="ICU bed"><polygon class="ft e" points="-3.6,-14.1 16.1,-2.7 6.8,2.7 -13.0,-8.7"/><polygon class="fl e" points="-13.0,-5.7 6.8,5.7 6.8,2.7 -13.0,-8.7"/><polygon class="fr e" points="16.1,0.3 6.8,5.7 6.8,2.7 16.1,-2.7"/></g><g data-sp="ICU bed"><polygon class="ft e" points="9.9,5.7 11.1,6.4 -11.7,19.6 -13.0,18.9"/><polygon class="fl e" points="-13.0,27.3 -11.7,28.0 -11.7,19.6 -13.0,18.9"/><polygon class="fr e" points="11.1,14.8 -11.7,28.0 -11.7,19.6 11.1,6.4"/></g><g data-sp="the shift"><polygon class="ft e" points="62.4,25.2 95.6,44.4 74.8,56.4 41.6,37.2"/><polygon class="fl e" points="41.6,54.0 74.8,73.2 74.8,56.4 41.6,37.2"/><polygon class="fr e" points="95.6,61.2 74.8,73.2 74.8,56.4 95.6,44.4"/></g><g data-sp="the shift"><polygon class="ft e" points="68.6,33.6 70.7,34.8 68.6,36.0 66.5,34.8"/><polygon class="fl e" points="66.5,40.8 68.6,42.0 68.6,36.0 66.5,34.8"/><polygon class="fr e" points="70.7,40.8 68.6,42.0 68.6,36.0 70.7,34.8"/></g><g data-sp="the shift"><polygon class="fr e" points="60.3,19.2 60.4,17.7 60.7,16.3 61.2,15.1 62.0,14.2 62.9,13.5 65.5,12.0 66.5,11.6 67.7,11.4 69.0,11.5 70.3,11.9 71.7,12.6 73.1,13.5 74.4,14.7 75.7,16.0 76.9,17.6 78.0,19.2 78.8,20.9 79.6,22.7 80.1,24.5 80.4,26.2 80.5,27.9 80.4,29.4 80.1,30.8 79.6,32.0 78.8,32.9 78.0,33.6 75.4,35.1 74.3,35.5 73.1,35.7 71.8,35.6 70.5,35.2 69.1,34.5 67.7,33.6 66.4,32.4 65.1,31.1 63.9,29.6 62.9,27.9 62.0,26.2 61.2,24.4 60.7,22.6 60.4,20.9"/><polygon class="fl e" points="77.9,29.4 77.8,27.7 77.5,26.0 77.0,24.2 76.3,22.4 75.4,20.7 74.3,19.0 73.1,17.5 71.8,16.2 70.5,15.0 69.1,14.1 67.7,13.4 66.4,13.0 65.1,12.9 63.9,13.1 62.9,13.5 62.0,14.2 61.2,15.1 60.7,16.3 60.4,17.7 60.3,19.2 60.4,20.9 60.7,22.6 61.2,24.4 62.0,26.2 62.9,27.9 63.9,29.6 65.1,31.1 66.4,32.4 67.7,33.6 69.1,34.5 70.5,35.2 71.8,35.6 73.1,35.7 74.3,35.5 75.4,35.1 76.3,34.4 77.0,33.5 77.5,32.3 77.8,30.9"/></g><g data-sp="the shift"><path class="ln" d="M69.1 24.3L69.1 17.1"/></g><g data-sp="the shift"><path class="ln" d="M69.1 24.3L73.8 27.0"/></g><g data-sp="home"><polygon class="ft e" points="128.9,58.8 160.0,76.8 128.9,94.8 97.7,76.8"/><polygon class="fl e" points="97.7,98.4 128.9,116.4 128.9,94.8 97.7,76.8"/><polygon class="fr e" points="160.0,98.4 128.9,116.4 128.9,94.8 160.0,76.8"/></g><g data-sp="home"><polygon class="ft e" points="97.7,76.8 113.3,53.4 144.5,71.4 128.9,94.8"/><polygon class="ft e" points="113.3,53.4 128.9,58.8 160.0,76.8 144.5,71.4"/><polygon class="fr e" points="160.0,76.8 128.9,94.8 144.5,71.4"/></g><g data-sp="home"><polygon class="fd" points="109.1,105.0 116.4,109.2 116.4,96.0 109.1,91.8"/></g><g data-sp="one kit"><g class="focus"><polygon class="ft e" points="27.0,68.4 49.9,81.6 34.3,90.6 11.4,77.4"/><polygon class="fl e" points="11.4,83.4 34.3,96.6 34.3,90.6 11.4,77.4"/><polygon class="fr e" points="49.9,87.6 34.3,96.6 34.3,90.6 49.9,81.6"/></g></g><g data-sp="one kit"><g class="focus"><path class="tb tb-o" d="M39.0 84.3 L38.6 81.1 L37.4 77.7 L35.5 74.6 L33.2 71.9 L30.7 69.9 L28.1 68.9 L25.8 68.9 L23.9 70.0 L22.8 72.0 L22.3 74.7" stroke-width="4.9"/><path class="tb tb-i" d="M39.0 84.3 L38.6 81.1 L37.4 77.7 L35.5 74.6 L33.2 71.9 L30.7 69.9 L28.1 68.9 L25.8 68.9 L23.9 70.0 L22.8 72.0 L22.3 74.7" stroke-width="2.4"/></g></g><g data-state="notrun"><polygon class="tex" points="166.3,106.8 182.9,116.4 166.3,126.0 149.6,116.4"/><path class="ghost" d="M166.3 106.8L182.9 116.4M182.9 116.4L166.3 126.0M166.3 126.0L149.6 116.4M149.6 116.4L166.3 106.8M166.3 82.8L182.9 92.4M182.9 92.4L166.3 102.0M166.3 102.0L149.6 92.4M149.6 92.4L166.3 82.8M166.3 106.8L166.3 82.8M182.9 116.4L182.9 92.4M166.3 126.0L166.3 102.0M149.6 116.4L149.6 92.4"/></g><g data-sp="one kit"><polygon class="halo" points="50.4,96.7 47.7,98.1 44.6,99.2 41.3,100.2 37.9,100.8 34.3,101.2 30.7,101.4 27.0,101.2 23.4,100.8 20.0,100.2 16.7,99.2 13.7,98.1 10.9,96.7 8.5,95.1 6.5,93.3 4.9,91.4 3.7,89.4 3.0,87.4 2.7,85.3 3.0,83.2 3.7,81.1 4.9,79.1 6.5,77.2 8.5,75.4 10.9,73.9 13.7,72.5 16.7,71.3 20.0,70.4 23.4,69.7 27.0,69.3 30.7,69.1 34.3,69.3 37.9,69.7 41.3,70.4 44.6,71.3 47.7,72.5 50.4,73.9 52.8,75.4 54.8,77.2 56.5,79.1 57.6,81.1 58.3,83.2 58.6,85.3 58.3,87.4 57.6,89.4 56.5,91.4 54.8,93.3 52.8,95.1"/></g><path class="co-l" d="M3.1 -6.6L-36.9 -56.6"/><circle class="co-d" cx="3.1" cy="-6.6" r="2.6"/><path class="co-l" d="M69.1 16.5L59.1 -23.5"/><circle class="co-d" cx="69.1" cy="16.5" r="2.6"/><path class="co-l" d="M128.9 62.4L148.9 22.4"/><circle class="co-d" cx="128.9" cy="62.4" r="2.6"/><path class="co-l co-f" d="M30.7 79.5L0.7 139.5"/><circle class="co-d co-f" cx="30.7" cy="79.5" r="2.6"/><path class="co-l" d="M158.0 109.2L198.0 159.2"/><circle class="co-d" cx="158.0" cy="109.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:14.60%;--y:13.43%"><span class="hk-co__k" aria-hidden="true">A</span><b>ICU bed</b><span class="hk-co__v">clean signal in 6 min</span></span><span class="hk-co" data-side="above" style="--x:35.57%;--y:25.77%"><span class="hk-co__k" aria-hidden="true">B</span><b>The shift</b><span class="hk-co__v">workload 65 or less</span></span><span class="hk-co" data-side="above" style="--x:55.18%;--y:42.89%"><span class="hk-co__k" aria-hidden="true">C</span><b>Home</b><span class="hk-co__v">carer fits it in 5 min</span></span><span class="hk-co" data-side="below" data-state="focus" style="--x:22.80%;--y:86.57%"><span class="hk-co__k" aria-hidden="true">D</span><b>One kit</b><span class="hk-co__v">must pass all three</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:65.91%;--y:93.92%"><span class="hk-co__k" aria-hidden="true">E</span><b>Tests with staff</b><span class="hk-co__v">not done; a gap</span></span></div></div><ul class="hk-sr"><li>A: ICU bed, clean signal in 6 min</li><li>B: The shift, workload 65 or less</li><li>C: Home, carer fits it in 5 min</li><li>D: One kit, must pass all three</li><li>E: Tests with staff, not done; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">D is one kit. It is ready only if A, B and C all pass. Ready means it meets our unreviewed planning limits, not that it is clinically ready. E is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the ICU bed (A) asks for a clean signal within 6 minutes. The shift (B) asks for a workload score of 65 or less. Home (C) asks a carer to fit the kit within 5 minutes.</p>
+ <p>The one kit (D) is joined to all three. E stands for tests with nurses and carers, not yet done.</p>
+ <h3>Four numbers a care team types</h3>
+ <p>The team types a kit name and four numbers. Each must be a finite number in range, or the server returns an error and checks nothing.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Minutes to a clean signal at the bed.</b> <span>From opening the kit to a clean brain-wave signal. Typed range 0.5 to 60. Limit in our code: 6 min or less. The desk does not define who judges a signal clean.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Silent seizures caught, in %.</b> <span>The share of seizures with no visible shaking that the kit catches. Typed range 0 to 100. Limit in our code: 90% or more.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Staff workload score.</b> <span>NASA-TLX, a standard survey of how hard a task feels, scored 0 to 100. Higher means harder. Limit in our code: 65 or less.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Home carer fitting time.</b> <span>Minutes for a family carer to put the headset on. Typed range 0.5 to 60. Limit in our code: 5 min or less.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The pill on each line marks the range and limit, which our code sets. The typed number itself is the team's own.</p>
+ <p>The desk does not check where these numbers come from. A wrong number gives a wrong answer.</p>
+ <p class="hk-zone"><span><b>No reference for "caught" or "clean".</b> The desk does not say what "caught" is measured against, or over how many seizures. It does not say who decides a signal is clean, or by what test.</span></p>
+ <p>A fair reference for "caught" would be a full EEG read by a neurologist, over a stated number of seizures. For "clean", it might be electrode contact readings or a neurologist's read. The desk asks for none of these today.</p>
+ <h3>The stopwatch board on the check screen</h3>
+ <p>On the check screen, each number has a slider and a box. Two stopwatch faces and two rulers redraw as the numbers change. Figure 2 is a still of one face and one ruler.</p>
+ <figure class="hk-figure hk-drawn "><div class="hk-stage" style="--ar:1.181"><svg class="dk" viewBox="-60.96 -30.77 425.96 360.77" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A still of the check screen&#x27;s stopwatch board: a stopwatch face for minutes to a clean signal, with its limit tick and a hatched band past the limit, and a ruler for silent seizures caught"><title>A still of the check screen&#x27;s stopwatch board: a stopwatch face for minutes to a clean signal, with its limit tick and a hatched band past the limit, and a ruler for silent seizures caught</title><rect class="win" x="53" y="0" width="14" height="8" rx="2"/><circle class="win" cx="60" cy="64" r="50"/><path class="tex" d="M60.0 114.0 A50 50 0 0 1 60.0 14.0 L60.0 28.0 A36 36 0 0 0 60.0 100.0 Z"/><path class="ln" d="M60.0 17.0L60.0 25.0M83.5 23.3L81.5 26.8M100.7 40.5L97.2 42.5M107.0 64.0L99.0 64.0M100.7 87.5L97.2 85.5M83.5 104.7L81.5 101.2M60.0 111.0L60.0 103.0M36.5 104.7L38.5 101.2M19.3 87.5L22.8 85.5M13.0 64.0L21.0 64.0M19.3 40.5L22.8 42.5M36.5 23.3L38.5 26.8"/><polygon class="dot" points="58.4,117.0 58.4,99.0 61.6,99.0 61.6,117.0"/><path class="e" fill="none" d="M60.0 17.0 A47 47 0 0 1 98.0 91.6"/><path class="e" d="M60 64L94.0 88.7"/><circle class="dot" cx="60" cy="64" r="3.5"/><rect class="tex" x="20" y="244" width="240.0" height="18"/><path class="e" d="M20 262L320 262"/><path class="ln" d="M20.0 262L20.0 268M80.0 262L80.0 268M140.0 262L140.0 268M200.0 262L200.0 268M260.0 262L260.0 268M320.0 262L320.0 268"/><path class="ghost" d="M260.0 234L260.0 268"/><polygon class="dot" points="284.0,260 277.0,246 291.0,246"/><path class="co-l" d="M28.0 35.2L20.0 5.2"/><circle class="co-d" cx="28.0" cy="35.2" r="2.6"/><path class="co-l" d="M60.0 117.0L130.0 127.0"/><circle class="co-d" cx="60.0" cy="117.0" r="2.6"/><path class="co-l" d="M87.5 84.0L149.5 76.0"/><circle class="co-d" cx="87.5" cy="84.0" r="2.6"/><path class="co-l" d="M260.0 234.0L220.0 220.0"/><circle class="co-d" cx="260.0" cy="234.0" r="2.6"/><path class="co-l" d="M104.0 253.0L104.0 293.0"/><circle class="co-d" cx="104.0" cy="253.0" r="2.6"/><path class="co-l" d="M284.0 262.0L284.0 294.0"/><circle class="co-d" cx="284.0" cy="262.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:19.02%;--y:9.98%"><span class="hk-co__k" aria-hidden="true">1</span><b>Past the limit</b><span class="hk-co__v">hatched</span></span><span class="hk-co" data-side="right" style="--x:44.83%;--y:43.73%"><span class="hk-co__k" aria-hidden="true">2</span><b>Limit</b><span class="hk-co__v">6 min</span></span><span class="hk-co" data-side="right" style="--x:49.41%;--y:29.59%"><span class="hk-co__k" aria-hidden="true">3</span><b>Setup</b><span class="hk-co__v">4.2 min</span></span><span class="hk-co" data-side="above" style="--x:65.96%;--y:69.51%"><span class="hk-co__k" aria-hidden="true">4</span><b>Limit</b><span class="hk-co__v">90%</span></span><span class="hk-co" data-side="below" style="--x:38.73%;--y:89.74%"><span class="hk-co__k" aria-hidden="true">5</span><b>Past the limit</b><span class="hk-co__v">hatched</span></span><span class="hk-co" data-side="below" style="--x:80.98%;--y:90.02%"><span class="hk-co__k" aria-hidden="true">6</span><b>Caught</b><span class="hk-co__v">94%</span></span></div></div><ul class="hk-sr"><li>1: Past the limit, hatched</li><li>2: Limit, 6 min</li><li>3: Setup, 4.2 min</li><li>4: Limit, 90%</li><li>5: Past the limit, hatched</li><li>6: Caught, 94%</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">A still of the check screen with the passing example: 4.2 min to set up, 94% caught. The board is a preview; only the server check gives the answer.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>The thick tick or dashed line is the planning limit. Past the limit is a hatched band, not a colour.</p>
+ <p>The answer and the saved record come only from the server check. If a number changes after a check, the screen says so until the check runs again.</p>
+ <h3>The fourteen inputs and their limits</h3>
+ <p>Four inputs are typed. Ten more are fixed example values that the team cannot change yet. They are set to pass, so only the four typed numbers can change the answer today.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Input</th><th scope="col">Place</th><th scope="col">Example value</th><th scope="col">Planning limit</th></tr></thead>
+ <tbody>
+ <tr><td>Minutes to a clean signal (typed)</td><td>Bed</td><td class="hk-mono">4.2 min</td><td class="hk-mono">6 min or less</td></tr>
+ <tr><td>Silent seizures caught (typed)</td><td>Bed</td><td class="hk-mono">94%</td><td class="hk-mono">90% or more</td></tr>
+ <tr><td>False alarms (fixed)</td><td>Bed</td><td class="hk-mono">0.25 an hour</td><td class="hk-mono">0.5 or fewer</td></tr>
+ <tr><td>Nurses fitting it right first time (fixed)</td><td>Bed</td><td class="hk-mono">96%</td><td class="hk-mono">90% or more</td></tr>
+ <tr><td>Staff workload score (typed)</td><td>Shift</td><td class="hk-mono">42</td><td class="hk-mono">65 or less</td></tr>
+ <tr><td>Nurse tiredness during a shift (fixed)</td><td>Shift</td><td class="hk-mono">12% above normal</td><td class="hk-mono">35% above normal or less</td></tr>
+ <tr><td>Drop in performance over 4 hours (fixed)</td><td>Shift</td><td class="hk-mono">5.4%</td><td class="hk-mono">10% or less</td></tr>
+ <tr><td>Automatic rest breaks (fixed)</td><td>Shift</td><td>on</td><td>must be on</td></tr>
+ <tr><td>Home carer fitting time (typed)</td><td>Home</td><td class="hk-mono">2.8 min</td><td class="hk-mono">5 min or less</td></tr>
+ <tr><td>Carers fitting it right first time (fixed)</td><td>Home</td><td class="hk-mono">97.5%</td><td class="hk-mono">95% or more</td></tr>
+ <tr><td>Headset slip before the signal drops (fixed)</td><td>Home</td><td class="hk-mono">12 mm</td><td class="hk-mono">8 mm or more</td></tr>
+ <tr><td>Home uptime over 30 days (fixed)</td><td>Home</td><td class="hk-mono">98.4%</td><td class="hk-mono">97% or more</td></tr>
+ <tr><td>Remote fix time (fixed)</td><td>Home</td><td class="hk-mono">8.5 min</td><td class="hk-mono">15 min or less</td></tr>
+ <tr><td>Home electrical safety standard (fixed)</td><td>Home</td><td>assumed met</td><td>must be met</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">All fourteen inputs with the passing example. Four are typed; ten are fixed in the code. Every limit is a planning guess.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>Each place check is simple arithmetic: a number is compared with one fixed limit.</p>
+ <p>Some fixed inputs are not defined in the code. "Nurse tiredness" is a percent "above normal", but the code names no measure of tiredness and no normal level.</p>
+ <h3>A receipt code for each saved check</h3>
+ <p>Each result is saved on the test server with a receipt code, a SHA-256 fingerprint of the stored result. The screen shows its first 16 characters.</p>
+ <p>A receipt code only proves a record is unchanged if a copy is stored somewhere nobody can edit. We have not set that up yet. A reader cannot recompute or compare the code today.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a ward, a home, a patient or a kit.</p>
+ <h3>Public record</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any limit against a published study or guideline.</span></p>
+ <p>The code names two public standards. NASA-TLX is the workload survey. IEC 60601-1-11 is a home-use electrical safety standard for medical equipment. IEC is the International Electrotechnical Commission.</p>
+ <p>Naming a standard is not meeting it. The desk assumes the safety standard is met in its example. Nothing has been tested against it.</p>
+ <h3>Our calculation</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Four limits decide the answer.</b> <span>6 minutes, 90%, 65 and 5 minutes. The builders wrote them into the code as planning guesses.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Ten fixed inputs always pass.</b> <span>Each fixed example sits inside its limit, so it cannot change today's answer.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The passing example has time to spare.</b> <span>At the bed, 4.2 minutes leaves 1.8 to spare. At home, 2.8 minutes leaves 2.2 to spare.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>One code note disagrees.</b> <span>A comment in the bed check says 5 minutes. The check itself uses 6 minutes. A reviewer should settle which.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching pictures and example numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$699 a month for up to 10 staff, or $2,599 a month for up to 50. Example price, not live; nothing is on sale. We do not know how often a unit judges a new kit, so a monthly fee is an open question.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>A savings figure we ignore.</b> <span>The bed check also multiplies a fixed 42 avoided transfers by $14,500. No source is given, so we do not use it.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figures 1 and 2.</b> <span>Teaching drawings of the idea and of the board, not screenshots.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> Only the builders have run the check, with example numbers.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits right?</b> <span>No neurologist has reviewed them. Test: a neurologist marks each of the fourteen limits keep, change or drop, and names a source.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are typed numbers trustworthy?</b> <span>Test: time a few setups of sample kits on a unit, and compare with the maker's sheet.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can nurses and carers really use a kit that passes?</b> <span>Test: timed fitting sessions with nurses and family carers, with no patients involved.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the stopwatch board help?</b> <span>Test: watch charge nurses read it, and ask what they would tell the neurologist afterwards.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed values hide fails?</b> <span>Test: let a team type false alarms and home uptime, then see how often the answer changes.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is a passing kit safe at home?</b> <span>Not ours to show. That needs home-use electrical safety testing of the kit itself.</span></div></li>
+ </ol>
+ <p>During any such test, nobody would act on a result. Results would only be compared with the team's usual judgement.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: "ready" never means safe</h3>
+ <p>"Ready" means the typed numbers sit inside our unreviewed planning limits. It is not a clinical judgement, and the desk is not for patient care.</p>
+ <p>A fail is "past the limit", with a next step to try, such as fewer parts or a picture guide for carers. Those next steps are the builders' ideas.</p>
+ <p>The desk never reads a real brain-wave recording. It cannot find a seizure, and it must never be used to rule one out.</p>
+ <h3>Privacy: example numbers only, on a demo server</h3>
+ <p>Each kit name and its numbers are saved on the test server. The NeuroForge OS builders can see them.</p>
+ <p>The screen asks teams not to type confidential kit names. It never asks for patient details, and no patient data would be used in a test.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>No one has assessed whether the desk counts as a medical device. This is our reading of the questions, not legal or regulatory advice.</p>
+ <p>The first question is whether software that compares kit numbers is a medical device at all. FDA (US Food and Drug Administration) guidance on clinical decision support software would need checking by an expert.</p>
+ <p>Our reading is that a tool for judging kits, not patients, may fall outside device rules. That reading is untested.</p>
+ <p>One part of the code points the other way. The bed check turns a fixed 42 avoided patient transfers into savings. A regulator may read that as a claim about patients.</p>
+ <p>If it is a device, a lower-risk route might apply. That could be a 510(k), if a similar device is already on sale, or De Novo, if not.</p>
+ <p>It is not cleared by the FDA or approved by any regulator. We would ask a regulatory adviser before any wider use.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>ICU first, or home first?</b> <span>The two users have different needs. Which one should try it first?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>What should "caught" and "clean" be measured against?</b> <span>A neurologist would need to name the reference for catch rate and for a clean signal.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who sets the limits?</b> <span>Should teams set their own limits, or keep ours once a neurologist reviews them?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Should the fixed inputs become fields?</b> <span>False alarms and home uptime matter. Typing them adds checks that would also need review.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Where would receipt copies live?</b> <span>Nobody has chosen a place nobody can edit.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>EEG</dt><dd>Electroencephalogram: a recording of brain waves from electrodes on the scalp.</dd></div>
+ <div><dt>Quick EEG kit</dt><dd>A headset meant to be fitted fast, by a nurse or carer, instead of a technician.</dd></div>
+ <div><dt>ICU</dt><dd>Intensive care unit: the hospital ward for the most seriously ill patients.</dd></div>
+ <div><dt>Silent seizure</dt><dd>A seizure with no visible shaking, seen only on a brain-wave recording.</dd></div>
+ <div><dt>Clean signal</dt><dd>Meant as a recording steady enough for a neurologist to read. The desk does not define who decides, or by what test.</dd></div>
+ <div><dt>NASA-TLX</dt><dd>A standard survey of how hard a task feels, scored 0 to 100.</dd></div>
+ <div><dt>Planning limit</dt><dd>A line the builders chose for the check. Not a clinical standard, and not reviewed.</dd></div>
+ <div><dt>Receipt code</dt><dd>A SHA-256 fingerprint of a saved result, meant to show if it was changed later.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroicu-critical.html">NeuroICU Care Desk product page</a></li>
+ <li><a href="../decks/neuroicu-critical.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

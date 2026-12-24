@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroTrial Ops · White paper</title>
+<meta name="description" content="A white paper on NeuroTrial Ops, a software prototype that forecasts whether a screening list fills a brain-implant trial by its target month. What it does today, the guesses it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroTrial Ops only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroTrial Ops">
+ <a href="../products/neurotrial-ops.html">Product page</a>
+ <a href="../decks/neurotrial-ops.html">Slide deck</a>
+ <a href="neurotrial-ops.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroTrial Ops <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="212" height="40" viewBox="0 0 212 40" role="img" aria-label="NeuroTrial Ops mark: a short screening list with three ticks and one cross, and a stepped line that climbs to a dashed target month"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 9.4 L3.1 11.3 L5.8 7.6 M1.6 16.6 L3.2 18.4 L5.9 14.8 M1.8 22.2 L5.4 25.6 M5.5 22.1 L1.7 25.7 M1.5 30.9 L3.1 32.7 L5.8 29.1" stroke-width="1.4"/><path d="M8.6 9.8 C11.8 9.5, 15.2 10.0, 18.6 9.7 M8.5 16.9 C11.9 17.1, 15.0 16.6, 18.2 16.8 M8.7 24.0 C12.1 23.8, 15.4 24.2, 18.9 23.9 M8.4 31.0 C11.6 31.2, 14.9 30.8, 18.4 31.1" stroke-width="1.3"/><path d="M21.6 33.4 L25.2 33.2 L25.4 28.9 L28.7 28.7 L28.9 23.6 L32.1 23.4 L32.3 17.6 L35.4 17.4 L35.6 11.8 L39.1 11.6" stroke-width="1.7"/><path d="M42.3 4.8 L42.1 35.4" stroke-width="1.2" stroke-dasharray="2.2 2.6"/></g><text x="52" y="27">NeuroTrial</text><text class="hk-mark__tag" x="168" y="27">OPS</text></svg>
+ <h1>NeuroTrial Ops: <em>a screening list read as an early clock for a brain-implant trial</em></h1>
+ <p class="hk-lede">For trial operations leads, research coordinators and regulatory leads who want to know exactly what the prototype forecasts, and where its numbers stop.</p>
+ <p class="hk-paper__by">A prototype by NeuroForge OS, the small team that runs the Sense.Silicon site, December 2026. It runs on a test server with made-up data only.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroTrial Ops in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroTrial Ops asks one question: will this screening list fill the trial by its target month?</li>
+ <li>It reads a list of people checked at several hospitals and counts who qualified at each one.</li>
+ <li>From that count it draws a month-by-month climb of people enrolled, then gives four pass-or-hold checks and a report.</li>
+ <li>It is working software on a test server. It has not been tested with real users or in a real trial.</li>
+ <li>We ask for a pilot conversation with one trial team, using made-up lists only.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Several hospitals screen people, and one month decides if the trial is late</h2>
+ <p>A brain-implant trial tests a new device in people. It often runs at several hospitals at once. Each hospital checks people against the trial's entry rules.</p>
+ <p>Many people who are checked do not qualify. Those who do qualify can then be enrolled, one by one, as each hospital opens.</p>
+ <p>The sponsor, the company paying for the trial, sets a target month. By then the last person should have joined. A late trial costs time and money.</p>
+ <p>Two more duties sit beside the enrollment clock. A public trial listing is often owed soon after the first person joins. Once the device is on sale, the US Food and Drug Administration (FDA) can order follow-up studies.</p>
+ <p>The listing duty applies only if the trial counts as an "applicable" device trial under US law. Small early feasibility studies, the first tests of a device, often do not. Many first brain-implant trials are of that kind. Source not checked here.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a trial operations lead, or a clinical research coordinator. They keep the screening list in a spreadsheet, with the target month from the sponsor.</p>
+ <p>They want an early, plain look at whether enrollment will finish in time. They would bring that look to the trial manager.</p>
+ <p>A second reader is the regulatory lead, who owns any public listing deadline.</p>
+ <p>Who would pay is a separate question. Our guess is the sponsor or a hired research company, not the lead who uses it. We have asked neither.</p>
+ <h3>Why an early look is hard today</h3>
+ <p>Our guess, not an interview: the screening list grows by hand, hospital by hospital. The forecast lives somewhere else, often in a different file or in the sponsor's plan.</p>
+ <p>Joining the two means rebuilding a forecast each time the list changes. We have not spoken to any trial team about how they do this today.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">From screening list to the month the last person joins</h2>
+ <p>The prototype follows the order a lead works in: list, count, climb, deadline, report. Figure 1 shows that order as a teaching drawing.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.484"><svg class="dk" viewBox="-236.78 -69.20 599.06 241.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A screening list in NeuroTrial Ops becomes a month-by-month climb of people enrolled, judged against a target month, with real approvals not yet done"><title>A screening list in NeuroTrial Ops becomes a month-by-month climb of people enrolled, judged against a target month, with real approvals not yet done</title><polygon class="sh" points="-4.2,10.8 29.1,30.0 -4.2,49.2 -37.4,30.0"/><polygon class="sh" points="39.5,40.8 64.4,55.2 39.5,69.6 14.5,55.2"/><polygon class="ft e" points="0.0,-20.4 234.9,115.2 170.4,152.4 -64.4,16.8"/><polygon class="fl e" points="-64.4,22.8 170.4,158.4 170.4,152.4 -64.4,16.8"/><polygon class="fr e" points="234.9,121.2 170.4,158.4 170.4,152.4 234.9,115.2"/><polygon class="side-h" points="-64.4,22.8 170.4,158.4 170.4,152.4 -64.4,16.8"/><path class="gl" d="M15.6 -11.4L-48.8 25.8M31.2 -2.4L-33.3 34.8M46.8 6.6L-17.7 43.8M62.4 15.6L-2.1 52.8M77.9 24.6L13.5 61.8M93.5 33.6L29.1 70.8M109.1 42.6L44.7 79.8M124.7 51.6L60.3 88.8M140.3 60.6L75.9 97.8M155.9 69.6L91.5 106.8M171.5 78.6L107.0 115.8M187.1 87.6L122.6 124.8M202.6 96.6L138.2 133.8M218.2 105.6L153.8 142.8M233.8 114.6L169.4 151.8M-15.6 -11.4L219.3 124.2M-31.2 -2.4L203.7 133.2M-46.8 6.6L188.1 142.2M-62.4 15.6L172.5 151.2"/><g data-sp="screening list"><polygon class="ft e" points="-4.2,-5.0 27.0,13.0 -4.2,31.0 -35.3,13.0"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,31.0 -35.3,13.0"/><polygon class="fr e" points="27.0,14.4 -4.2,32.4 -4.2,31.0 27.0,13.0"/></g><g data-sp="screening list"><polygon class="ft e" points="-4.2,-5.3 27.0,12.7 -4.2,30.7 -35.3,12.7"/><polygon class="fl e" points="-35.3,14.2 -4.2,32.2 -4.2,30.7 -35.3,12.7"/><polygon class="fr e" points="27.0,14.2 -4.2,32.2 -4.2,30.7 27.0,12.7"/></g><g data-sp="screening list"><polygon class="ft e" points="-4.2,-5.5 27.0,12.5 -4.2,30.5 -35.3,12.5"/><polygon class="fl e" points="-35.3,13.9 -4.2,31.9 -4.2,30.5 -35.3,12.5"/><polygon class="fr e" points="27.0,13.9 -4.2,31.9 -4.2,30.5 27.0,12.5"/></g><g data-sp="screening list"><path class="ln" d="M-3.1 -2.1L20.8 11.7"/></g><g data-sp="screening list"><path class="ln" d="M-8.1 0.8L15.8 14.6"/></g><g data-sp="screening list"><path class="ln" d="M-13.1 3.7L10.8 17.5"/></g><g data-sp="screening list"><path class="ln" d="M-18.1 6.6L5.8 20.4"/></g><g data-sp="screening list"><path class="ln" d="M-23.1 9.5L0.8 23.3"/></g><g data-sp="server"><path class="dash" d="M14.5 22.8L27.0 30.0"/></g><g data-sp="server"><polygon class="ft e" points="39.5,12.0 64.4,26.4 39.5,40.8 14.5,26.4"/><polygon class="fl e" points="14.5,40.8 39.5,55.2 39.5,40.8 14.5,26.4"/><polygon class="fr e" points="64.4,40.8 39.5,55.2 39.5,40.8 64.4,26.4"/></g><g data-sp="server"><path class="ln" d="M18.2 39.3L35.9 49.5"/></g><g data-sp="server"><path class="ln" d="M18.2 35.7L35.9 45.9"/></g><g data-sp="server"><path class="ln" d="M18.2 32.1L35.9 42.3"/></g><g data-sp="climb"><path class="dash" d="M52.0 44.4L60.3 49.2"/></g><g data-sp="climb"><polygon class="ft e" points="62.9,48.9 67.2,51.4 62.0,54.4 57.7,51.9"/><polygon class="fl e" points="57.7,54.3 62.0,56.8 62.0,54.4 57.7,51.9"/><polygon class="fr e" points="67.2,53.8 62.0,56.8 62.0,54.4 67.2,51.4"/></g><g data-sp="climb"><polygon class="ft e" points="71.0,50.6 75.3,53.1 70.1,56.1 65.8,53.6"/><polygon class="fl e" points="65.8,59.0 70.1,61.5 70.1,56.1 65.8,53.6"/><polygon class="fr e" points="75.3,58.5 70.1,61.5 70.1,56.1 75.3,53.1"/></g><g data-sp="climb"><polygon class="ft e" points="79.1,51.1 83.5,53.6 78.3,56.6 73.9,54.1"/><polygon class="fl e" points="73.9,63.7 78.3,66.2 78.3,56.6 73.9,54.1"/><polygon class="fr e" points="83.5,63.2 78.3,66.2 78.3,56.6 83.5,53.6"/></g><g data-sp="climb"><polygon class="ft e" points="87.2,50.9 91.6,53.5 86.4,56.5 82.0,53.9"/><polygon class="fl e" points="82.0,68.3 86.4,70.9 86.4,56.5 82.0,53.9"/><polygon class="fr e" points="91.6,67.9 86.4,70.9 86.4,56.5 91.6,53.5"/></g><g data-sp="climb"><polygon class="ft e" points="95.3,50.2 99.7,52.7 94.5,55.7 90.1,53.2"/><polygon class="fl e" points="90.1,73.0 94.5,75.5 94.5,55.7 90.1,53.2"/><polygon class="fr e" points="99.7,72.5 94.5,75.5 94.5,55.7 99.7,52.7"/></g><g data-sp="climb"><polygon class="ft e" points="103.4,49.5 107.8,52.0 102.6,55.0 98.2,52.5"/><polygon class="fl e" points="98.2,77.7 102.6,80.2 102.6,55.0 98.2,52.5"/><polygon class="fr e" points="107.8,77.2 102.6,80.2 102.6,55.0 107.8,52.0"/></g><g data-sp="climb"><polygon class="ft e" points="111.5,49.4 115.9,51.9 110.7,54.9 106.3,52.4"/><polygon class="fl e" points="106.3,82.4 110.7,84.9 110.7,54.9 106.3,52.4"/><polygon class="fr e" points="115.9,81.9 110.7,84.9 110.7,54.9 115.9,51.9"/></g><g data-sp="climb"><polygon class="ft e" points="119.6,51.7 124.0,54.2 118.8,57.2 114.4,54.7"/><polygon class="fl e" points="114.4,87.1 118.8,89.6 118.8,57.2 114.4,54.7"/><polygon class="fr e" points="124.0,86.6 118.8,89.6 118.8,57.2 124.0,54.2"/></g><g data-sp="target month"><g class="focus"><polygon class="ft e" points="130.4,48.3 133.5,50.1 130.4,51.9 127.3,50.1"/><polygon class="fl e" points="127.3,93.3 130.4,95.1 130.4,51.9 127.3,50.1"/><polygon class="fr e" points="133.5,93.3 130.4,95.1 130.4,51.9 133.5,50.1"/></g></g><path class="dash" d="M141.3 96.0L153.8 103.2"/><g data-state="notrun"><polygon class="tex" points="165.2,100.2 192.3,115.8 167.3,130.2 140.3,114.6"/><path class="ghost" d="M165.2 100.2L192.3 115.8M192.3 115.8L167.3 130.2M167.3 130.2L140.3 114.6M140.3 114.6L165.2 100.2M165.2 81.0L192.3 96.6M192.3 96.6L167.3 111.0M167.3 111.0L140.3 95.4M140.3 95.4L165.2 81.0M165.2 100.2L165.2 81.0M192.3 115.8L192.3 96.6M167.3 130.2L167.3 111.0M140.3 114.6L140.3 95.4"/></g><g data-sp="target month"><polygon class="halo" points="141.9,99.7 140.3,100.5 138.5,101.1 136.6,101.7 134.6,102.1 132.5,102.3 130.4,102.4 128.3,102.3 126.2,102.1 124.2,101.7 122.3,101.1 120.6,100.5 119.0,99.7 117.6,98.7 116.4,97.7 115.5,96.6 114.8,95.5 114.4,94.3 114.3,93.1 114.4,91.8 114.8,90.6 115.5,89.5 116.4,88.4 117.6,87.4 119.0,86.5 120.6,85.7 122.3,85.0 124.2,84.4 126.2,84.0 128.3,83.8 130.4,83.7 132.5,83.8 134.6,84.0 136.6,84.4 138.5,85.0 140.3,85.7 141.9,86.5 143.2,87.4 144.4,88.4 145.4,89.5 146.0,90.6 146.5,91.8 146.6,93.1 146.5,94.3 146.0,95.5 145.4,96.6 144.4,97.7 143.2,98.7"/></g><path class="co-l" d="M-20.8 2.4L-80.8 12.4"/><circle class="co-d" cx="-20.8" cy="2.4" r="2.6"/><path class="co-l" d="M27.0 37.2L-3.0 107.2"/><circle class="co-d" cx="27.0" cy="37.2" r="2.6"/><path class="co-l" d="M93.5 46.8L53.5 -33.2"/><circle class="co-d" cx="93.5" cy="46.8" r="2.6"/><path class="co-l co-f" d="M130.4 50.1L160.4 10.1"/><circle class="co-d co-f" cx="130.4" cy="50.1" r="2.6"/><path class="co-l" d="M166.3 96.0L206.3 166.0"/><circle class="co-d" cx="166.3" cy="96.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:26.04%;--y:33.83%"><span class="hk-co__k" aria-hidden="true">A</span><b>Screening list</b><span class="hk-co__v">one row per person</span></span><span class="hk-co" data-side="below" style="--x:39.03%;--y:73.13%"><span class="hk-co__k" aria-hidden="true">B</span><b>Who qualified</b><span class="hk-co__v">counted by hospital</span></span><span class="hk-co" data-side="above" style="--x:48.46%;--y:14.93%"><span class="hk-co__k" aria-hidden="true">C</span><b>The climb</b><span class="hk-co__v">people enrolled, month by month</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:66.31%;--y:32.88%"><span class="hk-co__k" aria-hidden="true">D</span><b>Target month</b><span class="hk-co__v">month 18 for an upload</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:73.96%;--y:97.51%"><span class="hk-co__k" aria-hidden="true">E</span><b>Real approvals</b><span class="hk-co__v">still needed; a gap</span></span></div></div><ul class="hk-sr"><li>A: Screening list, one row per person</li><li>B: Who qualified, counted by hospital</li><li>C: The climb, people enrolled, month by month</li><li>D: Target month, month 18 for an upload</li><li>E: Real approvals, still needed; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to E follow one screening list. D is in colour because every forecast is judged against that month. The climb uses fixed guesses. E (ethics board, safety board and FDA device permission) is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the screening list (A) has one row per person checked. The server (B) counts who qualified, hospital by hospital.</p>
+ <p>The climb (C) is the forecast: people enrolled, month by month. It stops at the full number, the count the trial must reach.</p>
+ <p>The target month (D) is the one part in colour. Every forecast is judged against it. The climb passes if it reaches the full number by that month.</p>
+ <p>Real approvals (E) are a gap. An ethics board, a safety board and FDA permission to test a device are all still needed outside the tool.</p>
+ <h3>How the file is read</h3>
+ <p>The list is a CSV file, a plain text table with commas. Its first row names three columns: "site_id" for the hospital, "arm" for the treatment group, and "eligible".</p>
+ <p>A blank "eligible" cell counts as qualified. So do yes, y, true, 1, pass or eligible. Any other value does not.</p>
+ <p>With no "eligible" or "included" column, the server counts every row as qualified. Without "site_id", everyone is at one hospital.</p>
+ <p>The screen warns about missing columns and turns off downloads when "eligible" is missing. The server itself checks no columns. That is a gap.</p>
+ <h3>How the climb is drawn</h3>
+ <p>The forecast does not learn from your list. It uses fixed guesses: hospital openings are spread around month 4, about two a month, and each open hospital screens 1.6 people a month.</p>
+ <p>With 8 hospitals, the first opens in month 2. Then 3 are open in month 3, 6 in month 4, and all 8 in month 5.</p>
+ <p>It also assumes 55% of those screened do not qualify, whatever your list says. That is more than the 45% the screening list check allows.</p>
+ <p>From your file it takes only two numbers: hospitals, and people who qualified. Below 6 hospitals or 20 people, it raises them to 6 and 20.</p>
+ <p>For an upload, the full number is your list's own qualified count. The target month is fixed at 18. So an upload checks timing, not whether the list is big enough.</p>
+ <p>The planning form is the way round this. A lead types the number to enroll and a target month from 1 to 48.</p>
+ <h3>Months to the full number, with the fixed guesses</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table">
+ <thead><tr><th scope="col" rowspan="2">Full number</th><th scope="colgroup" colspan="3">Month the last person joins, with this many hospitals</th></tr>
+ <tr><th scope="col">6</th><th scope="col">8</th><th scope="col">12</th></tr></thead>
+ <tbody>
+ <tr><td>20 people</td><td class="hk-mono">8</td><td class="hk-mono">7</td><td class="hk-mono">6</td></tr>
+ <tr><td>40 people</td><td class="hk-mono">13</td><td class="hk-mono">10</td><td class="hk-mono">8</td></tr>
+ <tr><td>60 people</td><td class="hk-mono">17</td><td class="hk-mono">14</td><td class="hk-mono">10</td></tr>
+ <tr><td>100 people</td><td class="hk-mono">26, hold</td><td class="hk-mono">21, hold</td><td class="hk-mono">15</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The month the last person joins, from the prototype's own forecast code. Hold means past target month 18.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>Figure 2 shows how much the answer hangs on the number of hospitals. Under these guesses, 100 people need 12 hospitals to finish by month 18.</p>
+ <h3>The four checks</h3>
+ <p>There are four pass-or-hold checks: who qualified, the forecast, the public trial listing, and follow-up after sale. The planning form runs the last three.</p>
+ <p>Seven limits sit inside them. Five are our choice: 45% did not qualify, target month 18, a grade 9 plain summary, 85% still followed and 90% of implants in place.</p>
+ <p>Two are deadlines from US law: listing within 21 days and results within 12 months. They apply only to trials that count as "applicable" under that law. Source not checked here.</p>
+ <p>"Hold" means a number is past a limit we chose, nothing more. "Pass" never means approved.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a trial, a hospital or a patient.</p>
+ <h3>Public record</h3>
+ <p class="hk-zone"><span><b>Named on our site, not checked.</b> We have not read any of these rules in their published text.</span></p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Listing and results deadlines.</b> <span>FDAAA 801, the FDA Amendments Act of 2007, sets listing within 21 days and results within 12 months, for "applicable" trials only. Small early feasibility studies often do not count. Source not checked here.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Follow-up after sale.</b> <span>FDA Section 522 lets the FDA order follow-up studies once a device is on sale. Source not checked here.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>A default length for follow-up.</b> <span>Section 522 studies are limited to 36 months unless the maker agrees to longer. Source not checked here.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>Our product page names these rules. Our 5-year follow-up check goes beyond that default length, by our choice. Each rule needs checking against the law itself.</p>
+ <h3>Our calculation</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Each open hospital adds under one person a month.</b> <span>1.6 screened, times 45% who qualify, gives 0.72 people a month.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The example list finishes early.</b> <span>Of 32 made-up people at 8 hospitals, 28 qualify. All 28 are enrolled by month 8.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The forecast disagrees with that list.</b> <span>The list shows 4 of 32 did not qualify. The forecast still assumes 55%, so it would screen 63 people for 28.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The planning form's starting numbers.</b> <span>40 people at 8 hospitals reach the full number by month 10, against target month 18.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <figure class="hk-figure">
+ <div class="hk-plate"><svg viewBox="0 0 360 140" role="img" aria-label="A stepped line of people enrolled for the made-up example list. It climbs from month 1 to all 28 people who qualified, of 32 screened, at month 8, well before the dashed target month 18. A marker reads month 5."><rect x="316.4" y="16" width="33.6" height="112" fill="url(#dk-hatch)"/><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M14 16V128H350" stroke-width="1.2"/><path d="M14 16.0H350" stroke-width="1.2" stroke-dasharray="2 4"/><path d="M316.4 8V128" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M98.0 16V128" stroke-width="1" stroke-opacity=".5"/><path d="M14.0 128.0H30.8V128.0H47.6V125.2H64.4V116.4H81.2V99.2H98.0V76.0H114.8V53.2H131.6V30.0H148.4V16.0" stroke-width="2.6" stroke-linejoin="round"/></g><circle cx="98.0" cy="76.0" r="4.5" fill="currentColor"/></svg>
+ <p><b>By month 5: about 13 of 28 enrolled.</b> The first hospital opened in month 2; all 8 are open by month 5. 13 months before the target month.</p>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">The screen's climb for the made-up example list. Steps: people enrolled. Dotted: all 28 who qualified (of 32 screened). Dashed: target month 18. Hatched: past it.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <h3>Teaching picture</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 a month for a team of up to 10, or $2,999 a month for up to 50. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the list, the count, the climb and the target month, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users or in a real trial.</b> Only automated software tests have run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the forecast close to real trials?</b> <span>Test: replay the monthly counts of finished trials whose timelines are public, and compare the month the last person joined.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a list-based rate do better?</b> <span>Test: run the same replay with each list's own share who did not qualify, and compare both errors.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it save a trial team time?</b> <span>Test: a lead runs made-up lists through it and through the usual spreadsheet, then compares.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do messy files give wrong counts?</b> <span>Test: send files with odd "eligible" values and missing columns, and check each count by hand.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would a sponsor or regulator use the report?</b> <span>Test: show a regulatory lead a sample report and note what they would change. The report is a draft, not a filing.</span></div></li>
+ </ol>
+ <p>During a pilot, nobody would act on a result. The results would only be compared with the team's own forecast.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: "pass" never means safe or approved</h3>
+ <p>The prototype never sees a patient, a device or a hospital record. It forecasts timing and compares numbers with limits.</p>
+ <p>A wrong forecast could still mislead a plan. A late trial found late is worse than one found early. So every result says its guesses are fixed.</p>
+ <p>The trial team, the sponsor and the ethics board keep every decision about who joins and when.</p>
+ <h3>Privacy: made-up lists only, in a shared demo</h3>
+ <p>Each run is saved in a shared demo workspace. Other people trying the demo can see the latest run and download its PDF.</p>
+ <p>So the screen asks for made-up data only. Before the download buttons it says "This may not be your run" in plain words.</p>
+ <p>A screening list should hold no names. Even so, real lists stay out until a private database exists. That is not built.</p>
+ <p>The ZIP holds a fingerprint code (SHA-256) for each file. It shows only that a file changed. It is not a signature.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. We have not checked whether the prototype counts as a medical device.</p>
+ <p>Our reading is that software for trial planning is not likely to be a medical device. It does not diagnose or treat anyone. An expert would need to confirm this.</p>
+ <p>If the FDA did see it as a device, a lower-risk route might apply. That could be a 510(k), if a similar device is on sale, or De Novo, if not.</p>
+ <p>A more likely question is how 21 CFR Part 11 would apply to its reports. That is the FDA rule in the Code of Federal Regulations (CFR) on electronic records and signatures. Source not checked here.</p>
+ <p>An expert would need to check this before any real use.</p>
+ <p>It is not cleared by the FDA, and no regulator has reviewed it.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four questions the team has not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Should the forecast use the uploaded list?</b> <span>Today it ignores the list's own share who did not qualify, and uses 55%.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Should uploads check the listing and follow-up?</b> <span>Today those two checks use built-in numbers after an upload and always pass.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which trial team could try it first?</b> <span>With made-up data, to see if the report helps before any real use.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Who should set the limits?</b> <span>Five of the seven are our choice. A regulatory lead could replace them with ones a sponsor already uses.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Screening list</dt><dd>A table with one row per person checked against a trial's entry rules.</dd></div>
+ <div><dt>Qualified</dt><dd>Meets the entry rules and can be enrolled.</dd></div>
+ <div><dt>The climb</dt><dd>The forecast: people enrolled, month by month, drawn as a stepped line.</dd></div>
+ <div><dt>Full number</dt><dd>How many people the trial must enroll. For an upload, the list's qualified count, raised to at least 20.</dd></div>
+ <div><dt>Target month</dt><dd>The month by which the last person should join. Fixed at month 18 for an upload.</dd></div>
+ <div><dt>Pass and hold</dt><dd>Pass: within limits we chose. Hold: past one of them. Neither means approved.</dd></div>
+ <div><dt>CSV</dt><dd>Comma-separated values: a plain text table with commas between cells.</dd></div>
+ <div><dt>Sponsor</dt><dd>The company that pays for and runs the trial.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>FDAAA 801</dt><dd>Part of the FDA Amendments Act of 2007 that sets public trial listing deadlines for "applicable" trials.</dd></div>
+ <div><dt>Section 522</dt><dd>The FDA power to order follow-up studies once a device is on sale.</dd></div>
+ <div><dt>IRB, DSMB and IDE</dt><dd>An ethics board (institutional review board), a safety board (data safety monitoring board), and FDA permission to test a device (investigational device exemption).</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ <div><dt>SHA-256</dt><dd>A method that turns a file into a short fingerprint code. Any change to the file changes the code.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurotrial-ops.html">NeuroTrial Ops product page</a></li>
+ <li><a href="../decks/neurotrial-ops.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source or a named public rule. Where we have not read the source, we say so beside it. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

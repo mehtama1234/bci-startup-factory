@@ -1,0 +1,95 @@
+/* house-kit paper.css: a white paper as one long-read column, with a table of contents, numbered sections, figure
+   plates, a glossary and a print layout for A4 or Letter. Needs tokens.css, components.css, drawkit.css and premium.css
+   first. Every class is prefixed hk-. Tokens only: no colour or font size is typed here. The page holds one rust mark
+   in all (the signature drawing's focus part); every other figure stays ink. Works without script. */
+
+/* ---------- the sheet: contents on the left at desktop, the reading column beside it ---------- */
+.hk-paper{max-width:calc(var(--page-w) + var(--s7) * 2);margin:0 auto;padding:var(--s4) var(--gutter) var(--s6);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.hk-paper__head{display:flex;flex-direction:column;gap:var(--s15);max-width:52rem}
+.hk-paper__head h1{margin:0;font:400 var(--t-h1)/1.06 var(--font-display);letter-spacing:-.02em}
+.hk-paper__head h1 em{font-style:italic}
+.hk-paper__head .hk-lede{margin:0;max-width:60ch}
+.hk-paper__by{margin:0;font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute);max-width:60ch}
+@media (min-width:1100px){
+  .hk-paper{grid-template-columns:15rem minmax(0,1fr);column-gap:var(--s6)}
+  .hk-paper__head,.hk-paper__foot{grid-column:1/-1}
+  .hk-paper__toc{position:sticky;top:calc(var(--bar-h) + var(--s3));align-self:start;max-height:calc(100dvh - var(--bar-h) - var(--s5));overflow:auto}
+}
+
+/* ---------- table of contents ---------- */
+.hk-paper__toc{border-top:3px double var(--ink);padding-top:var(--s15)}
+.hk-paper__toc h2{margin:0 0 var(--s1);font:500 var(--t-label)/1.4 var(--font-mono);letter-spacing:var(--track-kicker);text-transform:uppercase;color:var(--mute)}
+.hk-paper__toc ol{list-style:none;margin:0;padding:0;counter-reset:hk-toc}
+.hk-paper__toc li{counter-increment:hk-toc;border-bottom:1px dashed var(--hair-2)}
+.hk-paper__toc a{display:flex;align-items:center;gap:var(--s15);min-height:var(--hit);padding:var(--s0) 0;font:400 var(--t-body)/1.3 var(--font-ui);color:var(--ink);text-decoration:none}
+.hk-paper__toc a::before{content:counter(hk-toc,decimal-leading-zero);flex:none;font:500 var(--t-label)/1 var(--font-mono);color:var(--quiet)}
+.hk-paper__toc a:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ink)}
+@media (max-width:1099px){.hk-paper__toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));column-gap:var(--s3)}}
+
+/* ---------- the reading column: numbered sections ---------- */
+.hk-paper__body{min-width:0;max-width:42rem;counter-reset:hk-sec}
+.hk-paper__body p,.hk-paper__body ul,.hk-paper__body ol{max-width:none}
+.hk-paper__body .hk-rows span a,.hk-paper__body td a{display:inline;min-height:0}
+.hk-paper__body>section{padding:var(--s5) 0 0;scroll-margin-top:calc(var(--bar-h) + var(--s2))}
+.hk-paper__body>section:first-child{padding-top:0}
+.hk-paper__body>section>h2{counter-increment:hk-sec;display:flex;align-items:baseline;gap:var(--s15);padding-top:var(--s2);border-top:1px solid var(--line)}
+.hk-paper__body>section>h2::before{content:counter(hk-sec,decimal-leading-zero);flex:none;font:500 var(--t-label)/1 var(--font-mono);letter-spacing:var(--track-kicker);color:var(--quiet)}
+.hk-paper__body h3{margin:var(--s4) 0 var(--s1)}
+.hk-paper__body p,.hk-paper__body li{font:400 var(--t-read)/1.65 var(--font-read)}
+.hk-paper__body ul,.hk-paper__body ol{padding-left:var(--s3);margin:0 0 var(--s2)}
+.hk-paper__body li{margin-bottom:var(--s1)}
+.hk-paper__body .hk-figure{margin:var(--s4) 0}
+.hk-paper__body .hk-rows,.hk-paper__body .hk-gates{margin:0 0 var(--s2)}
+.hk-paper__body .hk-rows li,.hk-paper__body .hk-gates li{font:400 var(--t-body)/1.5 var(--font-ui);margin:0}
+.hk-paper__body .hk-rows span:not(.hk-pill):not(.hk-disc){display:block;color:var(--mute)}
+.hk-paper__body .hk-zone{margin:var(--s2) 0;justify-content:flex-start;text-align:left;font:500 var(--t-body)/1.4 var(--font-ui)}
+
+/* ---------- the five-line summary ---------- */
+.hk-paper__summary{margin:0;padding:var(--s2) var(--s3);background:var(--sand);border-top:3px double var(--ink);counter-reset:hk-sum;list-style:none;max-width:none}
+.hk-paper__summary li{counter-increment:hk-sum;display:grid;grid-template-columns:var(--s4) minmax(0,1fr);gap:var(--s1);padding:var(--s1) 0;border-bottom:1px dashed var(--hair-2);margin:0}
+.hk-paper__summary li:last-child{border-bottom:0}
+.hk-paper__summary li::before{content:counter(hk-sum);font:500 var(--t-label)/1.9 var(--font-mono);color:var(--quiet)}
+
+/* ---------- a table inside a figure plate ---------- */
+.hk-paper__body .hk-plate .hk-table{margin:0}
+.hk-paper__body .hk-plate .hk-tablewrap{margin:0 calc(-1 * var(--s1))}
+
+/* ---------- glossary ---------- */
+.hk-gloss{display:grid;grid-template-columns:minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
+.hk-gloss>div{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:var(--s0) var(--s3);padding:var(--s15) 0;border-bottom:1px dashed var(--hair-2)}
+.hk-gloss dt{font:600 var(--t-body)/1.45 var(--font-ui)}
+.hk-gloss dd{margin:0;font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+@media (max-width:620px){.hk-gloss>div{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- the links between pages, at the foot of a paper or a deck ---------- */
+.hk-related{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);list-style:none;margin:0;padding:var(--s2) 0 0;border-top:1px solid var(--line)}
+.hk-related a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font:500 var(--t-body)/1.2 var(--font-ui);color:var(--ink)}
+.hk-related a[aria-current]{font-weight:600;text-decoration:none;box-shadow:inset 0 -2px 0 var(--ink)}
+.hk-paper__foot{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s4)}
+.hk-paper__foot p{margin:0;font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute)}
+
+/* ---------- an index of papers or decks: two groups of plain links ---------- */
+.hk-index{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:0 var(--s3);list-style:none;margin:0 0 var(--s3);padding:0;border-top:1px solid var(--line)}
+.hk-paper__body .hk-index{padding:0}
+.hk-index li{border-bottom:1px dashed var(--hair-2);margin:0}
+.hk-paper__body .hk-index li{margin:0}
+.hk-paper .hk-index a{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);min-height:var(--hit);padding:var(--s0) 0;font:400 var(--t-body)/1.3 var(--font-ui);color:var(--ink);text-decoration:none}
+.hk-index a span{font:400 var(--t-label)/1 var(--font-mono);color:var(--quiet)}
+.hk-index b{font-weight:500;text-decoration:underline;text-decoration-color:var(--hair-2);text-underline-offset:4px}
+.hk-index a:hover b{text-decoration-color:var(--ink)}
+
+/* phone: an evidence pill drops under its row's words, so the words keep their width */
+@media (max-width:620px){.hk-paper__body .hk-rows>li{grid-template-columns:auto minmax(0,1fr)}.hk-paper__body .hk-rows>li>.hk-pill{grid-column:2;justify-self:start}}
+
+/* ---------- print: A4 or Letter, the reading column only ---------- */
+@media print{
+  @page{margin:18mm 16mm}
+  .hk-appbar,.hk-where,.hk-skip,.hk-tabbar,.hk-paper__toc,.scmd-fab,.scmd-primer-fab,#sense-account-pill{display:none!important}
+  body{background:var(--card)}
+  .hk-paper{display:block;max-width:none;padding:0}
+  .hk-paper__body{max-width:none}
+  .hk-paper__body>section>h2,.hk-paper__body h3{break-after:avoid}
+  .hk-figure,.hk-paper__summary,.hk-gloss>div,.hk-rows>li{break-inside:avoid}
+  .hk-plate{box-shadow:none}
+  .hk-related a,.hk-index a,.hk-paper__toc a{min-height:0}
+}

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuroethics Shield · White paper</title>
+<meta name="description" content="A white paper on Neuroethics Shield, a software prototype that gives a first read of the promises a brain-implant company makes to its patients. What it checks today, what it does not, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* Neuroethics Shield only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about Neuroethics Shield">
+ <a href="../products/neuroethics-shield.html">Product page</a>
+ <a href="../decks/neuroethics-shield.html">Slide deck</a>
+ <a href="neuroethics-shield.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">Neuroethics Shield <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="278" height="46" viewBox="0 0 244 40" role="img" aria-label="Neuroethics Shield mark: a policy page with three promise lines, two ticked boxes and one dashed empty box for a check the form does not ask"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 3.6 C11 3.3, 16 3.8, 21.4 3.5 L28.3 10.2 C28.5 18, 28.1 27, 28.4 36.4 C20 36.7, 12 36.2, 5.1 36.5 C5.4 26, 4.9 14, 5.2 3.6 Z" stroke-width="1.6"/><path d="M21.4 3.5 C21.6 6, 21.3 8.4, 21.5 10.3 C23.6 10.1, 26 10.4, 28.3 10.2" stroke-width="1.2"/><path d="M8.6 14.2 C11.5 14, 14 14.4, 17.2 14.1 M8.4 21.6 C11.6 21.4, 14.3 21.8, 17.4 21.5 M8.5 29.1 C11.4 28.9, 14.1 29.3, 17.1 29" stroke-width="1.3"/><path d="M19.8 11.8 L24.6 11.7 L24.7 16.4 L19.7 16.5 Z M19.7 19.3 L24.5 19.2 L24.6 23.9 L19.8 24 Z" stroke-width="1.1"/><path d="M20.8 14 L22.1 15.5 L25.9 10.4 M20.7 21.5 L22 23 L25.8 17.9" stroke-width="1.6"/><path d="M19.8 26.8 L24.6 26.7 L24.7 31.4 L19.7 31.5 Z" stroke-width="1.1" stroke-dasharray="1.6 1.8"/></g><text x="38" y="26">Neuroethics<tspan class="hk-mark__tag" dx="8">SHIELD</tspan></text></svg>
+
+ <h1>Neuroethics Shield: <em>holding a brain-implant company's promises to patients against fixed lines</em></h1>
+ <p class="hk-lede">For privacy and ethics leads, lawyers and ethics boards who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. NeuroForge OS builds the prototypes this site shows, so we are not an independent judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">Neuroethics Shield in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>Neuroethics Shield gives a first read of the written promises a brain-implant company makes to its patients.</li>
+ <li>A privacy lead enters four promises and two numbers. The check holds each against a fixed line and says pass or hold.</li>
+ <li>It also asks who pays to remove implants if the company closes: a removal fund set against the number of patients.</li>
+ <li>It is working software on a test server. No company, lawyer or real user has tried it, and it is not legal advice.</li>
+ <li>We ask for a pilot conversation on sample policies with one privacy lead, and a lawyer to review the lines.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A brain-implant company's promises to patients need a first read</h2>
+ <p>A BCI (brain-computer interface) records signals from the brain. Some BCIs are implants, placed by a surgeon. The company that makes one holds very personal data, and the patient carries its device.</p>
+ <p>So the company writes a patient policy. It promises things such as: we will not sell your brain data, and we will ask for your written consent.</p>
+ <p>It may also promise that the device stops fast when someone asks, and that data is deleted on request.</p>
+ <h3>The law has started to name brain data</h3>
+ <p><span class="hk-pill">Public record</span> In 2024 Colorado (bill HB24-1058) and California (bill SB 1223) amended their privacy laws to cover brain data. We have not checked the exact legal term each bill uses.</p>
+ <p>Other states may have followed since. This paper has not checked them, so we do not say "only two".</p>
+ <p><span class="hk-pill">Public record</span> The EU AI Act (the European Union law on risky AI software) is Regulation (EU) 2024/1689. It covers AI software, not brain data as such.</p>
+ <h3>The person who would use it</h3>
+ <p>The intended user is a privacy or ethics lead at a company that makes a BCI. They want a first read of the patient policy before the company's lawyers see it.</p>
+ <p>The second reader is the lawyer, data protection officer or ethics board who reads the report. Hospitals that implant these devices are not the target user yet.</p>
+ <p>Our guess at the worry, not an interview: "Is our policy missing something obvious? And who would pay to take implants out if we closed?"</p>
+ <h3>The promise we think many policies leave out</h3>
+ <p>An implant can outlive the company that made it. If the company closes, someone must still pay a surgeon to take implants out.</p>
+ <p>So the check asks for one number we think many policies leave out: money set aside for implant removal. We call it the removal fund. Lawyers may call it explant escrow.</p>
+ <p>We have not read a sample of real implant policies to see how many skip it. "Many" is our reading, and a pilot would test it.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Four promises and two numbers go in, and pass or hold comes out</h2>
+ <p>The lead types the policy into a short form, or uploads a JSON file (a plain text data file). An example company, VoxStream, comes filled in.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.338"><svg class="dk" viewBox="-230.42 -65.60 591.01 252.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The promise sheet in Neuroethics Shield: four promises and the removal fund held to our lines, four checks not asked, a removal fund set against patients, a pass or hold, and a lawyer review the tool does not do"><title>The promise sheet in Neuroethics Shield: four promises and the removal fund held to our lines, four checks not asked, a removal fund set against patients, a pass or hold, and a lawyer review the tool does not do</title><polygon class="sh" points="0.0,7.2 79.0,52.8 16.6,88.8 -62.4,43.2"/><polygon class="sh" points="85.2,67.2 118.5,86.4 93.5,100.8 60.3,81.6"/><polygon class="sh" points="133.0,94.8 158.0,109.2 133.0,123.6 108.1,109.2"/><polygon class="ft e" points="0.0,-20.4 249.4,123.6 160.0,175.2 -89.4,31.2"/><polygon class="fl e" points="-89.4,37.2 160.0,181.2 160.0,175.2 -89.4,31.2"/><polygon class="fr e" points="249.4,129.6 160.0,181.2 160.0,175.2 249.4,123.6"/><polygon class="side-h" points="-89.4,37.2 160.0,181.2 160.0,175.2 -89.4,31.2"/><path class="gl" d="M15.6 -11.4L-73.8 40.2M31.2 -2.4L-58.2 49.2M46.8 6.6L-42.6 58.2M62.4 15.6L-27.0 67.2M77.9 24.6L-11.4 76.2M93.5 33.6L4.2 85.2M109.1 42.6L19.7 94.2M124.7 51.6L35.3 103.2M140.3 60.6L50.9 112.2M155.9 69.6L66.5 121.2M171.5 78.6L82.1 130.2M187.1 87.6L97.7 139.2M202.6 96.6L113.3 148.2M218.2 105.6L128.9 157.2M233.8 114.6L144.5 166.2M-15.6 -11.4L233.8 132.6M-31.2 -2.4L218.2 141.6M-46.8 6.6L202.6 150.6M-62.4 15.6L187.1 159.6M-77.9 24.6L171.5 168.6"/><g data-sp="policy sheet"><polygon class="ft e" points="0.0,-7.4 79.0,38.2 16.6,74.2 -62.4,28.6"/><polygon class="fl e" points="-62.4,30.0 16.6,75.6 16.6,74.2 -62.4,28.6"/><polygon class="fr e" points="79.0,39.6 16.6,75.6 16.6,74.2 79.0,38.2"/></g><g data-sp="policy sheet"><path class="ln" d="M0.5 -1.8L53.5 28.8"/></g><g data-sp="policy sheet"><path class="ln" d="M-5.7 1.8L47.3 32.4"/></g><g data-sp="policy sheet"><path class="ln" d="M-12.0 5.4L41.0 36.0"/></g><g data-sp="policy sheet"><path class="ln" d="M-18.2 9.0L34.8 39.6"/></g><g data-sp="policy sheet"><path class="ln" d="M-24.4 12.6L28.6 43.2"/></g><g data-sp="policy sheet"><path class="ln" d="M-30.7 16.2L12.0 40.8"/></g><g data-sp="policy sheet"><path class="ln" d="M-36.9 19.8L5.7 44.4"/></g><g data-sp="policy sheet"><path class="ln" d="M-43.1 23.4L-0.5 48.0"/></g><g data-sp="policy sheet"><path class="ln" d="M-49.4 27.0L-6.8 51.6"/></g><g data-sp="policy sheet"><polygon class="ft e" points="59.8,25.9 65.0,28.9 60.8,31.3 55.6,28.3"/><polygon class="fl e" points="55.6,32.5 60.8,35.5 60.8,31.3 55.6,28.3"/><polygon class="fr e" points="65.0,33.1 60.8,35.5 60.8,31.3 65.0,28.9"/></g><g data-sp="policy sheet"><polygon class="ft e" points="53.5,29.5 58.7,32.5 54.6,34.9 49.4,31.9"/><polygon class="fl e" points="49.4,36.1 54.6,39.1 54.6,34.9 49.4,31.9"/><polygon class="fr e" points="58.7,36.7 54.6,39.1 54.6,34.9 58.7,32.5"/></g><g data-sp="policy sheet"><polygon class="ft e" points="47.3,33.1 52.5,36.1 48.3,38.5 43.1,35.5"/><polygon class="fl e" points="43.1,39.7 48.3,42.7 48.3,38.5 43.1,35.5"/><polygon class="fr e" points="52.5,40.3 48.3,42.7 48.3,38.5 52.5,36.1"/></g><g data-sp="policy sheet"><polygon class="ft e" points="41.0,36.7 46.2,39.7 42.1,42.1 36.9,39.1"/><polygon class="fl e" points="36.9,43.3 42.1,46.3 42.1,42.1 36.9,39.1"/><polygon class="fr e" points="46.2,43.9 42.1,46.3 42.1,42.1 46.2,39.7"/></g><g data-sp="policy sheet"><polygon class="ft e" points="34.8,40.3 40.0,43.3 35.9,45.7 30.7,42.7"/><polygon class="fl e" points="30.7,46.9 35.9,49.9 35.9,45.7 30.7,42.7"/><polygon class="fr e" points="40.0,47.5 35.9,49.9 35.9,45.7 40.0,43.3"/></g><g data-sp="policy sheet"><g data-state="notrun"><polygon class="tex" points="28.6,48.1 33.8,51.1 29.6,53.5 24.4,50.5"/><path class="ghost" d="M28.6 48.1L33.8 51.1M33.8 51.1L29.6 53.5M29.6 53.5L24.4 50.5M24.4 50.5L28.6 48.1M28.6 43.9L33.8 46.9M33.8 46.9L29.6 49.3M29.6 49.3L24.4 46.3M24.4 46.3L28.6 43.9M28.6 48.1L28.6 43.9M33.8 51.1L33.8 46.9M29.6 53.5L29.6 49.3M24.4 50.5L24.4 46.3"/></g></g><g data-sp="policy sheet"><g data-state="notrun"><polygon class="tex" points="22.3,51.7 27.5,54.7 23.4,57.1 18.2,54.1"/><path class="ghost" d="M22.3 51.7L27.5 54.7M27.5 54.7L23.4 57.1M23.4 57.1L18.2 54.1M18.2 54.1L22.3 51.7M22.3 47.5L27.5 50.5M27.5 50.5L23.4 52.9M23.4 52.9L18.2 49.9M18.2 49.9L22.3 47.5M22.3 51.7L22.3 47.5M27.5 54.7L27.5 50.5M23.4 57.1L23.4 52.9M18.2 54.1L18.2 49.9"/></g></g><g data-sp="policy sheet"><g data-state="notrun"><polygon class="tex" points="16.1,55.3 21.3,58.3 17.1,60.7 12.0,57.7"/><path class="ghost" d="M16.1 55.3L21.3 58.3M21.3 58.3L17.1 60.7M17.1 60.7L12.0 57.7M12.0 57.7L16.1 55.3M16.1 51.1L21.3 54.1M21.3 54.1L17.1 56.5M17.1 56.5L12.0 53.5M12.0 53.5L16.1 51.1M16.1 55.3L16.1 51.1M21.3 58.3L21.3 54.1M17.1 60.7L17.1 56.5M12.0 57.7L12.0 53.5"/></g></g><g data-sp="policy sheet"><g data-state="notrun"><polygon class="tex" points="9.9,58.9 15.1,61.9 10.9,64.3 5.7,61.3"/><path class="ghost" d="M9.9 58.9L15.1 61.9M15.1 61.9L10.9 64.3M10.9 64.3L5.7 61.3M5.7 61.3L9.9 58.9M9.9 54.7L15.1 57.7M15.1 57.7L10.9 60.1M10.9 60.1L5.7 57.1M5.7 57.1L9.9 54.7M9.9 58.9L9.9 54.7M15.1 61.9L15.1 57.7M10.9 64.3L10.9 60.1M5.7 61.3L5.7 57.1"/></g></g><g data-sp="removal fund"><path class="dash" d="M58.2 49.2L72.7 57.6"/></g><g data-sp="removal fund"><g class="focus"><polygon class="fr e" points="72.4,51.6 72.5,51.0 72.7,50.4 73.1,49.9 73.6,49.4 74.3,48.9 75.1,48.5 76.0,48.2 76.9,48.0 78.0,47.8 79.0,47.8 80.0,47.8 81.0,48.0 82.0,48.2 82.9,48.5 83.7,48.9 84.3,49.4 84.9,49.9 85.3,50.4 85.5,51.0 85.6,51.6 85.6,63.6 85.5,64.2 85.3,64.8 84.9,65.3 84.3,65.8 83.7,66.3 82.9,66.7 82.0,67.0 81.0,67.2 80.0,67.4 79.0,67.4 78.0,67.4 76.9,67.2 76.0,67.0 75.1,66.7 74.3,66.3 73.6,65.8 73.1,65.3 72.7,64.8 72.5,64.2 72.4,63.6"/><polygon class="ft e" points="83.7,54.3 82.9,54.7 82.0,55.0 81.0,55.2 80.0,55.4 79.0,55.4 77.9,55.4 76.9,55.2 76.0,55.0 75.1,54.7 74.3,54.3 73.6,53.8 73.1,53.3 72.7,52.8 72.4,52.2 72.4,51.6 72.4,51.0 72.7,50.4 73.1,49.9 73.6,49.4 74.3,48.9 75.1,48.5 76.0,48.2 76.9,48.0 77.9,47.8 79.0,47.8 80.0,47.8 81.0,48.0 82.0,48.2 82.9,48.5 83.7,48.9 84.3,49.4 84.9,49.9 85.3,50.4 85.5,51.0 85.6,51.6 85.5,52.2 85.3,52.8 84.9,53.3 84.3,53.8"/></g></g><g data-sp="removal fund"><g class="focus"><polygon class="fr e" points="82.8,54.0 82.8,53.4 83.1,52.8 83.5,52.3 84.0,51.8 84.7,51.3 85.5,50.9 86.4,50.6 87.3,50.4 88.3,50.2 89.4,50.2 90.4,50.2 91.4,50.4 92.4,50.6 93.3,50.9 94.0,51.3 94.7,51.8 95.3,52.3 95.7,52.8 95.9,53.4 96.0,54.0 96.0,69.6 95.9,70.2 95.7,70.8 95.3,71.3 94.7,71.8 94.0,72.3 93.3,72.7 92.4,73.0 91.4,73.2 90.4,73.4 89.4,73.4 88.3,73.4 87.3,73.2 86.4,73.0 85.5,72.7 84.7,72.3 84.0,71.8 83.5,71.3 83.1,70.8 82.8,70.2 82.8,69.6"/><polygon class="ft e" points="94.1,56.7 93.3,57.1 92.4,57.4 91.4,57.6 90.4,57.8 89.4,57.8 88.3,57.8 87.3,57.6 86.4,57.4 85.5,57.1 84.7,56.7 84.0,56.2 83.5,55.7 83.1,55.2 82.8,54.6 82.8,54.0 82.8,53.4 83.1,52.8 83.5,52.3 84.0,51.8 84.7,51.3 85.5,50.9 86.4,50.6 87.3,50.4 88.3,50.2 89.4,50.2 90.4,50.2 91.4,50.4 92.4,50.6 93.3,50.9 94.1,51.3 94.7,51.8 95.3,52.3 95.7,52.8 95.9,53.4 96.0,54.0 95.9,54.6 95.7,55.2 95.3,55.7 94.7,56.2"/></g></g><g data-sp="removal fund"><g class="focus"><polygon class="fr e" points="93.2,56.4 93.2,55.8 93.5,55.2 93.9,54.7 94.4,54.2 95.1,53.7 95.9,53.3 96.8,53.0 97.7,52.8 98.7,52.6 99.8,52.6 100.8,52.6 101.8,52.8 102.8,53.0 103.7,53.3 104.4,53.7 105.1,54.2 105.7,54.7 106.1,55.2 106.3,55.8 106.4,56.4 106.4,75.6 106.3,76.2 106.1,76.8 105.7,77.3 105.1,77.8 104.4,78.3 103.7,78.7 102.8,79.0 101.8,79.2 100.8,79.4 99.8,79.4 98.7,79.4 97.7,79.2 96.8,79.0 95.9,78.7 95.1,78.3 94.4,77.8 93.9,77.3 93.5,76.8 93.2,76.2 93.2,75.6"/><polygon class="ft e" points="104.4,59.1 103.7,59.5 102.8,59.8 101.8,60.0 100.8,60.2 99.8,60.2 98.7,60.2 97.7,60.0 96.8,59.8 95.9,59.5 95.1,59.1 94.4,58.6 93.9,58.1 93.5,57.6 93.2,57.0 93.2,56.4 93.2,55.8 93.5,55.2 93.9,54.7 94.4,54.2 95.1,53.7 95.9,53.3 96.8,53.0 97.7,52.8 98.7,52.6 99.8,52.6 100.8,52.6 101.8,52.8 102.8,53.0 103.7,53.3 104.4,53.7 105.1,54.2 105.7,54.7 106.1,55.2 106.3,55.8 106.4,56.4 106.3,57.0 106.1,57.6 105.7,58.1 105.1,58.6"/></g></g><g data-sp="patients"><polygon class="fr e" points="43.1,68.4 43.1,68.2 43.2,67.9 43.4,67.7 43.6,67.5 43.9,67.3 44.2,67.2 44.5,67.0 44.9,67.0 45.3,66.9 45.7,66.9 46.1,66.9 46.5,67.0 46.9,67.0 47.3,67.2 47.6,67.3 47.9,67.5 48.1,67.7 48.2,67.9 48.3,68.2 48.4,68.4 48.4,75.6 48.3,75.8 48.2,76.1 48.1,76.3 47.9,76.5 47.6,76.7 47.3,76.8 46.9,77.0 46.5,77.0 46.1,77.1 45.7,77.1 45.3,77.1 44.9,77.0 44.5,77.0 44.2,76.8 43.9,76.7 43.6,76.5 43.4,76.3 43.2,76.1 43.1,75.8 43.1,75.6"/><polygon class="ft e" points="47.6,69.5 47.3,69.6 46.9,69.8 46.5,69.9 46.1,69.9 45.7,69.9 45.3,69.9 44.9,69.9 44.5,69.8 44.2,69.6 43.9,69.5 43.6,69.3 43.4,69.1 43.2,68.9 43.1,68.6 43.1,68.4 43.1,68.2 43.2,67.9 43.4,67.7 43.6,67.5 43.9,67.3 44.2,67.2 44.5,67.0 44.9,66.9 45.3,66.9 45.7,66.9 46.1,66.9 46.5,66.9 46.9,67.0 47.3,67.2 47.6,67.3 47.9,67.5 48.1,67.7 48.2,67.9 48.3,68.2 48.4,68.4 48.3,68.6 48.2,68.9 48.1,69.1 47.9,69.3"/></g><g data-sp="patients"><polygon class="fr e" points="49.3,72.0 49.4,71.8 49.5,71.5 49.6,71.3 49.8,71.1 50.1,70.9 50.4,70.8 50.8,70.6 51.1,70.5 51.5,70.5 52.0,70.5 52.4,70.5 52.8,70.5 53.2,70.6 53.5,70.8 53.8,70.9 54.1,71.1 54.3,71.3 54.5,71.5 54.6,71.8 54.6,72.0 54.6,79.2 54.6,79.4 54.5,79.7 54.3,79.9 54.1,80.1 53.8,80.3 53.5,80.4 53.2,80.6 52.8,80.7 52.4,80.7 52.0,80.7 51.5,80.7 51.1,80.7 50.8,80.6 50.4,80.4 50.1,80.3 49.8,80.1 49.6,79.9 49.5,79.7 49.4,79.4 49.3,79.2"/><polygon class="ft e" points="53.8,73.1 53.5,73.2 53.2,73.4 52.8,73.5 52.4,73.5 52.0,73.5 51.5,73.5 51.1,73.5 50.8,73.4 50.4,73.2 50.1,73.1 49.8,72.9 49.6,72.7 49.4,72.5 49.3,72.2 49.3,72.0 49.3,71.8 49.4,71.5 49.6,71.3 49.8,71.1 50.1,70.9 50.4,70.8 50.8,70.6 51.1,70.5 51.5,70.5 52.0,70.5 52.4,70.5 52.8,70.5 53.2,70.6 53.5,70.8 53.8,70.9 54.1,71.1 54.3,71.3 54.5,71.5 54.6,71.8 54.6,72.0 54.6,72.2 54.5,72.5 54.3,72.7 54.1,72.9"/></g><g data-sp="patients"><polygon class="fr e" points="55.5,75.6 55.6,75.4 55.7,75.1 55.8,74.9 56.1,74.7 56.3,74.5 56.6,74.4 57.0,74.2 57.4,74.2 57.8,74.1 58.2,74.1 58.6,74.1 59.0,74.2 59.4,74.2 59.8,74.4 60.1,74.5 60.3,74.7 60.5,74.9 60.7,75.1 60.8,75.4 60.8,75.6 60.8,82.8 60.8,83.0 60.7,83.3 60.5,83.5 60.3,83.7 60.1,83.9 59.8,84.0 59.4,84.2 59.0,84.2 58.6,84.3 58.2,84.3 57.8,84.3 57.4,84.2 57.0,84.2 56.6,84.0 56.3,83.9 56.1,83.7 55.8,83.5 55.7,83.3 55.6,83.0 55.5,82.8"/><polygon class="ft e" points="60.1,76.7 59.8,76.8 59.4,77.0 59.0,77.1 58.6,77.1 58.2,77.1 57.8,77.1 57.4,77.1 57.0,77.0 56.6,76.8 56.3,76.7 56.1,76.5 55.8,76.3 55.7,76.1 55.6,75.8 55.6,75.6 55.6,75.4 55.7,75.1 55.8,74.9 56.1,74.7 56.3,74.5 56.6,74.4 57.0,74.2 57.4,74.1 57.8,74.1 58.2,74.1 58.6,74.1 59.0,74.1 59.4,74.2 59.8,74.4 60.1,74.5 60.3,74.7 60.6,74.9 60.7,75.1 60.8,75.4 60.8,75.6 60.8,75.8 60.7,76.1 60.6,76.3 60.3,76.5"/></g><g data-sp="patients"><polygon class="fr e" points="61.8,79.2 61.8,79.0 61.9,78.7 62.1,78.5 62.3,78.3 62.6,78.1 62.9,78.0 63.2,77.8 63.6,77.8 64.0,77.7 64.4,77.7 64.8,77.7 65.2,77.8 65.6,77.8 66.0,78.0 66.3,78.1 66.6,78.3 66.8,78.5 67.0,78.7 67.0,79.0 67.1,79.2 67.1,86.4 67.0,86.6 67.0,86.9 66.8,87.1 66.6,87.3 66.3,87.5 66.0,87.6 65.6,87.8 65.2,87.8 64.8,87.9 64.4,87.9 64.0,87.9 63.6,87.8 63.2,87.8 62.9,87.6 62.6,87.5 62.3,87.3 62.1,87.1 61.9,86.9 61.8,86.6 61.8,86.4"/><polygon class="ft e" points="66.3,80.3 66.0,80.4 65.6,80.6 65.2,80.7 64.8,80.7 64.4,80.7 64.0,80.7 63.6,80.7 63.2,80.6 62.9,80.4 62.6,80.3 62.3,80.1 62.1,79.9 61.9,79.7 61.8,79.4 61.8,79.2 61.8,79.0 61.9,78.7 62.1,78.5 62.3,78.3 62.6,78.1 62.9,78.0 63.2,77.8 63.6,77.7 64.0,77.7 64.4,77.7 64.8,77.7 65.2,77.7 65.6,77.8 66.0,78.0 66.3,78.1 66.6,78.3 66.8,78.5 66.9,78.7 67.0,79.0 67.1,79.2 67.0,79.4 66.9,79.7 66.8,79.9 66.6,80.1"/></g><g data-sp="patients"><polygon class="fr e" points="68.0,82.8 68.0,82.6 68.2,82.3 68.3,82.1 68.5,81.9 68.8,81.7 69.1,81.6 69.5,81.4 69.8,81.3 70.2,81.3 70.7,81.3 71.1,81.3 71.5,81.3 71.9,81.4 72.2,81.6 72.5,81.7 72.8,81.9 73.0,82.1 73.2,82.3 73.3,82.6 73.3,82.8 73.3,90.0 73.3,90.2 73.2,90.5 73.0,90.7 72.8,90.9 72.5,91.1 72.2,91.2 71.9,91.4 71.5,91.5 71.1,91.5 70.7,91.5 70.2,91.5 69.8,91.5 69.5,91.4 69.1,91.2 68.8,91.1 68.5,90.9 68.3,90.7 68.2,90.5 68.0,90.2 68.0,90.0"/><polygon class="ft e" points="72.5,83.9 72.2,84.0 71.9,84.2 71.5,84.3 71.1,84.3 70.7,84.3 70.3,84.3 69.9,84.3 69.5,84.2 69.1,84.0 68.8,83.9 68.5,83.7 68.3,83.5 68.2,83.3 68.1,83.0 68.0,82.8 68.1,82.6 68.2,82.3 68.3,82.1 68.5,81.9 68.8,81.7 69.1,81.6 69.5,81.4 69.9,81.3 70.3,81.3 70.7,81.3 71.1,81.3 71.5,81.3 71.9,81.4 72.2,81.6 72.5,81.7 72.8,81.9 73.0,82.1 73.2,82.3 73.3,82.6 73.3,82.8 73.3,83.0 73.2,83.3 73.0,83.5 72.8,83.7"/></g><g data-sp="patients"><polygon class="fr e" points="74.3,86.4 74.3,86.2 74.4,85.9 74.5,85.7 74.8,85.5 75.0,85.3 75.3,85.2 75.7,85.0 76.1,85.0 76.5,84.9 76.9,84.9 77.3,84.9 77.7,85.0 78.1,85.0 78.5,85.2 78.8,85.3 79.0,85.5 79.3,85.7 79.4,85.9 79.5,86.2 79.5,86.4 79.5,93.6 79.5,93.8 79.4,94.1 79.3,94.3 79.0,94.5 78.8,94.7 78.5,94.8 78.1,95.0 77.7,95.0 77.3,95.1 76.9,95.1 76.5,95.1 76.1,95.0 75.7,95.0 75.3,94.8 75.0,94.7 74.8,94.5 74.5,94.3 74.4,94.1 74.3,93.8 74.3,93.6"/><polygon class="ft e" points="78.8,87.5 78.5,87.6 78.1,87.8 77.7,87.9 77.3,87.9 76.9,87.9 76.5,87.9 76.1,87.9 75.7,87.8 75.3,87.6 75.0,87.5 74.8,87.3 74.5,87.1 74.4,86.9 74.3,86.6 74.3,86.4 74.3,86.2 74.4,85.9 74.5,85.7 74.8,85.5 75.0,85.3 75.3,85.2 75.7,85.0 76.1,84.9 76.5,84.9 76.9,84.9 77.3,84.9 77.7,84.9 78.1,85.0 78.5,85.2 78.8,85.3 79.0,85.5 79.3,85.7 79.4,85.9 79.5,86.2 79.5,86.4 79.5,86.6 79.4,86.9 79.3,87.1 79.0,87.3"/></g><g data-sp="verdict"><path class="dash" d="M108.1 76.8L120.6 84.0"/></g><g data-sp="verdict"><polygon class="ft e" points="133.0,73.2 158.0,87.6 133.0,102.0 108.1,87.6"/><polygon class="fl e" points="108.1,94.8 133.0,109.2 133.0,102.0 108.1,87.6"/><polygon class="fr e" points="158.0,94.8 133.0,109.2 133.0,102.0 158.0,87.6"/></g><g data-sp="verdict"><polygon class="ft e" points="133.0,70.8 151.7,81.6 133.0,92.4 114.3,81.6"/><polygon class="fl e" points="114.3,87.6 133.0,98.4 133.0,92.4 114.3,81.6"/><polygon class="fr e" points="151.7,87.6 133.0,98.4 133.0,92.4 151.7,81.6"/></g><g data-sp="report"><polygon class="ft e" points="106.0,99.4 124.7,110.2 101.8,123.4 83.1,112.6"/><polygon class="fl e" points="83.1,114.0 101.8,124.8 101.8,123.4 83.1,112.6"/><polygon class="fr e" points="124.7,111.6 101.8,124.8 101.8,123.4 124.7,110.2"/></g><g data-sp="report"><path class="ln" d="M105.0 103.5L116.4 110.1"/></g><g data-sp="report"><path class="ln" d="M100.3 106.2L107.6 110.4"/></g><g data-sp="report"><path class="ln" d="M95.6 108.9L107.0 115.5"/></g><g data-sp="report"><path class="ln" d="M90.9 111.6L98.2 115.8"/></g><path class="dash" d="M145.5 98.4L162.1 108.0"/><g data-state="notrun"><polygon class="tex" points="173.6,105.0 198.5,119.4 175.6,132.6 150.7,118.2"/><path class="ghost" d="M173.6 105.0L198.5 119.4M198.5 119.4L175.6 132.6M175.6 132.6L150.7 118.2M150.7 118.2L173.6 105.0M173.6 88.2L198.5 102.6M198.5 102.6L175.6 115.8M175.6 115.8L150.7 101.4M150.7 101.4L173.6 88.2M173.6 105.0L173.6 88.2M198.5 119.4L198.5 102.6M175.6 132.6L175.6 115.8M150.7 118.2L150.7 101.4"/></g><g data-sp="removal fund"><polygon class="halo" points="109.1,80.8 106.4,82.2 103.3,83.3 100.1,84.3 96.6,84.9 93.0,85.3 89.4,85.5 85.7,85.3 82.1,84.9 78.7,84.3 75.4,83.3 72.4,82.2 69.6,80.8 67.2,79.2 65.2,77.4 63.6,75.5 62.4,73.5 61.7,71.5 61.4,69.4 61.7,67.3 62.4,65.2 63.6,63.2 65.2,61.3 67.2,59.5 69.6,58.0 72.4,56.6 75.4,55.4 78.7,54.5 82.1,53.8 85.7,53.4 89.4,53.2 93.0,53.4 96.6,53.8 100.1,54.5 103.3,55.4 106.4,56.6 109.1,58.0 111.5,59.5 113.6,61.3 115.2,63.2 116.3,65.2 117.1,67.3 117.3,69.4 117.1,71.5 116.3,73.5 115.2,75.5 113.6,77.4 111.5,79.2"/></g><path class="co-l" d="M-24.4 12.7L-74.4 2.7"/><circle class="co-d" cx="-24.4" cy="12.7" r="2.6"/><path class="co-l" d="M17.1 54.1L-42.9 114.1"/><circle class="co-d" cx="17.1" cy="54.1" r="2.6"/><path class="co-l co-f" d="M89.4 50.4L119.4 -29.6"/><circle class="co-d co-f" cx="89.4" cy="50.4" r="2.6"/><path class="co-l" d="M61.3 77.4L71.3 147.4"/><circle class="co-d" cx="61.3" cy="77.4" r="2.6"/><path class="co-l co-off" d="M133.0 81.6L283.0 6.6"/><circle class="co-d co-off" cx="133.0" cy="81.6" r="2.6"/><path class="co-l" d="M174.6 102.0L204.6 72.0"/><circle class="co-d" cx="174.6" cy="102.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:26.40%;--y:27.00%"><span class="hk-co__k" aria-hidden="true">A</span><b>Four promises and the removal fund</b><span class="hk-co__v">each held to our line</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:31.74%;--y:71.07%"><span class="hk-co__k" aria-hidden="true">B</span><b>Four checks not asked</b><span class="hk-co__v">marked met without asking</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:59.19%;--y:14.24%"><span class="hk-co__k" aria-hidden="true">C</span><b>Removal fund</b><span class="hk-co__v">money set aside to take implants out</span></span><span class="hk-co" data-side="below" style="--x:51.05%;--y:84.26%"><span class="hk-co__k" aria-hidden="true">D</span><b>Patients</b><span class="hk-co__v">times $48,000 each</span></span><span class="hk-co" data-side="above" data-phone="off" style="--x:86.88%;--y:28.56%"><span class="hk-co__k" aria-hidden="true">E</span><b>Pass or hold</b><span class="hk-co__v">covers only what you enter</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:73.60%;--y:54.43%"><span class="hk-co__k" aria-hidden="true">F</span><b>Lawyer review</b><span class="hk-co__v">outside the tool; a gap, not a part</span></span></div></div><ul class="hk-sr"><li>A: Four promises and the removal fund, each held to our line</li><li>B: Four checks not asked, marked met without asking (not run)</li><li>C: Removal fund, money set aside to take implants out</li><li>D: Patients, times $48,000 each</li><li>E: Pass or hold, covers only what you enter</li><li>F: Lawyer review, outside the tool; a gap, not a part (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to F follow one policy. C is in colour: the removal fund, which we think many policies leave out (not yet checked). B and F are gaps. A pass covers only what you enter.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the policy sheet carries nine rows. Five rows (A) end in raised blocks: these checks read your answers. Four rows (B) end in empty blocks.</p>
+ <p>Those four checks are not asked on the form. The code marks them met without asking you anything. They say nothing about your policy.</p>
+ <p>The removal fund (C) stands beside one peg per patient (D). The fund must cover patients times $48,000. The verdict (E) says pass or hold.</p>
+ <p>Lawyer review (F) is drawn as a gap. The tool does not do it, and a pass covers only what you enter.</p>
+ <h3>The five checks that read your answers</h3>
+ <p>Each check is a yes or no, or a number under a line. The same input always gives the same answer. Figure 2 shows each line with the example company's answers.</p>
+ <p>Time to stop the device is the company's promise of how fast the implant stops working once someone asks it to. The 42 ms is VoxStream's typed claim, not a measurement.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Promise</th><th scope="col">Our line</th><th scope="col">Example answer</th><th scope="col">Result</th></tr></thead>
+ <tbody>
+ <tr><td>Never sell raw brain data</td><td>must be yes</td><td>yes</td><td>pass</td></tr>
+ <tr><td>Clear written consent (opt-in)</td><td>must be yes</td><td>yes</td><td>pass</td></tr>
+ <tr><td>Time to stop the device</td><td class="hk-mono">100 ms or less</td><td class="hk-mono">42 ms</td><td>pass, 58 ms under</td></tr>
+ <tr><td>Time to delete data on request</td><td class="hk-mono">72 hours or less</td><td class="hk-mono">24 hours</td><td>pass, 48 hours under</td></tr>
+ <tr><td>Removal fund</td><td>at least patients × $48,000</td><td class="hk-mono">$2,400,000 for 40 patients</td><td>pass, $480,000 spare</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The example company held to the five lines. VoxStream is made up, and its answers are invented numbers. Spare room is plain subtraction from the line.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>The removal fund line works like this. Forty patients times $48,000 is $1,920,000. The example sets aside $2,400,000, so it passes with $480,000 to spare.</p>
+ <p>If the fund were short, the result would be a hold, and the fix would name the missing dollars. With no patients yet, no fund is needed.</p>
+ <h3>The four checks that always pass today</h3>
+ <ul class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Raw brain signals stay on the device.</b> <span>Not asked on the form.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>No hidden reading of feelings.</b> <span>Not asked on the form.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>EU AI Act paperwork is ready.</b> <span>The code refers to the Act's list of high-risk uses, but the form asks nothing about it.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Implant care if the company stops.</b> <span>Update keys held outside the company, a safe switch-off and 5 years of funded support. Not asked, so the code assumes it is met. The 5 years is our rule in the code, with no source.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>On the product screen, these four sit at the bottom of the promise ledger as hatched rows. Each says "not asked, marked met by the check".</p>
+ <h3>The promise ledger and the report</h3>
+ <p>As the lead types, each promise row shows "inside our line", "past our line" or "not asked". The fund row draws a bar with the shortfall or room in dollars.</p>
+ <p>The ledger is a preview. Only the full check gives the verdict and saves a record. If the form changes afterwards, the result is marked "changed since this check".</p>
+ <p>The lead can download a PDF report (a printable document) and a ZIP file (a bundle of files). The ZIP holds the report, the answers, the result, a summary and a fingerprint.</p>
+ <p>The fingerprint is a SHA-256 code made from the saved result. It changes if any byte changes. It only shows a change if you keep a copy of the code elsewhere.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a company, a lawyer or a patient.</p>
+ <h3>Public record</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Two state brain-data amendments.</b> <span>Colorado HB24-1058 and California SB 1223, both from 2024. The code names both.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The EU AI Act.</b> <span>Regulation (EU) 2024/1689. The code cites its Annex III, the list of high-risk uses.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>Medical device software is usually covered by a different part of the Act, Annex I. So the code's Annex III reference may be wrong. An expert would need to check.</p>
+ <p>The code also names a "UNESCO / Chile" rights charter. UNESCO is the United Nations education, science and culture body. We could not match that name to one published text.</p>
+ <h3>Our calculation</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Five checks read your answers.</b> <span>Four promises and the removal fund read the form. Four more checks pass without asking.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The removal cost.</b> <span>$48,000 per patient, a fixed number in the code. No source is given for it.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Two stop-time lines.</b> <span>The policy check uses 100 ms. A deeper check in the code allows 250 ms. Which is right is not decided.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>The example company passes.</b> <span>Its fund of $2,400,000 covers 40 patients with $480,000 spare.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>The prototype is checked only by automated tests its builders wrote. No outside person has reviewed it.</p>
+ <h3>Teaching picture</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>Team: $599 a month for 8 seats. Enterprise: $2,199 a month for 40 seats. Example price, not live. Monthly pricing is our proposal, not decided: a one-time read may suit better.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the promise sheet, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not counted how many BCI makers would need this, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> Only automated tests by its builders have run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the lines match the law?</b> <span>No lawyer has reviewed them. Test: a privacy lawyer reads each line against the laws the code names.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do readers see the four free passes?</b> <span>Test: give a privacy lead a report, then ask which topics they think were checked.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the removal cost near reality?</b> <span>Test: ask implant surgeons and hospitals for the range of removal costs, and record the sources.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a first read save time?</b> <span>Test: a privacy lead reads sample policies with and without it, then compares.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would an ethics board accept the report?</b> <span>Test: show the PDF to a board member, and note what they would need added.</span></div></li>
+ </ol>
+ <p>During a pilot, nobody would sign off a real policy because of a result. The results would only be compared with the team's usual read.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass never means a policy is lawful</h3>
+ <p>A pass means the answers sit inside our untested lines. It is not legal approval, and it is not legal advice. A lawyer, data protection officer and ethics board must still review.</p>
+ <p>The PDF report says this under its title. It also lists the topics the check did not look at.</p>
+ <p>One file in the ZIP still holds internal labels, such as "compliant". They assume unchecked topics pass and use the looser stop-time line. The ZIP's note says to ignore them.</p>
+ <h3>Privacy: sample policies only, during testing</h3>
+ <p>The prototype runs on a test server and saves each check there, with the answers. Accounts are built but not released, so there is no public sign-up.</p>
+ <p>The form asks about promises and two numbers. It never asks for a patient's name or health details. During testing, we would use sample policies only.</p>
+ <p>The fingerprint can show a later change only if you keep a copy of the code. Nobody can check this on the screen yet.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No one has assessed it.</p>
+ <p>The FDA (US Food and Drug Administration) regulates software as a medical device by what it is meant to do. This software reads a company's written policy.</p>
+ <p>It does not diagnose, treat, or touch a patient or a device. So our reading is that no FDA device route applies to it today.</p>
+ <p>If a later version fed into how an implant is set or run, that could change. An expert would then need to check whether a 510(k) or De Novo route applies.</p>
+ <p>It is not cleared by the FDA or approved by any regulator. The EU AI Act question, whether this software is itself high-risk, also needs an expert's view.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Which stop-time line is right?</b> <span>The policy check uses 100 ms. A deeper check in the code allows 250 ms.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Ask the missing questions?</b> <span>Or keep the form short and say clearly which checks it skips?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who reviews the lines first?</b> <span>Which lawyer or ethics board should check them before anyone relies on them?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Where does the removal cost come from?</b> <span>The fixed sum has no source. Should the lead type their own figure instead?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>How should people reach us?</b> <span>There is no contact route yet. The owner has not decided.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>BCI</dt><dd>Brain-computer interface: a device that records brain signals, here an implant placed by a surgeon.</dd></div>
+ <div><dt>Promise</dt><dd>One thing a company's patient policy says it will do, such as never selling brain data.</dd></div>
+ <div><dt>Line</dt><dd>Our fixed rule for one promise. A promise inside the line passes; past it, the result is a hold.</dd></div>
+ <div><dt>Hold</dt><dd>The verdict that says: fix these items before sign-off.</dd></div>
+ <div><dt>Removal fund</dt><dd>Money set aside to take implants out if the company closes. Lawyers may say explant escrow.</dd></div>
+ <div><dt>Not asked</dt><dd>A check the form has no question for. The code marks it met without asking.</dd></div>
+ <div><dt>JSON file</dt><dd>A plain text data file that a program can read.</dd></div>
+ <div><dt>SHA-256 fingerprint</dt><dd>A short code made from the saved result. It changes if any byte of the result changes.</dd></div>
+ <div><dt>ms</dt><dd>Milliseconds: thousandths of a second.</dd></div>
+ <div><dt>EU AI Act</dt><dd>The European Union law on risky AI software, Regulation (EU) 2024/1689. Annex III and Annex I are two of its lists.</dd></div>
+ <div><dt>Data protection officer</dt><dd>The person in a company who answers for how it handles personal data.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroethics-shield.html">Neuroethics Shield product page</a></li>
+ <li><a href="../decks/neuroethics-shield.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroBaro Cardio · White paper</title>
+<meta name="description" content="A white paper on NeuroBaro Cardio, a software prototype that shows the room left above two fixed example limits before a blood pressure or vagus nerve stimulator is tested. What it checks, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroBaro Cardio only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroBaro Cardio">
+ <a href="../products/neurobaro-cardio.html">Product page</a>
+ <a href="../decks/neurobaro-cardio.html">Slide deck</a>
+ <a href="neurobaro-cardio.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroBaro Cardio <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="264" height="46" viewBox="0 0 232 40" role="img" aria-label="NeuroBaro Cardio mark: a trace that dips after stimulation starts and stays above a dashed example limit, with the room left marked between them"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 6.6 C6.3 9.4, 6.5 12.6, 6.3 16.4" stroke-width="1.4"/><path d="M1.6 14.3 C3.2 14, 4.8 14.4, 6.3 14.1 C9.8 13.8, 11.4 25.4, 17.1 25.7 C22.7 26, 24.3 14.6, 28.1 14.2 C30.2 14, 32 14.4, 34.6 14" stroke-width="1.8"/><path d="M1.4 33.6 C9.8 33.2, 22.4 33.8, 34.8 33.3" stroke-width="1.1" stroke-dasharray="2.2 2.6"/><path d="M17.2 27.9 L17.1 31.3 M15.7 29.3 L17.2 27.9 L18.6 29.3 M15.7 29.9 L17.1 31.3 L18.5 29.9" stroke-width="1"/></g><text x="44" y="26">NeuroBaro</text><text class="hk-mark__tag" x="158" y="26">CARDIO</text></svg>
+ <h1>NeuroBaro Cardio: <em>two expected dips, two example lines, and the room left between them</em></h1>
+ <p class="hk-lede">For stimulator engineers and their clinical or regulatory reviewers who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS, a small company. It runs Sense.Silicon, this guide site, and wrote this paper in December 2026. We are not raising money yet. We may after the limits review, so we are not an independent judge. No heart doctor or stimulator engineer is named on the team; that is a gap.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroBaro Cardio in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroBaro Cardio is for engineers building baroreflex (blood pressure) or vagus nerve stimulators, before any animal or human test.</li>
+ <li>The engineer types two expected dips: the drop in top blood pressure, and the lowest heart rate.</li>
+ <li>Two checks hold those numbers, and six fixed example values, to eight example limits. A dip past its line gives a hold.</li>
+ <li>It is working software on our own computers. No team, device or patient has been near it, and no heart doctor has reviewed the limits.</li>
+ <li>We ask for a meeting with a stimulator team, and with a heart doctor or regulatory reviewer about the limits. There is no contact route yet.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Stimulation can pull blood pressure and heart rate down too far</h2>
+ <p>Two kinds of implanted device sit behind this product. A baroreflex stimulator acts on pressure sensors in the neck artery. The body reads the signal and lowers blood pressure.</p>
+ <p>A vagus nerve stimulator sends pulses along the vagus nerve, a long nerve that runs from the brain through the neck. One of its jobs is to slow the heart.</p>
+ <p>Both can do too much. When stimulation switches on, top blood pressure and heart rate dip. If a dip goes too deep, the person could feel faint, or the heart could slow too far.</p>
+ <p>That last point is our plain reading of the rule names in the code. It is not reviewed medical advice.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user, as we picture them, is an engineer on a small team building one of these devices. No test in animals or people has started.</p>
+ <p>They have a bench result or a computer model that predicts two numbers. They want a written check of those numbers, quickly, to show a reviewer.</p>
+ <p>The second reader is that reviewer: a clinical or regulatory person who reads the printed result. The reviewer still makes the call.</p>
+ <h3>Why a quick written check is hard today</h3>
+ <p>Our guess is that each team writes its own spreadsheet or script, with its own limits. A reviewer then has to learn each team's format before judging the numbers.</p>
+ <p>This is our summary, not quotes. We have not interviewed device engineers or reviewers about this problem. That is the first thing a meeting would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Each dip must stay above its dashed example line</h2>
+ <p>We call it the dip and the line. The check asks one question of each dip: how much room is left before it reaches its example limit?</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.563"><svg class="dk" viewBox="-216.49 -125.24 452.75 289.60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The dip and the line: a blood pressure dip and a heart rate dip after stimulation starts, each with a dashed example limit, the room left above the pressure limit, and a real device trace that is not connected"><title>The dip and the line: a blood pressure dip and a heart rate dip after stimulation starts, each with a dashed example limit, the room left above the pressure limit, and a real device trace that is not connected</title><polygon class="sh" points="-10.4,13.2 83.1,67.2 81.6,68.1 -12.0,14.1"/><polygon class="sh" points="109.1,82.2 202.6,136.2 201.1,137.1 107.6,83.1"/><polygon class="ft e" points="-45.7,-44.4 224.5,111.6 166.3,145.2 -103.9,-10.8"/><polygon class="fl e" points="-103.9,-4.8 166.3,151.2 166.3,145.2 -103.9,-10.8"/><polygon class="fr e" points="224.5,117.6 166.3,151.2 166.3,145.2 224.5,111.6"/><polygon class="side-h" points="-103.9,-4.8 166.3,151.2 166.3,145.2 -103.9,-10.8"/><path class="gl" d="M-29.1 -34.8L-87.3 -1.2M-12.5 -25.2L-70.7 8.4M4.2 -15.6L-54.0 18.0M20.8 -6.0L-37.4 27.6M37.4 3.6L-20.8 37.2M54.0 13.2L-4.2 46.8M70.7 22.8L12.5 56.4M87.3 32.4L29.1 66.0M103.9 42.0L45.7 75.6M120.6 51.6L62.4 85.2M137.2 61.2L79.0 94.8M153.8 70.8L95.6 104.4M170.4 80.4L112.2 114.0M187.1 90.0L128.9 123.6M203.7 99.6L145.5 133.2M220.3 109.2L162.1 142.8M-62.4 -34.8L207.8 121.2M-79.0 -25.2L191.2 130.8M-95.6 -15.6L174.6 140.4"/><g data-sp="real device trace"><g data-state="notrun"><polygon class="tex" points="-72.7,-19.2 -41.6,-1.2 -60.3,9.6 -91.5,-8.4"/><path class="ghost" d="M-72.7 -19.2L-41.6 -1.2M-41.6 -1.2L-60.3 9.6M-60.3 9.6L-91.5 -8.4M-91.5 -8.4L-72.7 -19.2M-72.7 -36.0L-41.6 -18.0M-41.6 -18.0L-60.3 -7.2M-60.3 -7.2L-91.5 -25.2M-91.5 -25.2L-72.7 -36.0M-72.7 -19.2L-72.7 -36.0M-41.6 -1.2L-41.6 -18.0M-60.3 9.6L-60.3 -7.2M-91.5 -8.4L-91.5 -25.2"/></g></g><g data-sp="real device trace"><path class="dash" d="M-50.9 -4.2L-18.3 -3.8"/></g><g data-sp="blood pressure card"><polygon class="ft e" points="-10.4,-64.8 83.1,-10.8 81.6,-9.9 -12.0,-63.9"/><polygon class="fl e" points="-12.0,0.9 81.6,54.9 81.6,-9.9 -12.0,-63.9"/><polygon class="fr e" points="83.1,54.0 81.6,54.9 81.6,-9.9 83.1,-10.8"/></g><g data-sp="heart rate card"><polygon class="ft e" points="109.1,4.2 202.6,58.2 201.1,59.1 107.6,5.1"/><polygon class="fl e" points="107.6,69.9 201.1,123.9 201.1,59.1 107.6,5.1"/><polygon class="fr e" points="202.6,123.0 201.1,123.9 201.1,59.1 202.6,58.2"/></g><g data-sp="blood pressure card"><path class="ln" d="M-6.9 -53.6 L10.8 -43.4"/></g><g data-sp="blood pressure card"><path class="ln" d="M10.8 -49.4L10.8 -41.0"/></g><g data-sp="blood pressure card"><path class="ln" d="M10.8 -43.4 L12.9 -41.9 L15.0 -39.6 L17.0 -36.7 L19.1 -33.2 L21.2 -29.4 L23.3 -25.4 L25.4 -21.4 L27.4 -17.6 L29.5 -14.2 L31.6 -11.3 L33.7 -9.0 L35.7 -7.4 L37.8 -6.6 L39.9 -6.5 L42.0 -7.0 L44.1 -8.0 L46.1 -9.4 L48.2 -11.0 L50.3 -12.6 L52.4 -14.0 L54.5 -15.1 L56.5 -15.6 L58.6 -15.5 L60.7 -14.6"/></g><g data-sp="blood pressure card"><path class="ln" d="M60.7 -14.6 L76.3 -5.6"/></g><g data-sp="blood pressure card"><path class="dash" d="M-6.9 -11.6L76.3 36.4"/></g><g data-sp="room left"><g class="focus"><polygon class="ft e" points="32.6,-9.2 38.9,-5.6 38.0,-5.2 31.8,-8.8"/><polygon class="fl e" points="31.8,11.6 38.0,15.2 38.0,-5.2 31.8,-8.8"/><polygon class="fr e" points="38.9,14.8 38.0,15.2 38.0,-5.2 38.9,-5.6"/></g></g><g data-sp="heart rate card"><path class="ln" d="M112.7 15.4 L130.3 25.6"/></g><g data-sp="heart rate card"><path class="ln" d="M130.3 19.6L130.3 28.0"/></g><g data-sp="heart rate card"><path class="ln" d="M130.3 25.6 L132.4 27.2 L134.5 29.8 L136.6 33.2 L138.6 37.3 L140.7 41.8 L142.8 46.6 L144.9 51.3 L146.9 55.9 L149.0 59.9 L151.1 63.3 L153.2 65.9 L155.3 67.6 L157.3 68.3 L159.4 68.1 L161.5 67.1 L163.6 65.5 L165.7 63.3 L167.7 61.0 L169.8 58.6 L171.9 56.5 L174.0 54.8 L176.0 53.8 L178.1 53.6 L180.2 54.4"/></g><g data-sp="heart rate card"><path class="ln" d="M180.2 54.4 L195.8 63.4"/></g><g data-sp="heart rate card"><path class="dash" d="M112.7 57.4L195.8 105.4"/></g><path class="co-l" d="M10.8 -49.4L-19.2 -89.4"/><circle class="co-d" cx="10.8" cy="-49.4" r="2.6"/><path class="co-l" d="M29.5 -12.2L-60.5 17.8"/><circle class="co-d" cx="29.5" cy="-12.2" r="2.6"/><path class="co-l" d="M71.1 33.4L101.1 128.4"/><circle class="co-d" cx="71.1" cy="33.4" r="2.6"/><path class="co-l co-f" d="M35.7 5.8L70.7 -89.2"/><circle class="co-d co-f" cx="35.7" cy="5.8" r="2.6"/><path class="co-l" d="M155.3 67.6L230.3 -32.4"/><circle class="co-d" cx="155.3" cy="67.6" r="2.6"/><path class="co-l" d="M-66.5 -21.6L-106.5 83.4"/><circle class="co-d" cx="-66.5" cy="-21.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:43.58%;--y:12.36%"><span class="hk-co__k" aria-hidden="true">A</span><b>Stimulation starts</b><span class="hk-co__v">the tick on each trace</span></span><span class="hk-co" data-side="left" style="--x:34.46%;--y:49.38%"><span class="hk-co__k" aria-hidden="true">B</span><b>Pressure dip</b><span class="hk-co__v">18 mmHg drop, an example</span></span><span class="hk-co" data-side="below" style="--x:70.14%;--y:87.57%"><span class="hk-co__k" aria-hidden="true">C</span><b>Example limit</b><span class="hk-co__v">35 mmHg; no heart doctor has reviewed it</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:63.44%;--y:12.43%"><span class="hk-co__k" aria-hidden="true">D</span><b>Room left</b><span class="hk-co__v">17 mmHg in this example</span></span><span class="hk-co" data-side="above" style="--x:98.67%;--y:32.04%"><span class="hk-co__k" aria-hidden="true">E</span><b>Heart rate dip</b><span class="hk-co__v">lowest 56 a minute; floor 45</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:24.29%;--y:72.04%"><span class="hk-co__k" aria-hidden="true">F</span><b>Real device trace</b><span class="hk-co__v">not connected; a gap</span></span></div></div><ul class="hk-sr"><li>A: Stimulation starts, the tick on each trace</li><li>B: Pressure dip, 18 mmHg drop, an example</li><li>C: Example limit, 35 mmHg; no heart doctor has reviewed it</li><li>D: Room left, 17 mmHg in this example</li><li>E: Heart rate dip, lowest 56 a minute; floor 45</li><li>F: Real device trace, not connected; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A simplified drawing, not a screenshot. Each dip must stay above its dashed line. D is in colour: the room left is what the check reads. F is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the tick (A) marks the moment stimulation starts. The front card shows the blood pressure dip (B) of 18 mmHg, millimetres of mercury.</p>
+ <p>The dashed line (C) is the example limit: a drop of 35 mmHg or less. The part in colour (D) is the room left, 17 mmHg in this example.</p>
+ <p>The back card shows the heart rate dip (E). Its lowest point is 56 beats a minute, above a floor of 45.</p>
+ <p>The ghost box (F) stands for a real device trace. It is a gap, not a part: the prototype has never read one.</p>
+ <h3>Two numbers you type</h3>
+ <p>The engineer types a device name and two numbers. These are expected effects on the body, not device settings.</p>
+ <p>The code does not say what the drop is measured from, or over what time window. The same gap applies to the lowest heart rate.</p>
+ <p>For example, it could mean resting top pressure minus the lowest reading within a set time. That is our guess, not the code.</p>
+ <p>The screen refuses a blank or non-number entry. It also refuses a drop outside 0 to 100, or a heart rate outside 20 to 200.</p>
+ <p>The six other values are fixed examples in this version. They cannot be changed on the screen yet.</p>
+ <h3>The eight limits, with the passing example's room left</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Limit</th><th scope="col">Value used</th><th scope="col">Example limit</th><th scope="col">Room left</th></tr></thead>
+ <tbody>
+ <tr><td>B1 Blood pressure drop (typed)</td><td class="hk-mono">18 mmHg</td><td class="hk-mono">35 mmHg or less</td><td>17 mmHg</td></tr>
+ <tr><td>B2 Lowest top blood pressure (fixed)</td><td class="hk-mono">104 mmHg</td><td class="hk-mono">90 mmHg or more</td><td>14 mmHg</td></tr>
+ <tr><td>B3 Timing against breathing (fixed)</td><td class="hk-mono">28 milliseconds</td><td class="hk-mono">80 milliseconds or less</td><td>52 milliseconds</td></tr>
+ <tr><td>B4 Pause on a dangerous rhythm (fixed)</td><td>on (assumed)</td><td>must be on</td><td>met</td></tr>
+ <tr><td>V1 Cuff size against nerve size (fixed)</td><td class="hk-mono">about 1.29 times</td><td class="hk-mono">1.15 to 1.60 times</td><td>inside the range</td></tr>
+ <tr><td>V2 Lowest heart rate (typed)</td><td class="hk-mono">56 a minute</td><td class="hk-mono">45 or more</td><td>11 a minute</td></tr>
+ <tr><td>V3 Share reaching pain fibres (fixed)</td><td class="hk-mono">6.5%</td><td class="hk-mono">15% or less</td><td>8.5 points</td></tr>
+ <tr><td>V4 Share of time switched on (fixed)</td><td class="hk-mono">10%</td><td class="hk-mono">35% or less</td><td>25 points</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The passing example held to all eight limits. Room left is the plain gap between the value and the limit.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>B1 to B4 make up the blood pressure check. V1 to V4 make up the vagus nerve check. Both checks must pass for the verdict to say "within the example limits".</p>
+ <p>V3 is a fixed number in the code. The code does not define how the share would be counted or estimated.</p>
+ <p>B3 limits how far pulses may drift from their planned point in the breathing cycle. Why it applies to blood pressure devices is not checked here.</p>
+ <p>The six fixed values are set to pass. So today, only the two typed numbers can cause a hold. A verdict is not about the whole device.</p>
+ <h3>The dip gauge, and what it does not decide</h3>
+ <p>On the product screen, the two numbers are drawn as two small dips. Each falls toward its dashed line as the engineer drags or types.</p>
+ <p>The room left is written in words and units, such as "17 mmHg of room". The gauge is a preview. Only the check on the server gives the verdict and the saved record.</p>
+ <p>If a number changes after a check, the result is marked "numbers changed since this check" until the engineer runs it again.</p>
+ <p>Each result is saved with a reference code. The code would stop matching if anyone edited the saved result later. Nothing checks that code yet.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a device, an animal or a person.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any of the eight limits against a published source.</span></p>
+ <p>The code names no source for its limits. Before anyone relies on a limit, a heart doctor would need to match each one to guidance, or change it.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Eight limits, two checks.</b> <span>Four limits in the blood pressure check and four in the vagus nerve check, with two numbers typed.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The passing example.</b> <span>A drop of 18 mmHg leaves 17 mmHg of room. A lowest rate of 56 leaves 11 beats a minute.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The failing example.</b> <span>A drop of 42 mmHg is 7 mmHg past its line. A lowest rate of 40 is 5 beats under the floor.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>One limit cannot decide today.</b> <span>Lowest top pressure is fixed at 104 mmHg, so B2 never holds. Nothing ties it to the typed drop, so the two can contradict each other. The failing 42 mmHg drop still shows 104 mmHg.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>Cuff size is worked out.</b> <span>A fixed 3.1 mm cuff on a fixed 2.4 mm nerve gives about 1.29 times.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Software tests only</h3>
+ <p>A test script in the repository sends sample checks to the server, including bad input the server should refuse. It tests the software, not the limits.</p>
+ <p>It also clicks the screen's two worked examples in a browser. It does not test the screen's own refusal of blank or out-of-range entries.</p>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>Team of up to 10: $899 a month. Team of up to 50: $3,199 a month. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the dip and the line, not a screenshot of the product screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users or devices.</b> Only automated software tests have run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the eight limits right?</b> <span>No heart doctor has reviewed them. Test: a heart doctor matches each limit to a named source, or changes it.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do engineers want a written check?</b> <span>Test: talk to three stimulator teams about how they check expected dips today.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the printout help a reviewer?</b> <span>Test: give a reviewer a printed pass and a printed hold, and note what they ask next.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the dip gauge help?</b> <span>Test: watch an engineer use it on sample numbers, and ask what they misread.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are two typed numbers enough?</b> <span>Test: ask one team which of the six fixed values they would want to type.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can it read a real device trace?</b> <span>Not built. Test, later: feed it a recorded bench trace and compare with a hand reading.</span></div></li>
+ </ol>
+ <p>During any trial, nobody would change or test a device because of a result. Results would only be compared with the team's usual check.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass is not a safety approval</h3>
+ <p>"Within the example limits" means the typed numbers are inside eight fixed examples. It does not mean the settings are fit to test.</p>
+ <p>A hold is not an alarm. It means a number crossed an example line. The next step is to take it to a reviewer before changing or testing anything.</p>
+ <p>The plain reasons on the screen are our reading of the rule names in the code. They are not reviewed medical advice.</p>
+ <h3>Privacy: sample numbers only, in a shared demo</h3>
+ <p>Every checked result is saved on our own computers, in one demo workspace. Anyone using the same demo could see it.</p>
+ <p>So use bench or model numbers and a made-up device name. Never type patient details.</p>
+ <p>The prototype never reads a device, a patient record or a scan. It cannot be tried online yet.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>No one has assessed whether this software counts as a medical device. What follows is our reading of the questions, not legal or regulatory advice.</p>
+ <p>The first question is whether a tool used by engineers before any test, and never for patient care, is a medical device at all. An expert would need to check.</p>
+ <p>If it is, a lower-risk route at the FDA (the US Food and Drug Administration) might apply. That could be a 510(k), if a similar device is already on sale, or De Novo, if not.</p>
+ <p>The stimulators themselves have their own path to market. This tool does not shorten or replace it.</p>
+ <p>It is not cleared by the FDA or any other regulator. We would ask a regulatory adviser before any wider use.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Who sets the limits?</b> <span>Should each team set its own limits, or keep one fixed, reviewed set?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Both checks, or one?</b> <span>Many devices are only one kind. Should a team be able to run just one check?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which expert reviews it first?</b> <span>A heart doctor, a nerve stimulation engineer, or a regulatory adviser?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Is the point of use right?</b> <span>Use by device makers before testing is our proposal, not decided.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Baroreflex</dt><dd>The body's own loop that senses blood pressure in the neck artery and adjusts it.</dd></div>
+ <div><dt>Vagus nerve</dt><dd>A long nerve from the brain through the neck to the chest. One of its jobs is to slow the heart.</dd></div>
+ <div><dt>Systolic pressure</dt><dd>The top number of a blood pressure reading, taken as the heart beats.</dd></div>
+ <div><dt>mmHg</dt><dd>Millimetres of mercury, the unit for blood pressure.</dd></div>
+ <div><dt>ms</dt><dd>Milliseconds, thousandths of a second.</dd></div>
+ <div><dt>Nerve cuff</dt><dd>A small sleeve around a nerve that holds the stimulating contacts.</dd></div>
+ <div><dt>Hold</dt><dd>The verdict when a number crosses an example limit. Not an alarm.</dd></div>
+ <div><dt>Room left</dt><dd>How far a dip is from its example line, in the line's own units.</dd></div>
+ <div><dt>Reference code</dt><dd>A SHA-256 code made from the saved result. It would stop matching if the result were edited.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurobaro-cardio.html">NeuroBaro Cardio product page</a></li>
+ <li><a href="../decks/neurobaro-cardio.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

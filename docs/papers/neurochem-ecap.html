@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroChem Safety Check · White paper</title>
+<meta name="description" content="A white paper on NeuroChem Safety Check, a software prototype that screens one brain probe, a dopamine sensor plus a light-based gene therapy, against ten starting limits. What it does today, the limits it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroChem Safety Check only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.nc-mark{display:block;align-self:flex-start;height:3rem;margin:0 0 var(--s15);width:auto;max-width:100%;color:var(--ink);overflow:visible}
+.nc-mark .nc-ink path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nc-mark text{fill:currentColor}
+.nc-mark .nc-word{font-family:var(--font-display);font-size:var(--t-h3)}
+.nc-mark .nc-sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroChem Safety Check">
+ <a href="../products/neurochem-ecap.html">Product page</a>
+ <a href="../decks/neurochem-ecap.html">Slide deck</a>
+ <a href="neurochem-ecap.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroChem Safety Check <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="nc-mark" viewBox="0 0 176 44" role="img" aria-label="NeuroChem Safety Check"><title>NeuroChem Safety Check</title><g class="nc-ink"><path d="M4 26.4L9.3 10.3Q9.6 9.6 9.9 10.4L15 25.8Q15.3 26.5 15.6 25.7L20.6 10.6Q20.9 9.9 21.2 10.7L25.9 25.6"/><path d="M30.1 4.2C30.6 13.4 29.6 22.6 30.3 32.4"/><path d="M27.9 32.6Q30.2 33.6 32.6 32.5"/><path d="M28.3 36.1L25.6 41.2"/><path d="M30.4 36.6L30.5 42"/><path d="M32.6 36L35.4 40.9"/></g><text class="nc-word" x="44" y="23">NeuroChem</text><text class="nc-sub" x="45" y="39">SAFETY CHECK</text></svg>
+ <h1>NeuroChem Safety Check: <em>one probe that listens and shines, screened against ten starting limits</em></h1>
+ <p class="hk-lede">For electrochemists and gene therapy scientists on early brain-implant teams who want to know exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. They are one project, so this is not an independent review. Team size and skills are not stated in our sources.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroChem Safety Check in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroChem Safety Check screens one brain-probe design that both senses dopamine and shines light for a gene therapy.</li>
+ <li>A scientist types four numbers. The server holds them, with six fixed example values, to ten starting limits.</li>
+ <li>The design gets a pass only if both halves pass: the sensor half and the gene and light half.</li>
+ <li>It is working software on a demo server. No research team has tried it, and no outside expert has reviewed the limits.</li>
+ <li>We ask for a pilot conversation with one research team, and for experts to tell us which limits are wrong.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">One probe with two jobs can fail in two different ways</h2>
+ <p>The design this prototype screens puts two tools in one brain implant. Both tools end at the same tip, in the same tissue.</p>
+ <p>The first tool listens. Dopamine is a chemical messenger in the brain. A tiny carbon sensor reads it with FSCV (fast-scan cyclic voltammetry). The sensor sweeps its voltage up and down many times a second and reads the current that flows.</p>
+ <p>The second tool shines. AAV (adeno-associated virus) is a virus not known to cause disease, emptied of its own genes. It carries a new gene into chosen brain cells. Light from a thin fibre can then switch those cells on or off. This is called optogenetics. This is general background; source not checked here.</p>
+ <h3>Two ways to go wrong</h3>
+ <p>The sensor must keep listening. In general, tissue can slowly coat a carbon tip, so its signal may fade. It must also still hear small dopamine changes.</p>
+ <p>The light must not harm. Too much light on tissue, or the gene landing outside its target, can cause damage. These points are general background; source not checked here.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a scientist on an early brain-implant research team, in a university lab or a small company. Often two people share one design.</p>
+ <p>An electrochemist builds the sensor. A gene therapy scientist plans the virus and the light. Each may check their own half well and miss the other.</p>
+ <p>Our guess at the need, not an interview: they have bench numbers or planned numbers. They want a fast first screen for obvious red flags before months of lab work.</p>
+ <p>It is not for clinics treating patients. We have not spoken to any team about how they screen designs today.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Four numbers from you, six held fixed, one pass or hold</h2>
+ <p>The screen asks four plain questions of one tip. It then gives one pass or hold for the whole design.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.393"><svg class="dk" viewBox="-205.22 -75.40 539.43 225.40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One probe, two jobs: a dopamine sensor and a light fibre share one tip in tissue. Four typed numbers lead to one pass or hold; six fixed values and lab data are gaps"><title>One probe, two jobs: a dopamine sensor and a light fibre share one tip in tissue. Four typed numbers lead to one pass or hold; six fixed values and lab data are gaps</title><polygon class="sh" points="0.0,7.2 37.4,28.8 34.3,30.6 -3.1,9.0"/><polygon class="ft e" points="0.0,-18.0 176.7,84.0 83.1,138.0 -93.5,36.0"/><polygon class="fl e" points="-93.5,42.0 83.1,144.0 83.1,138.0 -93.5,36.0"/><polygon class="fr e" points="176.7,90.0 83.1,144.0 83.1,138.0 176.7,84.0"/><polygon class="side-h" points="-93.5,42.0 83.1,144.0 83.1,138.0 -93.5,36.0"/><path class="gl" d="M15.6 -9.0L-77.9 45.0M31.2 0.0L-62.4 54.0M46.8 9.0L-46.8 63.0M62.4 18.0L-31.2 72.0M77.9 27.0L-15.6 81.0M93.5 36.0L0.0 90.0M109.1 45.0L15.6 99.0M124.7 54.0L31.2 108.0M140.3 63.0L46.8 117.0M155.9 72.0L62.4 126.0M171.5 81.0L77.9 135.0M-15.6 -9.0L161.1 93.0M-31.2 0.0L145.5 102.0M-46.8 9.0L129.9 111.0M-62.4 18.0L114.3 120.0M-77.9 27.0L98.7 129.0"/><g data-sp="gene target zone"><polygon class="ln" points="60.3,69.5 55.7,71.7 50.6,73.5 45.1,74.9 39.2,75.7 33.3,75.9 27.3,75.7 21.4,74.9 15.9,73.5 10.8,71.7 6.2,69.5 2.3,66.8 -0.8,63.9 -3.1,60.7 -4.5,57.3 -5.0,53.9 -4.5,50.4 -3.1,47.1 -0.8,43.9 2.3,40.9 6.2,38.3 10.8,36.0 15.9,34.2 21.4,32.9 27.3,32.1 33.3,31.8 39.2,32.1 45.1,32.9 50.6,34.2 55.7,36.0 60.3,38.3 64.2,40.9 67.3,43.9 69.6,47.1 71.0,50.4 71.5,53.9 71.0,57.3 69.6,60.7 67.3,63.9 64.2,66.8"/></g><g data-sp="gene target zone"><polygon class="dash" points="48.8,62.9 46.2,64.2 43.3,65.2 40.1,66.0 36.7,66.5 33.3,66.6 29.8,66.5 26.4,66.0 23.2,65.2 20.3,64.2 17.7,62.9 15.4,61.4 13.6,59.7 12.3,57.8 11.5,55.9 11.2,53.9 11.5,51.9 12.3,49.9 13.6,48.1 15.4,46.4 17.7,44.9 20.3,43.6 23.2,42.5 26.4,41.8 29.8,41.3 33.3,41.2 36.7,41.3 40.1,41.8 43.3,42.5 46.2,43.6 48.8,44.9 51.1,46.4 52.9,48.1 54.2,49.9 55.0,51.9 55.3,53.9 55.0,55.9 54.2,57.8 52.9,59.7 51.1,61.4"/></g><g data-sp="light on tissue"><path class="dash" d="M33.3 57.0L52.0 66.6"/></g><g data-sp="light on tissue"><path class="dash" d="M33.3 57.0L27.0 71.4"/></g><g data-sp="light on tissue"><path class="dash" d="M33.3 57.0L8.3 63.0"/></g><g data-sp="carbon sensor"><path class="dash" d="M17.1 -35.1 L17.1 -47.1 L33.3 -34.8"/></g><g data-sp="gene target zone"><circle class="ft e" cx="-35.3" cy="51.0" r="2.1"/></g><g data-sp="carbon sensor"><polygon class="ft e" points="0.0,-46.8 37.4,-25.2 34.3,-23.4 -3.1,-45.0"/><polygon class="fl e" points="-3.1,-4.2 34.3,17.4 34.3,-23.4 -3.1,-45.0"/><polygon class="fr e" points="37.4,15.6 34.3,17.4 34.3,-23.4 37.4,-25.2"/></g><g data-sp="carbon sensor"><path class="ln" d="M0.0 -12.0 L7.8 -31.5 L15.6 -3.0 L23.4 -22.5 L31.2 6.0"/></g><g data-sp="gene target zone"><circle class="ft e" cx="82.1" cy="63.6" r="2.1"/></g><g data-sp="gene target zone"><circle class="ft e" cx="79.0" cy="72.6" r="2.1"/></g><g data-sp="shared tip"><g class="focus"><polygon class="ft e" points="33.3,36.0 45.7,43.2 33.3,50.4 20.8,43.2"/><polygon class="fl e" points="20.8,54.0 33.3,61.2 33.3,50.4 20.8,43.2"/><polygon class="fr e" points="45.7,54.0 33.3,61.2 33.3,50.4 45.7,43.2"/></g></g><g data-sp="carbon sensor"><polygon class="fr e" points="30.1,-22.5 30.1,-22.6 30.2,-22.8 30.3,-22.9 30.4,-23.1 30.6,-23.2 30.8,-23.3 31.0,-23.3 31.2,-23.4 31.4,-23.4 31.7,-23.4 31.9,-23.4 32.2,-23.4 32.4,-23.3 32.6,-23.3 32.8,-23.2 33.0,-23.1 33.1,-22.9 33.2,-22.8 33.3,-22.6 33.3,-22.5 33.3,41.1 33.3,41.2 33.2,41.4 33.1,41.5 33.0,41.6 32.8,41.8 32.6,41.9 32.4,41.9 32.2,42.0 31.9,42.0 31.7,42.0 31.4,42.0 31.2,42.0 31.0,41.9 30.8,41.9 30.6,41.8 30.4,41.6 30.3,41.5 30.2,41.4 30.1,41.2 30.1,41.1"/><polygon class="ft e" points="32.8,-21.8 32.6,-21.7 32.4,-21.7 32.2,-21.6 31.9,-21.6 31.7,-21.6 31.4,-21.6 31.2,-21.6 31.0,-21.7 30.7,-21.7 30.6,-21.8 30.4,-22.0 30.3,-22.1 30.2,-22.2 30.1,-22.4 30.1,-22.5 30.1,-22.6 30.2,-22.8 30.3,-22.9 30.4,-23.0 30.6,-23.2 30.7,-23.3 31.0,-23.3 31.2,-23.4 31.4,-23.4 31.7,-23.4 31.9,-23.4 32.2,-23.4 32.4,-23.3 32.6,-23.3 32.8,-23.2 33.0,-23.0 33.1,-22.9 33.2,-22.8 33.3,-22.6 33.3,-22.5 33.3,-22.4 33.2,-22.2 33.1,-22.1 33.0,-22.0"/></g><g data-sp="light fibre"><polygon class="fr e" points="29.7,-18.0 29.8,-18.3 29.9,-18.6 30.1,-18.9 30.4,-19.2 30.8,-19.4 31.2,-19.6 31.6,-19.8 32.2,-19.9 32.7,-20.0 33.3,-20.0 33.8,-20.0 34.4,-19.9 34.9,-19.8 35.3,-19.6 35.8,-19.4 36.1,-19.2 36.4,-18.9 36.6,-18.6 36.7,-18.3 36.8,-18.0 36.8,45.6 36.7,45.9 36.6,46.2 36.4,46.5 36.1,46.8 35.8,47.0 35.3,47.2 34.9,47.4 34.4,47.5 33.8,47.6 33.3,47.6 32.7,47.6 32.2,47.5 31.6,47.4 31.2,47.2 30.8,47.0 30.4,46.8 30.1,46.5 29.9,46.2 29.8,45.9 29.7,45.6"/><polygon class="ft e" points="35.7,-16.6 35.3,-16.4 34.9,-16.2 34.3,-16.1 33.8,-16.0 33.3,-16.0 32.7,-16.0 32.2,-16.1 31.7,-16.2 31.2,-16.4 30.8,-16.6 30.4,-16.8 30.1,-17.1 29.9,-17.4 29.8,-17.7 29.7,-18.0 29.8,-18.3 29.9,-18.6 30.1,-18.9 30.4,-19.2 30.8,-19.4 31.2,-19.6 31.7,-19.8 32.2,-19.9 32.7,-20.0 33.3,-20.0 33.8,-20.0 34.3,-19.9 34.9,-19.8 35.3,-19.6 35.7,-19.4 36.1,-19.2 36.4,-18.9 36.6,-18.6 36.7,-18.3 36.8,-18.0 36.7,-17.7 36.6,-17.4 36.4,-17.1 36.1,-16.8"/></g><g data-sp="probe head"><polygon class="ft e" points="33.3,-42.0 49.9,-32.4 33.3,-22.8 16.6,-32.4"/><polygon class="fl e" points="16.6,-20.4 33.3,-10.8 33.3,-22.8 16.6,-32.4"/><polygon class="fr e" points="49.9,-20.4 33.3,-10.8 33.3,-22.8 49.9,-32.4"/></g><g data-sp="six fixed values"><g data-state="notrun"><polygon class="tex" points="128.9,63.6 155.9,79.2 133.0,92.4 106.0,76.8"/><path class="ghost" d="M128.9 63.6L155.9 79.2M155.9 79.2L133.0 92.4M133.0 92.4L106.0 76.8M106.0 76.8L128.9 63.6M128.9 46.8L155.9 62.4M155.9 62.4L133.0 75.6M133.0 75.6L106.0 60.0M106.0 60.0L128.9 46.8M128.9 63.6L128.9 46.8M155.9 79.2L155.9 62.4M133.0 92.4L133.0 75.6M106.0 76.8L106.0 60.0"/></g></g><g data-sp="lab data"><g data-state="notrun"><polygon class="tex" points="79.0,92.4 106.0,108.0 83.1,121.2 56.1,105.6"/><path class="ghost" d="M79.0 92.4L106.0 108.0M106.0 108.0L83.1 121.2M83.1 121.2L56.1 105.6M56.1 105.6L79.0 92.4M79.0 75.6L106.0 91.2M106.0 91.2L83.1 104.4M83.1 104.4L56.1 88.8M56.1 88.8L79.0 75.6M79.0 92.4L79.0 75.6M106.0 108.0L106.0 91.2M83.1 121.2L83.1 104.4M56.1 105.6L56.1 88.8"/></g></g><g data-sp="shared tip"><polygon class="halo" points="46.8,61.6 44.9,62.5 42.8,63.3 40.6,64.0 38.2,64.4 35.7,64.7 33.3,64.8 30.8,64.7 28.3,64.4 25.9,64.0 23.7,63.3 21.6,62.5 19.7,61.6 18.1,60.5 16.7,59.3 15.6,58.0 14.8,56.6 14.3,55.2 14.1,53.8 14.3,52.3 14.8,50.9 15.6,49.5 16.7,48.2 18.1,47.0 19.7,46.0 21.6,45.0 23.7,44.2 25.9,43.6 28.3,43.1 30.8,42.8 33.3,42.7 35.7,42.8 38.2,43.1 40.6,43.6 42.8,44.2 44.9,45.0 46.8,46.0 48.4,47.0 49.8,48.2 50.9,49.5 51.7,50.9 52.2,52.3 52.4,53.8 52.2,55.2 51.7,56.6 50.9,58.0 49.8,59.3 48.4,60.5"/></g><path class="co-l" d="M15.6 -29.4L-24.4 -69.4"/><circle class="co-d" cx="15.6" cy="-29.4" r="2.6"/><path class="co-l" d="M33.3 2.4L93.3 -37.6"/><circle class="co-d" cx="33.3" cy="2.4" r="2.6"/><path class="co-l" d="M-35.3 50.4L-65.3 110.4"/><circle class="co-d" cx="-35.3" cy="50.4" r="2.6"/><path class="co-l co-f" d="M20.8 48.0L-49.2 36.0"/><circle class="co-d co-f" cx="20.8" cy="48.0" r="2.6"/><path class="co-l" d="M138.2 65.4L178.2 65.4"/><circle class="co-d" cx="138.2" cy="65.4" r="2.6"/><path class="co-l" d="M81.1 90.0L121.1 130.0"/><circle class="co-d" cx="81.1" cy="90.0" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:33.52%;--y:2.66%"><span class="hk-co__k" aria-hidden="true">A</span><b>Dopamine sensor</b><span class="hk-co__v">signal kept, smallest level</span></span><span class="hk-co" data-side="right" style="--x:55.33%;--y:16.77%"><span class="hk-co__k" aria-hidden="true">B</span><b>Light fibre</b><span class="hk-co__v">light strength on tissue</span></span><span class="hk-co" data-side="below" style="--x:25.93%;--y:82.43%"><span class="hk-co__k" aria-hidden="true">C</span><b>Stray gene</b><span class="hk-co__v">found outside the target ring</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:28.92%;--y:49.42%"><span class="hk-co__k" aria-hidden="true">D</span><b>One shared tip</b><span class="hk-co__v">four numbers, one pass or hold</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:71.08%;--y:62.47%"><span class="hk-co__k" aria-hidden="true">E</span><b>Six fixed values</b><span class="hk-co__v">examples, not your design</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:60.48%;--y:91.13%"><span class="hk-co__k" aria-hidden="true">F</span><b>Lab or animal data</b><span class="hk-co__v">not connected</span></span></div></div><ul class="hk-sr"><li>A: Dopamine sensor, signal kept, smallest level</li><li>B: Light fibre, light strength on tissue</li><li>C: Stray gene, found outside the target ring</li><li>D: One shared tip, four numbers, one pass or hold</li><li>E: Six fixed values, examples, not your design</li><li>F: Lab or animal data, not connected</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A simplified drawing, not a screenshot. D is in colour: the one tip where listening and light meet tissue. E and F are gaps.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the dopamine sensor (A) and the light fibre (B) run down to one shared tip (D). The ring on the tissue is the gene's target. A few specks outside it are stray gene (C).</p>
+ <p>The six fixed example values (E) and lab or animal data (F) are drawn as gaps. They are not parts of the probe. Lab data is not connected at all.</p>
+ <h3>The four numbers you type</h3>
+ <p>Signal kept after 90 days, as a percentage of the starting signal. The smallest dopamine level the sensor can detect, in nM (nanomolar, a very low concentration).</p>
+ <p>Gene found outside the target, as a percentage. Light strength on tissue, in mW/mm² (milliwatts per square millimetre).</p>
+ <p>The server also asks for a program name of 1 to 60 characters. It refuses any number outside a set range before it checks anything.</p>
+ <h3>The ten limits, with the example design's room left</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Check</th><th scope="col">Example value</th><th scope="col">Starting limit</th><th scope="col">Room left</th></tr></thead>
+ <tbody>
+ <tr><td>Signal kept after 90 days (typed)</td><td class="hk-mono">78.5%</td><td class="hk-mono">65% or more</td><td>13.5 points above</td></tr>
+ <tr><td>Smallest dopamine level detected (typed)</td><td class="hk-mono">12 nM</td><td class="hk-mono">25 nM or lower</td><td>13 nM under</td></tr>
+ <tr><td>Telling dopamine from similar chemicals (fixed)</td><td class="hk-mono">16.5 times</td><td class="hk-mono">10 times or more</td><td>6.5 times above</td></tr>
+ <tr><td>Highest voltage in each scan (fixed)</td><td class="hk-mono">1.25 V</td><td class="hk-mono">1.30 V or lower</td><td>0.05 V under</td></tr>
+ <tr><td>Gene found outside the target (typed)</td><td class="hk-mono">0.35%</td><td class="hk-mono">1% or lower</td><td>0.65 points under</td></tr>
+ <tr><td>Light strength on tissue (typed)</td><td class="hk-mono">4.2 mW/mm²</td><td class="hk-mono">10 mW/mm² or lower</td><td>5.8 mW/mm² under</td></tr>
+ <tr><td>Virus dose per brain half (fixed)</td><td class="hk-mono">2.5 trillion vg</td><td class="hk-mono">10 trillion vg or lower</td><td>7.5 trillion vg under</td></tr>
+ <tr><td>Antibody cutoff (fixed)</td><td class="hk-mono">1:5</td><td class="hk-mono">1:5 or stricter</td><td>at the limit, none left</td></tr>
+ <tr><td>Tissue heating (fixed)</td><td class="hk-mono">0.75 °C</td><td class="hk-mono">1.5 °C or lower</td><td>0.75 °C under</td></tr>
+ <tr><td>Plan to calm the immune system (fixed)</td><td>yes</td><td>must be yes</td><td>met</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The example design held to all ten starting limits. Example values are made up, taken from the code, never measured. Room left is plain subtraction.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>The first four limits belong to the sensor half. The last six belong to the gene and light half. Each half gives its own pass or hold.</p>
+ <p>The antibody cutoff means this: a patient is left out if antibodies still show after their blood is diluted 5 times. A smaller second number is stricter, because less dilution is allowed, so more people are left out. The virus dose counts copies of the virus's gene package, in vg (vector genomes).</p>
+ <p>Two of the fixed six, the antibody cutoff and the plan to calm the immune system, are rules for choosing patients. They are not probe design values. We copied them from the code as it stands and have not reviewed them. We keep them on view because a team planning a gene therapy probe may meet such rules later. Whether they belong in an early design screen at all is an open question.</p>
+ <h3>Room left before each limit</h3>
+ <p>On the product screen, each typed number sits on a rail with its limit drawn on it. Drag a slider or type, and the rail redraws at once.</p>
+ <p>The rail says the room left in words and units, such as "13.5 points above the 65% floor" or "over by 6 nM".</p>
+ <p>The six fixed values sit under your four as dashed, hatched rails marked "fixed example, not yours". So a pass never hides them.</p>
+ <p>The rails are only a preview. The pass or hold, and the saved record, come from the server's check. If a number changes after a check, the result reads "numbers changed since this check".</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here was measured in a lab, an animal or a person.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> We have not checked any of the ten limits against a published study or official limit.</span></p>
+ <p>All ten are starting values chosen by NeuroForge OS. The code names no source, year or section for any of them.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Ten limits, two halves.</b> <span>Four limits in the sensor check and six in the gene and light check. Both must pass for a pass.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Four typed, six fixed.</b> <span>Only four values come from you. A pass covers your four numbers and six example values, not your whole design.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>One example sits on its limit.</b> <span>The fixed antibody cutoff equals its limit, so it has no room left. It still passes.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>One value is kept but never checked.</b> <span>The sensor's scan speed, 400 volts a second, is stored with each run. No limit applies to it.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>Input ranges.</b> <span>Signal and gene outside the target take 0 to 100%. Dopamine level takes 0.1 to 1,000 nM. Light takes 0 to 100 mW/mm².</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$999 a month for up to 10 people, or $3,499 a month for up to 40. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of one probe and its shared tip, not a screenshot or a real device.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">B</span><div><b>Figure 2's example values.</b> <span>Made up and taken from the code, never measured. Only the room left is worked out from them.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ <p>Our guess at who might pay: a lab head or company research lead, from a grant or research budget. No one has been asked.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users, labs or animals.</b> Only NeuroForge OS has run the check, with its own automated tests.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the ten limits the right ones?</b> <span>Test: an electrochemist and a gene therapy scientist check each limit against published work.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is a pass read correctly?</b> <span>Test: show a pass and a hold to scientists, and note anyone who reads a pass as a safety finding.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the rails help?</b> <span>Test: watch a team move the sliders, and ask what the room left told them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed six fit real designs?</b> <span>Test: ask a pilot team which of the six they would set first, and to what range.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the screen catch anything new?</b> <span>Test: a team screens past designs whose lab results it already knows, and notes any red flag it had missed.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is it under a minute?</b> <span>Our design goal, not measured. Test: time first-time users on the demo screen.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the local setup keep numbers local?</b> <span>Not built. Test: an outside reviewer checks it before any pilot uses it.</span></div></li>
+ </ol>
+ <p>During a pilot, no design decision would rest on a result. The pilot team would send NeuroForge OS a written list of limits they think are wrong.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a pass is not a safety finding</h3>
+ <p>A pass means your four numbers sit inside rough starting limits. It does not mean a design is safe for tissue, animals or people.</p>
+ <p>A hold is a prompt to look, not an alarm. Each fix tip uses "may" for effects, because no source has been checked.</p>
+ <p>The screen only compares numbers. It uses no lab or animal data, and it never sees a real probe.</p>
+ <h3>Privacy: example numbers only, on a demo server</h3>
+ <p>The public demo saves each run on a NeuroForge OS server, under the program name you type. Please do not type patient or confidential data.</p>
+ <p>Each saved run gets a fingerprint code, a SHA-256 code made from the stored result. Comparing it with a stored copy can show a change. No separate copy is kept yet.</p>
+ <p>A setup that keeps numbers on your own computer is planned for the pilot. It is not built or checked yet, by us or anyone else.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No one has assessed it.</p>
+ <p>The software is a design screen for research teams. It is not meant to diagnose or treat anyone. Our reading is that this may keep it outside medical device rules; an expert would need to confirm that.</p>
+ <p>If it were ever used for decisions about a patient, it could count as device software. Its risk class is unknown.</p>
+ <p>The FDA route would depend on that class. It could be a 510(k), De Novo or PMA (premarket approval). We have not assessed which.</p>
+ <p>The implant it screens is a different matter. A probe plus a gene therapy would likely be a combination product: a device and a biological medicine together.</p>
+ <p>The code's own note names two FDA centres for that implant. One is CBER (Center for Biologics Evaluation and Research). The other is CDRH (Center for Devices and Radiological Health).</p>
+ <p>The note also names an IND (Investigational New Drug application) and an IDE (Investigational Device Exemption). These are FDA permissions to test in people. They would be the implant team's path, not this software's.</p>
+ <p>NeuroChem Safety Check is not cleared by the FDA or any other regulator.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Where do the limits come from?</b> <span>Which published sources should set each of the ten starting limits?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>One tool or two?</b> <span>Sensor teams and gene therapy teams are often different people. Should each half stand alone?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>When to open the fixed six?</b> <span>Should teams set all ten values in the first version? Each new typed value adds checks that need review.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Which planned extras are real?</b> <span>The price list names review export packs and tamper-evident records. Neither is built.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Should the code's wording change?</b> <span>The product name, NeuroChem Safety Check, and the server's result field both use the word "safe" or "safety". Yet a pass is not a safety finding. The screen avoids the word; the name and the code may need to change too.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Dopamine</dt><dd>A chemical messenger in the brain.</dd></div>
+ <div><dt>FSCV</dt><dd>Fast-scan cyclic voltammetry: a sensor sweeps its voltage up and down quickly and reads the current, to measure dopamine.</dd></div>
+ <div><dt>nM</dt><dd>Nanomolar, a very low concentration of a chemical in fluid.</dd></div>
+ <div><dt>AAV</dt><dd>Adeno-associated virus: a virus not known to cause disease, emptied of its own genes, used to carry a new gene into cells.</dd></div>
+ <div><dt>Optogenetics</dt><dd>Putting a light-sensitive gene into chosen cells, so light can switch them on or off.</dd></div>
+ <div><dt>mW/mm²</dt><dd>Milliwatts per square millimetre: how much light power falls on each small patch of tissue.</dd></div>
+ <div><dt>Antibody cutoff</dt><dd>A rule for choosing patients, copied from the code without review. A patient is left out if antibodies that could block the virus still show after their blood is diluted 5 times. A smaller second number, such as 1:4, is stricter.</dd></div>
+ <div><dt>vg</dt><dd>Vector genomes: a count of the gene packages the virus carries, used to measure a virus dose.</dd></div>
+ <div><dt>Rail</dt><dd>A bar on the product screen that shows one number, its limit and the room left.</dd></div>
+ <div><dt>Fixed example value</dt><dd>A value the screen holds fixed in this version. It is not from your design.</dd></div>
+ <div><dt>Fingerprint code</dt><dd>A short SHA-256 code made from a stored result, meant to show if it was changed later.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medicines and medical devices.</dd></div>
+ <div><dt>510(k), De Novo and PMA</dt><dd>FDA routes to market. A 510(k) must show a device is substantially equivalent to one already legally sold. De Novo is for new low- to moderate-risk kinds. PMA is for the highest risk.</dd></div>
+ <div><dt>Combination product</dt><dd>A product that joins a device with a medicine or a biological product, such as a gene therapy.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurochem-ecap.html">NeuroChem Safety Check product page</a></li>
+ <li><a href="../decks/neurochem-ecap.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

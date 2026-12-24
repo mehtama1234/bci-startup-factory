@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroCochlear Hear · White paper</title>
+<meta name="description" content="A white paper on NeuroCochlear Hear, a software prototype that checks an implant wire's push and a skin pad's current against limits we set. What it does today, the limits it uses, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroCochlear Hear only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.nc-mark{display:block;color:var(--ink);height:auto;max-width:100%;margin:0 0 var(--s2)}
+.nc-mark__word{font-family:var(--font-display);font-size:var(--t-h3)}
+.nc-mark__sub{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroCochlear Hear">
+ <a href="../products/neurocochlear-hear.html">Product page</a>
+ <a href="../decks/neurocochlear-hear.html">Slide deck</a>
+ <a href="neurocochlear-hear.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroCochlear Hear <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="nc-mark" viewBox="0 0 230 50" width="230" height="50" role="img" aria-labelledby="nc-mark-t"><title id="nc-mark-t">NeuroCochlear Hear: the coil and the stop</title><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 32.7 L18.2 30.0 L16.8 27.0 L16.2 23.7 L16.6 20.4 L17.7 17.4 L19.2 14.8 L21.0 12.5 L23.0 10.4 L25.3 8.7 L27.9 7.5 L30.8 7.0 L33.6 7.4 L36.2 8.5 L38.4 10.1 L40.2 12.0 L41.7 14.0 L42.9 16.1 L43.7 18.4 L44.1 20.9 L43.7 23.3 L42.8 25.6 L41.2 27.4 L39.4 28.8 L37.4 29.8 L35.4 30.5 L33.4 31.0 L31.3 31.1 L29.2 30.8 L27.3 29.9 L25.8 28.6 L24.7 26.9 L24.0 25.1 L23.7 23.3 L23.6 21.5 L23.7 19.8 L24.2 18.1 L24.9 16.6 L26.0 15.3 L27.5 14.4 L29.1 13.9 L30.7 13.9 L32.1 14.0 L33.5 14.4 L34.8 14.9 L36.0 15.6 L37.0 16.6 L37.6 17.8 L38.0 19.1 L37.9 20.4 L37.6 21.6 L37.1 22.6 L36.5 23.5 L35.8 24.3 L35.0 25.0 L34.1 25.5 L33.1 25.7 L32.1 25.6 L31.2 25.2 L30.5 24.7 L29.9 24.1 L29.4 23.5 L29.1 22.9 L28.8 22.2 L28.8 21.5"/><path d="M2.5 46.2 C8 42.4 13.5 37.6 20.3 32.7"/><path d="M7.6 35.6 L15.4 44.4"/></g><text class="nc-mark__word" x="64" y="27" fill="currentColor">NeuroCochlear</text><text class="nc-mark__sub" x="65" y="45" fill="currentColor">HEAR</text></svg>
+ <h1>NeuroCochlear Hear: <em>the coil and the stop, and the limits we set for a wire's push and a pad's current</em></h1>
+ <p class="hk-lede">For design engineers on hearing implant or skin-pad stimulator teams, and the colleagues who review their numbers. It says exactly what the prototype checks, and what it does not.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroCochlear Hear in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroCochlear Hear checks two design numbers: a hearing implant wire's peak push, and a skin-pad stimulator's peak current.</li>
+ <li>It holds them, with six fixed example values, to seven limits we chose ourselves. No one has reviewed those limits.</li>
+ <li>It answers with a pass or a list of problems, and saves each run with a check code.</li>
+ <li>It is working software on our private test server. It has not been tested with real users, devices or patients.</li>
+ <li>We ask for a pilot conversation with one engineering team, and an engineer to review the limits.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Two devices share one worry: too much force or current in a small place</h2>
+ <p>A cochlear implant is a hearing implant placed in the inner ear. It goes in as a thin wire that winds along the coiled inner ear.</p>
+ <p>The surgeon pushes the wire in with a tool. Push it too hard and it can tear the soft wall inside the inner ear and harm hearing. No source is linked here yet.</p>
+ <p>A skin-pad stimulator is a small device for migraine or ADHD (attention deficit hyperactivity disorder). It sends current into the body through a pad on the skin.</p>
+ <p>Drive too much current through too little pad, and it can irritate the skin. No source is linked here yet.</p>
+ <p>The two devices differ in almost every way. But the question an engineer asks of each has the same shape. Is the number inside the limit, and by how much?</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a design engineer on a small implant or skin-pad team. They work before any bench or lab test.</p>
+ <p>They have a planned push force and a planned peak current. They want a fast answer, in writing, that names the limit and the room left.</p>
+ <p>The second person is the colleague who reviews the result. That person asks where each limit came from. Today our honest answer is that we chose them.</p>
+ <h3>Why a fast written check could matter</h3>
+ <p>Bench tests and tests on donated ear bones take time and money. Our guess is that a cheap first check could catch a clear problem before that spend.</p>
+ <p>A team could keep the same limits in its own spreadsheet. What could be hard to copy, in our guess, is a limit board with a reviewed source named for each limit.</p>
+ <p>No limit has a source yet, so that edge does not exist today.</p>
+ <p>This is our summary, not a quote. We have not interviewed any engineers. How teams check these numbers today is the first thing a pilot would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">Two typed numbers meet seven fixed limits, and the server gives the answer</h2>
+ <p>Figure 1 is the signature drawing. It shows the two places where a typed number meets a limit.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.212"><svg class="dk" viewBox="-199.51 -66.00 574.65 259.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The coil and the stop: an insertion tool pushes a thin implant wire into a coiled duct, the inner ear simplified. Beside it, a 16 square centimetre skin pad spreads a skin-pad stimulator&#x27;s current"><title>The coil and the stop: an insertion tool pushes a thin implant wire into a coiled duct, the inner ear simplified. Beside it, a 16 square centimetre skin pad spreads a skin-pad stimulator&#x27;s current</title><polygon class="sh" points="-16.6,18.0 14.5,36.0 -4.2,46.8 -35.3,28.8"/><polygon class="sh" points="64.4,45.6 122.6,79.2 70.7,109.2 12.5,75.6"/><polygon class="sh" points="139.3,94.8 180.8,118.8 139.3,142.8 97.7,118.8"/><polygon class="ft e" points="2.1,-21.6 224.5,106.8 145.5,152.4 -76.9,24.0"/><polygon class="fl e" points="-76.9,30.0 145.5,158.4 145.5,152.4 -76.9,24.0"/><polygon class="fr e" points="224.5,112.8 145.5,158.4 145.5,152.4 224.5,106.8"/><polygon class="side-h" points="-76.9,30.0 145.5,158.4 145.5,152.4 -76.9,24.0"/><path class="gl" d="M17.7 -12.6L-61.3 33.0M33.3 -3.6L-45.7 42.0M48.8 5.4L-30.1 51.0M64.4 14.4L-14.5 60.0M80.0 23.4L1.0 69.0M95.6 32.4L16.6 78.0M111.2 41.4L32.2 87.0M126.8 50.4L47.8 96.0M142.4 59.4L63.4 105.0M158.0 68.4L79.0 114.0M173.6 77.4L94.6 123.0M189.1 86.4L110.2 132.0M204.7 95.4L125.7 141.0M220.3 104.4L141.3 150.0M-13.5 -12.6L208.9 115.8M-29.1 -3.6L193.3 124.8M-44.7 5.4L177.7 133.8M-60.3 14.4L162.1 142.8M-75.9 23.4L146.5 151.8"/><g data-sp="insertion tool"><polygon class="ft e" points="-16.6,-8.4 14.5,9.6 -4.2,20.4 -35.3,2.4"/><polygon class="fl e" points="-35.3,14.4 -4.2,32.4 -4.2,20.4 -35.3,2.4"/><polygon class="fr e" points="14.5,21.6 -4.2,32.4 -4.2,20.4 14.5,9.6"/></g><g data-sp="insertion tool"><polygon class="fr e" points="-20.1,0.0 -20.0,-0.6 -19.8,-1.2 -19.4,-1.7 -18.9,-2.2 -18.2,-2.7 -17.4,-3.1 -16.5,-3.4 -15.6,-3.6 -14.5,-3.8 -13.5,-3.8 -12.5,-3.8 -11.5,-3.6 -10.5,-3.4 -9.6,-3.1 -8.8,-2.7 -8.2,-2.2 -7.6,-1.7 -7.2,-1.2 -7.0,-0.6 -6.9,-0.0 -6.9,4.2 -7.0,4.8 -7.2,5.4 -7.6,5.9 -8.2,6.4 -8.8,6.9 -9.6,7.3 -10.5,7.6 -11.5,7.8 -12.5,8.0 -13.5,8.0 -14.5,8.0 -15.6,7.8 -16.5,7.6 -17.4,7.3 -18.2,6.9 -18.9,6.4 -19.4,5.9 -19.8,5.4 -20.0,4.8 -20.1,4.2"/><polygon class="ft e" points="-8.8,2.7 -9.6,3.1 -10.5,3.4 -11.5,3.6 -12.5,3.8 -13.5,3.8 -14.5,3.8 -15.6,3.6 -16.5,3.4 -17.4,3.1 -18.2,2.7 -18.9,2.2 -19.4,1.7 -19.8,1.2 -20.0,0.6 -20.1,0.0 -20.0,-0.6 -19.8,-1.2 -19.4,-1.7 -18.9,-2.2 -18.2,-2.7 -17.4,-3.1 -16.5,-3.4 -15.6,-3.6 -14.5,-3.8 -13.5,-3.8 -12.5,-3.8 -11.5,-3.6 -10.5,-3.4 -9.6,-3.1 -8.8,-2.7 -8.2,-2.2 -7.6,-1.7 -7.2,-1.2 -7.0,-0.6 -6.9,-0.0 -7.0,0.6 -7.2,1.2 -7.6,1.7 -8.2,2.2"/><polygon class="ln-fill" points="-10.9,1.5 -11.4,1.7 -11.8,1.9 -12.4,2.0 -12.9,2.1 -13.5,2.1 -14.1,2.1 -14.6,2.0 -15.2,1.9 -15.7,1.7 -16.1,1.5 -16.5,1.2 -16.8,1.0 -17.0,0.7 -17.1,0.3 -17.2,0.0 -17.1,-0.3 -17.0,-0.7 -16.8,-1.0 -16.5,-1.2 -16.1,-1.5 -15.7,-1.7 -15.2,-1.9 -14.6,-2.0 -14.1,-2.1 -13.5,-2.1 -12.9,-2.1 -12.4,-2.0 -11.8,-1.9 -11.4,-1.7 -10.9,-1.5 -10.5,-1.2 -10.2,-1.0 -10.0,-0.7 -9.9,-0.3 -9.8,-0.0 -9.9,0.3 -10.0,0.7 -10.2,1.0 -10.5,1.2"/></g><g data-sp="implant wire"><path class="tb tb-o" d="M5.2 21.0 L40.5 41.4" stroke-width="4.6"/><path class="tb tb-i" d="M5.2 21.0 L40.5 41.4" stroke-width="2.1"/></g><g data-sp="implant wire"><polygon class="ft e" points="23.4,24.3 25.3,25.4 18.0,29.6 16.1,28.5"/><polygon class="fl e" points="16.1,33.9 18.0,35.0 18.0,29.6 16.1,28.5"/><polygon class="fr e" points="25.3,30.8 18.0,35.0 18.0,29.6 25.3,25.4"/></g><g data-sp="coiled duct"><polygon class="ft e" points="64.4,26.4 122.6,60.0 70.7,90.0 12.5,56.4"/><polygon class="fl e" points="12.5,61.2 70.7,94.8 70.7,90.0 12.5,56.4"/><polygon class="fr e" points="122.6,64.8 70.7,94.8 70.7,90.0 122.6,60.0"/></g><g data-sp="coiled duct"><path class="tb tb-o" d="M42.6 42.6 L46.3 40.9 L50.3 39.6 L54.5 38.5 L58.9 37.8 L63.4 37.5 L67.9 37.5 L72.3 37.8 L76.6 38.5 L80.7 39.4 L84.5 40.7 L87.9 42.3 L91.0 44.0 L93.5 46.0 L95.6 48.2 L97.2 50.4 L98.2 52.8 L98.6 55.2 L98.5 57.6 L97.9 59.9 L96.8 62.2 L95.1 64.3 L93.0 66.2 L90.5 68.0 L87.6 69.6 L84.4 70.9 L80.9 71.9 L77.3 72.7 L73.6 73.2 L69.8 73.3 L66.1 73.2 L62.4 72.9 L58.9 72.2 L55.6 71.3 L52.6 70.1 L49.8 68.8 L47.5 67.2 L45.5 65.5 L44.0 63.7 L42.9 61.8 L42.2 59.8 L42.0 57.9 L42.3 55.9 L43.0 54.0 L44.1 52.2 L45.6 50.5 L47.5 49.0 L49.7 47.6 L52.1 46.5 L54.8 45.5 L57.6 44.7 L60.6 44.2 L63.6 43.9 L66.7 43.9 L69.7 44.1 L72.6 44.5 L75.3 45.1 L77.8 45.9 L80.1 46.9 L82.2 48.1 L83.9 49.3 L85.3 50.7 L86.4 52.2 L87.1 53.7 L87.4 55.3 L87.4 56.8 L87.1 58.3 L86.4 59.7 L85.4 61.1 L84.0 62.4 L82.5 63.5 L80.7 64.5 L78.7 65.3 L76.6 66.0 L74.4 66.5 L72.1 66.8 L69.8 66.9 L67.5 66.8 L65.3 66.6 L63.2 66.2 L61.2 65.7 L59.4 65.0 L57.7 64.2 L56.4 63.3 L55.2 62.3 L54.3 61.2 L53.7 60.1 L53.3 59.0 L53.2 57.9 L53.4 56.8 L53.8 55.7" stroke-width="10.1"/><path class="tb tb-i" d="M42.6 42.6 L46.3 40.9 L50.3 39.6 L54.5 38.5 L58.9 37.8 L63.4 37.5 L67.9 37.5 L72.3 37.8 L76.6 38.5 L80.7 39.4 L84.5 40.7 L87.9 42.3 L91.0 44.0 L93.5 46.0 L95.6 48.2 L97.2 50.4 L98.2 52.8 L98.6 55.2 L98.5 57.6 L97.9 59.9 L96.8 62.2 L95.1 64.3 L93.0 66.2 L90.5 68.0 L87.6 69.6 L84.4 70.9 L80.9 71.9 L77.3 72.7 L73.6 73.2 L69.8 73.3 L66.1 73.2 L62.4 72.9 L58.9 72.2 L55.6 71.3 L52.6 70.1 L49.8 68.8 L47.5 67.2 L45.5 65.5 L44.0 63.7 L42.9 61.8 L42.2 59.8 L42.0 57.9 L42.3 55.9 L43.0 54.0 L44.1 52.2 L45.6 50.5 L47.5 49.0 L49.7 47.6 L52.1 46.5 L54.8 45.5 L57.6 44.7 L60.6 44.2 L63.6 43.9 L66.7 43.9 L69.7 44.1 L72.6 44.5 L75.3 45.1 L77.8 45.9 L80.1 46.9 L82.2 48.1 L83.9 49.3 L85.3 50.7 L86.4 52.2 L87.1 53.7 L87.4 55.3 L87.4 56.8 L87.1 58.3 L86.4 59.7 L85.4 61.1 L84.0 62.4 L82.5 63.5 L80.7 64.5 L78.7 65.3 L76.6 66.0 L74.4 66.5 L72.1 66.8 L69.8 66.9 L67.5 66.8 L65.3 66.6 L63.2 66.2 L61.2 65.7 L59.4 65.0 L57.7 64.2 L56.4 63.3 L55.2 62.3 L54.3 61.2 L53.7 60.1 L53.3 59.0 L53.2 57.9 L53.4 56.8 L53.8 55.7" stroke-width="7.6"/></g><g data-sp="implant wire"><path class="tb tb-o" d="M42.6 42.6 L47.2 40.6 L52.3 39.0 L57.7 38.0 L63.3 37.5 L68.9 37.5 L74.3 38.1 L79.5 39.1 L84.3 40.6 L88.5 42.6 L92.1 44.9 L95.0 47.5 L97.1 50.3 L98.3 53.2 L98.7 56.2 L98.2 59.1 L96.9 61.9 L94.8 64.6 L92.1 67.0 L88.7 69.0 L84.8 70.7 L80.6 72.0 L76.0 72.9 L71.3 73.3 L66.7 73.3 L62.1 72.8 L57.8 71.9 L53.8 70.6 L50.3 69.0 L47.3 67.1 L45.0 65.0 L43.3 62.7 L42.3 60.3 L42.0 57.8 L42.4 55.4 L43.5 53.1 L45.2 50.9 L47.5 49.0 L50.2 47.3 L53.4 45.9 L56.9 44.9" stroke-width="4.6"/><path class="tb tb-i" d="M42.6 42.6 L47.2 40.6 L52.3 39.0 L57.7 38.0 L63.3 37.5 L68.9 37.5 L74.3 38.1 L79.5 39.1 L84.3 40.6 L88.5 42.6 L92.1 44.9 L95.0 47.5 L97.1 50.3 L98.3 53.2 L98.7 56.2 L98.2 59.1 L96.9 61.9 L94.8 64.6 L92.1 67.0 L88.7 69.0 L84.8 70.7 L80.6 72.0 L76.0 72.9 L71.3 73.3 L66.7 73.3 L62.1 72.8 L57.8 71.9 L53.8 70.6 L50.3 69.0 L47.3 67.1 L45.0 65.0 L43.3 62.7 L42.3 60.3 L42.0 57.8 L42.4 55.4 L43.5 53.1 L45.2 50.9 L47.5 49.0 L50.2 47.3 L53.4 45.9 L56.9 44.9" stroke-width="2.1"/></g><g data-sp="wire tip"><g class="focus"><circle class="ft e" cx="56.9" cy="44.9" r="4.4"/></g></g><g data-sp="skin pad"><g data-state="notrun"><polygon class="tex" points="83.1,94.8 99.8,104.4 85.2,112.8 68.6,103.2"/><path class="ghost" d="M83.1 94.8L99.8 104.4M99.8 104.4L85.2 112.8M85.2 112.8L68.6 103.2M68.6 103.2L83.1 94.8M83.1 82.8L99.8 92.4M99.8 92.4L85.2 100.8M85.2 100.8L68.6 91.2M68.6 91.2L83.1 82.8M83.1 94.8L83.1 82.8M99.8 104.4L99.8 92.4M85.2 112.8L85.2 100.8M68.6 103.2L68.6 91.2"/></g></g><g data-sp="skin pad"><path class="dash" d="M74.8 88.8L77.9 94.2"/></g><g data-sp="skin pad"><polygon class="ft e" points="139.3,79.8 180.8,103.8 139.3,127.8 97.7,103.8"/><polygon class="fl e" points="97.7,105.6 139.3,129.6 139.3,127.8 97.7,103.8"/><polygon class="fr e" points="180.8,105.6 139.3,129.6 139.3,127.8 180.8,103.8"/></g><g data-sp="skin pad"><path class="ln" d="M143.9 106.5L155.9 113.4"/></g><g data-sp="skin pad"><path class="ln" d="M139.3 107.6L139.3 117.4"/></g><g data-sp="skin pad"><path class="ln" d="M134.6 106.5L122.6 113.4"/></g><g data-sp="skin pad"><path class="ln" d="M132.6 103.8L115.7 103.8"/></g><g data-sp="skin pad"><path class="ln" d="M134.6 101.1L122.6 94.2"/></g><g data-sp="skin pad"><path class="ln" d="M139.3 100.0L139.3 90.2"/></g><g data-sp="skin pad"><path class="ln" d="M143.9 101.1L155.9 94.2"/></g><g data-sp="skin pad"><path class="ln" d="M145.9 103.8L162.8 103.8"/></g><g data-sp="skin pad"><polygon class="fr e" points="134.1,99.6 134.2,99.1 134.4,98.7 134.7,98.2 135.1,97.8 135.6,97.5 136.2,97.2 136.9,96.9 137.7,96.8 138.4,96.7 139.3,96.6 140.1,96.7 140.8,96.8 141.6,96.9 142.3,97.2 142.9,97.5 143.4,97.8 143.8,98.2 144.2,98.7 144.3,99.1 144.4,99.6 144.4,103.8 144.3,104.2 144.2,104.7 143.8,105.1 143.4,105.5 142.9,105.9 142.3,106.2 141.6,106.4 140.8,106.6 140.1,106.7 139.3,106.8 138.4,106.7 137.7,106.6 136.9,106.4 136.2,106.2 135.6,105.9 135.1,105.5 134.7,105.1 134.4,104.7 134.2,104.2 134.1,103.8"/><polygon class="ft e" points="142.9,101.7 142.3,102.0 141.6,102.2 140.8,102.4 140.1,102.5 139.3,102.6 138.5,102.5 137.7,102.4 136.9,102.2 136.2,102.0 135.6,101.7 135.1,101.3 134.7,100.9 134.4,100.5 134.2,100.1 134.1,99.6 134.2,99.1 134.4,98.7 134.7,98.2 135.1,97.8 135.6,97.5 136.2,97.2 136.9,96.9 137.7,96.8 138.5,96.7 139.3,96.6 140.1,96.7 140.8,96.8 141.6,96.9 142.3,97.2 142.9,97.5 143.4,97.8 143.8,98.2 144.1,98.7 144.3,99.1 144.4,99.6 144.3,100.1 144.1,100.5 143.8,100.9 143.4,101.3"/></g><g data-sp="skin pad"><path class="tb tb-o" d="M139.3 99.6 L139.3 87.0 L175.6 66.0" stroke-width="4.0"/><path class="tb tb-i" d="M139.3 99.6 L139.3 87.0 L175.6 66.0" stroke-width="1.5"/></g><g data-sp="skin pad"><g data-state="notrun"><polygon class="tex" points="189.1,110.4 203.7,118.8 189.1,127.2 174.6,118.8"/><path class="ghost" d="M189.1 110.4L203.7 118.8M203.7 118.8L189.1 127.2M189.1 127.2L174.6 118.8M174.6 118.8L189.1 110.4M189.1 104.4L203.7 112.8M203.7 112.8L189.1 121.2M189.1 121.2L174.6 112.8M174.6 112.8L189.1 104.4M189.1 110.4L189.1 104.4M203.7 118.8L203.7 112.8M189.1 127.2L189.1 121.2M174.6 118.8L174.6 112.8"/></g></g><g data-sp="skin pad"><path class="dash" d="M173.6 108.6L181.9 113.4"/></g><g data-sp="wire tip"><polygon class="halo" points="66.2,51.3 64.9,51.9 63.5,52.5 61.9,52.9 60.3,53.2 58.6,53.4 56.9,53.5 55.1,53.4 53.5,53.2 51.8,52.9 50.3,52.5 48.8,51.9 47.5,51.3 46.4,50.5 45.4,49.7 44.7,48.8 44.1,47.8 43.8,46.9 43.6,45.9 43.8,44.9 44.1,43.9 44.7,42.9 45.4,42.0 46.4,41.2 47.5,40.5 48.8,39.8 50.3,39.2 51.8,38.8 53.5,38.5 55.1,38.3 56.9,38.2 58.6,38.3 60.3,38.5 61.9,38.8 63.5,39.2 64.9,39.8 66.2,40.5 67.4,41.2 68.3,42.0 69.1,42.9 69.7,43.9 70.0,44.9 70.1,45.9 70.0,46.9 69.7,47.8 69.1,48.8 68.3,49.7 67.4,50.5"/></g><path class="co-l" d="M-13.5 0.0L-43.5 -60.0"/><circle class="co-d" cx="-13.5" cy="0.0" r="2.6"/><path class="co-l co-f" d="M56.9 42.5L86.9 -37.5"/><circle class="co-d co-f" cx="56.9" cy="42.5" r="2.6"/><path class="co-l" d="M139.3 87.0L159.3 17.0"/><circle class="co-d" cx="139.3" cy="87.0" r="2.6"/><path class="co-l" d="M189.1 112.8L219.1 152.8"/><circle class="co-d" cx="189.1" cy="112.8" r="2.6"/><path class="co-l" d="M84.2 97.8L74.2 157.8"/><circle class="co-d" cx="84.2" cy="97.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:27.15%;--y:2.31%"><span class="hk-co__k" aria-hidden="true">A</span><b>Insertion tool</b><span class="hk-co__v">you type its peak push</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:49.84%;--y:10.97%"><span class="hk-co__k" aria-hidden="true">B</span><b>Wire tip at the wall</b><span class="hk-co__v">limit 1: 30 mN or less</span></span><span class="hk-co" data-side="right" style="--x:62.43%;--y:31.94%"><span class="hk-co__k" aria-hidden="true">C</span><b>Skin pad, 16 cm²</b><span class="hk-co__v">limit 2: 0.50 mA per cm²</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:72.85%;--y:84.22%"><span class="hk-co__k" aria-hidden="true">D</span><b>Other pad sizes</b><span class="hk-co__v">not built yet</span></span><span class="hk-co" data-side="below" data-state="notrun" style="--x:47.63%;--y:86.14%"><span class="hk-co__k" aria-hidden="true">E</span><b>Real test data</b><span class="hk-co__v">not connected; a gap</span></span></div></div><ul class="hk-sr"><li>A: Insertion tool, you type its peak push</li><li>B: Wire tip at the wall, limit 1: 30 mN or less</li><li>C: Skin pad, 16 cm², limit 2: 0.50 mA per cm²</li><li>D: Other pad sizes, not built yet (not run)</li><li>E: Real test data, not connected; a gap (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A simplified drawing, not a device. The bar across the wire is the stop. B is in colour: the wire&#x27;s tip against the coil wall, where the push limit we set applies. D and E are gaps.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>The insertion tool (A) pushes the wire into a coiled duct, the inner ear drawn simply. The engineer types the tool's peak push force.</p>
+ <p>The wire's tip against the coil wall (B) is where the push limit applies. It is the one part drawn in colour.</p>
+ <p>The check treats the force typed at the tool as the force at the tip. The two are not the same, and we have not tested how far apart they are.</p>
+ <p>The skin pad (C) is fixed at 16 square centimetres. The typed peak current is spread over it to give current per square centimetre.</p>
+ <p>That step assumes the current spreads evenly over the whole pad. Current can gather at pad edges, and pulse shape and length matter too.</p>
+ <p>The check ignores both. We have not tested how much this changes the answer.</p>
+ <p>Other pad sizes (D) are not built. Real bench or lab test data (E) is not connected. Both are drawn as gaps, not as parts.</p>
+ <h3>Two numbers you type, six you cannot change</h3>
+ <p>The engineer types a device name and two numbers. Both boxes start with an example value that passes: 18.5 mN of push and 4.2 mA of current.</p>
+ <p>If a team designs only one device, it can leave the other box as it is. Then only its own number can fail.</p>
+ <p>Six more values are fixed in this version. They are the pad size and five values for limits 3 to 7. They are made up, not measured.</p>
+ <h3>The seven limits, with the starting values and the room left</h3>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Limit</th><th scope="col">Starting value</th><th scope="col">Limit we set</th><th scope="col">Room left</th></tr></thead>
+ <tbody>
+ <tr><td>1. Implant push force (typed)</td><td class="hk-mono">18.5 mN</td><td class="hk-mono">30 mN or less</td><td>11.5 mN</td></tr>
+ <tr><td>2. Skin current density (from typed current)</td><td class="hk-mono">0.263 mA per cm²</td><td class="hk-mono">0.50 or less</td><td>0.237 mA per cm²</td></tr>
+ <tr><td>3. Sound processing delay (fixed)</td><td class="hk-mono">6.2 ms</td><td class="hk-mono">10 ms or less</td><td>3.8 ms</td></tr>
+ <tr><td>4. Signal overlap between wire contacts (fixed)</td><td class="hk-mono">14%</td><td class="hk-mono">25% or less</td><td>11 points</td></tr>
+ <tr><td>5. Microphone signal over noise (fixed)</td><td class="hk-mono">22 dB</td><td class="hk-mono">at least 15 dB</td><td>7 dB</td></tr>
+ <tr><td>6. Nightly use rate (fixed)</td><td class="hk-mono">86%</td><td class="hk-mono">at least 70%</td><td>16 points</td></tr>
+ <tr><td>7. Share of users who improve (fixed)</td><td class="hk-mono">64%</td><td class="hk-mono">at least 45%</td><td>19 points</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">The starting values held to all seven limits. Room left is plain subtraction. Row 2 is 4.2 mA over the fixed 16 cm² pad.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>In Figure 2, mN means millinewtons, a very small push. The unit mA means milliamps, ms means milliseconds, and dB means decibels.</p>
+ <p>Sound processing delay is the time from sound to nerve signal. Signal overlap is how much one contact's signal spills onto its neighbours.</p>
+ <p>No unit basis or measuring method is defined for the fixed values in rows 3 to 5. They are example numbers, so there is no method to look for.</p>
+ <p>Rows 6 and 7 describe people, not the device. They are the share of nights the stimulator is worn, and the share whose symptoms improve.</p>
+ <h3>The limit board on the product screen</h3>
+ <p>On the product screen, all seven limits sit in one board. Each row has a short ruler with its limit drawn as a dashed line.</p>
+ <p>When the engineer drags or types, rows 1 and 2 redraw at once. They say the room left in words and units, such as "11.5 mN of room".</p>
+ <p>Rows 3 to 7 stay still and say "fixed example". The moving rows are a preview worked out in the browser.</p>
+ <p>The button reads "Check against our limits". Only the server's answer fills a "server said" mark on each row. Before a run it reads "not run", never zero.</p>
+ <p>If a number changes after a check, the board says the numbers changed since this check.</p>
+ <h3>What the server sends back</h3>
+ <p>The server checks that both numbers are positive and finite, and that the name is 1 to 80 characters. Anything else is refused with an error.</p>
+ <p>It then returns a pass, or each problem in plain words. Each run is saved in one shared demo account under a new project ID.</p>
+ <p>Each run also gets a check code. It is a SHA-256 fingerprint of the run's saved inputs and results. Keep a copy: if the saved record changes, it no longer matches.</p>
+ <p>The check code shows a change only if someone kept the first code to compare. It does not stop changes. Checking a code on the screen is not built yet.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a lab, a device or a person.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> This site cites no public record for any of the seven limits.</span></p>
+ <p>The code's notes give a reason for each limit in its own words, but name no paper, standard or year. Each limit would need checking against published work.</p>
+ <h3>Our calculation: what the code does with the numbers</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Seven limits, two typed numbers.</b> <span>Four limits sit in the implant check and three in the skin-pad check.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Only two limits can fail today.</b> <span>Limits 3 to 7 use fixed values that sit inside their limits, so they always pass.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The most current the pad allows.</b> <span>0.50 mA per square centimetre over 16 square centimetres gives 8 mA.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>A small rounding edge.</b> <span>Current per area is rounded to three decimal places before the check. So a current up to about 8.008 mA still passes.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings, made-up values and example prices</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of the wire, the coil and the pad. It is not a device or the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">B</span><div><b>The six fixed values.</b> <span>The 16 square centimetre pad and five values for limits 3 to 7. Made up, not measured.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$799 or $2,799 a month, as shown on the product screen. Example price, not live; no real price is set. How it would be sold is not chosen, so these are not a plan.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> No engineer, device or lab result has met this check.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the limits the right ones?</b> <span>Test: an implant engineer and a skin-pad engineer each check the limits against published work.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does a fast written answer help?</b> <span>Test: a free four-week pilot with two to four engineers from one team. Our bar: go on if at least two say it caught something their usual check missed. Stop if none do.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the limit board read clearly?</b> <span>Test: watch engineers read the rulers, and note what they misread.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the fixed rows mislead?</b> <span>Test: ask reviewers if rows that always pass look like real results.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is tool force close to tip force?</b> <span>The check assumes the push at the tool equals the push at the tip. Test: measure both on a bench model.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is an even spread over the pad close enough?</b> <span>The check ignores pad edges, pulse shape and pulse length. Test: a skin-pad engineer compares it with their own pad models.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Do the limits match lab results?</b> <span>Test: compare them with a team's own bench data, once a way to link it exists.</span></div></li>
+ </ol>
+ <p>During a pilot, nobody would act on a result. The results would only be compared with the team's usual check.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in everyday words</h2>
+ <h3>Safety: a pass is not a safety finding</h3>
+ <p>A pass means inside the limits we set. It does not say a device is fit for use, and it does not replace bench or lab tests.</p>
+ <p>A problem is not an alarm either. It names the limit, the number typed and how far over it is.</p>
+ <h3>Privacy: one shared demo account today</h3>
+ <p>Every run is saved on our private test server, in one shared demo account. Others trying the demo could see it.</p>
+ <p>Where a pilot team's numbers would be stored, and who could see them, is not decided yet. That decision comes before any team types its own numbers.</p>
+ <p>The check uses design numbers only. It never asks for a patient's name or details.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>No regulator has reviewed it, and it is not cleared by the FDA (the US Food and Drug Administration). We do not market it as a medical device.</p>
+ <p>This is our reading of the questions, not legal or regulatory advice. An expert would need to check each point.</p>
+ <p>Our reading is that a design tool for engineers, used before any patient, may not be a medical device itself. The devices it checks are.</p>
+ <p>That reading could change if teams used a result to sign off a design, or if we described it that way.</p>
+ <p>If it were treated as a device, a lower-risk route might apply. That could be a 510(k), if a similar product is already on sale, or De Novo, if not.</p>
+ <p>The implants and stimulators it checks follow their own routes. We have not checked which route cochlear implants take, and this site cites no public record for it.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Five questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Who checks the limits?</b> <span>Which engineer or published source should confirm each limit before anyone relies on it?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>One tool or two?</b> <span>Should hearing implants and skin-pad stimulators share one check, or stand alone?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Do the use rates belong?</b> <span>Nightly use and the share who improve describe people, not the device. Should a design check hold them?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>When do fixed values become typed?</b> <span>Real designs differ. Letting engineers type them adds checks that would also need review.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Which planned extras are real?</b> <span>The code's price plans list regulator paperwork packs and a records log. Neither is built or confirmed.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Cochlear implant</dt><dd>A hearing implant placed in the inner ear. It goes in as a thin wire.</dd></div>
+ <div><dt>Implant wire</dt><dd>The thin lead that goes into the inner ear. Points along it, the contacts, send signals.</dd></div>
+ <div><dt>Skin-pad stimulator</dt><dd>A small device that sends current through a pad on the skin, here for migraine or ADHD.</dd></div>
+ <div><dt>ADHD</dt><dd>Attention deficit hyperactivity disorder.</dd></div>
+ <div><dt>mN</dt><dd>Millinewtons, a unit of a very small push.</dd></div>
+ <div><dt>mA</dt><dd>Milliamps, a unit of electric current.</dd></div>
+ <div><dt>ms and dB</dt><dd>Milliseconds, a unit of time. Decibels, a unit for how much louder one sound is than another.</dd></div>
+ <div><dt>Limit we set</dt><dd>A number the builders chose. No one has reviewed it.</dd></div>
+ <div><dt>Check code</dt><dd>A SHA-256 fingerprint of a run's saved inputs and results. It no longer matches if the record changes.</dd></div>
+ <div><dt>Tests on donated ear bones</dt><dd>Lab tests that push implant wires into inner ears from donated human bone.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k), De Novo and PMA</dt><dd>FDA routes to market. 510(k) is for products like one already on sale. De Novo is for new lower-risk kinds. PMA, premarket approval, is the strictest.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurocochlear-hear.html">NeuroCochlear Hear product page</a></li>
+ <li><a href="../decks/neurocochlear-hear.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

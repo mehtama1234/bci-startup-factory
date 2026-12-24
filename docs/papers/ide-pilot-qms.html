@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDE-Pilot QMS · White paper</title>
+<meta name="description" content="A white paper on IDE-Pilot QMS, our untested idea for software that threads each brain-device safety requirement to its lab test and a named sign-off, then seals the records. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>/* IDE-Pilot QMS mark only: the tied-off thread and its wordmark, as on its landing page. Kit tokens only. */.ipq-lockup{display:block;color:var(--ink);overflow:visible;max-width:100%;height:auto;margin:0 0 var(--s15)}.ipq-word{font:600 var(--t-body)/1 var(--font-ui);fill:currentColor;letter-spacing:.01em}</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about IDE-Pilot QMS">
+ <a href="../startups/ide-pilot-qms.html">Idea page</a>
+ <a href="../memos/ide-pilot-qms.html">Full notes (memo)</a>
+ <a href="../decks/ide-pilot-qms.html">Slide deck</a>
+ <a href="ide-pilot-qms.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">IDE-Pilot QMS <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not tested</span><span>Software only</span></p>
+ <svg class="ipq-lockup" viewBox="0 0 220 44" width="220" height="44" role="img" aria-label="IDE-Pilot QMS: a thread through three eyelets, tied off"><title>IDE-Pilot QMS</title><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -1) scale(1.3)"><path d="M10 13.7c2.5-.2 4.4 1.8 4.4 4.3 0 2.4-1.9 4.4-4.3 4.4-2.5.1-4.5-1.8-4.5-4.3-.1-2.4 1.9-4.3 4.4-4.4z"/><path d="M22.1 13.8c2.4-.1 4.3 1.9 4.2 4.3 0 2.5-2 4.3-4.4 4.3-2.4 0-4.3-2-4.2-4.4 0-2.4 2-4.2 4.4-4.2z"/><path d="M34 13.6c2.5.1 4.3 2 4.2 4.5-.1 2.4-2 4.2-4.4 4.2-2.4-.1-4.3-2-4.2-4.4.1-2.5 2-4.4 4.4-4.3z"/><path d="M1.5 25.5C4.5 24 6.6 19 10 18.1c3.4-.9 4.5 6.2 7.7 6 3.1-.2 1.7-6.5 4.4-6.3 3 .2 4 6.7 7.5 6.4 3.3-.3 1.4-6.5 4.4-6.2 3.2.3 4.9 2.4 7.8 2.2"/><path d="M41.8 20.2c2.7-.3 4.4 1.4 3.9 3.3-.5 1.8-3.2 1.9-3.6.1-.4-1.9 1.9-3.9 4.6-3.6M46.7 20c1-1.2 1.5-2.8 1.2-4.3M45.7 24.9c1 .9 1.6 2.3 1.5 3.7"/></g><text x="76" y="28" class="ipq-word">IDE-Pilot QMS</text></svg>
+ <h1>IDE-Pilot QMS: <em>safety records threaded to their tests and sign-offs, then sealed</em></h1>
+ <p class="hk-lede">For heads of quality and regulatory work at young brain-device companies, and their advisers. It gives the plan, its few numbers and its gaps in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. IDE-Pilot QMS is a made-up working name. We plan brain-device companies and raise money for them, so we are not a neutral judge.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">IDE-Pilot QMS in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>IDE-Pilot QMS is our untested plan for software that keeps the safety records of a brain device in one checked thread.</li>
+ <li>Each written requirement would link to its lab test and a named person's sign-off. A missing link shows as a gap.</li>
+ <li>With no gaps left, the records would be sealed into one bundle. Any later change would visibly break the seal.</li>
+ <li>Only an early bundle builder exists, tried by us on test data. It is not cleared by the FDA, and no outside team has used it.</li>
+ <li>We want two conversations: quality leads about the trace map, and a regulatory adviser about device status.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">We think a brain-device paper trail can break without anyone seeing it</h2>
+ <p>Before a first test of a brain device in people, a US company usually needs an IDE (investigational device exemption). That is FDA permission to test an unapproved device in people.</p>
+ <p>In our reading, the company must then show a linked paper trail. Each requirement says what the device must do. Each must point to a test and a sign-off. This is our reading of 21 CFR 820, below; we have not checked the exact clause.</p>
+ <p>We have not interviewed any quality leads, engineers, reviewers or advisers yet. What follows is our reading of their needs, not their words.</p>
+ <h3>Four people touch each record</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>The quality and regulatory lead.</b> <span>Owns the records and would buy the software. Reads every line as if an inspector reads it next.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Engineers.</b> <span>Run bench tests and attach the results to requirements.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Reviewers.</b> <span>Sign, by name, that a test shows a requirement is met.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>Outside regulatory advisers.</b> <span>Check the records before they go to the FDA. They read and comment only.</span></div></li>
+ </ol>
+ <p>Patients and clinicians do not use it. It never touches a patient. Patients would gain only if teams reach a first test in people sooner, and that is not known.</p>
+ <h3>Three sets of rules ask for links that show changes</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">A</span><div><b>US quality rules for device makers.</b> <span>21 CFR 820. Since 2 February 2026 it is the QMSR, which builds in ISO 13485. The FDA's final rule, US Federal Register, 2 February 2024.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">B</span><div><b>A standard for device software.</b> <span>IEC 62304, an international standard for how medical-device software is built. We have not checked its text; no source is cited here.</span></div></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">C</span><div><b>Rules for electronic records.</b> <span>21 CFR Part 11, the US rules for electronic records and signatures. We have not checked its text; no source is cited here.</span></div></li>
+ </ol>
+ <p>Our reading is that each asks for links that show if anything was changed. A changed requirement must show up in every test and sign-off it touches.</p>
+ <p>Our notes say teams often keep these links in loose spreadsheets. We assume this is common; we have not checked. A spreadsheet does not warn anyone when a link breaks.</p>
+ <p>Our planning notes also guess at the cost of this work. They give 12 to 18 months and about $500,000 in adviser fees per team. Neither figure is measured; section 4 lists them as guesses.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">One record moves from a written line to a sealed bundle</h2>
+ <p>A team would set up one device program. It adds requirements, attaches lab results and collects sign-offs. When no gaps are left, it builds and downloads the sealed bundle.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.040"><svg class="dk" viewBox="-224.15 -118.90 607.03 297.50" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One safety record moving along a bench: a written requirement, a lab test, a sign-off, a thread of links between them, and a sealed bundle (document list not yet known)"><title>One safety record moving along a bench: a written requirement, a lab test, a sign-off, a thread of links between them, and a sealed bundle (document list not yet known)</title><polygon class="sh" points="-11.3,22.1 22.5,41.6 -6.8,58.5 -40.5,39.0"/><polygon class="sh" points="39.4,54.0 73.2,73.5 43.9,90.4 10.1,70.9"/><polygon class="sh" points="87.8,81.9 114.8,97.5 91.2,111.2 64.2,95.5"/><polygon class="sh" points="134.0,108.5 163.2,125.4 131.7,143.6 102.5,126.8"/><polygon class="ft e" points="-5.6,-16.2 230.8,120.2 157.6,162.5 -78.8,26.0"/><polygon class="fl e" points="-78.8,32.5 157.6,169.0 157.6,162.5 -78.8,26.0"/><polygon class="fr e" points="230.8,126.8 157.6,169.0 157.6,162.5 230.8,120.2"/><polygon class="side-h" points="-78.8,32.5 157.6,169.0 157.6,162.5 -78.8,26.0"/><path class="gl" d="M11.3 -6.5L-61.9 35.8M28.1 3.2L-45.0 45.5M45.0 13.0L-28.1 55.2M61.9 22.8L-11.3 65.0M78.8 32.5L5.6 74.8M95.7 42.2L22.5 84.5M112.6 52.0L39.4 94.2M129.5 61.8L56.3 104.0M146.4 71.5L73.2 113.8M163.2 81.2L90.1 123.5M180.1 91.0L107.0 133.2M197.0 100.8L123.8 143.0M213.9 110.5L140.7 152.8M-22.5 -6.5L213.9 130.0M-39.4 3.2L197.0 139.8M-56.3 13.0L180.1 149.5M-73.2 22.8L163.2 159.2"/><g data-sp="requirements"><polygon class="ft e" points="-11.3,2.0 22.5,21.5 -6.8,38.4 -40.5,18.9"/><polygon class="fl e" points="-40.5,23.4 -6.8,42.9 -6.8,38.4 -40.5,18.9"/><polygon class="fr e" points="22.5,26.0 -6.8,42.9 -6.8,38.4 22.5,21.5"/></g><g data-sp="requirements"><polygon class="ft e" points="-10.1,4.7 14.6,19.0 -6.8,31.3 -31.5,17.0"/><polygon class="fl e" points="-31.5,18.9 -6.8,33.2 -6.8,31.3 -31.5,17.0"/><polygon class="fr e" points="14.6,20.8 -6.8,33.2 -6.8,31.3 14.6,19.0"/></g><g data-sp="requirements"><polygon class="ft e" points="-9.8,4.4 15.0,18.7 -6.4,31.0 -31.2,16.7"/><polygon class="fl e" points="-31.2,18.5 -6.4,32.8 -6.4,31.0 -31.2,16.7"/><polygon class="fr e" points="15.0,20.5 -6.4,32.8 -6.4,31.0 15.0,18.7"/></g><g data-sp="requirements"><polygon class="ft e" points="-9.5,4.0 15.3,18.3 -6.1,30.7 -30.8,16.4"/><polygon class="fl e" points="-30.8,18.2 -6.1,32.5 -6.1,30.7 -30.8,16.4"/><polygon class="fr e" points="15.3,20.1 -6.1,32.5 -6.1,30.7 15.3,18.3"/></g><g data-sp="requirements"><path class="ln" d="M-9.0 7.4 L6.8 16.5"/></g><g data-sp="requirements"><path class="ln" d="M-14.1 10.3 L1.7 19.4"/></g><g data-sp="requirements"><path class="ln" d="M-19.1 13.2 L-3.4 22.3"/></g><g data-sp="bench test"><polygon class="ft e" points="39.4,18.8 73.2,38.3 43.9,55.2 10.1,35.8"/><polygon class="fl e" points="10.1,52.6 43.9,72.1 43.9,55.2 10.1,35.8"/><polygon class="fr e" points="73.2,55.2 43.9,72.1 43.9,55.2 73.2,38.3"/></g><g data-sp="bench test"><polygon class="tex" points="68.7,53.3 48.4,65.0 48.4,55.9 68.7,44.2"/></g><g data-sp="bench test"><polygon class="fr e" points="34.5,25.4 34.6,24.7 34.8,24.1 35.3,23.5 35.9,22.9 36.6,22.4 37.4,22.0 38.4,21.7 39.4,21.4 40.5,21.3 41.7,21.2 42.8,21.3 43.9,21.4 44.9,21.7 45.9,22.0 46.7,22.4 47.5,22.9 48.0,23.5 48.5,24.1 48.7,24.7 48.8,25.4 48.8,37.0 48.7,37.7 48.5,38.3 48.0,38.9 47.5,39.5 46.7,40.0 45.9,40.4 44.9,40.7 43.9,41.0 42.8,41.1 41.7,41.2 40.5,41.1 39.4,41.0 38.4,40.7 37.4,40.4 36.6,40.0 35.9,39.5 35.3,38.9 34.8,38.3 34.6,37.7 34.5,37.0"/><polygon class="ft e" points="46.7,28.3 45.9,28.7 44.9,29.0 43.9,29.3 42.8,29.4 41.7,29.5 40.5,29.4 39.4,29.3 38.4,29.0 37.4,28.7 36.6,28.3 35.9,27.8 35.3,27.2 34.8,26.6 34.6,26.0 34.5,25.4 34.6,24.7 34.8,24.1 35.3,23.5 35.9,22.9 36.6,22.4 37.4,22.0 38.4,21.7 39.4,21.4 40.5,21.3 41.7,21.2 42.8,21.3 43.9,21.4 44.9,21.7 45.9,22.0 46.7,22.4 47.5,22.9 48.0,23.5 48.5,24.1 48.7,24.7 48.8,25.4 48.7,26.0 48.5,26.6 48.0,27.2 47.5,27.8"/><polygon class="ln-fill" points="44.1,26.8 43.7,27.0 43.2,27.2 42.7,27.3 42.2,27.3 41.7,27.4 41.1,27.3 40.6,27.3 40.1,27.2 39.6,27.0 39.2,26.8 38.8,26.5 38.5,26.3 38.3,26.0 38.2,25.7 38.2,25.4 38.2,25.0 38.3,24.7 38.5,24.4 38.8,24.2 39.2,23.9 39.6,23.7 40.1,23.5 40.6,23.4 41.1,23.4 41.7,23.3 42.2,23.4 42.7,23.4 43.2,23.5 43.7,23.7 44.1,23.9 44.5,24.2 44.8,24.4 45.0,24.7 45.1,25.0 45.2,25.4 45.1,25.7 45.0,26.0 44.8,26.3 44.5,26.5"/></g><g data-sp="bench test"><polygon class="ft e" points="41.7,18.2 48.4,22.1 41.7,26.0 34.9,22.1"/><polygon class="fl e" points="34.9,25.4 41.7,29.3 41.7,26.0 34.9,22.1"/><polygon class="fr e" points="48.4,25.4 41.7,29.3 41.7,26.0 48.4,22.1"/></g><g data-sp="sign-off"><polygon class="ft e" points="87.8,61.1 114.8,76.7 91.2,90.4 64.2,74.8"/><polygon class="fl e" points="64.2,81.2 91.2,96.9 91.2,90.4 64.2,74.8"/><polygon class="fr e" points="114.8,83.2 91.2,96.9 91.2,90.4 114.8,76.7"/></g><g data-sp="sign-off"><polygon class="ft e" points="88.9,64.9 105.8,74.6 92.3,82.4 75.4,72.7"/><polygon class="fl e" points="75.4,73.5 92.3,83.2 92.3,82.4 75.4,72.7"/><polygon class="fr e" points="105.8,75.4 92.3,83.2 92.3,82.4 105.8,74.6"/></g><g data-sp="sign-off"><polygon class="fr e" points="85.6,69.5 85.7,69.0 85.9,68.6 86.2,68.1 86.7,67.7 87.2,67.3 87.9,67.0 88.7,66.7 89.5,66.5 90.3,66.4 91.2,66.3 92.1,66.4 92.9,66.5 93.7,66.7 94.5,67.0 95.1,67.3 95.7,67.7 96.2,68.1 96.5,68.6 96.7,69.0 96.8,69.5 96.8,74.0 96.7,74.5 96.5,75.0 96.2,75.4 95.7,75.9 95.1,76.2 94.5,76.6 93.7,76.8 92.9,77.0 92.1,77.2 91.2,77.2 90.3,77.2 89.5,77.0 88.7,76.8 87.9,76.6 87.2,76.2 86.7,75.9 86.2,75.4 85.9,75.0 85.7,74.5 85.6,74.0"/><polygon class="ft e" points="95.1,71.8 94.5,72.2 93.7,72.4 92.9,72.6 92.1,72.7 91.2,72.8 90.3,72.7 89.5,72.6 88.7,72.4 87.9,72.2 87.3,71.8 86.7,71.4 86.2,71.0 85.9,70.5 85.7,70.1 85.6,69.6 85.7,69.0 85.9,68.6 86.2,68.1 86.7,67.7 87.3,67.3 87.9,66.9 88.7,66.7 89.5,66.5 90.3,66.4 91.2,66.3 92.1,66.4 92.9,66.5 93.7,66.7 94.5,66.9 95.1,67.3 95.7,67.7 96.2,68.1 96.5,68.6 96.7,69.0 96.8,69.5 96.7,70.1 96.5,70.5 96.2,71.0 95.7,71.4"/></g><g data-sp="sign-off"><polygon class="fr e" points="89.3,60.5 89.3,60.3 89.4,60.1 89.5,60.0 89.7,59.8 89.8,59.7 90.1,59.6 90.3,59.5 90.6,59.4 90.9,59.4 91.2,59.4 91.5,59.4 91.8,59.4 92.1,59.5 92.3,59.6 92.5,59.7 92.7,59.8 92.9,60.0 93.0,60.1 93.1,60.3 93.1,60.5 93.1,69.5 93.1,69.7 93.0,69.9 92.9,70.0 92.7,70.2 92.5,70.3 92.3,70.4 92.1,70.5 91.8,70.6 91.5,70.6 91.2,70.7 90.9,70.6 90.6,70.6 90.3,70.5 90.1,70.4 89.8,70.3 89.7,70.2 89.5,70.0 89.4,69.9 89.3,69.7 89.3,69.5"/><polygon class="ft e" points="92.5,61.2 92.3,61.3 92.1,61.4 91.8,61.5 91.5,61.5 91.2,61.6 90.9,61.5 90.6,61.5 90.3,61.4 90.1,61.3 89.8,61.2 89.6,61.1 89.5,61.0 89.4,60.8 89.3,60.6 89.3,60.5 89.3,60.3 89.4,60.1 89.5,59.9 89.6,59.8 89.8,59.7 90.1,59.6 90.3,59.5 90.6,59.4 90.9,59.4 91.2,59.3 91.5,59.4 91.8,59.4 92.1,59.5 92.3,59.6 92.5,59.7 92.7,59.8 92.9,59.9 93.0,60.1 93.1,60.3 93.1,60.5 93.1,60.6 93.0,60.8 92.9,61.0 92.7,61.1"/></g><g data-sp="sign-off"><circle class="ft e" cx="91.2" cy="58.5" r="3.5"/></g><g data-sp="links"><path class="tb tb-o" d="M-29.3 33.1 L-32.6 35.1 L18.0 64.4 L21.4 62.4" stroke-width="6.6"/><path class="tb tb-i" d="M-29.3 33.1 L-32.6 35.1 L18.0 64.4 L21.4 62.4" stroke-width="4.1"/></g><g data-sp="links"><path class="tb tb-o" d="M21.4 62.4 L18.0 64.4 L66.4 92.3 L72.1 89.1" stroke-width="6.6"/><path class="tb tb-i" d="M21.4 62.4 L18.0 64.4 L66.4 92.3 L72.1 89.1" stroke-width="4.1"/></g><g data-sp="links"><path class="tb tb-o" d="M72.1 89.1 L66.4 92.3 L109.2 117.0 L112.6 115.0" stroke-width="6.6"/><path class="tb tb-i" d="M72.1 89.1 L66.4 92.3 L109.2 117.0 L112.6 115.0" stroke-width="4.1"/></g><g data-sp="sealed bundle"><g class="focus"><polygon class="ft e" points="134.0,72.2 163.2,89.0 131.7,107.3 102.5,90.3"/><polygon class="fl e" points="102.5,108.5 131.7,125.5 131.7,107.3 102.5,90.3"/><polygon class="fr e" points="163.2,107.2 131.7,125.5 131.7,107.3 163.2,89.0"/></g></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 107.3 L131.7 124.2"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 106.0 L131.7 122.9"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 104.7 L131.7 121.6"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 103.4 L131.7 120.3"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 102.1 L131.7 119.0"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 100.8 L131.7 117.7"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 99.5 L131.7 116.4"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 98.2 L131.7 115.1"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 96.9 L131.7 113.8"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 95.6 L131.7 112.5"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 94.3 L131.7 111.2"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 93.0 L131.7 109.9"/></g><g data-sp="sealed bundle"><path class="ln" d="M102.4 91.7 L131.7 108.6"/></g><g data-sp="regulator review, not done"><g data-state="notrun"><polygon class="tex" points="174.5,118.9 199.3,133.2 172.3,148.8 147.5,134.5"/><path class="ghost" d="M174.5 118.9L199.3 133.2M199.3 133.2L172.3 148.8M172.3 148.8L147.5 134.5M147.5 134.5L174.5 118.9M174.5 103.3L199.3 117.6M199.3 117.6L172.3 133.2M172.3 133.2L147.5 118.9M147.5 118.9L174.5 103.3M174.5 118.9L174.5 103.3M199.3 133.2L199.3 117.6M172.3 148.8L172.3 133.2M147.5 134.5L147.5 118.9"/></g></g><g data-sp="sealed bundle"><polygon class="halo" points="159.9,123.5 156.1,125.4 152.0,127.0 147.5,128.3 142.7,129.2 137.8,129.8 132.8,130.0 127.9,129.8 123.0,129.2 118.2,128.3 113.7,127.0 109.6,125.4 105.8,123.5 102.5,121.3 99.8,118.9 97.5,116.3 95.9,113.6 95.0,110.8 94.6,107.9 95.0,105.0 95.9,102.2 97.5,99.5 99.8,96.9 102.5,94.5 105.8,92.3 109.6,90.4 113.7,88.8 118.2,87.5 123.0,86.6 127.9,86.0 132.8,85.8 137.8,86.0 142.7,86.6 147.5,87.5 152.0,88.8 156.1,90.4 159.9,92.3 163.2,94.5 165.9,96.9 168.2,99.5 169.8,102.2 170.7,105.0 171.1,107.9 170.7,110.8 169.8,113.6 168.2,116.3 165.9,118.9 163.2,121.3"/></g><path class="co-l" d="M-28.1 13.7L-68.1 13.7"/><circle class="co-d" cx="-28.1" cy="13.7" r="2.6"/><path class="co-l" d="M41.7 22.1L41.7 -82.9"/><circle class="co-d" cx="41.7" cy="22.1" r="2.6"/><path class="co-l" d="M91.2 55.9L91.2 10.9"/><circle class="co-d" cx="91.2" cy="55.9" r="2.6"/><path class="co-l" d="M41.7 78.0L41.7 133.0"/><circle class="co-d" cx="41.7" cy="78.0" r="2.6"/><path class="co-l co-f" d="M153.1 98.8L213.1 58.8"/><circle class="co-d co-f" cx="153.1" cy="98.8" r="2.6"/><path class="co-l" d="M186.9 132.6L226.9 172.6"/><circle class="co-d" cx="186.9" cy="132.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:25.70%;--y:44.55%"><span class="hk-co__k" aria-hidden="true">A</span><b>Requirement</b><span class="hk-co__v">what the device must do</span></span><span class="hk-co" data-side="above" style="--x:43.79%;--y:12.10%"><span class="hk-co__k" aria-hidden="true">B</span><b>Bench test</b><span class="hk-co__v">a lab check, not in people</span></span><span class="hk-co" data-side="above" style="--x:51.95%;--y:43.63%"><span class="hk-co__k" aria-hidden="true">C</span><b>Sign-off</b><span class="hk-co__v">a named person agrees</span></span><span class="hk-co" data-side="below" style="--x:43.79%;--y:84.67%"><span class="hk-co__k" aria-hidden="true">D</span><b>Thread</b><span class="hk-co__v">the links our software keeps</span></span><span class="hk-co" data-side="right" data-state="focus" style="--x:72.03%;--y:59.73%"><span class="hk-co__k" aria-hidden="true">E</span><b>Sealed bundle</b><span class="hk-co__v">document list not yet known</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:74.30%;--y:97.98%"><span class="hk-co__k" aria-hidden="true">F</span><b>Regulator review</b><span class="hk-co__v">not done; a step, not a part</span></span></div></div><ul class="hk-sr"><li>A: Requirement, what the device must do</li><li>B: Bench test, a lab check, not in people</li><li>C: Sign-off, a named person agrees</li><li>D: Thread, the links our software keeps</li><li>E: Sealed bundle, document list not yet known</li><li>F: Regulator review, not done; a step, not a part (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A to C are the steps. D is the thread our software would keep between them. E, the sealed bundle a team would send on, is the one part in colour. F has not happened.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 follows one record. The requirement (A) says what the device must do, such as "the implant stays below its heat limit".</p>
+ <p>The bench test (B) is a lab check, not a test in people. The sign-off (C) is a named person agreeing that the test shows the requirement is met.</p>
+ <p>The thread (D) is the set of links our software would keep between them. A missing link is a gap, and the trace map shows it in words.</p>
+ <p>The sealed bundle (E) is the one part in colour, because the seal is the core of this idea. Regulator review (F) has not happened, so it is drawn as a gap.</p>
+ <h3>What the seal does</h3>
+ <p>The seal is a digital fingerprint of the records. If anyone edits a file after sealing, the fingerprint no longer matches. The software then says which rows changed.</p>
+ <p>The product seal is planned, not built. The idea page runs a working sketch on made-up records. Its fingerprint is a real SHA-256 code, worked out by the reader's browser.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Step</th><th scope="col">What the person does</th><th scope="col">Gaps left</th><th scope="col">Seal says</th></tr></thead>
+ <tbody>
+ <tr><td>Start</td><td>Four made-up requirements, nothing attached</td><td class="hk-mono">8 gaps</td><td>Not sealed yet</td></tr>
+ <tr><td>Seal too early</td><td>Lead presses "Seal the bundle"</td><td class="hk-mono">8 gaps</td><td>Not built. 8 gaps left.</td></tr>
+ <tr><td>Close the gaps</td><td>Engineer attaches four tests; reviewer signs four rows</td><td class="hk-mono">0 gaps</td><td>Not sealed yet</td></tr>
+ <tr><td>Seal</td><td>Lead presses "Seal the bundle"</td><td class="hk-mono">0 gaps</td><td>Seal intact</td></tr>
+ <tr><td>Change one line</td><td>Requirement 2 gains the words "within one second"</td><td class="hk-mono">1 gap</td><td>Seal broken; requirement 2 needs re-check</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">One run of the trace-map sketch, step by step. The records are made up. Undoing the change makes the fingerprint match again.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>A signed row names its signer. A sign-off cannot be given before a test is attached. When a requirement changes after signing, its sign-off returns to "needs re-check".</p>
+ <p>The first version would hold one device program per company, a full change history, the sealed bundle and read-only access for advisers. It would cover US rules only, with no patient data.</p>
+ <p>Left out on purpose: live links to lab instruments, electronic sending to the FDA, a phone app and automatic writing of records.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label, or says in words that it is our own guess. Nothing here is a measured result of IDE-Pilot QMS, because nothing has been measured.</p>
+ <h3>Public record: one rule change</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>US quality rules renamed and rebuilt.</b> <span>21 CFR 820 is the QMSR from 2 February 2026, and it builds in ISO 13485. The FDA's final rule, US Federal Register, 2 February 2024.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>That is the only public record on this page. IEC 62304 and 21 CFR Part 11 are named, but we have not checked their texts here.</p>
+ <p class="hk-zone"><span><b>No measured numbers.</b> No team has used the software, so there is no time saved, error rate or set-up time to report.</span></p>
+ <h3>Our calculation: none, only two guesses</h3>
+ <p class="hk-zone"><span><b>We show no model calculation as evidence.</b> The two numbers below are our own guesses, so they carry no label.</span></p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>14 documents in one bundle.</b> <span>Our own guess, a placeholder from our design, not a calculation. Which 14 documents is not known; our sources do not list them.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Time and fees today.</b> <span>Our own guess: 12 to 18 months and about $500,000 in adviser fees per team. From our planning notes, not measured.</span></div></li>
+ </ul>
+ <h3>Teaching picture: example money to show scale</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$2,500 to $6,000 a month per device program. Optional help before an early FDA feedback meeting: $15,000. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Money before first income.</b> <span>About $2.5 million, and no income before month 9. An older model input said 6 months; we dropped it.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These money figures are not a forecast. Nobody has paid for this idea. We also dropped the model's five-year income figure, because nothing stood behind it.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No quality lead, adviser or team has seen or used the software.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Trust in a new tool.</b> <span>Would quality leads keep legal records in it? First test: a clickable mock-up with 5 quality leads, asking what would stop them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The bundle's contents.</b> <span>Does it match what reviewers expect? First test: build one for a made-up device and pay an independent adviser to mark it up.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The seal and signatures.</b> <span>Can they be faked or edited unseen? First test: an outside reviewer tries both, on test data.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Gaps shown in words.</b> <span>Is a striped box with a word read faster than a coloured dot? First test: show 5 quality leads both versions and time them.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Set-up time.</b> <span>Our guess is one afternoon for a first device program. First test: a paper prototype with 5 quality leads, timed.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Bringing in a real spreadsheet.</b> <span>Can a team's own sheet be matched to ours? First test: ask 5 quality leads for an anonymised sheet and match columns on paper.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>The error words.</b> <span>Are they clear? First test: read each message aloud to 5 people and ask what they would do next.</span></div></li>
+ </ol>
+ <p>Our idea page counts nine cheap tests of the screens. Four are above: gaps in words, set-up time, a real spreadsheet and the error words.</p>
+ <p>The other five each use 5 to 10 people. Would reviewers accept a password at every signature? Would advisers prefer read-only links to emailed files?</p>
+ <p>Would engineers write a short note with each result? Is one device program enough at first? Do people notice new tasks?</p>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path</h2>
+ <h3>Safety: the software never touches a patient</h3>
+ <p>IDE-Pilot QMS holds records about a device. It does not run tests, control a device or store patient data in the first version.</p>
+ <p>Its safety risk is indirect. A wrong link, or a seal that misses a change, could hide a gap in a device's evidence. That is why the outside seal test comes before volunteer use.</p>
+ <p>A team would still need its own people to judge every test. The software would only show whether each link exists and whether the records changed.</p>
+ <h3>Privacy: company records, not patient records</h3>
+ <p>The first version would keep no patient data. It would still hold a company's private design records, so access matters.</p>
+ <p>Advisers would get read-only access until an end date. Whether the software runs on our servers or on each company's computers is not decided. Who holds the keys that make the seal is not decided either.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it.</p>
+ <p>The deciding question is whether this software is itself a medical device. Our planning model gives two answers, and we do not know which is right.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.895"><svg class="dk" viewBox="-125.51 -53.80 516.89 272.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One gate, then two lanes: the adviser&#x27;s written opinion decides between no FDA review and a 510(k) review; the gate is shut and both lanes are drawn as gaps"><title>One gate, then two lanes: the adviser&#x27;s written opinion decides between no FDA review and a 510(k) review; the gate is shut and both lanes are drawn as gaps</title><polygon class="sh" points="-39.5,30.0 -12.5,45.6 -37.4,60.0 -64.4,44.4"/><polygon class="ft e" points="-5.2,-12.6 265.0,143.4 150.7,209.4 -119.5,53.4"/><polygon class="fl e" points="-119.5,57.0 150.7,213.0 150.7,209.4 -119.5,53.4"/><polygon class="fr e" points="265.0,147.0 150.7,213.0 150.7,209.4 265.0,143.4"/><path class="dash" d="M-62.4 20.3 L20.8 68.3"/><path class="dash" d="M41.6 80.3 L101.8 81.5 L226.6 153.5"/><path class="dash" d="M41.6 80.3 L43.6 115.1 L168.4 187.1"/><g data-sp="records today"><polygon class="ft e" points="-39.5,13.2 -12.5,28.8 -37.4,43.2 -64.4,27.6"/><polygon class="fl e" points="-64.4,33.6 -37.4,49.2 -37.4,43.2 -64.4,27.6"/><polygon class="fr e" points="-12.5,34.8 -37.4,49.2 -37.4,43.2 -12.5,28.8"/></g><g data-sp="records today"><polygon class="ft e" points="-39.0,15.1 -19.2,26.5 -37.9,37.3 -57.7,25.9"/><polygon class="fl e" points="-57.7,27.3 -37.9,38.7 -37.9,37.3 -57.7,25.9"/><polygon class="fr e" points="-19.2,27.9 -37.9,38.7 -37.9,37.3 -19.2,26.5"/></g><g data-sp="records today"><polygon class="ft e" points="-38.8,14.7 -19.0,26.1 -37.7,36.9 -57.5,25.5"/><polygon class="fl e" points="-57.5,26.9 -37.7,38.3 -37.7,36.9 -57.5,25.5"/><polygon class="fr e" points="-19.0,27.5 -37.7,38.3 -37.7,36.9 -19.0,26.1"/></g><g data-sp="records today"><polygon class="ft e" points="-38.6,14.3 -18.8,25.7 -37.5,36.5 -57.3,25.1"/><polygon class="fl e" points="-57.3,26.6 -37.5,38.0 -37.5,36.5 -57.3,25.1"/><polygon class="fr e" points="-18.8,27.2 -37.5,38.0 -37.5,36.5 -18.8,25.7"/></g><g data-sp="adviser opinion"><polygon class="ft e" points="52.0,16.8 56.1,19.2 52.0,21.6 47.8,19.2"/><polygon class="fl e" points="47.8,60.0 52.0,62.4 52.0,21.6 47.8,19.2"/><polygon class="fr e" points="56.1,60.0 52.0,62.4 52.0,21.6 56.1,19.2"/></g><g data-sp="adviser opinion"><polygon class="ft e" points="48.8,27.0 50.9,28.2 9.4,52.2 7.3,51.0"/><polygon class="fl e" points="7.3,82.2 9.4,83.4 9.4,52.2 7.3,51.0"/><polygon class="fr e" points="50.9,59.4 9.4,83.4 9.4,52.2 50.9,28.2"/></g><g data-sp="adviser opinion"><polygon class="tex" points="50.9,59.4 9.4,83.4 9.4,52.2 50.9,28.2"/></g><g data-sp="adviser opinion"><polygon class="ft e" points="6.2,43.2 10.4,45.6 6.2,48.0 2.1,45.6"/><polygon class="fl e" points="2.1,86.4 6.2,88.8 6.2,48.0 2.1,45.6"/><polygon class="fr e" points="10.4,86.4 6.2,88.8 6.2,48.0 10.4,45.6"/></g><g data-sp="no review"><g data-state="notrun"><polygon class="tex" points="176.7,110.4 207.8,128.4 182.9,142.8 151.7,124.8"/><path class="ghost" d="M176.7 110.4L207.8 128.4M207.8 128.4L182.9 142.8M182.9 142.8L151.7 124.8M151.7 124.8L176.7 110.4M176.7 98.4L207.8 116.4M207.8 116.4L182.9 130.8M182.9 130.8L151.7 112.8M151.7 112.8L176.7 98.4M176.7 110.4L176.7 98.4M207.8 128.4L207.8 116.4M182.9 142.8L182.9 130.8M151.7 124.8L151.7 112.8"/></g></g><g data-sp="510k review"><g data-state="notrun"><polygon class="tex" points="118.5,144.0 149.6,162.0 124.7,176.4 93.5,158.4"/><path class="ghost" d="M118.5 144.0L149.6 162.0M149.6 162.0L124.7 176.4M124.7 176.4L93.5 158.4M93.5 158.4L118.5 144.0M118.5 122.4L149.6 140.4M149.6 140.4L124.7 154.8M124.7 154.8L93.5 136.8M93.5 136.8L118.5 122.4M118.5 144.0L118.5 122.4M149.6 162.0L149.6 140.4M124.7 176.4L124.7 154.8M93.5 158.4L93.5 136.8"/></g></g><path class="co-l" d="M-38.5 23.4L-68.5 103.4"/><circle class="co-d" cx="-38.5" cy="23.4" r="2.6"/><path class="co-l" d="M29.1 37.2L59.1 -17.8"/><circle class="co-d" cx="29.1" cy="37.2" r="2.6"/><path class="co-l" d="M195.4 123.6L235.4 73.6"/><circle class="co-d" cx="195.4" cy="123.6" r="2.6"/><path class="co-l" d="M137.2 147.6L177.2 177.6"/><circle class="co-d" cx="137.2" cy="147.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="below" style="--x:11.04%;--y:57.62%"><span class="hk-co__k" aria-hidden="true">1</span><b>Records today</b><span class="hk-co__v">tests and sign-offs</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:35.72%;--y:13.20%"><span class="hk-co__k" aria-hidden="true">2</span><b>Adviser&#x27;s written opinion</b><span class="hk-co__v">not asked yet</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:69.82%;--y:46.70%"><span class="hk-co__k" aria-hidden="true">3</span><b>Quality software only</b><span class="hk-co__v">no FDA review before sale</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:58.56%;--y:84.82%"><span class="hk-co__k" aria-hidden="true">4</span><b>A 510(k) review</b><span class="hk-co__v">an FDA check against a device on sale</span></span></div></div><ul class="hk-sr"><li>1: Records today, tests and sign-offs</li><li>2: Adviser&#x27;s written opinion, not asked yet (not run)</li><li>3: Quality software only, no FDA review before sale (not run)</li><li>4: A 510(k) review, an FDA check against a device on sale (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Our planning model names both lanes. The gate is shut: no adviser has been asked. Both lanes are dashed, because neither has started.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>One answer: it is quality software, not a device, so it needs no FDA review before sale. The other: it needs a 510(k), an FDA review showing a device is like one already allowed for sale.</p>
+ <p>A written opinion from a regulatory adviser comes first, before we build more. In our reading, its electronic records and signatures must meet 21 CFR Part 11 either way. We would ask the adviser to check that text too.</p>
+ <p>The evidence it would need, in our plan: written tests of the software itself, and a record of every change to it. Also proof that a signature cannot be copied or edited later.</p>
+ <p>It would also need a sample bundle read by an independent adviser. Each buying team would get a pack to check the software for its own use.</p>
+ <p>Getting paid is simpler than for an implant. In our plan, the buying company pays from its own budget, and no insurer is involved.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Six questions we have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Is the software a medical device?</b> <span>Until an adviser answers, should we plan for no review or for a 510(k)?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Which documents go in the bundle?</b> <span>Our own guess is 14, a placeholder. Our sources do not list them.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Would it really save months?</b> <span>Our notes say 12 to 18 months of work. That is not measured.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Our servers or theirs?</b> <span>Where the software runs changes the security work.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Who holds the seal keys?</b> <span>The company, us, or an outside service.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Do test-site staff ever need it?</b> <span>Hospitals are left out of the first version.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Bench test</dt><dd>A check of a device in a lab, not in people.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>QMS</dt><dd>Quality management system: the rules and records a device maker keeps to show it builds devices safely.</dd></div>
+ <div><dt>QMSR</dt><dd>Quality Management System Regulation: the US quality rules for device makers, 21 CFR 820, since 2 February 2026.</dd></div>
+ <div><dt>ISO 13485</dt><dd>The international quality standard for medical-device makers.</dd></div>
+ <div><dt>IEC 62304</dt><dd>An international standard for how medical-device software is built.</dd></div>
+ <div><dt>21 CFR Part 11</dt><dd>The US rules for electronic records and electronic signatures.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA review showing a device is like one already allowed for sale.</dd></div>
+ <div><dt>Trace map</dt><dd>A chart that links each requirement to its test and its sign-off. A missing link is a gap.</dd></div>
+ <div><dt>Seal</dt><dd>A digital fingerprint of the records. It stops matching if anything changes after sealing.</dd></div>
+ <div><dt>SHA-256</dt><dd>A standard way to work out a digital fingerprint from a file.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/ide-pilot-qms.html">IDE-Pilot QMS idea page</a></li>
+ <li><a href="../memos/ide-pilot-qms.html">Full notes (memo)</a></li>
+ <li><a href="../decks/ide-pilot-qms.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model; this paper uses none. Teaching picture: a drawing or example money. Our own guesses carry no label and say so in words.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

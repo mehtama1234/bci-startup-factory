@@ -1,0 +1,95 @@
+/* house-kit deck.css: a slide deck as one scrolling column of 16:9 slide cards. Needs tokens.css, components.css,
+   drawkit.css and premium.css first. Every class is prefixed hk-. Tokens only: no colour or font size is typed here.
+   Each slide is marked data-hk-scope, so it may hold one rust mark of its own (usually the drawing's focus part).
+   Without script the deck reads straight down. deck.js (defer) only adds the left and right arrow keys.
+   Print: one slide per landscape page. */
+
+/* ---------- the column ---------- */
+.hk-deck{max-width:calc(var(--page-w) + var(--s7) * 2);margin:0 auto;padding:var(--s4) var(--gutter) var(--s6);display:flex;flex-direction:column;gap:var(--s4)}
+.hk-deck__intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1) var(--s3)}
+.hk-deck__intro p{margin:0;font:400 var(--t-body)/1.5 var(--font-ui);color:var(--mute);max-width:none}
+.hk-deck__keys{display:none}
+html.hk-js .hk-deck__keys{display:block}
+.hk-deck__keys kbd{font:500 var(--t-label)/1 var(--font-mono);border:1px solid var(--hair-2);border-radius:4px;padding:2px var(--s0);color:var(--ink)}
+
+/* ---------- one slide: a 16:9 card that may grow taller when its words need it ---------- */
+.hk-slide{position:relative;aspect-ratio:16/9;display:flex;flex-direction:column;gap:var(--s2);min-width:0;
+  padding:var(--s5) var(--s6) var(--s6);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-sheet);
+  scroll-margin-top:calc(var(--bar-h) + var(--s2))}
+.hk-slide:focus{outline:none}
+.hk-slide:focus-visible{outline:var(--ring);outline-offset:var(--ring-off)}
+.hk-slide>.hk-kicker{margin:0;max-width:none}
+.hk-slide__head{margin:0;max-width:38ch;font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;text-wrap:balance}
+.hk-slide__head em{font-style:italic}
+.hk-slide__lede{margin:0;max-width:56ch;font:400 var(--t-lede)/1.45 var(--font-read)}
+.hk-slide__body{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4);align-content:center;min-width:0}
+.hk-slide__body>*{min-width:0}
+.hk-slide__body p{font:400 var(--t-body)/1.55 var(--font-ui);color:var(--ink)}
+.hk-slide__body h3{font:400 var(--t-h3)/1.25 var(--font-display);margin:0 0 var(--s1)}
+.hk-slide__body .hk-rows b{font-size:var(--t-body)}
+.hk-slide__body .hk-rows span:not(.hk-pill):not(.hk-disc){display:block;font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute)}
+.hk-slide__wide{grid-column:1/-1}
+.hk-slide .hk-gates--row{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+/* the foot: a source line or a gap line, then room for the number plate */
+.hk-slide__foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s15);margin:0;padding-right:calc(var(--s7) + var(--s3));
+  font:400 var(--t-body)/1.45 var(--font-ui);color:var(--mute);max-width:none}
+/* the number plate: drawn like a drawing's title block, bottom right */
+.hk-slide__plate{position:absolute;right:var(--s3);bottom:var(--s2);display:inline-flex;align-items:center;gap:var(--s1);margin:0;
+  padding:var(--s0) var(--s1);border:1.25px solid var(--ink);background:var(--card);font:500 var(--t-label)/1.2 var(--font-mono);letter-spacing:var(--track-kicker);color:var(--ink)}
+.hk-slide__plate span{color:var(--mute)}
+/* the title slide: the headline carries the slide */
+.hk-slide--title{justify-content:center}
+.hk-slide--title .hk-slide__head{font-size:var(--t-h1);line-height:1.05;max-width:24ch}
+.hk-slide--title .hk-slide__body{flex:0 0 auto;align-content:start}
+/* the drawing slide: the figure fills the width */
+.hk-slide--figure .hk-slide__body{grid-template-columns:minmax(0,1fr)}
+.hk-slide--figure .hk-figure{margin:0}
+.hk-slide--figure .hk-stage{max-width:min(100%,960px);margin:0 auto}
+/* a short numbered list of steps on a slide */
+.hk-slide__steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--s2) var(--s3);counter-reset:hk-ss}
+.hk-slide__steps>li{counter-increment:hk-ss;border-top:1.25px solid var(--ink);padding-top:var(--s15);font:400 var(--t-body)/1.5 var(--font-ui)}
+.hk-slide__steps>li::before{content:counter(hk-ss,decimal-leading-zero);display:block;font:500 var(--t-label)/1.4 var(--font-mono);color:var(--quiet);margin-bottom:var(--s0)}
+.hk-slide__steps>li[data-state=notrun]{border-top-style:dashed}
+.hk-slide__steps b{display:block;font-weight:600;margin-bottom:var(--s0)}
+.hk-slide__steps .hk-pill{display:flex;width:fit-content;margin-top:var(--s1)}
+
+/* ---------- the links between pages, at the foot of a deck or a paper ---------- */
+.hk-related{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);list-style:none;margin:0;padding:var(--s2) 0 0;border-top:1px solid var(--line)}
+.hk-related a{display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font:500 var(--t-body)/1.2 var(--font-ui);color:var(--ink)}
+.hk-related a[aria-current]{font-weight:600;text-decoration:none;box-shadow:inset 0 -2px 0 var(--ink)}
+
+/* ---------- phone and tablet: the card keeps its look but lets go of 16:9 ---------- */
+@media (max-width:1100px){.hk-slide{padding:var(--s4) var(--s4) var(--s6)}}
+@media (max-width:760px){
+  .hk-deck{padding-top:var(--s3);gap:var(--s3)}
+  .hk-slide{aspect-ratio:auto;padding:var(--s3) var(--gutter) calc(var(--s6) + var(--s1));gap:var(--s15)}
+  .hk-slide__foot{padding-right:0}
+  .hk-slide__body{grid-template-columns:minmax(0,1fr)}
+  .hk-slide__plate{right:var(--gutter);bottom:var(--s15)}
+}
+
+/* phone: an evidence pill drops under its row's words, so the words keep their width */
+@media (max-width:620px){.hk-slide .hk-rows>li{grid-template-columns:auto minmax(0,1fr)}.hk-slide .hk-rows>li>.hk-pill{grid-column:2;justify-self:start}}
+
+/* ---------- print: one slide per landscape page, no chrome ---------- */
+@media print{
+  @page{size:landscape;margin:12mm}
+  .hk-appbar,.hk-where,.hk-skip,.hk-tabbar,.hk-deck__keys,.scmd-fab,.scmd-primer-fab,#sense-account-pill{display:none!important}
+  body{background:var(--card)}
+  .hk-deck{max-width:none;padding:0;gap:0}
+  .hk-deck__intro{display:none!important}
+  .hk-related{break-before:page}
+  .hk-slide{aspect-ratio:16/9;width:100%;break-after:page;break-inside:avoid;box-shadow:none;border:1px solid var(--line-strong);border-radius:0;padding:var(--s4) var(--s5) var(--s5)}
+  .hk-slide:last-of-type{break-after:auto}
+  /* a slide must fit one page: tighter spacing, one step smaller type, a smaller drawing */
+  .hk-slide{gap:var(--s1);padding:var(--s3) var(--s4) var(--s4)}
+  .hk-slide__head{font-size:var(--t-h2)}
+  .hk-slide--title .hk-slide__head{font-size:var(--t-board)}
+  .hk-slide__body{gap:var(--s15) var(--s3)}
+  .hk-slide__body p,.hk-slide__body .hk-rows span:not(.hk-pill):not(.hk-disc),.hk-slide__steps>li,.hk-slide__foot{font-size:var(--t-label)}
+  .hk-slide__body h3{font-size:var(--t-body);margin-bottom:var(--s0)}
+  .hk-slide .hk-rows>li{padding:var(--s1) 0}
+  .hk-slide .hk-gates>li{padding:var(--s1) 0 0}
+  .hk-slide--figure .hk-stage{max-width:72%}
+  .hk-related a{min-height:0}
+}

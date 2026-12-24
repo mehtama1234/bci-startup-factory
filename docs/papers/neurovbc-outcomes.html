@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroVBC Outcomes · White paper</title>
+<meta name="description" content="A white paper on NeuroVBC Outcomes, a software prototype that checks whether a batch of rehab milestone records clears an 85% line. How it counts, what it does today, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroVBC Outcomes only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroVBC Outcomes">
+ <a href="../products/neurovbc-outcomes.html">Product page</a>
+ <a href="../decks/neurovbc-outcomes.html">Slide deck</a>
+ <a href="neurovbc-outcomes.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroVBC Outcomes <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="258" height="40" viewBox="0 0 258 40" role="img" aria-label="NeuroVBC Outcomes mark: three uneven steps rising left to right, crossed by a dashed level line, with a small tick on the top step"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 34.1 C4.6 33.8, 7.9 34.3, 10.6 34.0 L10.9 26.2 C13.8 25.9, 16.6 26.4, 19.5 26.1 L19.7 18.3 C22.5 18.0, 25.4 18.5, 28.3 18.2 L28.6 10.1 C31.3 9.9, 34.4 10.3, 37.6 10.0" stroke-width="1.7"/><path d="M1.2 22.4 L38.4 21.9" stroke-width="1.2" stroke-dasharray="2.6 2.4"/><path d="M30.1 6.2 L32.0 8.1 L35.6 3.0" stroke-width="1.5"/></g><text x="46" y="27">NeuroVBC</text><text class="hk-mark__tag" x="160" y="27">OUTCOMES</text></svg>
+ <h1>NeuroVBC Outcomes: <em>one line through a batch of rehab records, and the loose words that can move it</em></h1>
+ <p class="hk-lede">For payment and market access analysts at device makers who want to know exactly how the prototype counts, and what it leaves out.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. Both are run by the same team, so this is not a neutral review.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroVBC Outcomes in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroVBC Outcomes counts a batch of rehab milestone records, one check per row, against a fixed 85% line.</li>
+ <li>You get one answer: meets the 85% line or below it, with the rows to spare or the rows short.</li>
+ <li>Only four status words fail a row. How blank and loose words count is not settled; two routes in the code disagree.</li>
+ <li>It is working software on the builders' closed test server. No analyst, payer or patient has used it.</li>
+ <li>We ask for a conversation with an analyst who counts these rows, on made-up batches only.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">When pay depends on patient goals, someone has to count the goals</h2>
+ <p>VBC means value-based care. Some or all of the payment depends on patients reaching agreed goals.</p>
+ <p>For a brain or nerve device maker, a goal might be a milestone after rehab. Rehab here means recovery care after a brain or nerve injury.</p>
+ <p>Sample milestones in the prototype: types 15 words a minute, home setup in under 10 minutes, still using the device at 90 days.</p>
+ <p>Our guess at the worry, not an interview. A maker might say: part of our pay depends on patient goals. A payer might check progress after 12 months.</p>
+ <p>A maker might also say: we still count the results in a spreadsheet. Counting by hand is slow, and one slip can change the answer.</p>
+ <p>And a payer or auditor may ask to see the same count again later.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user, in our guess, is the payment or market access analyst at a device maker with such a contract, or wanting one.</p>
+ <p>They hold a spreadsheet of milestone checks. They want a plain count they can repeat, to bring to their own team before any talk with a payer.</p>
+ <p>A second user is the clinical operations lead who keeps the milestone records tidy.</p>
+ <h3>Why a plain count is harder than it looks</h3>
+ <p>Status words are typed by people. One record says fail, the next says failed, a third says pending, and one is blank.</p>
+ <p>A simple formula that looks for one word will count the others as passes without notice. The answer can cross the line because of a spelling.</p>
+ <p>We have not spoken to any device maker about how they count today. That is the first thing a conversation would tell us.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">A batch of 20 meets the line when 17 rows pass</h2>
+ <p>The line is 85%: at least 85 of every 100 rows must pass. In a batch of 20 rows, that means 17.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.600"><svg class="dk" viewBox="-182.07 -144.60 526.68 329.18" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Twenty rehab milestone records stand as cards in a tray. A divider marks the 85% line after card 17. One blank card counts as passed. Three short cards failed. Payment is a gap"><title>Twenty rehab milestone records stand as cards in a tray. A divider marks the 85% line after card 17. One blank card counts as passed. Three short cards failed. Payment is a gap</title><polygon class="sh" points="-1.0,5.4 138.2,85.8 105.0,105.0 -34.3,24.6"/><polygon class="ft e" points="0.0,-20.4 197.5,93.6 143.4,124.8 -54.0,10.8"/><polygon class="fl e" points="-54.0,16.8 143.4,130.8 143.4,124.8 -54.0,10.8"/><polygon class="fr e" points="197.5,99.6 143.4,130.8 143.4,124.8 197.5,93.6"/><polygon class="side-h" points="-54.0,16.8 143.4,130.8 143.4,124.8 -54.0,10.8"/><path class="gl" d="M15.6 -11.4L-38.5 19.8M31.2 -2.4L-22.9 28.8M46.8 6.6L-7.3 37.8M62.4 15.6L8.3 46.8M77.9 24.6L23.9 55.8M93.5 33.6L39.5 64.8M109.1 42.6L55.1 73.8M124.7 51.6L70.7 82.8M140.3 60.6L86.3 91.8M155.9 69.6L101.8 100.8M171.5 78.6L117.4 109.8M187.1 87.6L133.0 118.8M-15.6 -11.4L181.9 102.6M-31.2 -2.4L166.3 111.6M-46.8 6.6L150.7 120.6"/><g data-sp="tray"><polygon class="ft e" points="-1.0,-12.0 138.2,68.4 107.0,86.4 -32.2,6.0"/><polygon class="fl e" points="-32.2,9.0 107.0,89.4 107.0,86.4 -32.2,6.0"/><polygon class="fr e" points="138.2,71.4 107.0,89.4 107.0,86.4 138.2,68.4"/></g><g data-sp="record cards"><polygon class="ft e" points="1.0,-37.2 2.5,-36.4 -24.5,-20.8 -26.0,-21.6"/><polygon class="fl e" points="-26.0,7.2 -24.5,8.0 -24.5,-20.8 -26.0,-21.6"/><polygon class="fr e" points="2.5,-7.6 -24.5,8.0 -24.5,-20.8 2.5,-36.4"/></g><g data-sp="record cards"><polygon class="ft e" points="7.5,-33.5 8.9,-32.6 -18.1,-17.0 -19.5,-17.9"/><polygon class="fl e" points="-19.5,10.9 -18.1,11.8 -18.1,-17.0 -19.5,-17.9"/><polygon class="fr e" points="8.9,-3.8 -18.1,11.8 -18.1,-17.0 8.9,-32.6"/></g><g data-sp="record cards"><polygon class="ft e" points="13.9,-29.8 15.4,-28.9 -11.6,-13.3 -13.1,-14.2"/><polygon class="fl e" points="-13.1,14.6 -11.6,15.5 -11.6,-13.3 -13.1,-14.2"/><polygon class="fr e" points="15.4,-0.1 -11.6,15.5 -11.6,-13.3 15.4,-28.9"/></g><g data-sp="record cards"><polygon class="ft e" points="20.4,-26.0 21.8,-25.2 -5.2,-9.6 -6.7,-10.4"/><polygon class="fl e" points="-6.7,18.4 -5.2,19.2 -5.2,-9.6 -6.7,-10.4"/><polygon class="fr e" points="21.8,3.6 -5.2,19.2 -5.2,-9.6 21.8,-25.2"/></g><g data-sp="record cards"><polygon class="ft e" points="26.8,-22.3 28.3,-21.5 1.2,-5.9 -0.2,-6.7"/><polygon class="fl e" points="-0.2,22.1 1.2,22.9 1.2,-5.9 -0.2,-6.7"/><polygon class="fr e" points="28.3,7.3 1.2,22.9 1.2,-5.9 28.3,-21.5"/></g><g data-sp="blank card"><g data-state="notrun"><polygon class="tex" points="33.3,10.2 34.7,11.0 7.7,26.6 6.2,25.8"/><path class="ghost" d="M33.3 10.2L34.7 11.0M34.7 11.0L7.7 26.6M7.7 26.6L6.2 25.8M6.2 25.8L33.3 10.2M33.3 -18.6L34.7 -17.8M34.7 -17.8L7.7 -2.2M7.7 -2.2L6.2 -3.0M6.2 -3.0L33.3 -18.6M33.3 10.2L33.3 -18.6M34.7 11.0L34.7 -17.8M7.7 26.6L7.7 -2.2M6.2 25.8L6.2 -3.0"/></g></g><g data-sp="record cards"><polygon class="ft e" points="39.7,-14.9 41.2,-14.0 14.1,1.6 12.7,0.7"/><polygon class="fl e" points="12.7,29.5 14.1,30.4 14.1,1.6 12.7,0.7"/><polygon class="fr e" points="41.2,14.8 14.1,30.4 14.1,1.6 41.2,-14.0"/></g><g data-sp="record cards"><polygon class="ft e" points="46.1,-11.2 47.6,-10.3 20.6,5.3 19.1,4.4"/><polygon class="fl e" points="19.1,33.2 20.6,34.1 20.6,5.3 19.1,4.4"/><polygon class="fr e" points="47.6,18.5 20.6,34.1 20.6,5.3 47.6,-10.3"/></g><g data-sp="record cards"><polygon class="ft e" points="52.6,-7.4 54.0,-6.6 27.0,9.0 25.6,8.2"/><polygon class="fl e" points="25.6,37.0 27.0,37.8 27.0,9.0 25.6,8.2"/><polygon class="fr e" points="54.0,22.2 27.0,37.8 27.0,9.0 54.0,-6.6"/></g><g data-sp="record cards"><polygon class="ft e" points="59.0,-3.7 60.5,-2.9 33.5,12.7 32.0,11.9"/><polygon class="fl e" points="32.0,40.7 33.5,41.5 33.5,12.7 32.0,11.9"/><polygon class="fr e" points="60.5,25.9 33.5,41.5 33.5,12.7 60.5,-2.9"/></g><g data-sp="record cards"><polygon class="ft e" points="65.5,0.0 66.9,0.8 39.9,16.4 38.5,15.6"/><polygon class="fl e" points="38.5,44.4 39.9,45.2 39.9,16.4 38.5,15.6"/><polygon class="fr e" points="66.9,29.6 39.9,45.2 39.9,16.4 66.9,0.8"/></g><g data-sp="record cards"><polygon class="ft e" points="71.9,3.7 73.4,4.6 46.3,20.2 44.9,19.3"/><polygon class="fl e" points="44.9,48.1 46.3,49.0 46.3,20.2 44.9,19.3"/><polygon class="fr e" points="73.4,33.4 46.3,49.0 46.3,20.2 73.4,4.6"/></g><g data-sp="record cards"><polygon class="ft e" points="78.4,7.4 79.8,8.3 52.8,23.9 51.3,23.0"/><polygon class="fl e" points="51.3,51.8 52.8,52.7 52.8,23.9 51.3,23.0"/><polygon class="fr e" points="79.8,37.1 52.8,52.7 52.8,23.9 79.8,8.3"/></g><g data-sp="record cards"><polygon class="ft e" points="84.8,11.2 86.3,12.0 59.2,27.6 57.8,26.8"/><polygon class="fl e" points="57.8,55.6 59.2,56.4 59.2,27.6 57.8,26.8"/><polygon class="fr e" points="86.3,40.8 59.2,56.4 59.2,27.6 86.3,12.0"/></g><g data-sp="record cards"><polygon class="ft e" points="91.2,14.9 92.7,15.7 65.7,31.3 64.2,30.5"/><polygon class="fl e" points="64.2,59.3 65.7,60.1 65.7,31.3 64.2,30.5"/><polygon class="fr e" points="92.7,44.5 65.7,60.1 65.7,31.3 92.7,15.7"/></g><g data-sp="record cards"><polygon class="ft e" points="97.7,18.6 99.1,19.4 72.1,35.0 70.7,34.2"/><polygon class="fl e" points="70.7,63.0 72.1,63.8 72.1,35.0 70.7,34.2"/><polygon class="fr e" points="99.1,48.2 72.1,63.8 72.1,35.0 99.1,19.4"/></g><g data-sp="record cards"><polygon class="ft e" points="104.1,22.3 105.6,23.2 78.6,38.8 77.1,37.9"/><polygon class="fl e" points="77.1,66.7 78.6,67.6 78.6,38.8 77.1,37.9"/><polygon class="fr e" points="105.6,52.0 78.6,67.6 78.6,38.8 105.6,23.2"/></g><g data-sp="fail cards"><polygon class="ft e" points="115.3,45.5 116.7,46.4 89.7,62.0 88.2,61.1"/><polygon class="fl e" points="88.2,73.1 89.7,74.0 89.7,62.0 88.2,61.1"/><polygon class="fr e" points="116.7,58.4 89.7,74.0 89.7,62.0 116.7,46.4"/></g><g data-sp="85 percent line"><g class="focus"><polygon class="ft e" points="111.6,11.0 113.3,12.0 80.0,31.2 78.4,30.2"/><polygon class="fl e" points="78.4,71.0 80.0,72.0 80.0,31.2 78.4,30.2"/><polygon class="fr e" points="113.3,52.8 80.0,72.0 80.0,31.2 113.3,12.0"/></g></g><g data-sp="fail cards"><polygon class="ft e" points="121.7,49.3 123.1,50.1 96.1,65.7 94.7,64.9"/><polygon class="fl e" points="94.7,76.9 96.1,77.7 96.1,65.7 94.7,64.9"/><polygon class="fr e" points="123.1,62.1 96.1,77.7 96.1,65.7 123.1,50.1"/></g><g data-sp="fail cards"><polygon class="ft e" points="128.1,53.0 129.6,53.8 102.6,69.4 101.1,68.6"/><polygon class="fl e" points="101.1,80.6 102.6,81.4 102.6,69.4 101.1,68.6"/><polygon class="fr e" points="129.6,65.8 102.6,81.4 102.6,69.4 129.6,53.8"/></g><g data-sp="85 percent line"><path class="dash" d="M122.6 78.0L136.1 85.8"/></g><g data-sp="85 percent line"><g data-state="notrun"><polygon class="tex" points="146.5,82.2 171.5,96.6 150.7,108.6 125.7,94.2"/><path class="ghost" d="M146.5 82.2L171.5 96.6M171.5 96.6L150.7 108.6M150.7 108.6L125.7 94.2M125.7 94.2L146.5 82.2M146.5 65.4L171.5 79.8M171.5 79.8L150.7 91.8M150.7 91.8L125.7 77.4M125.7 77.4L146.5 65.4M146.5 82.2L146.5 65.4M171.5 96.6L171.5 79.8M150.7 108.6L150.7 91.8M125.7 94.2L125.7 77.4"/></g></g><g data-sp="85 percent line"><polygon class="halo" points="115.6,73.1 112.8,74.5 109.8,75.6 106.5,76.6 103.0,77.3 99.5,77.7 95.8,77.8 92.2,77.7 88.6,77.3 85.1,76.6 81.9,75.6 78.8,74.5 76.1,73.1 73.7,71.5 71.6,69.7 70.0,67.8 68.8,65.9 68.1,63.8 67.9,61.7 68.1,59.6 68.8,57.5 70.0,55.5 71.6,53.6 73.7,51.9 76.1,50.3 78.8,48.9 81.9,47.7 85.1,46.8 88.6,46.1 92.2,45.7 95.8,45.6 99.5,45.7 103.0,46.1 106.5,46.8 109.8,47.7 112.8,48.9 115.6,50.3 118.0,51.9 120.0,53.6 121.6,55.5 122.8,57.5 123.5,59.6 123.7,61.7 123.5,63.8 122.8,65.9 121.6,67.8 120.0,69.7 118.0,71.5"/></g><path class="co-l" d="M13.9 -29.8L-26.1 -89.8"/><circle class="co-d" cx="13.9" cy="-29.8" r="2.6"/><path class="co-l" d="M33.3 -18.6L33.3 -108.6"/><circle class="co-d" cx="33.3" cy="-18.6" r="2.6"/><path class="co-l co-f" d="M112.4 11.5L152.4 -48.5"/><circle class="co-d co-f" cx="112.4" cy="11.5" r="2.6"/><path class="co-l" d="M101.1 68.6L81.1 148.6"/><circle class="co-d" cx="101.1" cy="68.6" r="2.6"/><path class="co-l" d="M148.6 78.6L188.6 28.6"/><circle class="co-d" cx="148.6" cy="78.6" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="left" style="--x:29.62%;--y:16.66%"><span class="hk-co__k" aria-hidden="true">A</span><b>Record cards</b><span class="hk-co__v">one milestone check each</span></span><span class="hk-co" data-side="above" data-state="notrun" style="--x:40.88%;--y:10.94%"><span class="hk-co__k" aria-hidden="true">B</span><b>Blank status</b><span class="hk-co__v">counted as passed; a gap</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:63.51%;--y:29.20%"><span class="hk-co__k" aria-hidden="true">C</span><b>85% line</b><span class="hk-co__v">17 of 20 must pass</span></span><span class="hk-co" data-side="below" style="--x:49.97%;--y:89.06%"><span class="hk-co__k" aria-hidden="true">D</span><b>Fail cards</b><span class="hk-co__v">fail, error, rejected, denied</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:70.38%;--y:52.62%"><span class="hk-co__k" aria-hidden="true">E</span><b>Outcome and payment</b><span class="hk-co__v">not done here; a gap</span></span></div></div><ul class="hk-sr"><li>A: Record cards, one milestone check each</li><li>B: Blank status, counted as passed; a gap</li><li>C: 85% line, 17 of 20 must pass</li><li>D: Fail cards, fail, error, rejected, denied</li><li>E: Outcome and payment, not done here; a gap</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">A batch of 20 meets the line if 17 pass. C is in colour: it is the 85% line. B and E are gaps. B counts as passed only on the older upload route. On the check screen, this batch gets no answer until B is pass or fail.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, each record card (A) is one milestone check. The divider (C) is the 85% line, set after card 17.</p>
+ <p>The three short cards (D) are rows whose status is fail, error, rejected or denied. Capital letters do not matter, so FAIL also fails.</p>
+ <p>Card B is a blank status. The drawing shows the older upload route, which the product page describes: a blank counts as passed, without notice. That is a gap.</p>
+ <p>Box E stands for confirming outcomes and settling payment. This tool does neither; a clinician confirms outcomes, and the payer and maker settle payment.</p>
+ <h3>Paste, sort, count, keep</h3>
+ <p>On the check screen, the analyst pastes a table as CSV (comma-separated values). The first line must name a column called status.</p>
+ <p>The screen stops a table with no status column, or with too many or too few commas in a row. It does not guess.</p>
+ <p>The screen then sorts each row by its status word into pass, fail or unclear. It sends the three counts to the server.</p>
+ <p>The server checks that the counts add up to the total. It saves the result with a Run ID and a fingerprint, a SHA-256 code of 64 characters.</p>
+ <p>The server saves only the counts and the answer, not the rows. So the Run ID and fingerprint cannot be traced back to the records that were checked.</p>
+ <p>The fingerprint is worked out from the saved result. It is meant to show if the result was changed later. Only the builders can re-check it today.</p>
+ <h3>Two routes, two rules for loose words</h3>
+ <p>The code has two ways to count. They agree on the four fail words. They disagree on everything else.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Status as written</th><th scope="col">Check screen and its server</th><th scope="col">Upload route the product page describes</th></tr></thead>
+ <tbody>
+ <tr><td class="hk-mono">fail, error, rejected, denied</td><td>fail</td><td>fail</td></tr>
+ <tr><td class="hk-mono">pass, passed, done, ok</td><td>pass</td><td>pass</td></tr>
+ <tr><td class="hk-mono">failed, pending, no</td><td>unclear: the answer waits</td><td>pass</td></tr>
+ <tr><td>blank</td><td>unclear: the answer waits</td><td>pass</td></tr>
+ <tr><td>no status column</td><td>stopped on the screen</td><td>every row passes</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">How each status word counts on the two routes, read from the builders' code. The rows that differ are the open gap.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>The check screen says so in its own words. It marks the difference as an open gap that the builders have not settled.</p>
+ <p>The check screen column matches that screen's code as we read it in December 2026. For the screen, trust this column.</p>
+ <p>The product page still gives the older rule for the screen. It does so in its parts on fail words, the tally bar, misleading counts and open counting rules.</p>
+ <p>The newer rule is stricter. One unclear row holds the answer, even when the count already clears the line.</p>
+ <p>The older rule is looser. A batch can meet the line only because a blank or a word like pending was counted as a pass.</p>
+ <h3>Where the line falls for other batch sizes</h3>
+ <p>The rows needed are 85% of the batch, rounded up to a whole row. The screen and the server use the same rule.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Rows in the batch</th><th scope="col">Rows that must pass</th><th scope="col">Rows that can fail</th></tr></thead>
+ <tbody>
+ <tr><td class="hk-mono">8</td><td class="hk-mono">7</td><td class="hk-mono">1</td></tr>
+ <tr><td class="hk-mono">10</td><td class="hk-mono">9</td><td class="hk-mono">1</td></tr>
+ <tr><td class="hk-mono">20</td><td class="hk-mono">17</td><td class="hk-mono">3</td></tr>
+ <tr><td class="hk-mono">50</td><td class="hk-mono">43</td><td class="hk-mono">7</td></tr>
+ <tr><td class="hk-mono">100</td><td class="hk-mono">85</td><td class="hk-mono">15</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">The 85% line for five batch sizes, rounded up to whole rows. On the check screen, every row must also be pass or fail.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>Small batches leave little room. In a batch of 8 or 10, one fail is the most the line allows.</p>
+ <h3>The tally bar</h3>
+ <p>On the check screen, one bar shows every row of the batch, sorted. Passed rows are solid ink, unclear rows are hatched, and failed rows are open.</p>
+ <p>A dark tick marks the 85% line. Words under the bar say the rows to spare, or the rows short.</p>
+ <p>Each row is also a button. Pressing it changes that row's status in the records box, and the bar redraws as a preview.</p>
+ <p>The bar is only a preview drawn in the browser. The saved answer comes from the server check. If the records change, the screen says the check is out of date.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a device maker, a payer or a patient.</p>
+ <h3>Public record: nothing checked yet</h3>
+ <p class="hk-zone"><span><b>No public source checked.</b> Our site cites no public source on value-based contracts for devices.</span></p>
+ <p>How common such contracts are, and which rates they use, would need checking against published sources.</p>
+ <h3>Our calculation: what the code does with the rows</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>Four fail words.</b> <span>Fail, error, rejected and denied fail a row on both routes, whatever the capital letters.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>The default example.</b> <span>20 rows, 17 pass and 3 fail. It meets the line with no rows to spare.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>The short example.</b> <span>8 rows: 5 pass, 2 fail and 1 pending. It is short by 2 rows, and the pending row is unclear.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Counts must add up.</b> <span>The server refuses a check whose pass, fail and unclear counts do not add up to the total.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">5</span><div><b>An empty batch never meets the line.</b> <span>A check with zero rows returns below the line, never a pass.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: drawings and example money</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>$899 a month for up to 10 people, or $3,199 a month for up to 50. Example price, not live; nothing is on sale.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>An example payment rule.</b> <span>The check screen shows a made-up $120,000 payment, with 25% paid back below an 85% line. No real contract is behind it.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figure 1.</b> <span>A teaching drawing of 20 record cards and the line, not a picture of the screen.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>The example payment counts a share of patients, not rows. Nothing links it to the row count today. No market size is given here; we have not worked one out.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> Only the builders have run it, and no test results are published.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is a row count what payers look at?</b> <span>They may count patients, not milestone checks. Test: show a made-up count to a payer-side reader and ask what is missing.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Which rule for loose words is right?</b> <span>Test: collect the status words real teams use, with no patient data, then settle one rule.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does it beat a spreadsheet?</b> <span>Test: an analyst counts the same made-up batch both ways. We note which loose words each one catches.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the tally bar read clearly?</b> <span>Test: ask analysts to read the rows to spare from the bar alone, and note what they misread.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the fingerprint understood?</b> <span>Test: ask readers what the code proves. It does not show who made a result or when.</span></div></li>
+ </ol>
+ <p>During any test, nobody would act on a result. Answers would only be compared with the team's usual count.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a count, not a judgement about patients</h3>
+ <p>It only counts rows. It does not judge whether a patient really improved. A clinician must confirm each patient outcome.</p>
+ <p>It does not settle payment. The payer and the maker settle payment under their own contract.</p>
+ <p>"Meets the line" is not "approved". A short batch is "below the line", not "bad".</p>
+ <h3>Privacy: made-up rows only, in a shared demo</h3>
+ <p>Every saved check sits in a shared demo workspace on the builders' test server. Anyone who can reach that closed server can see it. Today that is only the builders.</p>
+ <p>So the screen asks for made-up rows only. Do not upload real patient data, even with names and numbers removed.</p>
+ <p>Real records would carry health data. US health privacy rules, such as HIPAA (the Health Insurance Portability and Accountability Act), might apply. That would need an adviser's view.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>The builders do not believe it is a medical device, but no regulator has been asked. This is our reading of the questions, not legal or regulatory advice.</p>
+ <p>The tool counts payment records; it does not diagnose or treat anyone. FDA guidance on software that is not a device would need checking by an expert.</p>
+ <p>If it were found to be a device, a lower-risk route might apply. That could be a 510(k) or a De Novo request. We think this is unlikely, but it is not known.</p>
+ <p>It is not cleared by the FDA or approved by any regulator. We would ask a regulatory adviser before any wider use.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four questions the builders have not answered</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Should blank rows, or a table with no status column, pass?</b> <span>Should they count as fails, hold the answer, or stop the check? The two routes answer differently today.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>Who sets the line?</b> <span>Contracts may use rates other than 85%. Should each team set its own?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Which buyer first?</b> <span>Device makers, payers, or care networks? Each would need different reports.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Rows or patients?</b> <span>A patient can have several milestone rows. Should the line count rows, or patients who reach every goal?</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>VBC</dt><dd>Value-based care: some or all of the payment depends on patients reaching agreed goals.</dd></div>
+ <div><dt>Rehab</dt><dd>Recovery care after a brain or nerve injury.</dd></div>
+ <div><dt>Milestone check</dt><dd>One row: one goal for one patient, with a status such as pass or fail.</dd></div>
+ <div><dt>Batch</dt><dd>All the rows checked together in one count.</dd></div>
+ <div><dt>The 85% line</dt><dd>At least 85 of every 100 rows must pass. A fixed example, not from a real contract.</dd></div>
+ <div><dt>Unclear row</dt><dd>On the check screen, a row whose status is blank or not one of the eight known words.</dd></div>
+ <div><dt>Loose word</dt><dd>A status that is not one of the eight known words, such as failed, pending or no.</dd></div>
+ <div><dt>CSV</dt><dd>Comma-separated values: a table written as text, one row per line.</dd></div>
+ <div><dt>Fingerprint</dt><dd>A SHA-256 code of 64 characters, worked out from a saved result, meant to show if it was changed.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>510(k) and De Novo</dt><dd>Two FDA routes for lower-risk devices: one for devices like one already on sale, one for new kinds.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neurovbc-outcomes.html">NeuroVBC Outcomes product page</a></li>
+ <li><a href="../decks/neurovbc-outcomes.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

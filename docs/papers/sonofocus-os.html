@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SonoFocus OS · White paper</title>
+<meta name="description" content="A white paper on SonoFocus OS, our untested idea for a clinic headset that would aim focused sound through the skull, corrected for each head. The problem, how it would work, evidence by label, gaps, and the regulation path.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>/* SonoFocus OS mark only: copied from the idea page, kit tokens, no raw values */
+.hk-mark{display:block;color:var(--ink);overflow:visible}
+.hk-mark text{font:400 var(--t-lede) var(--font-display);fill:currentColor;letter-spacing:-.01em}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about SonoFocus OS">
+ <a href="../startups/sonofocus-os.html">Idea page</a>
+ <a href="../memos/sonofocus-os.html">Full notes (memo)</a>
+ <a href="../decks/sonofocus-os.html">Slide deck</a>
+ <a href="sonofocus-os.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">SonoFocus OS <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it would work</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Our idea, not a product</span><span>Untested</span></p>
+ <p><svg class="hk-mark" width="204" height="44" viewBox="0 0 204 44" role="img" aria-label="SonoFocus OS"><title>SonoFocus OS</title><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5c6.2-4.1 12.4-5.6 18.6-5.5 6.1.1 12.2 1.8 18.3 5.7"/><path d="M4.2 22.6c6-3.7 12-5.1 17.9-5 6 .1 11.9 1.7 17.7 5.3"/><path d="M11.6 2.8l1.5 11.4 8.1 22.4"/><path d="M22.1 2.2l-.1 12.1.2 22.3"/><path d="M32.5 2.9l-1.6 11.5-7.9 22.2"/></g><circle cx="22.2" cy="39.2" r="2.6" fill="currentColor"/><text x="50" y="30">Sono<tspan font-style="italic">Focus</tspan> OS</text></svg></p>
+ <h1>SonoFocus OS: <em>focused sound through the skull, with the aim corrected for each head</em></h1>
+ <p class="hk-lede">For pain, tremor and TMS (transcranial magnetic stimulation) clinics, and for ultrasound engineers. The plan, its numbers and its gaps are in one place.</p>
+ <p class="hk-paper__by">Written by Sense.Silicon, December 2026. SonoFocus OS is a made-up working name. We design device startups and seek investors, so we are not neutral.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it would work</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">SonoFocus OS in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>SonoFocus OS is our untested plan for a clinic headset that aims focused sound through the skull to one deep brain spot.</li>
+ <li>What we hope is new: correcting the aim for each skull without a magnet scanner, at gentle doses, in a clinic chair. Others may already do this.</li>
+ <li>Two hard limits would cap the dose: the mechanical index for bubble risk, and tissue temperature rise. The patient holds a stop button throughout.</li>
+ <li>No headset or screen exists, and nothing is tested on a bench, in an animal or in a person. It is not cleared by the FDA.</li>
+ <li>We want two conversations: a clinic about our screens and stop rule, and a lab about a first bench test.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">Pills have not helped, and the approved no-incision option needs a large magnet scanner</h2>
+ <p>Some adults live with long-lasting pain, essential tremor or depression that drugs have not eased. Essential tremor is a shaking of the hands. Many of these people will not accept open brain surgery.</p>
+ <p>Our notes say “millions” are in this group. We have no sourced count, so the size of the group is not known yet. We have not interviewed any patients, doctors or clinics. What follows is our reading of their needs, not their words.</p>
+ <h3>Three groups meet this problem</h3>
+ <ol class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>Patients.</b> <span>They have tried pills for years. They may shake, may be low in mood, and want no cut to the head.</span></div></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>Doctors who run same-day procedures.</b> <span>Exablate Neuro is allowed for sale by the FDA for essential tremor and some Parkinson’s symptoms. It works inside a large magnet scanner.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Clinics that already offer TMS.</b> <span>TMS sends magnetic pulses through the scalp, mainly for depression. These clinics want a next option for people it does not help.</span></div></li>
+ </ol>
+ <p>Exablate destroys a small spot of tissue. Ours would not, and whether gentle sound helps anyone is unknown. SonoFocus OS is not a stand-in for Exablate.</p>
+ <h3>Why aiming sound through bone is hard</h3>
+ <p>Ultrasound is sound too high to hear. Focused ultrasound is aimed so that it meets at one small spot. It can reach deep brain areas from outside the head.</p>
+ <p>But skull bone bends and scatters the sound, and our notes say it does so differently in every person. Too little sound misses the spot. Too much can heat the tissue.</p>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">!</span><div><b>The one system for focused sound through the skull that we know the FDA has approved.</b> <span>Exablate works inside a magnet scanner (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P150038">FDA record P150038</a>).</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>We understand Exablate already corrects its aim for each skull, using a CT (X-ray) head scan. That needs checking against its FDA record.</p>
+ <p>So per-skull correction alone is not new. The difference we hope for is doing it without a magnet scanner, at gentle doses that do not destroy tissue, in a clinic chair.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">A skull map, a corrected aim and two limits, in one drawing</h2>
+ <p>Use would start with a map of one person’s skull. Planning software would work out how that skull bends the sound, then correct the aim for it.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.333"><svg class="dk" viewBox="-316.84 -140.20 656.12 281.20" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The planned SonoFocus headset aiming sound through the scalp and skull to a deep brain spot. The skull bends the sound; three corrected paths would meet at the spot, and one uncorrected path lands wide of it"><title>The planned SonoFocus headset aiming sound through the scalp and skull to a deep brain spot. The skull bends the sound; three corrected paths would meet at the spot, and one uncorrected path lands wide of it</title><polygon class="sh" points="0.0,12.0 72.7,54.0 10.4,90.0 -62.4,48.0"/><polygon class="ft e" points="0.0,-24.0 171.5,75.0 77.9,129.0 -93.5,30.0"/><polygon class="fl e" points="-93.5,36.0 77.9,135.0 77.9,129.0 -93.5,30.0"/><polygon class="fr e" points="171.5,81.0 77.9,135.0 77.9,129.0 171.5,75.0"/><polygon class="side-h" points="-93.5,36.0 77.9,135.0 77.9,129.0 -93.5,30.0"/><path class="gl" d="M15.6 -15.0L-77.9 39.0M31.2 -6.0L-62.4 48.0M46.8 3.0L-46.8 57.0M62.4 12.0L-31.2 66.0M77.9 21.0L-15.6 75.0M93.5 30.0L0.0 84.0M109.1 39.0L15.6 93.0M124.7 48.0L31.2 102.0M140.3 57.0L46.8 111.0M155.9 66.0L62.4 120.0M-15.6 -15.0L155.9 84.0M-31.2 -6.0L140.3 93.0M-46.8 3.0L124.7 102.0M-62.4 12.0L109.1 111.0M-77.9 21.0L93.5 120.0"/><path class="dash" d="M-62.4 27.6L-62.4 -87.6"/><path class="dash" d="M10.4 69.6L10.4 -45.6"/><path class="dash" d="M72.7 33.6L72.7 -81.6"/><g data-sp="brain"><polygon class="ft e" points="0.0,-20.4 72.7,21.6 10.4,57.6 -62.4,15.6"/><polygon class="fl e" points="-62.4,30.0 10.4,72.0 10.4,57.6 -62.4,15.6"/><polygon class="fr e" points="72.7,36.0 10.4,72.0 10.4,57.6 72.7,21.6"/></g><g data-sp="brain"><path class="ln-fill" d="M-7.3 -10.2 L5.2 0.6 L29.6 8.1 L40.5 21.0 L56.1 26.4"/></g><g data-sp="brain"><path class="ln-fill" d="M-19.7 -3.0 L-7.3 7.8 L17.1 15.3 L28.1 28.2 L43.6 33.6"/></g><g data-sp="brain"><path class="ln-fill" d="M-32.2 4.2 L-19.7 15.0 L4.7 22.5 L15.6 35.4 L31.2 40.8"/></g><g data-sp="brain"><path class="ln-fill" d="M-44.7 11.4 L-32.2 22.2 L-7.8 29.7 L3.1 42.6 L18.7 48.0"/></g><g data-sp="brain"><polygon class="fr e" points="-5.6,28.8 -5.5,28.2 -5.2,27.6 -4.8,27.1 -4.3,26.5 -3.6,26.1 -2.9,25.7 -2.0,25.4 -1.0,25.2 0.0,25.0 1.0,25.0 2.1,25.0 3.1,25.2 4.0,25.4 4.9,25.7 5.7,26.1 6.4,26.5 6.9,27.1 7.3,27.6 7.6,28.2 7.7,28.8 7.7,31.8 7.6,32.4 7.3,33.0 6.9,33.5 6.4,34.0 5.7,34.5 4.9,34.9 4.0,35.2 3.1,35.4 2.1,35.6 1.0,35.6 0.0,35.6 -1.0,35.4 -2.0,35.2 -2.9,34.9 -3.6,34.5 -4.3,34.0 -4.8,33.5 -5.2,33.0 -5.5,32.4 -5.6,31.8"/><polygon class="ft e" points="5.7,31.5 4.9,31.9 4.0,32.2 3.1,32.4 2.1,32.6 1.0,32.6 0.0,32.6 -1.0,32.4 -2.0,32.2 -2.8,31.9 -3.6,31.5 -4.3,31.0 -4.9,30.5 -5.3,30.0 -5.5,29.4 -5.6,28.8 -5.5,28.2 -5.3,27.6 -4.9,27.1 -4.3,26.5 -3.6,26.1 -2.8,25.7 -2.0,25.4 -1.0,25.2 0.0,25.0 1.0,25.0 2.1,25.0 3.1,25.2 4.0,25.4 4.9,25.7 5.7,26.1 6.4,26.5 6.9,27.1 7.3,27.6 7.6,28.2 7.7,28.8 7.6,29.4 7.3,30.0 6.9,30.5 6.4,31.0"/><polygon class="ln-fill" points="3.3,30.1 2.9,30.3 2.5,30.5 2.0,30.6 1.5,30.6 1.0,30.7 0.5,30.6 0.0,30.6 -0.4,30.5 -0.9,30.3 -1.2,30.1 -1.6,29.9 -1.8,29.6 -2.0,29.4 -2.2,29.1 -2.2,28.8 -2.2,28.5 -2.0,28.2 -1.8,27.9 -1.6,27.7 -1.2,27.5 -0.9,27.3 -0.4,27.1 0.0,27.0 0.5,26.9 1.0,26.9 1.5,26.9 2.0,27.0 2.5,27.1 2.9,27.3 3.3,27.5 3.7,27.7 3.9,27.9 4.1,28.2 4.2,28.5 4.3,28.8 4.2,29.1 4.1,29.4 3.9,29.6 3.7,29.9"/></g><g data-sp="skull"><g class="focus"><polygon class="ft e" points="0.0,-68.4 72.7,-26.4 10.4,9.6 -62.4,-32.4"/><polygon class="fl e" points="-62.4,-22.8 10.4,19.2 10.4,9.6 -62.4,-32.4"/><polygon class="fr e" points="72.7,-16.8 10.4,19.2 10.4,9.6 72.7,-26.4"/></g></g><g data-sp="skull"><polygon class="halo" points="20.8,-14.4 18.3,-13.2 15.6,-12.1 12.7,-11.3 9.6,-10.7 6.4,-10.3 3.1,-10.2 -0.1,-10.3 -3.3,-10.7 -6.4,-11.3 -9.4,-12.1 -12.1,-13.2 -14.5,-14.4 -16.7,-15.8 -18.5,-17.4 -20.0,-19.1 -21.0,-20.9 -21.7,-22.7 -21.9,-24.6 -21.7,-26.5 -21.0,-28.3 -20.0,-30.1 -18.5,-31.8 -16.7,-33.4 -14.5,-34.8 -12.1,-36.0 -9.4,-37.1 -6.4,-37.9 -3.3,-38.5 -0.1,-38.9 3.1,-39.0 6.4,-38.9 9.6,-38.5 12.7,-37.9 15.6,-37.1 18.3,-36.0 20.8,-34.8 22.9,-33.4 24.8,-31.8 26.2,-30.1 27.3,-28.3 27.9,-26.5 28.1,-24.6 27.9,-22.7 27.3,-20.9 26.2,-19.1 24.8,-17.4 22.9,-15.8"/></g><g data-sp="console"><g data-state="notrun"><polygon class="tex" points="58.2,82.8 87.3,99.6 62.4,114.0 33.3,97.2"/><path class="ghost" d="M58.2 82.8L87.3 99.6M87.3 99.6L62.4 114.0M62.4 114.0L33.3 97.2M33.3 97.2L58.2 82.8M58.2 63.6L87.3 80.4M87.3 80.4L62.4 94.8M62.4 94.8L33.3 78.0M33.3 78.0L58.2 63.6M58.2 82.8L58.2 63.6M87.3 99.6L87.3 80.4M62.4 114.0L62.4 94.8M33.3 97.2L33.3 78.0"/></g></g><g data-sp="scalp and headset"><polygon class="ft e" points="0.0,-115.2 72.7,-73.2 10.4,-37.2 -62.4,-79.2"/><polygon class="fl e" points="-62.4,-75.6 10.4,-33.6 10.4,-37.2 -62.4,-79.2"/><polygon class="fr e" points="72.7,-69.6 10.4,-33.6 10.4,-37.2 72.7,-73.2"/></g><g data-sp="scalp and headset"><polygon class="fr e" points="-14.6,-78.6 -14.4,-80.4 -13.7,-82.1 -12.5,-83.8 -10.9,-85.3 -8.8,-86.7 -6.5,-87.9 -3.8,-88.8 -0.9,-89.5 2.1,-89.9 5.2,-90.1 8.3,-89.9 11.3,-89.5 14.2,-88.8 16.9,-87.9 19.2,-86.7 21.2,-85.3 22.9,-83.8 24.1,-82.1 24.8,-80.4 25.0,-78.6 25.0,-76.2 24.8,-74.4 24.1,-72.7 22.9,-71.0 21.2,-69.5 19.2,-68.1 16.9,-66.9 14.2,-66.0 11.3,-65.3 8.3,-64.9 5.2,-64.7 2.1,-64.9 -0.9,-65.3 -3.8,-66.0 -6.5,-66.9 -8.8,-68.1 -10.9,-69.5 -12.5,-71.0 -13.7,-72.7 -14.4,-74.4 -14.6,-76.2"/><polygon class="ft e" points="19.2,-70.5 16.9,-69.3 14.2,-68.4 11.3,-67.7 8.3,-67.3 5.2,-67.1 2.1,-67.3 -0.9,-67.7 -3.8,-68.4 -6.5,-69.3 -8.8,-70.5 -10.9,-71.9 -12.5,-73.4 -13.7,-75.1 -14.4,-76.8 -14.6,-78.6 -14.4,-80.4 -13.7,-82.1 -12.5,-83.8 -10.9,-85.3 -8.8,-86.7 -6.5,-87.9 -3.8,-88.8 -0.9,-89.5 2.1,-89.9 5.2,-90.1 8.3,-89.9 11.3,-89.5 14.2,-88.8 16.9,-87.9 19.2,-86.7 21.2,-85.3 22.9,-83.8 24.1,-82.1 24.8,-80.4 25.0,-78.6 24.8,-76.8 24.1,-75.1 22.9,-73.4 21.2,-71.9"/></g><g data-sp="scalp and headset"><polygon class="fr e" points="-11.0,-89.4 -10.8,-90.9 -10.2,-92.3 -9.2,-93.6 -7.9,-94.9 -6.2,-96.0 -4.3,-97.0 -2.1,-97.7 0.2,-98.3 2.7,-98.6 5.2,-98.7 7.7,-98.6 10.2,-98.3 12.5,-97.7 14.7,-97.0 16.6,-96.0 18.3,-94.9 19.6,-93.6 20.6,-92.3 21.2,-90.9 21.4,-89.4 21.4,-78.6 21.2,-77.1 20.6,-75.7 19.6,-74.4 18.3,-73.1 16.6,-72.0 14.7,-71.0 12.5,-70.3 10.2,-69.7 7.7,-69.4 5.2,-69.3 2.7,-69.4 0.2,-69.7 -2.1,-70.3 -4.3,-71.0 -6.2,-72.0 -7.9,-73.1 -9.2,-74.4 -10.2,-75.7 -10.8,-77.1 -11.0,-78.6"/><polygon class="ft e" points="16.6,-82.8 14.7,-81.8 12.5,-81.1 10.2,-80.5 7.7,-80.2 5.2,-80.1 2.7,-80.2 0.2,-80.5 -2.1,-81.1 -4.3,-81.8 -6.2,-82.8 -7.9,-83.9 -9.2,-85.2 -10.2,-86.5 -10.8,-87.9 -11.0,-89.4 -10.8,-90.9 -10.2,-92.3 -9.2,-93.6 -7.9,-94.9 -6.2,-96.0 -4.3,-97.0 -2.1,-97.7 0.2,-98.3 2.7,-98.6 5.2,-98.7 7.7,-98.6 10.2,-98.3 12.5,-97.7 14.7,-97.0 16.6,-96.0 18.3,-94.9 19.6,-93.6 20.6,-92.3 21.2,-90.9 21.4,-89.4 21.2,-87.9 20.6,-86.5 19.6,-85.2 18.3,-83.9"/><polygon class="ln-fill" points="13.0,-84.9 11.7,-84.3 10.2,-83.7 8.6,-83.3 6.9,-83.1 5.2,-83.0 3.5,-83.1 1.8,-83.3 0.2,-83.7 -1.3,-84.3 -2.6,-84.9 -3.7,-85.7 -4.6,-86.5 -5.3,-87.4 -5.7,-88.4 -5.8,-89.4 -5.7,-90.4 -5.3,-91.4 -4.6,-92.3 -3.7,-93.1 -2.6,-93.9 -1.3,-94.5 0.2,-95.1 1.8,-95.5 3.5,-95.7 5.2,-95.8 6.9,-95.7 8.6,-95.5 10.2,-95.1 11.7,-94.5 13.0,-93.9 14.1,-93.1 15.0,-92.3 15.7,-91.4 16.1,-90.4 16.2,-89.4 16.1,-88.4 15.7,-87.4 15.0,-86.5 14.1,-85.7"/><polygon class="ln-fill" points="9.4,-87.0 8.7,-86.7 7.9,-86.4 7.0,-86.2 6.1,-86.0 5.2,-86.0 4.3,-86.0 3.4,-86.2 2.5,-86.4 1.7,-86.7 1.0,-87.0 0.4,-87.4 -0.0,-87.9 -0.4,-88.4 -0.6,-88.9 -0.7,-89.4 -0.6,-89.9 -0.4,-90.4 -0.0,-90.9 0.4,-91.4 1.0,-91.8 1.7,-92.1 2.5,-92.4 3.4,-92.6 4.3,-92.8 5.2,-92.8 6.1,-92.8 7.0,-92.6 7.9,-92.4 8.7,-92.1 9.4,-91.8 10.0,-91.4 10.4,-90.9 10.8,-90.4 11.0,-89.9 11.1,-89.4 11.0,-88.9 10.8,-88.4 10.4,-87.9 10.0,-87.4"/></g><g data-sp="scalp and headset"><path class="tb tb-o" d="M20.8 -88.8 L50.9 -87.0 L84.2 23.4 L89.4 40.8" stroke-width="7.2"/><path class="tb tb-i" d="M20.8 -88.8 L50.9 -87.0 L84.2 23.4 L89.4 40.8" stroke-width="4.7"/></g><g data-sp="console"><polygon class="ft e" points="93.5,31.2 126.8,50.4 99.8,66.0 66.5,46.8"/><polygon class="fl e" points="66.5,75.6 99.8,94.8 99.8,66.0 66.5,46.8"/><polygon class="fr e" points="126.8,79.2 99.8,94.8 99.8,66.0 126.8,50.4"/></g><g data-sp="console"><polygon class="ft e" points="94.6,34.0 119.5,48.4 98.7,60.4 73.8,46.0"/><polygon class="fl e" points="73.8,47.4 98.7,61.8 98.7,60.4 73.8,46.0"/><polygon class="fr e" points="119.5,49.8 98.7,61.8 98.7,60.4 119.5,48.4"/></g><g data-sp="console"><polygon class="fd" points="94.6,36.3 115.4,48.3 98.7,57.9 77.9,45.9"/></g><g data-sp="scalp and headset"><path class="ln" d="M-3.1 -77.2 L-2.7 -28.0 L-1.7 -13.0 L1.0 28.8"/></g><g data-sp="scalp and headset"><path class="ln" d="M5.2 -72.4 L3.1 -24.6 L2.1 -10.8 L1.0 28.8"/></g><g data-sp="scalp and headset"><path class="ln" d="M13.5 -67.6 L8.9 -21.2 L5.8 -8.6 L1.0 28.8"/></g><g data-sp="scalp and headset"><path class="ghost" d="M5.2 -72.4 L3.1 -24.6 L4.2 -3.6 L4.2 49.2"/></g><path class="co-l" d="M17.7 -94.2L77.7 -134.2"/><circle class="co-d" cx="17.7" cy="-94.2" r="2.6"/><path class="co-l co-off" d="M-31.2 -95.4L-101.2 -95.4"/><circle class="co-d co-off" cx="-31.2" cy="-95.4" r="2.6"/><path class="co-l co-f" d="M-31.2 -45.6L-101.2 -45.6"/><circle class="co-d co-f" cx="-31.2" cy="-45.6" r="2.6"/><path class="co-l" d="M113.3 67.8L183.3 42.8"/><circle class="co-d" cx="113.3" cy="67.8" r="2.6"/><path class="co-l" d="M1.0 28.8L-149.0 68.8"/><circle class="co-d" cx="1.0" cy="28.8" r="2.6"/><path class="co-l co-off" d="M4.2 49.2L-160.8 111.2"/><circle class="co-d co-off" cx="4.2" cy="49.2" r="2.6"/><path class="co-l" d="M74.8 97.2L144.8 127.2"/><circle class="co-d" cx="74.8" cy="97.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="right" style="--x:60.13%;--y:2.13%"><span class="hk-co__k" aria-hidden="true">A</span><b>Sound emitter</b><span class="hk-co__v">would aim sound through bone</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:32.87%;--y:15.93%"><span class="hk-co__k" aria-hidden="true">B</span><b>Scalp and gel pad</b><span class="hk-co__v">pad would be used once</span></span><span class="hk-co" data-side="left" data-state="focus" style="--x:32.87%;--y:33.64%"><span class="hk-co__k" aria-hidden="true">C</span><b>Skull</b><span class="hk-co__v">bends sound its own way; the aim would be corrected for it</span></span><span class="hk-co" data-side="right" style="--x:76.22%;--y:65.08%"><span class="hk-co__k" aria-hidden="true">D</span><b>Clinic console</b><span class="hk-co__v">would plan the dose and cap the heat</span></span><span class="hk-co" data-side="left" style="--x:25.59%;--y:74.32%"><span class="hk-co__k" aria-hidden="true">E</span><b>Deep brain spot</b><span class="hk-co__v">where the corrected paths would meet</span></span><span class="hk-co" data-side="left" data-phone="off" style="--x:23.78%;--y:89.40%"><span class="hk-co__k" aria-hidden="true">F</span><b>No correction</b><span class="hk-co__v">the dashed path lands wide of the spot</span></span><span class="hk-co" data-side="right" data-state="notrun" style="--x:70.36%;--y:95.09%"><span class="hk-co__k" aria-hidden="true">G</span><b>Tests in people</b><span class="hk-co__v">not done yet; a gap, not a part</span></span></div></div><ul class="hk-sr"><li>A: Sound emitter, would aim sound through bone</li><li>B: Scalp and gel pad, pad would be used once</li><li>C: Skull, bends sound its own way; the aim would be corrected for it</li><li>D: Clinic console, would plan the dose and cap the heat</li><li>E: Deep brain spot, where the corrected paths would meet</li><li>F: No correction, the dashed path lands wide of the spot</li><li>G: Tests in people, not done yet; a gap, not a part (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">C, the skull, is in colour: each one bends sound its own way, so the aim would be corrected per head. F, the dashed path, shows the miss with no correction. G is a gap.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>Figure 1 shows the head as lifted layers. The sound emitter (A) sits in a headset on the scalp. A single-use gel pad (B) carries the sound into the scalp.</p>
+ <p>The skull (C) is the one part in colour, because the bending happens there. Three solid paths are the corrected aim. They would meet at the deep brain spot (E).</p>
+ <p>The dashed path (F) is the same sound with no correction. It lands wide of the spot. The clinic console (D) would plan the dose and cap the heat.</p>
+ <p>The hatched box (G) is a gap, not a part: no test in people has been done.</p>
+ <h3>Who may restart the sound after it goes off</h3>
+ <p>The patient holds a soft stop button and learns one rule. “Hold the button gently the whole time. If you let go, the sound pauses. To stop, squeeze hard for 1 second.”</p>
+ <p>A light shake from a tremor would do nothing. A foot pedal follows the same rule. The safe fallback is always no sound, and the device never tries again by itself.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Cause</th><th scope="col">State word</th><th scope="col">Who may allow a restart</th><th scope="col">Patient screen says</th></tr></thead>
+ <tbody>
+ <tr><td>Warming reaches 95% of its limit</td><td>Paused</td><td>A clinician, and the patient says “yes, go on”</td><td>Paused to keep you safe. A nurse is coming.</td></tr>
+ <tr><td>Patient lets go of the button</td><td>Paused</td><td>The nurse, once the patient says “yes, go on”</td><td>Paused. The nurse will give you the button back.</td></tr>
+ <tr><td>Patient squeezes hard for 1 second</td><td>Stopped</td><td>The nurse, once the patient says “yes, go on”</td><td>Stopped. You are in control.</td></tr>
+ <tr><td>Nurse presses Stop</td><td>Stopped</td><td>A clinician, and the patient must agree</td><td>The nurse has stopped the sound to check on you.</td></tr>
+ <tr><td>Second patient stop</td><td>Session ended</td><td>No one, in this session</td><td>Today’s session has ended. You did nothing wrong.</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">Five causes, the state word each one gives, and who may restart. Our design proposal, not built; the exact limits are not known yet.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption>
+ </figure>
+ <p>At 80% of the warming limit, the nurse’s bar would get a thick outline and the words “Watch closely”. At 95%, the sound would pause by itself.</p>
+ <p>The bubble limit would work the same way. The nurse-stop rule in Figure 2 is our proposal, not decided.</p>
+ <p>A session would last about 20 minutes. That is our design goal, not measured.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each item below carries one label. Public record items are about others, not about us. Nothing here is a measured result of SonoFocus OS.</p>
+ <h3>Public record: what others have shown</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc" aria-hidden="true">1</span><div><b>A scanner-based sound system for tremor.</b> <span>Insightec’s Exablate Neuro was approved by the FDA for essential tremor in 2016, then for some Parkinson’s symptoms (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P150038">FDA record P150038</a>).</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">2</span><div><b>A no-surgery stimulator as a new device type.</b> <span>ONWARD Medical’s ARC-EX got a De Novo decision in 2024, for spinal cord stimulation through the skin (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN240014">FDA record DEN240014</a>). It does not use sound. It shows the FDA has made a new type for one no-surgery stimulator.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">3</span><div><b>Two 2025 lab papers on aiming sound.</b> <span>Estrada and others <a href="https://doi.org/10.1038/s41551-025-01449-x">shaped sound across several brain spots</a>. Yuan and others <a href="https://doi.org/10.1109/TBME.2025.3612200">mapped brain responses to sound in animals</a>. Our notes call both lab-only.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">4</span><div><b>A high bar for proof.</b> <span>A 2020 trial of implanted stimulation in Parkinson’s compared it with a sham: <a href="https://doi.org/10.1016/S1474-4422(20)30108-3">the INTREPID study</a>.</span></div><span class="hk-pill">Public record</span></li>
+ <li><span class="hk-disc" aria-hidden="true">5</span><div><b>Gentle sound tried in people.</b> <span>A test of low-intensity sound for opioid addiction is listed on ClinicalTrials.gov as <a href="https://clinicaltrials.gov/study/NCT04197921">NCT04197921</a>. Its status is not checked.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>We have not re-read the two 2025 papers here. Their results do not predict ours.</p>
+ <h3>Our calculation: our own models, never measured</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>A stand-in bubble limit.</b> <span>Our notes use 1.9 on the mechanical index, the limit used for ultrasound imaging scans. It is not set for brain treatment.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>A simple bone model.</b> <span>It counts only sound lost inside the bone. Real skulls also bounce sound back, so less may get through.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Emitter lead time.</b> <span>Our notes guess about 16 weeks to build an emitter array. Source not checked; not a maker’s quote.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <h3>Teaching picture: example numbers and design goals</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">%</span><div><b>Warming lines.</b> <span>Watch at 80% of the warming limit; pause by itself at 95%. These are our design goal, not measured.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example price.</b> <span>$85,000 a console, plus $180 a session for the pad and software. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Money before any income.</b> <span>About $22 million spent before any income, in our example.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Time to first income.</b> <span>About 34 months, in our example. It may be hopeful.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>These money figures are not a forecast. They are inputs for thinking about scale. There are no customers, sales or partners.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and the first test for each</h2>
+ <p class="hk-zone"><span><b>Not tested: all of it.</b> No bench, animal or human test has run.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the corrected aim hits the spot.</b> <span>First test: skull models in a water tank, measured with a hydrophone. A skull model is a copy made of bone-like materials.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether our difference is new.</b> <span>For example, Nudge runs early studies in people, and Forest Neurotech is now Arbor Neuroscience. Either may already aim sound without a magnet scanner. First test: search their papers and patents, then ask a patent lawyer.</span></div><span class="hk-pill">Public record</span></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>How much each skull bends the sound.</b> <span>Our notes say published papers describe this well; we have not checked that source here. First test: find and read those papers.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the limits pause the sound in time.</b> <span>First test: bench runs that push warming past 95% and check the pause.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether people with tremor can use the stop button.</b> <span>Can they squeeze hard on purpose, not by accident? First test: foam mock-ups with 5 people, with their consent.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether nurses read the screens right.</b> <span>First test: a paper prototype of the fit zones and the 80% warning with 5 nurses.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether the spoken status can be heard.</b> <span>First test: 5 people wear a mock headset while a speaker plays the words.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Whether it helps anyone more than a sham.</b> <span>First test: read past studies, then design the sham with clinicians before building anything.</span></div></li>
+ </ol>
+ <p>We would treat a failed first test as a reason to change the plan, not to explain it away.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a person decides before sound starts again</h3>
+ <p>Two hard limits would cap the dose. One is the mechanical index, for sound strong enough to form tiny bubbles. The other is tissue warming, as a temperature rise or a thermal dose.</p>
+ <p>The exact values are not known yet.</p>
+ <p>A clinician must approve each plan, and the nurse cannot start without it. Start stays off until the stop button test works.</p>
+ <p>After a session, three short questions ask about pain or mood and side effects. A very low mood answer brings a nurse before the patient leaves.</p>
+ <p>A printed card gives the clinic’s number, and the local emergency number for nights and crises. None of this has been tried with real patients.</p>
+ <h3>Privacy: what is kept is not designed yet</h3>
+ <p>The plan keeps a head map, session logs and the patient’s answers about mood. All three are personal health data.</p>
+ <p>Who stores them, for how long, and who may see them is not designed yet. That must be settled before any test in people.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the FDA path, not legal or regulatory advice. A regulatory expert would need to check it. The FDA has not approved or cleared SonoFocus OS; nothing has been filed.</p>
+ <p>First, the FDA would judge whether the first study is significant risk. If so, it must grant an IDE (investigational device exemption) first.</p>
+ <p>If the study is lower risk, a hospital ethics board could approve it. Which applies is not known yet.</p>
+ <p>The route to sale we plan for is De Novo, for a new kind of low- or moderate-risk device. We would ask for Class II; the FDA decides.</p>
+ <p>If the FDA judges it Class III, high risk, the route is a PMA (premarket approval). That is longer and costlier.</p>
+ <p>We do not expect the 510(k) route to fit. It clears a device similar to one already on sale, and we know of none like this.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:0.972"><svg class="dk" viewBox="-58.39 -111.30 226.34 232.80" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Three gates on one lane, from bench tests to a route to sale; every gate is drawn shut, because none has started"><title>Three gates on one lane, from bench tests to a route to sale; every gate is drawn shut, because none has started</title><polygon class="ft e" points="-4.8,-11.6 161.9,84.7 114.3,112.2 -52.4,15.9"/><polygon class="fl e" points="-52.4,19.2 114.3,115.5 114.3,112.2 -52.4,15.9"/><polygon class="fr e" points="161.9,88.0 114.3,115.5 114.3,112.2 161.9,84.7"/><path class="dash" d="M-28.6 2.1 L138.1 98.3"/><g data-sp="gate 1"><polygon class="ft e" points="11.4,-38.5 15.2,-36.3 11.4,-34.1 7.6,-36.3"/><polygon class="fl e" points="7.6,3.3 11.4,5.5 11.4,-34.1 7.6,-36.3"/><polygon class="fr e" points="15.2,3.3 11.4,5.5 11.4,-34.1 15.2,-36.3"/></g><g data-sp="gate 1"><polygon class="ft e" points="8.6,-29.1 10.5,-28.0 -23.8,-8.2 -25.7,-9.3"/><polygon class="fl e" points="-25.7,21.5 -23.8,22.6 -23.8,-8.2 -25.7,-9.3"/><polygon class="fr e" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="tex" points="10.5,2.8 -23.8,22.6 -23.8,-8.2 10.5,-28.0"/></g><g data-sp="gate 1"><polygon class="ft e" points="-26.7,-16.5 -22.9,-14.3 -26.7,-12.1 -30.5,-14.3"/><polygon class="fl e" points="-30.5,25.3 -26.7,27.5 -26.7,-12.1 -30.5,-14.3"/><polygon class="fr e" points="-22.9,25.3 -26.7,27.5 -26.7,-12.1 -22.9,-14.3"/></g><g data-sp="gate 2"><polygon class="ft e" points="63.8,-8.2 67.6,-6.0 63.8,-3.8 60.0,-6.0"/><polygon class="fl e" points="60.0,33.6 63.8,35.8 63.8,-3.8 60.0,-6.0"/><polygon class="fr e" points="67.6,33.6 63.8,35.8 63.8,-3.8 67.6,-6.0"/></g><g data-sp="gate 2"><polygon class="ft e" points="61.0,1.1 62.9,2.2 28.6,22.0 26.7,20.9"/><polygon class="fl e" points="26.7,51.7 28.6,52.8 28.6,22.0 26.7,20.9"/><polygon class="fr e" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="tex" points="62.9,33.0 28.6,52.8 28.6,22.0 62.9,2.2"/></g><g data-sp="gate 2"><polygon class="ft e" points="25.7,13.8 29.5,15.9 25.7,18.2 21.9,15.9"/><polygon class="fl e" points="21.9,55.5 25.7,57.8 25.7,18.2 21.9,15.9"/><polygon class="fr e" points="29.5,55.5 25.7,57.8 25.7,18.2 29.5,15.9"/></g><g data-sp="gate 3"><polygon class="ft e" points="116.2,22.0 120.0,24.2 116.2,26.4 112.4,24.2"/><polygon class="fl e" points="112.4,63.8 116.2,66.0 116.2,26.4 112.4,24.2"/><polygon class="fr e" points="120.0,63.8 116.2,66.0 116.2,26.4 120.0,24.2"/></g><g data-sp="gate 3"><polygon class="ft e" points="113.4,31.3 115.3,32.4 81.0,52.2 79.1,51.2"/><polygon class="fl e" points="79.1,82.0 81.0,83.0 81.0,52.2 79.1,51.2"/><polygon class="fr e" points="115.3,63.2 81.0,83.0 81.0,52.2 115.3,32.4"/></g><g data-sp="gate 3"><polygon class="tex" points="115.3,63.3 81.0,83.1 81.0,52.3 115.3,32.5"/></g><g data-sp="gate 3"><polygon class="ft e" points="78.1,44.0 81.9,46.2 78.1,48.4 74.3,46.2"/><polygon class="fl e" points="74.3,85.8 78.1,88.0 78.1,48.4 74.3,46.2"/><polygon class="fr e" points="81.9,85.8 78.1,88.0 78.1,48.4 81.9,46.2"/></g><path class="co-l" d="M-7.6 -25.3L-7.6 -75.3"/><circle class="co-d" cx="-7.6" cy="-25.3" r="2.6"/><path class="co-l" d="M44.8 4.9L44.8 54.9"/><circle class="co-d" cx="44.8" cy="4.9" r="2.6"/><path class="co-l" d="M97.2 35.2L97.2 -14.8"/><circle class="co-d" cx="97.2" cy="35.2" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:22.43%;--y:15.46%"><span class="hk-co__k" aria-hidden="true">1</span><b>Bench tests</b><span class="hk-co__v">skull models in water</span></span><span class="hk-co" data-side="below" style="--x:45.58%;--y:71.41%"><span class="hk-co__k" aria-hidden="true">2</span><b>Permission to test</b><span class="hk-co__v">an IDE or an ethics board</span></span><span class="hk-co" data-side="above" style="--x:68.73%;--y:41.45%"><span class="hk-co__k" aria-hidden="true">3</span><b>Route to sale</b><span class="hk-co__v">De Novo, or a PMA</span></span></div></div><ul class="hk-sr"><li>1: Bench tests, skull models in water</li><li>2: Permission to test, an IDE or an ethics board</li><li>3: Route to sale, De Novo, or a PMA</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Three gates, in order. Each is drawn shut: none has started. Which route applies at gates 2 and 3 is not known yet.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>The evidence it would need: bench data on sound strength, warming and electrical safety, and proof the software pauses at each limit. Then a small safety test in people, then a larger test against a sham.</p>
+ <p>Getting paid is a separate hurdle. In our example, patients would pay the clinic directly at first. Next would come a temporary tracking code, then a permanent code insurers pay for.</p>
+ <p>Our notes list an existing code for scanner-guided focused ultrasound surgery, 61715. It covers tissue destruction, so whether it could ever apply is not known.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Eight choices we have not settled</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Which illness comes first?</b> <span>Long-lasting pain, essential tremor or depression.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>How is the skull mapped?</b> <span>An existing head scan, or a new method at the clinic.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who sets the two limits, and from which published rules?</b> <span>Candidates: the imaging limit behind the 1.9, and the thermal index, a warming measure. Neither is chosen.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>Would the FDA call the first study lower risk?</b> <span>Our notes say that route is usually faster; source not checked here.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">5</span><div><b>Can test gear be shared?</b> <span>Skull models and water-tank kit with our other ultrasound idea.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">6</span><div><b>Is paying the clinic directly fair?</b> <span>Given how ill these patients are.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">7</span><div><b>Does the stop button work for people with tremor?</b> <span>Holding it for about 20 minutes is untried.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">8</span><div><b>How would the headset line up with the skull map?</b> <span>And how would a clinic confirm where the sound lands? With no magnet scanner, there is no scanner image of the spot or its warming.</span></div></li>
+ </ol>
+ <p><b>Who is behind this today.</b> Only us, Sense.Silicon. There is no team for SonoFocus OS yet. In our reading, the next step needs an ultrasound engineer and a clinician adviser.</p>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>Ultrasound</dt><dd>Sound too high for people to hear.</dd></div>
+ <div><dt>Focused ultrasound</dt><dd>Ultrasound aimed so that it meets at one small spot.</dd></div>
+ <div><dt>Mechanical index (MI)</dt><dd>A measure of how likely sound is to form tiny bubbles in tissue. Ultrasound imaging scans have a set top limit for it.</dd></div>
+ <div><dt>Thermal index</dt><dd>A measure of how much sound may warm tissue. Our notes name it for the warming limit.</dd></div>
+ <div><dt>Temperature rise and thermal dose</dt><dd>Two ways to cap warming: how many degrees the tissue heats up, and how much heat it gets over time.</dd></div>
+ <div><dt>CT</dt><dd>Computed tomography: an X-ray scan that maps bone, such as the skull.</dd></div>
+ <div><dt>Corrected aim</dt><dd>Our planned fix for how one person’s skull bends the sound.</dd></div>
+ <div><dt>Essential tremor</dt><dd>A long-lasting shaking of the hands.</dd></div>
+ <div><dt>TMS</dt><dd>Transcranial magnetic stimulation: magnetic pulses through the scalp, used mainly for depression.</dd></div>
+ <div><dt>Hydrophone</dt><dd>An underwater microphone that measures sound.</dd></div>
+ <div><dt>Sham</dt><dd>A fake session that looks real, used to compare against the real one.</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ <div><dt>IDE</dt><dd>Investigational device exemption: FDA permission to test an unapproved device in people.</dd></div>
+ <div><dt>Significant risk</dt><dd>A study that could cause serious harm.</dd></div>
+ <div><dt>De Novo</dt><dd>An FDA route to sale for a new kind of low- or moderate-risk device. It can end in Class I or Class II.</dd></div>
+ <div><dt>PMA</dt><dd>Premarket approval: the FDA’s full review for high-risk devices.</dd></div>
+ <div><dt>510(k)</dt><dd>An FDA route that clears a device similar to one already on sale.</dd></div>
+ <div><dt>Class I, II and III</dt><dd>The FDA’s low-risk, moderate-risk and highest-risk groups of devices.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../startups/sonofocus-os.html">SonoFocus OS idea page</a></li>
+ <li><a href="../memos/sonofocus-os.html">Full notes (memo)</a></li>
+ <li><a href="../decks/sonofocus-os.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>

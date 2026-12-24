@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroExit · White paper</title>
+<meta name="description" content="A white paper on NeuroExit, a software prototype that counts the days a founder's own public showing has left to file a US patent. What it does today, what it does not read, the gaps, and the regulation questions.">
+<link rel="stylesheet" href="../sd-kit/bci-sense-board.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/fonts.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/tokens.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/components.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/drawkit/drawkit.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/premium.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/startup.css">
+<link rel="stylesheet" href="../sd-kit/house-kit/paper.css">
+<style>
+/* NeuroExit only: the mark and wordmark, as on its landing page. Kit tokens only. */
+.hk-mark{display:block;color:var(--ink);overflow:visible;margin:0 0 var(--s15)}
+.hk-mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
+.hk-mark .hk-mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
+</style>
+<script src="../sd-kit/house-kit/premium.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="dk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--dk-hatch-bg)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--dk-hatch)" stroke-width="1"/></pattern><pattern id="dk-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-shadow)" stroke-width=".8" opacity=".6"/></pattern><pattern id="dk-focus" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--dk-focus-bg)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dk-focus)" stroke-width="1.3"/></pattern><pattern id="dk-side" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--dk-hatch);stroke-width:var(--hatch-w,1.25px)"/></pattern></defs></svg>
+<a class="hk-skip" href="#main">Skip to the paper</a>
+
+<header class="hk-appbar">
+ <a class="hk-appbar__brand" href="../index.html"><b>Sense.Silicon</b><span>A plain guide to brain devices</span></a>
+ <nav class="hk-appbar__nav" aria-label="Pages about NeuroExit">
+ <a href="../products/neuroexit-ip.html">Product page</a>
+ <a href="../decks/neuroexit-ip.html">Slide deck</a>
+ <a href="neuroexit-ip.html" aria-current="page">White paper</a>
+ </nav>
+</header>
+
+<nav class="hk-where" aria-label="You are here">
+ <span class="hk-where__k">You are at</span>
+ <b class="hk-where__now">NeuroExit <span>· white paper, 8 sections</span></b>
+ <ol class="hk-sliver" data-hk-sliver aria-label="Reading the paper: section 1 of 8">
+ <li data-state="here"><span class="hk-sr">Summary</span></li>
+ <li><span class="hk-sr">The problem</span></li>
+ <li><span class="hk-sr">How it works</span></li>
+ <li><span class="hk-sr">Evidence so far</span></li>
+ <li><span class="hk-sr">Not tested yet</span></li>
+ <li><span class="hk-sr">Safety, privacy and regulation</span></li>
+ <li><span class="hk-sr">Open questions</span></li>
+ <li><span class="hk-sr">Glossary</span></li>
+ </ol>
+</nav>
+
+<main id="main" class="hk-paper">
+ <header class="hk-paper__head">
+ <p class="hk-kicker"><span>White paper</span><span>Software prototype</span><span>Not tested with real users</span></p>
+ <svg class="hk-mark" width="224" height="46" viewBox="0 0 196 40" role="img" aria-label="NeuroExit mark: a flag planted at a first public showing, a hand-drawn year ruler running to an end stop at day 365, and a small pin marking today"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 33.4 C5.4 25.1, 4.9 14.2, 5.3 5.6" stroke-width="1.6"/><path d="M5.4 6.1 C8.6 6.6, 11.9 7.9, 14.8 9.6 C11.8 11.1, 8.7 12.3, 5.3 12.8" stroke-width="1.4"/><path d="M5.3 30.6 C12.4 30.2, 22.1 30.9, 33.6 30.4" stroke-width="1.8"/><path d="M12.6 30.5 L12.7 27.9 M19.9 30.6 L19.8 27.4 M27.1 30.5 L27.2 28" stroke-width="1"/><path d="M33.8 33.6 C33.6 29.1, 34 24.8, 33.7 20.2" stroke-width="1.8"/><path d="M23.4 17.6 C23.5 20.4, 23.3 23.6, 23.5 26.6 M21.2 24.3 L23.5 26.8 L25.7 24.2" stroke-width="1.2"/></g><text x="44" y="26">NeuroExit</text><text class="hk-mark__tag" x="152" y="26">IP</text></svg>
+ <h1>NeuroExit: <em>one date of a first public showing, turned into the days left to file a US patent</em></h1>
+ <p class="hk-lede">For founders, patent attorneys and buyers who want to know exactly what the prototype counts, and what it does not read.</p>
+ <p class="hk-paper__by">A software prototype by NeuroForge OS; described here by Sense.Silicon, December 2026. It is not legal advice and runs on a test server with example values only.</p>
+ </header>
+
+ <nav class="hk-paper__toc" aria-labelledby="toc-h">
+ <h2 id="toc-h">Contents</h2>
+ <ol>
+ <li><a href="#summary"><span>Summary</span></a></li>
+ <li><a href="#problem"><span>The problem</span></a></li>
+ <li><a href="#how"><span>How it works</span></a></li>
+ <li><a href="#evidence"><span>Evidence so far</span></a></li>
+ <li><a href="#untested"><span>What we have not tested</span></a></li>
+ <li><a href="#path"><span>Safety, privacy and regulation</span></a></li>
+ <li><a href="#open"><span>Open questions</span></a></li>
+ <li><a href="#glossary"><span>Glossary</span></a></li>
+ </ol>
+ </nav>
+
+ <article class="hk-paper__body">
+ <section id="summary" data-hk-step aria-labelledby="summary-h">
+ <h2 id="summary-h">NeuroExit in five lines</h2>
+ <ol class="hk-paper__summary">
+ <li>NeuroExit counts the days since a founder first showed their work in public, such as a talk, paper, poster, demo or web page.</li>
+ <li>It compares that count with the 365-day US limit and names the days left and the last US day.</li>
+ <li>It warns that Europe and some others give no general grace period, so the showing can already block a patent there.</li>
+ <li>It is working software on a test server. No founder, buyer or patent attorney has tried it, and it is not legal advice.</li>
+ <li>We ask a patent attorney to review the wording, and founders to try it on example dates.</li>
+ </ol>
+ </section>
+
+ <section id="problem" data-hk-step aria-labelledby="problem-h">
+ <h2 id="problem-h">A founder's own talk can start a patent clock</h2>
+ <p>Many founders of BCI (brain-computer interface) startups are scientists. Scientists share early: a talk at a meeting, a poster, a paper, a demo or a lab web page.</p>
+ <p>Each of these can count as a first public showing of the invention. From that day, the rules on patents start to apply.</p>
+ <p>In the US, the inventor has about one year from their own showing to file. That rule is 35 U.S.C. 102(b)(1), the US one-year grace period.</p>
+ <p>In our summary, Europe and some others give no general grace period, and rules differ by country. There, a public showing before filing can already block a patent.</p>
+ <h3>The person who would use it</h3>
+ <p>The real user is a founder of a small BCI startup who has already shown the work in public. They are about to call a patent attorney or meet a buyer.</p>
+ <p>Our summary of the worry, not a quote: "We showed our implant at a conference a few months ago. Can we still patent it? What should we keep secret instead?"</p>
+ <p>They want a first, dated answer before they pay for advice. No founder has been interviewed about this yet.</p>
+ <h3>A second reader: a buyer</h3>
+ <p>An investor or buyer could type a startup's dates for a first look. There is no buyer view yet, so this use is only planned.</p>
+ <p>It is not for hospitals or clinical use. It never sees a patient or a device.</p>
+ <h3>Why the date is easy to lose</h3>
+ <p>A talk date sits in a calendar, a poster date on a file, a preprint date on a website. Nobody adds them up until a patent question comes.</p>
+ <p>By then, months may be gone. A plain count of days, tied to a date, is the first thing the founder needs to bring to an attorney.</p>
+ </section>
+
+ <section id="how" data-hk-step aria-labelledby="how-h">
+ <h2 id="how-h">The year ruler turns one date into days used and days left</h2>
+ <p>The founder's first public showing plants a flag at day 0. The US end stop sits at day 365. Today is a pin somewhere on the ruler.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:2.041"><svg class="dk" viewBox="-234.45 -104.50 610.76 299.30" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The year ruler: your own first public showing starts a 365-day US clock. In this example 240 days are used and about 125 are left. Europe gives no general grace period. Other people&#x27;s papers are not searched."><title>The year ruler: your own first public showing starts a 365-day US clock. In this example 240 days are used and about 125 are left. Europe gives no general grace period. Other people&#x27;s papers are not searched.</title><polygon class="sh" points="0.0,7.2 187.1,115.2 168.4,126.0 -18.7,18.0"/><polygon class="ft e" points="2.1,-43.2 251.5,100.8 162.1,152.4 -87.3,8.4"/><polygon class="fl e" points="-87.3,14.4 162.1,158.4 162.1,152.4 -87.3,8.4"/><polygon class="fr e" points="251.5,106.8 162.1,158.4 162.1,152.4 251.5,100.8"/><polygon class="side-h" points="-87.3,14.4 162.1,158.4 162.1,152.4 -87.3,8.4"/><path class="gl" d="M17.7 -34.2L-71.7 17.4M33.3 -25.2L-56.1 26.4M48.8 -16.2L-40.5 35.4M64.4 -7.2L-24.9 44.4M80.0 1.8L-9.4 53.4M95.6 10.8L6.2 62.4M111.2 19.8L21.8 71.4M126.8 28.8L37.4 80.4M142.4 37.8L53.0 89.4M158.0 46.8L68.6 98.4M173.6 55.8L84.2 107.4M189.1 64.8L99.8 116.4M204.7 73.8L115.4 125.4M220.3 82.8L130.9 134.4M235.9 91.8L146.5 143.4M-13.5 -34.2L235.9 109.8M-29.1 -25.2L220.3 118.8M-44.7 -16.2L204.7 127.8M-60.3 -7.2L189.1 136.8M-75.9 1.8L173.6 145.8"/><g data-sp="Europe"><g data-state="notrun"><polygon class="tex" points="68.6,2.4 93.5,16.8 79.0,25.2 54.0,10.8"/><path class="ghost" d="M68.6 2.4L93.5 16.8M93.5 16.8L79.0 25.2M79.0 25.2L54.0 10.8M54.0 10.8L68.6 2.4M68.6 -9.6L93.5 4.8M93.5 4.8L79.0 13.2M79.0 13.2L54.0 -1.2M54.0 -1.2L68.6 -9.6M68.6 2.4L68.6 -9.6M93.5 16.8L93.5 4.8M79.0 25.2L79.0 13.2M54.0 10.8L54.0 -1.2"/></g></g><g data-sp="Europe"><polygon class="ft e" points="-47.8,-7.2 -24.9,6.0 -33.3,10.8 -56.1,-2.4"/><polygon class="fl e" points="-56.1,0.0 -33.3,13.2 -33.3,10.8 -56.1,-2.4"/><polygon class="fr e" points="-24.9,8.4 -33.3,13.2 -33.3,10.8 -24.9,6.0"/></g><g data-sp="Europe"><polygon class="ft e" points="-24.4,-8.1 -21.3,-6.3 -33.8,0.9 -36.9,-0.9"/><polygon class="fl e" points="-36.9,13.5 -33.8,15.3 -33.8,0.9 -36.9,-0.9"/><polygon class="fr e" points="-21.3,8.1 -33.8,15.3 -33.8,0.9 -21.3,-6.3"/></g><g data-sp="Europe"><path class="dash" d="M-26.0 12.0L12.5 34.2"/></g><g data-sp="US ruler"><polygon class="ft e" points="0.0,-9.6 187.1,98.4 168.4,109.2 -18.7,1.2"/><polygon class="fl e" points="-18.7,4.8 168.4,112.8 168.4,109.2 -18.7,1.2"/><polygon class="fr e" points="187.1,102.0 168.4,112.8 168.4,109.2 187.1,98.4"/></g><g data-sp="US ruler"><path class="ln" d="M15.6 -0.6L12.5 1.2"/></g><g data-sp="US ruler"><path class="ln" d="M31.2 8.4L28.1 10.2"/></g><g data-sp="US ruler"><path class="ln" d="M46.8 17.4L41.6 20.4"/></g><g data-sp="US ruler"><path class="ln" d="M62.4 26.4L59.2 28.2"/></g><g data-sp="US ruler"><path class="ln" d="M77.9 35.4L74.8 37.2"/></g><g data-sp="US ruler"><path class="ln" d="M93.5 44.4L88.3 47.4"/></g><g data-sp="US ruler"><path class="ln" d="M109.1 53.4L106.0 55.2"/></g><g data-sp="US ruler"><path class="ln" d="M124.7 62.4L121.6 64.2"/></g><g data-sp="US ruler"><path class="ln" d="M140.3 71.4L135.1 74.4"/></g><g data-sp="US ruler"><path class="ln" d="M155.9 80.4L152.8 82.2"/></g><g data-sp="US ruler"><path class="ln" d="M171.5 89.4L168.4 91.2"/></g><g data-sp="first public showing"><polygon class="ft e" points="-9.9,-43.5 -5.7,-41.1 -9.9,-38.7 -14.0,-41.1"/><polygon class="fl e" points="-14.0,-0.3 -9.9,2.1 -9.9,-38.7 -14.0,-41.1"/><polygon class="fr e" points="-5.7,-0.3 -9.9,2.1 -9.9,-38.7 -5.7,-41.1"/></g><g data-sp="first public showing"><polygon class="ft e" points="-6.4,-39.5 16.4,-26.3 13.7,-24.7 -9.1,-37.9"/><polygon class="fl e" points="-9.1,-25.9 13.7,-12.7 13.7,-24.7 -9.1,-37.9"/><polygon class="fr e" points="16.4,-14.3 13.7,-12.7 13.7,-24.7 16.4,-26.3"/></g><g data-sp="days used"><polygon class="ft e" points="-6.2,-9.6 116.8,61.4 106.4,67.4 -16.6,-3.6"/><polygon class="fl e" points="-16.6,-0.0 106.4,71.0 106.4,67.4 -16.6,-3.6"/><polygon class="fr e" points="116.8,65.0 106.4,71.0 106.4,67.4 116.8,61.4"/></g><g data-sp="days left"><g class="focus"><polygon class="ft e" points="116.8,61.4 180.8,98.4 170.4,104.4 106.4,67.4"/><polygon class="fl e" points="106.4,71.0 170.4,108.0 170.4,104.4 106.4,67.4"/><polygon class="fr e" points="180.8,102.0 170.4,108.0 170.4,104.4 180.8,98.4"/></g></g><g data-sp="today"><polygon class="ft e" points="111.6,41.6 113.6,42.8 111.6,44.0 109.5,42.8"/><polygon class="fl e" points="109.5,64.4 111.6,65.6 111.6,44.0 109.5,42.8"/><polygon class="fr e" points="113.6,64.4 111.6,65.6 111.6,44.0 113.6,42.8"/></g><g data-sp="day 365"><polygon class="ft e" points="188.1,82.2 193.3,85.2 172.5,97.2 167.3,94.2"/><polygon class="fl e" points="167.3,113.4 172.5,116.4 172.5,97.2 167.3,94.2"/><polygon class="fr e" points="193.3,104.4 172.5,116.4 172.5,97.2 193.3,85.2"/></g><g data-sp="days left"><polygon class="halo" points="183.1,109.3 177.6,112.1 171.5,114.4 165.0,116.3 158.1,117.6 150.9,118.5 143.6,118.7 136.3,118.5 129.1,117.6 122.2,116.3 115.7,114.4 109.6,112.1 104.1,109.3 99.3,106.1 95.2,102.6 92.0,98.8 89.7,94.8 88.2,90.7 87.8,86.5 88.2,82.3 89.7,78.1 92.0,74.2 95.2,70.4 99.3,66.9 104.1,63.7 109.6,60.9 115.7,58.6 122.2,56.7 129.1,55.3 136.3,54.5 143.6,54.3 150.9,54.5 158.1,55.3 165.0,56.7 171.5,58.6 177.6,60.9 183.1,63.7 187.9,66.9 192.0,70.4 195.2,74.2 197.5,78.1 199.0,82.3 199.4,86.5 199.0,90.7 197.5,94.8 195.2,98.8 192.0,102.6 187.9,106.1"/></g><path class="co-l" d="M3.6 -28.5L-36.4 -68.5"/><circle class="co-d" cx="3.6" cy="-28.5" r="2.6"/><path class="co-l co-off" d="M50.1 28.9L-39.9 88.9"/><circle class="co-d co-off" cx="50.1" cy="28.9" r="2.6"/><path class="co-l co-f" d="M143.6 82.9L183.6 12.9"/><circle class="co-d co-f" cx="143.6" cy="82.9" r="2.6"/><path class="co-l co-off" d="M106.4 63.8L116.4 158.8"/><circle class="co-d co-off" cx="106.4" cy="63.8" r="2.6"/><path class="co-l" d="M180.3 89.7L220.3 59.7"/><circle class="co-d" cx="180.3" cy="89.7" r="2.6"/><path class="co-l" d="M-38.5 3.0L-78.5 53.0"/><circle class="co-d" cx="-38.5" cy="3.0" r="2.6"/><path class="co-l co-off" d="M73.8 1.8L103.8 -48.2"/><circle class="co-d co-off" cx="73.8" cy="1.8" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:32.43%;--y:12.03%"><span class="hk-co__k" aria-hidden="true">A</span><b>Your first public showing</b><span class="hk-co__v">day 0: the clock starts</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:31.85%;--y:64.62%"><span class="hk-co__k" aria-hidden="true">B</span><b>Days used</b><span class="hk-co__v">240 in this example</span></span><span class="hk-co" data-side="above" data-state="focus" style="--x:68.45%;--y:39.22%"><span class="hk-co__k" aria-hidden="true">C</span><b>Days left in the US window</b><span class="hk-co__v">about 125 in this example</span></span><span class="hk-co" data-side="below" data-phone="off" style="--x:57.44%;--y:87.97%"><span class="hk-co__k" aria-hidden="true">D</span><b>Today</b><span class="hk-co__v">on the example date</span></span><span class="hk-co" data-side="right" style="--x:74.46%;--y:54.86%"><span class="hk-co__k" aria-hidden="true">E</span><b>Day 365</b><span class="hk-co__v">US window likely closes</span></span><span class="hk-co" data-side="left" style="--x:25.54%;--y:52.62%"><span class="hk-co__k" aria-hidden="true">F</span><b>Europe and some others</b><span class="hk-co__v">no general grace period</span></span><span class="hk-co" data-side="right" data-state="notrun" data-phone="off" style="--x:55.38%;--y:18.81%"><span class="hk-co__k" aria-hidden="true">G</span><b>Other people&#x27;s earlier papers</b><span class="hk-co__v">not searched</span></span></div></div><ul class="hk-sr"><li>A: Your first public showing, day 0: the clock starts</li><li>B: Days used, 240 in this example</li><li>C: Days left in the US window, about 125 in this example</li><li>D: Today, on the example date</li><li>E: Day 365, US window likely closes</li><li>F: Europe and some others, no general grace period</li><li>G: Other people&#x27;s earlier papers, not searched (not run)</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 1</b><span class="hk-figplate__t">One example date, not a real case. C is in colour because the days left are the only number that changes with your own date. Other people&#x27;s papers (G) are not searched.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>In Figure 1, the flag (A) is the first public showing. The plain strip (B) is the days used: 240 on this example date.</p>
+ <p>The stretch in colour (C) is the days left, about 125 here. It is the only number that changes with the founder's own date.</p>
+ <p>The pin (D) marks today, and the end stop (E) marks day 365. Past it, the US window has likely closed.</p>
+ <p>The short bar for Europe and some others (F) stops at the flag. The ghost box (G) stands for other people's earlier papers, which are not searched.</p>
+ <h3>What the founder types</h3>
+ <p>Three details: a name, a device type and the date of the first public showing. The screen turns the date into a count of days.</p>
+ <p>The founder can also pick an EU (European Union) risk class, from Class I to Class III, the highest risk class. It is saved but not used yet.</p>
+ <h3>What the screen shows before the check</h3>
+ <p>On the product screen, the founder drags a slider or picks a date. The ruler redraws at once, as a preview.</p>
+ <figure class="hk-figure hk-drawn " data-hk-loupe><div class="hk-stage" style="--ar:1.688"><svg class="dk" viewBox="-72.51 -103.00 457.49 271.10" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The product screen&#x27;s year ruler: a flag at day 0, an end stop at day 365, and today&#x27;s pin. The slider under it uses the same scale, day 0 to day 450, so its knob sits below the pin."><title>The product screen&#x27;s year ruler: a flag at day 0, an end stop at day 365, and today&#x27;s pin. The slider under it uses the same scale, day 0 to day 450, so its knob sits below the pin.</title><polygon class="sh" points="0.0,6.0 168.6,103.3 156.1,110.5 -12.5,13.2"/><polygon class="ft e" points="-2.1,-22.8 239.0,116.4 174.6,153.6 -66.5,14.4"/><polygon class="fl e" points="-66.5,19.2 174.6,158.4 174.6,153.6 -66.5,14.4"/><polygon class="fr e" points="239.0,121.2 174.6,158.4 174.6,153.6 239.0,116.4"/><polygon class="side-h" points="-66.5,19.2 174.6,158.4 174.6,153.6 -66.5,14.4"/><path class="gl" d="M18.7 -10.8L-45.7 26.4M39.5 1.2L-24.9 38.4M60.3 13.2L-4.2 50.4M81.1 25.2L16.6 62.4M101.8 37.2L37.4 74.4M122.6 49.2L58.2 86.4M143.4 61.2L79.0 98.4M164.2 73.2L99.8 110.4M185.0 85.2L120.6 122.4M205.8 97.2L141.3 134.4M226.6 109.2L162.1 146.4M-22.9 -10.8L218.2 128.4M-43.6 1.2L197.5 140.4M-64.4 13.2L176.7 152.4"/><g data-sp="past the end stop"><g data-state="notrun"><path class="ghost" d="M171.7 95.5L206.8 115.8M206.8 115.8L196.4 121.8M196.4 121.8L161.3 101.5M161.3 101.5L171.7 95.5M171.7 93.1L206.8 113.4M206.8 113.4L196.4 119.4M196.4 119.4L161.3 99.1M161.3 99.1L171.7 93.1M171.7 95.5L171.7 93.1M206.8 115.8L206.8 113.4M196.4 121.8L196.4 119.4M161.3 101.5L161.3 99.1"/></g></g><g data-sp="screen ruler"><polygon class="ft e" points="0.0,-7.8 168.6,89.5 156.1,96.7 -12.5,-0.6"/><polygon class="fl e" points="-12.5,2.4 156.1,99.7 156.1,96.7 -12.5,-0.6"/><polygon class="fr e" points="168.6,92.5 156.1,99.7 156.1,96.7 168.6,89.5"/></g><g data-sp="screen ruler"><polygon class="ft e" points="-3.1,-8.4 107.7,55.6 101.5,59.2 -9.4,-4.8"/><polygon class="fl e" points="-9.4,-2.4 101.5,61.6 101.5,59.2 -9.4,-4.8"/><polygon class="fr e" points="107.7,58.0 101.5,61.6 101.5,59.2 107.7,55.6"/></g><g data-sp="flag"><polygon class="ft e" points="-6.2,-34.2 -3.1,-32.4 -6.2,-30.6 -9.4,-32.4"/><polygon class="fl e" points="-9.4,-1.2 -6.2,0.6 -6.2,-30.6 -9.4,-32.4"/><polygon class="fr e" points="-3.1,-1.2 -6.2,0.6 -6.2,-30.6 -3.1,-32.4"/></g><g data-sp="flag"><polygon class="ft e" points="-3.6,-32.1 13.0,-22.5 10.9,-21.3 -5.7,-30.9"/><polygon class="fl e" points="-5.7,-21.3 10.9,-11.7 10.9,-21.3 -5.7,-30.9"/><polygon class="fr e" points="13.0,-12.9 10.9,-11.7 10.9,-21.3 13.0,-22.5"/></g><g data-sp="day 365"><polygon class="ft e" points="169.6,76.3 173.8,78.7 159.2,87.1 155.1,84.7"/><polygon class="fl e" points="155.1,100.3 159.2,102.7 159.2,87.1 155.1,84.7"/><polygon class="fr e" points="173.8,94.3 159.2,102.7 159.2,87.1 173.8,78.7"/></g><g data-sp="pin"><polygon class="ft e" points="104.3,38.6 106.0,39.6 104.3,40.5 102.6,39.6"/><polygon class="fl e" points="102.6,57.6 104.3,58.5 104.3,40.5 102.6,39.6"/><polygon class="fr e" points="106.0,57.6 104.3,58.5 104.3,40.5 106.0,39.6"/></g><g data-sp="slider"><polygon class="ft e" points="-31.2,12.0 176.7,132.0 173.6,133.8 -34.3,13.8"/><polygon class="fl e" points="-34.3,15.0 173.6,135.0 173.6,133.8 -34.3,13.8"/><polygon class="fr e" points="176.7,133.2 173.6,135.0 173.6,133.8 176.7,132.0"/></g><g data-sp="slider"><path class="dash" d="M83.8 74.2L96.3 67.0"/></g><g data-sp="slider"><polygon class="ft e" points="78.1,68.5 84.4,72.1 78.1,75.7 71.9,72.1"/><polygon class="fl e" points="71.9,78.1 78.1,81.7 78.1,75.7 71.9,72.1"/><polygon class="fr e" points="84.4,78.1 78.1,81.7 78.1,75.7 84.4,72.1"/></g><path class="co-l" d="M3.1 -27.0L-36.9 -67.0"/><circle class="co-d" cx="3.1" cy="-27.0" r="2.6"/><path class="co-l" d="M104.1 39.7L134.1 -20.3"/><circle class="co-d" cx="104.1" cy="39.7" r="2.6"/><path class="co-l" d="M164.4 81.7L204.4 51.7"/><circle class="co-d" cx="164.4" cy="81.7" r="2.6"/><path class="co-l" d="M78.1 72.1L18.1 132.1"/><circle class="co-d" cx="78.1" cy="72.1" r="2.6"/><path class="co-l co-off" d="M179.0 103.3L229.0 143.3"/><circle class="co-d co-off" cx="179.0" cy="103.3" r="2.6"/></svg><div class="hk-cos" aria-hidden="true"><span class="hk-co" data-side="above" style="--x:7.79%;--y:13.28%"><span class="hk-co__k" aria-hidden="true">1</span><b>The flag</b><span class="hk-co__v">your first public showing</span></span><span class="hk-co" data-side="above" style="--x:45.16%;--y:30.50%"><span class="hk-co__k" aria-hidden="true">2</span><b>Today&#x27;s pin</b><span class="hk-co__v">moves as you drag</span></span><span class="hk-co" data-side="right" style="--x:60.53%;--y:57.08%"><span class="hk-co__k" aria-hidden="true">3</span><b>Day 365</b><span class="hk-co__v">the end stop</span></span><span class="hk-co" data-side="below" style="--x:19.81%;--y:86.72%"><span class="hk-co__k" aria-hidden="true">4</span><b>The slider</b><span class="hk-co__v">same scale: day 0 to 450</span></span><span class="hk-co" data-side="right" data-phone="off" style="--x:65.90%;--y:90.86%"><span class="hk-co__k" aria-hidden="true">5</span><b>Past day 365</b><span class="hk-co__v">drawn hatched</span></span></div></div><ul class="hk-sr"><li>1: The flag, your first public showing</li><li>2: Today&#x27;s pin, moves as you drag</li><li>3: Day 365, the end stop</li><li>4: The slider, same scale: day 0 to 450</li><li>5: Past day 365, drawn hatched</li></ul><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">A crop of the product screen, on the example date. The slider and the ruler share one scale. The screen draws the days left in colour; here they stay ink, so FIG. 1 keeps the page&#x27;s one colour mark.</span><span class="hk-pill hk-label" data-hk-label>Teaching picture</span></figcaption></figure>
+ <p>The slider and the drawn ruler share one scale, day 0 to day 450. So the slider knob always sits straight below today's pin.</p>
+ <p>A date older than 450 days holds the pin at the right edge. The words then say the ruler stops at day 450.</p>
+ <p>With no date, the ruler reads "clock not started", drawn dashed, never as zero. A showing today is a different case: day 0, about 365 days left.</p>
+ <h3>What the check sends back</h3>
+ <p>Only the Run check button gives an answer. The answer, the drafts and the saved record come from the server, not from the preview. A button then copies a short summary for the founder's attorney.</p>
+ <p>If the date changes after a check, the result is marked "date changed since this check" until the founder runs it again.</p>
+ <p>When the US window is likely open, the result line reads: "You can likely still file a US provisional patent."</p>
+ <p>A US provisional filed now does not fix the Europe position. The showing came before the filing, so it can still block a patent there.</p>
+ <figure class="hk-figure">
+ <div class="hk-plate">
+ <div class="hk-tablewrap">
+ <table class="hk-table hk-table--stack">
+ <thead><tr><th scope="col">Days since the showing</th><th scope="col">US window</th><th scope="col">Days left or past</th><th scope="col">Europe and some others</th></tr></thead>
+ <tbody>
+ <tr><td class="hk-mono">0 (today)</td><td>likely still open</td><td>about 365 left</td><td>can already be closed</td></tr>
+ <tr><td class="hk-mono">240</td><td>likely still open</td><td>about 125 left</td><td>can already be closed</td></tr>
+ <tr><td class="hk-mono">365</td><td>about the last US day</td><td>0 left</td><td>can already be closed</td></tr>
+ <tr><td class="hk-mono">400</td><td>likely closed</td><td>35 past day 365</td><td>can already be closed</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ <figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 3</b><span class="hk-figplate__t">Four example day counts and what the check returns. Days left is 365 minus the days since the showing.</span><span class="hk-pill hk-label" data-hk-label>Our calculation</span></figcaption>
+ </figure>
+ <p>On day 365 the screen says: "Today is about the last US day. Talk to a patent attorney today."</p>
+ <p class="hk-zone"><span><b>Gap: leap days, weekends and holidays.</b> The count always compares with 365 days. If 29 February falls in the year after the showing, the same date one year on is day 366. On that day the screen shows "Likely closed", yet says the window closed on about today's date. In our reading the date line is the closer one; ask a patent attorney that same day.</span></p>
+ <p>So the last US day shown, the same date one year on, does allow for a leap day; the 365-day count does not. Neither moves a deadline off a weekend or holiday.</p>
+ <p>Whether US rules move such a deadline to the next business day, and how, would need checking by a patent attorney. The closed result does warn that "leap years and the exact rules can add a day".</p>
+ <h3>The drafts are templates, not your invention</h3>
+ <p>Each check also returns three draft claims. A claim is the sentence in a patent that says what is protected.</p>
+ <p>The drafts are fixed templates. Only the device type changes their wording. They cover a device, a safety cut-off method and a learning decoder.</p>
+ <p>A patent-or-secret list comes back too. It is an example list, the same for everyone, never advice.</p>
+ <p>Each run is saved with a fingerprint code (SHA-256 hash). If only the record is changed, the code no longer matches, so the edit can be spotted.</p>
+ <p>The code is kept in the same database row as the record. Anyone with access to that store could change both, and the edit would not show.</p>
+ <p>The screen shows the code after each check. A founder who keeps their own copy can compare it later. It does not stop edits.</p>
+ </section>
+
+ <section id="evidence" data-hk-step aria-labelledby="evidence-h">
+ <h2 id="evidence-h">Evidence so far, sorted by where each number comes from</h2>
+ <p>Each number below carries one label. Nothing here is a measured result from a founder, a buyer or a court.</p>
+ <h3>Public record</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>The US one-year grace period.</b> <span>In the United States Code, 35 U.S.C. 102(b)(1) covers your own public showings for one year.</span></div><span class="hk-pill">Public record</span></li>
+ </ul>
+ <p>That is the only source we cite. The Europe line is our summary, and rules differ by country. Its exact wording would need checking by an attorney.</p>
+ <h3>Our calculation</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">1</span><div><b>One timing rule.</b> <span>The check compares the days with 365. Over 365 means the US window has likely closed; 365 or fewer means likely still open. The count does not allow for leap days, though the last US day shown does. Weekends and holidays are not handled.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">2</span><div><b>Three details used.</b> <span>Name, device type and showing date. The EU risk class is saved but changes nothing.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">3</span><div><b>Six device types.</b> <span>The check accepts six, such as a brain implant or a scalp cap. Each only changes the template wording.</span></div><span class="hk-pill">Our calculation</span></li>
+ <li><span class="hk-disc hk-disc--ring" aria-hidden="true">4</span><div><b>Checklist answers are fixed.</b> <span>The server also runs an EU device and health-data checklist. The screen sends no answers, so fixed example values fill them.</span></div><span class="hk-pill">Our calculation</span></li>
+ </ul>
+ <p>Because those values were never checked, the screen shows every checklist item as "not checked yet". It never reports them as a pass.</p>
+ <h3>Teaching picture</h3>
+ <ul class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">$</span><div><b>Example prices.</b> <span>The Founder plan, $999 a month for up to 10 people. The Buyer review plan, $3,499 a month for up to 50, is not built. Example price, not live.</span></div><span class="hk-pill">Teaching picture</span></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">A</span><div><b>Figures 1 and 2.</b> <span>Teaching drawings on one example date, 240 days after the showing. Not a real case.</span></div><span class="hk-pill">Teaching picture</span></li>
+ </ul>
+ <p>No market size is given here. We have not worked one out, and we would show the inputs if we did. Our guess at who would pay: a founder, or an investor or buyer doing a first look. Nobody has been asked.</p>
+ </section>
+
+ <section id="untested" data-hk-step aria-labelledby="untested-h">
+ <h2 id="untested-h">What we have not tested, and how we would test it</h2>
+ <p class="hk-zone"><span><b>Not tested with real users.</b> No founder, buyer or patent attorney has used it.</span></p>
+ <ol class="hk-rows">
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Is the wording right?</b> <span>Test: a registered patent attorney reads every result line and marks what misleads.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Can founders date their first showing?</b> <span>Test: ask founders to list every talk, poster and preprint, then see whether the first date moves.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Does the year ruler help?</b> <span>Test: watch founders drag the slider on an example date, and ask what they would do next.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Are the template drafts misread?</b> <span>Test: show them to founders, and note who thinks they describe their own invention.</span></div></li>
+ <li data-state="notrun"><span class="hk-disc hk-disc--open" aria-hidden="true">?</span><div><b>Would a buyer use a first look?</b> <span>Test: ask investors whether a dated count saves time before they call their own attorney.</span></div></li>
+ </ol>
+ <p>Every test would use example dates only. Nobody would type confidential invention details into the shared demo.</p>
+ </section>
+
+ <section id="path" data-hk-step aria-labelledby="path-h">
+ <h2 id="path-h">Safety, privacy and the regulation path, in plain words</h2>
+ <h3>Safety: a count of days is not a legal answer</h3>
+ <p>The screen says "likely still open", never "you can patent this". Every next step names a patent attorney.</p>
+ <p>The check does not search other people's papers or patents. Someone else's earlier publication can still block a patent, whatever the count says.</p>
+ <p>The tool never asks whether the founder already filed. So it never says a patent is blocked in Europe; it says the showing can already block one.</p>
+ <h3>Privacy: example dates only, in a shared demo</h3>
+ <p>Anyone using this demo account can see records saved under it. So the screen asks founders not to enter confidential invention details.</p>
+ <p>An invention described in a shared record could itself become a kind of public showing. That is a reason to keep this demo to example data.</p>
+ <p>The fingerprint code can show if a stored record was changed, unless the code was changed too. It does not hide or protect the record.</p>
+ <h3>Regulation: our reading, not advice</h3>
+ <p>This is our reading of the questions, not legal or regulatory advice. No lawyer or regulatory adviser has assessed it.</p>
+ <p>NeuroExit does not diagnose, treat or monitor anyone. In our reading, it is likely not a medical device, so no FDA route would apply to it.</p>
+ <p>FDA is the US Food and Drug Administration. Its device definition would still need checking by an expert before any claim either way.</p>
+ <p>The founder's own BCI device needs its own regulatory path. NeuroExit does not decide that path, and it is not cleared by the FDA for anything.</p>
+ <p>A second question is legal advice. Whether a tool like this counts as giving legal advice in some places would need checking by a lawyer.</p>
+ </section>
+
+ <section id="open" data-hk-step aria-labelledby="open-h">
+ <h2 id="open-h">Four choices the builders have not made</h2>
+ <ol class="hk-rows">
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">1</span><div><b>Should founders describe their own invention?</b> <span>The claims now assume a safety cut-off and a learning decoder.</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">2</span><div><b>When does the checklist ask real questions?</b> <span>Today every EU device and health-data item reads "not checked yet".</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">3</span><div><b>Who reviews the drafts?</b> <span>Should the product hand founders to a patent attorney, and how?</span></div></li>
+ <li><span class="hk-disc hk-disc--open" aria-hidden="true">4</span><div><b>What would a buyer view show?</b> <span>Shared folders for buyer review are planned but not built. What a buyer needs first is not known.</span></div></li>
+ </ol>
+ </section>
+
+ <section id="glossary" data-hk-step aria-labelledby="glossary-h">
+ <h2 id="glossary-h">Words used in this paper</h2>
+ <dl class="hk-gloss">
+ <div><dt>BCI</dt><dd>Brain-computer interface: a device that reads brain signals and turns them into actions.</dd></div>
+ <div><dt>First public showing</dt><dd>The first time the founder showed the work in public: a talk, paper, poster, demo or web page.</dd></div>
+ <div><dt>Grace period</dt><dd>Time after your own showing in which you can still file a patent. The US gives about one year.</dd></div>
+ <div><dt>No general grace period</dt><dd>In our summary, Europe and some others have no such year, and rules differ by country. A showing before filing can already block a patent.</dd></div>
+ <div><dt>Last US day</dt><dd>The same date one year after the first public showing. The screen does not move it off a weekend or holiday.</dd></div>
+ <div><dt>Provisional patent</dt><dd>A cheaper first US filing. It holds your date for 12 months while you prepare the full patent.</dd></div>
+ <div><dt>Claim</dt><dd>The sentence in a patent that says what is protected.</dd></div>
+ <div><dt>Template</dt><dd>Fixed wording, the same for everyone, with only the device type filled in.</dd></div>
+ <div><dt>Fingerprint code</dt><dd>A SHA-256 hash made from the saved record and kept beside it. It stops matching if only the record changes.</dd></div>
+ <div><dt>EU risk class</dt><dd>The European Union's device scale, from Class I to Class III, the highest risk class.</dd></div>
+ <div><dt>HIPAA</dt><dd>A US law on health-data privacy. Its checklist items here read "not checked yet".</dd></div>
+ <div><dt>FDA</dt><dd>The US Food and Drug Administration, the US regulator for medical devices.</dd></div>
+ </dl>
+ </section>
+ </article>
+
+ <footer class="hk-paper__foot">
+ <nav aria-label="Related pages">
+ <ul class="hk-related">
+ <li><a href="../products/neuroexit-ip.html">NeuroExit product page</a></li>
+ <li><a href="../decks/neuroexit-ip.html">Slide deck</a></li>
+ <li><a href="../decks/index.html">All slide decks</a></li>
+ <li><a href="../papers/index.html">All white papers</a></li>
+ </ul>
+ </nav>
+ <p>Three labels mark where each number comes from. Public record: a public source. Our calculation: our own model or code. Teaching picture: a drawing or example numbers.</p>
+ </footer>
+</main>
+
+<div id="sense-account-pill"></div><div id="sense-save-modal" hidden></div><div id="sense-shared-run-banner" hidden></div>
+<script src="../sd-kit/sense-cmdk.js" defer></script>
+<script src="../sd-kit/sense-cloud.js" defer></script>
+</body>
+</html>
