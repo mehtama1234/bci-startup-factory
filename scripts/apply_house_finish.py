@@ -32,8 +32,11 @@ def main() -> int:
             if f'"/ux-kit/{asset}"' in t:
                 t = t.replace(f'"/ux-kit/{asset}"', f'"{pre}ux-kit/{asset}"')
                 gw += 1
-        i = t.index("</head>")
-        t = t[:i].rstrip() + f'\n  <link rel="stylesheet" href="{pre}sd-kit/house-finish.css" data-hf />\n' + t[i:]
+        # house-finish goes last, except on pages that carry the house-pages layer (scripts/build_house_pages.py),
+        # which must stay after it.
+        hp = "<!-- hp:head:start -->" in t
+        i = t.index("<!-- hp:head:start -->") if hp else t.index("</head>")
+        t = t[:i].rstrip() + f'\n  <link rel="stylesheet" href="{pre}sd-kit/house-finish.css" data-hf />\n' + ("  " if hp else "") + t[i:]
         if t != t0:
             p.write_text(t, encoding="utf-8")
         n += 1
