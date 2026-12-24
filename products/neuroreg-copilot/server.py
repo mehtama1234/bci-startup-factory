@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -31,12 +33,53 @@ PDF_CHARTER = "Untested prototype. Short example flaw list, not checked. Not a p
 ZIP_CHARTER = CHARTER + " The full data file (audit_result.json) also holds built-in example settings, some marked ready or passed. Nobody checked those settings, and they do not describe your device."
 
 
-def _ver_tuple(v: str) -> Tuple[int, ...]:
+def _ver_tuple(v: str) -> Tuple[int, int, int]:
     nums: List[int] = []
     for part in str(v or "0").split("."):
         digits = "".join(c for c in part if c.isdigit())
         nums.append(int(digits) if digits else 0)
-    return tuple(nums[:3]) if nums else (0,)
+    while len(nums) < 3:
+        nums.append(0)
+    return (nums[0], nums[1], nums[2])
+
+
+def _safe_filename_slug(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", str(name or "").lower()).strip("_-")[:48]
+    return slug or "device"
+
+
+def _reject_json_constant(const: str) -> Any:
+    raise ValueError(f"non_finite_json_constant:{const}")
+
+
+def _parse_nonneg_int(val: Any, name: str, default: int) -> int:
+    if val is None:
+        raise ValueError(f"invalid_{name}: must be a non-negative integer")
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(f"invalid_{name}: must be a non-negative integer")
+    if val < 0:
+        raise ValueError(f"invalid_{name}: must be >= 0")
+    return int(val)
+
+
+def _parse_bounded_float(val: Any, name: str, default: float, lo: float, hi: float | None = None) -> float:
+    if val is None or isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(f"invalid_{name}: must be a finite number")
+    f = float(val)
+    if not math.isfinite(f):
+        raise ValueError(f"non_finite_{name}: must be finite")
+    if f < lo or (hi is not None and f > hi):
+        raise ValueError(f"out_of_range_{name}: outside [{lo}, {hi}]")
+    return f
+
+
+def _parse_nonempty_str(val: Any, name: str, max_len: int = 128) -> str:
+    if not isinstance(val, str):
+        raise ValueError(f"invalid_{name}: must be a string")
+    s = val.strip()
+    if not s:
+        raise ValueError(f"empty_{name}: must not be empty")
+    return s[:max_len]
 
 
 _FIRMWARE_CVE_DB: List[Dict[str, Any]] = [
@@ -71,24 +114,58 @@ def _scan_sbom_components(components: List[Dict[str, Any]]) -> List[Dict[str, An
 
 def _parse_sbom(sbom_raw: Any) -> Dict[str, Any]:
     if isinstance(sbom_raw, str):
-        data = json.loads(sbom_raw)
+        data = json.loads(sbom_raw, parse_constant=_reject_json_constant)
     elif isinstance(sbom_raw, dict):
         data = sbom_raw
     else:
         raise ValueError("sbom_must_be_json_object_or_string")
 
-    if not isinstance(data, dict) or not (data.get("bomFormat") or data.get("spdxVersion")):
-        raise ValueError("not_cyclonedx_or_spdx: no bomFormat or spdxVersion field")
-    bom_format = str(data.get("bomFormat") or "SPDX")
-    spec_version = str(data.get("specVersion") or data.get("spdxVersion") or "1.5")
-    components = data.get("components") or data.get("packages") or []
-    vulns = data.get("vulnerabilities") or []
+    if not isinstance(data, dict):
+        raise ValueError("not_cyclonedx_or_spdx: root must be a JSON object")
+    raw_bom_fmt = data.get("bomFormat")
+    raw_spdx_ver = data.get("spdxVersion")
+    has_bom_fmt = isinstance(raw_bom_fmt, str) and bool(raw_bom_fmt.strip())
+    has_spdx_ver = isinstance(raw_spdx_ver, str) and bool(raw_spdx_ver.strip())
+    if not (has_bom_fmt or has_spdx_ver):
+        raise ValueError("not_cyclonedx_or_spdx: no valid string bomFormat or spdxVersion field")
+    bom_format = raw_bom_fmt.strip() if has_bom_fmt else "SPDX"
+    raw_spec = data.get("specVersion") if isinstance(data.get("specVersion"), str) else None
+    spec_version = (raw_spec or (raw_spdx_ver if has_spdx_ver else "1.5")).strip()
+
+    raw_components = data.get("components") if "components" in data and data.get("components") is not None else data.get("packages")
+    if raw_components is None:
+        components: List[Dict[str, Any]] = []
+    elif isinstance(raw_components, list) and all(isinstance(c, dict) for c in raw_components):
+        components = raw_components
+    else:
+        raise ValueError("invalid_components: must be a list of objects")
+
+    raw_vulns = data.get("vulnerabilities")
+    if raw_vulns is None:
+        vulns: List[Dict[str, Any]] = []
+    elif isinstance(raw_vulns, list) and all(isinstance(v, dict) for v in raw_vulns):
+        vulns = raw_vulns
+    else:
+        raise ValueError("invalid_vulnerabilities: must be a list of objects")
 
     critical_unpatched = 0
     for v in vulns:
-        ratings = v.get("ratings") or []
+        raw_ratings = v.get("ratings")
+        if raw_ratings is None:
+            ratings: List[Dict[str, Any]] = []
+        elif isinstance(raw_ratings, list) and all(isinstance(r, dict) for r in raw_ratings):
+            ratings = raw_ratings
+        else:
+            raise ValueError("invalid_vulnerability_ratings: must be a list of objects")
+        raw_analysis = v.get("analysis")
+        if raw_analysis is None:
+            analysis: Dict[str, Any] = {}
+        elif isinstance(raw_analysis, dict):
+            analysis = raw_analysis
+        else:
+            raise ValueError("invalid_vulnerability_analysis: must be an object")
         sev = str(v.get("severity") or (ratings[0].get("severity") if ratings else "")).lower()
-        state = str((v.get("analysis") or {}).get("state", "")).lower()
+        state = str(analysis.get("state", "")).lower()
         if sev in ("critical", "high") and state not in ("resolved", "not_affected"):
             critical_unpatched += 1
 
@@ -96,7 +173,20 @@ def _parse_sbom(sbom_raw: Any) -> Dict[str, Any]:
     detected_cves = _scan_sbom_components(components)
     critical_unpatched += len(detected_cves)
 
-    meta_comp = (data.get("metadata") or {}).get("component") or {}
+    raw_meta = data.get("metadata")
+    if raw_meta is None:
+        meta: Dict[str, Any] = {}
+    elif isinstance(raw_meta, dict):
+        meta = raw_meta
+    else:
+        raise ValueError("invalid_metadata: must be an object")
+    raw_meta_comp = meta.get("component")
+    if raw_meta_comp is None:
+        meta_comp: Dict[str, Any] = {}
+    elif isinstance(raw_meta_comp, dict):
+        meta_comp = raw_meta_comp
+    else:
+        raise ValueError("invalid_metadata_component: must be an object")
     device_name = str(meta_comp.get("name") or data.get("name") or "Uploaded-Implant-FW")
     estar_524b_sections = [
         {"section": "524B-S1", "name": "Machine-Readable SBOM Completeness", "status": "PASS" if len(components) > 0 else "HOLD"},
@@ -178,20 +268,29 @@ def _build_pdf_for_run(run: Dict[str, Any]) -> Tuple[bytes, str, str]:
 
 def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, Any], store: SQLiteProjectStore) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
+    if method == "POST" and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "body_must_be_json_object"}
 
     if method == "POST" and path == "/api/audit/bundle":
-        device = str(body.get("device_name", "SpikeLink-1024"))
+        try:
+            device = _parse_nonempty_str(body["device_name"], "device_name") if "device_name" in body else "SpikeLink-1024"
+            cipher = _parse_nonempty_str(body["telemetry_cipher"], "telemetry_cipher") if "telemetry_cipher" in body else "AES-256-GCM"
+            cves = _parse_nonneg_int(body["critical_unpatched_cves"], "critical_unpatched_cves", 0) if "critical_unpatched_cves" in body else 0
+            viability = _parse_bounded_float(body["cytotoxicity_viability_pct"], "cytotoxicity_viability_pct", 92.0, 0.0, 100.0) if "cytotoxicity_viability_pct" in body else 92.0
+            endotoxin = _parse_bounded_float(body["endotoxin_eu_per_ml"], "endotoxin_eu_per_ml", 0.02, 0.0, 1e6) if "endotoxin_eu_per_ml" in body else 0.02
+        except ValueError as exc:
+            return 400, {"ok": False, "error": str(exc)}
         cyber = audit_fda_524b_cybersecurity(
             device_name=device,
-            telemetry_cipher=str(body.get("telemetry_cipher", "AES-256-GCM")),
-            critical_unpatched_cves=int(body.get("critical_unpatched_cves", 0)),
+            telemetry_cipher=cipher,
+            critical_unpatched_cves=cves,
         )
         bio = audit_iso10993_biocompat(
             device_name=device,
-            cytotoxicity_viability_pct=float(body.get("cytotoxicity_viability_pct", 92.0)),
-            endotoxin_eu_per_ml=float(body.get("endotoxin_eu_per_ml", 0.02)),
+            cytotoxicity_viability_pct=viability,
+            endotoxin_eu_per_ml=endotoxin,
         )
-        estar = generate_fda_estar_manifest(startup_slug=device.lower().replace(" ", "-"))
+        estar = generate_fda_estar_manifest(startup_slug=_safe_filename_slug(device))
         proj = store.create_project(tid, actor, device, "implantable", "FDA Pre-Sub / IDE", 64)
         rec = store.record_run(tid, proj["project_id"], actor, "neuroreg_full_bundle", body, {"passed": cyber["passed"] and bio["passed"], "cyber": cyber, "biocompat": bio, "estar": estar})
         store.record_usage(tid, actor, "regops_bundle", 1)
@@ -200,17 +299,26 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
     if method == "POST" and path == "/api/audit/upload-sbom":
         try:
             sbom_info = _parse_sbom(body.get("sbom_json"))
+            cipher = _parse_nonempty_str(body["telemetry_cipher"], "telemetry_cipher") if "telemetry_cipher" in body else "AES-256-GCM"
+            if "device_name" in body and body["device_name"] is not None:
+                if not isinstance(body["device_name"], str):
+                    raise ValueError("invalid_device_name: must be a string")
+                device = body["device_name"].strip()[:128] or sbom_info["device_name"]
+            else:
+                device = sbom_info["device_name"]
+            filename = body.get("filename", "sbom.cdx.json")
+            if not isinstance(filename, str):
+                raise ValueError("invalid_filename: must be a string")
         except Exception as exc:
             return 400, {"ok": False, "error": f"invalid_sbom_json: {exc}"}
-        device = str(body.get("device_name") or sbom_info["device_name"])
         cyber = audit_fda_524b_cybersecurity(
             device_name=device,
-            telemetry_cipher=str(body.get("telemetry_cipher", "AES-256-GCM")),
+            telemetry_cipher=cipher,
             critical_unpatched_cves=int(sbom_info["critical_unpatched_cves"]),
         )
         bio = audit_iso10993_biocompat(device_name=device)
         bio["input_source"] = "built_in_example_numbers_not_measured"
-        estar = generate_fda_estar_manifest(startup_slug=device.lower().replace(" ", "-"))
+        estar = generate_fda_estar_manifest(startup_slug=_safe_filename_slug(device))
         all_ok = bool(cyber["passed"] and bio["passed"] and sbom_info["component_count"] > 0)
         proj = store.create_project(tid, actor, device, "implantable-sbom", "FDA 524B SBOM Upload", 64)
         rec = store.record_run(
@@ -218,7 +326,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             proj["project_id"],
             actor,
             "neuroreg_sbom_upload",
-            {"filename": body.get("filename", "sbom.cdx.json"), "device_name": device},
+            {"filename": filename, "device_name": device},
             {"passed": all_ok, "sbom_analysis": sbom_info, "cyber": cyber, "biocompat": bio, "estar": estar},
         )
         store.record_usage(tid, actor, "regops_sbom_upload", 1)
@@ -238,7 +346,7 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
         if not run:
             return 404, {"ok": False, "error": "no_audit_runs_to_export"}
         pdf, _verdict, device = _build_pdf_for_run(run)
-        fname = f"neuroreg_{device.lower().replace(' ', '_')}_report.pdf"
+        fname = f"neuroreg_{_safe_filename_slug(device)}_report.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/audit/export.zip":
@@ -255,14 +363,14 @@ def _handle_api(method: str, path: str, body: Dict[str, Any], claims: Dict[str, 
             pdf_bytes=pdf,
             charter_note=ZIP_CHARTER,
         )
-        fname = f"neuroreg_{device.lower().replace(' ', '_')}_dossier.zip"
+        fname = f"neuroreg_{_safe_filename_slug(device)}_dossier.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8301, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neuroreg-copilot",
         product_name="NeuroReg Copilot",
         pricing_tiers=PRICING,
@@ -272,6 +380,9 @@ def build_server(host: str = "0.0.0.0", port: int = 8301, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    srv.socket.listen(128)
+    return srv
 
 
 if __name__ == "__main__":

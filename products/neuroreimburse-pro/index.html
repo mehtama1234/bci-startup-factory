@@ -276,8 +276,8 @@
   </a>
   <span class="bar-pill">Prototype, not for real billing decisions</span>
   <span class="bar-tools">
-    <button type="button" class="chip" data-sd-theme-toggle>Dark</button>
-    <button type="button" class="chip" data-sd-print>Print</button>
+    <button type="button" class="chip" data-sd-theme-toggle aria-label="Toggle color theme">Dark</button>
+    <button type="button" class="chip" data-sd-print aria-label="Print this report">Print</button>
   </span>
 </header>
 
@@ -411,10 +411,10 @@
     <div class="grid" style="margin-bottom:0;">
       <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-ui);font-size:14px;">
         <label style="font-weight:600;">Implant Device ASP (Selling Price): <strong id="rp2-asp-lbl" style="color:var(--rust);">$34,000</strong>
-          <input type="range" id="rp2-asp" min="15000" max="75000" step="1000" value="34000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          <input type="range" id="rp2-asp" min="15000" max="75000" step="1000" value="34000" style="width:100%;min-height:36px;margin-top:6px;accent-color:var(--rust);" />
         </label>
         <label style="font-weight:600;">Medicare DRG Base + NTAP Add-On: <strong id="rp2-pay-lbl" style="color:var(--rust);">$52,000</strong>
-          <input type="range" id="rp2-pay" min="25000" max="95000" step="1000" value="52000" style="width:100%;margin-top:6px;accent-color:var(--rust);" />
+          <input type="range" id="rp2-pay" min="25000" max="95000" step="1000" value="52000" style="width:100%;min-height:36px;margin-top:6px;accent-color:var(--rust);" />
         </label>
         <div class="acts no-print" style="margin-top:2px;">
           <button type="button" class="btn" id="rp2-ex-safe">$34k ASP / $52k DRG+NTAP (Safe)</button>
@@ -548,7 +548,7 @@
   async function api(method, path, body, auth) {
     const headers = {"Content-Type": "application/json"};
     if (auth && tok) headers["Authorization"] = "Bearer " + tok;
-    const r = await fetch("/api/" + path.replace(/^\/api\//, ""), {method, headers, body: body ? JSON.stringify(body) : undefined});
+    const r = await fetch(fleetBase() + "/api/" + path.replace(/^\/api\//, ""), {method, headers, body: body ? JSON.stringify(body) : undefined});
     let d = {};
     try { d = await r.json(); } catch (_) { d = {ok: false, error: "bad_response"}; }
     return {status: r.status, data: d};

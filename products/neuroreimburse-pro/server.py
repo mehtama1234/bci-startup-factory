@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -47,8 +49,88 @@ PRICING = [
 CHARTER = "This prototype runs simple fixed rules on the data you give it. It is not tested with real hospitals or insurers. A certified medical coder must confirm any result."
 
 
+MAX_CLAIMS_CSV_BYTES = 5 * 1024 * 1024
+
+
+def _parse_finite_float(
+    val: Any,
+    name: str,
+    *,
+    default: float | None = None,
+    min_val: float | None = None,
+    max_val: float | None = None,
+    strict_positive: bool = False,
+) -> float:
+    if val is None:
+        if default is not None:
+            return default
+        raise ValueError(f"{name}_required")
+    if isinstance(val, bool) or not isinstance(val, (int, float, str)):
+        raise ValueError(f"{name}_must_be_number")
+    try:
+        num = float(val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name}_must_be_number") from exc
+    if not math.isfinite(num):
+        raise ValueError(f"{name}_must_be_finite")
+    if strict_positive and num <= 0.0:
+        raise ValueError(f"{name}_must_be_positive")
+    if min_val is not None and num < min_val:
+        raise ValueError(f"{name}_below_minimum")
+    if max_val is not None and num > max_val:
+        raise ValueError(f"{name}_above_maximum")
+    return num
+
+
+def _parse_strict_int(
+    val: Any,
+    name: str,
+    *,
+    default: int | None = None,
+    min_val: int | None = None,
+    max_val: int | None = None,
+) -> int:
+    if val is None:
+        if default is not None:
+            return default
+        raise ValueError(f"{name}_required")
+    if isinstance(val, bool):
+        raise ValueError(f"{name}_must_be_integer")
+    if isinstance(val, int):
+        num = val
+    elif isinstance(val, str) and re.fullmatch(r"[+-]?\d+", val.strip()):
+        num = int(val.strip())
+    else:
+        raise ValueError(f"{name}_must_be_integer")
+    if min_val is not None and num < min_val:
+        raise ValueError(f"{name}_below_minimum")
+    if max_val is not None and num > max_val:
+        raise ValueError(f"{name}_above_maximum")
+    return num
+
+
+def _parse_strict_bool(val: Any, name: str, *, default: bool) -> bool:
+    if val is None:
+        return default
+    if not isinstance(val, bool):
+        raise ValueError(f"{name}_must_be_boolean")
+    return val
+
+
+def _sanitize_filename_slug(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", str(name or "").lower()).strip("_-")
+    return (slug[:48] if slug else "device")
+
+
 def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
-    reader = csv.DictReader(io.StringIO(csv_text.strip()))
+    if not isinstance(csv_text, str):
+        raise ValueError("claims_csv_must_be_string")
+    if len(csv_text.encode("utf-8", errors="ignore")) > MAX_CLAIMS_CSV_BYTES:
+        raise ValueError("claims_csv_too_large")
+    stripped = csv_text.strip()
+    if not stripped:
+        raise ValueError("claims_csv_has_no_rows")
+    reader = csv.DictReader(io.StringIO(stripped))
     total_claims = 0
     denied_claims = 0
     total_billed = 0.0
@@ -62,8 +144,10 @@ def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
         total_claims += 1
         cpt = norm.get("cpt_code") or norm.get("cpt") or "61867"
         payer = norm.get("payer") or "Medicare_MAC"
-        billed = float(norm.get("billed_usd") or "0")
-        paid = float(norm.get("paid_usd") or "0")
+        billed_raw = norm.get("billed_usd") or "0"
+        paid_raw = norm.get("paid_usd") or "0"
+        billed = _parse_finite_float(billed_raw, "billed_usd", min_val=0.0, max_val=100_000_000.0)
+        paid = _parse_finite_float(paid_raw, "paid_usd", min_val=0.0, max_val=100_000_000.0)
         status = (norm.get("status") or "approved").lower()
         total_billed += billed
         total_paid += paid
@@ -75,6 +159,12 @@ def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
         raise ValueError("claims_csv_has_no_rows")
     denial_pct = round(100.0 * denied_claims / total_claims, 2)
     realization_pct = round(100.0 * total_paid / max(1.0, total_billed), 2)
+    passed = (
+        math.isfinite(denial_pct)
+        and math.isfinite(total_paid)
+        and denial_pct <= 25.0
+        and total_paid > 0.0
+    )
     return {
         "format": "PAYER_CLAIMS_CSV",
         "claim_count": total_claims,
@@ -85,7 +175,7 @@ def _parse_claims_csv(csv_text: str) -> Dict[str, Any]:
         "net_realization_pct": realization_pct,
         "cpt_breakdown": cpt_counts,
         "payer_breakdown": payers,
-        "passed": denial_pct <= 25.0 and total_paid > 0,
+        "passed": passed,
     }
 
 
@@ -192,22 +282,64 @@ def _handle_api(
 ) -> Tuple[int, Dict[str, Any]] | None:
     tid, actor = str(claims["tenant_id"]), str(claims["sub"])
 
+    if method == "POST" and not isinstance(body, dict):
+        return 400, {"ok": False, "error": "json_body_must_be_object"}
+
     if method == "POST" and path == "/api/reimburse/model":
-        device = str(body.get("device_name", "VenoLink Stent-16"))
-        asp = float(body.get("device_asp_usd", 34000.0))
-        drg = float(body.get("ms_drg_base_payment_usd", 42000.0))
+        try:
+            device = str(body.get("device_name") or "VenoLink Stent-16").strip()[:120] or "VenoLink Stent-16"
+            asp = _parse_finite_float(
+                body.get("device_asp_usd"),
+                "device_asp_usd",
+                default=34000.0,
+                strict_positive=True,
+                max_val=10_000_000.0,
+            )
+            drg = _parse_finite_float(
+                body.get("ms_drg_base_payment_usd"),
+                "ms_drg_base_payment_usd",
+                default=42000.0,
+                min_val=0.0,
+                max_val=10_000_000.0,
+            )
+            denial_rate = _parse_finite_float(
+                body.get("prior_auth_denial_rate_pct"),
+                "prior_auth_denial_rate_pct",
+                default=18.0,
+                min_val=0.0,
+                max_val=100.0,
+            )
+            breakthrough = _parse_strict_bool(
+                body.get("fda_breakthrough_designated"),
+                "fda_breakthrough_designated",
+                default=True,
+            )
+            cpt_cat_i = _parse_strict_bool(
+                body.get("existing_cpt_category_i"),
+                "existing_cpt_category_i",
+                default=True,
+            )
+            regions = _parse_strict_int(
+                body.get("regions_included"),
+                "regions_included",
+                default=4,
+                min_val=1,
+                max_val=50,
+            )
+        except ValueError as exc:
+            return 400, {"ok": False, "error": f"invalid_input: {exc}"}
 
         payer = model_payer_coding_and_lcd(
             device_name=device,
-            fda_breakthrough_designated=bool(body.get("fda_breakthrough_designated", True)),
-            existing_cpt_category_i=bool(body.get("existing_cpt_category_i", True)),
+            fda_breakthrough_designated=breakthrough,
+            existing_cpt_category_i=cpt_cat_i,
             device_asp_usd=asp,
             ms_drg_base_payment_usd=drg,
-            prior_auth_denial_rate_pct=float(body.get("prior_auth_denial_rate_pct", 18.0)),
+            prior_auth_denial_rate_pct=denial_rate,
         )
         global_harm = audit_global_multiregion_trial(
             trial_name=f"{device} Global Access Protocol",
-            regions_included=int(body.get("regions_included", 4)),
+            regions_included=regions,
         )
         market_access_ready = bool(payer["passed"] and global_harm["passed"])
         proj = store.create_project(tid, actor, device, "market-access", "CMS NTAP / TCET / Global", 16)
@@ -230,12 +362,30 @@ def _handle_api(
         }
 
     if method == "POST" and path == "/api/reimburse/upload-claims":
-        fname = str(body.get("filename") or "payer_claims_batch.csv")
-        device = str(body.get("device_name") or Path(fname).stem)
-        if not body.get("claims_csv"):
+        fname = str(body.get("filename") or "payer_claims_batch.csv").strip()[:120] or "payer_claims_batch.csv"
+        device = str(body.get("device_name") or Path(fname).stem).strip()[:120] or "Unnamed device"
+        raw_csv = body.get("claims_csv")
+        if not isinstance(raw_csv, str) or not raw_csv.strip():
             return 400, {"ok": False, "error": "provide_claims_csv"}
         try:
-            claims_audit = _parse_claims_csv(str(body["claims_csv"]))
+            asp = _parse_finite_float(
+                body.get("device_asp_usd"),
+                "device_asp_usd",
+                default=34000.0,
+                strict_positive=True,
+                max_val=10_000_000.0,
+            )
+            drg = _parse_finite_float(
+                body.get("ms_drg_base_payment_usd"),
+                "ms_drg_base_payment_usd",
+                default=42000.0,
+                min_val=0.0,
+                max_val=10_000_000.0,
+            )
+        except ValueError as exc:
+            return 400, {"ok": False, "error": f"invalid_input: {exc}"}
+        try:
+            claims_audit = _parse_claims_csv(raw_csv)
         except Exception as exc:
             return 400, {"ok": False, "error": f"claims_parse_failed: {exc}"}
 
@@ -243,8 +393,8 @@ def _handle_api(
             device_name=device,
             fda_breakthrough_designated=True,
             existing_cpt_category_i=True,
-            device_asp_usd=float(body.get("device_asp_usd", 34000.0)),
-            ms_drg_base_payment_usd=float(body.get("ms_drg_base_payment_usd", 42000.0)),
+            device_asp_usd=asp,
+            ms_drg_base_payment_usd=drg,
             prior_auth_denial_rate_pct=float(claims_audit["denial_rate_pct"]),
         )
         global_harm = audit_global_multiregion_trial(trial_name=f"{device} Global Access Protocol", regions_included=4)
@@ -274,7 +424,7 @@ def _handle_api(
         if not run:
             return 404, {"ok": False, "error": "no_reimbursement_runs_to_export"}
         pdf, _verdict, device = _build_pdf_for_run(run)
-        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_report.pdf"
+        fname = f"neuroreimburse_{_sanitize_filename_slug(device)}_report.pdf"
         return 200, {"_binary": pdf, "_content_type": "application/pdf", "_filename": fname}
 
     if method == "GET" and path == "/api/reimburse/export.zip":
@@ -291,14 +441,14 @@ def _handle_api(
             pdf_bytes=pdf,
             charter_note=CHARTER,
         )
-        fname = f"neuroreimburse_{device.lower().replace(' ', '_')}_report.zip"
+        fname = f"neuroreimburse_{_sanitize_filename_slug(device)}_report.zip"
         return 200, {"_binary": zbytes, "_content_type": "application/zip", "_filename": fname}
 
     return None
 
 
 def build_server(host: str = "0.0.0.0", port: int = 8309, data_dir: Path | None = None):
-    return build_standalone_product_server(
+    srv = build_standalone_product_server(
         product_slug="neuroreimburse-pro",
         product_name="NeuroReimburse & Payer OS",
         pricing_tiers=PRICING,
@@ -308,6 +458,12 @@ def build_server(host: str = "0.0.0.0", port: int = 8309, data_dir: Path | None 
         port=port,
         data_dir=data_dir,
     )
+    srv.request_queue_size = 128
+    try:
+        srv.socket.listen(128)
+    except OSError:
+        pass
+    return srv
 
 
 if __name__ == "__main__":
