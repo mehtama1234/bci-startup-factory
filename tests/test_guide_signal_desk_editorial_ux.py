@@ -1,4 +1,4 @@
-"""57th Verification Suite: Sense-to-Silicon × Signal Desk Editorial UX Guards (Zero Green, Plain-Words Toggle, SVG Cutaway, Print & /experience)."""
+"""57th Verification Suite: Signal Desk Editorial UX Guards (Zero Green, Plain-Words Toggle, SVG Cutaway, Print & /experience)."""
 from __future__ import annotations
 
 import http.client
@@ -31,7 +31,7 @@ def test_signal_desk_css_and_gtm_editorial_laws() -> None:
     css = (FACTORY_ROOT / "signalforge" / "ui" / "signal-desk.css").read_text(encoding="utf-8")
     assert not FORBIDDEN_GREEN_RE.search(css), "Forbidden green color detected in signal-desk.css!"
     for token in ("#f4ede1", "#fbf8f2", "#9b4019", "#3a2e26", '[data-theme="dark"]', "@media print", "--sf-hit: 44px", ".sf-state-waiting", ".sf-state-conflict", ".sf-stamp"):
-        assert token in css, f"Missing S2S editorial token in signal-desk.css: {token}"
+        assert token in css, f"Missing editorial token in signal-desk.css: {token}"
 
     bundle = build_gtm_bundle(
         slug="veritas-check",
@@ -61,7 +61,7 @@ def test_signal_desk_css_and_gtm_editorial_laws() -> None:
     assert "Who Owns Which Check" in wp
     assert "What this paper does not prove" in wp
 
-    # 12-Slide Editorial Deck with embedded S2S visual plates
+    # 12-Slide Editorial Deck with embedded Guide visual plates
     assert deck.count('class="sf-card sf-slide"') == 12
     assert "SLIDE 1 SCHEMATIC" in deck and "SLIDE 2 CHART" in deck and "SLIDE 7 PROOF" in deck
 
@@ -109,7 +109,7 @@ def test_live_experience_route_and_assets() -> None:
 def main() -> int:
     test_signal_desk_css_and_gtm_editorial_laws()
     test_live_experience_route_and_assets()
-    print("[PASS] 57th Suite: Sense-to-Silicon x Signal Desk Editorial UX Guards (Landing, Whitepaper, 12-Slide Deck & /experience) verified!")
+    print("[PASS] 57th Suite: drawing-set x Signal Desk Editorial UX Guards (Landing, Whitepaper, 12-Slide Deck & /experience) verified!")
     return 0
 
 

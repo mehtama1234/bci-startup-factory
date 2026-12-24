@@ -1,9 +1,9 @@
-"""House-style charts for S2S pages, drawn server-side as SVG (no scripts, no images).
+"""House-style charts for Guide pages, drawn server-side as SVG (no scripts, no images).
 
 The grammar follows the house-style atlas: ruled axes, direct labels on leaders (no legends), one rust mark for
 the one thing in focus, missing values as a hatched dashed ghost marked "not wired" (never a zero), a FIG plate with
 one evidence label, and a data table for screen readers. Every chart is drawn twice: a wide variant (960 units) and a
-compact one (360 units); s2s.css picks one by the figure's own width (a container query) and caps how far each may
+compact one (360 units); guide.css picks one by the figure's own width (a container query) and caps how far each may
 grow, so the smallest type renders at 14 px or more on both.
 
 Evidence labels are the house kit's five (`LABELS`), one per figure, marked data-hk-label. A chart of numbers the code
@@ -13,7 +13,7 @@ trial drawn to show a shape is "Illustrative". Each figure is its own data-hk-sc
 Public pages may only chart counts that are not chip figures (tests, evidence kinds, steps, questions). Chip figures
 (power, area, speed, cost, yield ...) belong on internal pages only.
 
-    from . import s2s_charts as ch
+    from . import guide_charts as ch
     ch.hbar([("Tests", 12), ("Spec", None)], focus=0, title=..., caption=..., n=2, unit="tests")
     ch.iso_columns(...)  ch.line(...)  ch.gantt(...)  ch.grid(...)  ch.ladder(...)  ch.waterfall(...)
 """
@@ -26,9 +26,9 @@ import itertools
 import math
 from typing import Any, Sequence
 
-from . import s2s_core as core
+from . import guide_core as core
 
-_scene = importlib.import_module("drawkit.scene")  # vendored house-kit, already on sys.path via s2s_core
+_scene = importlib.import_module("drawkit.scene")  # vendored house-kit, already on sys.path via guide_core
 WIDE, COMPACT = 960, 360
 _uid = itertools.count(1)
 LABELS = ("Planning estimate", "Planning example", "Borrowed reference", "Illustrative", "Teaching example")
@@ -133,7 +133,7 @@ def figure(*, n: int, title: str, caption: str, label: str, wide: str, compact: 
 def _table(head: Sequence[str], rows: Sequence[Sequence[Any]], caption: str) -> str:
     th = "".join(f'<th scope="col">{esc(h)}</th>' for h in head)
     tr = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in rows)
-    return (f'<div class="s2s-tablewrap"><table class="s2s-table"><caption>{esc(caption)}</caption>'
+    return (f'<div class="guide-tablewrap"><table class="guide-table"><caption>{esc(caption)}</caption>'
             f"<thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>")
 
 
@@ -442,7 +442,7 @@ def waterfall(rows: Sequence[tuple[str, float | None]], *, focus: int | None, ti
 
 
 def css_href(depth: int) -> str:
-    return "../" * depth + "assets/s2s-charts.css"
+    return "../" * depth + "assets/guide-charts.css"
 
 
 __all__ = ["hbar", "iso_columns", "line", "gantt", "grid", "ladder", "waterfall", "figure", "fmt", "core"]

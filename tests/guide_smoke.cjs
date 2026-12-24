@@ -1,6 +1,6 @@
-// S2S smoke test. Starts this repo's real server(s), then opens every S2S page at 1440 and 390 px and checks:
+// Guide smoke test. Starts this repo's real server(s), then opens every Guide page at 1440 and 390 px and checks:
 // HTTP 200, no console errors, no sideways scroll, one <h1>, and the live panel's four states
-// (loading, empty, error with a working retry, populated). Run:  node tests/s2s_smoke.cjs
+// (loading, empty, error with a working retry, populated). Run:  node tests/guide_smoke.cjs
 // Needs Node and the Playwright package (require('playwright')); the browser must already be installed.
 'use strict';
 const { spawn } = require('child_process');
@@ -8,7 +8,7 @@ const fs = require('fs');
 const net = require('net');
 const os = require('os');
 const path = require('path');
-const CFG = require('./s2s_smoke.config.cjs');
+const CFG = require('./guide_smoke.config.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 function loadPlaywright() {
@@ -156,6 +156,6 @@ async function waitFor(url, ms) {
     await browser.close();
     procs.forEach(p => p.kill());
   }
-  console.log(failures ? `S2S smoke: ${failures} failure(s)` : 'S2S smoke: all checks passed');
+  console.log(failures ? `Guide smoke: ${failures} failure(s)` : 'Guide smoke: all checks passed');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

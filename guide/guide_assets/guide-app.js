@@ -54,7 +54,7 @@
       var html = '';
       (cfg.fields || []).forEach(function (f) {
         var v = get(f[2] === 'root' ? j : rec, f[1]), shown = (v === undefined || v === null || v === '') ?
-          '<span class="s2s-gap" role="img" aria-label="not wired">—</span> <span class="s2s-gap__w">· not wired</span>' : esc(fmt(v));
+          '<span class="guide-gap" role="img" aria-label="not wired">—</span> <span class="guide-gap__w">· not wired</span>' : esc(fmt(v));
         html += '<div><dt>' + esc(f[0]) + '</dt><dd>' + shown + '</dd></div>';
       });
       box.querySelector('.st-ok').innerHTML = html;
@@ -69,7 +69,7 @@
 
   /* ---------- staff key (internal workbenches) ----------
      Kept in sessionStorage for this tab only and sent as a header; it never goes into a URL or a page. */
-  var KEY = 's2s-staff-key';
+  var KEY = 'guide-staff-key';
   function readKey() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function authHeaders(h) {
     var k = readKey();
@@ -122,7 +122,7 @@
     var html = '';
     (rows || []).forEach(function (f) {
       var v = get(j, f[1]), shown = (v === undefined || v === null || v === '') ?
-        '<span class="s2s-gap" role="img" aria-label="not wired">—</span> <span class="s2s-gap__w">· not wired</span>' : esc(fmt(v));
+        '<span class="guide-gap" role="img" aria-label="not wired">—</span> <span class="guide-gap__w">· not wired</span>' : esc(fmt(v));
       html += '<div><dt>' + esc(f[0]) + '</dt><dd>' + shown + '</dd></div>';
     });
     return html ? '<dl class="hk-kv">' + html + '</dl>' : '';
@@ -134,8 +134,8 @@
     var body = rows.slice(0, t.max || 50).map(function (r) {
       return '<tr>' + t.cols.map(function (c) { var v = get(r, c[1]); return '<td>' + (v === undefined || v === null || v === '' ? '—' : esc(fmt(v))) + '</td>'; }).join('') + '</tr>';
     }).join('');
-    var more = rows.length > (t.max || 50) ? '<p class="s2s-note">Showing ' + (t.max || 50) + ' of ' + rows.length + ' rows.</p>' : '';
-    return '<div class="s2s-tablewrap" tabindex="0" role="region" aria-label="' + esc(t.caption || 'Result table') + '"><table class="s2s-table"><caption>' +
+    var more = rows.length > (t.max || 50) ? '<p class="guide-note">Showing ' + (t.max || 50) + ' of ' + rows.length + ' rows.</p>' : '';
+    return '<div class="guide-tablewrap" tabindex="0" role="region" aria-label="' + esc(t.caption || 'Result table') + '"><table class="guide-table"><caption>' +
       esc(t.caption || '') + '</caption><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' + more;
   }
   function runAction(box) {
@@ -147,9 +147,9 @@
       if (cfg.emptyIf && !get(j, cfg.emptyIf)) return show(box, 'empty');
       var ok = box.querySelector('.st-ok');
       ok.innerHTML = dl(cfg.fields, j) + (cfg.table ? table(cfg.table, j) : '') +
-        '<details class="hk-fold s2s-raw"><summary>Full answer from the backend</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
+        '<details class="hk-fold guide-raw"><summary>Full answer from the backend</summary><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre></details>';
       show(box, 'ok');
-      if (cfg.after) box.dispatchEvent(new CustomEvent('s2s:result', { bubbles: true, detail: j }));
+      if (cfg.after) box.dispatchEvent(new CustomEvent('guide:result', { bubbles: true, detail: j }));
     }).catch(function (e) {
       if (e && e.needkey) return show(box, 'needkey');
       box.querySelector('.err-msg').textContent = e && e.name === 'AbortError' ? 'The backend took longer than ' + (cfg.timeout || 60) + ' s.' :

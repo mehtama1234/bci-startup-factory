@@ -37,7 +37,7 @@ from packages.bci_fda_estar_export import generate_fda_estar_manifest
 from packages.bci_storage import SQLiteProjectStore
 from packages.kernel import RawResponse, TenantContext
 from server import V1ApiRouter, build_security_headers, make_request_id, signal_desk_chrome
-from s2s import site as s2s_site
+from guide import site as guide_site
 
 
 _SD_DASHBOARD_STYLE = """
@@ -1128,16 +1128,16 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
                     self._send_bytes(200, w4_file.read_bytes(), "text/html; charset=utf-8")
                     return
 
-            # S2S startup sheets: one page per startup, generated from visions/ and apps/ at request time
-            if method == "GET" and (path == "/s2s" or path.startswith("/s2s/")):
-                if path == "/s2s":
-                    self._send_bytes(301, b"", "text/plain; charset=utf-8", {"Location": "/s2s/"})
+            # Guide startup sheets: one page per startup, generated from visions/ and apps/ at request time
+            if method == "GET" and (path == "/guide" or path.startswith("/guide/")):
+                if path == "/guide":
+                    self._send_bytes(301, b"", "text/plain; charset=utf-8", {"Location": "/guide/"})
                     return
-                st, body, ctype = s2s_site.resolve(path[len("/s2s/"):])
+                st, body, ctype = guide_site.resolve(path[len("/guide/"):])
                 self._send_bytes(st, body, ctype)
                 return
 
-            # S2S UX: static single-page front end in ux/ (simulator calls /spikelink-os/api/physics/evaluate)
+            # Guide UX: static single-page front end in ux/ (simulator calls /spikelink-os/api/physics/evaluate)
             if method == "GET" and (path == "/ux" or path.startswith("/ux/")):
                 ux_root = (FACTORY_ROOT / "ux").resolve()
                 rel = path[len("/ux"):].lstrip("/") or "index.html"

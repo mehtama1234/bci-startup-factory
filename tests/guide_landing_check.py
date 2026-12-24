@@ -1,4 +1,4 @@
-"""S2S landing pages: every startup's /s2s/startups/<slug>/ page is served, links its paper and deck, and names no one."""
+"""Guide landing pages: every startup's /guide/startups/<slug>/ page is served, links its paper and deck, and names no one."""
 from __future__ import annotations
 
 import http.client
@@ -20,7 +20,7 @@ def run_tests() -> None:
         os.environ["SF_LAUNCH_APPS_DIR"] = str(Path(tmp) / "launched_apps")
         from gateway import build_gateway_server
         from packages.bci_decoders import NFM_CATALOG
-        from s2s import landing, site
+        from guide import landing, site
 
         server, _fleet = build_gateway_server("127.0.0.1", 0)
         port = server.server_address[1]
@@ -40,7 +40,7 @@ def run_tests() -> None:
             assert startups, "no startups loaded"
             deny = set(site.PLATFORMS) | set(NFM_CATALOG)
             for s in startups:
-                for path in (f"/s2s/startups/{s['slug']}/", f"/s2s/startups/{s['slug']}/index.html"):
+                for path in (f"/guide/startups/{s['slug']}/", f"/guide/startups/{s['slug']}/index.html"):
                     st, page = get(path)
                     assert st == 200, (path, st)
                     assert page.count("<h1") == 1, (path, "one h1")
@@ -53,12 +53,12 @@ def run_tests() -> None:
             assert landing.render(f"startups/{startups[0]['slug']}/deck.html", f, startups) is None
             assert landing.render(f"startups/{startups[0]['slug']}/paper.html", f, startups) is None
             assert landing.render("startups/no-such-startup/", f, startups) is None
-            st, _page = get("/s2s/startups/no-such-startup/")
+            st, _page = get("/guide/startups/no-such-startup/")
             assert st == 404, st
         finally:
             server.shutdown()
             server.server_close()
-    print(f"s2s landing check: {len(startups)} landing pages OK")
+    print(f"guide landing check: {len(startups)} landing pages OK")
 
 
 if __name__ == "__main__":

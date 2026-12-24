@@ -1,8 +1,8 @@
-// Servers and pages for tests/s2s_smoke.cjs (BCI startup factory).
+// Servers and pages for tests/guide_smoke.cjs (BCI startup factory).
 const fs = require('fs'), os = require('os'), path = require('path');
-const data = fs.mkdtempSync(path.join(os.tmpdir(), 's2s-bci-'));
+const data = fs.mkdtempSync(path.join(os.tmpdir(), 'guide-bci-'));
 module.exports = {
-  prefix: '/s2s/',
+  prefix: '/guide/',
   servers: {
     main: p => ({ cmd: [process.platform === 'win32' ? 'python' : 'python3', 'gateway.py'], ready: '/health',
                   env: { PORT: String(p.main), NEUROFORGE_RATE_LIMIT_RPM: '100000', SF_DATA_DIR: data, SF_LAUNCH_APPS_DIR: path.join(data, 'apps') } }),
