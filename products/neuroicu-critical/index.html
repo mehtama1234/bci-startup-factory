@@ -113,6 +113,8 @@
     .mark text{font-family:var(--font-display);font-size:var(--t-lede);fill:currentColor}
     .mark .mark__tag{font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:var(--track-kicker)}
     .bar-pill{display:inline-flex;align-items:center;padding:2px var(--s15);border:1px dashed var(--on-bar-mute);border-radius:999px;font:500 var(--t-label)/1.6 var(--font-ui);color:var(--on-bar-mute)}
+    .bar-theme{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);border:1px solid var(--bar-line);border-radius:var(--r);background:transparent;color:var(--on-bar);font:500 var(--t-label)/1.2 var(--font-ui);cursor:pointer}
+    .bar-theme:hover{background:rgba(244,237,225,.08)}
     .appbar :focus-visible{outline:2px solid var(--on-bar);outline-offset:2px}
 
     /* ---- the "you are here" strip: the screen's one rust mark is the current step ---- */
@@ -258,8 +260,14 @@
     @media (max-width:520px){
       .panel{padding:var(--s2)}
       .appbar,.where{padding-inline:var(--gutter)}
+      .bar-theme{margin-left:0}
       .steps{margin-left:0}
       .pair{grid-template-columns:minmax(0,1fr)}
+    }
+    @media print{
+      .appbar,.where,.acts,.bar-theme,#fail-ex,#reset,#run,.skip{display:none!important}
+      body{background:#fff;color:#000}
+      .panel{box-shadow:none;break-inside:avoid}
     }
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
@@ -273,6 +281,7 @@
     <svg class="mark" width="252" height="40" viewBox="0 0 252 40" role="img" aria-label="NeuroICU Care Desk mark: a headband with three electrodes above a calm brain-wave line that breaks into a short run of spikes"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 16.4 C5.6 9.8, 11.4 6.1, 19.3 6.2 C27.1 6.4, 32.6 10.2, 34.1 16.1" stroke-width="1.7"/><path d="M1.6 28.2 C3.9 27.7, 6.2 28.5, 8.7 27.9 L10.5 27.8 L12.1 21.4 L13.6 33.1 L15.2 20.6 L16.8 32.6 L18.4 22.3 L19.9 30.8 L21.4 27.7 C24.6 28.3, 28.9 27.5, 36.2 28.1" stroke-width="1.5"/></g><g fill="currentColor"><circle cx="8.1" cy="10.6" r="1.7"/><circle cx="19.3" cy="6.3" r="1.7"/><circle cx="30.6" cy="10.2" r="1.7"/></g><text x="46" y="27">NeuroICU</text><text class="mark__tag" x="150" y="27">CARE DESK</text></svg>
   </a>
   <span class="bar-pill">Prototype, not for patient care</span>
+  <button type="button" class="bar-theme" id="themeToggle" aria-label="Toggle light or dark paper theme" aria-pressed="false">Dark paper</button>
 </header>
 
 <nav class="where" aria-label="You are here">
@@ -383,7 +392,7 @@
             <div class="place__head"><b><span class="place__k">A</span>At the ICU bed</b><span class="pill" id="pIcuPill">Inside both limits</span></div>
             <div class="meters">
               <div class="meter">
-                <svg class="dial" viewBox="0 0 120 120" role="img" aria-labelledby="mSetT">
+                <svg class="dial" viewBox="0 0 120 120" role="img" aria-label="Bedside setup time stopwatch dial" aria-labelledby="mSetT">
                   <rect class="dk-crown" x="53" y="0" width="14" height="8" rx="2"></rect>
                   <circle class="dk-face" cx="60" cy="64" r="50"></circle>
                   <path class="dk-past" id="mSetPast" d=""></path>
@@ -395,7 +404,7 @@
                 <p class="meter__t" id="mSetT"></p>
               </div>
               <div class="meter meter--ruler">
-                <svg class="ruler" viewBox="0 0 320 64" role="img" aria-labelledby="mSensT">
+                <svg class="ruler" viewBox="0 0 320 64" role="img" aria-label="Silent seizures caught percentage ruler" aria-labelledby="mSensT">
                   <rect class="dk-rpast" id="mSensPast" x="16" y="22" width="0" height="18"></rect>
                   <line class="dk-base" x1="16" y1="40" x2="300" y2="40"></line>
                   <g id="mSensTicks"></g>
@@ -410,7 +419,7 @@
             <div class="place__head"><b><span class="place__k">B</span>Across the shift</b><span class="pill" id="pShiftPill">Inside the limit</span></div>
             <div class="meters">
               <div class="meter meter--ruler">
-                <svg class="ruler" viewBox="0 0 320 64" role="img" aria-labelledby="mTlxT">
+                <svg class="ruler" viewBox="0 0 320 64" role="img" aria-label="Staff workload NASA-TLX score ruler" aria-labelledby="mTlxT">
                   <rect class="dk-rpast" id="mTlxPast" x="16" y="22" width="0" height="18"></rect>
                   <line class="dk-base" x1="16" y1="40" x2="300" y2="40"></line>
                   <g id="mTlxTicks"></g>
@@ -425,7 +434,7 @@
             <div class="place__head"><b><span class="place__k">C</span>At home</b><span class="pill" id="pHomePill">Inside the limit</span></div>
             <div class="meters">
               <div class="meter">
-                <svg class="dial" viewBox="0 0 120 120" role="img" aria-labelledby="mDonT">
+                <svg class="dial" viewBox="0 0 120 120" role="img" aria-label="Home carer fitting time stopwatch dial" aria-labelledby="mDonT">
                   <rect class="dk-crown" x="53" y="0" width="14" height="8" rx="2"></rect>
                   <circle class="dk-face" cx="60" cy="64" r="50"></circle>
                   <path class="dk-past" id="mDonPast" d=""></path>
@@ -741,8 +750,24 @@
       if (raw.icu_eeg && "annual_hospital_savings_usd" in raw.icu_eeg) raw.icu_eeg.annual_hospital_savings_usd = "hidden: made-up example, not measured";
       if (raw.home_caregiver && raw.home_caregiver.metrics && "iec60601_1_11_ip22_compliant" in raw.home_caregiver.metrics) raw.home_caregiver.metrics.iec60601_1_11_ip22_compliant = "assumed, not tested";
       ["icu_eeg", "cognitive_load", "home_caregiver"].forEach(function (k) { if (raw[k] && typeof raw[k].verdict === "string") raw[k].verdict += " (prototype planning check only, not a clinical or safety result)"; if (raw[k] && Array.isArray(raw[k].violations)) raw[k].violations = raw[k].violations.map(function (t) { return t + " (internal planning wording, not a clinical standard)"; }); });
+      html += '<div class="acts"><button type="button" class="btn btn--ghost" id="btnPrint" aria-label="Print check summary">Print summary</button><button type="button" class="btn btn--ghost" id="btnExport" aria-label="Download check JSON report">Download JSON</button></div>';
       html += '<details class="fold"><summary>Show the raw data (for engineers)</summary><p>Codes and texts below are the checker\'s internal output. Words like \u201cceiling\u201d, \u201cfloor\u201d, \u201ccap\u201d and \u201cthreshold\u201d are internal planning wording, not clinical standards. \u201cIn-silico\u201d means computer-only: nothing was tested on people. Fields ending in sha256 or id are record labels for the demo server. They say nothing about the kit.</p><pre>' + esc(JSON.stringify(raw, null, 2)) + "</pre></details>";
       resultEl.innerHTML = html;
+      var btnPrint = $("btnPrint");
+      if (btnPrint) btnPrint.addEventListener("click", function () { window.print(); });
+      var btnExport = $("btnExport");
+      if (btnExport) btnExport.addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(raw, null, 2)], { type:"application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var safeName = String(p.device_name || "kit").replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 48) || "kit";
+        a.href = url;
+        a.download = "neuroicu-audit-" + safeName + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
       statusEl.textContent = ready ? (ex ? "Result ready: example numbers only, not a real kit result." : "Result ready: " + p.device_name + " passed this prototype check in all 3 places" + (kept.length ? ", partly with example numbers." : ".")) : "Result ready: " + p.device_name + " is outside the planning limits in " + fails + " of 3 places.";
       lastAnswer = ready ? ["Ready", ex ? "example numbers only; planning limits, not clinical" : "all 3 places pass our planning limits"] : ["Not ready", fails + " of 3 places past a planning limit"];
       setAnswerCount(lastAnswer[0], lastAnswer[1], false);
@@ -815,6 +840,23 @@
     $("form").addEventListener("submit", function (e) { e.preventDefault(); runCheck(); });
     $("fail-ex").addEventListener("click", function () { fill(FAIL); statusEl.textContent = ""; if (lastChecked === null) resultEl.innerHTML = '<p class="state">Failing example loaded. Press "Run check" to see what does not pass.</p>'; });
     $("reset").addEventListener("click", function () { fill(PASS); statusEl.textContent = ""; if (lastChecked === null) resultEl.innerHTML = '<p class="state">Passing example loaded. Press "Run check" to see the result.</p>'; });
+
+    (function initTheme() {
+      var btn = $("themeToggle");
+      if (!btn) return;
+      var root = document.documentElement;
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        var isDark = mode === "dark";
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        btn.textContent = isDark ? "Warm paper" : "Dark paper";
+      }
+      var initial = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      applyTheme(initial);
+      btn.addEventListener("click", function () {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+    })();
   </script>
 </body>
 </html>

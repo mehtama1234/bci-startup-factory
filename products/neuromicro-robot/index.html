@@ -111,7 +111,11 @@
     .mark { display: block; color: currentColor; overflow: visible; max-width: 100%; height: auto; }
     .mark text { font-family: var(--font-display); font-size: var(--t-lede); fill: currentColor; }
     .mark .mark__tag { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: var(--track-kicker); }
+    .bar__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
     .bar__tag { font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--on-bar-mute); border: 1px solid var(--bar-line); border-radius: 999px; padding: var(--s0) var(--s15); }
+    .bar__btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); min-width: var(--hit); padding: var(--s0) var(--s15); border: 1px solid var(--bar-line); border-radius: var(--r); background: transparent; color: var(--on-bar); font: 600 var(--t-label)/1.2 var(--font-ui); cursor: pointer; }
+    .bar__btn:hover { background: var(--bar-line); }
+    .bar__btn:focus-visible { outline: 2px solid var(--on-bar); outline-offset: 2px; }
 
     /* you are here */
     .where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); padding: var(--s1) var(--s3); min-height: 52px; border-bottom: 1px solid var(--line); background: var(--paper); font-family: var(--font-ui); font-size: var(--t-label); }
@@ -275,7 +279,10 @@
   <a class="skip no-print" href="#main">Skip to the check</a>
   <header class="bar">
     <svg class="mark" width="318" height="40" viewBox="0 0 318 40" role="img" aria-label="NeuroMicro mark: a corkscrew micro-robot passing under a small gate, while a lead with three split contacts drops through the gate's beam"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 36.3 C20.2 29.1, 20.5 21.4, 20.2 14.3 C27.4 14.0, 34.6 14.4, 41.9 14.0 C42.2 21.5, 41.8 29.0, 42.1 36.2" stroke-width="1.7"/><path d="M31.1 2.2 C31.3 9.4, 30.9 16.8, 31.2 24.6" stroke-width="1.4"/><path d="M28.4 17.6 L33.8 17.4 M28.3 20.9 L33.9 21.0 M28.5 24.3 L33.7 24.2" stroke-width="1.6"/><path d="M9.2 26.9 L14.6 26.8 C16.4 26.8, 17.6 28.2, 17.6 29.9 C17.6 31.7, 16.3 33.0, 14.5 33.0 L9.1 33.1 C7.4 33.1, 6.2 31.7, 6.2 30.0 C6.2 28.2, 7.5 26.9, 9.2 26.9 Z" stroke-width="1.5"/><path d="M0.9 30.2 C1.6 27.6, 2.6 27.4, 3.2 30.0 C3.8 32.6, 4.9 32.7, 5.6 30.1" stroke-width="1.3"/><path d="M1.2 38.4 C14.6 38.1, 30.1 38.6, 45.2 38.2" stroke-width="1"/></g><text x="54" y="27">NeuroMicro</text><text class="mark__tag" x="194" y="27">LIMIT CHECK</text></svg>
-    <span class="bar__tag">Prototype · not for patient use</span>
+    <div class="bar__tools">
+      <span class="bar__tag">Prototype · not for patient use</span>
+      <button type="button" class="bar__btn no-print" id="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark theme">Dark theme</button>
+    </div>
   </header>
   <nav class="where no-print" aria-label="You are here">
     <span class="where__k">You are at</span>
@@ -337,7 +344,7 @@
                 </div>
                 <div class="trk__num"><input id="spd" type="number" inputmode="decimal" step="0.1" min="0" max="10" value="1.2" aria-describedby="spd-h spd-room spd-e" /><span class="unit" aria-hidden="true">mm/s</span></div>
               </div>
-              <svg class="scale" id="spd-s" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+              <svg class="scale" id="spd-s" viewBox="0 0 400 52" preserveAspectRatio="none" role="img" aria-label="Travel speed headroom scale against 2.0 mm/s limit"></svg>
               <input type="range" id="spd-r" min="0" max="5" step="0.1" value="1.2" aria-label="Travel speed slider, from 0 to 5 mm/s" />
               <div class="trk__foot">
                 <p class="roomtxt" id="spd-room"></p>
@@ -353,7 +360,7 @@
                 </div>
                 <div class="trk__num"><input id="trk" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.32" aria-describedby="trk-h trk-room trk-e" /><span class="unit" aria-hidden="true">mm</span></div>
               </div>
-              <svg class="scale" id="trk-s" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+              <svg class="scale" id="trk-s" viewBox="0 0 400 52" preserveAspectRatio="none" role="img" aria-label="Tracking error headroom scale against 0.5 mm limit"></svg>
               <input type="range" id="trk-r" min="0" max="1.5" step="0.01" value="0.32" aria-label="Tracking error slider, from 0 to 1.5 mm" />
               <div class="trk__foot">
                 <p class="roomtxt" id="trk-room"></p>
@@ -374,7 +381,7 @@
                 </div>
                 <div class="trk__num"><input id="vta" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="82" aria-describedby="vta-h vta-room vta-e" /><span class="unit" aria-hidden="true">%</span></div>
               </div>
-              <svg class="scale" id="vta-s" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+              <svg class="scale" id="vta-s" viewBox="0 0 400 52" preserveAspectRatio="none" role="img" aria-label="Target coverage headroom scale against 70% minimum limit"></svg>
               <input type="range" id="vta-r" min="0" max="100" step="0.5" value="82" aria-label="Target coverage slider, from 0 to 100 %" />
               <div class="trk__foot">
                 <p class="roomtxt" id="vta-room"></p>
@@ -390,7 +397,7 @@
                 </div>
                 <div class="trk__num"><input id="spl" type="number" inputmode="decimal" step="0.5" min="0" max="100" value="4.5" aria-describedby="spl-h spl-room spl-e" /><span class="unit" aria-hidden="true">%</span></div>
               </div>
-              <svg class="scale" id="spl-s" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+              <svg class="scale" id="spl-s" viewBox="0 0 400 52" preserveAspectRatio="none" role="img" aria-label="Internal capsule spill headroom scale against 10% limit"></svg>
               <input type="range" id="spl-r" min="0" max="40" step="0.5" value="4.5" aria-label="Spill slider, from 0 to 40 %" />
               <div class="trk__foot">
                 <p class="roomtxt" id="spl-room"></p>
@@ -675,7 +682,7 @@
         '<p class="fixed">Two rows, marked "fixed in prototype", show example values that are not yours and are not checked. You cannot change them here yet. Two background checks (robot retrieval and current balance) are always set to OK.</p>' +
         '<p class="small">Run code: <strong class="code">' + esc(d.project_id || "unknown") + '</strong>. Keep it for your own notes. You cannot look up a run by this code yet.</p>' +
         (d.receipt_sha256 ? '<p class="small">Receipt code (a SHA-256 fingerprint of the run): <span class="code">' + esc(d.receipt_sha256) + '</span>. There is no way to re-check it here yet.</p>' : "") +
-        '<div class="btns no-print"><button type="button" class="btn" id="print">Print or save this result</button></div>' +
+        '<div class="btns no-print"><button type="button" class="btn" id="print">Print or save this result</button><button type="button" class="btn btn--ghost" id="export-json">Download JSON receipt</button></div>' +
         '<details class="no-print"><summary>Show the raw data from the server</summary>' +
         '<p class="small">The server\'s own messages use technical words, such as "parenchymal" (brain tissue). Its limits are the same guessed values, with no published source. The server\'s labels, such as "NAV_PASS" and "white-matter yield limit", are prototype names, not proof of navigation safety or a sourced limit. It also records a fixed example magnetic field (85 mT, millitesla) that is not checked.</p>' +
         '<pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
@@ -686,6 +693,17 @@
       say(short);
       setStep(3);
       $("print").addEventListener("click", function () { window.print(); });
+      $("export-json").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "neuromicro-receipt-" + String(d.project_id || "run").replace(/[^a-zA-Z0-9._-]+/g, "_") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
       $("verdict-h").focus();
     }
 
@@ -741,9 +759,29 @@
       say("Example numbers filled in. Press Run the check to run them on the server.");
     }
 
+    function initTheme() {
+      var btn = $("theme-toggle");
+      if (!btn) return;
+      var saved = "";
+      try { saved = localStorage.getItem("neuromicro_theme") || ""; } catch (e) {}
+      var isDark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      function apply(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        btn.textContent = dark ? "Light theme" : "Dark theme";
+      }
+      apply(isDark);
+      btn.addEventListener("click", function () {
+        isDark = !isDark;
+        apply(isDark);
+        try { localStorage.setItem("neuromicro_theme", isDark ? "dark" : "light"); } catch (e) {}
+      });
+    }
+
     $("form").addEventListener("submit", function (e) { e.preventDefault(); runMicro(); });
     $("ex-pass").addEventListener("click", function () { fill(EXAMPLES.pass); });
     $("ex-fail").addEventListener("click", function () { fill(EXAMPLES.fail); });
+    initTheme();
     drawBench();
     window.addEventListener("resize", drawBench);
   </script>
