@@ -147,7 +147,7 @@ def render_peer_deck(s: dict) -> str:
 <body class="stage-mode">
   <header class="pub-top no-print">
     <div>
-      <a href="index.html">&larr; All 45 Decks <span class="hk-pill hk-label">Our calculation</span></a>
+      <a href="index.html">&larr; All 90 Decks <span class="hk-pill hk-label">Our calculation</span></a>
       <a href="../memos/{esc(sid)}.html">Full Diligence Memo</a>
       <a href="../BCI_HEAD_TO_HEAD.html">Head-to-Head Comparator</a>
       <a href="../index.html">Home</a>

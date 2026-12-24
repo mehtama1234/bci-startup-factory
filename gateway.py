@@ -707,17 +707,29 @@ def _docs_static_file(path: str) -> Path | None:
 _EMBEDDED_FLEET: Dict[str, Any] = {}
 
 
+def _fleet_module() -> Any:
+    mod = _EMBEDDED_FLEET.get("module")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location("unified_fleet_server", FACTORY_ROOT / "products" / "unified_fleet_server.py")
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+        _EMBEDDED_FLEET["module"] = mod
+    return mod
+
+
+def _fleet_slugs() -> set:
+    """Products the unified fleet server mounts under /p/<slug>/ (the others open as plain pages)."""
+    return {svc["slug"] for svc in getattr(_fleet_module(), "FLEET_SERVICES", [])}
+
+
 def _embedded_fleet_port(data_dir: Path) -> int:
     """Start the 45-product unified fleet server once, in-process on a private port, so /p/<slug>/ screens have their real APIs."""
     import threading
     lock = _EMBEDDED_FLEET.setdefault("lock", threading.Lock())
     with lock:
         if "port" not in _EMBEDDED_FLEET:
-            spec = importlib.util.spec_from_file_location("unified_fleet_server", FACTORY_ROOT / "products" / "unified_fleet_server.py")
-            mod = importlib.util.module_from_spec(spec)
-            assert spec and spec.loader
-            spec.loader.exec_module(mod)
-            srv = mod.build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=data_dir / "unified-fleet")
+            srv = _fleet_module().build_unified_fleet_server(host="127.0.0.1", port=0, data_dir=data_dir / "unified-fleet")
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             _EMBEDDED_FLEET["server"] = srv
             _EMBEDDED_FLEET["port"] = srv.server_address[1]
@@ -805,7 +817,7 @@ def build_gateway_server(host: str = "0.0.0.0", port: int = 8200) -> Tuple[Threa
             # Software product screens: /products/<slug>/ opens the real screen and API under /p/<slug>/.
             if path.startswith("/products/"):
                 seg = path[len("/products/"):].strip("/").split("/")[0]
-                if seg and (FACTORY_ROOT / "products" / seg / "index.html").is_file():
+                if seg and (FACTORY_ROOT / "products" / seg / "index.html").is_file() and seg in _fleet_slugs():
                     self._send_bytes(302, b"", "text/plain; charset=utf-8", {"Location": f"/p/{seg}/"})
                     return
             if path.startswith("/p/"):
